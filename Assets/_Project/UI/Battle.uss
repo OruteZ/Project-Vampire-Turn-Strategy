@@ -5,7 +5,8 @@
 
 /* ui-style.md 1-3: the HUD keeps off a 360/150/360/190 px margin around the board (BattleFlow frames the board into it). */
 .board-area { position: absolute; left: 360px; top: 150px; right: 360px; bottom: 190px; }
-.banner { position: absolute; left: 0; right: 0; top: 12px; height: 48px; font-size: 29px; -unity-font-style: bold; -unity-text-align: upper-center; -unity-text-outline-width: 2px; display: none; }
+/* #150 C3: below the moon count and its state line, which end near 240 on the panel (the board area starts at 150). */
+.banner { position: absolute; left: 0; right: 0; top: 108px; height: 48px; font-size: 29px; -unity-font-style: bold; -unity-text-align: upper-center; -unity-text-outline-width: 2px; display: none; }
 .banner.shown { display: flex; }
 
 .vignette { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -25,62 +26,113 @@
 .moon-state.hot { -unity-font-style: bold; }
 
 /* ---------- corners ---------- */
-/* battle-hud.md 3-4, 3-6: the wide action bar along the bottom, the round primary button inside its right end. */
-.action-bar, .action-row { position: absolute; left: 28%; right: 28%; bottom: 12px; height: 204px; }
-.action-bar { -unity-slice-scale: 0.111px; }
-.action-row { padding: 38px 184px 38px 24px; flex-direction: row; justify-content: center; }
-.end-turn { position: absolute; right: 28%; bottom: 46px; width: 136px; height: 136px; margin-right: 24px; justify-content: center; align-items: center; }
-.end-turn.deploy { right: auto; left: 50%; bottom: 40px; width: 176px; height: 176px; margin-right: 0; margin-left: -88px; }
+/* battle-hud.md 3-4, 3-6 (#153): the wide action bar along the bottom, the round primary button inside its right end.
+   The Hotbar_03 picture stretches to the box's height and keeps clear margins: its plate is the middle 56% (22.9%..78.5% from the bottom),
+   its spikes reach 13.5%..86.1%. So the 440 box draws a 245 plate from 101 to 345, centred at 223, spikes up to 379: inside the 380 the camera keeps free (BattleFlow.FitCameraRect).
+   Fixed px, never a percentage: that shrank the bar with the larger HUD sizes (#150 C2·C4). */
+.action-bar { position: absolute; left: 50%; width: 2400px; margin-left: -1200px; bottom: 0; height: 440px; }
+.action-bar, .bar-frame { -unity-slice-scale: 0.75px; }
+.bar-frame, .slot-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* Cells run from 760 px into the bar; undo sits past the fifth (1796). */
+.action-row { position: absolute; left: 50%; margin-left: -440px; bottom: 132px; height: 182px; flex-direction: row; align-items: center; }
+.end-turn { position: absolute; left: 50%; bottom: 118px; width: 210px; height: 210px; margin-left: 859px; justify-content: center; align-items: center; }
+.end-turn.deploy { bottom: 40px; width: 176px; height: 176px; margin-left: -88px; }
 .end-turn.deploy > .end-turn-text { width: 144px; font-size: 26px; }
-.end-turn-text { width: 112px; font-size: 26px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
-.end-turn > .key { right: auto; left: 50%; bottom: 18px; translate: -50% 0; }
+.end-turn.deploy > .key { bottom: 18px; }
+.end-turn-text { width: 170px; font-size: 38px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
+.end-turn > .key { right: auto; left: 50%; bottom: 28px; translate: -50% 0; }
 .end-turn > .ring-badge { position: absolute; left: 2px; top: 2px; }
 .end-turn:hover { scale: 1.04 1.04; }
 .end-turn.disabled:hover { scale: 1 1; }
-.corner { position: absolute; left: 12px; bottom: 18px; height: 40px; flex-direction: row; align-items: flex-end; }
-.corner > * { margin-right: 4px; }
-.corner > .btn { width: 220px; height: 40px; }
-.hint { position: absolute; left: 50%; bottom: 228px; width: 1400px; height: 34px; margin-left: -700px; font-size: 26px; color: var(--muted); -unity-text-align: middle-center; }
+/* battle-hud.md 6-3 (#154): one menu button (about 121x40 on screen) instead of three 22 px icons. */
+.corner { position: absolute; left: 12px; bottom: 18px; height: 72px; flex-direction: row; align-items: flex-end; }
+.corner > .menu-btn { width: 220px; height: 72px; }
+.menu-btn .btn-text { font-size: 33px; -unity-font-style: bold; }
+.menu-btn.on .btn-frame { -unity-background-image-tint-color: var(--steel); }
+.game-menu { width: 600px; }
+.menu-title { font-size: 36px; -unity-font-style: bold; color: var(--bone); margin-bottom: 16px; }
+.menu-row { height: 80px; margin-bottom: 12px; flex-direction: row; justify-content: flex-start; padding-left: 28px; }
+.menu-row .btn-text { font-size: 33px; -unity-text-align: middle-left; }
+.menu-icon { width: 36px; height: 36px; margin-right: 16px; flex-shrink: 0; }
+.menu-close { flex-direction: row; justify-content: flex-end; margin-top: 4px; }
+.menu-close > .btn { width: 160px; height: 56px; }
+/* #150 C3: the hint sits on a bg.panelDeep pill so the grid lines do not strike through it. */
+.hint { position: absolute; left: 50%; bottom: 392px; max-width: 1400px; min-height: 34px; translate: -50% 0; padding: 10px 24px; border-radius: 27px; background-color: rgba(15, 16, 22, 0.75); font-size: 26px; color: var(--muted); -unity-text-align: middle-center; }
 
 /* ---------- rules window (battle-hud.md 6) ---------- */
 .veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.85); }
 .window { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 32px; -unity-slice-scale: 0.111px; }
 .rules { width: 720px; }
 .rules-title { font-size: 29px; -unity-font-style: bold; color: var(--bone); margin-bottom: 8px; }
-.rules-line { font-size: 26px; color: var(--muted); white-space: normal; margin-bottom: 8px; }
+.rules-term { align-items: flex-start; margin-bottom: 12px; }
+.rules-term-icon { width: 36px; height: 36px; margin-right: 16px; margin-top: 2px; flex-shrink: 0; }
+.rules-term-text { flex-grow: 1; flex-shrink: 1; }
+.rules-term-name { font-size: 26px; -unity-font-style: bold; padding: 0; margin: 0; }
+.rules-term-desc { font-size: 26px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
+/* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
+.rule-card { width: 640px; height: 496px; padding: 0; }
+.card-count { position: absolute; right: 36px; top: 28px; font-size: 26px; color: var(--dim); padding: 0; margin: 0; }
+.card-icon { position: absolute; left: 256px; top: 44px; width: 128px; height: 128px; }
+.card-icon > .icon { width: 128px; height: 128px; }
+.card-name { position: absolute; left: 48px; top: 188px; width: 544px; height: 52px; font-size: 36px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
+.card-line { position: absolute; left: 48px; top: 248px; width: 544px; height: 144px; font-size: 26px; color: var(--muted); white-space: normal; -unity-text-align: upper-center; padding: 0; margin: 0; }
+.card-next { position: absolute; left: 200px; top: 408px; width: 240px; height: 56px; }
+.card-next > .btn { position: absolute; left: 0; top: 0; width: 240px; height: 56px; }
 .rules-close { flex-direction: row; justify-content: flex-end; }
-.rules-close > .btn { width: 100px; height: 36px; }
+.rules-close > .btn { width: 100px; height: 44px; }
 
 /* ---------- deploy (battle-hud.md 2) ---------- */
-.deploy-title { position: absolute; left: 24px; top: 24px; width: 340px; height: 110px; }
+.deploy-title { position: absolute; left: 24px; top: 24px; width: 340px; height: 48px; }
 .stage-name { height: 48px; }
 .stage-name > .ring-badge { margin-right: 12px; }
-.stage-name > Label { flex-shrink: 1; font-size: 29px; -unity-font-style: bold; overflow: hidden; text-overflow: ellipsis; }
-.res { margin-top: 8px; }
-.res > .value { margin-right: 24px; }
-.res .value-icon, .fight-stats .value-icon { width: 28px; height: 28px; }
-.res .value-text, .fight-stats .value-text { font-size: 26px; }
+.stage-name > Label { flex-shrink: 1; font-size: 29px; -unity-font-style: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res { position: absolute; left: 50%; bottom: 232px; height: 88px; translate: -50% 0; padding: 0 28px; align-items: center; background-color: rgba(18, 19, 26, 0.75); border-radius: 44px; }
+.res > .value { margin: 0 20px; }
+.res .value-icon { width: 64px; height: 64px; margin-right: 10px; }
+.res .value-text { font-size: 64px; -unity-font-style: bold; }
+.hint.deploy { bottom: 340px; }
+.fight-stats .value-icon { width: 34px; height: 34px; }
+.fight-stats .value-text { font-size: 33px; }
 
 .box { position: absolute; width: 340px; padding: 16px; -unity-slice-scale: 0.111px; }
-.roster { left: 24px; top: 154px; }
+.roster { left: 24px; bottom: 106px; width: 572px; padding: 20px; }
 .box-title { font-size: 26px; -unity-font-style: bold; color: var(--bone); }
-.roster-row { margin-top: 8px; min-height: 64px; padding: 6px 10px; -unity-slice-scale: 0.0714px; }
-.roster-icon { width: 40px; height: 40px; margin-right: 10px; flex-shrink: 0; }
+.roster > .box-title { font-size: 36px; }
+.roster-row { margin-top: 10px; min-height: 92px; padding: 8px 14px; -unity-slice-scale: 0.0714px; }
+.roster-icon { width: 60px; height: 60px; margin-right: 14px; flex-shrink: 0; }
 .roster-info { flex-grow: 1; flex-shrink: 1; }
-.roster-name { flex-grow: 1; font-size: 26px; -unity-font-style: bold; color: var(--bone); }
-.roster-info .value { margin-left: 10px; }
-.roster-info .value-icon { width: 21px; height: 21px; }
-.roster-info .value-text { font-size: 26px; }
+.roster-name { flex-grow: 1; font-size: 36px; -unity-font-style: bold; color: var(--bone); }
+.roster-info .value { margin-left: 12px; }
+.roster-info .value-icon { width: 30px; height: 30px; }
+.roster-info .value-text { font-size: 34px; }
+.roster .unit-stats .value-icon { width: 28px; height: 28px; }
+.roster-row > .key { right: auto; bottom: auto; left: 4px; top: 4px; height: 30px; font-size: 26px; }
+.roster .acts > .btn { width: 262px; height: 56px; margin-right: 12px; }
+.roster .acts > .btn:last-child { margin-right: 0; }
 .unit-stats { margin-top: 4px; }
 .unit-stats > .value { margin-left: 0; margin-right: 8px; }
 .unit-stats .value-icon { width: 20px; height: 20px; }
 .acts { margin-top: 8px; }
 .acts > .btn { width: 150px; height: 40px; margin-right: 8px; }
 
-.brief { right: 24px; top: 24px; }
-.def { margin-top: 10px; align-items: flex-start; }
-.def-icon { width: 24px; height: 24px; margin-right: 10px; flex-shrink: 0; }
-.def-text { width: 274px; font-size: 26px; color: var(--bone); white-space: normal; }
+/* battle-hud.md 2-5 (#154) */
+.brief { right: 24px; top: 24px; width: 840px; padding: 10px 32px 32px 32px; }
+.brief .sec-name { font-size: 28px; color: var(--dim); padding: 0; margin: 22px 0 8px 0; }
+.def { align-items: flex-start; }
+.def-icon { width: 40px; height: 40px; margin-right: 16px; flex-shrink: 0; }
+.def-text { flex-grow: 1; flex-shrink: 1; width: 0; font-size: 38px; color: var(--muted); white-space: normal; padding: 0; }
+.def.goal .def-icon { width: 64px; height: 64px; }
+.def.goal .def-text { font-size: 60px; -unity-font-style: bold; color: var(--bone); }
+.def.bonus .def-icon { width: 44px; height: 44px; }
+.def.bonus .def-text { font-size: 44px; color: var(--bone); }
+/* battle-hud.md 3-9 (#154) */
+.goal-box { left: 24px; top: 96px; width: 640px; padding: 20px 24px; }
+.goal-box .def.goal .def-icon { width: 48px; height: 48px; }
+.goal-box .def.goal .def-text { font-size: 44px; }
+.goal-box .def.bonus { margin-top: 12px; }
+.goal-box .def.bonus .def-icon { width: 36px; height: 36px; }
+.goal-box .def.bonus .def-text { font-size: 34px; }
+.def.lost .def-text { color: var(--dim); }
 
 /* ---------- fight (battle-hud.md 3, 4) ---------- */
 .fight-stats { position: absolute; left: 24px; top: 24px; height: 48px; }
@@ -95,28 +147,40 @@
 .log-line { margin-top: 4px; justify-content: flex-end; }
 .log-lines .log-line { justify-content: flex-start; align-items: flex-start; }
 .log-icon { width: 16px; height: 16px; margin-right: 6px; flex-shrink: 0; }
-.log-text { font-size: 26px; color: var(--muted); flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
+.log-text { font-size: 26px; color: var(--muted); flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .log-lines .log-text { white-space: normal; width: 270px; }
 
 /* ---------- unit panels (ui-style.md 8-2) ---------- */
-.unit { position: absolute; width: 340px; min-height: 190px; -unity-slice-scale: 0.111px; }
-.unit.ally-side { left: 24px; bottom: 228px; }
-.unit.other-side { right: 24px; bottom: 228px; }
+/* 400 leaves a name 350: every Korean name (widest 318) and every English minion name (widest 342) is one line, and no word of a name (widest 298) breaks inside. Longer names fold. */
+.unit { position: absolute; width: 400px; min-height: 190px; -unity-slice-scale: 0.111px; }
+.unit.ally-side { left: 24px; bottom: 392px; }
+.unit.other-side { right: 24px; bottom: 392px; }
 .unit.deploy-side { right: 24px; bottom: 228px; }
 .unit-body { flex-grow: 1; padding: 16px 20px 14px 20px; }
 .unit-body > * { flex-shrink: 0; }
 .unit.deploy-side > .unit-body { padding-bottom: 56px; }
 .unit-body > * { margin-bottom: 6px; }
-.unit-head { align-items: flex-end; }
-.unit-weapon { width: 26px; height: 26px; margin-right: 10px; flex-shrink: 0; }
-.unit-name { font-size: 26px; -unity-font-style: bold; color: var(--bone); flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; margin-right: 10px; }
+.unit-head { align-items: flex-end; flex-wrap: wrap; }
+/* The weapon sits at the foot of the name's first line (49 high at 33 px), also when the name folds to a second. */
+.unit-title { flex-shrink: 1; max-width: 100%; align-items: flex-start; }
+.unit-title > .unit-weapon { margin-top: 17px; }
+/* unit-detail.md 2-1: the HUD draws at 0.55, so the 40 px button is 64 here and its key keeps the 26 px floor. */
+.battle .info-btn { position: absolute; width: 64px; height: 64px; }
+.battle .info-btn > .icon { left: 14px; top: 6px; right: 14px; bottom: 22px; }
+.battle .info-btn > .key { right: 2px; bottom: 2px; height: 28px; padding: 0 5px; font-size: 26px; }
+/* At the right end of the hp and move row: the head can wrap to two lines (long names), that row is always there and empty on the right. */
+.big > .info-btn { right: 0; top: -10px; }
+.roster-row > .info-btn { right: 8px; bottom: 8px; }
+.unit-weapon { width: 32px; height: 32px; margin-right: 10px; flex-shrink: 0; }
+/* #150 C2: on screen (x0.55) names and the small numbers reach 18 px, hp and move 24 px. A name longer than its line folds; it is never cut or drawn smaller (#153). */
+.unit-name { font-size: 33px; -unity-font-style: bold; color: var(--bone); flex-shrink: 1; max-width: 100%; margin-right: 10px; }
 .unit-tag { font-size: 26px; color: #a650c4; }
 .stat { flex-direction: row; align-items: flex-end; }
-.stat-icon { width: 24px; height: 24px; margin-right: 6px; }
+.stat-icon { width: 28px; height: 28px; margin-right: 6px; }
 .big > .stat { margin-right: 22px; }
-.big .stat-value { font-size: 31px; -unity-font-style: bold; }
+.big .stat-value { font-size: 44px; -unity-font-style: bold; }
 .small > .stat { margin-right: 18px; }
-.small .stat-value { font-size: 26px; -unity-font-style: bold; }
+.small .stat-value { font-size: 33px; -unity-font-style: bold; }
 .stat-heal { margin-left: 6px; color: var(--steel); }
 .warn { font-size: 26px; -unity-font-style: bold; }
 .skills { font-size: 26px; color: var(--muted); }
@@ -125,13 +189,63 @@
 .spike.left { left: -10px; }
 .spike.right { right: -10px; }
 .corner-badge { position: absolute; left: -6px; top: -6px; width: 24px; height: 24px; }
+/* battle-hud.md 3-4 8 (#150 C4, #153): the picked ally in the bar's left part, clear of its pointed end: a weapon medal, then name and info button, hp and move, the small numbers with the passive skills, one warning line. */
+.bar-unit { position: absolute; left: 50%; margin-left: -1070px; bottom: 121px; width: 600px; height: 204px; align-items: center; }
+.bar-medal { width: 152px; height: 152px; margin-right: 24px; flex-shrink: 0; border-radius: 76px; border-width: 3px; border-color: var(--steel); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
+.bar-medal > .icon { width: 84px; height: 84px; }
+.bar-info { flex-grow: 1; flex-shrink: 1; width: 0; justify-content: center; }
+.bar-info > * { flex-shrink: 0; }
+/* The name has the whole line (the info button is at the end of the hp row, as in the panels); one longer than that folds and the block grows from its middle. */
+.bar-info > .unit-head { min-height: 52px; align-items: center; align-content: center; }
+.bar-info > .big { height: 62px; align-items: flex-end; }
+.bar-info > .big .stat-value { font-size: 54px; }
+.bar-info > .big .stat-icon { width: 40px; height: 40px; }
+.bar-info > .small { height: 46px; align-items: center; }
+.bar-info > .small .stat-value { font-size: 36px; }
+.bar-info > .small .stat-icon { width: 30px; height: 30px; }
+.passives { margin-left: auto; }
+.passive { width: 54px; height: 54px; margin-left: 8px; flex-shrink: 0; border-radius: 27px; border-width: 1px; border-color: var(--line); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
+.passive > .icon { width: 30px; height: 30px; }
+.bar-info > .warn { height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recall { position: absolute; right: 16px; bottom: 12px; width: 90px; height: 32px; }
 
-.slot { width: 128px; flex-shrink: 1; margin: 0 6px; justify-content: center; align-items: center; -unity-slice-scale: 0.0714px; }
-.slot > .icon { width: 88px; height: 88px; }
-.slot > .key { right: auto; bottom: auto; left: 8px; top: 8px; height: 22px; font-size: 26px; }
+/* battle-hud.md 3-4 2 (#153): 182 cells with the icon at 60% of the cell, the key on a tag over the frame's corner instead of over the icon.
+   0.355 = 182/512 draws the octagon frame at its own proportions. */
+.slot, .slot-frame { -unity-slice-scale: 0.355px; }
+.slot { width: 182px; height: 182px; flex-shrink: 0; margin-right: 26px; justify-content: center; align-items: center; }
+.slot > .icon { width: 110px; height: 110px; }
+.slot > .key { right: auto; bottom: auto; left: -12px; top: -12px; width: 50px; height: 50px; padding: 0; font-size: 32px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); }
+.slot-count { position: absolute; left: 50%; bottom: -12px; translate: -50% 0; height: 50px; padding: 0 10px; margin: 0; font-size: 32px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); border-width: 1px; border-color: var(--line); -unity-text-align: middle-center; white-space: nowrap; }
+.slot-count.empty { color: #c8304a; }
+.slot.undo { position: absolute; left: 50%; margin-left: 596px; margin-right: 0; bottom: 132px; }
+.slot.on { translate: 0 -14px; }
+.slot:hover > .slot-frame { -unity-background-image-tint-color: var(--steel); }
 .slot.disabled { opacity: 0.35; }
-.slot.passive > .icon { width: 60px; height: 60px; }
+.slot.disabled:hover > .slot-frame { -unity-background-image-tint-color: white; }
+
+/* ---------- reinforcement badges and the brief's wave row (ui-style.md 8-7, battle-hud.md 2-4, #153): the badge's centre sits on its cell ---------- */
+.wave { position: absolute; height: 64px; padding: 0 16px; translate: -50% -50%; flex-direction: row; align-items: center; border-radius: 32px; border-width: 3px; border-color: #c8304a; background-color: rgba(15, 16, 22, 0.92); }
+.wave > .icon { width: 34px; height: 34px; flex-shrink: 0; }
+.wave > .wave-star { width: 40px; height: 40px; }
+.wave-num { font-size: 48px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; white-space: nowrap; }
+.wave-num.frac { font-size: 40px; }
+/* BattleHud.WaveBadge spaces the parts 8 apart. */
+.wave-next { font-size: 30px; -unity-font-style: bold; color: var(--muted); padding: 0; margin: 0; white-space: nowrap; }
+.wave > .wave-next-icon { width: 24px; height: 24px; }
+.wave.cond { border-color: #e3a84b; }
+.wave.ally { border-color: #8fb0cc; }
+.wave.soon { background-color: #c8304a; }
+.wave.ally.soon { background-color: #4a5d6e; }
+.wave.hot { border-color: #ebe3d2; scale: 1.12 1.12; }
+.wave-chips { flex-direction: row; flex-wrap: wrap; }
+.wave-chip { height: 64px; padding: 0 14px; margin: 0 8px 8px 0; flex-direction: row; align-items: center; background-color: rgb(15, 16, 22); border-width: 1px; border-color: #c8304a; }
+.wave-chip.cond { border-color: #e3a84b; }
+.wave-chip.soon { background-color: #c8304a; }
+.wave-chip:hover { border-color: #ebe3d2; }
+.wave-chip > .icon { width: 40px; height: 40px; }
+.wave-chip-num { font-size: 44px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; white-space: nowrap; }
+.wave-chip-num.cond { color: #e3a84b; }
+.wave-chip-count { font-size: 36px; color: var(--muted); padding: 0; margin: 0 0 0 6px; white-space: nowrap; }
 
 /* ---------- heads (ui-style.md 8-1, 8-3, 8-4): the bar's bottom-centre sits on the unit's head point ---------- */
 .head { position: absolute; width: 72px; height: 12px; margin-left: -36px; margin-top: -12px; }
@@ -140,15 +254,20 @@
 .divider { position: absolute; top: 0; width: 1px; height: 12px; margin-left: -0.5px; background-color: rgba(18, 19, 26, 0.55); }
 .shields { position: absolute; left: -20px; top: -11px; width: 112px; height: 16px; flex-direction: row; justify-content: center; }
 .shield { width: 16px; height: 16px; margin: 0 -1.5px; }
-.damage { position: absolute; left: 76px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; }
+.damage { position: absolute; left: 86px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; }
 .damage > Label { font-size: 26px; -unity-font-style: bold; }
 .damage > .icon { width: 24px; height: 24px; }
-.head-name { position: absolute; left: -84px; width: 240px; height: 18px; font-size: 26px; -unity-font-style: bold; color: var(--bone); -unity-text-align: lower-center; }
-.head-hp { position: absolute; left: 0; right: 0; top: 50%; height: 20px; margin-top: -10px; padding: 0; font-size: 26px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
+.head-name { position: absolute; left: -164px; width: 400px; white-space: nowrap; height: 18px; font-size: 26px; -unity-font-style: bold; color: var(--bone); -unity-text-align: lower-center; }
+.head-hp { position: absolute; left: -24px; right: -24px; white-space: nowrap; top: 50%; height: 24px; margin-top: -12px; padding: 0; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
 .head-mov { position: absolute; left: -64px; width: 200px; height: 24px; flex-direction: row; justify-content: center; align-items: flex-end; }
 .head-mov > .icon { width: 20px; height: 20px; margin: 0 1px; }
 .head-mov > Label { font-size: 26px; -unity-font-style: bold; color: #c8304a; margin-right: 1px; }
 .head-target { position: absolute; left: 20px; width: 32px; height: 32px; }
+/* ui-style.md 8-1 8 (#150 F): enemy bars end in small diamonds (11 across, 6 on screen), a spawn bar carries a fang at its left end (22, 12 on screen). */
+.head-spike { position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; rotate: 45deg; background-color: #c8304a; border-width: 1px; border-color: rgba(18, 19, 26, 0.85); }
+.head-spike.left { left: -10px; }
+.head-spike.right { left: 74px; }
+.head-fang { position: absolute; left: -26px; top: 50%; width: 22px; height: 22px; margin-top: -11px; }
 
 /* ui-style.md 8-5: the vampire's bar */
 .boss-head { width: 120px; height: 16px; margin-left: -60px; margin-top: -16px; }
@@ -165,14 +284,17 @@
 .over { display: none; }
 .over.shown { display: flex; }
 .over > .veil { background-color: rgba(18, 19, 26, 0.7); }
-.over-box { width: 960px; padding: 36px; align-items: center; }
+.over-box { width: 1040px; padding: 36px; align-items: center; }
 .over-box > * { margin-bottom: 16px; }
 /* uGUI fitted the crest to 150 px wide; Prefab fits the whole box, so the box is 150 wide. */
 .emblem { width: 150px; height: 170px; }
 .emblem > .icon { position: absolute; left: 12px; top: 22px; right: 12px; bottom: 22px; }
 .over-title { font-size: 58px; -unity-font-style: bold; -unity-text-align: upper-center; }
 .tally, .reward, .unlocked, .over-acts { justify-content: center; }
-.tally > .value, .reward > .value { margin: 0 18px; }
+.reward > .value { margin: 0 18px; }
+/* battle-hud.md 5-2 (#150 C1): icon and count, the name under them. */
+.tally-cell { width: 220px; margin: 0 6px; align-items: center; }
+.tally-name { width: 220px; margin-top: 4px; font-size: 26px; -unity-text-align: upper-center; }
 .tally .value-icon { width: 30px; height: 30px; }
 .tally .value-text { font-size: 26px; }
 .reward .value-icon { width: 34px; height: 34px; }

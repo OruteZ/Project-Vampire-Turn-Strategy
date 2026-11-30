@@ -12,11 +12,19 @@ namespace VampireSpawn.Game
         public const int NoCap = 999;
 
         public static Campaign With(Campaign c, int? gold = null, IEnumerable<string> cleared = null, IEnumerable<string> bonus = null, IEnumerable<string> ups = null) =>
-            Campaign.Parse("{\"gold\":" + Math.Max(0, gold ?? c.Gold) + ",\"cleared\":" + Set(cleared ?? c.Cleared) + ",\"bonus\":" + Set(bonus ?? c.BonusDone) + ",\"ups\":" + Set(ups ?? c.Upgrades) + "}");
+            Campaign.Parse("{\"gold\":" + Math.Max(0, gold ?? c.Gold) + ",\"cleared\":" + Set(cleared ?? c.Cleared) + ",\"bonus\":" + Set(bonus ?? c.BonusDone) + ",\"ups\":" + Set(ups ?? c.Upgrades) + ",\"seen\":" + Set(c.SeenRules) + "}");
 
         static string Set(IEnumerable<string> ids) => "{" + string.Join(",", ids.Select(id => "\"" + id + "\":true")) + "}";
 
         public static string[] FirstStages(int count) => Campaign.Stages.Take(count).Select(s => s.Id).ToArray();
+
+        // progression.md 23: a fresh campaign that won the first n stages, so gold is what those clears pay and no upgrades are bought.
+        public static Campaign Progress(int count, bool withBonus)
+        {
+            var c = new Campaign();
+            foreach (var s in Campaign.Stages.Take(count)) c.Finish(s, true, withBonus);
+            return c;
+        }
 
         // progression.md 19: every unit type on its n-th branch (1-based); types without that branch get none.
         public static string[] Branch(int n) => GameData.Types.Select(t => GameData.Branches(t.Key).ElementAtOrDefault(n - 1)?.Id).Where(id => id != null).ToArray();
@@ -25,7 +33,7 @@ namespace VampireSpawn.Game
         public static Stage TestStage(Stage from, bool deployAnywhere) => new Stage(from.Id,
             GameData.Types.Select(t => t.Key).ToArray(), NoCap, NoCap, 0, from.Goal, from.Bonus, from.Boss,
             deployAnywhere ? from.Map.Select(row => row.Replace('.', 'd')).ToArray() : from.Map,
-            from.Enemies, from.Sample, from.Spots, from.Hold, from.Escort, from.Triggers, from.Doors, from.Reinforcements);
+            from.Enemies, from.Sample, from.Spots, from.Hold, from.Escort, from.Triggers, from.Doors, from.Reinforcements, from.Looks);
     }
 }
 #endif

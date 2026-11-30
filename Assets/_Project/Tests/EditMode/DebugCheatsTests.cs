@@ -18,6 +18,21 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(c.StageOpen(3));
             Assert.AreEqual(0, DebugCheats.With(c, gold: -5).Gold);
             Assert.AreEqual(c.ToJson(), Campaign.Parse(c.ToJson()).ToJson(), "survives a save round trip");
+            c.SeeRule("turn");
+            CollectionAssert.AreEqual(new[] { "turn" }, DebugCheats.With(c, gold: 1).SeenRules, "seen rule cards kept");
+        }
+
+        [Test]
+        public void ProgressRestartsWithClearRewardsAndEmptyBarracks()
+        {
+            var s = Campaign.Stages;
+            var c = DebugCheats.Progress(2, withBonus: true);
+            Assert.AreEqual(s[0].Reward + s[1].Reward + s[0].Bonus.Gold + s[1].Bonus.Gold, c.Gold);
+            Assert.AreEqual(0, c.Upgrades.Count);
+            Assert.AreEqual(2, c.BonusDone.Count);
+            Assert.IsTrue(c.StageOpen(2));
+            Assert.IsFalse(c.StageOpen(3));
+            Assert.AreEqual(s[0].Reward, DebugCheats.Progress(1, withBonus: false).Gold);
         }
 
         [Test]
@@ -26,7 +41,7 @@ namespace VampireSpawn.Tests
             for (var n = 1; n <= 3; n++)
             {
                 var c = DebugCheats.With(new Campaign(), ups: DebugCheats.Branch(n));
-                foreach (var t in GameData.Types) Assert.AreEqual(GameData.Branches(t.Key)[n - 1], c.Chosen(t.Key), t.Key + " branch " + n);
+                foreach (var t in GameData.Types) Assert.IsTrue(c.Owns(GameData.Branches(t.Key)[n - 1]), t.Key + " branch " + n);
             }
         }
 

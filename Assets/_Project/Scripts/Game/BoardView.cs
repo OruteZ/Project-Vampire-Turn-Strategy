@@ -63,23 +63,29 @@ namespace VampireSpawn.Game
             Stage = stage;
             Board = new Board(stage.Map);
             Dress(stage.Id);
-            for (var r = 0; r < Board.Rows; r++)
-                for (var c = 0; c < Board.Cols; c++)
-                    BuildTile(new Hex(c, r));
+            foreach (var h in Board.Cells) BuildTile(h);
             BuildGrid();
+            if (art.overlay != null) RegionOutline.Create(this, "TorchRange", TorchRange());
             FitCamera();
         }
+
+        // battle-terrain.md 3-2: walkable cells a brazier lights; touching ranges merge into one border.
+        IEnumerable<Hex> TorchRange() =>
+            Board.Cells.Where(h => Board.Walkable(h) && (Board.At(h) == Terrain.Torch || Board.Neighbors(h).Any(n => Board.At(n) == Terrain.Torch)));
 
         void LateUpdate()
         {
             if (Board != null && viewCamera != null && (!Mathf.Approximately(viewCamera.aspect, fittedAspect) || frame != fittedFrame)) FitCamera();
         }
 
+        // The stage's night ambient before the moon tints it (battle-terrain.md 6).
+        public Color Ambient { get; private set; }
+
         // Scene-wide settings a prefab cannot hold, read from the stage's prefab (stage-dressing.md 4-10).
         void Light(StageDressing d)
         {
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = d.ambient;
+            RenderSettings.ambientLight = Ambient = BattleLight.Night(d.ambient);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = d.fog;
@@ -107,6 +113,7 @@ namespace VampireSpawn.Game
             dressing.name = "Dressing";
             Ground = dressing.GetComponentInChildren<UnityEngine.Terrain>();
             Light(dressing.GetComponent<StageDressing>());
+            if (dressing.transform.Find("Props") is Transform props) props.gameObject.AddComponent<SeeThrough>();
         }
 
         // battle-terrain.md 3: a faint draped outline on every walkable cell; light is left to the light sources (3-1).
@@ -118,23 +125,28 @@ namespace VampireSpawn.Game
             var lines = new HexLines(p => transform.InverseTransformPoint(OnHologram(transform.TransformPoint(p), 0.04f)));
             var r = art.hexSize;
             var drawn = new HashSet<Vector2Int>();
-            for (var row = 0; row < Board.Rows; row++)
-                for (var col = 0; col < Board.Cols; col++)
+            foreach (var h in Board.Cells.Where(Board.Walkable))
+            {
+                var c = Local(h, art.hexSize);
+                lines.Fill(c, r, Board.At(h) == Terrain.Rough ? new Color(0.38f, 0.30f, 0.20f, 0.22f) : Screens.Ui.Alpha(Screens.Ui.Steel, 0.07f));
+                for (var i = 0; i < 6; i++)
                 {
-                    var h = new Hex(col, row);
-                    if (!Board.Walkable(h)) continue;
-                    var c = Local(h, art.hexSize);
-                    if (Board.At(h) == Terrain.Rough) lines.Fill(c, r, new Color(0.38f, 0.30f, 0.20f, 0.22f));
-                    for (var i = 0; i < 6; i++)
-                    {
-                        var a = HexLines.Corner(c, r, i);
-                        var b = HexLines.Corner(c, r, i + 1);
-                        // A shared edge drawn twice doubles its alpha.
-                        var mid = (a + b) * 50f;
-                        if (drawn.Add(new Vector2Int(Mathf.RoundToInt(mid.x), Mathf.RoundToInt(mid.z))))
-                            lines.Segment(a, b, 0.05f * art.hexSize, Tint(Screens.Ui.Steel, 0.35f));
-                    }
+                    var a = HexLines.Corner(c, r, i);
+                    var b = HexLines.Corner(c, r, i + 1);
+                    // A shared edge drawn twice doubles its alpha.
+                    var mid = (a + b) * 50f;
+                    if (drawn.Add(new Vector2Int(Mathf.RoundToInt(mid.x), Mathf.RoundToInt(mid.z))))
+                        lines.Segment(a, b, 0.05f * art.hexSize, Screens.Ui.Alpha(Screens.Ui.Steel, 0.35f));
                 }
+            }
+            var theme = art.DressingTheme(Stage.Id);
+            foreach (var h in Board.Cells.Where(h => !Board.Walkable(h) && Board.Neighbors(h).Any(Board.Walkable)))
+            {
+                var c = Local(h, art.hexSize);
+                if (Board.At(h) == Terrain.Rock) lines.Fill(c, r, Screens.Ui.Alpha(Screens.Ui.Ink, 0.5f));
+                else if (Look(Stage, theme, h) != GapLook.Water)
+                    lines.Outline(c, r * 0.96f, 0.025f * art.hexSize, Screens.Ui.Alpha(Screens.Ui.Dim, 0.3f), 0.12f * art.hexSize, 0.1f * art.hexSize);
+            }
             var mesh = new Mesh { name = "Grid" };
             lines.Apply(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -142,8 +154,6 @@ namespace VampireSpawn.Game
             mr.sharedMaterial = art.overlay;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
-
-        static Color Tint(Color c, float a) { c.a = a; return c; }
 
         // stage-dressing.md 1-2, 1-3, 1-5, 3: a prop on every rock cell, and a ring of props up to Ring cells past the board; tall ones never on the camera (south) side.
         static bool IsDoor(Stage stage, Hex h) => stage.Doors.Any(d => d.Hexes.Contains(h));
@@ -163,7 +173,7 @@ namespace VampireSpawn.Game
         public static GameObject BuildDressing(ArtCatalog art, Stage stage)
         {
             var board = new Board(stage.Map);
-            var theme = art.Theme(stage.Id);
+            var theme = art.DressingTheme(stage.Id);
             var s = art.hexSize;
             var root = new GameObject(stage.Id);
             var look = root.AddComponent<StageDressing>();
@@ -174,12 +184,34 @@ namespace VampireSpawn.Game
             const int Ring = 4, RingX = 8;
             props.SetParent(root.transform, false);
 
+            if (theme != null && theme.bareFloor != null)
+            {
+                var first = Local(new Hex(0, 0), s);
+                var last = Local(new Hex(board.Cols - 1, board.Rows - 1), s);
+                var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Kill(floor.GetComponent<Collider>());
+                floor.name = "Floor";
+                floor.transform.SetParent(root.transform, false);
+                // Top face at TileTop, where Height() stands units when there is no Terrain.
+                floor.transform.localPosition = new Vector3((first.x + last.x) * 0.5f, art.tileHeight - 0.25f, (first.z + last.z) * 0.5f);
+                floor.transform.localScale = new Vector3(160f, 0.5f, 140f);
+                floor.GetComponent<MeshRenderer>().sharedMaterial = theme.bareFloor;
+                return root;
+            }
+
             var themed = theme != null && theme.blockers != null && theme.blockers.Length > 0;
             var blockers = themed ? theme.blockers : art.rockProps;
             for (var r = 0; r < board.Rows; r++)
                 for (var c = 0; c < board.Cols; c++)
                 {
                     var h = new Hex(c, r);
+                    if (board.At(h) == Terrain.Gap && Look(stage, theme, h) == GapLook.LowWall)
+                    {
+                        var low = theme != null && theme.lowWalls != null && theme.lowWalls.Length > 0 ? theme.lowWalls : art.lowWallProps;
+                        // Kept under unit height so the cell reads as something a shot clears.
+                        if (low != null && low.Length > 0) Place(low[(c * 7 + r * 13) % low.Length], props, Local(h, s) + Vector3.up * art.tileHeight, 1.6f * s, (c + r) % 2 * 180f, 0.6f * s, true);
+                        continue;
+                    }
                     if (board.At(h) != Terrain.Rock || blockers == null || blockers.Length == 0 || IsDoor(stage, h)) continue;
                     var yaw = themed && theme.alignBlockers ? (c + r) % 2 * 180f : (c * 53 + r * 97) % 360;
                     Place(blockers[(c * 7 + r * 13) % blockers.Length], props, Local(h, s) + Vector3.up * art.tileHeight, (themed ? theme.blockerWidth : 1.5f) * s, yaw, (themed ? 1.3f : 99f) * s, themed && theme.alignBlockers);
@@ -208,6 +240,12 @@ namespace VampireSpawn.Game
             return root;
         }
 
+        public static GapLook Look(Stage stage, BoardTheme theme, Hex h)
+        {
+            var ch = stage.Looks.Length > h.Row && stage.Looks[h.Row].Length > h.Col ? stage.Looks[h.Row][h.Col] : '.';
+            return ch == '~' ? GapLook.Water : ch == '_' ? GapLook.Pit : ch == '=' ? GapLook.LowWall : ch == '-' ? GapLook.Flat : theme != null ? theme.gap : GapLook.Pit;
+        }
+
         public void Clear()
         {
             for (var i = transform.childCount - 1; i >= 0; i--)
@@ -224,7 +262,7 @@ namespace VampireSpawn.Game
             RenderSettings.fog = false;
         }
 
-        static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
+        internal static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
         void BuildTile(Hex h)
         {
@@ -247,7 +285,7 @@ namespace VampireSpawn.Game
                     if (art.embers != null) Prop(art.embers, tile.transform, top + Vector3.up * art.hexSize * 0.7f, 0f, 0f);
                     // ponytail: guessed distances (full volume within 6 hexes, silent past 25); retune once the battle camera's height is heard.
                     Sound.Loop(tile, s => s.brazier, art.hexSize * 6f, art.hexSize * 25f);
-                    AddLight(tile.transform, top + Vector3.up * art.hexSize * 1.2f, LightType.Point, art.torchLight, 2.5f, art.hexSize * 4f);
+                    AddLight(tile.transform, top + Vector3.up * art.hexSize * 1.2f, LightType.Point, art.torchLight, 5f, art.hexSize * 4f);
                     break;
                 case Terrain.Sun:
                     // battle-terrain.md 3-1: a narrow spot from high above whose hard-edged disc covers just this cell.
@@ -331,11 +369,7 @@ namespace VampireSpawn.Game
             go.name = prefab.name;
             go.transform.position = at;
             go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-            if (fitWidth <= 0f) return go;
-            var renderers = go.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0) return go;
-            var b = renderers[0].bounds;
-            foreach (var r in renderers) b.Encapsulate(r.bounds);
+            if (fitWidth <= 0f || !Drawn(go.transform, out var b)) return go;
             var size = Mathf.Max(b.size.x, b.size.z);
             if (size <= 0.001f) return go;
             var byWidth = fitWidth / size;
@@ -343,6 +377,15 @@ namespace VampireSpawn.Game
             var k = Mathf.Min(byWidth, byHeight);
             go.transform.localScale = Vector3.Scale(go.transform.localScale, stretch && b.size.x > 0.001f ? new Vector3(fitWidth / b.size.x, k, k) : Vector3.one * k);
             return go;
+        }
+
+        // World bounds of every renderer under root; false when it draws nothing.
+        internal static bool Drawn(Transform root, out Bounds b)
+        {
+            var rs = root.GetComponentsInChildren<Renderer>();
+            b = rs.Length > 0 ? rs[0].bounds : default;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            return rs.Length > 0;
         }
 
         // Out of play mode (baking) keep the prefab link, so a baked stage or map can swap or update a prop later.
@@ -373,9 +416,9 @@ namespace VampireSpawn.Game
             var a = HexToWorld(new Hex(0, 0));
             var b = HexToWorld(new Hex(Board.Cols - 1, Board.Rows - 1));
             var center = (a + b) * 0.5f + Vector3.back * art.hexSize * 0.6f;
-            var span = Mathf.Max(Mathf.Abs(b.x - a.x), Mathf.Abs(b.z - a.z) * 1.6f) + art.hexSize * 2f;
             var pitch = 55f;
-            var distance = span * 0.5f / Mathf.Tan(viewCamera.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.8f / Mathf.Max(0.1f, frame.height);
+            // Start too close and back off in small steps, so the fit ends where the first cell corner touches the frame.
+            var distance = Vector3.Distance(a, b) * 0.3f;
             var rot = Quaternion.Euler(pitch, 0f, 0f);
             viewCamera.transform.rotation = rot;
             fittedAspect = viewCamera.aspect;
@@ -386,14 +429,22 @@ namespace VampireSpawn.Game
             p[0, 2] = -2f * (frame.center.x - 0.5f);
             p[1, 2] = -2f * (frame.center.y - 0.5f);
             viewCamera.projectionMatrix = p;
-            // A narrow frame (4:3, 5:4) crops the near rows sideways under perspective, so back off until every board corner is inside it.
-            var h = art.hexSize;
-            var corners = new[] { a + new Vector3(-h, 0f, h), new Vector3(b.x + h, 0f, a.z + h), new Vector3(a.x - h, 0f, b.z - h), b + new Vector3(h, 0f, -h) };
-            for (var i = 0; i < 60; i++)
+            var corners = Board.Cells.SelectMany(c => Enumerable.Range(0, 6).Select(i => HexLines.Corner(HexToWorld(c), art.hexSize, i))).ToArray();
+            var depth = Mathf.Abs(b.z - a.z) + art.hexSize * 2f;
+            for (var pass = 0; ; pass++)
             {
-                viewCamera.transform.position = center - rot * Vector3.forward * distance;
-                if (System.Array.TrueForAll(corners, c => frame.Contains(viewCamera.WorldToViewportPoint(c)))) break;
-                distance *= 1.04f;
+                distance = Vector3.Distance(a, b) * 0.3f;
+                for (var i = 0; i < 300; i++)
+                {
+                    viewCamera.transform.position = center - rot * Vector3.forward * distance;
+                    if (System.Array.TrueForAll(corners, c => frame.Contains(viewCamera.WorldToViewportPoint(c)))) break;
+                    distance *= 1.01f;
+                }
+                if (pass == 3) break;
+                // Perspective draws the near rows larger, so the fitted board sits off the frame's centre: slide the look point to even the gaps and fit again.
+                float lo = 1f, hi = 0f;
+                foreach (var c in corners) { var y = viewCamera.WorldToViewportPoint(c).y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+                center.z += ((lo + hi) * 0.5f - frame.center.y) / Mathf.Max(0.01f, hi - lo) * depth;
             }
             BasePosition = viewCamera.transform.position;
             BaseLook = center;

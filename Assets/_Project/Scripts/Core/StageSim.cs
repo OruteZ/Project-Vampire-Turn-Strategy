@@ -34,14 +34,14 @@ namespace VampireSpawn.Core
             return sb.ToString();
         }
 
-        public static Run Play(Stage stage)
+        public static Run Play(Stage stage, IEnumerable<string> owned = null, IEnumerable<Placement> formation = null)
         {
-            var b = new Battle(stage);
+            var b = new Battle(stage, owned, formation);
             b.Start();
             var peak = b.Enemies.Count();
             while ((b.Phase == Phase.Player || b.Reinforcing) && b.Turn <= TurnCap)
             {
-                if (b.Reinforcing) Reinforce(b);
+                if (b.Reinforcing) { Reinforce(b); b.Start(); }
                 foreach (var u in b.Units.Where(x => x.Side == Side.Ally).ToList())
                     if (b.Phase == Phase.Player && b.Units.Contains(u)) Act(b, u);
                 if (b.Phase != Phase.Player) break;
@@ -52,16 +52,18 @@ namespace VampireSpawn.Core
             return new Run(stage.Id, won, b.Ending, b.Turn, b.Stats.Lost, b.Stats.Risen, b.MinionsKilled, peak);
         }
 
-        // docs/systems/reinforce.md: fill the open hexes with the dearest type that still fits, then carry on.
-        static void Reinforce(Battle b)
+        // docs/systems/reinforce.md: fill the open hexes with the dearest type that still fits. Returns what it placed.
+        public static List<Placement> Reinforce(Battle b)
         {
-            var cells = Enumerable.Range(0, b.Board.Rows).SelectMany(r => Enumerable.Range(0, b.Board.Cols).Select(c => new Hex(c, r))).Where(b.InDeploy);
-            foreach (var h in cells)
+            var placed = new List<Placement>();
+            foreach (var h in b.Board.Cells.Where(b.InDeploy))
             {
-                var kind = b.Stage.Units.Select(GameData.Type).OrderByDescending(t => t.Pop).Select(t => t.Key).FirstOrDefault(k => b.UnitAt(h) == null && b.Place(k, h).Ok);
-                if (kind == null && b.UnitAt(h) == null) break;
+                if (b.UnitAt(h) != null) continue;
+                var kind = b.Stage.Units.Select(GameData.Type).OrderByDescending(t => t.Pop).Select(t => t.Key).FirstOrDefault(k => b.Place(k, h).Ok);
+                if (kind == null) break;
+                placed.Add(new Placement(kind, h.Col, h.Row));
             }
-            b.Start();
+            return placed;
         }
 
         // Attack what it can reach, else walk toward the nearest awake enemy (the escort walks to its nearest destination), then attack again if now in reach.
@@ -90,7 +92,7 @@ namespace VampireSpawn.Core
         static bool TryHit(Battle b, Unit u)
         {
             if (u.Acted) return false;
-            var t = b.Enemies.Where(e => !e.Asleep && Hex.Distance(u.Pos, e.Pos) <= u.Rng).OrderBy(e => e.Hp).FirstOrDefault();
+            var t = b.Enemies.Where(e => !e.Asleep && b.InRange(u, u.Pos, e.Pos)).OrderBy(e => e.Hp).FirstOrDefault();
             return t != null && b.Attack(u.Id, t.Id).Ok;
         }
 
@@ -100,8 +102,10 @@ namespace VampireSpawn.Core
             var reach = b.Reach(u);
             var ok = reach.Keys.Where(h => u.Role == Role.Escort || Allowed(b, h)).ToList();
             if (ok.Count == 0) return;
-            var best = ok.OrderBy(h => Hex.Distance(h, goal)).ThenBy(h => reach[h]).First();
-            if (best != u.Pos && Hex.Distance(best, goal) < Hex.Distance(u.Pos, goal)) b.Move(u.Id, best);
+            var field = b.Board.DistField(new[] { goal }, Side.Ally, b.OccupantAt);
+            int Left(Hex h) => field.TryGetValue(h, out var d) ? d : 1000 + Hex.Distance(h, goal);
+            var best = ok.OrderBy(Left).ThenBy(h => reach[h]).First();
+            if (best != u.Pos && Left(best) < Left(u.Pos)) b.Move(u.Id, best);
         }
     }
 }

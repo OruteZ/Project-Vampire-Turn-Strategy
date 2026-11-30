@@ -14,14 +14,16 @@ namespace VampireSpawn.Core
         public static string New(string stage, string formation = null)
         {
             var s = GameData.Stages.First(x => x.Id == stage);
-            var f = formation?.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(p =>
-            {
-                var a = p.Split('@'); var h = ParseHex(a[1]);
-                return new Placement(a[0], h.Col, h.Row);
-            }).ToArray();
-            B = new Battle(s, null, f);
+            B = new Battle(s, null, formation == null ? null : Formation(formation));
             return State();
         }
+
+        // "kind@c,r kind@c,r"
+        public static Placement[] Formation(string s) => s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(p =>
+        {
+            var a = p.Split('@'); var h = ParseHex(a[1]);
+            return new Placement(a[0], h.Col, h.Row);
+        }).ToArray();
 
         static Hex ParseHex(string s) { var a = s.Split(','); return new Hex(int.Parse(a[0]), int.Parse(a[1])); }
 
@@ -42,6 +44,7 @@ namespace VampireSpawn.Core
                     case "b": r = B.Bury(int.Parse(c[1]), int.Parse(c[2])); break;
                     case "h": r = B.Mend(int.Parse(c[1]), int.Parse(c[2])); break;
                     case "w": r = B.Wait(int.Parse(c[1])); break;
+                    case "t": r = B.SetTrap(int.Parse(c[1]), ParseHex(c[2])); break;
                     case "p": r = B.Place(c[1], ParseHex(c[2])); break;
                     case "r": r = B.Recall(int.Parse(c[1])); break;
                     case "go": r = B.Start(); break;
@@ -84,7 +87,7 @@ namespace VampireSpawn.Core
                     var u = B.UnitAt(h);
                     sb.Append(u != null ? Glyph(u) : B.CorpseAt(h) != null ? '%' : B.Board.At(h) switch
                     {
-                        Terrain.Rock => '#', Terrain.Water => '~', Terrain.Void => '_', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
+                        Terrain.Rock => '#', Terrain.Gap => '_', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
                         _ => B.InDeploy(h) ? 'd' : B.Board.Lit(h) ? ':' : '.',
                     });
                 }
@@ -107,7 +110,7 @@ namespace VampireSpawn.Core
             sb.Append($"turn {B.Turn} phase {B.Phase}{(B.Reinforcing ? "(reinforce)" : "")} moon {B.Moon}/{Rules.MoonMax} eat={B.EatTarget} pop {B.Used(t => t.Pop)}/{B.PopCap} killed {B.MinionsKilled} lost {B.Stats.Lost} risen {B.Stats.Risen} end={B.Ending}\n");
             foreach (var u in B.Units.OrderBy(u => u.Side).ThenBy(u => u.Id))
                 sb.Append($"{(u.Side == Side.Ally ? "ALLY " : "ENEMY")} {u.Id,3} {u.Kind,-14} {u.Pos,-6} hp {u.Hp}/{u.MaxHp} atk {u.Atk} def {u.Def} mov {u.Mov} rng {u.Rng}" +
-                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert.ToString() : "") : "") + (u.JustArrived ? " arrived" : "") + (u.JustRisen ? " risen" : ""))}\n");
+                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (u.JustArrived ? " arrived" : "") + (u.JustRisen ? " risen" : ""))}\n");
             foreach (var c in B.Corpses) sb.Append($"CORPSE {c.Id} {c.Type} {c.Pos} hp {c.MaxHp} atk {c.Atk}\n");
             return sb.ToString();
         }
@@ -127,13 +130,9 @@ namespace VampireSpawn.Core
                 var from = e.Stance == Stance.Hold ? new[] { e.Pos } : B.Reach(e).Keys.Where(h => h == e.Pos || B.OccupantAt(h) == Occupant.Empty).ToArray();
                 var seen = new HashSet<Hex>();
                 foreach (var f in from)
-                    for (var r = 0; r < B.Board.Rows; r++)
-                        for (var c = 0; c < B.Board.Cols; c++)
-                        {
-                            var h = new Hex(c, r);
-                            if (Hex.Distance(f, h) <= e.Rng && B.Board.Walkable(h) && seen.Add(h))
-                                hits[h] = hits.TryGetValue(h, out var x) ? (x.n + 1, x.atk + e.Atk) : (1, e.Atk);
-                        }
+                    foreach (var h in B.Board.Cells)
+                        if (B.InRange(e, f, h) && B.Board.Walkable(h) && seen.Add(h))
+                            hits[h] = hits.TryGetValue(h, out var x) ? (x.n + 1, x.atk + e.Atk) : (1, e.Atk);
             }
             var sb = new StringBuilder("threat (count of enemies that could hit each hex next phase; guards asleep not counted)\n    ");
             for (var c = 0; c < B.Board.Cols; c++) sb.Append(c % 10);

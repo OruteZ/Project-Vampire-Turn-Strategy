@@ -30,7 +30,7 @@ namespace VampireSpawn.Core
         public static BattleEvent Log(Message text, string style) => new BattleEvent(BattleEventKind.Log, text: text, style: style);
         public static BattleEvent Banner(BannerKind kind, Message text) =>
             new BattleEvent(BattleEventKind.Banner, text: text, style: kind == BannerKind.PlayerTurn ? "player" : "enemy", value: (int)kind);
-        public static BattleEvent Walk(int unitId, IReadOnlyList<Hex> path) => new BattleEvent(BattleEventKind.Walk, unitId, path: path);
+        public static BattleEvent Walk(int unitId, IReadOnlyList<Hex> path, Hex from) => new BattleEvent(BattleEventKind.Walk, unitId, path: path, at: from);
         public static BattleEvent Popup(int unitId, PopupKind kind, Message text) =>
             new BattleEvent(BattleEventKind.Popup, unitId, text, kind == PopupKind.Damage ? "dmg" : kind == PopupKind.Drain ? "blood" : "heal", value: (int)kind);
         public static BattleEvent Hit(int unitId, int attackerId, int damage = 0) => new BattleEvent(BattleEventKind.Hit, unitId, otherId: attackerId, value: damage);
@@ -46,16 +46,71 @@ namespace VampireSpawn.Core
         public static BattleEvent Shifted(int unitId, bool wolf) => new BattleEvent(BattleEventKind.Shifted, unitId, value: wolf ? 1 : 0);
         public static BattleEvent MoonChanged(int moon) => new BattleEvent(BattleEventKind.MoonChanged, value: moon);
 
-        public override string ToString() => Format(m => m.ToString());
-
-        public string Format(System.Func<Message, string> text) => Kind switch
+        // docs/art/battle-camera.md 4-1: how many walks from start can play at once (consecutive, no shared hex); 0 if start is not a walk.
+        public static int WalkRun(IReadOnlyList<BattleEvent> events, int start)
         {
-            BattleEventKind.Log => "log|" + text(Text) + "|" + Style,
-            BattleEventKind.Banner => "banner|" + text(Text) + "|" + Style,
+            var used = new HashSet<Hex>();
+            var n = 0;
+            for (var i = start; i < events.Count && events[i].Kind == BattleEventKind.Walk; i++, n++)
+            {
+                var hexes = new List<Hex>(events[i].Path) { events[i].At };
+                if (n > 0 && hexes.Exists(used.Contains)) break;
+                used.UnionWith(hexes);
+            }
+            return n;
+        }
+
+        // docs/art/battle-camera.md 4-2: walks play before the attack events they can skip; a walk tangled with them stays and walls the rest.
+        public static List<BattleEvent> MovesFirst(IReadOnlyList<BattleEvent> events)
+        {
+            var result = new List<BattleEvent>(events.Count);
+            var pinned = new HashSet<int>();
+            var at = 0;
+            for (var i = 0; i < events.Count; i++)
+            {
+                var e = events[i];
+                if (e.Kind != BattleEventKind.Walk)
+                {
+                    result.Add(e);
+                    if (!Skippable(e.Kind) || pinned.Contains(e.UnitId)) at = result.Count;
+                    continue;
+                }
+                if (CanSkip(events, i, result, at)) result.Insert(at++, e);
+                else { result.Add(e); pinned.Add(e.UnitId); at = result.Count; }
+            }
+            return result;
+        }
+
+        static bool Skippable(BattleEventKind k) => k is BattleEventKind.Log or BattleEventKind.Hint or BattleEventKind.Hit
+            or BattleEventKind.HpChanged or BattleEventKind.Popup or BattleEventKind.Died or BattleEventKind.CorpseLeft;
+
+        static bool CanSkip(IReadOnlyList<BattleEvent> events, int i, List<BattleEvent> result, int at)
+        {
+            var w = events[i];
+            for (var j = i + 1; j < events.Count; j++)
+            {
+                if (events[j].Kind == BattleEventKind.Log) continue;
+                if (events[j].Kind != BattleEventKind.Walk && events[j].UnitId == w.UnitId) return false;
+                break;
+            }
+            var hexes = new HashSet<Hex>(w.Path) { w.At };
+            for (var j = at; j < result.Count; j++)
+            {
+                var s = result[j];
+                if (s.UnitId == w.UnitId || (s.Kind == BattleEventKind.Hit && s.OtherId == w.UnitId)) return false;
+                if ((s.Kind == BattleEventKind.Died || s.Kind == BattleEventKind.CorpseLeft) && hexes.Contains(s.At)) return false;
+            }
+            return true;
+        }
+
+        public override string ToString() => Kind switch
+        {
+            BattleEventKind.Log => "log|" + Text + "|" + Style,
+            BattleEventKind.Banner => "banner|" + Text + "|" + Style,
             BattleEventKind.Walk => "walk|" + UnitId + "|" + string.Join(" ", Path),
-            BattleEventKind.Popup => "popup|" + UnitId + "|" + text(Text) + "|" + Style,
+            BattleEventKind.Popup => "popup|" + UnitId + "|" + Text + "|" + Style,
             BattleEventKind.Hit => "hit|" + UnitId,
-            BattleEventKind.Hint => "hint|" + text(Text),
+            BattleEventKind.Hint => "hint|" + Text,
             BattleEventKind.Died => "died|" + UnitId + "|" + At,
             BattleEventKind.CorpseLeft => "corpse|" + UnitId + "|" + At,
             BattleEventKind.Rose => "rose|" + UnitId + "|" + OtherId + "|" + At,

@@ -3,9 +3,9 @@ using System.Linq;
 
 namespace VampireSpawn.Core
 {
-    public enum SelectMode { Act, Execute, Mend }
+    public enum SelectMode { Act, Execute, Mend, Trap }
 
-    public enum Mark { Deploy, Move, Atk, Exec, Sel, MarkZone, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce }
+    public enum Mark { Deploy, Move, Atk, Exec, Sel, MarkZone, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, Trap, TrapSpot }
 
     public readonly struct MarkedHex
     {
@@ -20,6 +20,7 @@ namespace VampireSpawn.Core
         public Message VampireLabel;
         public Hex? Target;
         public Message TargetLabel;
+        public bool Safe;
     }
 
     // Click and selection state of the battle screen. Threat cells are not drawn: docs/ui/battle-hud.md 1-4.
@@ -49,6 +50,8 @@ namespace VampireSpawn.Core
 
         void Inspect(Unit u) { InspectUnit = u?.Id; InspectCorpse = null; }
 
+        void Deselect() { Selected = null; Inspect(null); Mode = SelectMode.Act; }
+
         CommandResult After(CommandResult r)
         {
             if (Selected is int id && Battle.Find(id) == null) Selected = null;
@@ -76,7 +79,7 @@ namespace VampireSpawn.Core
             {
                 if (Mode == SelectMode.Execute)
                 {
-                    if (u != null && u.Role == Role.Ally && u != sel && Hex.Distance(sel.Pos, u.Pos) <= sel.Rng) return After(Battle.Execute(sel.Id, u.Id));
+                    if (u != null && u.Role == Role.Ally && u != sel && Battle.InRange(sel, sel.Pos, u.Pos)) return After(Battle.Execute(sel.Id, u.Id));
                     Mode = SelectMode.Act;
                     return Nothing;
                 }
@@ -85,14 +88,19 @@ namespace VampireSpawn.Core
                     Mode = SelectMode.Act;
                     return Battle.CanMend(sel, u) ? After(Battle.Mend(sel.Id, u.Id)) : Nothing;
                 }
+                if (Mode == SelectMode.Trap)
+                {
+                    Mode = SelectMode.Act;
+                    return Battle.CanTrap(sel, h) ? After(Battle.SetTrap(sel.Id, h)) : Nothing;
+                }
                 if (co != null && Battle.CanBury(sel, co)) return After(Battle.Bury(sel.Id, co.Id));
-                if (u != null && u.Side == Side.Enemy && !u.Asleep && Hex.Distance(sel.Pos, u.Pos) <= sel.Rng) return After(Battle.Attack(sel.Id, u.Id));
+                if (u != null && u.Side == Side.Enemy && !u.Asleep && Battle.InRange(sel, sel.Pos, u.Pos)) return After(Battle.Attack(sel.Id, u.Id));
                 if (!sel.Moved && u == null && co == null && Battle.Reach(sel).ContainsKey(h)) return After(Battle.Move(sel.Id, h));
             }
             if (u != null && u.Side == Side.Ally) { Selected = u.Acted ? (int?)null : u.Id; Inspect(u); Mode = SelectMode.Act; }
             else if (u != null) Inspect(u);
             else if (co != null) { InspectUnit = null; InspectCorpse = co.Id; }
-            else { Selected = null; Inspect(null); Mode = SelectMode.Act; }
+            else Deselect();
             return Nothing;
         }
 
@@ -100,16 +108,17 @@ namespace VampireSpawn.Core
         {
             if (Battle.Phase != Phase.Player) return;
             Flash = default;
-            Selected = null;
-            Inspect(null);
-            Mode = SelectMode.Act;
+            Deselect();
         }
 
         public void Pick(string kind) { Flash = default; DeployType = kind; }
 
-        public void ToggleExecute() { if (SelectedUnit?.Role == Role.Escort) return; Flash = default; Mode = Mode == SelectMode.Execute ? SelectMode.Act : SelectMode.Execute; }
-
-        public void ToggleMend() { Flash = default; Mode = Mode == SelectMode.Mend ? SelectMode.Act : SelectMode.Mend; }
+        public void Toggle(SelectMode mode)
+        {
+            if (mode == SelectMode.Execute && SelectedUnit?.Role == Role.Escort) return;
+            Flash = default;
+            Mode = Mode == mode ? SelectMode.Act : mode;
+        }
 
         public void ClearMode() { Flash = default; Mode = SelectMode.Act; }
 
@@ -121,6 +130,15 @@ namespace VampireSpawn.Core
             var r = Battle.Wait(s.Id);
             Selected = null;
             Mode = SelectMode.Act;
+            return r;
+        }
+
+        public CommandResult Undo()
+        {
+            Flash = default;
+            var id = Battle.UndoUnit;
+            var r = Battle.UndoMove();
+            if (r.Ok) { Selected = id; Inspect(Battle.Find(id.Value)); Mode = SelectMode.Act; }
             return r;
         }
 
@@ -136,9 +154,7 @@ namespace VampireSpawn.Core
         {
             Flash = default;
             if (Battle.Phase != Phase.Player) return Nothing;
-            Selected = null;
-            Inspect(null);
-            Mode = SelectMode.Act;
+            Deselect();
             return After(Battle.EndTurn());
         }
 
@@ -161,10 +177,10 @@ namespace VampireSpawn.Core
             return r;
         }
 
-        public CommandResult ClearAllies()
+        public CommandResult ClearAllies(string kind = null)
         {
             Flash = default;
-            var r = Battle.ClearAllies();
+            var r = Battle.ClearAllies(kind);
             if (r.Ok) Inspect(null);
             return r;
         }
@@ -183,14 +199,9 @@ namespace VampireSpawn.Core
             if (sel == null) return new Message("hint.select");
             if (Mode == SelectMode.Execute) return new Message("hint.execute");
             if (Mode == SelectMode.Mend) return new Message("hint.mend");
+            if (Mode == SelectMode.Trap) return new Message("hint.trap");
             if (sel.Acted) return new Message("hint.acted");
             return new Message(sel.Moved ? "hint.attack" : "hint.moveAttack");
-        }
-
-        IEnumerable<Hex> Cells()
-        {
-            for (var r = 0; r < Battle.Board.Rows; r++)
-                for (var c = 0; c < Battle.Board.Cols; c++) yield return new Hex(c, r);
         }
 
         public List<MarkedHex> Overlay()
@@ -199,10 +210,11 @@ namespace VampireSpawn.Core
             var b = Battle;
             o.AddRange(b.Stage.Spots.Select(h => new MarkedHex(b.Stage.Goal == Goal.Defense ? Mark.Hold : Mark.Goal, h)));
             o.AddRange(b.Pending.Select(p => new MarkedHex(Mark.Arrive, new Hex(p.Col, p.Row))));
-            if (!b.Reinforcing) o.AddRange(b.Upcoming.SelectMany(r => r.Hexes).Select(h => new MarkedHex(Mark.Reinforce, h)));
+            o.AddRange(b.Traps.Select(t => new MarkedHex(Mark.Trap, t.Pos)));
+            if (!b.Reinforcing && b.Phase != Phase.Deploy) o.AddRange(b.Upcoming.SelectMany(r => r.Hexes).Select(h => new MarkedHex(Mark.Reinforce, h)));
             o.AddRange(b.Stage.Triggers.Where(t => t.Kind == TriggerKind.Reach && !b.Fired(t.Id)).SelectMany(t => t.Hexes).Select(h => new MarkedHex(Mark.Trigger, h)));
             o.AddRange(b.Stage.Doors.SelectMany(d => d.Hexes).Where(h => b.Board.At(h) == Terrain.Rock).Select(h => new MarkedHex(Mark.Arrive, h)));
-            if (b.Phase == Phase.Deploy) o.AddRange(Cells().Where(b.InDeploy).Select(h => new MarkedHex(Mark.Deploy, h)));
+            if (b.Phase == Phase.Deploy) o.AddRange(b.Board.Cells.Where(b.InDeploy).Select(h => new MarkedHex(Mark.Deploy, h)));
             var sel = SelectedUnit;
             if (sel != null && b.Phase == Phase.Player)
             {
@@ -211,12 +223,14 @@ namespace VampireSpawn.Core
                 if (!sel.Acted)
                 {
                     if (Mode == SelectMode.Execute)
-                        o.AddRange(b.Allies.Where(a => a != sel && Hex.Distance(sel.Pos, a.Pos) <= sel.Rng).Select(a => new MarkedHex(Mark.Exec, a.Pos)));
+                        o.AddRange(b.Allies.Where(a => a != sel && b.InRange(sel, sel.Pos, a.Pos)).Select(a => new MarkedHex(Mark.Exec, a.Pos)));
+                    else if (Mode == SelectMode.Trap)
+                        o.AddRange(b.Board.Neighbors(sel.Pos).Where(h => b.CanTrap(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
                     else if (Mode == SelectMode.Mend)
                         o.AddRange(b.Units.Where(a => b.CanMend(sel, a)).Select(a => new MarkedHex(Mark.Mend, a.Pos)));
                     else
                     {
-                        o.AddRange(b.Enemies.Where(e => !e.Asleep && Hex.Distance(sel.Pos, e.Pos) <= sel.Rng).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
+                        o.AddRange(b.Enemies.Where(e => !e.Asleep && b.InRange(sel, sel.Pos, e.Pos)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
                         o.AddRange(b.Corpses.Where(c => b.CanBury(sel, c)).Select(c => new MarkedHex(Mark.Bury, c.Pos)));
                     }
                 }
@@ -226,10 +240,20 @@ namespace VampireSpawn.Core
             if (moon != null)
             {
                 var v = b.Vampire;
-                o.AddRange(Cells().Where(h => b.Board.Walkable(h) && Hex.Distance(v.Pos, h) <= Rules.EatRange && h != v.Pos).Select(h => new MarkedHex(Mark.MarkZone, h)));
+                o.AddRange(b.Board.Cells.Where(h => b.Board.Walkable(h) && Hex.Distance(v.Pos, h) <= Rules.EatRange && h != v.Pos).Select(h => new MarkedHex(Mark.MarkZone, h)));
                 if (moon.Target is Hex t) o.Add(new MarkedHex(moon.TargetLabel.Key == "moon.target" ? Mark.Target : Mark.Exec, t));
             }
             return o;
+        }
+
+        // docs/art/ui-style.md 8-6: Clear is false when the shot cannot be taken from where the unit stands.
+        public (Hex From, Hex To, bool Clear)? AimAt(Hex? hover)
+        {
+            var sel = SelectedUnit;
+            if (!(hover is Hex h) || sel == null || sel.Rng < 2 || sel.Acted || Mode != SelectMode.Act || Battle.Phase != Phase.Player) return null;
+            var t = Battle.UnitAt(h);
+            if (t == null || t.Side != Side.Enemy) return null;
+            return (sel.Pos, h, !t.Asleep && Battle.InRange(sel, sel.Pos, h));
         }
 
         public MoonMark Moon()
@@ -243,6 +267,7 @@ namespace VampireSpawn.Core
             {
                 var safe = Hex.Distance(v.Pos, t.Pos) > Rules.EatRange || b.Board.Lit(t.Pos);
                 m.Target = t.Pos;
+                m.Safe = safe;
                 m.TargetLabel = new Message(safe ? "moon.safe" : "moon.target");
             }
             return m;

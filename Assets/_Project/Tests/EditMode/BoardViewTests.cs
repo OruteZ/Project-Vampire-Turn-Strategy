@@ -26,23 +26,26 @@ namespace VampireSpawn.Tests
                 view.Show(stage);
                 var children = Enumerable.Range(0, go.transform.childCount).Select(k => go.transform.GetChild(k)).ToList();
                 Assert.AreEqual(1, children.Count(c => c.name == "Dressing"), stage.Id + " baked dressing (stage-dressing.md 4-6)");
-                Assert.IsNotNull(view.Ground, stage.Id + " terrain (battle-terrain.md 1-1)");
+                var bare = view.art.DressingTheme(stage.Id)?.bareFloor != null;
+                Assert.AreEqual(!bare, view.Ground != null, stage.Id + " terrain unless a bare blockout floor (battle-terrain.md 1-1, stage-dressing.md 6)");
                 var look = view.art.Dressing(stage.Id).GetComponent<StageDressing>();
                 Assert.AreEqual(look.fog, RenderSettings.fogColor, stage.Id + " fog from the stage prefab (stage-dressing.md 4-10)");
-                Assert.AreEqual(look.ambient, RenderSettings.ambientLight, stage.Id + " ambient from the stage prefab");
-                Assert.AreEqual(stage.Map.Any(line => line.Contains("~")), view.art.Dressing(stage.Id).transform.Find("Water") != null, stage.Id + " water plane only where the stage has water (battle-terrain.md 2-2)");
+                Assert.AreEqual(BattleLight.Night(look.ambient), RenderSettings.ambientLight, stage.Id + " night ambient from the stage prefab (battle-terrain.md 6)");
+                var board = new Board(stage.Map);
+                bool Wet(Hex h) => board.At(h) == Terrain.Gap && BoardView.Look(stage, view.art.DressingTheme(stage.Id), h) == GapLook.Water;
+                var every = Enumerable.Range(0, board.Rows).SelectMany(r => Enumerable.Range(0, board.Cols).Select(c => new Hex(c, r)));
+                Assert.AreEqual(!bare && every.Any(Wet), view.art.Dressing(stage.Id).transform.Find("Water") != null, stage.Id + " water plane only where the stage has water (battle-terrain.md 2-2)");
                 var tiles = children.Where(c => c.name.StartsWith("Tile ")).ToList();
                 var theme = view.art.Theme(stage.Id);
                 CollectionAssert.Contains(theme.stages, stage.Id, stage.Id + " has its own theme (stage-dressing.md 2)");
                 Assert.AreEqual(stage.Map.Sum(line => line.Length), tiles.Count, stage.Id + " tile count");
-                var board = new Board(stage.Map);
                 foreach (var t in tiles)
                 {
                     var parts = t.name.Split(' ');
                     var h = new Hex(int.Parse(parts[1].Split(',')[0]), int.Parse(parts[1].Split(',')[1]));
                     var terrain = board.At(h);
                     Assert.AreEqual(terrain.ToString(), parts[2], stage.Id + " " + t.name);
-                    if (terrain != Terrain.Water) Assert.AreEqual(view.Stand(h).y, t.position.y, 0.001f, stage.Id + " " + t.name + " stands on the terrain");
+                    if (!Wet(h)) Assert.AreEqual(view.Stand(h).y, t.position.y, 0.001f, stage.Id + " " + t.name + " stands on the terrain");
                     Assert.AreEqual(terrain == Terrain.Torch, t.Cast<Transform>().Any(c => c.name == view.art.brazier.name), stage.Id + " brazier on " + t.name + " only on torch");
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Sun, t.GetComponentInChildren<Light>() != null, stage.Id + " light on " + t.name);
                 }
@@ -50,8 +53,11 @@ namespace VampireSpawn.Tests
                 var cells = Enumerable.Range(0, board.Rows).SelectMany(r => Enumerable.Range(0, board.Cols).Select(c => new Hex(c, r))).Where(board.Walkable).ToList();
                 var shared = cells.Sum(x => board.Neighbors(x).Count(board.Walkable)) / 2;
                 var grid = children.Single(c => c.name == "Grid").GetComponent<MeshFilter>().sharedMesh;
-                var fills = cells.Count(x => board.At(x) == Terrain.Rough);
-                Assert.AreEqual((cells.Count * 6 - shared) * 4 * 4 + fills * 6 * 4 * 3, grid.vertexCount, stage.Id + " grid vertices");
+                // Every walkable cell and every wall beside one is filled; a dry gap beside one gets 5 one-piece dashes per edge.
+                var edge = every.Where(x => !board.Walkable(x) && board.Neighbors(x).Any(board.Walkable)).ToList();
+                var fills = cells.Count + edge.Count(x => board.At(x) == Terrain.Rock);
+                var dashed = edge.Count(x => board.At(x) == Terrain.Gap && !Wet(x));
+                Assert.AreEqual((cells.Count * 6 - shared) * 4 * 4 + fills * 6 * 4 * 3 + dashed * 6 * 5 * 4, grid.vertexCount, stage.Id + " grid vertices");
                 Assert.GreaterOrEqual(grid.vertices.Min(v => v.y), BoardView.HologramRise + 0.04f - 0.001f, stage.Id + " grid never dips below the hologram floor (battle-terrain.md 3)");
             }
             finally

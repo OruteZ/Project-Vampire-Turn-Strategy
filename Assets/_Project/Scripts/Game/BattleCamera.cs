@@ -16,20 +16,22 @@ namespace VampireSpawn.Game
 
         struct Shot
         {
-            public float Pan, Zoom, Saturation, Vignette;
-            public Shot(float pan, float zoom, float saturation = 0f, float vignette = 0f) { Pan = pan; Zoom = zoom; Saturation = saturation; Vignette = vignette; }
+            public float Pan, Zoom, Saturation, Vignette, Orbit, Low;
+            public Shot(float pan, float zoom, float saturation = 0f, float vignette = 0f, float orbit = 0f, float low = 0f)
+            { Pan = pan; Zoom = zoom; Saturation = saturation; Vignette = vignette; Orbit = orbit; Low = low; }
         }
 
-        static readonly Shot Rise = new Shot(0.6f, 0.35f, -60f), RiseChain = new Shot(0.6f, 0.25f, -60f),
-            Follow = new Shot(0.3f, 0.1f), Moon = new Shot(0.5f, 0.25f), MoonPreview = new Shot(0.4f, 0.15f), Drain = new Shot(0.6f, 0.35f, 0f, 0.6f),
-            Kill = new Shot(0.5f, 0.3f), Opening = new Shot(0.7f, 0.35f), Final = new Shot(0.8f, 0.45f), Execute = new Shot(0.4f, 0.25f);
+        static readonly Shot Rise = new Shot(0.6f, 0.35f, -60f, 0f, 20f, 15f), RiseChain = new Shot(0.6f, 0.25f, -60f), Arrive = new Shot(0.6f, 0.35f),
+            Follow = new Shot(0.3f, 0.1f), Moon = new Shot(0.5f, 0.25f, 0f, 0f, 0f, 8f), MoonPreview = new Shot(0.4f, 0.15f),
+            Drain = new Shot(0.6f, 0.35f, 0f, 0.6f, -25f, 20f), Kill = new Shot(0.5f, 0.3f, 0f, 0f, 15f, 12f),
+            Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f);
 
         // Shake amplitude is a fraction of the base camera distance; shake, stops and slow motion run in real seconds over speed, so a stop never freezes its own timer (battle-camera.md 6).
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
         // A big hit (battle-camera.md 6-2): ordinary damage in the data is 1-3.
         const int BigDamage = 4;
         // Player view, battle-camera.md 11: distance is a fraction of the fitted distance.
-        const float ViewSeconds = 0.12f, WheelStep = 0.85f, NearDistance = 0.3f, TurnDegrees = 90f, PanRate = 0.8f;
+        const float ViewSeconds = 0.12f, WheelStep = 0.85f, NearDistance = 0.3f, TurnDegrees = 90f, PanRate = 0.8f, DragDegrees = 0.3f;
 
         BattleView view;
         Camera cam;
@@ -44,10 +46,11 @@ namespace VampireSpawn.Game
         Shot shot;
         Vector3 focus, at, atVelocity;
         int? followId, previewedTarget, moonTargetId, vampireId;
+        List<int> group;
         readonly HashSet<int> allies = new HashSet<int>(), notable = new HashSet<int>();
         int rises;
-        bool moonOn, riseOn, drainOn, drainNext, finished;
-        float previewUntil, openingUntil, saturation, saturationVelocity, vignetteAmount, vignetteVelocity;
+        bool moonOn, riseOn, drainOn, drainNext, finished, turning;
+        float previewUntil, openingUntil, saturation, saturationVelocity, vignetteAmount, vignetteVelocity, orbit, orbitVelocity, low, lowVelocity;
         float shakeUntil, shakeStart = -1f, stopUntil, slowUntil;
 
         Battle Battle => view.Battle;
@@ -97,7 +100,7 @@ namespace VampireSpawn.Game
             Time.timeScale = 1f;
             at = Vector3.zero;
             atVelocity = Vector3.zero;
-            saturation = vignetteAmount = 0f;
+            saturation = vignetteAmount = orbit = low = orbitVelocity = lowVelocity = 0f;
             Learn();
             if (Speed > 0f && GameSettings.CameraFx && vampireId.HasValue && cam != null)
             {
@@ -105,6 +108,8 @@ namespace VampireSpawn.Game
                 focus = Where(vampireId);
                 shot = Opening;
                 at = Offset();
+                orbit = shot.Orbit;
+                low = shot.Low;
             }
         }
 
@@ -112,6 +117,7 @@ namespace VampireSpawn.Game
         {
             shot = default;
             followId = null;
+            group = null;
             rises = 0;
             moonOn = riseOn = drainOn = drainNext = false;
         }
@@ -140,6 +146,7 @@ namespace VampireSpawn.Game
         void OnPlayed(BattleEvent e)
         {
             if (Battle == null || cam == null || Speed <= 0f) return;
+            group = null;
             switch (e.Kind)
             {
                 case BattleEventKind.Rose:
@@ -153,7 +160,7 @@ namespace VampireSpawn.Game
                 case BattleEventKind.Arrived:
                     followId = null;
                     focus = Board.HexToWorld(e.At);
-                    shot = Rise;
+                    shot = Arrive;
                     break;
                 case BattleEventKind.Banner when e.BannerKind == BannerKind.FullMoon:
                     riseOn = false;
@@ -207,7 +214,7 @@ namespace VampireSpawn.Game
                 finished = true;
                 followId = null;
                 focus = Where(e.UnitId);
-                shot = drainOn ? new Shot(Final.Pan, Final.Zoom, 0f, Drain.Vignette) : Final;
+                shot = drainOn ? new Shot(Final.Pan, Final.Zoom, 0f, Drain.Vignette, Final.Orbit, Final.Low) : Final;
                 slowUntil = Now + SlowSeconds / Speed;
                 return;
             }
@@ -249,6 +256,25 @@ namespace VampireSpawn.Game
 
         Vector3 Where(int? id) => id.HasValue && view.ViewOf(id.Value) is UnitView v ? v.transform.position : focus;
 
+        // docs/art/battle-camera.md 4-1: a group walk follows the walkers' average position.
+        public void FollowGroup(List<int> ids)
+        {
+            if (Battle == null || cam == null || Speed <= 0f || !ids.Exists(IsEnemy)) return;
+            riseOn = moonOn = false;
+            followId = null;
+            group = ids;
+            shot = Follow;
+        }
+
+        Vector3 Center(List<int> ids)
+        {
+            var sum = Vector3.zero;
+            var n = 0;
+            foreach (var id in ids)
+                if (view.ViewOf(id) is UnitView v) { sum += v.transform.position; n++; }
+            return n > 0 ? sum / n : focus;
+        }
+
         Vector3 Between(int? a, int? b)
         {
             var hasA = a.HasValue && view.ViewOf(a.Value) != null;
@@ -267,7 +293,7 @@ namespace VampireSpawn.Game
         {
             var dt = Time.unscaledDeltaTime;
             var kb = Keyboard.current;
-            if (kb != null)
+            if (kb != null && !Screens.UnitDetail.IsOpen)
             {
                 if (kb.rKey.isPressed)
                 {
@@ -283,6 +309,9 @@ namespace VampireSpawn.Game
                 viewPan += turn * new Vector3(x, 0f, y) * rate;
             }
             var m = Mouse.current;
+            if (m != null && m.middleButton.wasPressedThisFrame) turning = !(input != null && input.PointerBlocked());
+            if (m == null || !m.middleButton.isPressed) turning = false;
+            if (turning) viewYaw += m.delta.ReadValue().x * DragDegrees;
             var wheel = m != null ? m.scroll.ReadValue().y : 0f;
             if (wheel != 0f && !(input != null && input.PointerBlocked()))
             {
@@ -319,7 +348,8 @@ namespace VampireSpawn.Game
             var fx = GameSettings.CameraFx;
             Time.timeScale = !fx ? 1f : Now < stopUntil ? 0f : Now < slowUntil ? SlowScale : 1f;
             if (!view.IsBusy) Idle();
-            if (followId.HasValue) focus = Where(followId);
+            if (group != null) focus = Center(group);
+            else if (followId.HasValue) focus = Where(followId);
             if (!fx) shot = default;
 
             var smooth = SmoothSeconds / Speed;
@@ -327,6 +357,8 @@ namespace VampireSpawn.Game
             var tinted = fx && (riseOn || drainOn);
             saturation = Mathf.SmoothDamp(saturation, tinted ? shot.Saturation : 0f, ref saturationVelocity, smooth);
             vignetteAmount = Mathf.SmoothDamp(vignetteAmount, tinted ? shot.Vignette : 0f, ref vignetteVelocity, smooth);
+            orbit = Mathf.SmoothDamp(orbit, shot.Orbit, ref orbitVelocity, smooth);
+            low = Mathf.SmoothDamp(low, shot.Low, ref lowVelocity, smooth);
             Apply(ShakeOffset());
         }
 
@@ -372,11 +404,20 @@ namespace VampireSpawn.Game
 
         void Apply(Vector3 shake)
         {
-            var eye = Eye;
-            cam.transform.SetPositionAndRotation(eye + at + shake, Quaternion.LookRotation(Look - eye));
+            var (eye, turn) = Angled(Eye + at, (Look - Eye).normalized, Look.y, orbit, low);
+            cam.transform.SetPositionAndRotation(eye + shake, turn);
             color.saturation.Override(saturation);
             vignette.intensity.Override(vignetteAmount);
             Unblock();
+        }
+
+        // battle-camera.md 14: angle shots turn about the ground point at screen center, so the shot's target stays framed.
+        public static (Vector3 eye, Quaternion turn) Angled(Vector3 eye, Vector3 dir, float groundY, float orbit, float low)
+        {
+            var pivot = eye + dir * ((groundY - eye.y) / dir.y);
+            var arm = Quaternion.Euler(0f, orbit, 0f) * (eye - pivot);
+            arm = Quaternion.AngleAxis(low, Vector3.Cross(Vector3.up, arm)) * arm;
+            return (pivot + arm, Quaternion.LookRotation(-arm));
         }
 
         const float UnitChest = 0.8f;

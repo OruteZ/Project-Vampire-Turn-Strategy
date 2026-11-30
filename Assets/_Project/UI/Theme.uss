@@ -11,6 +11,11 @@
     --steel-dim: #4a5d6e;
 }
 
+/* Unity's default theme draws a Label on one line, so text longer than its box ran out of it (#129, docs/areas/ui.md). Wrap by default; a label that cuts says nowrap with its ellipsis. */
+Label {
+    white-space: normal;
+}
+
 .display {
     -unity-font-style: bold;
 }
@@ -55,9 +60,9 @@
 .btn.has-key .btn-text { position: absolute; left: 0; top: 0; bottom: 0; }
 .btn.ghost .btn-text { color: var(--muted); }
 .btn.danger .btn-text { color: #c8304a; }
-.btn.primary .btn-text { color: var(--ink); -unity-font-style: bold; }
+.btn.primary .btn-text { color: var(--bone); -unity-font-style: bold; }
 .btn:hover { -unity-background-image-tint-color: rgba(38, 41, 54, 0.96); }
-.btn.primary:hover { -unity-background-image-tint-color: #9dc1e0; }
+.btn.primary:hover { -unity-background-image-tint-color: #5d7488; }
 .btn.disabled { opacity: 0.4; }
 .btn.disabled .btn-text { color: var(--dim); }
 .key {
@@ -88,3 +93,10 @@
 .appear { transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic; }
 .appear.enter { opacity: 0; translate: 0 8px; }
 .outline { -unity-text-outline-width: 1px; -unity-text-outline-color: var(--ink); }
+
+/* unit-detail.md 2-1: the button that opens the window, with its key inside. */
+.info-btn { width: 40px; height: 40px; }
+.info-btn > .icon { position: absolute; left: 9px; top: 6px; right: 9px; bottom: 12px; -unity-background-image-tint-color: var(--muted); }
+.info-btn:hover > .icon { -unity-background-image-tint-color: var(--bone); }
+.info-btn > .key { right: 1px; bottom: 1px; height: 15px; padding: 0 3px; font-size: 11px; }
+.info-btn.disabled { opacity: 0.35; }

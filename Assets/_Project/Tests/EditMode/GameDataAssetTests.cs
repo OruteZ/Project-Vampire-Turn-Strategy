@@ -32,13 +32,13 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void EveryUnitTypeHasThreeBranchesOfOnePrice()
+        public void EveryUnitTypeHasThreeUpgradesOfDifferentPrices()
         {
             foreach (var t in GameData.Types)
             {
                 var b = GameData.Branches(t.Key);
                 Assert.AreEqual(3, b.Length, t.Key);
-                Assert.AreEqual(1, b.Select(u => u.Cost).Distinct().Count(), t.Key + " branches share a price");
+                Assert.AreEqual(3, b.Select(u => u.Cost).Distinct().Count(), t.Key + " upgrades each have their own price");
                 Assert.IsTrue(b[0].Inherit, t.Key + " branch 1 carries over to a spawn");
                 Assert.IsFalse(b[1].Inherit || b[2].Inherit, t.Key + " branches 2 and 3 do not");
             }
@@ -68,6 +68,7 @@ namespace VampireSpawn.Tests
             s.map[2] = s.map[2] + ".";
             s.enemies.Add(new EnemySpot { kind = EnemyType.Vampire, col = 0, row = 0 });
             s.enemies.Add(new EnemySpot { kind = "ghost", col = 1, row = 0 });
+            s.enemies.Add(new EnemySpot { kind = "skeleton", col = 2, row = 0, group = "g" });
             s.sample.Add(new UnitSpot { kind = "hunter", col = 0, row = 1 });
             s.units.Add("dragoon");
             root.units[0].upgrades[0].id = root.units[0].upgrades[1].id;
@@ -79,6 +80,22 @@ namespace VampireSpawn.Tests
             StringAssert.Contains("배치 구역 밖", problems);
             StringAssert.Contains("쓸 수 없는 병종", problems);
             StringAssert.Contains("강화 id", problems);
+            StringAssert.Contains("묶음 g 의 skeleton 2,0 은(는) 경계가 아니다", problems);
+        }
+
+        // docs/art/stage-dressing.md 8: a look belongs to a gap cell only, and the old water glyph is gone from the rule map.
+        [Test]
+        public void ValidateNamesBrokenLooks()
+        {
+            var root = Copy();
+            var s = root.stages[3];
+            var c = s.map[0][0] == '_' ? 1 : 0;
+            s.looks = s.map.Select(row => new string('.', row.Length)).ToList();
+            s.looks[0] = s.looks[0].Remove(c, 1).Insert(c, "~");
+            root.stages[4].map[0] = "~" + root.stages[4].map[0].Substring(1);
+            var problems = string.Join("\n", root.Problems());
+            StringAssert.Contains("은(는) 틈(_) 칸에만", problems);
+            StringAssert.Contains("옛 물 ~ 는 칸 _ + 모습 ~", problems);
         }
     }
 }

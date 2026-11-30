@@ -133,6 +133,36 @@ namespace VampireSpawn.Tests
             return w.TransformDirection(local).normalized;
         }
 
+        // docs/art/unit-visuals.md 4-1: an unarmed corpse lies in the last frame of the death its armed unit fell with, not in the bind (T) pose.
+        [TestCaseSource(nameof(Looks))]
+        public void CorpseLiesInTheLastFrameOfItsUnitsDeath(string name)
+        {
+            var look = Look(name);
+            var at = new Vector3(0f, -500f, 0f);
+            var fell = UnitView.Create(Art, look, null, 0, at, 0f, true);
+            var corpse = UnitView.Create(Art, look, null, 1, at, 0f, false);
+            try
+            {
+                var dying = fell.GetComponentInChildren<Animator>();
+                dying.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                dying.Play("Death", 0, 1f);
+                dying.Update(0f);
+                corpse.GetComponentInChildren<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                corpse.LieDown();
+                corpse.GetComponentInChildren<Animator>().Update(0f);
+                var dead = Bones(fell);
+                var lying = Bones(corpse);
+                Assert.Less(lying.Values.Max(p => p.y), corpse.Height * 0.5f, name + " corpse lies on the ground");
+                foreach (var b in lying.Where(b => dead.ContainsKey(b.Key)))
+                    Assert.Less(Vector3.Distance(dead[b.Key], b.Value), 0.05f, name + " " + b.Key + " differs from the end of the fall");
+            }
+            finally { Object.DestroyImmediate(fell.gameObject); Object.DestroyImmediate(corpse.gameObject); }
+        }
+
+        // Sidekick ik_* helper bones are not animated and stay where the bind pose put them.
+        static Dictionary<string, Vector3> Bones(UnitView view) => view.GetComponentInChildren<SkinnedMeshRenderer>().bones
+            .Where(b => b != null && !b.name.StartsWith("ik_")).GroupBy(b => b.name).ToDictionary(g => g.Key, g => view.transform.InverseTransformPoint(g.First().position));
+
         [Test]
         public void SleepingVampireIsOnlyACoffinUntilItWakes()
         {
@@ -151,7 +181,7 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void AlliesFaceNorthAndEnemiesFaceSouthWhenPlaced()
+        public void AlliesFaceNorthAndEnemiesFaceSouthWhenPlacedOnASideRing()
         {
             var go = new GameObject("UnitLookTests");
             try
@@ -171,6 +201,13 @@ namespace VampireSpawn.Tests
                     var facing = Vector3.Dot(model.forward, north);
                     if (u.Side == Side.Ally) Assert.Greater(facing, 0.99f, u.Name.Key + " faces north");
                     else Assert.Less(facing, -0.99f, u.Name.Key + " faces south");
+                }
+                // ui-style.md 8-1 8: a side ring under every standing unit, none under a coffin.
+                foreach (var u in battle.Units)
+                {
+                    var ring = view.ViewOf(u.Id).transform.Find("Ring");
+                    Assert.IsNotNull(ring, u.Name.Key + " ring");
+                    Assert.AreEqual(!u.Asleep, ring.gameObject.activeSelf, u.Name.Key + " ring shown only when standing");
                 }
             }
             finally

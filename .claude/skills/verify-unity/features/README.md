@@ -33,3 +33,11 @@ Each feature file starts with an H1 title and one paragraph describing the playe
 - [Play the start scene](./play-start-scene.md) covers entering play mode in the background, the rendered frame, and a clean console.
 - [Background input](./background-input.md) covers keyboard and pointer input reaching the game while the Editor is unfocused.
 - [Editor tests](./editor-tests.md) covers running EditMode and PlayMode tests in the open Editor.
+- [Ranged aim arrow](./ranged-aim.md) covers the arrow and X shown when a selected ranged ally hovers an enemy.
+- [Unit detail window](./unit-detail.md) covers opening the detail window with the info button or I in battle and camp, its state chips, and closing it.
+- [Battle HUD size](./battle-hud-size.md) covers the settings row that scales the battle HUD and checking each size.
+- [Undo move](./undo-move.md) covers taking back the latest ally move with Z or the action bar slot.
+- [Rule cards](./rule-cards.md) covers the deploy-start rule cards, the seen record in the save, and the rules window terms.
+- [Restart battle](./restart.md) covers the corner button that restarts a battle on a second press.
+- [Reinforcement badges](./wave-badges.md) covers the turns-left badges on waiting enemy cells, doors and ally zones, and the brief's wave chips.
+- [Barracks studio](./barracks-studio.md) covers the barracks unit shown large in its own lit set, the cut to it, and turning it by dragging.

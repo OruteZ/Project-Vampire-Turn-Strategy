@@ -4,7 +4,8 @@ using System.Linq;
 
 namespace VampireSpawn.Core
 {
-    public enum Terrain { Plain, Rock, Torch, Water, Sun, Deploy, Rough, Void }
+    // Rules only (hex-grid.md 1-0): Rock blocks walking and shots, Gap blocks walking only. What a blocked cell looks like is the stage's look map.
+    public enum Terrain { Plain, Rock, Torch, Sun, Deploy, Rough, Gap }
     public enum Side { Ally, Enemy }
     public enum Occupant { Empty, Ally, Enemy, Corpse }
 
@@ -28,20 +29,29 @@ namespace VampireSpawn.Core
             '.' => Terrain.Plain,
             '#' => Terrain.Rock,
             'T' => Terrain.Torch,
-            '~' => Terrain.Water,
             'S' => Terrain.Sun,
             'd' => Terrain.Deploy,
             ',' => Terrain.Rough,
-            '_' => Terrain.Void,
+            '_' => Terrain.Gap,
             _ => throw new ArgumentException("unknown map tile '" + ch + "'"),
         };
 
         // docs/systems/triggers.md 1-4: a door becomes plain ground when its trigger takes effect.
         public void Open(Hex h) => terrain[h.Col, h.Row] = Terrain.Plain;
 
+        // Row by row; callers that break ties by order (nearest cell, first free deploy cell) rely on it.
+        public IEnumerable<Hex> Cells
+        {
+            get
+            {
+                for (var r = 0; r < Rows; r++)
+                    for (var c = 0; c < Cols; c++) yield return new Hex(c, r);
+            }
+        }
+
         public bool InBounds(Hex h) => h.Col >= 0 && h.Col < Cols && h.Row >= 0 && h.Row < Rows;
         public Terrain At(Hex h) => terrain[h.Col, h.Row];
-        public bool Walkable(Hex h) => At(h) != Terrain.Rock && At(h) != Terrain.Water && At(h) != Terrain.Void;
+        public bool Walkable(Hex h) => At(h) != Terrain.Rock && At(h) != Terrain.Gap;
 
         public List<Hex> Neighbors(Hex h)
         {
@@ -66,6 +76,32 @@ namespace VampireSpawn.Core
             return o == Occupant.Corpse
                 || (o == Occupant.Ally && side != Side.Ally)
                 || (o == Occupant.Enemy && side != Side.Enemy);
+        }
+
+        // A shot is a straight line between hex centres; only rock stops it, gaps do not. hex-grid.md 4-1.
+        // A line that runs exactly along an edge is nudged to each side in turn, and either side being open is enough.
+        public bool Sees(Hex a, Hex b)
+        {
+            var n = Hex.Distance(a, b);
+            if (n <= 1) return true;
+            return Clear(a, b, n, 1e-6) || Clear(a, b, n, -1e-6);
+        }
+
+        bool Clear(Hex a, Hex b, int n, double nudge)
+        {
+            double aq = a.Col, ar = a.Row - (a.Col - (a.Col & 1)) / 2, bq = b.Col, br = b.Row - (b.Col - (b.Col & 1)) / 2;
+            for (var i = 1; i < n; i++)
+            {
+                var t = (double)i / n;
+                double q = aq + (bq - aq) * t + nudge, r = ar + (br - ar) * t + 2 * nudge, s = -q - r;
+                double rq = Math.Round(q), rr = Math.Round(r), rs = Math.Round(s);
+                double dq = Math.Abs(rq - q), dr = Math.Abs(rr - r), ds = Math.Abs(rs - s);
+                if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs;
+                int col = (int)rq, row = (int)rr + (col - (col & 1)) / 2;
+                var h = new Hex(col, row);
+                if (InBounds(h) && At(h) == Terrain.Rock) return false;
+            }
+            return true;
         }
 
         public int Cost(Hex h) => At(h) == Terrain.Rough ? 2 : 1;

@@ -12,16 +12,21 @@
 
 .camp .btn { position: absolute; }
 
-.head { position: absolute; left: 24px; top: 24px; width: 480px; height: 64px; }
-#menu { left: 0; top: 4px; width: 56px; height: 56px; }
-#menu .icon { width: 28px; height: 28px; -unity-background-image-tint-color: var(--muted); }
-.title { position: absolute; left: 72px; top: 0; width: 400px; height: 64px; font-size: 29px; color: var(--bone); -unity-text-align: middle-left; }
+.head { position: absolute; left: 24px; top: 24px; width: 616px; height: 64px; }
+/* stage-select.md 2-2 1 (#154): a framed button with words, like the barracks button. */
+#menu { left: 0; top: 4px; width: 200px; height: 56px; flex-direction: row; justify-content: flex-start; padding-left: 16px; }
+#menu .icon { width: 28px; height: 28px; margin-right: 10px; -unity-background-image-tint-color: var(--steel); }
+#menu .btn-text { -unity-text-align: middle-left; }
+.title { position: absolute; left: 216px; top: 0; width: 400px; height: 64px; font-size: 29px; color: var(--bone); -unity-text-align: middle-left; }
 
 .reset { right: 24px; top: 24px; width: 220px; height: 44px; }
 
-.barracks-btn { left: 24px; bottom: 24px; width: 240px; height: 56px; flex-direction: row; justify-content: flex-start; padding-left: 16px; }
-.barracks-btn .icon { width: 28px; height: 28px; margin-right: 10px; -unity-background-image-tint-color: var(--steel); }
-.barracks-btn .btn-text { -unity-text-align: middle-left; }
+.barracks-btn, .face-btn { bottom: 24px; height: 56px; flex-direction: row; justify-content: flex-start; padding-left: 16px; }
+.barracks-btn { left: 24px; width: 240px; }
+/* stage-select.md 5-4: the face switch sits right of the barracks button, map layer only. */
+.face-btn { left: 280px; width: 220px; }
+.barracks-btn .icon, .face-btn .icon { width: 28px; height: 28px; margin-right: 10px; -unity-background-image-tint-color: var(--steel); }
+.barracks-btn .btn-text, .face-btn .btn-text { -unity-text-align: middle-left; }
 .barracks-btn.on .btn-frame { -unity-background-image-tint-color: var(--steel); }
 .badge {
     width: 24px; height: 24px; margin-right: 8px; border-radius: 12px; background-color: #e3a84b;
@@ -31,31 +36,64 @@
 .badge-text { font-size: 13px; color: var(--ink); -unity-font-style: bold; padding: 0; margin: 0; }
 
 .panel { position: absolute; right: 24px; top: 24px; width: 560px; -unity-slice-scale: 0.111px; }
-.info-panel { height: 520px; }
+/* stage-select.md 3-1 (#154 B): the info panel is a strip down the right side; the barracks panel keeps 560. */
+.info-panel { width: 760px; height: 1032px; }
 .barracks-panel { height: 840px; }
 
-/* The crest prefab draws about 1.9x its box wide and 1.3x tall, so a 72 box fills the gap left of March. */
-.info-crest { position: absolute; left: 106px; top: 390px; width: 72px; height: 72px; }
-.info-badge { position: absolute; left: 32px; top: 36px; width: 48px; height: 48px; justify-content: center; align-items: center; }
-.info-name { position: absolute; left: 96px; top: 32px; width: 400px; height: 56px; font-size: 29px; color: var(--bone); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; }
+/* The crest prefab draws about 1.9x its box wide and 1.3x tall, so an 80 box fills the gap left of the shortened March. */
+.info-crest { position: absolute; left: 64px; top: 912px; width: 80px; height: 80px; }
+.info-badge { position: absolute; left: 40px; top: 40px; width: 64px; height: 64px; justify-content: center; align-items: center; }
+.info-badge .ring-text { font-size: 28px; }
+.info-name { position: absolute; left: 124px; top: 40px; width: 520px; height: 64px; font-size: 36px; color: var(--bone); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .close { left: 504px; top: 16px; width: 40px; height: 40px; }
 .close .icon { width: 20px; height: 20px; -unity-background-image-tint-color: var(--muted); }
 .close .key { right: -2px; bottom: -14px; }
+.info-panel .close { left: 688px; top: 24px; width: 44px; height: 44px; }
+.info-panel .close .icon { width: 22px; height: 22px; }
 .break { position: absolute; left: 32px; top: 100px; width: 496px; height: 24px; }
+.info-panel > .break { left: 40px; top: 112px; width: 680px; }
 
-.line { position: absolute; left: 32px; width: 496px; flex-direction: row; align-items: center; }
-.goal { top: 136px; height: 40px; }
-.bonus { top: 184px; height: 48px; }
-.line-icon { width: 30px; height: 30px; margin-right: 12px; flex-shrink: 0; }
-.line-text { font-size: 15px; color: var(--bone); width: 454px; padding: 0; margin: 0; }
+.sec-name { height: 22px; font-size: 17px; color: var(--muted); -unity-text-align: middle-left; padding: 0; margin: 0 0 6px 0; }
+.goal-name { position: absolute; left: 40px; top: 144px; width: 680px; }
+.rule { position: absolute; left: 40px; width: 680px; height: 1px; background-color: var(--line); }
+.rule-1 { top: 290px; }
+.rule-2 { top: 456px; }
+.rule-3 { top: 660px; }
+
+.line { position: absolute; left: 40px; width: 680px; flex-direction: row; align-items: center; }
+.goal { top: 170px; height: 44px; }
+.bonus { top: 218px; height: 56px; }
+.line-icon { width: 36px; height: 36px; margin-right: 16px; flex-shrink: 0; }
+.line-text { font-size: 22px; color: var(--bone); width: 628px; padding: 0; margin: 0; }
 .line-text.wrap { white-space: normal; }
 
-.stats { position: absolute; left: 32px; top: 248px; width: 496px; height: 40px; flex-direction: row; align-items: center; }
-.stats > .value { margin-right: 28px; }
-.stats .value-text { font-size: 18px; }
-.roster { position: absolute; left: 32px; top: 312px; width: 496px; height: 56px; flex-direction: row; }
-.march { position: absolute; left: 268px; top: 428px; width: 260px; height: 60px; }
-.march > .btn { left: 0; top: 0; width: 260px; height: 60px; }
+/* stage-select.md 3-1: reward and battle as two named columns of icon, number and name. */
+.stats { position: absolute; left: 40px; top: 302px; width: 680px; height: 142px; flex-direction: row; }
+.stat-group { width: 360px; }
+.stat-group-values { flex-direction: column; }
+.stats .value { height: 38px; }
+.stats .value-icon { width: 30px; height: 30px; margin-right: 12px; }
+.stats .value-text { font-size: 26px; min-width: 64px; }
+.value-name { font-size: 20px; color: var(--muted); padding: 0; margin: 0 0 0 4px; }
+
+.foes { position: absolute; left: 40px; top: 468px; width: 680px; height: 180px; }
+.foe-grid { flex-direction: row; flex-wrap: wrap; }
+.foe { width: 330px; height: 38px; margin-right: 10px; flex-direction: row; align-items: center; }
+.foe-icon { width: 30px; height: 30px; margin-right: 12px; flex-shrink: 0; }
+.foe-name { flex-grow: 1; flex-shrink: 1; font-size: 20px; color: var(--bone); padding: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foe-count { font-size: 24px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0 8px 0 8px; }
+
+.roster { position: absolute; left: 40px; top: 672px; width: 680px; height: 212px; }
+.unit-grid { flex-direction: row; flex-wrap: wrap; }
+.unit-cell { width: 170px; height: 88px; margin-bottom: 8px; align-items: center; }
+.unit-cell > .chip { width: 64px; height: 64px; margin: 0; }
+.unit-name { height: 20px; margin: 4px 0 0 0; padding: 0; font-size: 16px; color: var(--muted); -unity-text-align: middle-center; white-space: nowrap; }
+
+.march { position: absolute; left: 40px; top: 912px; width: 680px; height: 80px; }
+.march > .btn { left: 0; top: 0; width: 680px; height: 80px; }
+.march > .btn .btn-text { font-size: 28px; }
+.info-panel.last .march { left: 168px; width: 552px; }
+.info-panel.last .march > .btn { width: 552px; }
 
 .bk-icon { position: absolute; left: 32px; top: 44px; width: 32px; height: 32px; }
 .bk-name { position: absolute; left: 76px; top: 32px; width: 200px; height: 56px; font-size: 29px; color: var(--bone); -unity-text-align: middle-left; }
@@ -68,25 +106,27 @@
 .chip.on .chip-frame { border-width: 2px; border-color: rgba(143, 176, 204, 0.4); }
 .bk-unit { position: absolute; left: 32px; top: 188px; width: 496px; height: 40px; flex-direction: row; align-items: center; }
 .bk-unit-icon { width: 40px; height: 40px; margin-right: 12px; }
-.bk-unit-name { font-size: 20px; color: var(--bone); width: 300px; }
+.bk-unit-name { font-size: 20px; color: var(--bone); max-width: 256px; margin-right: 8px; }
+.bk-cost { flex-grow: 1; flex-direction: row; justify-content: flex-end; align-items: center; }
+.bk-cost > .value { margin-left: 14px; }
+.bk-cost .value-text { font-size: 18px; }
 .bk-stats { position: absolute; left: 84px; top: 240px; width: 412px; height: 32px; flex-direction: row; align-items: center; }
 .bk-stats > .value { margin-right: 14px; }
 .bk-stats .value-text { font-size: 15px; -unity-font-style: normal; }
 .bk-stats .value-icon { width: 22px; height: 22px; }
 .bk-break { top: 280px; height: 16px; }
-.bk-rule { position: absolute; left: 32px; top: 300px; width: 496px; height: 20px; font-size: 13px; color: var(--muted); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; padding: 0; margin: 0; }
-.bk-rule.chosen { color: #e3a84b; }
 .bk-ups { position: absolute; left: 32px; top: 328px; width: 496px; height: 480px; }
 
 .up {
-    width: 496px; height: 152px; margin-bottom: 12px; flex-shrink: 0;
-    background-color: rgba(15, 16, 22, 0.92); border-width: 1px; border-color: var(--line);
+    width: 496px; height: 152px; margin-bottom: 12px; flex-shrink: 0; -unity-slice-scale: 0.0714px;
 }
-.up.owned { border-color: #e3a84b; }
-.up.shut .up-name > Label, .up.shut .up-desc { color: var(--dim); }
 .up-name { position: absolute; left: 16px; top: 16px; width: 400px; height: 24px; flex-direction: row; align-items: center; }
 .up-name > Label { font-size: 15px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; }
 .up-fang { width: 18px; height: 18px; margin-right: 6px; }
+/* upgrade.md 5-1 (#150 E3): the spawn strip on the card's left edge and the tag after the name. */
+.up-strip { position: absolute; left: 6px; top: 10px; bottom: 10px; width: 5px; border-radius: 2px; }
+.up-name > .up-tag { font-size: 13px; -unity-font-style: normal; margin-left: 10px; }
+.up-desc.up-change { color: var(--bone); font-size: 15px; }
 .up-owned { position: absolute; left: 456px; top: 16px; width: 24px; height: 24px; font-size: 18px; color: #e3a84b; -unity-text-align: middle-center; padding: 0; margin: 0; }
 .up-desc { position: absolute; left: 16px; top: 48px; width: 464px; height: 40px; font-size: 13px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
 .up-price { position: absolute; left: 16px; top: 96px; width: 120px; height: 40px; flex-direction: row; align-items: center; }
@@ -105,7 +145,7 @@
 .dialog-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.6); display: none; }
 .asking .dialog-veil { display: flex; }
 .dialog { position: absolute; left: 50%; top: 50%; width: 480px; height: 264px; margin-left: -240px; margin-top: -132px; -unity-slice-scale: 0.111px; }
-.dialog-name { position: absolute; left: 32px; top: 32px; width: 416px; height: 32px; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; overflow: hidden; text-overflow: ellipsis; padding: 0; margin: 0; }
+.dialog-name { position: absolute; left: 32px; top: 32px; width: 416px; height: 32px; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; margin: 0; }
 .dialog-ask { position: absolute; left: 32px; top: 72px; width: 416px; height: 24px; font-size: 15px; color: var(--muted); -unity-text-align: middle-center; padding: 0; margin: 0; }
 .dialog-warn { position: absolute; left: 32px; top: 104px; width: 416px; height: 40px; font-size: 13px; color: #c8304a; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
 .dialog-price { position: absolute; left: 32px; top: 152px; width: 416px; height: 32px; flex-direction: row; justify-content: center; align-items: center; }
@@ -122,7 +162,10 @@
 .marker-star.locked { width: 18px; height: 18px; margin-left: -9px; margin-top: -9px; }
 .marker-name {
     position: absolute; left: -92px; top: 96px; width: 280px; height: 32px;
-    background-color: rgba(15, 16, 22, 0.92); border-width: 1px; border-color: var(--line);
+    -unity-slice-scale: 0.0714px;
     font-size: 15px; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; display: none;
 }
 .marker-name.shown { display: flex; }
+
+/* #118: the pack frame on upgrade cards and map labels, thin like the battle slots. */
+.up > .panel-frame, .marker-name > .panel-frame { -unity-slice-scale: 0.0714px; }

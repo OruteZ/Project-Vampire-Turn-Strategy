@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace VampireSpawn.Game
@@ -7,14 +9,18 @@ namespace VampireSpawn.Game
         public int Id { get; private set; }
         public float HpFraction { get; private set; } = 1f;
         public bool Lying { get; private set; }
+        public float Height => art.unitHeight * art.hexSize * (look != null && look.scale > 0f ? look.scale : 1f);
         public UnitSounds Sounds { get; set; }
 
-        static readonly int WalkParam = Animator.StringToHash("Walk");
+        static readonly int WalkParam = Animator.StringToHash("Walk"), RiseState = Animator.StringToHash("Rise"), RiseTime = Animator.StringToHash("RiseTime"), IdleState = Animator.StringToHash("Idle");
+        // The Any State → Death blend in Unit.controller; rising blends back to Idle as fast.
+        const float Blend = 0.05f;
 
         Animator animator;
         UnitMotion motion;
         Transform model;
-        GameObject coffin;
+        GameObject coffin, ring;
+        Mesh ringMesh;
         ArtCatalog art;
         UnitLook look, own;
         bool armed;
@@ -49,7 +55,7 @@ namespace VampireSpawn.Game
             look = to != null ? to : own;
             if (model == null) return;
             yaw = model.localEulerAngles.y;
-            if (Application.isPlaying) Destroy(model.gameObject); else DestroyImmediate(model.gameObject);
+            BoardView.Kill(model.gameObject);
             BuildModel();
         }
 
@@ -60,11 +66,11 @@ namespace VampireSpawn.Game
             model.name = prefab.name;
             model.localPosition = Vector3.zero;
             model.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            FitHeight(model, art.unitHeight * art.hexSize);
+            FitHeight(model, Height);
             if (armed) Arm(model, look);
             animator = model.GetComponentInChildren<Animator>();
             if (animator == null) return;
-            animator.runtimeAnimatorController = !armed && look.rig == Rig.Sidekick && art.spawnAnimator != null ? art.spawnAnimator
+            animator.runtimeAnimatorController = !armed && look.rig == Rig.Sidekick && art.spawnAnimator != null ? Unarmed(art, look)
                 : look.animator != null ? look.animator : art.unitAnimator;
             animator.applyRootMotion = true;
             motion = animator.gameObject.AddComponent<UnitMotion>();
@@ -85,7 +91,7 @@ namespace VampireSpawn.Game
                 var rotation = UnitLook.Socket(look.rig, g.hand, g.hold) * Quaternion.Euler(g.rotation);
                 w.localRotation = rotation;
                 w.localPosition = Palm(look.rig, bone) + g.position - rotation * GripPoint(w, g.hold);
-                foreach (var c in w.GetComponentsInChildren<Collider>(true)) { if (Application.isPlaying) Destroy(c); else DestroyImmediate(c); }
+                foreach (var c in w.GetComponentsInChildren<Collider>(true)) BoardView.Kill(c);
             }
         }
 
@@ -123,24 +129,55 @@ namespace VampireSpawn.Game
         {
             var c = Instantiate(art.coffin, parent, false);
             c.name = "Coffin";
-            foreach (var col in c.GetComponentsInChildren<Collider>(true)) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }
-            var rs = c.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return c;
-            var b = rs[0].bounds;
-            foreach (var r in rs) b.Encapsulate(r.bounds);
+            foreach (var col in c.GetComponentsInChildren<Collider>(true)) BoardView.Kill(col);
+            if (!BoardView.Drawn(c.transform, out var b)) return c;
             if (b.size.x > b.size.z) c.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
             var length = Mathf.Max(b.size.x, b.size.z);
             if (length > 0.01f) c.transform.localScale *= art.unitHeight * art.hexSize / length;
             return c;
         }
 
+        // docs/art/ui-style.md 8-1 8: a side-coloured ring on the ground under a standing unit.
+        public const float RingOuter = 0.42f, RingInner = 0.3f, RingAlpha = 0.8f, RingLift = 0.05f;
+
+        public void Ring(Color side)
+        {
+            if (art.overlay == null) return;
+            const int sides = 40;
+            var verts = new Vector3[sides * 2];
+            var colors = new Color[sides * 2];
+            var tris = new int[sides * 6];
+            var c = Screens.Ui.Alpha(side, RingAlpha).linear;
+            for (var i = 0; i < sides; i++)
+            {
+                var a = i * Mathf.PI * 2f / sides;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * art.hexSize;
+                verts[i * 2] = d * RingInner + Vector3.up * RingLift;
+                verts[i * 2 + 1] = d * RingOuter + Vector3.up * RingLift;
+                colors[i * 2] = colors[i * 2 + 1] = c;
+                int k = i * 2, n = (i + 1) % sides * 2;
+                System.Array.Copy(new[] { k, n, k + 1, k + 1, n, n + 1 }, 0, tris, i * 6, 6);
+            }
+            ringMesh = new Mesh { name = "Unit Ring", vertices = verts, colors = colors, triangles = tris };
+            ring = new GameObject("Ring");
+            ring.transform.SetParent(transform, false);
+            ring.AddComponent<MeshFilter>().sharedMesh = ringMesh;
+            var mr = ring.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = art.overlay;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ring.SetActive(!Lying);
+        }
+
+        // Each ring carries its side's vertex colour, so the mesh is the unit's own.
+        void OnDestroy()
+        {
+            if (ringMesh == null) return;
+            if (Application.isPlaying) Destroy(ringMesh); else DestroyImmediate(ringMesh);
+        }
+
         static void FitHeight(Transform t, float height)
         {
-            var rs = t.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return;
-            var b = rs[0].bounds;
-            foreach (var r in rs) b.Encapsulate(r.bounds);
-            if (b.size.y > 0.01f) t.localScale *= height / b.size.y;
+            if (BoardView.Drawn(t, out var b) && b.size.y > 0.01f) t.localScale *= height / b.size.y;
         }
 
         public void SetHp(int hp, int max)
@@ -159,6 +196,13 @@ namespace VampireSpawn.Game
             if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(name);
         }
 
+        readonly System.Collections.Generic.Stack<Quaternion> facingBeforeWalk = new System.Collections.Generic.Stack<Quaternion>();
+
+        // battle-hud.md 3-8: an undone move puts the unit back facing the way it did before the walk.
+        public void WalkStarts() { if (model != null) facingBeforeWalk.Push(model.rotation); }
+
+        public void FaceBack() { if (model != null && facingBeforeWalk.Count > 0) model.rotation = facingBeforeWalk.Pop(); }
+
         public void Face(Vector3 worldTarget)
         {
             if (model == null) return;
@@ -167,18 +211,79 @@ namespace VampireSpawn.Game
             if (d.sqrMagnitude > 0.0001f) model.rotation = Quaternion.LookRotation(d);
         }
 
+        // docs/art/unit-visuals.md 4-1: Rise plays the death clip at RiseTime (0..1); a corpse holds 1, rising runs it down to 0.
         public void LieDown()
         {
             Lying = true;
-            if (animator != null) animator.enabled = false;
-            model.localRotation = Quaternion.Euler(-90f, model.localEulerAngles.y, 0f);
-            model.localPosition = Vector3.up * 0.25f;
+            if (ring != null) ring.SetActive(false);
+            if (animator == null) return;
+            animator.Play(RiseState, 0, 0f);
+            animator.SetFloat(RiseTime, 1f);
+        }
+
+        public void TakePose(UnitView from)
+        {
+            if (model == null || from == null || from.model == null) return;
+            model.localPosition = from.model.localPosition;
+            model.localRotation = from.model.localRotation;
+        }
+
+        public void Rise(float seconds)
+        {
+            if (animator != null && seconds > 0f) StartCoroutine(Rising(seconds));
+        }
+
+        IEnumerator Rising(float seconds)
+        {
+            var from = model.localRotation;
+            var to = Quaternion.Euler(0f, yaw, 0f);
+            animator.Play(RiseState, 0, 0f);
+            for (var t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                animator.SetFloat(RiseTime, 1f - t / seconds);
+                model.localRotation = Quaternion.Slerp(from, to, t / seconds);
+                yield return null;
+            }
+            animator.SetFloat(RiseTime, 0f);
+            model.localRotation = to;
+            animator.CrossFade(IdleState, Blend);
+        }
+
+        public float DeathSeconds
+        {
+            get
+            {
+                var clip = animator != null ? DeathClip(animator.runtimeAnimatorController) : null;
+                return clip != null ? clip.length + Blend : 0f;
+            }
+        }
+
+        static AnimationClip DeathClip(RuntimeAnimatorController c) => c == null ? null : System.Array.Find(c.animationClips, IsDeath);
+
+        static bool IsDeath(AnimationClip c) => c != null && c.name.Contains("Death");
+
+        static readonly Dictionary<UnitLook, RuntimeAnimatorController> unarmed = new Dictionary<UnitLook, RuntimeAnimatorController>();
+
+        // docs/art/unit-visuals.md 4-1 4: an unarmed corpse or spawn falls and rises with the death clip of its armed look.
+        static RuntimeAnimatorController Unarmed(ArtCatalog art, UnitLook look)
+        {
+            var death = DeathClip(look.animator);
+            if (death == null || death == DeathClip(art.spawnAnimator) || !(art.spawnAnimator is AnimatorOverrideController spawn)) return art.spawnAnimator;
+            if (unarmed.TryGetValue(look, out var made) && made != null) return made;
+            var clips = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            spawn.GetOverrides(clips);
+            for (var i = 0; i < clips.Count; i++)
+                if (IsDeath(clips[i].Key)) clips[i] = new KeyValuePair<AnimationClip, AnimationClip>(clips[i].Key, death);
+            var o = new AnimatorOverrideController(spawn.runtimeAnimatorController) { name = spawn.name + " " + death.name };
+            o.ApplyOverrides(clips);
+            return unarmed[look] = o;
         }
 
         public void StandUp()
         {
             Lying = false;
-            if (coffin != null) { if (Application.isPlaying) Destroy(coffin); else DestroyImmediate(coffin); coffin = null; }
+            if (ring != null) ring.SetActive(true);
+            if (coffin != null) { BoardView.Kill(coffin); coffin = null; }
             if (model == null) { BuildModel(); return; }
             model.localRotation = Quaternion.Euler(0f, model.localEulerAngles.y, 0f);
             model.localPosition = Vector3.zero;

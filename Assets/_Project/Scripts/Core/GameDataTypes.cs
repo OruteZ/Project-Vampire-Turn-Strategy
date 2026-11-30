@@ -5,7 +5,7 @@ namespace VampireSpawn.Core
 {
     public enum Tier { Peasant, Regular, Knight, Hunter }
     // Stored as numbers in the unit assets: add new skills at the end only.
-    public enum Ability { None, Pike, Ambush, Cleave, Charge, Formation, Ward, Rite, Twice, Bury, Mend, Splash, Moonblood, Feast, Crescent }
+    public enum Ability { None, Pike, Ambush, Cleave, Charge, Formation, Ward, Rite, Twice, Bury, Mend, Splash, Moonblood, Feast, Crescent, Trap, Barbs, Satchel, Taunt }
     public enum BonusType { Turns, NoEat, AllMinions, Losses }
     // What wins a battle (docs/dev/battle-goals.md). Stored as numbers in the stage assets: add new goals at the end only.
     public enum Goal { Boss, Defense, Escort }
@@ -64,6 +64,10 @@ namespace VampireSpawn.Core
     public sealed class EnemyType
     {
         public const string Vampire = "vampire";
+        // Data key of a spawn placed by the stage, and the unit type it looks like.
+        public const string Spawn = "spawn", SpawnOf = "pspear";
+        // Data key of a villager already dead when the battle begins: it rises as that spawn unless buried first.
+        public const string Corpse = "corpse";
 
         public readonly string Key;
         public readonly int Hp, Atk, Def, Mov, Rng;
@@ -137,10 +141,13 @@ namespace VampireSpawn.Core
         public readonly string Wave;
         public readonly Stance Stance;
         public readonly int Alert;
+        // Guards sharing a group wake together (docs/systems/triggers.md 2-5); null = none.
+        public readonly string Group;
 
-        public Placement(string kind, int col, int row, int arrive = 0, string wave = null, Stance stance = Stance.Charge, int alert = 0)
+        public Placement(string kind, int col, int row, int arrive = 0, string wave = null, Stance stance = Stance.Charge, int alert = 0, string group = null)
         {
             Kind = kind; Col = col; Row = row; Arrive = arrive; Wave = string.IsNullOrEmpty(wave) ? null : wave; Stance = stance; Alert = alert;
+            Group = string.IsNullOrEmpty(group) ? null : group;
         }
 
         public bool Reinforcement => Arrive > 0 || Wave != null;
@@ -205,6 +212,8 @@ namespace VampireSpawn.Core
         public readonly Bonus Bonus;
         public readonly Boss Boss;
         public readonly string[] Map;
+        // Art only, never read by the rules (docs/art/stage-dressing.md 8). Empty = every cell takes its theme's look.
+        public readonly string[] Looks;
         public readonly Placement[] Enemies;
         public readonly Placement[] Sample;
         // Defended hexes on a defence stage, destinations on an escort stage.
@@ -217,16 +226,17 @@ namespace VampireSpawn.Core
 
         public Stage(string id, string[] units, int pop, int silver, int reward, Goal goal,
             Bonus bonus, Boss boss, string[] map, Placement[] enemies, Placement[] sample,
-            Hex[] spots = null, int hold = 0, EscortStats escort = null, Trigger[] triggers = null, Door[] doors = null, Reinforcement[] reinforcements = null)
+            Hex[] spots = null, int hold = 0, EscortStats escort = null, Trigger[] triggers = null, Door[] doors = null, Reinforcement[] reinforcements = null, string[] looks = null)
         {
             Id = id; Units = units; Pop = pop; Silver = silver; Reward = reward; Goal = goal;
             Bonus = bonus; Boss = boss; Map = map; Enemies = enemies; Sample = sample;
             Spots = spots ?? Array.Empty<Hex>(); Hold = hold; Escort = escort;
             Triggers = triggers ?? Array.Empty<Trigger>(); Doors = doors ?? Array.Empty<Door>();
             Reinforcements = reinforcements ?? Array.Empty<Reinforcement>();
+            Looks = looks ?? Array.Empty<string>();
         }
 
-        public Placement[] Minions => Enemies.Where(e => e.Kind != EnemyType.Vampire).ToArray();
+        public Placement[] Minions => Enemies.Where(e => e.Kind != EnemyType.Vampire && e.Kind != EnemyType.Corpse).ToArray();
 
         public Message Objective => Goal switch
         {

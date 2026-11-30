@@ -14,7 +14,7 @@ namespace VampireSpawn.Game.Screens
         // Turns the demo shot so the castle and moon sit right of the menu column (main-menu.md 8).
         const float BackdropYaw = -14f;
 
-        [Tooltip("게임이 쓰는 데이터. 비었거나 문제가 있으면 HTML 기본값으로 돈다")] public GameDataAsset data;
+        [Tooltip("게임이 쓰는 데이터. 비었거나 문제가 있으면 콘솔에 오류가 뜬다")] public GameDataAsset data;
         public BoardView board;
         public Camera viewCamera;
 
@@ -58,8 +58,7 @@ namespace VampireSpawn.Game.Screens
         public void Show(bool fade)
         {
             if (menu != null) Destroy(menu.gameObject);
-            System.Action<int> hover = i => { if (App.MenuSel != i) { App.MenuSel = i; Show(false); } };
-            menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, App.MenuSel, hover, () => Settings(true));
+            menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, App.MenuSel, () => Settings(true));
             var root = menu.rootVisualElement;
             if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false));
             if (fade) Fx.FadeIn(menu.rootVisualElement);

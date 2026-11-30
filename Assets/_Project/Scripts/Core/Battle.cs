@@ -35,11 +35,13 @@ namespace VampireSpawn.Core
         public bool ActedAgain { get; internal set; }
         public bool Asleep { get; internal set; }
         public bool JustRisen { get; internal set; }
+        public int TrapsLaid { get; internal set; }
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
         public bool Wolf { get; internal set; }
         public Stance Stance { get; internal set; }
         public int Alert { get; internal set; }
+        public string Group { get; internal set; }
         internal readonly List<Ability> abil = new List<Ability>();
         public IReadOnlyList<Ability> Abil => abil;
 
@@ -47,6 +49,15 @@ namespace VampireSpawn.Core
         public string Kind => Role == Role.Ally ? Type : Role == Role.Minion ? Minion : Role.ToString().ToLowerInvariant();
         public bool IsUndead => Role == Role.Vampire || Role == Role.Spawn;
         public bool Has(Ability a) => abil.Contains(a);
+    }
+
+    // A scout's trap (docs/content/units.md "정찰병"). Enemies do not see it.
+    public sealed class Trap
+    {
+        public int Id { get; internal set; }
+        public Hex Pos { get; internal set; }
+        public int Owner { get; internal set; }
+        public int Damage { get; internal set; }
     }
 
     public sealed class Corpse
@@ -98,6 +109,9 @@ namespace VampireSpawn.Core
         readonly List<LogEntry> log = new List<LogEntry>();
         public IReadOnlyList<Unit> Units => units;
         public IReadOnlyList<Corpse> Corpses => corpses;
+        public IReadOnlyList<Trap> Traps => traps;
+        public Trap TrapAt(Hex h) => traps.FirstOrDefault(t => t.Pos == h);
+        readonly List<Trap> traps = new List<Trap>();
         public IReadOnlyList<LogEntry> Log => log;
 
         readonly HashSet<string> upgrades;
@@ -158,6 +172,7 @@ namespace VampireSpawn.Core
             var u = MakeEnemy(p.Kind, at);
             u.Stance = p.Stance;
             u.Alert = p.Alert;
+            u.Group = p.Group;
             return u;
         }
 
@@ -183,7 +198,8 @@ namespace VampireSpawn.Core
             foreach (var id in upgrades)
                 if (GameData.Upgrades.All(u => u.Id != id)) throw new ArgumentException("unknown upgrade " + id);
             foreach (var e in stage.Enemies)
-                if (e.Reinforcement) pending.Add(e);
+                if (e.Kind == EnemyType.Corpse) corpses.Add(Fallen(new Hex(e.Col, e.Row)));
+                else if (e.Reinforcement) pending.Add(e);
                 else units.Add(Placed(e, new Hex(e.Col, e.Row)));
             if (stage.Escort is EscortStats es)
                 units.Add(new Unit
@@ -203,6 +219,8 @@ namespace VampireSpawn.Core
         public Unit Escort => units.FirstOrDefault(u => u.Role == Role.Escort);
         public IEnumerable<Unit> Enemies => units.Where(u => u.Side == Side.Enemy);
         public Unit Vampire => units.FirstOrDefault(u => u.Role == Role.Vampire);
+        // Ranged attacks (range 2 or more) need a clear line; a wall blocks it (hex-grid.md 4-1).
+        public bool InRange(Unit u, Hex from, Hex to) => Hex.Distance(from, to) <= u.Rng && (u.Rng <= 1 || Board.Sees(from, to));
         public Unit UnitAt(Hex h) => units.FirstOrDefault(u => u.Pos == h);
         public Corpse CorpseAt(Hex h) => corpses.FirstOrDefault(c => c.Pos == h);
         public Unit Find(int id) => units.FirstOrDefault(u => u.Id == id);
@@ -242,7 +260,7 @@ namespace VampireSpawn.Core
         }
 
         // docs/content/units.md "판타지 직업 개편" C.
-        const int WolfMoon = 3, WolfAtk = 2, WolfMov = 1, FeastHeal = 2;
+        const int WolfMoon = 4, WolfAtk = 2, WolfMov = 1, FeastHeal = 2;
 
         bool WolfNow(Unit u) => u.Has(Ability.Moonblood) && moon >= (u.Has(Ability.Crescent) ? WolfMoon - 1 : WolfMoon);
 
@@ -264,6 +282,13 @@ namespace VampireSpawn.Core
             }
         }
 
+        Corpse Fallen(Hex at)
+        {
+            var m = GameData.Minion(EnemyType.Spawn);
+            var t = GameData.Type(EnemyType.SpawnOf);
+            return new Corpse { Id = nextId++, Pos = at, Name = t.Name, Type = t.Key, Glyph = t.Glyph, MaxHp = m.Hp, Atk = m.Atk, Def = m.Def, Mov = m.Mov };
+        }
+
         Unit MakeEnemy(string kind, Hex at)
         {
             if (kind == EnemyType.Vampire)
@@ -273,6 +298,17 @@ namespace VampireSpawn.Core
                 {
                     Id = nextId++, Role = Role.Vampire, Name = Stage.BossName, Glyph = new Message("vampire.glyph"), Pos = at,
                     Hp = b.Hp, MaxHp = b.Hp, Atk = b.Atk, Def = b.Def, Mov = b.Mov, Rng = 1, Heal = b.Heal, Asleep = true,
+                };
+            }
+            // A villager that rose before the battle began (docs/content/enemies.md 5): a real spawn, so allies it kills rise too.
+            if (kind == EnemyType.Spawn)
+            {
+                var m = GameData.Minion(kind);
+                var t = GameData.Type(EnemyType.SpawnOf);
+                return new Unit
+                {
+                    Id = nextId++, Role = Role.Spawn, Type = t.Key, Name = new Message("name.spawn", t.Name), Glyph = t.Glyph, Origin = t.Name, Pos = at,
+                    Hp = m.Hp, MaxHp = m.Hp, Atk = m.Atk, Def = m.Def, Mov = m.Mov, Rng = 1,
                 };
             }
             var s = GameData.Minion(kind);
@@ -355,11 +391,11 @@ namespace VampireSpawn.Core
             return Done();
         }
 
-        public CommandResult ClearAllies()
+        public CommandResult ClearAllies(string kind = null)
         {
             if (!Begin(Phase.Deploy, out var no)) return no;
-            units.RemoveAll(u => u.Role == Role.Ally && (!Reinforcing || newcomers.Contains(u.Id)));
-            newcomers.Clear();
+            units.RemoveAll(u => u.Role == Role.Ally && (!Reinforcing || newcomers.Contains(u.Id)) && (kind == null || u.Type == kind));
+            newcomers.RemoveWhere(id => Find(id) == null);
             return Done();
         }
 
@@ -410,6 +446,7 @@ namespace VampireSpawn.Core
             var reach = Reach(u);
             if (to == u.Pos || OccupantAt(to) != Occupant.Empty || !reach.TryGetValue(to, out var steps))
                 return CommandResult.Rejected(new Message("reason.cannotReach"));
+            undo.Push((u.Id, u.Pos, u.MovedDist, fired.ToArray(), log.ToArray()));
             u.MovedDist = steps;
             u.Moved = true;
             Walk(u, to);
@@ -418,23 +455,51 @@ namespace VampireSpawn.Core
             return Done();
         }
 
+        // docs/ui/battle-hud.md 3-8: what a move changed, newest last. Any other player action clears it.
+        readonly Stack<(int Id, Hex From, int Dist, string[] Fired, LogEntry[] Log)> undo = new Stack<(int, Hex, int, string[], LogEntry[])>();
+
+        public bool CanUndo => Phase == Phase.Player && undo.Count > 0;
+
+        public int? UndoUnit => CanUndo ? undo.Peek().Id : (int?)null;
+
+        public CommandResult UndoMove()
+        {
+            if (!Begin(Phase.Player, out var no)) return no;
+            if (undo.Count == 0) return CommandResult.Rejected(new Message("reason.cannotMove"));
+            var (id, from, dist, was, said) = undo.Pop();
+            var u = Find(id);
+            u.Pos = from;
+            u.MovedDist = dist;
+            u.Moved = false;
+            fired.Clear();
+            fired.UnionWith(was);
+            log.Clear();
+            log.AddRange(said);
+            return Done();
+        }
+
         public CommandResult Attack(int id, int targetId)
         {
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             var t = Find(targetId);
-            if (u == null || t == null || t.Side != Side.Enemy || t.Asleep || Hex.Distance(u.Pos, t.Pos) > u.Rng)
+            if (u == null || t == null || t.Side != Side.Enemy || t.Asleep || !InRange(u, u.Pos, t.Pos))
                 return CommandResult.Rejected(new Message("reason.cannotAttack"));
+            undo.Clear();
             ApplyHit(u, t);
             u.Acted = u.Moved = true;
             if (CheckEnd()) return Done();
-            if (!units.Contains(t) && u.Has(Ability.Cleave) && !u.ActedAgain)
-            {
-                u.ActedAgain = true;
-                u.Acted = false;
-                Say(new Message("log.cleave", u.Name), "h");
-            }
+            if (!units.Contains(t)) ActAgain(u, Ability.Cleave, "log.cleave");
             return Done();
+        }
+
+        // The one extra action a turn: Cleave after a kill, Twice after a burial.
+        void ActAgain(Unit u, Ability with, string log)
+        {
+            if (!u.Has(with) || u.ActedAgain) return;
+            u.ActedAgain = true;
+            u.Acted = false;
+            Say(new Message(log, u.Name), "h");
         }
 
         public CommandResult Execute(int id, int targetId)
@@ -442,15 +507,18 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             var t = Find(targetId);
-            if (u == null || t == null || t.Role != Role.Ally || t == u || Hex.Distance(u.Pos, t.Pos) > u.Rng)
+            if (u == null || t == null || t.Role != Role.Ally || t == u || !InRange(u, u.Pos, t.Pos))
                 return CommandResult.Rejected(new Message("reason.cannotExecute"));
+            undo.Clear();
             Strike(u, t, DeathCause.Execute);
             u.Acted = u.Moved = true;
             CheckEnd();
             return Done();
         }
 
-        public bool CanBury(Unit u, Corpse c) => u != null && c != null && u.Side == Side.Ally && !u.Acted && u.Has(Ability.Bury) && Hex.Distance(u.Pos, c.Pos) == 1;
+        public const int BuryRange = 2;
+
+        public bool CanBury(Unit u, Corpse c) => u != null && c != null && u.Side == Side.Ally && !u.Acted && u.Has(Ability.Bury) && Hex.Distance(u.Pos, c.Pos) <= BuryRange;
 
         // docs/content/units.md 4-3.
         public CommandResult Bury(int id, int corpseId)
@@ -459,6 +527,7 @@ namespace VampireSpawn.Core
             var u = Ready(id);
             var c = corpses.FirstOrDefault(x => x.Id == corpseId);
             if (!CanBury(u, c)) return CommandResult.Rejected(new Message("reason.cannotBury"));
+            undo.Clear();
             corpses.Remove(c);
             Emit(BattleEvent.Buried(c.Id, c.Pos));
             Emit(BattleEvent.Popup(u.Id, PopupKind.Bury, new Message("popup.bury")));
@@ -471,12 +540,7 @@ namespace VampireSpawn.Core
                 Say(new Message("log.rite", Moon, Rules.MoonMax), "h");
                 if (!MoonNext()) EatTarget = null;
             }
-            if (u.Has(Ability.Twice) && !u.ActedAgain)
-            {
-                u.ActedAgain = true;
-                u.Acted = false;
-                Say(new Message("log.buryAgain", u.Name), "h");
-            }
+            ActAgain(u, Ability.Twice, "log.buryAgain");
             return Done();
         }
 
@@ -491,6 +555,7 @@ namespace VampireSpawn.Core
             var u = Ready(id);
             var t = Find(targetId);
             if (!CanMend(u, t)) return CommandResult.Rejected(new Message("reason.cannotMend"));
+            undo.Clear();
             var heal = MendAmount(u, t);
             t.Hp += heal;
             Emit(BattleEvent.HpChanged(t.Id, t.Hp));
@@ -500,11 +565,43 @@ namespace VampireSpawn.Core
             return Done();
         }
 
+        public const int TrapDamage = 3, BarbsDamage = 2, TrapsHeld = 3, SatchelHeld = 4;
+
+        // A scout carries this many traps into a battle and gets none back.
+        public static int TrapsCarried(Unit u) => u.Has(Ability.Satchel) ? SatchelHeld : TrapsHeld;
+        public int TrapsLeft(Unit u) => TrapsCarried(u) - u.TrapsLaid;
+
+        public bool CanTrap(Unit u, Hex h) => u != null && u.Side == Side.Ally && !u.Acted && u.Has(Ability.Trap) && TrapsLeft(u) > 0 && Hex.Distance(u.Pos, h) == 1
+            && Board.InBounds(h) && Board.Walkable(h) && UnitAt(h) == null && CorpseAt(h) == null && TrapAt(h) == null;
+
+        public CommandResult SetTrap(int id, Hex at)
+        {
+            if (!Begin(Phase.Player, out var no)) return no;
+            var u = Ready(id);
+            if (!CanTrap(u, at)) return CommandResult.Rejected(new Message("reason.cannotTrap"));
+            undo.Clear();
+            u.TrapsLaid++;
+            traps.Add(new Trap { Id = nextId++, Pos = at, Owner = u.Id, Damage = TrapDamage + (u.Has(Ability.Barbs) ? BarbsDamage : 0) });
+            Say(new Message("log.trapSet", u.Name), "h");
+            u.Acted = u.Moved = true;
+            return Done();
+        }
+
+        // The enemy that stepped on it is hurt and does nothing more this phase.
+        void Spring(Trap t, Unit e)
+        {
+            traps.Remove(t);
+            Hurt(e, t.Damage);
+            Say(new Message("log.trapSprung", e.Name, t.Damage), "h");
+            if (e.Hp <= 0) Kill(e, Find(t.Owner), DeathCause.Blow);
+        }
+
         public CommandResult Wait(int id)
         {
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             if (u == null) return CommandResult.Rejected(new Message("reason.noWait"));
+            undo.Clear();
             u.Acted = u.Moved = true;
             return Done();
         }
@@ -512,6 +609,7 @@ namespace VampireSpawn.Core
         public CommandResult EndTurn()
         {
             if (!Begin(Phase.Player, out var no)) return no;
+            undo.Clear();
             EnemyPhase();
             return Done();
         }
@@ -519,7 +617,7 @@ namespace VampireSpawn.Core
         void Walk(Unit u, Hex to)
         {
             var path = Board.PathTo(u.Pos, to, u.Side, OccupantAt);
-            Emit(BattleEvent.Walk(u.Id, path));
+            Emit(BattleEvent.Walk(u.Id, path, u.Pos));
             if (path.Count > 0) u.Pos = path[path.Count - 1];
         }
 
@@ -532,7 +630,9 @@ namespace VampireSpawn.Core
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags.Add(new Message("tag.charge")); }
             var armor = def.Def;
             if (InFormation(def)) { armor += 1; tags.Add(new Message("tag.formation")); }
-            return (Math.Max(1, d - armor), tags);
+            var dealt = Math.Max(1, d - armor);
+            if (att.Rng >= 2 && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags.Add(new Message("tag.pointBlank")); }
+            return (dealt, tags);
         }
 
         bool InFormation(Unit u) => u.Has(Ability.Formation)
@@ -540,9 +640,9 @@ namespace VampireSpawn.Core
 
         public int Damage(Unit att, Unit def) => DamageParts(att, def).damage;
 
-        void ApplyHit(Unit att, Unit def)
+        void ApplyHit(Unit att, Unit def, Message why = default)
         {
-            if (Strike(att, def, DeathCause.Blow))
+            if (Strike(att, def, DeathCause.Blow, why))
             {
                 var fed = Math.Min(FeastHeal, att.MaxHp - att.Hp);
                 if (att.Has(Ability.Feast) && fed > 0)
@@ -555,25 +655,42 @@ namespace VampireSpawn.Core
             }
             foreach (var o in Splashed(att, def).ToList())
             {
-                o.Hp -= 1;
-                if (o.Stance == Stance.Guard) o.Stance = Stance.Charge;
-                Emit(BattleEvent.Hit(o.Id, 0, 1));
-                Emit(BattleEvent.HpChanged(o.Id, o.Hp));
-                Emit(BattleEvent.Popup(o.Id, PopupKind.Damage, new Message("popup.damage", 1)));
+                Hurt(o, 1);
+                Provoke(att, o);
                 Say(new Message("log.hitTags", att.Name, o.Name, 1, new Message("tags.1", new Message("tag.splash"))));
                 if (o.Hp <= 0) Kill(o, att, DeathCause.Blow);
             }
         }
 
+        // A guard charges once hit. A unit told to hold its ground does too when hit from where it cannot hit back (docs/systems/triggers.md 3).
+        void Provoke(Unit att, Unit def)
+        {
+            if (def.Stance == Stance.Guard) Wake(def);
+            else if (def.Stance == Stance.Hold && att.Side != def.Side && Hex.Distance(att.Pos, def.Pos) > def.Rng) def.Stance = Stance.Charge;
+        }
+
+        // docs/systems/triggers.md 2-5: a guard wakes with every guard of its group.
+        void Wake(Unit g)
+        {
+            foreach (var u in units.Where(u => u == g || g.Group != null && u.Group == g.Group && u.Stance == Stance.Guard)) u.Stance = Stance.Charge;
+        }
+
+        // Takes the damage and shows it. by: the attacker's id, 0 when nobody swings (trap, splash), null for no Hit event at all (a pike's jab).
+        void Hurt(Unit u, int d, int? by = 0)
+        {
+            u.Hp -= d;
+            if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d));
+            Emit(BattleEvent.HpChanged(u.Id, u.Hp));
+            Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
+        }
+
         // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2). True when def died.
-        bool Strike(Unit att, Unit def, DeathCause cause)
+        bool Strike(Unit att, Unit def, DeathCause cause, Message why = default)
         {
             var (d, tags) = DamageParts(att, def);
-            def.Hp -= d;
-            if (def.Stance == Stance.Guard) def.Stance = Stance.Charge;
-            Emit(BattleEvent.Hit(def.Id, att.Id, d));
-            Emit(BattleEvent.HpChanged(def.Id, def.Hp));
-            Emit(BattleEvent.Popup(def.Id, PopupKind.Damage, new Message("popup.damage", d)));
+            if (!why.IsEmpty) tags.Add(why);
+            Hurt(def, d, att.Id);
+            Provoke(att, def);
             var line = tags.Count == 0
                 ? new Message("log.hit", att.Name, def.Name, d)
                 : new Message("log.hitTags", att.Name, def.Name, d, new Message("tags." + tags.Count, tags.Cast<object>().ToArray()));
@@ -591,6 +708,12 @@ namespace VampireSpawn.Core
         enum DeathCause { Blow, Execute, Drain }
 
         void Kill(Unit u, Unit killer, DeathCause cause)
+        {
+            Fall(u, killer, cause);
+            FixEatTarget();
+        }
+
+        void Fall(Unit u, Unit killer, DeathCause cause)
         {
             units.Remove(u);
             if (u.Wolf) SetWolf(u, false);

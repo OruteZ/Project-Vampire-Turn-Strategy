@@ -1,6 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
 using VampireSpawn.Core;
+using VampireSpawn.Game;
+using VampireSpawn.Game.Screens;
 
 namespace VampireSpawn.Tests
 {
@@ -37,7 +39,7 @@ namespace VampireSpawn.Tests
         {
             var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Defense, new Bonus(BonusType.NoEat, 0, 0), new Boss(1, 1, 0, 0, 0), Open,
                 new[] { new Placement(EnemyType.Vampire, 3, 2) }, new Placement[0], spots: new[] { new Hex(3, 6) }, hold: 9);
-            GameData.Use(new DataSet(new RuleSet(GameData.Current.Rules.DrainHeal, 6, 2, 1, 2), GameData.Types, GameData.Upgrades, GameData.Minions, GameData.Stages));
+            GameData.Use(new DataSet(new RuleSet(GameData.Current.Rules.DrainHeal, 6, 2, 0, 2), GameData.Types, GameData.Upgrades, GameData.Minions, GameData.Stages));
             var b = new Battle(stage, null, new[] { new Placement("knight", 3, 3), new Placement("pspear", 3, 6) });
             b.Start();
             b.EndTurn();
@@ -130,23 +132,23 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Terrain.Plain, b.Board.At(new Hex(3, 1)));
         }
 
-        // docs/content/stages.md 1-3: '_' is a missing cell, not a wall. Nothing stands on it, but shots fly over it.
+        // docs/systems/hex-grid.md 1: '_' is a missing cell, not a wall. Nothing stands on it, but shots fly over it.
         [Test]
-        public void AVoidCellHoldsNothingButShotsCrossIt()
+        public void AGapCellHoldsNothingButShotsCrossIt()
         {
             var map = new[] { ".......", ".......", ".......", "..._...", ".......", "ddddddd", "ddd_ddd" };
             var b = new Battle(Staged(map, new[] { new Placement(EnemyType.Vampire, 6, 0), new Placement("skeleton", 3, 2, stance: Stance.Hold) }, new Trigger[0]), null, new[] { new Placement("parcher", 3, 5) });
-            Assert.AreEqual(Terrain.Void, b.Board.At(new Hex(3, 3)));
+            Assert.AreEqual(Terrain.Gap, b.Board.At(new Hex(3, 3)));
             Assert.IsFalse(b.Board.Walkable(new Hex(3, 3)));
-            Assert.IsFalse(b.InDeploy(new Hex(3, 6)), "no deploying onto a void");
+            Assert.IsFalse(b.InDeploy(new Hex(3, 6)), "no deploying onto a gap");
             Assert.IsFalse(b.Place("pspear", new Hex(3, 6)).Ok);
             b.Start();
             var archer = b.Allies.Single();
-            Assert.IsFalse(b.Move(archer.Id, new Hex(3, 3)).Ok, "no walking onto a void");
-            Assert.IsTrue(b.Board.Reachable(archer.Pos, 9, Side.Ally, b.OccupantAt).All(r => b.Board.At(r.hex) != Terrain.Void));
+            Assert.IsFalse(b.Move(archer.Id, new Hex(3, 3)).Ok, "no walking onto a gap");
+            Assert.IsTrue(b.Board.Reachable(archer.Pos, 9, Side.Ally, b.OccupantAt).All(r => b.Board.At(r.hex) != Terrain.Gap));
             Assert.IsTrue(b.Move(archer.Id, new Hex(3, 4)).Ok);
             var skeleton = b.Enemies.Single(e => e.Kind == "skeleton");
-            Assert.IsTrue(b.Attack(archer.Id, skeleton.Id).Ok, "range 2 over the void");
+            Assert.IsTrue(b.Attack(archer.Id, skeleton.Id).Ok, "range 2 over the gap");
         }
 
         [Test]
@@ -175,6 +177,89 @@ namespace VampireSpawn.Tests
             Assert.AreNotEqual(new Hex(3, 0), guard.Pos, "ally within 3: wakes and charges");
             Assert.AreEqual(Stance.Charge, guard.Stance);
             Assert.AreEqual(new Hex(0, 0), b.Enemies.Single(e => e.Stance == Stance.Hold).Pos);
+        }
+
+        // docs/systems/triggers.md 2-5
+        [Test]
+        public void HittingOneGuardOfAGroupWakesTheWholeGroup()
+        {
+            var b = new Battle(Field(new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 2, stance: Stance.Guard, alert: 1, group: "g"),
+                new Placement("skeleton", 0, 0, stance: Stance.Guard, alert: 1, group: "g"), new Placement("skeleton", 6, 0, stance: Stance.Guard, alert: 1, group: "h") }),
+                null, new[] { new Placement("archer", 3, 5) });
+            b.Start();
+            Assert.IsTrue(b.Attack(b.Allies.Single().Id, b.UnitAt(new Hex(3, 2)).Id).Ok);
+            Assert.AreEqual(Stance.Charge, b.UnitAt(new Hex(3, 2)).Stance);
+            Assert.AreEqual(Stance.Charge, b.UnitAt(new Hex(0, 0)).Stance, "same group, far from the shot: wakes too");
+            Assert.AreEqual(Stance.Guard, b.UnitAt(new Hex(6, 0)).Stance, "another group sleeps on");
+        }
+
+        [Test]
+        public void AnAllyNearOneGuardOfAGroupWakesTheWholeGroup()
+        {
+            var b = new Battle(Field(new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 0, 0, stance: Stance.Guard, alert: 1, group: "g"),
+                new Placement("skeleton", 3, 0, stance: Stance.Guard, alert: 3, group: "g") }), null, new[] { new Placement("pspear", 3, 4) });
+            b.Start();
+            b.EndTurn();
+            Assert.IsTrue(b.Enemies.Where(e => e.Kind == "skeleton").All(e => e.Stance == Stance.Guard), "ally 4 away: both wait");
+            b.Move(b.Allies.Single().Id, new Hex(3, 3));
+            b.EndTurn();
+            Assert.IsTrue(b.Enemies.Where(e => e.Kind == "skeleton").All(e => e.Stance == Stance.Charge), "one sees the ally: both wake");
+        }
+
+        [Test]
+        public void AGuardWokenAfterItsTurnMovesFromTheNextEnemyPhase()
+        {
+            var b = new Battle(Field(new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 0, 0, stance: Stance.Guard, alert: 1, group: "g"),
+                new Placement("skeleton", 3, 0, stance: Stance.Guard, alert: 3, group: "g") }), null, new[] { new Placement("pspear", 3, 4) });
+            b.Start();
+            var early = b.UnitAt(new Hex(0, 0)).Id;
+            var late = b.UnitAt(new Hex(3, 0)).Id;
+            b.Move(b.Allies.Single().Id, new Hex(3, 3));
+            b.EndTurn();
+            Assert.AreEqual(Stance.Charge, b.Find(early).Stance);
+            Assert.AreEqual(new Hex(0, 0), b.Find(early).Pos, "its turn had passed when the group woke");
+            Assert.AreNotEqual(new Hex(3, 0), b.Find(late).Pos, "the one that saw the ally moves at once");
+            b.EndTurn();
+            Assert.AreNotEqual(new Hex(0, 0), b.Find(early).Pos, "moves from the next enemy phase");
+        }
+
+        [Test]
+        public void AGuardWithoutAGroupWakesAlone()
+        {
+            var b = new Battle(Field(new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 2, stance: Stance.Guard, alert: 1),
+                new Placement("skeleton", 0, 0, stance: Stance.Guard, alert: 1) }), null, new[] { new Placement("archer", 3, 5) });
+            b.Start();
+            Assert.IsTrue(b.Attack(b.Allies.Single().Id, b.UnitAt(new Hex(3, 2)).Id).Ok);
+            Assert.AreEqual(Stance.Charge, b.UnitAt(new Hex(3, 2)).Stance);
+            Assert.AreEqual(Stance.Guard, b.UnitAt(new Hex(0, 0)).Stance);
+        }
+
+        // docs/systems/hex-grid.md 4-1
+        [Test]
+        public void RockBlocksAShotButAGapDoesNot()
+        {
+            var board = new Board(new[] { "..#..", ".._.." });
+            Assert.IsFalse(board.Sees(new Hex(0, 0), new Hex(4, 0)), "rock in between");
+            Assert.IsTrue(board.Sees(new Hex(0, 1), new Hex(4, 1)), "a gap does not block");
+            Assert.IsTrue(board.Sees(new Hex(1, 0), new Hex(2, 0)), "next to each other");
+
+            var b = new Battle(Staged(new[] { "..#....", ".......", ".......", ".......", ".......", ".......", "......." },
+                new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 4, 0) }, new Trigger[0]), null, new[] { new Placement("archer", 1, 0) });
+            b.Start();
+            Assert.IsFalse(b.Attack(b.Allies.Single().Id, b.Enemies.Single(e => e.Kind == "skeleton").Id).Ok, "in range but behind rock");
+        }
+
+        // docs/systems/triggers.md 3
+        [Test]
+        public void AHoldingEnemyChargesOnceHitFromBeyondItsReach()
+        {
+            var b = new Battle(Field(new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 2, stance: Stance.Hold) }), null, new[] { new Placement("archer", 3, 5) });
+            b.Start();
+            var s = b.Enemies.Single(e => e.Kind == "skeleton");
+            b.EndTurn();
+            Assert.AreEqual(new Hex(3, 2), s.Pos, "holds its ground");
+            Assert.IsTrue(b.Attack(b.Allies.Single().Id, s.Id).Ok);
+            Assert.AreEqual(Stance.Charge, s.Stance, "shot from three hexes away, it comes");
         }
 
         [Test]
@@ -215,6 +300,63 @@ namespace VampireSpawn.Tests
             b.EndTurn();
             var s = b.Enemies.Single(e => e.Kind == "skeleton");
             Assert.AreEqual(1, Hex.Distance(new Hex(3, 3), s.Pos));
+        }
+
+        // docs/systems/hex-grid.md 4-2, docs/content/enemies.md 5
+        [Test]
+        public void ArchersShootTheNextHexForHalfAndAPlacedSpawnIsARealSpawn()
+        {
+            var b = new Battle(Field(new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 4), new Placement(EnemyType.Spawn, 0, 0) }), null, new[] { new Placement("archer", 3, 5) });
+            b.Start();
+            var archer = b.Allies.Single();
+            var s = b.Enemies.Single(e => e.Kind == "skeleton");
+            Assert.AreEqual(System.Math.Max(1, System.Math.Max(1, archer.Atk - s.Def) / 2), b.Damage(archer, s), "next to the archer: half, at least 1");
+            Assert.IsTrue(b.Attack(archer.Id, s.Id).Ok, "the enemy next to the archer can be shot");
+            Assert.AreEqual(Role.Spawn, b.UnitAt(new Hex(0, 0)).Role, "data key spawn makes a spawn, not a minion");
+        }
+
+        // docs/systems/waves.md 4, docs/art/ui-style.md 8-7 (#153)
+        [Test]
+        public void AWaveBadgeCountsTheAllyTurnsLeftAndAConditionShowsItsProgress()
+        {
+            var foes = new[] { new Placement(EnemyType.Vampire, 6, 0), new Placement("skeleton", 0, 0, arrive: 3), new Placement("skeleton", 1, 0, arrive: 3),
+                new Placement("skeleton", 6, 6, wave: "late"), new Placement("skeleton", 5, 0, wave: "kills") };
+            var stage = Staged(Open, foes, new[] { new Trigger("late", TriggerKind.Turn, 2), new Trigger("kills", TriggerKind.Kills, 2) });
+            var b = new Battle(stage, null, new[] { new Placement("pspear", 3, 6) });
+
+            var w = BattleScreen.Waves(b);
+            CollectionAssert.AreEqual(new[] { WaveWhen.Turn, WaveWhen.Turn, WaveWhen.Kills }, w.Select(x => x.When), "soonest first, conditions last");
+            Assert.AreEqual(2, w[0].Left, "deploying: the turn 2 wave lets the allies move twice");
+            Assert.AreEqual(3, w[1].Left);
+            Assert.AreEqual(2, w[1].Who.Count, "one wave per arrival turn");
+            Assert.AreEqual("0/2", w[2].Done + "/" + w[2].Need);
+            Assert.AreEqual(Loc.T("battle.turnsLeft", 3), BattleScreen.WhenText(w[1]));
+
+            b.Start();
+            Assert.AreEqual(3, BattleScreen.When(b, null, 3).Left, "turn 1 is the first of the three");
+            b.EndTurn();
+            w = BattleScreen.Waves(b);
+            Assert.AreEqual(WaveWhen.Soon, w[0].When, "turn 2: the turn 2 wave comes when this ally turn ends");
+            Assert.AreEqual(Loc.T("trigger.soon"), BattleScreen.WhenText(w[0]));
+            Assert.AreEqual(2, w[1].Left);
+            b.EndTurn();
+            w = BattleScreen.Waves(b);
+            Assert.AreEqual(2, w.Count, "the turn 2 wave is on the board");
+            Assert.AreEqual(WaveWhen.Soon, w[0].When, "turn 3 of 3");
+        }
+
+        // docs/content/enemies.md 5
+        [Test]
+        public void AStageCorpseRisesAtTheFirstNightUnlessBuried()
+        {
+            var foes = new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement(EnemyType.Corpse, 3, 3), new Placement(EnemyType.Corpse, 0, 0) };
+            var b = new Battle(Field(foes), null, new[] { new Placement("gravedigger", 3, 5) });
+            b.Start();
+            Assert.AreEqual(2, b.Corpses.Count);
+            Assert.IsTrue(b.Bury(b.Allies.Single().Id, b.CorpseAt(new Hex(3, 3)).Id).Ok, "two hexes away");
+            b.EndTurn();
+            Assert.AreEqual(0, b.Corpses.Count);
+            Assert.AreEqual(1, b.Enemies.Count(e => e.Role == Role.Spawn), "only the one left unburied rose");
         }
     }
 }

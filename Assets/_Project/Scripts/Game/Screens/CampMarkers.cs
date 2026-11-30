@@ -29,6 +29,7 @@ namespace VampireSpawn.Game.Screens
         Rect empty;
         CampLayer shownLayer;
         int focus;
+        CampFace face;
 
         public static CampMarkers Build(Transform host, VisualElement layer, ArtCatalog art, CampaignMapView map, Action<int> pick)
         {
@@ -48,6 +49,7 @@ namespace VampireSpawn.Game.Screens
                 m.Number = m.Badge.Q<Label>();
                 m.Star = ToolkitKit.E(m.Root, "marker-star");
                 m.Name = ToolkitKit.L(m.Root, Loc.Text(Campaign.Stages[i].Title), "marker-name");
+                ToolkitKit.Frame(m.Name, art, Ui.Steel);
                 var index = i;
                 ToolkitKit.Click(m.Root, () => pick(index));
                 m.Root.RegisterCallback<PointerEnterEvent>(_ => { m.Hover = true; view.Restyle(); });
@@ -63,18 +65,15 @@ namespace VampireSpawn.Game.Screens
             shownLayer = nav.Layer;
             focus = nav.Stage;
             this.empty = empty;
+            face = nav.Face;
             for (var i = 0; i < markers.Length; i++)
             {
                 var m = markers[i];
                 var last = i == markers.Length - 1;
                 var s = Campaign.Stages[i];
-                var accent = last ? Ui.Blood : Ui.Steel;
                 m.Pulse?.Pause();
                 m.Pulse = null;
-                Color ring, fill, ink;
-                if (c.IsCleared(s)) (ring, fill, ink) = (accent, accent, Ui.Ink);
-                else if (c.StageOpen(i)) (ring, fill, ink) = (last ? Ui.Blood : Ui.Sun, Ui.Deep, Ui.Bone);
-                else (ring, fill, ink) = (last ? Ui.BloodDim : Ui.Line, Ui.Deep, Ui.Dim);
+                var (ring, fill, ink) = CampToolkit.BadgeColors(c, i);
                 m.Ring.style.unityBackgroundImageTintColor = ring;
                 m.Fill.style.unityBackgroundImageTintColor = fill;
                 m.Number.style.color = ink;
@@ -112,7 +111,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var m = markers[i];
                 var p = shownLayer == CampLayer.Barracks ? null : map.ScreenPoint(i);
-                var show = p.HasValue && empty.Contains(p.Value);
+                var show = p.HasValue && empty.Contains(p.Value) && CampNav.FaceOf(i) == face;
                 m.Root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
                 if (show)
                 {

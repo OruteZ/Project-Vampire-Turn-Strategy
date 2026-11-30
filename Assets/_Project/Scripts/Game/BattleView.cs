@@ -15,6 +15,8 @@ namespace VampireSpawn.Game
 
         // Delays copied from the prototype's wait() calls (ms): one walk step 120, strike 380, rise batch 600, coffin opens 700, phase banner 500.
         const float StepSeconds = 0.12f, StrikeSeconds = 0.38f, RiseSeconds = 0.6f, WakeSeconds = 0.7f, BannerSeconds = 0.5f;
+        // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s) so CorpseLeft still finds it; a slow clip plays out in full.
+        const float FallSeconds = 1.2f;
         // docs/art/battle-camera.md 1-2: every playback delay is twice the prototype's so the camera can be followed.
         const float Pace = 2f;
 
@@ -29,6 +31,7 @@ namespace VampireSpawn.Game
         Transform layer;
         bool playing;
         BattleCamera director;
+        BattleLight lighting;
 
         ArtCatalog Art => board.art;
 
@@ -50,21 +53,11 @@ namespace VampireSpawn.Game
             {
                 director = gameObject.AddComponent<BattleCamera>();
                 director.Attach(this);
+                lighting = gameObject.AddComponent<BattleLight>();
+                lighting.Attach(this);
             }
             else director.Snap();
-        }
-
-        public void Clear()
-        {
-            StopAllCoroutines();
-            pending.Clear();
-            playing = false;
-            Battle = null;
-            if (layer != null) Destroy(layer.gameObject);
-            layer = null;
-            units.Clear();
-            corpses.Clear();
-            board.Clear();
+            lighting.Fit();
         }
 
         public CommandResult Run(Func<Battle, CommandResult> command)
@@ -109,14 +102,41 @@ namespace VampireSpawn.Game
         {
             playing = true;
             while (pending.Count > 0)
-                foreach (var e in pending.Dequeue())
-                    yield return Play(e);
+            {
+                var list = BattleEvent.MovesFirst(pending.Dequeue());
+                for (var i = 0; i < list.Count; i++)
+                {
+                    var run = BattleEvent.WalkRun(list, i);
+                    if (run < 2) { yield return Play(list[i]); continue; }
+                    yield return PlayTogether(list, i, run);
+                    i += run - 1;
+                }
+            }
             playing = false;
+        }
+
+        IEnumerator PlayTogether(IReadOnlyList<BattleEvent> list, int start, int count)
+        {
+            var left = count;
+            var ids = new List<int>();
+            for (var k = start; k < start + count; k++)
+            {
+                ids.Add(list[k].UnitId);
+                StartCoroutine(Then(Play(list[k], k == start), () => left--));
+            }
+            if (director != null) director.FollowGroup(ids);
+            while (left > 0) yield return null;
+        }
+
+        static IEnumerator Then(IEnumerator play, Action done)
+        {
+            yield return play;
+            done();
         }
 
         float Wait(float seconds) => speed > 0f ? seconds * Pace / speed : 0f;
 
-        IEnumerator Play(BattleEvent e)
+        IEnumerator Play(BattleEvent e, bool steps = true)
         {
             Played?.Invoke(e);
             Sound.Play(s => BattleSounds.Of(s, e));
@@ -124,13 +144,14 @@ namespace VampireSpawn.Game
             {
                 case BattleEventKind.Walk:
                     if (!units.TryGetValue(e.UnitId, out var walker)) break;
+                    walker.WalkStarts();
                     walker.SetWalking(true);
                     foreach (var h in e.Path)
                     {
                         var from = walker.transform.position;
                         var to = Ground(h);
                         walker.Face(to);
-                        Sound.Play(walker.Sounds, s => s.step);
+                        if (steps) Sound.Play(walker.Sounds, s => s.step);
                         for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.0001f, Wait(StepSeconds)))
                         {
                             walker.transform.position = board.OnGround(Vector3.Lerp(from, to, t));
@@ -156,24 +177,33 @@ namespace VampireSpawn.Game
                     if (units.TryGetValue(e.UnitId, out var hurt)) hurt.SetHp(e.Value, Battle.Find(e.UnitId)?.MaxHp ?? MaxHpOf(hurt, e.Value));
                     break;
                 case BattleEventKind.Popup:
-                    if (units.TryGetValue(e.UnitId, out var shown)) Popup.Spawn(shown.transform.position + Vector3.up * (Art.unitHeight * Art.hexSize + 0.6f), Loc.Text(e.Text), e.Style, speed / Pace);
+                    if (units.TryGetValue(e.UnitId, out var shown)) Popup.Spawn(shown.transform.position + Vector3.up * (shown.Height + 0.6f), Loc.Text(e.Text), e.Style, speed / Pace);
                     break;
                 case BattleEventKind.Died:
-                    if (units.TryGetValue(e.UnitId, out var dead)) { dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Wait(1.2f)); }
+                    if (units.TryGetValue(e.UnitId, out var dead)) { dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
                     break;
                 case BattleEventKind.CorpseLeft:
                     var corpse = CorpseType(e.UnitId);
                     if (corpse != null) AddCorpse(e.UnitId, corpse, e.At);
                     if (corpse != null && falling.TryGetValue(e.At, out var fell) && fell != null) StartCoroutine(ShowAfter(corpses[e.UnitId], fell));
-                    falling.Remove(e.At);
+                    if (corpse != null) falling.Remove(e.At);
                     break;
                 case BattleEventKind.Buried:
                     Remove(corpses, e.UnitId, 0f);
                     break;
                 case BattleEventKind.Rose:
-                    Remove(corpses, e.OtherId, 0f);
+                    var lain = corpses.TryGetValue(e.OtherId, out var lc) ? lc : falling.TryGetValue(e.At, out var lf) ? lf : null;
+                    falling.Remove(e.At);
                     var risen = Battle.Find(e.UnitId);
-                    if (risen != null) AddUnit(risen, e.At);
+                    if (risen != null)
+                    {
+                        AddUnit(risen, e.At);
+                        var spawn = units[risen.Id];
+                        if (lain != null && !corpses.ContainsKey(e.OtherId)) yield return Follow(spawn, lain);
+                        else spawn.TakePose(lain);
+                        spawn.Rise(Wait(RiseSeconds));
+                    }
+                    Remove(corpses, e.OtherId, 0f);
                     yield return Delay(RiseSeconds);
                     break;
                 case BattleEventKind.Opened:
@@ -199,12 +229,19 @@ namespace VampireSpawn.Game
             if (director != null) yield return Delay(director.HoldFor(e));
         }
 
-        // The falling model and the lying corpse are two views; the corpse shows only once the fall is destroyed (#119).
+        // The falling model and the lying corpse are two views; the corpse shows only once the fall is destroyed (#119), in the pose the fall ended in.
         static IEnumerator ShowAfter(UnitView corpse, UnitView fell)
         {
-            corpse.gameObject.SetActive(false);
-            while (fell != null) yield return null;
-            if (corpse != null) corpse.gameObject.SetActive(true);
+            yield return Follow(corpse, fell);
+            if (corpse != null) corpse.LieDown();
+        }
+
+        // A corpse that rises in the same command has no corpse view, so its spawn waits out the fall the same way.
+        static IEnumerator Follow(UnitView next, UnitView fell)
+        {
+            next.gameObject.SetActive(false);
+            while (fell != null && next != null) { next.TakePose(fell); yield return null; }
+            if (next != null) next.gameObject.SetActive(true);
         }
 
         static int MaxHpOf(UnitView v, int hp) => v.HpFraction > 0f ? Mathf.RoundToInt(hp / v.HpFraction) : hp;
@@ -236,6 +273,7 @@ namespace VampireSpawn.Game
             // docs/art/unit-visuals.md 4: allies face the enemy side (north, +Z), enemies face south.
             var yaw = u.Side == Side.Ally ? 0f : 180f;
             var view = UnitView.Create(Art, look, layer, u.Id, Ground(at ?? u.Pos), yaw, u.Role != Role.Spawn, u.Asleep);
+            view.Ring(u.Role == Role.Spawn ? Screens.Ui.Spawn : u.Side == Side.Ally ? Screens.Ui.Steel : Screens.Ui.Blood);
             if (u.Wolf) view.Shift(Art.wolfLook);
             view.SetHp(u.Hp, u.MaxHp);
             view.Sounds = u.Role == Role.Spawn ? Art.sound?.spawn : look.sounds;

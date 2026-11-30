@@ -13,6 +13,7 @@ namespace VampireSpawn.Game
         public Material plain, water;
         [Tooltip("칸 격자·칸 표시의 정점색 재질 (docs/art/battle-terrain.md 3)")] public Material overlay;
         public GameObject[] rockProps;
+        [Tooltip("낮은 담 모습의 틈 칸 기본 소품 (docs/art/stage-dressing.md 8)")] public GameObject[] lowWallProps;
         public GameObject brazier, fire;
         [Tooltip("화톳불 강조 불티, 햇빛 칸 먼지 (docs/art/battle-terrain.md 3-1)")] public GameObject embers, dust;
         [Tooltip("햇빛 칸 빛기둥 (docs/art/battle-terrain.md 3-1)")] public Shader lightBeam;
@@ -26,6 +27,12 @@ namespace VampireSpawn.Game
             foreach (var t in themes) if (t != null && t.stages != null && System.Array.IndexOf(t.stages, stageId) >= 0) return t;
             return themes[0];
         }
+
+        [Tooltip("블록아웃 테마 (docs/art/stage-dressing.md 6). 이 테마의 stages 에 든 장은 꾸미기를 이것으로 굽는다. 원정 지도는 그대로 themes 를 쓴다. 비우면 장별 테마로 돌아간다")]
+        public BoardTheme blockout;
+
+        public BoardTheme DressingTheme(string stageId) =>
+            blockout != null && blockout.stages != null && System.Array.IndexOf(blockout.stages, stageId) >= 0 ? blockout : Theme(stageId);
 
         [Tooltip("장별 꾸미기 프리팹, 이름 = 장 id (docs/art/stage-dressing.md 4). 도구 모음 > 전투 보드 > 꾸미기 프리팹 굽기로 채운다")]
         public GameObject[] stageDressings;
@@ -63,15 +70,10 @@ namespace VampireSpawn.Game
         public UnityEngine.UIElements.VisualTreeAsset menuDocument;
         [Tooltip("장 선택 (docs/ui/stage-select.md 10)")] public UnityEngine.UIElements.VisualTreeAsset campDocument;
         [Tooltip("전투 화면 (docs/ui/battle-hud.md)")] public UnityEngine.UIElements.VisualTreeAsset battleDocument;
+        [Tooltip("유닛 상세 창 (docs/ui/unit-detail.md)")] public UnityEngine.UIElements.VisualTreeAsset detailDocument;
 
         public Sprite Ui(string name) => System.Array.Find(ui ?? System.Array.Empty<Sprite>(), s => s != null && s.name == name);
 
         public GameObject UiPrefab(string name) => System.Array.Find(uiPrefabs ?? System.Array.Empty<GameObject>(), p => p != null && p.name == name);
-
-        [Header("Campaign map (docs/art/campaign-map.md)")]
-        [Tooltip("CampaignMapLayout.Names 의 프리팹. 도구 모음 > 지도 > 프리팹 목록 채우기로 채운다")]
-        public GameObject[] mapProps;
-
-        public GameObject MapProp(string name) => System.Array.Find(mapProps ?? System.Array.Empty<GameObject>(), p => p != null && p.name == name);
     }
 }

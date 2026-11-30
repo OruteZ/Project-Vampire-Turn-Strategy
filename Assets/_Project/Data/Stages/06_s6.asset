@@ -19,347 +19,125 @@ MonoBehaviour:
   - sword
   - archer
   - gravedigger
-  - doctor
-  pop: 13
+  - scout
+  pop: 12
   silver: 0
   reward: 30
-  goal: 1
+  goal: 2
   spots:
-  - {x: 8, y: 6}
-  - {x: 9, y: 6}
-  - {x: 9, y: 7}
-  hold: 12
-  escortHp: 0
+  - {x: 0, y: 0}
+  - {x: 10, y: 0}
+  hold: 0
+  escortHp: 8
   escortDef: 0
-  escortMov: 0
-  escortAt: {x: 0, y: 0}
-  bonusType: 3
-  bonusValue: 4
+  escortMov: 1
+  escortAt: {x: 5, y: 9}
+  bonusType: 0
+  bonusValue: 13
   bonusGold: 15
-  bossHp: 26
-  bossAtk: 5
-  bossDef: 1
-  bossMov: 4
-  bossHeal: 4
+  bossHp: 16
+  bossAtk: 4
+  bossDef: 0
+  bossMov: 2
+  bossHeal: 10
   map:
-  - ..,,....###..,,...
-  - .#....,####,....#.
-  - ..,..,........,...
-  - '#...##.####.##...#'
-  - .#..#dddddddd#..,.
-  - ....#dd#dd#dd#.#..
-  - .T...dddddddd#..T.
-  - ..,.#dddddddd...,.
-  - ....#dd#dd#dd#.#..
-  - .#..#dddddddd#..,.
-  - '#...##.####.##...#'
-  - ..,......,......,.
-  - '##################'
-  - ..................
+  - ..#.....#..
+  - ..#.#.#.#..
+  - ...........
+  - '#.###.###.#'
+  - .....T.....
+  - '#.##.#.##.#'
+  - ...........
+  - '##.#ddd#.##'
+  - ...ddddd...
+  - dddd.dddddd
   enemies:
-  - kind: skeleton
-    col: 4
-    row: 0
+  - kind: vampire
+    col: 5
+    row: 1
     arrive: 0
     wave: 
     stance: 0
     alert: 0
   - kind: skeleton
-    col: 13
-    row: 0
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 11
-    row: 0
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonArcher
-    col: 2
-    row: 0
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonArcher
-    col: 15
-    row: 0
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
-    col: 8
-    row: 2
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 15
-    row: 4
-    arrive: 0
-    wave: 
-    stance: 1
-    alert: 3
-  - kind: skeleton
-    col: 17
-    row: 8
-    arrive: 0
-    wave: 
-    stance: 1
-    alert: 3
-  - kind: skeleton
-    col: 17
-    row: 4
-    arrive: 0
-    wave: 
-    stance: 1
-    alert: 3
-  - kind: skeletonArcher
-    col: 14
-    row: 9
+    col: 5
+    row: 3
     arrive: 0
     wave: 
     stance: 2
     alert: 0
   - kind: skeleton
-    col: 16
-    row: 3
-    arrive: 3
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonArcher
-    col: 16
-    row: 11
-    arrive: 3
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
-    col: 17
-    row: 11
-    arrive: 3
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 0
-    row: 0
-    arrive: 4
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 17
-    row: 0
-    arrive: 4
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonArcher
-    col: 6
-    row: 1
-    arrive: 4
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
-    col: 9
-    row: 2
-    arrive: 4
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 0
-    row: 4
-    arrive: 5
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 0
-    row: 7
-    arrive: 5
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonArcher
     col: 1
-    row: 3
-    arrive: 5
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
-    col: 0
-    row: 5
-    arrive: 5
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 8
-    row: 13
+    row: 2
     arrive: 0
-    wave: gate
+    wave: 
     stance: 0
     alert: 0
   - kind: skeleton
     col: 9
-    row: 13
+    row: 2
     arrive: 0
-    wave: gate
+    wave: 
     stance: 0
     alert: 0
   - kind: skeletonArcher
-    col: 6
-    row: 13
+    col: 3
+    row: 4
     arrive: 0
-    wave: gate
+    wave: 
     stance: 0
     alert: 0
   - kind: skeletonArcher
-    col: 11
-    row: 13
-    arrive: 0
-    wave: gate
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
     col: 7
-    row: 13
+    row: 4
     arrive: 0
-    wave: gate
+    wave: 
     stance: 0
     alert: 0
-  - kind: skeletonHeavy
+  - kind: ghoul
+    col: 0
+    row: 6
+    arrive: 4
+    wave: 
+    stance: 0
+    alert: 0
+  - kind: ghoul
     col: 10
-    row: 13
-    arrive: 0
-    wave: gate
-    stance: 0
-    alert: 0
-  - kind: skeleton
-    col: 17
-    row: 2
-    arrive: 8
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
-    col: 17
-    row: 9
-    arrive: 8
+    row: 6
+    arrive: 4
     wave: 
     stance: 0
     alert: 0
   - kind: skeleton
-    col: 0
-    row: 9
-    arrive: 8
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonArcher
-    col: 0
-    row: 2
-    arrive: 8
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
-    col: 4
+    col: 3
     row: 0
-    arrive: 9
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonHeavy
-    col: 13
-    row: 0
-    arrive: 9
+    arrive: 6
     wave: 
     stance: 0
     alert: 0
   - kind: skeleton
-    col: 6
+    col: 7
     row: 0
-    arrive: 9
+    arrive: 6
     wave: 
     stance: 0
     alert: 0
-  - kind: skeleton
-    col: 11
-    row: 0
-    arrive: 9
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: skeletonArcher
-    col: 15
-    row: 0
-    arrive: 9
-    wave: 
-    stance: 0
-    alert: 0
-  triggers:
-  - id: gate
-    kind: 0
-    value: 7
-    hexes: []
-  - id: chapel
-    kind: 1
-    value: 0
-    hexes:
-    - {x: 16, y: 6}
-    - {x: 17, y: 6}
-  doors:
-  - hexes:
-    - {x: 8, y: 12}
-    - {x: 9, y: 12}
-    trigger: gate
-  reinforcements:
-  - trigger: chapel
-    pop: 4
-    silver: 0
-    hexes:
-    - {x: 11, y: 5}
-    - {x: 12, y: 5}
-    - {x: 11, y: 6}
-    - {x: 12, y: 6}
-    - {x: 11, y: 7}
-    - {x: 12, y: 7}
-    - {x: 11, y: 8}
-    - {x: 12, y: 8}
+  triggers: []
+  doors: []
+  reinforcements: []
   sample:
-  - kind: sword
-    col: 6
-    row: 4
-  - kind: sword
-    col: 11
-    row: 4
-  - kind: doctor
-    col: 9
-    row: 6
-  - kind: archer
-    col: 8
-    row: 6
-  - kind: pspear
-    col: 9
-    row: 7
-  - kind: archer
-    col: 10
-    row: 7
-  - kind: pspear
+  - kind: scout
     col: 5
-    row: 6
+    row: 8
+  - kind: sword
+    col: 4
+    row: 8
+  - kind: archer
+    col: 6
+    row: 8
   - kind: pspear
-    col: 12
-    row: 7
+    col: 3
+    row: 9
+  - kind: parcher
+    col: 6
+    row: 9

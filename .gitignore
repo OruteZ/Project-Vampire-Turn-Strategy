@@ -45,3 +45,5 @@ verify-artifacts/
 /Assets/_Generated.meta
 docs/.obsidian
 docs/_temp
+*.slnx
+tools/stage-review/StageReview.exe
