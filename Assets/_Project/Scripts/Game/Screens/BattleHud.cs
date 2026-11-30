@@ -14,6 +14,8 @@ namespace VampireSpawn.Game.Screens
         public Corpse HoverCorpse;
         public Placement? HoverArrival;
         public Reinforcement HoverReinforce;
+        // A cell with something to explain under the pointer (battle-hud.md 3-10).
+        public Hex? HoverTile;
         public float Speed = 1f;
         public Arm Armed;
         public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, Demo, FullMoon, MoonFading;
@@ -317,6 +319,8 @@ namespace VampireSpawn.Game.Screens
                 var undo = Row(Kit.Icon.Undo, Loc.T(armed ? "battle.restartConfirm" : "battle.restart"), a.Restart, armed, !st.EnemyPlaying);
                 // The kit has one circular arrow and undo (Z) uses it; restart turns it the other way.
                 undo.style.scale = new Scale(new Vector3(-1f, 1f, 1f));
+                var redeploy = st.Armed == Arm.Redeploy;
+                Row(Kit.Icon.Pop, Loc.T(redeploy ? "battle.redeployConfirm" : "over.redeploy"), a.BackToDeploy, redeploy, !st.EnemyPlaying);
             }
             var leaveArmed = st.Armed == Arm.Leave;
             Row(Kit.Icon.Home, Loc.T(leaveArmed ? "battle.leaveConfirm" : st.Demo ? "camp.menu" : "camp.toMap"), a.Leave, leaveArmed, !st.EnemyPlaying);
@@ -491,11 +495,12 @@ namespace VampireSpawn.Game.Screens
         {
             var b = s.Battle;
             var ins = s.InspectUnit is int id ? b.Find(id) : null;
-            var show = st.Hover ?? ins;
+            var show = st.Hover ?? (st.HoverTile == null ? ins : null);
             if (show == null)
             {
                 if (st.HoverArrival is Placement pa) ArrivalPanel(root, b, pa);
                 else if (st.HoverReinforce != null) ReinforcePanel(root, b, st.HoverReinforce);
+                else if (st.HoverTile is Hex th) TilePanel(root, b, th, "deploy-side");
                 return;
             }
             var p = Panel(root, b, show, "deploy-side", true);
@@ -591,6 +596,9 @@ namespace VampireSpawn.Game.Screens
             else if (st.HoverReinforce != null) ReinforcePanel(root, b, st.HoverReinforce);
             else if (mendTarget != null) Panel(root, b, mendTarget, "other-side", true, b.MendAmount(sel, mendTarget));
             else if (st.Hover != null && st.Hover.Side == Side.Enemy) Panel(root, b, st.Hover, "other-side", true);
+            else if (st.HoverTile is Hex th) TilePanel(root, b, th, "other-side");
+            var why = BattleScreen.AimWhy(s, st.Hover);
+            if (why != null) L(root, why, "hint aim");
 
             var atk = new HashSet<Hex>(s.Overlay().Where(m => m.Mark == Mark.Atk).Select(m => m.Hex));
             var aimed = sel != null && st.Hover != null && atk.Contains(st.Hover.Pos);
@@ -760,6 +768,22 @@ namespace VampireSpawn.Game.Screens
             L(head, BattleScreen.WhenText(BattleScreen.When(b, a.Wave, a.Arrive)), "unit-tag");
             StatRows(col, Ui.Blood, m.Hp.ToString(), m.Mov, m.Atk.ToString(), m.Def, m.Rng);
             L(col, Loc.Text(m.Note), "warn", Ui.Blood);
+        }
+
+        // battle-hud.md 3-10 (#156): the rules window's term rows, for one cell.
+        void TilePanel(VisualElement root, Battle b, Hex h, string side)
+        {
+            var p = PanelFrame(root, "Tile " + h.Col + "," + h.Row, side, Ui.Steel);
+            var col = E(p, "unit-body col");
+            foreach (var t in BattleScreen.TileTerms(b, h))
+            {
+                var row = E(col, "rules-term tile-term row");
+                row.name = "Term " + t.Id;
+                Icon(row, t.Icon, t.Color, "icon rules-term-icon");
+                var text = E(row, "rules-term-text");
+                L(text, t.Name, "rules-term-name", t.Color);
+                L(text, t.Desc, "rules-term-desc");
+            }
         }
 
         void CorpsePanel(VisualElement root, Corpse c)

@@ -84,10 +84,13 @@ namespace VampireSpawn.Core
         {
             var n = Hex.Distance(a, b);
             if (n <= 1) return true;
-            return Clear(a, b, n, 1e-6) || Clear(a, b, n, -1e-6);
+            return Wall(a, b, n, 1e-6) == null || Wall(a, b, n, -1e-6) == null;
         }
 
-        bool Clear(Hex a, Hex b, int n, double nudge)
+        // The first wall on the line that Sees tries first, when the shot is blocked (ui-style.md 8-6 4).
+        public Hex? Blocker(Hex a, Hex b) => Sees(a, b) ? null : Wall(a, b, Hex.Distance(a, b), 1e-6);
+
+        Hex? Wall(Hex a, Hex b, int n, double nudge)
         {
             double aq = a.Col, ar = a.Row - (a.Col - (a.Col & 1)) / 2, bq = b.Col, br = b.Row - (b.Col - (b.Col & 1)) / 2;
             for (var i = 1; i < n; i++)
@@ -99,9 +102,9 @@ namespace VampireSpawn.Core
                 if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs;
                 int col = (int)rq, row = (int)rr + (col - (col & 1)) / 2;
                 var h = new Hex(col, row);
-                if (InBounds(h) && At(h) == Terrain.Rock) return false;
+                if (InBounds(h) && At(h) == Terrain.Rock) return h;
             }
-            return true;
+            return null;
         }
 
         public int Cost(Hex h) => At(h) == Terrain.Rough ? 2 : 1;

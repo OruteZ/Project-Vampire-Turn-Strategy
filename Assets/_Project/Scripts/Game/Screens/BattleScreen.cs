@@ -7,13 +7,13 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, Clear, Sample, Exec, Mend, Trap, Wait, Undo, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Wait, Undo, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail;
         public Action<string> DetailKind;
     }
 
-    public enum Arm { None, Leave, Restart }
+    public enum Arm { None, Leave, Restart, Redeploy }
 
     // battle-hud.md 6: leave and restart act on a second press inside the window; arming one disarms the other.
     public sealed class TwoPress
@@ -165,6 +165,58 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 3-4 8: skills that work by themselves are not actions; the unit block shows them as small rounds.
         public static IEnumerable<string> Passives(Unit u) =>
             u.Abil.Where(k => k != Ability.Mend && k != Ability.Bury && k != Ability.Trap && k != Ability.None).Distinct().Select(SkillName);
+
+        // battle-hud.md 3-7 5 (#156): why the hovered enemy cannot be shot from here, or null.
+        public static string AimWhy(BattleSession s, Unit hover)
+        {
+            var aim = hover == null ? null : s.AimAt(hover.Pos);
+            if (aim == null) return null;
+            var (from, to, why, _) = aim.Value;
+            switch (why)
+            {
+                case AimBlock.Wall: return Loc.T("aim.wall");
+                case AimBlock.Range: return Loc.T("aim.range", Hex.Distance(from, to), s.SelectedUnit.Rng);
+                case AimBlock.Asleep: return Loc.T("aim.asleep");
+            }
+            return null;
+        }
+
+        // battle-hud.md 3-10 (#156): what is special about a cell, one row each in the table's order; empty for a plain cell.
+        public static List<DetailModel.State> TileTerms(Battle b, Hex h)
+        {
+            var list = new List<DetailModel.State>();
+            var board = b.Board;
+            if (!board.InBounds(h)) return list;
+            void Add(string id, string icon, UnityEngine.Color c, string name, string desc) =>
+                list.Add(new DetailModel.State { Id = id, Icon = icon, Color = c, Name = name, Desc = desc });
+            var s = b.Stage;
+            if (s.Spots.Contains(h))
+            {
+                if (s.Goal == Goal.Defense) Add("hold", Kit.Icon.Flag, Ui.Candle, Loc.T("tile.hold"), Loc.T("tile.hold.desc", s.Hold));
+                else if (s.Goal == Goal.Escort) Add("goal", Kit.Icon.Flag, Ui.Steel, Loc.T("tile.goal"), Loc.T("tile.goal.desc", Loc.Text(s.EscortName)));
+            }
+            var door = s.Doors.FirstOrDefault(d => d.Hexes.Contains(h));
+            var closed = door != null && board.At(h) == Terrain.Rock;
+            if (closed) Add("door", Kit.Icon.Lock, Ui.Blood, Loc.T("tile.door"), Loc.T("tile.door.desc", WhenText(When(b, door.Trigger))));
+            foreach (var t in s.Triggers.Where(t => t.Kind == TriggerKind.Reach && !b.Fired(t.Id) && t.Hexes.Contains(h)))
+            {
+                var fx = new List<string>();
+                if (s.Doors.Any(d => d.Trigger == t.Id)) fx.Add(Loc.T("tile.fx.door"));
+                var foes = b.Pending.Count(p => p.Wave == t.Id);
+                if (foes > 0) fx.Add(Loc.T("tile.fx.foes", foes));
+                foreach (var r in b.Upcoming.Where(r => r.Trigger == t.Id)) fx.Add(Loc.T("tile.fx.allies", r.Pop));
+                Add("trigger", Kit.Icon.Star, Ui.Candle, Loc.T("tile.trigger"), Loc.T("tile.trigger.desc", string.Join(" · ", fx)));
+            }
+            var trap = b.Traps.FirstOrDefault(x => x.Pos == h);
+            if (trap != null) Add("trap", Kit.Icon.Target, Ui.Steel, Loc.T("tile.trap"), Loc.T("tile.trap.desc", trap.Damage));
+            var ground = board.At(h);
+            if (board.Lit(h))
+                Add("light", Kit.Icon.Star, Ui.Candle, Loc.T(ground == Terrain.Torch ? "tile.torch" : ground == Terrain.Sun ? "tile.sun" : "tile.lit"), Loc.T("rules.term.light.desc"));
+            if (ground == Terrain.Rough) Add("rough", Kit.Icon.Mov, Ui.Muted, Loc.T("terrain.rough"), Loc.T("terrain.rough.note"));
+            if (ground == Terrain.Rock && !closed) Add("wall", Kit.Icon.Def, Ui.Muted, Loc.T("tile.wall"), Loc.T("tile.wall.desc"));
+            if (ground == Terrain.Gap) Add("gap", Kit.Icon.Rng, Ui.Muted, Loc.T("tile.gap"), Loc.T("tile.gap.desc"));
+            return list;
+        }
 
         public static string Subtitle(Stage s, bool demo) => demo ? Loc.T("battle.demo") : Loc.T("battle.campaignSub", s.Label);
 

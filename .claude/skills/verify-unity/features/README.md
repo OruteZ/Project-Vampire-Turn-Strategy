@@ -38,6 +38,7 @@ Each feature file starts with an H1 title and one paragraph describing the playe
 - [Battle HUD size](./battle-hud-size.md) covers the settings row that scales the battle HUD and checking each size.
 - [Undo move](./undo-move.md) covers taking back the latest ally move with Z or the action bar slot.
 - [Rule cards](./rule-cards.md) covers the deploy-start rule cards, the seen record in the save, and the rules window terms.
-- [Restart battle](./restart.md) covers the corner button that restarts a battle on a second press.
+- [Restart battle](./restart.md) covers the menu rows that restart a battle or go back to deployment on a second press.
+- [Tile info card](./tile-card.md) covers the bottom-right card that explains a hovered special cell.
 - [Reinforcement badges](./wave-badges.md) covers the turns-left badges on waiting enemy cells, doors and ally zones, and the brief's wave chips.
 - [Barracks studio](./barracks-studio.md) covers the barracks unit shown large in its own lit set, the cut to it, and turning it by dragging.

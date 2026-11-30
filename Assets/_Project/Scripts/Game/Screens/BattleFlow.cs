@@ -32,7 +32,7 @@ namespace VampireSpawn.Game.Screens
         BattleHud hud;
         UnitDetail detail;
         int? hoverId, hoverCorpse;
-        Hex? hoverArrival;
+        Hex? hoverArrival, hoverTile;
         Label banner;
         BattleActions actions;
         readonly KeyEdges keys = new KeyEdges();
@@ -73,6 +73,7 @@ namespace VampireSpawn.Game.Screens
                 Primary = Primary,
                 Leave = Leave,
                 Restart = Restart,
+                BackToDeploy = BackToDeploy,
                 Clear = () => input.Run(s => s.ClearAllies()),
                 Sample = () => input.Run(s => s.UseSample()),
                 Pick = k => input.Act(s => s.Pick(k)),
@@ -109,7 +110,7 @@ namespace VampireSpawn.Game.Screens
             finished = enemyPlaying = rulesOpen = logOpen = menuOpen = false;
             arm = new TwoPress();
             hoverId = hoverCorpse = null;
-            hoverArrival = null;
+            hoverArrival = hoverTile = null;
             over = null;
             banner.RemoveFromClassList("shown");
             hudRoot.Clear();
@@ -178,6 +179,7 @@ namespace VampireSpawn.Game.Screens
                 HoverCorpse = hoverCorpse is int cid ? b.Corpses.FirstOrDefault(c => c.Id == cid) : null,
                 HoverArrival = hoverArrival is Hex ah && b.Pending.Any(p => p.Col == ah.Col && p.Row == ah.Row)
                     ? b.Pending.First(p => p.Col == ah.Col && p.Row == ah.Row) : (Placement?)null,
+                HoverTile = hoverTile,
                 HoverReinforce = hoverArrival is Hex rh && !b.Reinforcing ? b.Upcoming.FirstOrDefault(r => r.Hexes.Contains(rh)) : null,
                 Speed = View.speed,
                 Alt = altDown, EnemyPlaying = enemyPlaying, Armed = arm.Armed, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, Demo = demo,
@@ -313,12 +315,14 @@ namespace VampireSpawn.Game.Screens
             var corpse = at is Hex hc && over == null ? Session.Battle.CorpseAt(hc)?.Id : null;
             var arrival = at is Hex ha && over == null && corpse == null && (Session.Battle.Pending.Any(p => p.Col == ha.Col && p.Row == ha.Row)
                 || (!Session.Battle.Reinforcing && Session.Battle.Upcoming.Any(r => r.Hexes.Contains(ha)))) ? at : null;
+            var tile = at is Hex ht && BattleScreen.TileTerms(Session.Battle, ht).Count > 0 ? at : null;
             input.overlay.SetHover(at);
-            if (over == hoverId && corpse == hoverCorpse && arrival == hoverArrival && alt == altDown) return;
+            if (over == hoverId && corpse == hoverCorpse && arrival == hoverArrival && tile == hoverTile && alt == altDown) return;
             var altChanged = alt != altDown;
             hoverId = over;
             hoverCorpse = corpse;
             hoverArrival = arrival;
+            hoverTile = tile;
             altDown = alt;
             if (altChanged) RenderBattle();
             else hud.RebuildHover(Session, HudNow(), actions);
@@ -360,6 +364,14 @@ namespace VampireSpawn.Game.Screens
             if (enemyPlaying || View.IsBusy || demo) return;
             if (!arm.Press(Arm.Restart, Time.unscaledTime, ConfirmSeconds)) { RenderBattle(); return; }
             actions.Retry();
+        }
+
+        // battle-hud.md 6-3 (#156): the result window's redeploy, from the menu mid-battle.
+        void BackToDeploy()
+        {
+            if (enemyPlaying || View.IsBusy || demo) return;
+            if (!arm.Press(Arm.Redeploy, Time.unscaledTime, ConfirmSeconds)) { RenderBattle(); return; }
+            actions.Redeploy();
         }
 
         void Finish()

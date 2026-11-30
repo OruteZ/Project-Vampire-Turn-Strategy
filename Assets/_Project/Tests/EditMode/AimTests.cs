@@ -22,22 +22,22 @@ namespace VampireSpawn.Tests
         static readonly Hex Shooter = new Hex(3, 1), Near = new Hex(3, 3), Far = new Hex(3, 6), Sleeper = new Hex(4, 1);
 
         [Test]
-        public void ArrowIsClearOnlyWhenTheShotCanBeTaken()
+        public void ArrowSaysWhyTheShotCannotBeTaken()
         {
             var s = Field("archer");
             Assert.IsNull(s.AimAt(Near), "nothing selected");
             s.Click(Shooter);
             Assume.That(s.SelectedUnit.Rng, Is.InRange(2, 4));
 
-            Assert.AreEqual((Shooter, Near, true), s.AimAt(Near));
-            Assert.AreEqual((Shooter, Far, false), s.AimAt(Far), "out of range");
-            Assert.AreEqual((Shooter, Sleeper, false), s.AimAt(Sleeper), "asleep, though next to it");
+            Assert.AreEqual((Shooter, Near, AimBlock.None, (Hex?)null), s.AimAt(Near));
+            Assert.AreEqual((Shooter, Far, AimBlock.Range, (Hex?)null), s.AimAt(Far), "out of range");
+            Assert.AreEqual((Shooter, Sleeper, AimBlock.Asleep, (Hex?)null), s.AimAt(Sleeper), "asleep, though next to it");
             Assert.IsNull(s.AimAt(new Hex(0, 0)), "empty cell");
             Assert.IsNull(s.AimAt(null));
 
             var walled = Field("archer", wall: true);
             walled.Click(Shooter);
-            Assert.AreEqual((Shooter, Near, false), walled.AimAt(Near), "a wall blocks the line");
+            Assert.AreEqual((Shooter, Near, AimBlock.Wall, (Hex?)new Hex(3, 2)), walled.AimAt(Near), "a wall blocks the line, and it is the one in between");
         }
 
         [Test]

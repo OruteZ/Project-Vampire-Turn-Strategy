@@ -69,6 +69,8 @@
 .rules-term-text { flex-grow: 1; flex-shrink: 1; }
 .rules-term-name { font-size: 26px; -unity-font-style: bold; padding: 0; margin: 0; }
 .rules-term-desc { font-size: 26px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
+.tile-term .rules-term-name { font-size: 33px; }
+.tile-term:last-child { margin-bottom: 0; }
 /* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
 .rule-card { width: 640px; height: 496px; padding: 0; }
 .card-count { position: absolute; right: 36px; top: 28px; font-size: 26px; color: var(--dim); padding: 0; margin: 0; }
@@ -91,6 +93,7 @@
 .res .value-icon { width: 64px; height: 64px; margin-right: 10px; }
 .res .value-text { font-size: 64px; -unity-font-style: bold; }
 .hint.deploy { bottom: 340px; }
+.hint.aim { color: var(--bone); }
 .fight-stats .value-icon { width: 34px; height: 34px; }
 .fight-stats .value-text { font-size: 33px; }
 

@@ -371,7 +371,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `tile.fx.foes` | 적 증원 {0} ("{0} enemy reinforcements") |
 | `tile.fx.allies` | 아군 증원 · 인구 +{0} ("ally reinforcements · population +{0}") |
 | `tile.trap` / `.desc` | 함정 / 들어선 적이 멈추고 {0} 피해를 입으며 그 적 페이즈에 더 행동하지 못한다. 한 번 쓰면 사라진다 (#156, "Trap" / "An enemy stepping here stops, takes {0} damage and cannot act further this enemy phase. Used once.") |
-| `tile.torch` / `tile.sun` / `tile.lit` | 횃불 / 햇빛 / 빛 속 (#156, "Torch" / "Sunlight" / "In the light") |
+| `tile.torch` / `tile.sun` / `tile.lit` | 화톳불 / 햇빛 / 빛 속 (#156, "Bonfire" / "Sunlight" / "In the light") |
 | `tile.wall` / `.desc` | 벽 / 지나갈 수 없고 원거리 공격도 막는다 (#156, "Wall" / "Blocks movement and ranged attacks.") |
 | `tile.gap` / `.desc` | 틈 / 지나갈 수 없지만 원거리 공격은 넘어간다 (#156, "Gap" / "Blocks movement, but ranged attacks pass over it.") |
 

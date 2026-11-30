@@ -7,6 +7,8 @@ namespace VampireSpawn.Core
 
     public enum Mark { Deploy, Move, Atk, Exec, Sel, MarkZone, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, Trap, TrapSpot }
 
+    public enum AimBlock { None, Wall, Range, Asleep }
+
     public readonly struct MarkedHex
     {
         public readonly Mark Mark;
@@ -246,14 +248,17 @@ namespace VampireSpawn.Core
             return o;
         }
 
-        // docs/art/ui-style.md 8-6: Clear is false when the shot cannot be taken from where the unit stands.
-        public (Hex From, Hex To, bool Clear)? AimAt(Hex? hover)
+        // docs/art/ui-style.md 8-6: Why says why the shot cannot be taken from where the unit stands; Wall is the wall that stops it.
+        public (Hex From, Hex To, AimBlock Why, Hex? Wall)? AimAt(Hex? hover)
         {
             var sel = SelectedUnit;
             if (!(hover is Hex h) || sel == null || sel.Rng < 2 || sel.Acted || Mode != SelectMode.Act || Battle.Phase != Phase.Player) return null;
             var t = Battle.UnitAt(h);
             if (t == null || t.Side != Side.Enemy) return null;
-            return (sel.Pos, h, !t.Asleep && Battle.InRange(sel, sel.Pos, h));
+            if (t.Asleep) return (sel.Pos, h, AimBlock.Asleep, null);
+            if (Hex.Distance(sel.Pos, h) > sel.Rng) return (sel.Pos, h, AimBlock.Range, null);
+            var wall = Battle.Board.Blocker(sel.Pos, h);
+            return (sel.Pos, h, wall == null ? AimBlock.None : AimBlock.Wall, wall);
         }
 
         public MoonMark Moon()

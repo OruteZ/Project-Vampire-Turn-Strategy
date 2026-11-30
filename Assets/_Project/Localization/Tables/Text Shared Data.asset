@@ -2655,6 +2655,110 @@ MonoBehaviour:
     m_Key: battle.menu
     m_Metadata:
       m_Items: []
+  - m_Id: 8865729897885696
+    m_Key: battle.redeployConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828736
+    m_Key: aim.wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828737
+    m_Key: aim.range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828738
+    m_Key: aim.asleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828739
+    m_Key: tile.hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828740
+    m_Key: tile.hold.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828741
+    m_Key: tile.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828742
+    m_Key: tile.goal.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828743
+    m_Key: tile.door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828744
+    m_Key: tile.door.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828745
+    m_Key: tile.trigger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828746
+    m_Key: tile.trigger.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828747
+    m_Key: tile.fx.door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828748
+    m_Key: tile.fx.foes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828749
+    m_Key: tile.fx.allies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828750
+    m_Key: tile.trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828751
+    m_Key: tile.trap.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828752
+    m_Key: tile.torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828753
+    m_Key: tile.sun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828754
+    m_Key: tile.lit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828755
+    m_Key: terrain.rough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828756
+    m_Key: terrain.rough.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828757
+    m_Key: tile.wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828758
+    m_Key: tile.wall.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828759
+    m_Key: tile.gap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8865729939828760
+    m_Key: tile.gap.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

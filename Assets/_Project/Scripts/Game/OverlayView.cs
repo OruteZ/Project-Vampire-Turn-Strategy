@@ -176,10 +176,11 @@ namespace VampireSpawn.Game
 
         Material aimMaterial;
         LineRenderer arc, head, x1, x2;
-        bool crossed;
+        bool crossed, stopped;
 
         public bool AimShown => arc.enabled;
         public bool AimCrossed => crossed;
+        public bool AimStopped => stopped;
 
         LineRenderer AimLine(string name)
         {
@@ -204,23 +205,29 @@ namespace VampireSpawn.Game
         static Vector3 Bezier(Vector3 a, Vector3 c, Vector3 b, float t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
 
         // ui-style.md 8-6. Lengths are in hex sizes.
-        void Aim((Hex From, Hex To, bool Clear)? aim)
+        void Aim((Hex From, Hex To, AimBlock Why, Hex? Wall)? aim)
         {
             arc.enabled = head.enabled = x1.enabled = x2.enabled = false;
             aimEnds = null;
-            crossed = false;
+            crossed = stopped = false;
             if (aim == null) return;
-            var (from, to, clear) = aim.Value;
+            var (from, to, why, wall) = aim.Value;
             var s = board.art.hexSize;
             var a = board.Stand(from) + Vector3.up * (0.6f * s);
-            var b = board.Stand(to) + Vector3.up * (0.3f * s);
-            var flat = b - a;
-            flat.y = 0f;
-            b -= flat.normalized * (0.35f * s);
+            // ui-style.md 8-6 4 (#156): a walled shot stops on the wall, with the X there and no head.
+            stopped = wall.HasValue;
+            var b = stopped ? board.Stand(wall.Value) + Vector3.up * (0.6f * s) : board.Stand(to) + Vector3.up * (0.3f * s);
+            if (!stopped)
+            {
+                var flat = b - a;
+                flat.y = 0f;
+                b -= flat.normalized * (0.35f * s);
+            }
             aimEnds = (a, b);
+            var clear = why == AimBlock.None;
             var color = clear ? Screens.Ui.Alpha(Enemy, 0.95f) : Screens.Ui.Alpha(Screens.Ui.Muted, 0.65f);
             Set(arc, new[] { a, b }, 0.2f * s, color);
-            Set(head, new[] { a, b }, 0.6f * s, color);
+            if (!stopped) Set(head, new[] { a, b }, 0.6f * s, color);
             if (!clear)
             {
                 crossed = true;
@@ -243,7 +250,7 @@ namespace VampireSpawn.Game
             var bulge = Vector3.Cross(cam.transform.forward, b - a).normalized;
             if (Vector3.Dot(bulge, cam.transform.up) < 0f) bulge = -bulge;
             var c = (a + b) * 0.5f + bulge * (2f * Mathf.Min(0.12f * Vector3.Distance(a, b), 0.5f * s));
-            var headLength = 0.6f * s;
+            var headLength = stopped ? 0f : 0.6f * s;
             var neck = b - (b - c).normalized * headLength;
             var n = 0;
             for (var i = 0; i <= 24; i++)
@@ -257,7 +264,7 @@ namespace VampireSpawn.Game
             head.SetPosition(0, neck);
             head.SetPosition(1, b);
             if (!crossed) return;
-            var x = Bezier(a, c, b, 0.5f);
+            var x = stopped ? b : Bezier(a, c, b, 0.5f);
             // Half of a 0.7-long stroke along the screen diagonal.
             var k = 0.35f / Mathf.Sqrt(2f) * s;
             var r = cam.transform.right * k;
