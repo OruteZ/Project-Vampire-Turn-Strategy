@@ -41,6 +41,24 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void RangeOutlineCoversEveryCellInReachWallsIncluded()
+        {
+            var s = Field("archer", wall: true);
+            CollectionAssert.IsEmpty(s.RangeCells(), "nothing selected");
+            s.Click(Shooter);
+            var rng = s.SelectedUnit.Rng;
+            var cells = s.RangeCells().ToList();
+            CollectionAssert.AreEquivalent(s.Battle.Board.Cells.Where(h => Hex.Distance(Shooter, h) <= rng), cells);
+            CollectionAssert.Contains(cells, new Hex(3, 2), "the wall is inside the range");
+            s.Toggle(SelectMode.Execute);
+            CollectionAssert.IsEmpty(s.RangeCells(), "execute mode");
+
+            var melee = Field("knight");
+            melee.Click(Shooter);
+            CollectionAssert.IsEmpty(melee.RangeCells(), "melee units draw no range");
+        }
+
+        [Test]
         public void NoArrowForMeleeOrSpentOrOtherModes()
         {
             var melee = Field("knight");

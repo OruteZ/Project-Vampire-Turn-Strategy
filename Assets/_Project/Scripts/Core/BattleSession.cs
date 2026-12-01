@@ -277,6 +277,14 @@ namespace VampireSpawn.Core
             return (sel.Pos, h, wall == null ? AimBlock.None : AimBlock.Wall, wall);
         }
 
+        // docs/art/ui-style.md 8-6 6: every cell within the selected ranged ally's reach from where it stands, walls included.
+        public IEnumerable<Hex> RangeCells()
+        {
+            var sel = SelectedUnit;
+            if (sel == null || sel.Rng < 2 || sel.Acted || Mode != SelectMode.Act || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
+            return Battle.Board.Cells.Where(h => Hex.Distance(sel.Pos, h) <= sel.Rng);
+        }
+
         public MoonMark Moon()
         {
             var b = Battle;
