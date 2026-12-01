@@ -105,3 +105,7 @@
 3. 도구 모음 (Tools) > **Synty 다시 불러오기**, 또는 `/synty-reload` 스킬, 또는 `bash tools/assets/sidekick-bake.sh`. 무기 뼈 `prop_r`/`prop_l` 이 같아 무기 위치는 그대로 쓴다.
 4. `.sk` 와 `UnitLook` 을 커밋한다. `Assets/_Generated/` 는 올리지 않는다.
 - 파이프라인 견본: `Characters/SampleKnight.sk` (어느 유닛도 쓰지 않음, 시험이 실제로 굽게 하려고 둔다. 진짜 레시피가 생기면 지운다).
+
+## 전투 VFX (#161, docs/art/vfx.md)
+
+이벤트마다 낼 VFX 목록과 만드는 방식 순서(Synty FX 프리팹 → 직접 파티클 → glsl-studies 플립북 → glsl-studies 함수 이식)는 docs/art/vfx.md. glsl-studies 셰이더는 화면 전체 레이마칭이라 실행 중에 그대로 돌리지 않는다.
