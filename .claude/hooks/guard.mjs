@@ -1,4 +1,5 @@
 // PreToolUse: blocks what CLAUDE.md forbids. Exit 2 sends the message back to the session.
+import { execFileSync } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -26,6 +27,13 @@ function checkCommand(cmd) {
     const linked = ['Assets/Synty', 'UPackage'].filter(j => { try { return lstatSync(resolve(tree, j)).isSymbolicLink(); } catch { return false; } });
     if (linked.length) return `worktree 를 지우기 전에 junction 부터 끊는다. Windows 의 git worktree remove 는 junction 을 따라가 메인 트리의 유료 에셋을 지운다.
 ${linked.map(j => `cmd //c rmdir "${resolve(tree, j)}"`).join('\n')}`;
+    let branch = '';
+    try { branch = execFileSync('git', ['-C', tree, 'branch', '--show-current'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch {}
+    const b = branch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (branch && !(new RegExp(`branch\\s+(-[dD]|--delete)\\s+(\\S+\\s+)*${b}(\\s|$)`).test(cmd) &&
+                    new RegExp(`push\\s+\\S+\\s+(--delete|-d)\\s+(\\S+\\s+)*${b}(\\s|$)`).test(cmd)))
+      return `worktree 를 지울 때 그 브랜치(${branch})도 같은 명령에서 로컬·원격 모두 지운다. 먼저 git merge-base --is-ancestor ${branch} origin/dev 로 dev 에 다 들어갔는지 보고, 아니면 사용자에게 알린다.
+git worktree remove "${tree}" && git branch -d ${branch} && git push origin --delete ${branch}`;
   }
   const other = cmd.match(/git\s+-C\s+("[^"]+"|\S+)\s+(checkout|switch)\b/);
   if (other && resolve(other[1].replace(/"/g, '')).toLowerCase() !== resolve(process.env.CLAUDE_PROJECT_DIR ?? '.').toLowerCase())
