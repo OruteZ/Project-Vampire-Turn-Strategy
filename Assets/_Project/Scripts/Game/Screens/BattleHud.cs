@@ -384,9 +384,13 @@ namespace VampireSpawn.Game.Screens
             if (b.SilverCap > 0) Value(res, Kit.Icon.Silver, b.Used(t => t.Silver) + "/" + b.SilverCap, Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
             Value(res, Kit.Icon.Flag, b.Allies.Count().ToString(), Ui.Steel, Ui.Bone, Loc.T("battle.deployed"));
 
-            var roster = E(root, "box roster col", true);
+            // battle-hud.md 2-1 2: past nine kinds the rows tighten, and the list scrolls if it still does not fit.
+            var roster = E(root, stg.Units.Length > RosterRoomy ? "box roster col dense" : "box roster col", true);
             Frame(roster, art, Ui.Steel);
             L(roster, Loc.T("battle.formation"), "box-title display");
+            var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            list.AddToClassList("roster-list");
+            roster.Add(list);
             var pop = b.Used(t => t.Pop);
             var sil = b.Used(t => t.Silver);
             for (var i = 0; i < stg.Units.Length; i++)
@@ -394,7 +398,7 @@ namespace VampireSpawn.Game.Screens
                 var k = stg.Units[i];
                 var t = GameData.Type(k);
                 var can = pop + t.Pop <= b.PopCap && sil + t.Silver <= b.SilverCap;
-                var row = RosterRow(roster, t, k, s.DeployType == k, can, st.Upgrades, () => a.Pick?.Invoke(k));
+                var row = RosterRow(list, t, k, s.DeployType == k, can, st.Upgrades, () => a.Pick?.Invoke(k));
                 if (i < 9) L(row, (i + 1).ToString(), "key roster-key");
                 row.RegisterCallback<PointerDownEvent>(e => { if (e.button == 1) a.RecallKind?.Invoke(k); });
                 row.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
@@ -508,6 +512,8 @@ namespace VampireSpawn.Game.Screens
             var uid = show.Id;
             Btn(p, Loc.T("unit.card.recall"), () => a.Recall?.Invoke(uid), BtnKind.Normal, true, null, "recall");
         }
+
+        const int RosterRoomy = 9;
 
         VisualElement RosterRow(VisualElement parent, UnitType t, string k, bool on, bool can, IEnumerable<string> upgrades, Action pick)
         {
