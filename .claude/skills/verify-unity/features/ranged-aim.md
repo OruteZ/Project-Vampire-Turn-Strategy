@@ -7,6 +7,7 @@ With a ranged ally (range 2 or more) selected on the player turn, hovering an en
 - Clear shot: `enemy` arrow, no X, damage preview on the target.
 - Blocked shot: dim arrow with X. Wall: `AimStopped` true, X on the wall. Range, asleep: X mid-curve. The pill is the hover-layer Label with class `aim`.
 - No arrow: melee ally selected, or execute/mend/trap mode, or the ally already acted.
+- Range outline (#156): while a ranged ally is selected and can still act, the `AttackRange` object (a `RegionOutline`) traces every cell within its range, red and flowing like the bonfire outline. Its mesh has 0 vertices otherwise; `Session.RangeCells()` is the rule.
 
 ## How to get to it (user POV)
 

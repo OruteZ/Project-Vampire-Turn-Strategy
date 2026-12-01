@@ -111,6 +111,7 @@ namespace VampireSpawn.Game
         float lineOffAt = -1f;
         Hex lineFrom, lineTo;
         bool threatened;
+        RegionOutline range;
 
         public void Show(BattleSession session, Hex? drop = null)
         {
@@ -127,6 +128,8 @@ namespace VampireSpawn.Game
             }
             else if (nowThreat) lineOffAt = -1f;
             threatened = nowThreat;
+            if (range == null) range = RegionOutline.Create(board, "AttackRange", session.RangeCells(), RegionOutline.Look.Flow, Enemy);
+            else range.Show(board, session.RangeCells());
             Draw();
         }
 
