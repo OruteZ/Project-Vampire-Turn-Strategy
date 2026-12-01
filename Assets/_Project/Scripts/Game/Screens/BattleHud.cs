@@ -23,6 +23,9 @@ namespace VampireSpawn.Game.Screens
         public BattleScreen.RuleCard Card;
         public string CardCount;
         public bool CardLast;
+        // docs/ui/tutorial.md 2: the guide on show and the cell it rings, or null.
+        public DetailModel.State Guide;
+        public Hex? GuideAt;
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
         public int? EatTarget;
@@ -113,6 +116,7 @@ namespace VampireSpawn.Game.Screens
             if (BattleScreen.ShowsHint(s, st.EnemyPlaying)) L(root, BattleScreen.Hint(s, st.EnemyPlaying), st.Deploying(b) ? "hint deploy" : "hint");
             if (st.RulesOpen) RulesPopup(root, a);
             if (st.MenuOpen) MenuPopup(root, b, st, a);
+            if (st.Guide != null) GuideCard(root, st, a);
             if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);
         }
@@ -141,6 +145,12 @@ namespace VampireSpawn.Game.Screens
             tiles.Clear();
             waveMarks.Clear();
             WaveBadges(headLayer, s.Battle, st);
+            if (st.GuideAt is Hex ring)
+            {
+                var e = E(headLayer, "guide-ring");
+                e.schedule.Execute(() => e.style.scale = new Scale(Vector3.one * (2f - Fx.PulseK()))).Every(16);
+                tiles.Add((e, ring));
+            }
             if (st.Deploying(s.Battle)) DeployHover(hoverLayer, s, st, a);
             else FightHover(hoverLayer, s, st, a);
         }
@@ -324,7 +334,7 @@ namespace VampireSpawn.Game.Screens
                 Row(Kit.Icon.Pop, Loc.T(redeploy ? "battle.redeployConfirm" : "over.redeploy"), a.BackToDeploy, redeploy, !st.EnemyPlaying);
             }
             var leaveArmed = st.Armed == Arm.Leave;
-            Row(Kit.Icon.Home, Loc.T(leaveArmed ? "battle.leaveConfirm" : st.Demo ? "camp.menu" : "camp.toMap"), a.Leave, leaveArmed, !st.EnemyPlaying);
+            Row(Kit.Icon.Home, Loc.T(leaveArmed ? "battle.leaveConfirm" : st.Demo ? "camp.menu" : b.Stage.Id == Guide.Intro ? "battle.skipIntro" : "camp.toMap"), a.Leave, leaveArmed, !st.EnemyPlaying);
             var close = ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, "Esc", a.ToggleMenu);
             KeepClearOfKey(close, "Esc");
         }
@@ -365,6 +375,22 @@ namespace VampireSpawn.Game.Screens
             L(p, c.Line, "card-line");
             var next = ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal, "Space");
             KeepClearOfKey(next, "Space");
+        }
+
+        // docs/ui/tutorial.md 2: one term row beside the board; it never blocks play and any click on it closes it.
+        void GuideCard(VisualElement root, HudState st, BattleActions a)
+        {
+            var g = st.Guide;
+            var p = E(root, "box guide", true);
+            p.name = "Guide " + g.Id;
+            Frame(p, art, Ui.Candle);
+            var row = E(p, "rules-term tile-term row");
+            Icon(row, g.Icon, g.Color, "icon rules-term-icon");
+            var text = E(row, "rules-term-text");
+            L(text, g.Name, "rules-term-name", g.Color);
+            L(text, g.Desc, "rules-term-desc");
+            L(row, "\u2715", "guide-x");
+            Click(p, a.CloseGuide);
         }
 
         // ---------- deploy (battle-hud.md 2) ----------
@@ -1017,11 +1043,15 @@ namespace VampireSpawn.Game.Screens
             }
             Tip(title, titleTip, 300);
 
+            // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last.
             var acts = E(box, "over-acts row");
-            var w = o.Camp ? 320f : 400f;
-            if (o.Camp) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Primary).style.width = w;
-            Btn(acts, Loc.T("over.retry"), a.Retry, o.Camp ? BtnKind.Normal : BtnKind.Primary).style.width = w;
+            var onward = o.Camp || o.Intro;
+            var w = onward ? 320f : 400f;
+            var first = o.Camp || (o.Intro && o.Won);
+            if (first) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Primary).style.width = w;
+            Btn(acts, Loc.T("over.retry"), a.Retry, first ? BtnKind.Normal : BtnKind.Primary).style.width = w;
             Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Normal).style.width = w;
+            if (onward && !first) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Normal).style.width = w;
             UseFonts(root);
         }
     }

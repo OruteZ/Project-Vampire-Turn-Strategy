@@ -66,7 +66,13 @@ namespace VampireSpawn.Game.Screens
 
         void Demo() => App.GoBattle(GameData.Stages[0], demo: true);
 
-        void Camp() => App.GoCamp(CampNav.FromMenu(App.Campaign, App.Nav));
+        // docs/ui/tutorial.md 3-2: the prologue stands in for the map until it is won or skipped.
+        void Camp()
+        {
+            var intro = Campaign.IntroStage;
+            if (intro != null && GameSettings.Guide && !App.Campaign.Saw(Guide.Intro)) App.GoBattle(intro, demo: false);
+            else App.GoCamp(CampNav.FromMenu(App.Campaign, App.Nav));
+        }
 
         void Settings(bool open) { settingsOpen = open; Show(false); }
 

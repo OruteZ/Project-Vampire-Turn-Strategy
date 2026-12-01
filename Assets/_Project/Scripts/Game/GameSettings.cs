@@ -10,13 +10,20 @@ namespace VampireSpawn.Game
         // docs/ui/settings.md: small, medium, large; 0.64 keeps the tallest deploy roster (nine kinds) clear of the stage title at 1080. Read when a battle starts (BattleFlow.HudZoom).
         public static readonly float[] HudZooms = { 0.55f, 0.6f, 0.64f };
 
-        static bool? cameraFx;
+        static bool? cameraFx, guide;
         static float? shake;
 
         public static bool CameraFx
         {
             get => cameraFx ??= PlayerPrefs.GetInt("camera.fx", 1) != 0;
             set { cameraFx = value; PlayerPrefs.SetInt("camera.fx", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        // docs/ui/tutorial.md 4: off hides the in-battle guides and the prologue.
+        public static bool Guide
+        {
+            get => guide ??= PlayerPrefs.GetInt("guide.on", 1) != 0;
+            set { guide = value; PlayerPrefs.SetInt("guide.on", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
         public static float Shake

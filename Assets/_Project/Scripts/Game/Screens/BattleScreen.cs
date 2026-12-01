@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Undo, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Undo, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail;
         public Action<string> DetailKind;
@@ -40,15 +40,18 @@ namespace VampireSpawn.Game.Screens
     public sealed class OverInfo
     {
         // Prototype finish(): a campaign win pays out and is saved by the caller; a demo win only reports the bonus.
+        // The prologue (docs/ui/tutorial.md 3) pays nothing and clears nothing, like the demo, but leads on to the map.
         public static OverInfo From(Battle b, bool demo, Campaign c)
         {
             var won = b.Won == true;
             var ok = won && b.BonusMet;
-            var result = won && !demo ? c.Finish(b.Stage, true, ok) : default;
-            return new OverInfo { Won = won, Camp = !demo, Stage = b.Stage, Line = b.EndLine, Stats = b.Stats, BonusOk = ok, Result = result };
+            var intro = !demo && b.Stage.Id == Guide.Intro;
+            var camp = !demo && !intro;
+            var result = won && camp ? c.Finish(b.Stage, true, ok) : default;
+            return new OverInfo { Won = won, Camp = camp, Intro = intro, Stage = b.Stage, Line = b.EndLine, Stats = b.Stats, BonusOk = ok, Result = result };
         }
 
-        public bool Won, Camp;
+        public bool Won, Camp, Intro;
         public Stage Stage;
         public Message Line;
         public BattleStats Stats;
@@ -307,6 +310,21 @@ namespace VampireSpawn.Game.Screens
                     return new RuleCard { Icon = key, Color = Ui.Blood, Name = Loc.Text(GameData.Minion(key).Name), Line = Loc.T("card.foe." + key) };
             }
             return new RuleCard { Icon = Kit.Icon.Flag, Color = Ui.Steel, Name = Loc.T("card.goal." + key + ".name"), Line = Loc.T("card.goal." + key) };
+        }
+
+        static readonly Dictionary<string, string> GuideTerm = new Dictionary<string, string>
+            { { "corpse", "corpse" }, { "spawn", "spawn" }, { "moon", "moon" }, { "wake", "coffin" }, { "target", "target" }, { "light", "light" }, { "exec", "exec" } };
+        static readonly Dictionary<string, string> GuideIcon = new Dictionary<string, string>
+            { { "place", Kit.Icon.Pop }, { "select", Kit.Icon.Up }, { "move", Kit.Icon.Mov }, { "attack", Kit.Icon.Atk }, { "end", Kit.Icon.Turn } };
+
+        // docs/ui/tutorial.md 1: a rule moment reads as its term in the rules window, so the two never drift apart.
+        public static DetailModel.State GuideCard(string id)
+        {
+            if (!GuideTerm.TryGetValue(id, out var term))
+                return new DetailModel.State { Id = id, Icon = GuideIcon[id], Color = Ui.Steel, Name = Loc.T("guide." + id), Desc = Loc.T("guide." + id + ".desc") };
+            var t = RuleTerms.First(x => x.Id == term);
+            t.Id = id;
+            return t;
         }
 
         public static DetailModel.State Term(string id, string icon, UnityEngine.Color c, params object[] args) =>

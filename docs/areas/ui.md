@@ -2,7 +2,7 @@
 
 ## 경로
 - 기획: docs/design/ui.md, docs/design/art.md
-- 기획서: docs/ui/ (화면별. 장 선택 3 레이어 docs/ui/stage-select.md, 병영 docs/ui/upgrade.md, 설정 창 docs/ui/settings.md, 유닛 상세 창 docs/ui/unit-detail.md, 장별 규칙 카드 docs/ui/rule-cards.md), docs/art/ui-style.md (UI 스타일: 색·글꼴·틀·버튼·배치 토큰, 15 고정 크기, 16 화면 배치 원칙), docs/art/ui-references.md (화면별 레이아웃 조사·요소별 레퍼런스), docs/art/campaign-map.md (장 선택 바탕 3D 원정 지도: 세계 씬 위 지도 층, 두 면)
+- 기획서: docs/ui/ (화면별. 장 선택 3 레이어 docs/ui/stage-select.md, 병영 docs/ui/upgrade.md, 설정 창 docs/ui/settings.md, 유닛 상세 창 docs/ui/unit-detail.md, 장별 규칙 카드 docs/ui/rule-cards.md, 튜토리얼(맥락 안내·서장) docs/ui/tutorial.md), docs/art/ui-style.md (UI 스타일: 색·글꼴·틀·버튼·배치 토큰, 15 고정 크기, 16 화면 배치 원칙), docs/art/ui-references.md (화면별 레이아웃 조사·요소별 레퍼런스), docs/art/campaign-map.md (장 선택 바탕 3D 원정 지도: 세계 씬 위 지도 층, 두 면)
 - 코드: Assets/_Project/Scripts/Game/Screens/ (`ToolkitKit.cs` 문서 만들기·버튼·틀·칩·값·툴팁·Synty 프리팹 다시 쌓기·그늘, `Ui.cs` 색 토큰, `Kit.cs` 아이콘 이름, `BattleHud.cs` 전투 화면, `CampFlow.cs`·`CampToolkit.cs`·`CampMarkers.cs` 장 선택·병영, `MenuToolkit.cs`·`MenuFlow.cs` 메인 메뉴, `SettingsToolkit.cs` 설정 창(값은 `Game/GameSettings.cs`), `UnitDetail.cs`·`UnitDetailModel.cs` 유닛 상세 창, `Fx.cs` 나타남·맥박·번쩍임·검은 화면, `App.cs` 씬 전환). 배치·크기는 Assets/_Project/UI/ 의 UXML·USS (`Theme.uss` 공용, `Menu`·`Camp`·`Battle`·`Detail` 화면별, `Panel.asset` 패널 비율). 원정 지도는 `Game/CampaignMapView.cs` + 굽기 표 `Game/CampaignMapLayout.cs`, 풍경은 `Scenes/World.unity`(겹쳐 부름), 지도 층은 Camp 씬 `World Map` 에 구움 (campaign-map.md 2·8). 구현 기록 docs/dev/unity-port.md "전투 화면 달과 피"
 - UI 스프라이트: `ArtCatalog.ui`, 장식 프리팹: `ArtCatalog.uiPrefabs` (이름으로 찾는다). 새 스프라이트는 이 배열에 더하고 `node tools/assets/scan.mjs`
 - 아트: Assets/Synty/InterfaceDarkFantasyMenus, Assets/Synty/InterfaceDarkFantasyHUD, Assets/Synty/InterfaceCore (분류는 art-assets.md)
@@ -80,6 +80,7 @@
 | 고른 아군의 이동 칸에 커서를 올리면 걸어갈 길을 `ally` 실선으로, 도착 칸에 점. 실제로 걷는 길과 같다 (ui-style.md 8-2, battle-hud.md 3-7 10) | 시험 중 | 2026-12-01 | #163 "나눠쓰기 + 경로 표시도 있으ㅕㄴ 좋겠네" (선 모양은 에이전트가 정함) |
 | 사거리 2 이상인 아군을 고르면 그 자리에서 칸 거리가 사거리 이하인 칸 묶음을 화톳불 빛 범위와 같은 흐르는 점선 윤곽으로, 색만 `enemy`. 벽 칸도 넣고, 근접 아군·적에는 없다 (ui-style.md 8-6 6) | 시험 중 | 2026-12-01 | #156 "유닛의 공격 사거리 자체를 휏불처럼 빨간 점선으로 표현해주면 좋을 것 같아" (원거리만·벽 포함은 에이전트) |
 | 병영(L3)의 바탕은 원정 지도 야영지가 아니라 유닛 스튜디오: 어두운 뒷막·받침·달빛과 횃불 두 빛, 유닛 키가 화면 높이의 약 59%, 빈 곳을 끌어 돌려 본다. 전환은 검은 화면 0.2초 (upgrade.md 9) | 시험 중 | 2026-11-27 | #153 "유닛 강화 창에서 유닛이 카메라에 아주 작게 잡힘 … 발더스게이트 강화처럼 완전히 다른 포토 스튜디오 느낌으로 따로 보여주는게 좋을듯", 초안에 "추천대로 진행" |
+| 튜토리얼은 맥락 안내(처음 겪는 순간에 왼쪽 안내 카드 하나, 막지 않음, 본 것은 저장) + 짧은 서장(캠페인 밖 전투 `intro`, 대본·입력 잠금 없음). 말하는 이는 시스템 글, 설정에 안내 켬/끔·다시 보기, 1장은 그대로, 전투 먼저 (tutorial.md) | 시험 중 | 2026-12-01 | #164 "B + 짧은 서장" (제안서 안 B·A. 나머지 넷은 답이 없어 추천대로, 서장을 대본 없이 지도로 만든 것은 에이전트) |
 
 ## 맡길 때
 - 모델: 테마·스타일·화면 기획서와 방향 검토는 opus, 목업·화면 구현은 sonnet
@@ -109,6 +110,7 @@
 - 함정: 줄바꿈하는 Label 은 한 낱말이 칸보다 넓으면 낱말 안에서 끊는다("Reinforcement / s"). 이름이 들어가는 칸은 그 이름들의 가장 긴 낱말보다 넓게 잡는다. `flex-wrap: wrap` 줄 안에서 아이콘 옆 글이 접히게 하려면 둘을 줄바꿈 없는 묶음에 넣는다(`unit-title`): 그냥 두면 긴 글이 통째로 아이콘 아래 줄로 내려간다. 말줄임(`text-overflow: ellipsis`)은 스윕이 통과시키므로 잘려도 드러나지 않는다 (#153)
 - 함정: 행동 바 틀 `Hotbar_03` 은 좌우만 9-slice 이고 위아래는 요소 높이에 맞춰 통째로 늘어난다. 그림 안에 투명 여백이 있어 보이는 몸통은 요소 높이의 56%(아래에서 22.9%~78.5%), 가시는 13.5%~86.1% 다. 몸통을 키우려면 요소를 그만큼 더 키워야 하고, 요소가 화면 밖으로 나가면 스윕이 `off-screen` 으로 잡는다. 양 끝 뾰족한 부분의 폭은 `-unity-slice-scale` 이 정한다(요소 높이/512 가 원래 비율) (#153)
 - 함정: 전투를 여는 스윕 단계는 규칙 카드의 막이 보드 호버를 막으니 카드를 먼저 닫는다 (docs/dev/ui-audit.md, #150)
+- 함정: 에디터의 PlayerPrefs 는 같은 컴퓨터의 모든 작업 트리 에디터가 함께 쓴다. 전투를 열면 안내를 본 기록이 캠페인 저장에 남으니, 검증으로 캠페인 전투를 돌린 뒤에는 저장 문자열(`Campaign.SaveKey`)을 돌려놓는다 (#164)
 - 화면 밝기는 `tools/ui-audit/luma.py` 로 잰다(평균·p90·R·G·B, `--box` 로 영역). 2026-11-27 값: 1장 아군 턴 평균 66 (docs/dev/ui-audit.md). 원정 지도는 #152 로 세계가 바뀌어 다시 재지 않았다
 - 함정: 단축키는 `KeyEdges.Pressed` 로 읽는다. 화면이 바뀔 때 이미 눌려 있던 키를 새 입력으로 치면, 원정 지도에서 Enter 로 출정한 그 누름이 전투 화면의 규칙 카드를 보이기도 전에 넘기고 본 카드로 저장한다. 처음 읽을 때 눌려 있던 키는 누름이 아니다 (#150)
 - 함정: 원정 지도의 하늘·안개·주변광·후처리는 겹쳐 부른 `World.unity` 것이다(활성 씬). `CampaignMapView` 는 안개 끝 거리만 바꾼다. 지도를 밝히려면 Camp 씬 `World Map/Fill Light` 를 고친다. Camp 씬 카메라는 Skybox 로 지워야 세계 씬 하늘이 보인다 (campaign-map.md 7, #152)

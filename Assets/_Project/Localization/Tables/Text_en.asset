@@ -3691,6 +3691,113 @@ MonoBehaviour:
     m_Localized: These two cannot swap places
     m_Metadata:
       m_Items: []
+  - m_Id: 9153709959081984
+    m_Localized: Deploying
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219328
+    m_Localized: A sample formation is already placed. Drag an ally to move it, or
+      pick a unit type and click an empty deployment hex. When ready, press Begin
+      Battle (Space).
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219331
+    m_Localized: Selecting an Ally
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219332
+    m_Localized: Click an ally to see where it can move and which enemies it can
+      strike.
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219333
+    m_Localized: Moving
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219334
+    m_Localized: Click a marked hex to move there. Press Z to take the move back.
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219335
+    m_Localized: Attacking
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219336
+    m_Localized: Click a marked enemy to attack it. Hover an enemy to preview the
+      damage.
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219337
+    m_Localized: Ending the Turn
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219338
+    m_Localized: When no ally has anything left to do, press End Turn (Space). The
+      enemy acts, then your next turn begins.
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219339
+    m_Localized: Skip Prologue
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219340
+    m_Localized: Guides
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219341
+    m_Localized: First-time guides in battle and the prologue. Off hides both
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219342
+    m_Localized: Show guides again
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219343
+    m_Localized: Guides, rule cards and the prologue show again. Progress, gold and
+      upgrades stay
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219344
+    m_Localized: Reset
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219345
+    m_Localized: Prologue
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219346
+    m_Localized: The Village Edge
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219347
+    m_Localized: Five villagers gather by the bonfire at the village edge. A neighbour
+      lies fallen on the road, and beyond him something sleeps in a coffin.
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9153710005219348
+    m_Localized: Stray Vampire
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
   references:
     version: 2
     RefIds:
@@ -4060,3 +4167,23 @@ MonoBehaviour:
         - id: 8865729939828758
         - id: 8865729939828759
         - id: 8865729939828760
+        - id: 9153709959081984
+        - id: 9153710005219328
+        - id: 9153710005219331
+        - id: 9153710005219332
+        - id: 9153710005219333
+        - id: 9153710005219334
+        - id: 9153710005219335
+        - id: 9153710005219336
+        - id: 9153710005219337
+        - id: 9153710005219338
+        - id: 9153710005219339
+        - id: 9153710005219340
+        - id: 9153710005219341
+        - id: 9153710005219342
+        - id: 9153710005219343
+        - id: 9153710005219344
+        - id: 9153710005219345
+        - id: 9153710005219346
+        - id: 9153710005219347
+        - id: 9153710005219348
