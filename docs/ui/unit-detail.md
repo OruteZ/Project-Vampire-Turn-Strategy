@@ -163,18 +163,27 @@
 | 도발 taunt | 지속 | 이 유닛을 공격할 수 있는 적은 다른 아군 대신 **이 유닛만** 공격한다. 근접·원거리 모두 해당한다. 보름달 흡혈의 표적은 바꾸지 못한다. | Any enemy able to attack this unit attacks **only this unit**, melee or ranged. Does not change the full moon's prey. |
 | 창벽 pike | 지속 | 적이 이동을 마친 칸이 이 유닛의 **바로 옆**이면 그 적에게 **1** 피해를 준다(방어 무시). 창벽을 가진 아군마다 따로 듣는다. | When an enemy ends its move **next to** this unit, it takes **1** damage (ignores DEF). Each unit with Pike Wall triggers separately. |
 | 밀집 대형 formation | 지속 | 공격받을 때 **바로 옆에 다른 농민 창병**이 있으면 방어 **+1**. 여럿이어도 +1 이다. 보름달 흡혈은 막지 못한다. | DEF **+1** when attacked while **next to another Peasant Spearman**. Does not stack. No effect against the full moon's bite. |
-| 매복 사격 ambush | 지속 | 이번 턴에 **이동하지 않고** 공격하면 피해 **+1**. | **+1** damage when attacking **without moving** this turn. |
+| 발 묶기 화살 pin | 지속 | 이 유닛에게 맞은 적은 **다음 적 페이즈에 움직이지 못한다**(그 자리에서 칠 수 있으면 친다). 뱀파이어에게는 듣지 않는다. | An enemy hit by this unit **cannot move during the next enemy phase** (it still attacks if it can). No effect on the vampire. |
 | 베어 넘기기 cleave | 지속 | 공격으로 적을 쓰러뜨리면 **한 번 더 행동**한다. 이동은 못 한다. 턴당 1회. | After killing an enemy with an attack, **act once more** (no movement). Once per turn. |
 | 돌격 charge | 지속 | 이번 턴에 **2칸 이상 이동**한 뒤 공격하면 피해 **+2**. | **+2** damage when attacking after moving **2 or more hexes** this turn. |
 | 성수 세례 ward | 지속 | **보름달 흡혈의 표적이 되지 않는다.** 그 밖의 공격은 평소대로 받는다. | **Never chosen as the full moon's prey.** Other attacks hit as usual. |
 | 수습 bury | 행동 | **{BuryRange}칸 안의 시신** 하나를 없앤다. 그 시신은 스폰으로 일어나지 않는다. 행동을 쓴다. | Remove one **body within {BuryRange} hexes**. It will not rise. Uses the action. |
 | 성스러운 매장 rite | 지속 | 수습할 때마다 달이 **1 내려간다**. 보름달이 풀리면 정해진 흡혈 표적도 풀린다. | Each burial **lowers the Moon by 1**. If that breaks the full moon, its prey is released. |
-| 밤샘 수습 twice | 지속 | 수습한 뒤 **한 번 더 행동**(공격 또는 수습)한다. 이동은 못 한다. 턴당 1회. | After burying, **act once more** (attack or bury, no movement). Once per turn. |
+| 밤샘 수습 twice | 지속 | 수습하거나 흙더미를 쌓은 뒤 **한 번 더 행동**(공격, 수습 또는 흙더미)한다. 이동은 못 한다. 턴당 1회. | After burying or heaping a mound, **act once more** (attack, bury or mound; no movement). Once per turn. |
 | 치료 mend | 행동 | **{MendRange}칸 안의 다친 다른 아군** 하나의 체력을 **{치료량}** 되돌린다. 자기 자신은 못 고친다. 행동을 쓴다. | Restore **{heal}** HP to one **other wounded ally within {MendRange} hexes**. Cannot target self. Uses the action. |
 | 비산 splash | 지속 | 공격이 맞으면 표적 **바로 옆의 다른 적 모두**에게 **1** 피해(방어 무시). 아군과 시신은 맞지 않는다. | On hit, **every other enemy next to the target** takes **1** damage (ignores DEF). Allies and bodies are not hit. |
 | 함정 trap | 행동 | **바로 옆 빈칸**에 함정을 깐다. 적이 밟으면 그 칸에 멈춰 **{함정 피해}** 피해를 입고 그 적 페이즈에 더 움직이거나 공격하지 못한다. 한 판에 **{함정 수}개**, 다시 채워지지 않는다. 적은 함정을 보지 못한다. 행동을 쓴다. | Lay a trap on an **adjacent empty hex**. An enemy stepping on it stops, takes **{trap damage}**, and cannot move or attack for that phase. **{trap count}** per battle, never refilled. Enemies cannot see traps. Uses the action. |
 | 톱니 덫 barbs | 지속 | 함정 피해 **+{BarbsDamage}**. | Trap damage **+{BarbsDamage}**. |
 | 덫 꾸러미 satchel | 지속 | 한 판에 함정을 **{SatchelHeld}개**까지 깐다. | Lay up to **{SatchelHeld}** traps per battle. |
+| 방패벽 shieldwall | 지속 | **바로 옆 다른 아군**이 원거리 공격을 받으면 피해 **−{방패}** (최소 1). 방패벽 유닛이 여럿이어도 한 번만. | **Adjacent allies** take **−{shield}** damage from ranged attacks (minimum 1). Does not stack. |
+| 큰 방패 bigshield | 지속 | 방패벽이 **−{BigShield}** 가 된다. | Shield Wall becomes **−{BigShield}**. |
+| 관통 pierce | 지속 | 공격할 때 표적의 **방어를 무시**한다(밀집 대형 포함). | Attacks **ignore the target's DEF** (including Close Ranks). |
+| 처형 behead | 지속 | 친 적(뱀파이어 제외)의 체력이 **최대의 절반 이하**면 한 번에 쓰러뜨린다. 아군 공격은 늘 한 번에 쓰러뜨린다. | Kills outright any foe (not the vampire) at **half HP or less**. Attacking an ally always kills outright. |
+| 낙인 brand | 지속 | 이 유닛에게 맞은 뱀파이어는 **다음 보름달 흡혈로 체력을 되찾지 못한다**(다음 적 페이즈가 끝날 때까지). | A vampire hit by this unit **gains no HP from its next feeding** (until the end of the next enemy phase). |
+| 등불 lamp | 행동 | **바로 옆 칸**에 등불을 놓는다. 그 칸과 둘레 **{빛 거리}칸**이 빛 칸이 된다(시신이 남지 않고 흡혈 표적이 되지 않는다). 판 끝까지 남는다. 한 판에 **{등불 수}개**. 행동을 쓴다. | Set a lamp on an **adjacent hex**; it and hexes within **{radius}** become lit (no bodies, no feeding). Lasts the battle. **{count}** per battle. Uses the action. |
+| 등불 둘 lamptwo | 지속 | 한 판에 등불을 **2개**까지 놓는다. | Set up to **2** lamps per battle. |
+| 기름 먹인 심지 wick | 지속 | 등불의 빛이 둘레 **2칸**까지 닿는다. | Lamps light hexes within **2**. |
+| 흙더미 mound | 행동 | **바로 옆 빈칸**에 흙더미를 쌓는다. 아무도 들어가지 못하고 원거리 공격은 넘어간다. 지킬 칸·목적지·광원 칸에는 못 쌓는다. 한 판에 **{흙더미 수}개**. 행동을 쓴다. | Heap an earth mound on an **adjacent empty hex**. Nobody can enter it; shots pass over. Not on defended hexes, destinations or light sources. **{count}** per battle. Uses the action. |
 
 - 값: `BuryRange` 2, `MendRange`(Rules) 3, 치료량 = 병종 값 + 산 강화, 함정 피해 `TrapDamage` 3 (+톱니 덫), 함정 수 `TrapsHeld` 3 (덫 꾸러미 4). 함정 설명의 피해·개수는 그 유닛이 가진 강화가 반영된 값을 쓴다.
 - 도발은 이름 키가 아직 없다. `skill.taunt` "도발" / "Taunt" 를 더한다(지금 Text 표에 `skill.taunt` 가 없다).
