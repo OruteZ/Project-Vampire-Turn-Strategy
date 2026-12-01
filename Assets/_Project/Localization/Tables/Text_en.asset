@@ -704,8 +704,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094213
-    m_Localized: Torches light the middle of the pass, but archers watch from the
-      slopes. Climb the dark side paths to reach them.
+    m_Localized: The pass bends twice, and the vampire will not leave its lair at
+      the far end. Reach the brazier at the crest and the villagers behind you join
+      in. Linger, and skeletons climb up at your back.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -747,8 +748,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094221
-    m_Localized: Bring the guide to the drain. The alleys are narrow, and the woken
-      vampire may come down the same one.
+    m_Localized: Bring the guide to a drain at the end of the alley. The near drain
+      lies before the vampire's lair; the north drain is the long way round behind
+      the wall. Reach the brazier in the east room and villagers join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -768,9 +770,10 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094225
-    m_Localized: The manor hall has four doors. Hold for ten nights. With the saintess
-      tending the wounded, more will live. Reach the chapel torch to the east and
-      the villagers hiding there will come to the hall.
+    m_Localized: The manor yard sits in the middle of the road, open on every side.
+      Get there before the dead do and hold it for sixteen nights. They come from
+      both ends of the road. Reach the chapel beside the way and the villagers hiding
+      there come out.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -3689,6 +3692,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9050208796995584
     m_Localized: These two cannot swap places
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9217477896368128
+    m_Localized: the manor yard
     m_Metadata:
       m_Items: []
   references:

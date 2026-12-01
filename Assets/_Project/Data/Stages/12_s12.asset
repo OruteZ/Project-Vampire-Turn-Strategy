@@ -34,7 +34,7 @@ MonoBehaviour:
   hold: 0
   escortHp: 9
   escortDef: 0
-  escortMov: 1
+  escortMov: 2
   escortAt: {x: 1, y: 3}
   bonusType: 0
   bonusValue: 16
@@ -42,7 +42,7 @@ MonoBehaviour:
   bossHp: 24
   bossAtk: 5
   bossDef: 0
-  bossMov: 2
+  bossMov: 3
   bossHeal: 12
   map:
   - _###########_

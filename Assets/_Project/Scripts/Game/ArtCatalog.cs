@@ -36,6 +36,7 @@ namespace VampireSpawn.Game
 
         [Tooltip("장별 꾸미기 프리팹, 이름 = 장 id (docs/art/stage-dressing.md 4). 도구 모음 > 전투 보드 > 꾸미기 프리팹 굽기로 채운다")]
         public GameObject[] stageDressings;
+        [Tooltip("맨바닥 장의 육각 기둥 메시, 반지름 1·높이 1 (docs/art/stage-dressing.md 6-6). 굽기가 만든다")] public Mesh hexPillar;
 
         public GameObject Dressing(string stageId) => System.Array.Find(stageDressings ?? System.Array.Empty<GameObject>(), p => p != null && p.name == stageId);
 

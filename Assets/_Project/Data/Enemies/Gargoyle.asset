@@ -16,5 +16,5 @@ MonoBehaviour:
   hp: 14
   atk: 4
   def: 2
-  mov: 2
+  mov: 3
   rng: 1

@@ -28,110 +28,220 @@ MonoBehaviour:
   escortDef: 0
   escortMov: 0
   escortAt: {x: 0, y: 0}
-  bonusType: 2
-  bonusValue: 0
+  bonusType: 0
+  bonusValue: 20
   bonusGold: 15
-  bossHp: 24
+  bossHp: 18
   bossAtk: 5
   bossDef: 0
-  bossMov: 2
-  bossHeal: 10
+  bossMov: 3
+  bossHeal: 8
   map:
-  - '##.....##'
-  - '#.......#'
-  - '##,#.#,##'
-  - '#...T...#'
-  - '#.#...#.#'
-  - ..#.T.#..
-  - ..#...#..
-  - .##.#.##.
-  - ddddddddd
-  - ddddddddd
+  - '###########......##'
+  - '###########........'
+  - '##########.......T.'
+  - '##########.#_._#...'
+  - '##.......#..#.....#'
+  - '#........#....,,,,.'
+  - ................_..
+  - ....#...._..._.....
+  - ........._.........
+  - .._..._....T..#....
+  - .......T.#....#....
+  - .........#.......##
+  - '##.....############'
+  - ....#....##########
+  - .........##########
+  - '#ddddddd###########'
+  - '#ddddddd###########'
+  - '#ddddddd###########'
   looks: []
   enemies:
   - kind: vampire
-    col: 4
+    col: 13
     row: 0
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 5
+    group: lair
+  - kind: skeleton
+    col: 3
+    row: 10
     arrive: 0
     wave: 
     stance: 0
     alert: 0
     group: 
   - kind: skeleton
-    col: 3
-    row: 4
+    col: 5
+    row: 10
+    arrive: 0
+    wave: 
+    stance: 0
+    alert: 0
+    group: 
+  - kind: skeleton
+    col: 4
+    row: 9
     arrive: 0
     wave: 
     stance: 0
     alert: 0
     group: 
   - kind: skeletonCaptain
-    col: 5
+    col: 11
+    row: 7
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: pass
+  - kind: skeleton
+    col: 10
+    row: 10
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: pass
+  - kind: skeletonArcher
+    col: 12
+    row: 6
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: pass
+  - kind: skeletonArcher
+    col: 11
+    row: 8
+    arrive: 0
+    wave: 
+    stance: 2
+    alert: 0
+    group: 
+  - kind: skeleton
+    col: 15
+    row: 6
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: slope
+  - kind: skeleton
+    col: 17
+    row: 6
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: slope
+  - kind: skeletonArcher
+    col: 16
     row: 4
     arrive: 0
     wave: 
-    stance: 0
+    stance: 1
+    alert: 4
+    group: slope
+  - kind: skeletonArcher
+    col: 16
+    row: 3
+    arrive: 0
+    wave: 
+    stance: 2
     alert: 0
     group: 
-  - kind: skeletonArcher
-    col: 4
+  - kind: skeleton
+    col: 12
     row: 1
     arrive: 0
     wave: 
-    stance: 2
-    alert: 0
-    group: 
-  - kind: skeletonArcher
-    col: 1
-    row: 4
+    stance: 1
+    alert: 4
+    group: lair
+  - kind: skeleton
+    col: 14
+    row: 1
     arrive: 0
     wave: 
-    stance: 2
+    stance: 1
+    alert: 4
+    group: lair
+  - kind: skeleton
+    col: 2
+    row: 14
+    arrive: 7
+    wave: 
+    stance: 0
     alert: 0
     group: 
-  - kind: skeletonArcher
-    col: 7
-    row: 4
-    arrive: 0
+  - kind: skeleton
+    col: 6
+    row: 14
+    arrive: 7
     wave: 
-    stance: 2
+    stance: 0
     alert: 0
     group: 
   - kind: skeleton
     col: 3
-    row: 6
-    arrive: 0
+    row: 14
+    arrive: 11
     wave: 
     stance: 0
     alert: 0
     group: 
   - kind: skeleton
     col: 5
-    row: 6
-    arrive: 0
+    row: 14
+    arrive: 11
     wave: 
     stance: 0
     alert: 0
     group: 
-  triggers: []
+  triggers:
+  - id: camp
+    kind: 1
+    value: 0
+    hexes:
+    - {x: 11, y: 9}
+    - {x: 10, y: 9}
+    - {x: 12, y: 9}
+    - {x: 11, y: 8}
+    - {x: 11, y: 10}
+    - {x: 10, y: 10}
+    - {x: 12, y: 10}
   doors: []
-  reinforcements: []
+  reinforcements:
+  - trigger: camp
+    pop: 3
+    silver: 0
+    hexes:
+    - {x: 11, y: 9}
+    - {x: 10, y: 9}
+    - {x: 12, y: 9}
+    - {x: 11, y: 8}
+    - {x: 11, y: 10}
+    - {x: 10, y: 10}
+    - {x: 12, y: 10}
   sample:
   - kind: sword
     col: 3
-    row: 8
+    row: 15
+  - kind: sword
+    col: 5
+    row: 15
+  - kind: pspear
+    col: 4
+    row: 15
+  - kind: pspear
+    col: 2
+    row: 15
   - kind: archer
     col: 4
-    row: 9
-  - kind: pspear
-    col: 5
-    row: 8
+    row: 16
   - kind: parcher
-    col: 1
-    row: 8
-  - kind: parcher
-    col: 7
-    row: 8
-  - kind: pspear
-    col: 4
-    row: 8
+    col: 6
+    row: 15

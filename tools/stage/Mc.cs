@@ -32,8 +32,12 @@ namespace StagePlay
             return b;
         }
 
-        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, int cap = 30, List<string> start = null)
+        // SP_CAP: the turn a game is cut off at. 30 fits the one-screen stages; the long ones (#165) aim at 20-25 turns and need room above that.
+        public static readonly int Cap = int.Parse(Environment.GetEnvironmentVariable("SP_CAP") ?? "30");
+
+        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, int cap = 0, List<string> start = null)
         {
+            if (cap == 0) cap = Cap;
             var rng = new Random(seed);
             var log = start ?? new List<string> { "go" };
             var b = Rebuild(s, up, f, log);
@@ -80,14 +84,18 @@ namespace StagePlay
             var plan = new List<string>();
             void Do(string c) { if (StageConsole.Do(c).Contains(" -> ok")) plan.Add(c); }
             var order = b.Units.Where(u => u.Side == Side.Ally).OrderBy(_ => rng.Next()).ToList();
+            // Where the party is headed (#165): random steps alone cross a one-screen stage, but not a road two or three screens long.
+            var ward = b.Units.FirstOrDefault(u => u.Role == Role.Escort);
+            var awake = b.Enemies.Where(e => !e.Asleep).Select(e => e.Pos).ToList();
+            var ahead = b.Stage.Goal == Goal.Defense ? Walk(b, b.Stage.Spots) : ward != null ? Walk(b, new[] { ward.Pos }) : awake.Count > 0 ? Walk(b, awake) : null;
             foreach (var u in order)
             {
                 if (b.Phase != Phase.Player || !b.Units.Contains(u)) break;
                 if (u.Role == Role.Escort)
                 {
                     var reach = b.Reach(u).Keys.ToList();
-                    var dest = b.Stage.Spots.OrderBy(h => Hex.Distance(u.Pos, h)).First();
-                    var to = rng.Next(3) == 0 ? reach[rng.Next(reach.Count)] : reach.OrderBy(h => Hex.Distance(h, dest)).First();
+                    var far = Walk(b, b.Stage.Spots);
+                    var to = rng.Next(3) == 0 ? reach[rng.Next(reach.Count)] : reach.OrderBy(far).First();
                     if (to != u.Pos) Do($"m {u.Id} {to.Col},{to.Row}");
                     continue;
                 }
@@ -101,6 +109,7 @@ namespace StagePlay
                     Hex to = u.Pos;
                     if (roll < 4 && hit.Count > 0) to = hit[rng.Next(hit.Count)];
                     else if (roll < 7) to = reach[rng.Next(reach.Count)];
+                    else if (roll < 9 && ahead != null) to = reach.OrderBy(ahead).First();
                     if (to != u.Pos) Do($"m {u.Id} {to.Col},{to.Row}");
                 }
                 if (b.Phase != Phase.Player || !b.Units.Contains(u) || u.Acted) continue;
@@ -137,6 +146,14 @@ namespace StagePlay
             return plan;
         }
 
+        // Walking distance to the nearest of some hexes: on a bent stage (#165) the straight hex distance points across the void between two arms of the road.
+        static Func<Hex, int> Walk(Battle b, IEnumerable<Hex> to)
+        {
+            var goals = to.ToList();
+            var field = b.Board.DistField(goals, Side.Ally, _ => Occupant.Empty);
+            return h => field.TryGetValue(h, out var d) ? d : goals.Min(g => Hex.Distance(h, g));
+        }
+
         static int PopOf(Unit u) => GameData.Current.Types.FirstOrDefault(t => t.Key == u.Type)?.Pop ?? 3;
 
         static double Score(Battle b)
@@ -154,7 +171,7 @@ namespace StagePlay
                 }
                 else if (u.Role == Role.Escort)
                 {
-                    s += 30.0 * u.Hp / u.MaxHp - 4 * b.Stage.Spots.Min(h => Hex.Distance(u.Pos, h));
+                    s += 30.0 * u.Hp / u.MaxHp - 4 * Walk(b, b.Stage.Spots)(u.Pos);
                 }
                 else
                 {
@@ -171,11 +188,15 @@ namespace StagePlay
             if (b.Stage.Goal == Goal.Boss)
             {
                 var foes = b.Enemies.Where(e => !e.Asleep).ToList();
-                if (foes.Count > 0) s -= 0.15 * b.Allies.Sum(a => foes.Min(e => Hex.Distance(a.Pos, e.Pos)));
+                // Long stages (#165) keep their packs on guard a screen away: past 4 hexes the pull is strong, so the party walks up to the next pack instead of idling by a torch. Inside 4 it is the old weak pull.
+                if (foes.Count > 0) { var far = Walk(b, foes.Select(e => e.Pos)); s -= b.Allies.Sum(a => { var d = far(a.Pos); return 0.15 * d + Math.Max(0, d - 4); }); }
             }
+            // Long stages (#165): the hexes to hold and the escort start a screen away from the party, and nothing above pulls the party toward them.
+            if (b.Stage.Goal == Goal.Defense) { var far = Walk(b, b.Stage.Spots); s -= b.Allies.Sum(a => { var d = far(a.Pos); return 0.15 * d + Math.Max(0, d - 2); }); }
+            if (b.Units.FirstOrDefault(u => u.Role == Role.Escort) is Unit ward) { var far = Walk(b, new[] { ward.Pos }); s -= 0.15 * b.Allies.Sum(a => far(a.Pos)); }
             // A door that opens when someone reaches a hex: lean toward it, or the bot never finds the boss behind it.
             foreach (var t in b.Stage.Triggers.Where(t => t.Kind == TriggerKind.Reach && !b.Fired(t.Id) && t.Hexes.Length > 0))
-                if (b.Allies.Any()) s -= 1.5 * b.Allies.Min(a => t.Hexes.Min(h => Hex.Distance(a.Pos, h)));
+                if (b.Allies.Any()) s -= 1.5 * b.Allies.Min(a => Walk(b, t.Hexes)(a.Pos));
             s += 25 * b.Stage.Triggers.Count(t => t.Kind == TriggerKind.Reach && b.Fired(t.Id));
             return s - b.Turn * 0.5;
         }

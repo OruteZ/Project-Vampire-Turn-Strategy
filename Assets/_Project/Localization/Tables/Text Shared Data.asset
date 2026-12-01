@@ -3171,6 +3171,10 @@ MonoBehaviour:
     m_Key: reason.cannotSwap
     m_Metadata:
       m_Items: []
+  - m_Id: 9217477896368128
+    m_Key: stage.s7.place
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

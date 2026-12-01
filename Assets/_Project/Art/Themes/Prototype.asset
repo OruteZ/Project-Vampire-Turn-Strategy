@@ -13,26 +13,9 @@ MonoBehaviour:
   m_Name: Prototype
   m_EditorClassIdentifier: VampireSpawn.Game::VampireSpawn.Game.BoardTheme
   stages:
-  - s1
-  - s2
-  - s3
   - s4
-  - s5
   - s6
   - s7
-  - s8
-  - s9
-  - s10
-  - s11
-  - s12
-  - s13
-  - s14
-  - s15
-  - s16
-  - s17
-  - s18
-  - s19
-  - s20
   ground: {r: 0.17, g: 0.16, b: 0.19, a: 1}
   floor: {fileID: 0}
   patches: {fileID: 0}
@@ -40,8 +23,12 @@ MonoBehaviour:
   blockers: []
   alignBlockers: 1
   blockerWidth: 1.6
+  gap: 0
+  lowWalls: []
   border: []
   scatter: []
   bareFloor: {fileID: 2100000, guid: a3cd22eceea5e8548b10cdb5d9b49a25, type: 2}
+  pillar: {fileID: 2100000, guid: 0d8991d0f4a5c824696017ff0b7dcfec, type: 2}
+  lowPillar: {fileID: 2100000, guid: 47c7535401ce9244181cd5131bd14547, type: 2}
   fog: {r: 0.12, g: 0.12, b: 0.14, a: 1}
   ambient: {r: 0.42, g: 0.42, b: 0.46, a: 1}

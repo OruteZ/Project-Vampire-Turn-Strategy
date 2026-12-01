@@ -28,7 +28,16 @@ namespace VampireSpawn.Tests
             if (art.DressingTheme(stage.Id)?.bareFloor != null)
             {
                 Assert.IsNotNull(prefab.transform.Find("Floor"), stage.Id + " bare floor (stage-dressing.md 6)");
-                Assert.AreEqual(0, props.childCount, stage.Id + " bare stage has no props");
+                // stage-dressing.md 6-6: on a bare stage the only props are the pillars, one on every blocked cell beside the road.
+                var bare = new Board(stage.Map);
+                foreach (var h in bare.Cells)
+                {
+                    var at = BoardView.Local(h, s);
+                    var on = props.Cast<Transform>().FirstOrDefault(p => (new Vector2(p.localPosition.x, p.localPosition.z) - new Vector2(at.x, at.z)).magnitude < 0.5f * s);
+                    var blocked = !bare.Walkable(h) && !stage.Doors.Any(d => d.Hexes.Contains(h)) && bare.Neighbors(h).Any(bare.Walkable);
+                    Assert.AreEqual(blocked, on != null, stage.Id + " pillar on " + h);
+                    if (on != null) Assert.AreEqual((bare.At(h) == Terrain.Rock ? BoardView.WallHeight : BoardView.GapHeight) * s, on.localScale.y, 0.001f, stage.Id + " pillar height " + h);
+                }
                 return;
             }
             var ground = prefab.GetComponentInChildren<UnityEngine.Terrain>();

@@ -25,44 +25,100 @@ MonoBehaviour:
   goal: 2
   spots:
   - {x: 0, y: 0}
-  - {x: 10, y: 0}
+  - {x: 0, y: 7}
   hold: 0
   escortHp: 8
   escortDef: 0
-  escortMov: 1
-  escortAt: {x: 5, y: 9}
+  escortMov: 2
+  escortAt: {x: 19, y: 16}
   bonusType: 0
-  bonusValue: 13
+  bonusValue: 20
   bonusGold: 15
   bossHp: 16
   bossAtk: 4
   bossDef: 0
-  bossMov: 2
+  bossMov: 3
   bossHeal: 10
   map:
-  - ..#.....#..
-  - ..#.#.#.#..
-  - ...........
-  - '#.###.###.#'
-  - .....T.....
-  - '#.##.#.##.#'
-  - ...........
-  - '##.#ddd#.##'
-  - ...ddddd...
-  - dddd.dddddd
+  - .########################
+  - ..............###########
+  - ....##.T.......##########
+  - .._..#.._......##########
+  - '#############..##########'
+  - '#._..._.........#......##'
+  - ........._......#.......#
+  - ........#..#.._....##.T..
+  - ...##.T.#..#........#....
+  - '#...#....._.....#._..._..'
+  - '##...._.........#........'
+  - '################........#'
+  - '###############..##.##...'
+  - '##############...#._.#...'
+  - '##############...........'
+  - '###############.ddddddd.#'
+  - '###############.ddd.ddd.#'
+  - '################ddddddd##'
   looks: []
   enemies:
   - kind: vampire
-    col: 5
-    row: 1
+    col: 2
+    row: 9
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 5
+    group: lair
+  - kind: skeleton
+    col: 17
+    row: 10
+    arrive: 0
+    wave: 
+    stance: 0
+    alert: 0
+    group: 
+  - kind: skeletonArcher
+    col: 19
+    row: 9
+    arrive: 0
+    wave: 
+    stance: 0
+    alert: 0
+    group: 
+  - kind: corpse
+    col: 16
+    row: 13
+    arrive: 0
+    wave: 
+    stance: 0
+    alert: 0
+    group: 
+  - kind: corpse
+    col: 22
+    row: 13
     arrive: 0
     wave: 
     stance: 0
     alert: 0
     group: 
   - kind: skeleton
-    col: 5
-    row: 3
+    col: 14
+    row: 6
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: market
+  - kind: skeleton
+    col: 15
+    row: 8
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: market
+  - kind: skeletonArcher
+    col: 15
+    row: 5
     arrive: 0
     wave: 
     stance: 2
@@ -70,108 +126,164 @@ MonoBehaviour:
     group: 
   - kind: skeleton
     col: 1
-    row: 2
+    row: 8
     arrive: 0
     wave: 
-    stance: 0
+    stance: 1
+    alert: 4
+    group: lair
+  - kind: skeleton
+    col: 5
+    row: 9
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: lair
+  - kind: skeletonArcher
+    col: 13
+    row: 9
+    arrive: 0
+    wave: 
+    stance: 2
     alert: 0
     group: 
   - kind: skeleton
-    col: 9
-    row: 2
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-    group: 
-  - kind: skeletonArcher
-    col: 3
-    row: 4
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-    group: 
-  - kind: skeletonArcher
-    col: 7
-    row: 4
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-    group: 
-  - kind: ghoul
-    col: 0
-    row: 6
-    arrive: 4
-    wave: 
-    stance: 0
-    alert: 0
-    group: 
-  - kind: ghoul
     col: 10
     row: 6
-    arrive: 4
+    arrive: 0
     wave: 
-    stance: 0
-    alert: 0
-    group: 
+    stance: 1
+    alert: 4
+    group: alley
+  - kind: skeleton
+    col: 12
+    row: 9
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 4
+    group: alley
+  - kind: ghoul
+    col: 10
+    row: 8
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 5
+    group: alley
   - kind: skeleton
     col: 3
-    row: 0
-    arrive: 6
+    row: 3
+    arrive: 0
     wave: 
-    stance: 0
-    alert: 0
-    group: 
+    stance: 1
+    alert: 4
+    group: drain
   - kind: skeleton
     col: 7
-    row: 0
-    arrive: 6
-    wave: 
-    stance: 0
-    alert: 0
-    group: 
-  - kind: corpse
-    col: 2
-    row: 6
+    row: 3
     arrive: 0
     wave: 
-    stance: 0
+    stance: 1
+    alert: 4
+    group: drain
+  - kind: ghoul
+    col: 6
+    row: 1
+    arrive: 0
+    wave: 
+    stance: 1
+    alert: 5
+    group: drain
+  - kind: skeletonArcher
+    col: 1
+    row: 2
+    arrive: 0
+    wave: 
+    stance: 2
     alert: 0
     group: 
-  - kind: corpse
-    col: 8
-    row: 6
-    arrive: 0
+  - kind: ghoul
+    col: 14
+    row: 14
+    arrive: 5
     wave: 
     stance: 0
     alert: 0
     group: 
-  - kind: corpse
-    col: 4
-    row: 5
-    arrive: 0
+  - kind: ghoul
+    col: 24
+    row: 14
+    arrive: 5
     wave: 
     stance: 0
     alert: 0
     group: 
-  triggers: []
+  - kind: ghoul
+    col: 24
+    row: 8
+    arrive: 8
+    wave: 
+    stance: 0
+    alert: 0
+    group: 
+  - kind: skeleton
+    col: 1
+    row: 1
+    arrive: 10
+    wave: 
+    stance: 0
+    alert: 0
+    group: 
+  - kind: skeleton
+    col: 13
+    row: 1
+    arrive: 10
+    wave: 
+    stance: 0
+    alert: 0
+    group: 
+  triggers:
+  - id: post
+    kind: 1
+    value: 0
+    hexes:
+    - {x: 22, y: 7}
+    - {x: 21, y: 7}
+    - {x: 22, y: 8}
+    - {x: 22, y: 6}
+    - {x: 23, y: 7}
   doors: []
-  reinforcements: []
+  reinforcements:
+  - trigger: post
+    pop: 2
+    silver: 0
+    hexes:
+    - {x: 22, y: 7}
+    - {x: 21, y: 7}
+    - {x: 22, y: 8}
+    - {x: 22, y: 6}
+    - {x: 23, y: 7}
   sample:
   - kind: sword
-    col: 5
-    row: 8
+    col: 18
+    row: 15
   - kind: sword
-    col: 4
-    row: 8
+    col: 20
+    row: 15
   - kind: archer
-    col: 6
-    row: 8
+    col: 19
+    row: 17
+  - kind: gravedigger
+    col: 17
+    row: 15
   - kind: pspear
-    col: 3
-    row: 9
+    col: 21
+    row: 15
+  - kind: pspear
+    col: 16
+    row: 15
   - kind: parcher
-    col: 6
-    row: 9
+    col: 20
+    row: 16

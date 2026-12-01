@@ -203,6 +203,29 @@ namespace VampireSpawn.Game
             BuildGrid();
         }
 
+        // In cell radii; a unit stands 1.5 tall (stage-dressing.md 5-1), so a wall tops its head and a gap sits between knee and waist.
+        public const float PillarWidth = 0.96f, WallHeight = 1.8f, GapHeight = 0.6f;
+
+        // A flat-top hexagonal prism of radius 1 and height 1 standing on y = 0, flat shaded, no bottom.
+        public static Mesh HexPillar()
+        {
+            var v = new List<Vector3>();
+            var t = new List<int>();
+            for (var i = 0; i < 6; i++)
+            {
+                Vector3 a = HexLines.Corner(Vector3.zero, 1f, i), b = HexLines.Corner(Vector3.zero, 1f, i + 1);
+                var n = v.Count;
+                v.AddRange(new[] { a, b, b + Vector3.up, a + Vector3.up, Vector3.up, a + Vector3.up, b + Vector3.up });
+                t.AddRange(new[] { n, n + 2, n + 1, n, n + 3, n + 2, n + 4, n + 6, n + 5 });
+            }
+            var mesh = new Mesh { name = "HexPillar" };
+            mesh.SetVertices(v);
+            mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         public static GameObject BuildDressing(ArtCatalog art, Stage stage)
         {
             var board = new Board(stage.Map);
@@ -229,6 +252,32 @@ namespace VampireSpawn.Game
                 floor.transform.localPosition = new Vector3((first.x + last.x) * 0.5f, art.tileHeight - 0.25f, (first.z + last.z) * 0.5f);
                 floor.transform.localScale = new Vector3(160f, 0.5f, 140f);
                 floor.GetComponent<MeshRenderer>().sharedMaterial = theme.bareFloor;
+                if (art.hexPillar == null) return root;
+                // stage-dressing.md 6-6: a wall cell is a pillar taller than a unit, a gap cell one a unit sees and shoots over. Wall cells off the road stay bare.
+                foreach (var h in board.Cells.Where(h => !board.Walkable(h) && !IsDoor(stage, h) && board.Neighbors(h).Any(board.Walkable)))
+                {
+                    var wall = board.At(h) == Terrain.Rock;
+                    var pillar = new GameObject((wall ? "Wall " : "Gap ") + h.Col + "," + h.Row);
+                    pillar.transform.SetParent(props, false);
+                    pillar.transform.localPosition = Local(h, s) + Vector3.up * art.tileHeight;
+                    pillar.transform.localScale = new Vector3(PillarWidth * s, (wall ? WallHeight : GapHeight) * s, PillarWidth * s);
+                    pillar.AddComponent<MeshFilter>().sharedMesh = art.hexPillar;
+                    pillar.AddComponent<MeshRenderer>().sharedMaterial = wall ? theme.pillar : theme.lowPillar;
+                }
+                // Where the road runs along the board's west, east or north edge there is no cell to carry a wall: one more ring of pillars closes it. The south edge stays open toward the camera (stage-dressing.md 1-5).
+                var road = board.Cells.Where(board.Walkable).ToList();
+                for (var r = -1; r < board.Rows; r++)
+                    for (var c = -1; c <= board.Cols; c++)
+                    {
+                        var h = new Hex(c, r);
+                        if (board.InBounds(h) || !road.Any(w => Hex.Distance(w, h) == 1)) continue;
+                        var edge = new GameObject("Edge " + c + "," + r);
+                        edge.transform.SetParent(props, false);
+                        edge.transform.localPosition = Local(h, s) + Vector3.up * art.tileHeight;
+                        edge.transform.localScale = new Vector3(PillarWidth * s, WallHeight * s, PillarWidth * s);
+                        edge.AddComponent<MeshFilter>().sharedMesh = art.hexPillar;
+                        edge.AddComponent<MeshRenderer>().sharedMaterial = theme.pillar;
+                    }
                 return root;
             }
 
@@ -443,15 +492,16 @@ namespace VampireSpawn.Game
             return l;
         }
 
+        // battle-camera.md 1-1: a board longer than a screen is not fitted whole. The fit frames this many rows around the deployment zone and the player pans along the rest.
+        public const int ViewRows = 10, WholeRows = 12;
+
+        // How far the player may pull back, as a multiple of the fitted distance: far enough to see the whole board.
+        public float FarDistance { get; private set; } = 1f;
+
         void FitCamera()
         {
             if (viewCamera == null || Board == null) return;
-            var a = HexToWorld(new Hex(0, 0));
-            var b = HexToWorld(new Hex(Board.Cols - 1, Board.Rows - 1));
-            var center = (a + b) * 0.5f + Vector3.back * art.hexSize * 0.6f;
             var pitch = 55f;
-            // Start too close and back off in small steps, so the fit ends where the first cell corner touches the frame.
-            var distance = Vector3.Distance(a, b) * 0.3f;
             var rot = Quaternion.Euler(pitch, 0f, 0f);
             viewCamera.transform.rotation = rot;
             fittedAspect = viewCamera.aspect;
@@ -462,10 +512,36 @@ namespace VampireSpawn.Game
             p[0, 2] = -2f * (frame.center.x - 0.5f);
             p[1, 2] = -2f * (frame.center.y - 0.5f);
             viewCamera.projectionMatrix = p;
-            var corners = Board.Cells.SelectMany(c => Enumerable.Range(0, 6).Select(i => HexLines.Corner(HexToWorld(c), art.hexSize, i))).ToArray();
+
+            var cells = Board.Cells.ToList();
+            var distance = Fit(cells, rot, out var center);
+            FarDistance = 1f;
+            if (Board.Rows > WholeRows)
+            {
+                var deploy = cells.Where(h => Board.At(h) == Terrain.Deploy).Select(h => h.Row).DefaultIfEmpty(Board.Rows - 1).ToList();
+                var top = Mathf.Clamp(Mathf.RoundToInt((deploy.Min() + deploy.Max() - ViewRows + 1) * 0.5f), 0, Board.Rows - ViewRows);
+                var near = Fit(cells.Where(h => h.Row >= top && h.Row < top + ViewRows).ToList(), rot, out center);
+                FarDistance = distance / near;
+                distance = near;
+            }
+            BasePosition = viewCamera.transform.position;
+            BaseLook = center;
+            RenderSettings.fogStartDistance = distance * 1.1f;
+            RenderSettings.fogEndDistance = distance * 2.4f * FarDistance;
+        }
+
+        // Leaves the camera at the nearest distance where every corner of the cells is inside the frame, looking at center.
+        float Fit(List<Hex> cells, Quaternion rot, out Vector3 center)
+        {
+            var a = HexToWorld(new Hex(cells.Min(h => h.Col), cells.Min(h => h.Row)));
+            var b = HexToWorld(new Hex(cells.Max(h => h.Col), cells.Max(h => h.Row)));
+            center = (a + b) * 0.5f + Vector3.back * art.hexSize * 0.6f;
+            var corners = cells.SelectMany(c => Enumerable.Range(0, 6).Select(i => HexLines.Corner(HexToWorld(c), art.hexSize, i))).ToArray();
             var depth = Mathf.Abs(b.z - a.z) + art.hexSize * 2f;
+            var distance = 0f;
             for (var pass = 0; ; pass++)
             {
+                // Start too close and back off in small steps, so the fit ends where the first cell corner touches the frame.
                 distance = Vector3.Distance(a, b) * 0.3f;
                 for (var i = 0; i < 300; i++)
                 {
@@ -479,10 +555,7 @@ namespace VampireSpawn.Game
                 foreach (var c in corners) { var y = viewCamera.WorldToViewportPoint(c).y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
                 center.z += ((lo + hi) * 0.5f - frame.center.y) / Mathf.Max(0.01f, hi - lo) * depth;
             }
-            BasePosition = viewCamera.transform.position;
-            BaseLook = center;
-            RenderSettings.fogStartDistance = distance * 1.1f;
-            RenderSettings.fogEndDistance = distance * 2.4f;
+            return distance;
         }
     }
 }

@@ -46,7 +46,7 @@ MonoBehaviour:
   bossHp: 1
   bossAtk: 1
   bossDef: 0
-  bossMov: 1
+  bossMov: 2
   bossHeal: 0
   map:
   - ..#.....#..

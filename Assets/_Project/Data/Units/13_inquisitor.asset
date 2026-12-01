@@ -19,7 +19,7 @@ MonoBehaviour:
   hp: 12
   atk: 4
   def: 1
-  mov: 2
+  mov: 3
   rng: 1
   bane: 2
   heal: 0

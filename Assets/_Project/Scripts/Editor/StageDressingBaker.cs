@@ -12,7 +12,7 @@ namespace VampireSpawn.Editor
     // docs/art/stage-dressing.md 4-5, battle-terrain.md 5: builds only what a stage's dressing prefab lacks, so hand edits survive.
     public static class StageDressingBaker
     {
-        public const string Folder = "Assets/_Project/Art/Stages", CatalogPath = "Assets/_Project/Art/ArtCatalog.asset";
+        public const string Folder = "Assets/_Project/Art/Stages", CatalogPath = "Assets/_Project/Art/ArtCatalog.asset", PillarPath = "Assets/_Project/Art/HexPillar.asset";
 
         // battle-terrain.md 2.
         const float Width = 160f, Depth = 140f, HeightRange = 8f, Below = 2f;
@@ -31,6 +31,11 @@ namespace VampireSpawn.Editor
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>(CatalogPath);
             Directory.CreateDirectory(Folder);
+            if (art.hexPillar == null)
+            {
+                AssetDatabase.CreateAsset(BoardView.HexPillar(), PillarPath);
+                art.hexPillar = AssetDatabase.LoadAssetAtPath<Mesh>(PillarPath);
+            }
             var all = new List<GameObject>();
             var made = new List<string>();
             var grounded = new List<string>();
