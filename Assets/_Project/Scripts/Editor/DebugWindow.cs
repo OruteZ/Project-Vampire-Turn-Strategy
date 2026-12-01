@@ -10,7 +10,8 @@ namespace VampireSpawn.Editor
 {
     public sealed class DebugWindow : EditorWindow
     {
-        const string PendingKey = "pvs-debug-test-pending";
+        const string PendingKey = "pvs-debug-test-pending", BakedKey = "pvs-debug-drain-baked";
+        static readonly string[] DrainChoices = { "플립북 (C)", "셰이더 (D)" };
 
         [SerializeField] int gold = 1000, clearedCount, testStage, testBranch = 1;
         [SerializeField] bool withBonus, deployAnywhere = true;
@@ -78,6 +79,25 @@ namespace VampireSpawn.Editor
                 if (EditorApplication.isPlaying) StartTest();
                 else { SessionState.SetBool(PendingKey, true); EditorApplication.EnterPlaymode(); }
             }
+
+            EditorGUILayout.LabelField("VFX", EditorStyles.boldLabel);
+            var baked = EditorGUILayout.Popup(new GUIContent("흡혈 소용돌이", "#161 견주기: 구운 플립북(C) / 실시간 셰이더(D)"), SessionState.GetBool(BakedKey, true) ? 0 : 1, DrainChoices) == 0;
+            SessionState.SetBool(BakedKey, baked);
+            DrainFx.Baked = baked;
+            using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
+                if (GUILayout.Button("흡혈 VFX 보기 (뱀파이어와 가장 가까운 아군)")) PreviewDrain();
+        }
+
+        static void PreviewDrain()
+        {
+            var view = FindFirstObjectByType<BattleView>();
+            var vampire = view != null && view.Battle?.Vampire != null ? view.ViewOf(view.Battle.Vampire.Id) : null;
+            if (vampire == null) { Debug.Log("흡혈 VFX 보기: 뱀파이어가 있는 전투가 아니다"); return; }
+            var ally = view.Battle.Allies.Select(u => view.ViewOf(u.Id)).Where(v => v != null)
+                .OrderBy(v => (v.transform.position - vampire.transform.position).sqrMagnitude).FirstOrDefault();
+            if (ally == null) { Debug.Log("흡혈 VFX 보기: 아군이 없다"); return; }
+            DrainFx.Drain(ally.transform.position, vampire.transform.position, 1.56f);
+            DrainFx.Feed(vampire.transform.position, 1f);
         }
 
         // Play mode reloads the domain, so the request crosses it in SessionState; App.Campaign is set once the first scene's Start ran.

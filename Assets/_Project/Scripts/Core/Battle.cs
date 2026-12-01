@@ -240,9 +240,9 @@ namespace VampireSpawn.Core
             return CorpseAt(h) != null ? Occupant.Corpse : Occupant.Empty;
         }
 
-        // A swap already spent part of the move (docs/systems/turn.md 1).
+        // docs/systems/turn.md 2: what is left of the move; rough ground's free first step is only the turn's first.
         public Dictionary<Hex, int> Reach(Unit u) =>
-            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, OccupantAt).ToDictionary(r => r.hex, r => r.steps);
+            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, OccupantAt, u.MovedDist == 0).ToDictionary(r => r.hex, r => r.steps);
 
         public bool InDeploy(Hex h) => Reinforcing ? zone.Contains(h) && Board.InBounds(h) && Board.Walkable(h) : Board.InBounds(h) && Board.At(h) == Terrain.Deploy;
 
@@ -445,17 +445,20 @@ namespace VampireSpawn.Core
             return u != null && u.Side == Side.Ally && !u.Acted ? u : null;
         }
 
+        // docs/systems/turn.md 2-4: acting ends the unit's movement. An upgrade that moves after acting leaves Moved alone here.
+        void Spend(Unit u) => u.Acted = u.Moved = true;
+
         public CommandResult Move(int id, Hex to)
         {
             if (!Begin(Phase.Player, out var no)) return no;
-            var u = Ready(id);
-            if (u == null || u.Moved) return CommandResult.Rejected(new Message("reason.cannotMove"));
+            var u = Find(id);
+            if (u == null || u.Side != Side.Ally || u.Moved) return CommandResult.Rejected(new Message("reason.cannotMove"));
             var reach = Reach(u);
             if (to == u.Pos || OccupantAt(to) != Occupant.Empty || !reach.TryGetValue(to, out var steps))
                 return CommandResult.Rejected(new Message("reason.cannotReach"));
             Remember(u);
             u.MovedDist += steps;
-            u.Moved = true;
+            u.Moved = u.MovedDist >= u.Mov;
             Walk(u, to);
             Fire(t => t.Kind == TriggerKind.Reach && t.Hexes.Contains(to));
             CheckEnd();
@@ -531,7 +534,7 @@ namespace VampireSpawn.Core
                 return CommandResult.Rejected(new Message("reason.cannotAttack"));
             undo.Clear();
             ApplyHit(u, t);
-            u.Acted = u.Moved = true;
+            Spend(u);
             if (CheckEnd()) return Done();
             if (!units.Contains(t)) ActAgain(u, Ability.Cleave, "log.cleave");
             return Done();
@@ -555,7 +558,7 @@ namespace VampireSpawn.Core
                 return CommandResult.Rejected(new Message("reason.cannotExecute"));
             undo.Clear();
             Strike(u, t, DeathCause.Execute);
-            u.Acted = u.Moved = true;
+            Spend(u);
             CheckEnd();
             return Done();
         }
@@ -576,7 +579,7 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.Buried(c.Id, c.Pos));
             Emit(BattleEvent.Popup(u.Id, PopupKind.Bury, new Message("popup.bury")));
             Say(new Message("log.bury", u.Name, c.Name), "h");
-            u.Acted = u.Moved = true;
+            Spend(u);
             if (u.Has(Ability.Rite) && Moon > 0)
             {
                 Moon--;
@@ -605,7 +608,7 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.HpChanged(t.Id, t.Hp));
             Emit(BattleEvent.Popup(t.Id, PopupKind.Heal, new Message("popup.heal", heal)));
             Say(new Message("log.mend", u.Name, t.Name, heal), "h");
-            u.Acted = u.Moved = true;
+            Spend(u);
             return Done();
         }
 
@@ -627,7 +630,7 @@ namespace VampireSpawn.Core
             u.TrapsLaid++;
             traps.Add(new Trap { Id = nextId++, Pos = at, Owner = u.Id, Damage = TrapDamage + (u.Has(Ability.Barbs) ? BarbsDamage : 0) });
             Say(new Message("log.trapSet", u.Name), "h");
-            u.Acted = u.Moved = true;
+            Spend(u);
             return Done();
         }
 
@@ -656,7 +659,7 @@ namespace VampireSpawn.Core
             Board.SetLamp(at, u.Has(Ability.Wick) ? WickRadius : LampRadius);
             Emit(BattleEvent.LampSet(at));
             Say(new Message("log.lampSet", u.Name), "h");
-            u.Acted = u.Moved = true;
+            Spend(u);
             return Done();
         }
 
@@ -670,7 +673,7 @@ namespace VampireSpawn.Core
             Board.Heap(at);
             Emit(BattleEvent.Heaped(at));
             Say(new Message("log.moundSet", u.Name), "h");
-            u.Acted = u.Moved = true;
+            Spend(u);
             ActAgain(u, Ability.Twice, "log.buryAgain");
             return Done();
         }
@@ -690,7 +693,7 @@ namespace VampireSpawn.Core
             var u = Ready(id);
             if (u == null) return CommandResult.Rejected(new Message("reason.noWait"));
             undo.Clear();
-            u.Acted = u.Moved = true;
+            Spend(u);
             return Done();
         }
 
@@ -714,7 +717,7 @@ namespace VampireSpawn.Core
             var d = att.Atk;
             var tags = new List<Message>();
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags.Add(new Message("tag.bane")); }
-            if (att.Has(Ability.Ambush) && !att.Moved) { d += 1; tags.Add(new Message("tag.ambush")); }
+            if (att.Has(Ability.Ambush) && att.MovedDist == 0) { d += 1; tags.Add(new Message("tag.ambush")); }
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags.Add(new Message("tag.charge")); }
             var armor = def.Def;
             if (att.Has(Ability.Pierce)) { if (armor > 0 || InFormation(def)) tags.Add(new Message("tag.pierce")); armor = 0; }
