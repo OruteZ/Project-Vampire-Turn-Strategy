@@ -789,7 +789,7 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 3-10 (#156): the rules window's term rows, for one cell.
         void TilePanel(VisualElement root, Battle b, Hex h, string side)
         {
-            var p = PanelFrame(root, "Tile " + h.Col + "," + h.Row, side, Ui.Steel);
+            var p = PanelFrame(root, "Tile " + h.Col + "," + h.Row, side + " tile", Ui.Steel);
             var col = E(p, "unit-body col");
             foreach (var t in BattleScreen.TileTerms(b, h))
             {

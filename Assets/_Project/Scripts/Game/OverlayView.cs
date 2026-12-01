@@ -231,7 +231,8 @@ namespace VampireSpawn.Game
             var color = clear ? Screens.Ui.Alpha(Enemy, 0.95f) : Screens.Ui.Alpha(Screens.Ui.Muted, 0.65f);
             Set(arc, new[] { a, b }, 0.2f * s, color);
             if (!stopped) Set(head, new[] { a, b }, 0.6f * s, color);
-            if (!clear)
+            // ui-style.md 8-6 4: out of range is the grey arrow alone; the X is for a shot that is blocked.
+            if (!clear && why != AimBlock.Range)
             {
                 crossed = true;
                 Set(x1, new[] { a, b }, 0.18f * s, Enemy);
