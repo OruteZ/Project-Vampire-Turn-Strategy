@@ -116,11 +116,16 @@ namespace VampireSpawn.Game.Screens
             if (!ally && u.Stance == Stance.Hold)
                 m.States.Add(new State { Id = "hold", Name = Loc.T("state.hold"), Desc = Loc.T("unit.card.stance.hold"), Color = Ui.Muted });
             if (u.Has(Ability.Trap)) Add("traps", Ui.Steel, b.TrapsLeft(u), Battle.TrapsCarried(u));
+            if (u.Has(Ability.Lamp)) Add("lamps", Ui.Candle, b.LampsLeft(u), Battle.LampsCarried(u));
+            if (u.Has(Ability.Mound)) Add("mounds", Ui.Steel, b.MoundsLeft(u), Battle.MoundsHeld);
+            if (u.Pinned) Add("pinned", Ui.Steel);
+            if (u.Branded) Add("branded", Ui.Candle);
         }
 
         static readonly Dictionary<Ability, (string icon, Color color)> Acts = new Dictionary<Ability, (string, Color)>
         {
             [Ability.Mend] = (Kit.Icon.Heal, Ui.Steel), [Ability.Trap] = (Kit.Icon.Target, Ui.Steel), [Ability.Bury] = (Kit.Icon.Fang, Ui.Spawn),
+            [Ability.Lamp] = (Kit.Icon.Lamp, Ui.Candle), [Ability.Mound] = (Kit.Icon.Mound, Ui.Steel),
         };
 
         static void AddSkills(DetailModel m, Unit u, UnitType type)
@@ -132,7 +137,7 @@ namespace VampireSpawn.Game.Screens
                 var id = SkillId(a);
                 m.Skills.Add(new Skill
                 {
-                    Icon = act ? look.icon : Kit.Icon.Up, Color = act ? look.color : Ui.Muted, Name = BattleScreen.SkillName(a), Key = act ? "5" : null,
+                    Icon = act ? look.icon : Kit.Icon.Up, Color = act ? look.color : Ui.Muted, Name = BattleScreen.SkillName(a), Key = !act ? null : a == Ability.Mound ? "6" : "5",
                     Tag = Loc.T(act ? "detail.kind.action" : "detail.kind.passive") + " · " + Loc.T(innate.Contains(a) ? "detail.src.base" : "detail.src.upgrade"),
                     Desc = Loc.T("skill." + id + ".desc", SkillArgs(a, u)),
                 });
@@ -151,6 +156,12 @@ namespace VampireSpawn.Game.Screens
                 case Ability.Trap: return new object[] { Battle.TrapDamage + (u.Has(Ability.Barbs) ? Battle.BarbsDamage : 0), Battle.TrapsCarried(u) };
                 case Ability.Barbs: return new object[] { Battle.BarbsDamage };
                 case Ability.Satchel: return new object[] { Battle.SatchelHeld };
+                case Ability.ShieldWall: return new object[] { u.Has(Ability.BigShield) ? Battle.BigShieldCut : Battle.ShieldWallCut };
+                case Ability.BigShield: return new object[] { Battle.BigShieldCut };
+                case Ability.Lamp: return new object[] { u.Has(Ability.Wick) ? Battle.WickRadius : Battle.LampRadius, Battle.LampsCarried(u) };
+                case Ability.LampTwo: return new object[] { Battle.LampTwoHeld };
+                case Ability.Wick: return new object[] { Battle.WickRadius };
+                case Ability.Mound: return new object[] { Battle.MoundsHeld };
             }
             return new object[0];
         }

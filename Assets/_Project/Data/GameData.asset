@@ -23,6 +23,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3b49a2ba07c43c14aa26f70462193705, type: 2}
   - {fileID: 11400000, guid: ac053585c3985df4d92c91aa3d7cd056, type: 2}
   - {fileID: 11400000, guid: 65157ce12ebce4349a44b135a5ec5974, type: 2}
+  - {fileID: 11400000, guid: 800ad499b7ec7634f8350fb27510e05f, type: 2}
+  - {fileID: 11400000, guid: 665dcef3d31edba4abb01d1b88a7e380, type: 2}
+  - {fileID: 11400000, guid: 861e00dfe82047b42a5debee0015c6a7, type: 2}
+  - {fileID: 11400000, guid: a88a104ab986e2746911ae6ed8f6cf5c, type: 2}
+  - {fileID: 11400000, guid: 8a9676556e6aaa34dbade479448f78cf, type: 2}
   minions:
   - {fileID: 11400000, guid: 32410ba81f461ea4c9ab6747830b4be3, type: 2}
   - {fileID: 11400000, guid: 130238ab975178744bd2236d60e7f156, type: 2}

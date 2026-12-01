@@ -71,12 +71,13 @@ namespace StagePlay
                 case "builds":
                     {
                         // builds <stage> <n> [seed]: n random builds (a few unit kinds, random counts, at most one upgrade branch per kind), one lookahead-bot game each.
-                        // stage, formation, upgrades, end, won, lost, turns, buries, mends, traps, ally attacks, drained, idle turns, first spawn turn (0 = none)
+                        // stage, formation, upgrades, end, won, lost, turns, buries, mends, traps, ally attacks, drained, idle turns, first spawn turn (0 = none), lamps, mounds, player turns, flat turns, killer turns, longest flat run, win probability per player turn (empty without SP_CURVE), hexes stood on, enemies left untouched, enemies met, lit ally turns, ally turns
                         var s = GameData.Stages.First(x => x.Id == a[1]);
                         var n = int.Parse(a[2]);
                         var rng = new Random(a.Length > 3 ? int.Parse(a[3]) : 1);
                         var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
                         var num = int.Parse(s.Id.Substring(1));
+                        var curves = 0;
                         for (var i = 0; i < n; i++)
                         {
                             string force = Environment.GetEnvironmentVariable("SP_FORCE"), ban = Environment.GetEnvironmentVariable("SP_BAN");
@@ -89,7 +90,18 @@ namespace StagePlay
                                 .Select(k => { var br = GameData.Branches(k); return br.Length == 0 ? null : br[rng.Next(br.Length)].Id; }).Where(x => x != null).ToArray();
                             var r = Mc.Play(s, up, f, i + 1, samples);
                             int Count(string c) => r.Log.Count(l => l.StartsWith(c + " "));
-                            Console.WriteLine($"{s.Id}\t{string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count()))}\t{string.Join(",", up)}\t{(r.End?.ToString() ?? "cap")}\t{(r.Won ? 1 : 0)}\t{r.Lost}\t{r.Turns}\t{Count("b")}\t{Count("h")}\t{Count("t")}\t{Count("x")}\t{r.Drained}	{r.Idle}	{r.FirstSpawn}");
+                            // Decision weight (docs/dev/stage-metrics.md 2): a turn is flat when half the sampled turns score within Near of the best one, a killer turn when at most 5% do.
+                            var flat = r.Spread.Select(sc => sc[sc.Length / 2] >= sc[sc.Length - 1] - Mc.Near).ToList();
+                            var killer = r.Spread.Count(sc => sc.Count(x => x >= sc[sc.Length - 1] - Mc.Near) * 20 <= sc.Length);
+                            int run = 0, longest = 0;
+                            foreach (var fl in flat) { run = fl ? run + 1 : 0; longest = Math.Max(longest, run); }
+                            // SP_CURVE=k: for the first 6 won games, win probability at the start of each player turn, from k more games played on from there (docs/dev/stage-metrics.md 3).
+                            var curve = !r.Won || curves >= 6 || !int.TryParse(Environment.GetEnvironmentVariable("SP_CURVE"), out var k) ? "" : string.Join(",", r.Marks.Select((m, t) =>
+                                (Enumerable.Range(1, k).Count(j => Mc.Play(s, up, f, 1000 + i * 100 + t * 10 + j, samples, 30, r.Log.Take(m).ToList()).Won) / (double)k).ToString("0.00")));
+                            if (curve != "") curves++;
+                            // Hexes an ally stood on: where it was placed and every move's end (stage-metrics.md 2, row 8).
+                            var stood = f.Select(p => $"{p.Col},{p.Row}").Concat(r.Log.Where(l => l.StartsWith("m ") || l.StartsWith("p ")).Select(l => l.Split(' ')[2])).Distinct();
+                            Console.WriteLine($"{s.Id}\t{string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count()))}\t{string.Join(",", up)}\t{(r.End?.ToString() ?? "cap")}\t{(r.Won ? 1 : 0)}\t{r.Lost}\t{r.Turns}\t{Count("b")}\t{Count("h")}\t{Count("t")}\t{Count("x")}\t{r.Drained}	{r.Idle}	{r.FirstSpawn}	{Count("l")}	{Count("g")}	{flat.Count}	{flat.Count(x => x)}	{killer}	{longest}\t{curve}\t{string.Join(" ", stood)}\t{r.Untouched}\t{r.Seen}\t{r.LitTurns}\t{r.AllyTurns}");
                         }
                         return 0;
                     }

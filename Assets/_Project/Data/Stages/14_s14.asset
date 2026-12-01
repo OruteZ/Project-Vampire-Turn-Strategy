@@ -23,6 +23,9 @@ MonoBehaviour:
   - gravedigger
   - doctor
   - scout
+  - shield
+  - lamp
+  - crossbow
   pop: 16
   silver: 2
   reward: 50
@@ -52,6 +55,7 @@ MonoBehaviour:
   - '#.##.#.##.#'
   - '#ddddddddd#'
   - '#ddddddddd#'
+  looks: []
   enemies:
   - kind: vampire
     col: 5
@@ -60,6 +64,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 1
     row: 1
@@ -67,6 +72,7 @@ MonoBehaviour:
     wave: 
     stance: 1
     alert: 2
+    group: 
   - kind: ghoul
     col: 9
     row: 1
@@ -74,6 +80,7 @@ MonoBehaviour:
     wave: 
     stance: 1
     alert: 2
+    group: 
   - kind: skeletonArcher
     col: 3
     row: 1
@@ -81,6 +88,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 7
     row: 1
@@ -88,6 +96,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeleton
     col: 3
     row: 3
@@ -95,6 +104,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 7
     row: 3
@@ -102,6 +112,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 5
     row: 4
@@ -109,6 +120,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 1
     row: 6
@@ -116,6 +128,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 9
     row: 6
@@ -123,6 +136,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 1
     row: 5
@@ -130,6 +144,7 @@ MonoBehaviour:
     wave: kills4
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 9
     row: 5
@@ -137,6 +152,7 @@ MonoBehaviour:
     wave: kills4
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 5
     row: 6
@@ -144,6 +160,7 @@ MonoBehaviour:
     wave: kills4
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 5
     row: 2
@@ -151,6 +168,7 @@ MonoBehaviour:
     wave: 
     stance: 1
     alert: 3
+    group: 
   - kind: ghoul
     col: 5
     row: 6
@@ -158,6 +176,7 @@ MonoBehaviour:
     wave: kills4
     stance: 0
     alert: 0
+    group: 
   triggers:
   - id: kills4
     kind: 2

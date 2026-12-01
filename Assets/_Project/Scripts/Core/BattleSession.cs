@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace VampireSpawn.Core
 {
-    public enum SelectMode { Act, Execute, Mend, Trap }
+    public enum SelectMode { Act, Execute, Mend, Trap, Lamp, Mound }
 
     public enum Mark { Deploy, Move, Atk, Exec, Sel, MarkZone, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, Trap, TrapSpot }
 
@@ -95,8 +95,19 @@ namespace VampireSpawn.Core
                     Mode = SelectMode.Act;
                     return Battle.CanTrap(sel, h) ? After(Battle.SetTrap(sel.Id, h)) : Nothing;
                 }
+                if (Mode == SelectMode.Lamp)
+                {
+                    Mode = SelectMode.Act;
+                    return Battle.CanLamp(sel, h) ? After(Battle.SetLamp(sel.Id, h)) : Nothing;
+                }
+                if (Mode == SelectMode.Mound)
+                {
+                    Mode = SelectMode.Act;
+                    return Battle.CanMound(sel, h) ? After(Battle.HeapMound(sel.Id, h)) : Nothing;
+                }
                 if (co != null && Battle.CanBury(sel, co)) return After(Battle.Bury(sel.Id, co.Id));
                 if (u != null && u.Side == Side.Enemy && !u.Asleep && Battle.InRange(sel, sel.Pos, u.Pos)) return After(Battle.Attack(sel.Id, u.Id));
+                if (Battle.CanSwap(sel, u)) return After(Battle.Swap(sel.Id, u.Id));
                 if (!sel.Moved && u == null && co == null && Battle.Reach(sel).ContainsKey(h)) return After(Battle.Move(sel.Id, h));
             }
             if (u != null && u.Side == Side.Ally) { Selected = u.Acted ? (int?)null : u.Id; Inspect(u); Mode = SelectMode.Act; }
@@ -202,6 +213,8 @@ namespace VampireSpawn.Core
             if (Mode == SelectMode.Execute) return new Message("hint.execute");
             if (Mode == SelectMode.Mend) return new Message("hint.mend");
             if (Mode == SelectMode.Trap) return new Message("hint.trap");
+            if (Mode == SelectMode.Lamp) return new Message("hint.lamp");
+            if (Mode == SelectMode.Mound) return new Message("hint.mound");
             if (sel.Acted) return new Message("hint.acted");
             return new Message(sel.Moved ? "hint.attack" : "hint.moveAttack");
         }
@@ -222,12 +235,17 @@ namespace VampireSpawn.Core
             {
                 if (!sel.Moved && !sel.Acted)
                     o.AddRange(b.Reach(sel).Keys.Where(h => h != sel.Pos).Select(h => new MarkedHex(Mark.Move, h)));
+                o.AddRange(b.Allies.Where(a => b.CanSwap(sel, a)).Select(a => new MarkedHex(Mark.Move, a.Pos)));
                 if (!sel.Acted)
                 {
                     if (Mode == SelectMode.Execute)
                         o.AddRange(b.Allies.Where(a => a != sel && b.InRange(sel, sel.Pos, a.Pos)).Select(a => new MarkedHex(Mark.Exec, a.Pos)));
                     else if (Mode == SelectMode.Trap)
                         o.AddRange(b.Board.Neighbors(sel.Pos).Where(h => b.CanTrap(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
+                    else if (Mode == SelectMode.Lamp)
+                        o.AddRange(b.Board.Neighbors(sel.Pos).Where(h => b.CanLamp(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
+                    else if (Mode == SelectMode.Mound)
+                        o.AddRange(b.Board.Neighbors(sel.Pos).Where(h => b.CanMound(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
                     else if (Mode == SelectMode.Mend)
                         o.AddRange(b.Units.Where(a => b.CanMend(sel, a)).Select(a => new MarkedHex(Mark.Mend, a.Pos)));
                     else
@@ -259,6 +277,17 @@ namespace VampireSpawn.Core
             if (Hex.Distance(sel.Pos, h) > sel.Rng) return (sel.Pos, h, AimBlock.Range, null);
             var wall = Battle.Board.Blocker(sel.Pos, h);
             return (sel.Pos, h, wall == null ? AimBlock.None : AimBlock.Wall, wall);
+        }
+
+        // docs/art/ui-style.md 8-2: the hexes the selected ally would walk to the hovered move cell, its own first.
+        public List<Hex> MovePath(Hex? hover)
+        {
+            var sel = SelectedUnit;
+            if (!(hover is Hex h) || sel == null || sel.Moved || Mode != SelectMode.Act || Battle.Phase != Phase.Player) return null;
+            if (h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
+            var path = Battle.Board.PathTo(sel.Pos, h, sel.Side, Battle.OccupantAt);
+            path.Insert(0, sel.Pos);
+            return path;
         }
 
         // docs/art/ui-style.md 8-6 6: every cell within the selected ranged ally's reach from where it stands, walls included.

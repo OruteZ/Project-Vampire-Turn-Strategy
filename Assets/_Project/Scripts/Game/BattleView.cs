@@ -17,6 +17,8 @@ namespace VampireSpawn.Game
         const float StepSeconds = 0.12f, StrikeSeconds = 0.38f, RiseSeconds = 0.6f, WakeSeconds = 0.7f, BannerSeconds = 0.5f;
         // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s) so CorpseLeft still finds it; a slow clip plays out in full.
         const float FallSeconds = 1.2f;
+        // The drain VFX covers the strike and the camera's drain hold (BattleCamera.HoldFor, 0.8 s).
+        const float DrainSeconds = 0.78f, FeedSeconds = 0.5f;
         // docs/art/battle-camera.md 1-2: every playback delay is twice the prototype's so the camera can be followed.
         const float Pace = 2f;
 
@@ -30,6 +32,7 @@ namespace VampireSpawn.Game
         readonly Queue<IReadOnlyList<BattleEvent>> pending = new Queue<IReadOnlyList<BattleEvent>>();
         Transform layer;
         bool playing;
+        int? drained;
         BattleCamera director;
         BattleLight lighting;
 
@@ -171,12 +174,16 @@ namespace VampireSpawn.Game
                         Sound.Play(attacker.Sounds, s => s.attack);
                     }
                     if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.hurt); }
+                    if (drained == e.UnitId && target != null && attacker != null) DrainFx.Drain(target.transform.position, attacker.transform.position, Wait(DrainSeconds));
+                    drained = null;
                     yield return Delay(StrikeSeconds);
                     break;
                 case BattleEventKind.HpChanged:
                     if (units.TryGetValue(e.UnitId, out var hurt)) hurt.SetHp(e.Value, Battle.Find(e.UnitId)?.MaxHp ?? MaxHpOf(hurt, e.Value));
                     break;
                 case BattleEventKind.Popup:
+                    if (e.PopupKind == PopupKind.Drain) drained = e.UnitId;
+                    if (e.PopupKind == PopupKind.Feed && units.TryGetValue(e.UnitId, out var fed)) DrainFx.Feed(fed.transform.position, Wait(FeedSeconds));
                     if (units.TryGetValue(e.UnitId, out var shown)) Popup.Spawn(shown.transform.position + Vector3.up * (shown.Height + 0.6f), Loc.Text(e.Text), e.Style, speed / Pace);
                     break;
                 case BattleEventKind.Died:
@@ -208,6 +215,12 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Opened:
                     if (board != null) board.OpenDoor(e.At);
+                    break;
+                case BattleEventKind.LampSet:
+                    if (board != null && Battle.Board.Lamps.TryGetValue(e.At, out var radius)) board.PlaceLamp(e.At, radius);
+                    break;
+                case BattleEventKind.Heaped:
+                    if (board != null) board.HeapMound(e.At);
                     break;
                 case BattleEventKind.Arrived:
                     var arrived = Battle.Find(e.UnitId);

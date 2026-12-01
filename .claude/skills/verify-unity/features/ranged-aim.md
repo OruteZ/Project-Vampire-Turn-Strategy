@@ -1,11 +1,11 @@
 # Ranged aim arrow
 
-With a ranged ally (range 2 or more) selected on the player turn, hovering an enemy draws a curved arrow from the ally to that enemy (docs/art/ui-style.md 8-6). If the shot cannot be taken from where the ally stands the arrow is dim with a red X, and a pill above the action bar says why (#156): a `#` wall on the line stops the arrow on that wall with the X there and no head ("벽이 사선을 막는다"); out of range or a sleeping vampire draws the whole arrow with the X at its middle ("사거리 밖 · 거리 n / 사거리 m", "관 속 · 아직 공격할 수 없다"). Melee allies, empty cells and allies show no arrow.
+With a ranged ally (range 2 or more) selected on the player turn, hovering an enemy draws a curved arrow from the ally to that enemy (docs/art/ui-style.md 8-6). If the shot cannot be taken from where the ally stands the arrow is dim with a red X, and a pill above the action bar says why (#156): a `#` wall on the line stops the arrow on that wall with the X there and no head ("벽이 사선을 막는다"); a sleeping vampire draws the whole arrow with the X at its middle ("관 속 · 아직 공격할 수 없다"); out of range draws the whole dim arrow with no X ("사거리 밖 · 거리 n / 사거리 m"). Melee allies, empty cells and allies show no arrow.
 
 ## Sub-features
 
 - Clear shot: `enemy` arrow, no X, damage preview on the target.
-- Blocked shot: dim arrow with X. Wall: `AimStopped` true, X on the wall. Range, asleep: X mid-curve. The pill is the hover-layer Label with class `aim`.
+- Blocked shot: dim arrow with X. Wall: `AimStopped` true, X on the wall. Asleep: X mid-curve. Out of range: dim arrow, `AimCrossed` false. The pill is the hover-layer Label with class `aim`.
 - No arrow: melee ally selected, or execute/mend/trap mode, or the ally already acted.
 - Range outline (#156): while a ranged ally is selected and can still act, the `AttackRange` object (a `RegionOutline`) traces every cell within its range, red and flowing like the bonfire outline. Its mesh has 0 vertices otherwise; `Session.RangeCells()` is the rule.
 

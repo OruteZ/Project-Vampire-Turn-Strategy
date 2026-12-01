@@ -445,12 +445,12 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899915
-    m_Localized: Ambush Shot
+    m_Localized: Pinning Shot
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899916
-    m_Localized: +1 damage when attacking without moving
+    m_Localized: Enemies it hits cannot move next enemy phase
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1697,7 +1697,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1147185487736833
     m_Localized: The village gravedigger. Buries a body within 2 hexes so it cannot
-      rise. Weak in a fight, but sturdy.
+      rise, and heaps earth mounds to block the way.
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736834
@@ -2707,8 +2707,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701923
-    m_Localized: After burying, <b>act once more</b> (attack or bury, no movement).
-      Once per turn.
+    m_Localized: After burying or heaping a mound, <b>act once more</b> (attack,
+      bury or mound; no movement). Once per turn.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701924
@@ -3044,7 +3044,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734469
-    m_Localized: Buries a nearby body so it cannot rise as spawn.
+    m_Localized: Buries a nearby body so it cannot rise, and heaps mounds to block
+      the way.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734470
@@ -3264,6 +3265,432 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
+  - m_Id: 9036038504509440
+    m_Localized: Shieldbearer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258176
+    m_Localized: SB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258177
+    m_Localized: A soldier with a great shield. Blunts arrows aimed at allies beside
+      it. Weak in attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258178
+    m_Localized: Crossbowman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258179
+    m_Localized: XB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258180
+    m_Localized: Shoots heavy bolts that punch through armour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258181
+    m_Localized: Lamplighter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258182
+    m_Localized: LL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258183
+    m_Localized: A villager with a lantern. Sets a lamp nearby whose light keeps
+      the dead from rising. Cannot fight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258184
+    m_Localized: Headsman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258185
+    m_Localized: EX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258186
+    m_Localized: An executioner's axe. Finishes wounded foes in one blow, and bitten
+      allies too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258187
+    m_Localized: Inquisitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258188
+    m_Localized: IQ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258189
+    m_Localized: Wields a silver-studded maul. Brands the vampire so blood cannot
+      heal it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258190
+    m_Localized: Padded Coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258191
+    m_Localized: HP +3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258192
+    m_Localized: Tower Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258193
+    m_Localized: "Shield Wall \u22122"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258194
+    m_Localized: Iron-Rimmed Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258195
+    m_Localized: DEF +1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258196
+    m_Localized: Fur Cloak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258197
+    m_Localized: HP +2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258198
+    m_Localized: Spare Lantern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258199
+    m_Localized: Two lamps per battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258200
+    m_Localized: Oiled Wick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258201
+    m_Localized: Lamps light hexes within 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258202
+    m_Localized: Heavy Bolts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258203
+    m_Localized: ATK +1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258204
+    m_Localized: Long Stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258205
+    m_Localized: RNG +1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258206
+    m_Localized: Quick Reload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258207
+    m_Localized: Act once more after a kill (once per turn)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258208
+    m_Localized: Heavy Axe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258209
+    m_Localized: ATK +1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258210
+    m_Localized: Chain Swing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258211
+    m_Localized: Act once more after a kill (once per turn)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258212
+    m_Localized: Penitent's Hood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258213
+    m_Localized: Never chosen as the full moon's prey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258214
+    m_Localized: Chain Hauberk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258215
+    m_Localized: HP +4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258216
+    m_Localized: Silver-Studded Maul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258217
+    m_Localized: +2 extra damage to vampires and spawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258218
+    m_Localized: Holy Water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258219
+    m_Localized: Never chosen as the full moon's prey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258220
+    m_Localized: Shield Wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258221
+    m_Localized: "<b>Adjacent allies</b> take <b>\u2212{0}</b> damage from ranged
+      attacks (minimum 1). Does not stack."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258222
+    m_Localized: Tower Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258223
+    m_Localized: "Shield Wall becomes <b>\u2212{0}</b>."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258224
+    m_Localized: Pierce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258225
+    m_Localized: Attacks <b>ignore the target's DEF</b> (including Close Ranks).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258226
+    m_Localized: Behead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258227
+    m_Localized: Kills outright any foe (not the vampire) at <b>half HP or less</b>.
+      Attacking an ally always kills outright.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258228
+    m_Localized: Brand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258229
+    m_Localized: A vampire hit by this unit <b>gains no HP from its next feeding</b>
+      (until the end of the next enemy phase).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258230
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258231
+    m_Localized: Set a lamp on an <b>adjacent hex</b>; it and hexes within <b>{0}</b>
+      become lit (no bodies, no feeding). Lasts the battle. <b>{1}</b> per battle.
+      Uses the action.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258232
+    m_Localized: Two Lamps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258233
+    m_Localized: Set up to <b>{0}</b> lamps per battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258234
+    m_Localized: Oiled Wick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258235
+    m_Localized: Lamps light hexes within <b>{0}</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258236
+    m_Localized: Earth Mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258237
+    m_Localized: Heap an earth mound on an <b>adjacent empty hex</b>. Nobody can
+      enter it; shots pass over. Not on defended hexes, destinations or light sources.
+      <b>{0}</b> per battle. Uses the action.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258238
+    m_Localized: Pinning Shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258239
+    m_Localized: An enemy hit by this unit <b>cannot move during the next enemy phase</b>
+      (it still attacks if it can). No effect on the vampire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258240
+    m_Localized: Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258241
+    m_Localized: Pierce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258242
+    m_Localized: Behead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258243
+    m_Localized: Pinned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258244
+    m_Localized: '{0} sets down a lamp.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258245
+    m_Localized: '{0} heaps up an earth mound.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258246
+    m_Localized: '{0} is branded and cannot heal by its next feeding.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258247
+    m_Localized: The brand denies {0} any healing from blood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258248
+    m_Localized: '{0} is pinned and cannot move.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258249
+    m_Localized: A lamp cannot be set there
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258250
+    m_Localized: A mound cannot be heaped there
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258251
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258252
+    m_Localized: Cancel Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258253
+    m_Localized: Mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258254
+    m_Localized: Cancel Mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258255
+    m_Localized: Pick a hex next to the lamplighter for the lamp. Click elsewhere
+      to cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258256
+    m_Localized: Pick an empty hex next to the gravedigger for the mound. Click elsewhere
+      to cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258257
+    m_Localized: Lamps {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258258
+    m_Localized: Lamps it can still set this battle. Never refilled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258259
+    m_Localized: Mounds {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258260
+    m_Localized: Mounds it can still heap this battle. Never refilled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258261
+    m_Localized: Pinned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258262
+    m_Localized: Cannot move this enemy phase. Still attacks if it can.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258263
+    m_Localized: Branded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258264
+    m_Localized: Gains no HP from feeding until this enemy phase ends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258265
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429493334016
+    m_Localized: Arrow Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499840
+    m_Localized: Takes 1 off ranged hits on allies beside it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499841
+    m_Localized: Armour Breaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499842
+    m_Localized: Shoots straight through armour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499843
+    m_Localized: Lightbearer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499844
+    m_Localized: Sets a lamp beside it; the hexes around become lit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499845
+    m_Localized: Finisher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499846
+    m_Localized: Finishes foes at half HP, and bitten allies, in one blow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499847
+    m_Localized: Vampire Hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499848
+    m_Localized: A vampire it hits cannot heal by its next feeding.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9050208750858240
+    m_Localized: '{0} and {1} swap places.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9050208796995584
+    m_Localized: These two cannot swap places
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

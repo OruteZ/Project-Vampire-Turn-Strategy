@@ -18,13 +18,13 @@ MonoBehaviour:
   - parcher
   - sword
   - archer
-  - knight
-  - hunter
   - gravedigger
   - doctor
   - scout
+  - shield
+  - lamp
   pop: 14
-  silver: 2
+  silver: 0
   reward: 40
   goal: 1
   spots:
@@ -73,6 +73,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 3
     row: 2
@@ -80,6 +81,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 7
     row: 2
@@ -87,6 +89,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 5
     row: 2
@@ -94,6 +97,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 0
     row: 4
@@ -101,6 +105,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 10
     row: 4
@@ -108,6 +113,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 3
     row: 0
@@ -115,6 +121,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 7
     row: 0
@@ -122,6 +129,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 4
     row: 0
@@ -129,6 +137,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 2
     row: 0
@@ -136,6 +145,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 8
     row: 0
@@ -143,6 +153,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 0
     row: 0
@@ -150,6 +161,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 10
     row: 0
@@ -157,6 +169,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: gargoyle
     col: 5
     row: 1
@@ -164,6 +177,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 0
     row: 4
@@ -171,6 +185,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 10
     row: 4
@@ -178,6 +193,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: deathKnight
     col: 5
     row: 0
@@ -185,6 +201,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: gargoyle
     col: 5
     row: 4
@@ -192,6 +209,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: gargoyle
     col: 0
     row: 4
@@ -199,6 +217,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: gargoyle
     col: 10
     row: 4
@@ -206,11 +225,12 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []
   sample:
-  - kind: knight
+  - kind: sword
     col: 5
     row: 6
   - kind: scout

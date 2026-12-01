@@ -18,7 +18,6 @@ MonoBehaviour:
   - parcher
   - sword
   - archer
-  - gravedigger
   pop: 9
   silver: 0
   reward: 25
@@ -49,6 +48,7 @@ MonoBehaviour:
   - '#####.#####'
   - '###.....###'
   - '###.....###'
+  looks: []
   enemies:
   - kind: vampire
     col: 5
@@ -57,6 +57,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 3
     row: 0
@@ -64,6 +65,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 7
     row: 0
@@ -71,6 +73,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 4
     row: 1
@@ -78,6 +81,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 6
     row: 1
@@ -85,6 +89,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 10
     row: 5
@@ -92,6 +97,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 9
     row: 5
@@ -99,6 +105,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 4
     row: 10
@@ -106,6 +113,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 6
     row: 10
@@ -113,27 +121,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
-  - kind: corpse
-    col: 2
-    row: 5
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: corpse
-    col: 8
-    row: 5
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
-  - kind: corpse
-    col: 5
-    row: 8
-    arrive: 0
-    wave: 
-    stance: 0
-    alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []
@@ -147,9 +135,9 @@ MonoBehaviour:
   - kind: pspear
     col: 5
     row: 3
-  - kind: gravedigger
+  - kind: sword
     col: 3
     row: 5
-  - kind: gravedigger
+  - kind: sword
     col: 7
     row: 5

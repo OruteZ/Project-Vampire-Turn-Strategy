@@ -46,16 +46,16 @@ namespace VampireSpawn.Tests
             Assert.AreEqual("enemy", BattleEvent.Banner(BannerKind.FullMoon, default).Style);
         }
 
+        // docs/audio/sounds.md 1: one situation, one sound.
         [Test]
-        public void VariantsTakeTurnsWithoutChance()
+        public void ASlotPlaysItsOneClipEveryTime()
         {
             var a = AudioClip.Create("a", 1, 1, 44100, false);
-            var b = AudioClip.Create("b", 1, 1, 44100, false);
-            var cue = new Cue { clips = new[] { a, b } };
-            Assert.AreSame(a, cue.Next());
-            Assert.AreSame(b, cue.Next());
-            Assert.AreSame(a, cue.Next());
-            Assert.IsNull(new Cue().Next());
+            var cue = new Cue { clip = a };
+            Assert.IsFalse(cue.Empty);
+            Assert.AreSame(a, cue.clip);
+            Assert.IsTrue(new Cue().Empty);
+            Assert.IsNull(typeof(Cue).GetField("clips"), "no variants to take turns");
         }
     }
 }

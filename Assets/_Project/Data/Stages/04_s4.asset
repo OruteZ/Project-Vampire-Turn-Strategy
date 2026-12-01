@@ -47,6 +47,7 @@ MonoBehaviour:
   - .##.#.##.
   - ddddddddd
   - ddddddddd
+  looks: []
   enemies:
   - kind: vampire
     col: 4
@@ -55,6 +56,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 3
     row: 4
@@ -62,6 +64,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 5
     row: 4
@@ -69,6 +72,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 4
     row: 1
@@ -76,6 +80,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 1
     row: 4
@@ -83,6 +88,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 7
     row: 4
@@ -90,6 +96,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeleton
     col: 3
     row: 6
@@ -97,6 +104,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 5
     row: 6
@@ -104,6 +112,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []

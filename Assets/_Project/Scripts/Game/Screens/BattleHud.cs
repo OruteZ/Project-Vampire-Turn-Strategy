@@ -180,6 +180,7 @@ namespace VampireSpawn.Game.Screens
                     h.Fill.style.width = BossBarW * Mathf.Clamp01(v.HpFraction - (float)h.Lost / h.MaxHp);
                     continue;
                 }
+                if (h.Cells == null) continue;
                 var full = Mathf.CeilToInt(v.HpFraction * h.MaxHp - 0.001f);
                 for (var i = 0; i < h.Cells.Length; i++)
                     if (!blink.Contains(h.Cells[i])) h.Cells[i].style.backgroundColor = i < full ? h.Color : Ui.Deep;
@@ -384,9 +385,13 @@ namespace VampireSpawn.Game.Screens
             if (b.SilverCap > 0) Value(res, Kit.Icon.Silver, b.Used(t => t.Silver) + "/" + b.SilverCap, Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
             Value(res, Kit.Icon.Flag, b.Allies.Count().ToString(), Ui.Steel, Ui.Bone, Loc.T("battle.deployed"));
 
-            var roster = E(root, "box roster col", true);
+            // battle-hud.md 2-1 2: past nine kinds the rows tighten, and the list scrolls if it still does not fit.
+            var roster = E(root, stg.Units.Length > RosterRoomy ? "box roster col dense" : "box roster col", true);
             Frame(roster, art, Ui.Steel);
             L(roster, Loc.T("battle.formation"), "box-title display");
+            var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            list.AddToClassList("roster-list");
+            roster.Add(list);
             var pop = b.Used(t => t.Pop);
             var sil = b.Used(t => t.Silver);
             for (var i = 0; i < stg.Units.Length; i++)
@@ -394,7 +399,7 @@ namespace VampireSpawn.Game.Screens
                 var k = stg.Units[i];
                 var t = GameData.Type(k);
                 var can = pop + t.Pop <= b.PopCap && sil + t.Silver <= b.SilverCap;
-                var row = RosterRow(roster, t, k, s.DeployType == k, can, st.Upgrades, () => a.Pick?.Invoke(k));
+                var row = RosterRow(list, t, k, s.DeployType == k, can, st.Upgrades, () => a.Pick?.Invoke(k));
                 if (i < 9) L(row, (i + 1).ToString(), "key roster-key");
                 row.RegisterCallback<PointerDownEvent>(e => { if (e.button == 1) a.RecallKind?.Invoke(k); });
                 row.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
@@ -494,6 +499,14 @@ namespace VampireSpawn.Game.Screens
         void DeployHover(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
             var b = s.Battle;
+            // battle-hud.md 2-3 5 (#128): every placed ally carries its kind's name while deploying.
+            foreach (var u in b.Allies)
+            {
+                var plate = E(headLayer, "head");
+                plate.style.display = DisplayStyle.None;
+                L(plate, Loc.Text(GameData.Type(u.Type).Name), "head-name outline").style.bottom = 0f;
+                heads[u.Id] = new HeadMark { Root = plate, MaxHp = 1 };
+            }
             var ins = s.InspectUnit is int id ? b.Find(id) : null;
             var show = st.Hover ?? (st.HoverTile == null ? ins : null);
             if (show == null)
@@ -508,6 +521,8 @@ namespace VampireSpawn.Game.Screens
             var uid = show.Id;
             Btn(p, Loc.T("unit.card.recall"), () => a.Recall?.Invoke(uid), BtnKind.Normal, true, null, "recall");
         }
+
+        const int RosterRoomy = 9;
 
         VisualElement RosterRow(VisualElement parent, UnitType t, string k, bool on, bool can, IEnumerable<string> upgrades, Action pick)
         {
@@ -606,7 +621,8 @@ namespace VampireSpawn.Game.Screens
             foreach (var u in b.Units)
             {
                 var dmg = aimed && st.Hover == u ? b.Damage(sel, u) : splash != null && splash.Contains(u) ? 1 : 0;
-                Head(headLayer, b, u, u == st.Hover || u == sel, st.Alt && u.Side == Side.Enemy, dmg, st.EatTarget == u.Id);
+                var ready = b.Phase == Phase.Player && !st.EnemyPlaying && u.Role == Role.Ally && !u.Acted;
+                Head(headLayer, b, u, u == st.Hover || u == sel, st.Alt && u.Side == Side.Enemy, dmg, st.EatTarget == u.Id, ready);
             }
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
         }
@@ -773,7 +789,7 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 3-10 (#156): the rules window's term rows, for one cell.
         void TilePanel(VisualElement root, Battle b, Hex h, string side)
         {
-            var p = PanelFrame(root, "Tile " + h.Col + "," + h.Row, side, Ui.Steel);
+            var p = PanelFrame(root, "Tile " + h.Col + "," + h.Row, side + " tile", Ui.Steel);
             var col = E(p, "unit-body col");
             foreach (var t in BattleScreen.TileTerms(b, h))
             {
@@ -837,7 +853,7 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 8-1 3 (#154): the bar keeps its height; the 22 px hp over it pokes about 6 above, so the name sits that much higher.
         const float NamedLift = 6f;
 
-        void Head(VisualElement layer, Battle b, Unit u, bool named, bool showMov, int damage, bool target)
+        void Head(VisualElement layer, Battle b, Unit u, bool named, bool showMov, int damage, bool target, bool ready)
         {
             var cells = Mathf.Max(1, u.MaxHp);
             var full = u.Hp;
@@ -903,7 +919,18 @@ namespace VampireSpawn.Game.Screens
                 }
                 y += 24f;
             }
-            if (target) Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y;
+            // battle-hud.md 3-7 9 (#128): what this ally still has this turn.
+            if (ready)
+            {
+                var left = E(rt, "head-ready");
+                left.style.bottom = y - 4f;
+                if (!u.Moved) Icon(left, Kit.Icon.Mov, Ui.Steel);
+                Icon(left, Kit.Icon.Atk, Ui.Steel);
+                y += 34f;
+            }
+            if (target) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
+            if (u.Pinned) { Icon(rt, Kit.Icon.Pinned, Ui.Steel, "icon head-target").style.bottom = y; y += 24f; }
+            if (u.Branded) Icon(rt, Kit.Icon.Branded, Ui.Candle, "icon head-target").style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
         }
 

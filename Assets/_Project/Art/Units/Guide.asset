@@ -17,18 +17,19 @@ MonoBehaviour:
   recipe: 
   model: {fileID: 2323011827037694792, guid: 679546d0032e80247a16b67a54cfe2eb, type: 3}
   rig: 0
+  scale: 1
   weapons: []
   animator: {fileID: 22100000, guid: 1fdfeebf2685688439c5272f58b765dd, type: 2}
   sounds:
     attack:
-      clips: []
+      clip: {fileID: 0}
       volume: 1
     hurt:
-      clips: []
+      clip: {fileID: 0}
       volume: 1
     death:
-      clips: []
+      clip: {fileID: 0}
       volume: 1
     step:
-      clips: []
+      clip: {fileID: 0}
       volume: 1

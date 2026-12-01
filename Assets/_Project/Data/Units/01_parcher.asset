@@ -17,7 +17,7 @@ MonoBehaviour:
   pop: 1
   silver: 0
   hp: 4
-  atk: 1
+  atk: 2
   def: 0
   mov: 1
   rng: 2
@@ -45,7 +45,7 @@ MonoBehaviour:
     rng: 0
     bane: 0
     heal: 0
-    ability: 2
+    ability: 28
   - id: parcher_rng
     cost: 35
     hp: 0

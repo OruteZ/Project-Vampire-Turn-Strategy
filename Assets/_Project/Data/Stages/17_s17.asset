@@ -23,6 +23,11 @@ MonoBehaviour:
   - gravedigger
   - doctor
   - scout
+  - shield
+  - lamp
+  - crossbow
+  - headsman
+  - inquisitor
   pop: 16
   silver: 2
   reward: 55
@@ -52,6 +57,7 @@ MonoBehaviour:
   - '##ddddd##'
   - '##ddddd##'
   - '###ddd###'
+  looks: []
   enemies:
   - kind: vampire
     col: 4
@@ -60,6 +66,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 3
     row: 3
@@ -67,6 +74,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 5
     row: 3
@@ -74,6 +82,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 0
     row: 4
@@ -81,6 +90,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 8
     row: 4
@@ -88,6 +98,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 0
     row: 4
@@ -95,6 +106,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 8
     row: 4
@@ -102,6 +114,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 0
     row: 4
@@ -109,6 +122,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 8
     row: 4
@@ -116,6 +130,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 0
     row: 4
@@ -123,6 +138,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 8
     row: 4
@@ -130,6 +146,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []

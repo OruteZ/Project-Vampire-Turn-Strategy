@@ -18,13 +18,12 @@ MonoBehaviour:
   - parcher
   - sword
   - archer
-  - knight
-  - hunter
   - gravedigger
   - doctor
   - scout
+  - shield
   pop: 14
-  silver: 2
+  silver: 0
   reward: 45
   goal: 0
   spots: []
@@ -54,6 +53,7 @@ MonoBehaviour:
   - '#ddddddddd#'
   - '####...####'
   - '#####.#####'
+  looks: []
   enemies:
   - kind: vampire
     col: 5
@@ -62,6 +62,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 2
     row: 2
@@ -69,6 +70,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 8
     row: 2
@@ -76,6 +78,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: gargoyle
     col: 4
     row: 3
@@ -83,6 +86,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 6
     row: 3
@@ -90,6 +94,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeleton
     col: 4
     row: 5
@@ -97,6 +102,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 6
     row: 5
@@ -104,6 +110,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 0
     row: 4
@@ -111,6 +118,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 10
     row: 4
@@ -118,6 +126,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 5
     row: 11
@@ -125,6 +134,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 4
     row: 10
@@ -132,6 +142,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 6
     row: 10
@@ -139,14 +150,15 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []
   sample:
-  - kind: knight
+  - kind: sword
     col: 5
     row: 8
-  - kind: hunter
+  - kind: sword
     col: 4
     row: 8
   - kind: sword

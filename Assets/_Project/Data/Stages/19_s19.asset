@@ -23,6 +23,11 @@ MonoBehaviour:
   - gravedigger
   - doctor
   - scout
+  - shield
+  - lamp
+  - crossbow
+  - headsman
+  - inquisitor
   pop: 17
   silver: 2
   reward: 60
@@ -54,6 +59,7 @@ MonoBehaviour:
   - '#.ddTdTdd.#'
   - '##ddddddd##'
   - '###.....###'
+  looks: []
   enemies:
   - kind: skeleton
     col: 1
@@ -62,6 +68,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 5
     row: 1
@@ -69,6 +76,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 9
     row: 1
@@ -76,6 +84,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 3
     row: 0
@@ -83,6 +92,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 7
     row: 0
@@ -90,6 +100,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 0
     row: 3
@@ -97,6 +108,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 10
     row: 3
@@ -104,6 +116,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 4
     row: 0
@@ -111,6 +124,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 6
     row: 0
@@ -118,6 +132,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: deathKnight
     col: 5
     row: 0
@@ -125,6 +140,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 1
     row: 0
@@ -132,6 +148,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 9
     row: 0
@@ -139,6 +156,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: gargoyle
     col: 0
     row: 5
@@ -146,6 +164,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: gargoyle
     col: 10
     row: 5
@@ -153,6 +172,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: deathKnight
     col: 5
     row: 0
@@ -160,6 +180,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 3
     row: 0
@@ -167,6 +188,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 7
     row: 0
@@ -174,6 +196,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 1
     row: 4
@@ -181,6 +204,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 9
     row: 4
@@ -188,6 +212,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []

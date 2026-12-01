@@ -71,7 +71,8 @@ namespace VampireSpawn.Game
 
         // battle-terrain.md 3-2: walkable cells a brazier lights; touching ranges merge into one border.
         IEnumerable<Hex> TorchRange() =>
-            Board.Cells.Where(h => Board.Walkable(h) && (Board.At(h) == Terrain.Torch || Board.Neighbors(h).Any(n => Board.At(n) == Terrain.Torch)));
+            Board.Cells.Where(h => Board.Walkable(h) && (Board.At(h) == Terrain.Torch || Board.Neighbors(h).Any(n => Board.At(n) == Terrain.Torch)
+                || Board.Lamps.Any(l => Hex.Distance(l.Key, h) <= l.Value)));
 
         void LateUpdate()
         {
@@ -165,6 +166,38 @@ namespace VampireSpawn.Game
         {
             Board.Open(h);
             if (doors.TryGetValue(h, out var door)) { Kill(door); doors.Remove(h); }
+            var grid = transform.Find("Grid");
+            if (grid != null) Kill(grid.gameObject);
+            BuildGrid();
+        }
+
+        // docs/content/units.md "해금 템포와 새 병종" 5: a lamp looks like a small brazier; a mound like the low-wall gap.
+        public void PlaceLamp(Hex h, int radius)
+        {
+            Board.SetLamp(h, radius);
+            var top = Stand(h);
+            var lamp = new GameObject($"Lamp {h}");
+            lamp.transform.SetParent(transform, false);
+            lamp.transform.position = top;
+            if (art.brazier != null) Prop(art.brazier, lamp.transform, top, 0.6f, 0f);
+            if (art.fire != null) Prop(art.fire, lamp.transform, top + Vector3.up * art.hexSize * 0.4f, 0f, 0f);
+            if (art.embers != null) Prop(art.embers, lamp.transform, top + Vector3.up * art.hexSize * 0.5f, 0f, 0f);
+            AddLight(lamp.transform, top + Vector3.up * art.hexSize * 1.2f, LightType.Point, art.torchLight, 5f, art.hexSize * (3f + radius));
+            var outline = transform.Find("TorchRange");
+            if (outline != null) Kill(outline.gameObject);
+            if (art.overlay != null) RegionOutline.Create(this, "TorchRange", TorchRange());
+        }
+
+        public void HeapMound(Hex h)
+        {
+            Board.Heap(h);
+            var props = art.lowWallProps != null && art.lowWallProps.Length > 0 ? art.lowWallProps : art.rockProps;
+            if (props != null && props.Length > 0)
+            {
+                var mound = new GameObject($"Mound {h}");
+                mound.transform.SetParent(transform, false);
+                Prop(props[0], mound.transform, Stand(h), 0.8f, 0f);
+            }
             var grid = transform.Find("Grid");
             if (grid != null) Kill(grid.gameObject);
             BuildGrid();

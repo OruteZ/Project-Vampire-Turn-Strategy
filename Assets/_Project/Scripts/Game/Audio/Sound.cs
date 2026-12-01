@@ -22,7 +22,7 @@ namespace VampireSpawn.Game
 
         public static void Play(Cue cue)
         {
-            var clip = cue?.Next();
+            var clip = cue?.clip;
             if (clip != null) Get().sfx.PlayOneShot(clip, cue.volume);
         }
 
@@ -43,7 +43,7 @@ namespace VampireSpawn.Game
         public static void Loop(GameObject at, Func<SoundCatalog, Cue> pick, float near, float range)
         {
             var cue = bank != null && Application.isPlaying ? pick(bank) : null;
-            var clip = cue?.Next();
+            var clip = cue?.clip;
             if (clip == null) return;
             var src = at.AddComponent<AudioSource>();
             src.clip = clip;
@@ -61,7 +61,7 @@ namespace VampireSpawn.Game
         static void Swap(AudioSource src, Func<SoundCatalog, Cue> pick)
         {
             var cue = pick != null && bank != null ? pick(bank) : null;
-            var clip = cue?.Next();
+            var clip = cue?.clip;
             if (clip == src.clip && src.isPlaying) return;
             host.Swap(src, clip, cue?.volume ?? 0f);
         }

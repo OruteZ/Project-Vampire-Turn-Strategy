@@ -39,6 +39,12 @@ namespace VampireSpawn.Core
         // docs/systems/triggers.md 1-4: a door becomes plain ground when its trigger takes effect.
         public void Open(Hex h) => terrain[h.Col, h.Row] = Terrain.Plain;
 
+        // docs/content/units.md "해금 템포와 새 병종" 2: a lamplighter's lamp lights hexes within its radius; a mound is a gap.
+        readonly Dictionary<Hex, int> lamps = new Dictionary<Hex, int>();
+        public IReadOnlyDictionary<Hex, int> Lamps => lamps;
+        public void SetLamp(Hex h, int radius) => lamps[h] = radius;
+        public void Heap(Hex h) => terrain[h.Col, h.Row] = Terrain.Gap;
+
         // Row by row; callers that break ties by order (nearest cell, first free deploy cell) rely on it.
         public IEnumerable<Hex> Cells
         {
@@ -66,6 +72,8 @@ namespace VampireSpawn.Core
             if (At(h) == Terrain.Sun || At(h) == Terrain.Torch) return true;
             foreach (var n in Neighbors(h))
                 if (At(n) == Terrain.Torch) return true;
+            foreach (var l in lamps)
+                if (Hex.Distance(l.Key, h) <= l.Value) return true;
             return false;
         }
 
@@ -109,8 +117,8 @@ namespace VampireSpawn.Core
 
         public int Cost(Hex h) => At(h) == Terrain.Rough ? 2 : 1;
 
-        public List<(Hex hex, int steps)> Reachable(Hex from, int mov, Side side, Func<Hex, Occupant> occupant) =>
-            Flood(new[] { from }, mov, side, occupant, false, null)
+        public List<(Hex hex, int steps)> Reachable(Hex from, int mov, Side side, Func<Hex, Occupant> occupant, bool freeStep = true) =>
+            Flood(new[] { from }, mov, side, occupant, false, null, freeStep)
                 .Where(r => r.hex == from || occupant(r.hex) == Occupant.Empty).ToList();
 
         // An unreachable goal returns just the goal.
@@ -130,7 +138,7 @@ namespace VampireSpawn.Core
             Flood(sources, int.MaxValue, side, occupant, true, null).ToDictionary(r => r.hex, r => r.steps);
 
         // Costs are 1 or 2, so FIFO buckets by cost (Dial) keep the old BFS tie order when there is no rough ground.
-        IEnumerable<(Hex hex, int steps)> Flood(IEnumerable<Hex> starts, int limit, Side side, Func<Hex, Occupant> occupant, bool toStarts, Dictionary<Hex, Hex> prev)
+        IEnumerable<(Hex hex, int steps)> Flood(IEnumerable<Hex> starts, int limit, Side side, Func<Hex, Occupant> occupant, bool toStarts, Dictionary<Hex, Hex> prev, bool freeStep = true)
         {
             var dist = new Dictionary<Hex, int>();
             var buckets = new List<Queue<Hex>>();
@@ -157,7 +165,7 @@ namespace VampireSpawn.Core
                         if (Blocked(n, side, occupant)) continue;
                         var nd = d + Cost(toStarts ? h : n);
                         // Most units move 1, so the first step is always allowed or rough ground would wall them in (hex-grid.md 1).
-                        if (d == 0 && nd > limit && limit > 0) nd = limit;
+                        if (freeStep && d == 0 && nd > limit && limit > 0) nd = limit;
                         if (nd > limit || (dist.TryGetValue(n, out var old) && old <= nd)) continue;
                         dist[n] = nd;
                         if (prev != null) prev[n] = h;

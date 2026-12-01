@@ -70,6 +70,9 @@
 .rules-term-name { font-size: 26px; -unity-font-style: bold; padding: 0; margin: 0; }
 .rules-term-desc { font-size: 26px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
 .tile-term .rules-term-name { font-size: 33px; }
+/* battle-hud.md 3-10 2: every row is as tall as the name and three lines of text, so the card keeps one size. */
+.unit.tile { width: 640px; }
+.tile-term { min-height: 150px; }
 .tile-term:last-child { margin-bottom: 0; }
 /* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
 .rule-card { width: 640px; height: 496px; padding: 0; }
@@ -102,6 +105,13 @@
 .box-title { font-size: 26px; -unity-font-style: bold; color: var(--bone); }
 .roster > .box-title { font-size: 36px; }
 .roster-row { margin-top: 10px; min-height: 92px; padding: 8px 14px; -unity-slice-scale: 0.0714px; }
+.roster.dense { top: 60px; }
+.roster.dense .roster-list { flex-grow: 1; flex-shrink: 1; }
+.roster.dense .roster-row { margin-top: 3px; min-height: 54px; padding: 2px 10px; }
+.roster.dense .roster-icon { width: 40px; height: 40px; }
+.roster.dense .roster-name { font-size: 26px; }
+.roster.dense .roster-info .value-text { font-size: 24px; }
+.roster.dense .roster-info .value-icon { width: 22px; height: 22px; }
 .roster-icon { width: 60px; height: 60px; margin-right: 14px; flex-shrink: 0; }
 .roster-info { flex-grow: 1; flex-shrink: 1; }
 .roster-name { flex-grow: 1; font-size: 36px; -unity-font-style: bold; color: var(--bone); }
@@ -266,6 +276,9 @@
 .head-mov > .icon { width: 20px; height: 20px; margin: 0 1px; }
 .head-mov > Label { font-size: 26px; -unity-font-style: bold; color: #c8304a; margin-right: 1px; }
 .head-target { position: absolute; left: 20px; width: 32px; height: 32px; }
+/* battle-hud.md 3-7 9 (#128): move and action still left. */
+.head-ready { position: absolute; left: 36px; translate: -50% 0; padding: 2px 5px; flex-direction: row; align-items: center; background-color: rgba(18, 19, 26, 0.85); border-radius: 6px; }
+.head-ready > .icon { width: 26px; height: 26px; margin: 0 1px; }
 /* ui-style.md 8-1 8 (#150 F): enemy bars end in small diamonds (11 across, 6 on screen), a spawn bar carries a fang at its left end (22, 12 on screen). */
 .head-spike { position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; rotate: 45deg; background-color: #c8304a; border-width: 1px; border-color: rgba(18, 19, 26, 0.85); }
 .head-spike.left { left: -10px; }

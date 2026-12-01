@@ -23,8 +23,8 @@ MonoBehaviour:
   rng: 1
   bane: 0
   heal: 0
-  skills: 09000000
-  unlockAt: 5
+  skills: 090000001b000000
+  unlockAt: 6
   upgrades:
   - id: gravedigger_mov
     cost: 40

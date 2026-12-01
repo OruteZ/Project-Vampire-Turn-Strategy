@@ -6,7 +6,7 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `SoundCatalog.cs` | `Cue` (변형 클립 + 볼륨, 차례로 돈다), `UnitSounds` (공격·맞음·죽음·걸음), `SoundCatalog` (기획서 표의 칸 = 필드 하나) |
+| `SoundCatalog.cs` | `Cue` (클립 하나 + 볼륨. 한 상황 = 한 소리, sounds.md 1), `UnitSounds` (공격·맞음·죽음·걸음), `SoundCatalog` (기획서 표의 칸 = 필드 하나) |
 | `Sound.cs` | 재생기. 효과음은 한 AudioSource 의 PlayOneShot, 음악·환경음은 루프 소스 둘 (0.25 초 줄이고 0.25 초 키움), 화로는 그 칸에 3D 루프 소스 |
 | `BattleSounds.cs` | 전투 이벤트 → 칸. 배너·팝업은 Core 의 `BannerKind`·`PopupKind` enum 으로 가른다 |
 | `UiSound.cs` | 버튼 올림·누름 (UI Toolkit `VisualElement`, `.disabled` 면 거부음). 버튼 만드는 함수(`ToolkitKit.Click`)가 부른다 |
@@ -26,5 +26,5 @@
 
 ## 검증
 
-- `SoundTests` (EditMode): 이벤트 → 칸 매핑, 배너·팝업 style 이 enum 도입 전과 같음, 변형이 무작위 없이 차례로 돎.
+- `SoundTests` (EditMode): 이벤트 → 칸 매핑, 배너·팝업 style 이 enum 도입 전과 같음, 칸은 클립 하나만 갖고 늘 그 소리를 낸다.
 - 소리는 사람이 듣고 확인한다 (이슈 #105 `## 확인`).

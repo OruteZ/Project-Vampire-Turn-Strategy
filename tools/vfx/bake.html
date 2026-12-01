@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>VFX flipbook bake</title>
+<body style="background:#333;color:#ddd;font:14px sans-serif">
+<p id="log">bake.html?src=shaders/x.glsl&amp;out=X.png&amp;frames=16&amp;cols=4&amp;size=256&amp;loop=3</p>
+<canvas id="sheet" style="background:repeating-conic-gradient(#555 0 25%,#777 0 50%) 0/32px 32px"></canvas>
+<script>
+// Renders a glsl-studies style fragment shader (uResolution, uTime) frame by frame into one RGBA sheet.
+const q = new URLSearchParams(location.search);
+const src = q.get('src'), outName = q.get('out');
+const frames = +(q.get('frames') || 16), cols = +(q.get('cols') || 4), size = +(q.get('size') || 256), loop = +(q.get('loop') || 3);
+const rows = Math.ceil(frames / cols);
+const log = (s) => { document.getElementById('log').textContent = s; window.bakeResult = s; };
+
+async function bake() {
+  const frag = await (await fetch(src)).text();
+  const gl = new OffscreenCanvas(size, size).getContext('webgl2', { premultipliedAlpha: false, antialias: false });
+  const sh = (type, text) => {
+    const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0,1);}'));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  gl.uniform2f(gl.getUniformLocation(prog, 'uResolution'), size, size);
+  const uTime = gl.getUniformLocation(prog, 'uTime');
+
+  const sheet = document.getElementById('sheet');
+  sheet.width = cols * size; sheet.height = rows * size;
+  const ctx = sheet.getContext('2d');
+  const px = new Uint8ClampedArray(size * size * 4), row = size * 4;
+  for (let i = 0; i < frames; i++) {
+    gl.uniform1f(uTime, i / frames * loop);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const img = new ImageData(size, size);
+    for (let y = 0; y < size; y++) img.data.set(px.subarray((size - 1 - y) * row, (size - y) * row), y * row);
+    ctx.putImageData(img, (i % cols) * size, Math.floor(i / cols) * size);
+  }
+  if (!outName) return log('baked (no out)');
+  const blob = await new Promise((r) => sheet.toBlob(r, 'image/png'));
+  const res = await fetch('/save?name=' + encodeURIComponent(outName), { method: 'POST', body: blob });
+  log(res.ok ? 'saved ' + await res.text() : 'save failed ' + res.status);
+}
+bake().catch((e) => log('error ' + e.message));
+</script>

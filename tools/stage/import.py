@@ -14,12 +14,16 @@ L = ['using System.Linq; using UnityEditor; using VampireSpawn.Game.Data;',
      'T Asset<T>(string path, string copyFrom) where T : UnityEngine.Object { if (AssetDatabase.LoadAssetAtPath<T>(path) == null) { AssetDatabase.CopyAsset(copyFrom, path); log += "new " + path + "\\n"; } return AssetDatabase.LoadAssetAtPath<T>(path); }']
 r = d['Rules']
 L.append(f'gd.rules.drainHeal = {r["DrainHeal"]}; gd.rules.moonMax = {r["MoonMax"]}; gd.rules.eatRange = {r["EatRange"]}; gd.rules.moonWake = {r["MoonWake"]}; gd.rules.mendRange = {r["MendRange"]}; EditorUtility.SetDirty(gd.rules);')
-for u in d['Types']:
-    L.append(f'{{ var u = gd.units.First(x => x.key == "{u["Key"]}"); u.pop = {u["Pop"]}; u.silver = {u["Silver"]}; u.hp = {u["Hp"]}; u.atk = {u["Atk"]}; u.def = {u["Def"]}; u.mov = {u["Mov"]}; u.rng = {u["Rng"]}; u.bane = {u["Bane"]}; u.heal = {u["Heal"]}; u.unlockAt = {u["UnlockAt"]};')
-    for p in [x for x in d['Upgrades'] if x['Unit'] == u['Key']]:
-        m = p['Mod']
-        L.append(f'  {{ var p = u.upgrades.First(x => x.id == "{p["Id"]}"); p.cost = {p["Cost"]}; p.hp = {m["Hp"]}; p.atk = {m["Atk"]}; p.def = {m["Def"]}; p.mov = {m["Mov"]}; p.rng = {m["Rng"]}; p.bane = {m["Bane"]}; p.heal = {m["Heal"]}; }}')
+for i, u in enumerate(d['Types']):
+    L.append(f'{{ var u = gd.units.FirstOrDefault(x => x != null && x.key == "{u["Key"]}") ?? Asset<UnitTypeData>("Assets/_Project/Data/Units/{i:02d}_{u["Key"]}.asset", "Assets/_Project/Data/Units/02_sword.asset"); if (!gd.units.Contains(u)) gd.units.Add(u);')
+    L.append(f'  u.key = "{u["Key"]}"; u.tier = (VampireSpawn.Core.Tier){u["Tier"]}; u.pop = {u["Pop"]}; u.silver = {u["Silver"]}; u.hp = {u["Hp"]}; u.atk = {u["Atk"]}; u.def = {u["Def"]}; u.mov = {u["Mov"]}; u.rng = {u["Rng"]}; u.bane = {u["Bane"]}; u.heal = {u["Heal"]}; u.unlockAt = {u["UnlockAt"]};')
+    L.append('  u.skills = new System.Collections.Generic.List<VampireSpawn.Core.Ability>{' + ','.join(f'(VampireSpawn.Core.Ability){a}' for a in u['Skills']) + '};')
+    ups = [x for x in d['Upgrades'] if x['Unit'] == u['Key']]
+    L.append('  u.upgrades = new System.Collections.Generic.List<UpgradeEntry>{' + ','.join(
+        f'new UpgradeEntry{{id="{p["Id"]}",cost={p["Cost"]},hp={p["Mod"]["Hp"]},atk={p["Mod"]["Atk"]},def={p["Mod"]["Def"]},mov={p["Mod"]["Mov"]},rng={p["Mod"]["Rng"]},bane={p["Mod"]["Bane"]},heal={p["Mod"]["Heal"]},ability=(VampireSpawn.Core.Ability){p["Ability"]}}}' for p in ups) + '};')
     L.append('  EditorUtility.SetDirty(u); }')
+keys = ','.join(q(u['Key']) for u in d['Types'])
+L.append(f'{{ var order = new[]{{{keys}}}; gd.units = order.Select(k => gd.units.First(x => x != null && x.key == k)).ToList(); }}')
 for m in d['Minions']:
     name = m['Key'][0].upper() + m['Key'][1:]
     L.append(f'{{ var m = gd.minions.FirstOrDefault(x => x.key == "{m["Key"]}") ?? Asset<EnemyData>("Assets/_Project/Data/Enemies/{name}.asset", "Assets/_Project/Data/Enemies/Skeleton.asset"); if (!gd.minions.Contains(m)) gd.minions.Add(m);')
