@@ -3,23 +3,14 @@ using UnityEngine;
 
 namespace VampireSpawn.Game
 {
-    // One sound slot. An empty slot plays nothing, so the game runs with any part of docs/audio/sounds.md missing.
+    // One sound slot: one clip, the same sound every time (docs/audio/sounds.md 1). An empty slot plays nothing.
     [Serializable]
     public sealed class Cue
     {
-        [Tooltip("변형. 무작위 없이 차례로 돈다 (docs/audio/sounds.md 1)")] public AudioClip[] clips;
+        public AudioClip clip;
         [Range(0f, 1f)] public float volume = 1f;
 
-        [NonSerialized] int next;
-
-        public bool Empty => clips == null || clips.Length == 0;
-
-        public AudioClip Next()
-        {
-            if (Empty) return null;
-            next %= clips.Length;
-            return clips[next++];
-        }
+        public bool Empty => clip == null;
     }
 
     // docs/audio/sounds.md 6. Each UnitLook carries one; an empty slot falls back to SoundCatalog.unitDefault.

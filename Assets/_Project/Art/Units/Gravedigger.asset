@@ -17,6 +17,7 @@ MonoBehaviour:
   recipe: 
   model: {fileID: 5671466155733360654, guid: c75009d75a4e3b44cbb3790162d25d8b, type: 3}
   rig: 1
+  scale: 1
   weapons:
   - prefab: {fileID: 8614861932926584503, guid: 809bab15f7bbb564c8dfad01efea1fd0, type: 3}
     hand: 0
@@ -24,3 +25,16 @@ MonoBehaviour:
     position: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
   animator: {fileID: 22100000, guid: df70526b63d281b4b8a562ec70988bd3, type: 2}
+  sounds:
+    attack:
+      clip: {fileID: 0}
+      volume: 1
+    hurt:
+      clip: {fileID: 0}
+      volume: 1
+    death:
+      clip: {fileID: 0}
+      volume: 1
+    step:
+      clip: {fileID: 0}
+      volume: 1

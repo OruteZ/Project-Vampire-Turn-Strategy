@@ -27,17 +27,14 @@ MonoBehaviour:
   animator: {fileID: 22100000, guid: 68fafa10a9b80a2479ec41c29d78525a, type: 2}
   sounds:
     attack:
-      clips: []
+      clip: {fileID: 0}
       volume: 1
     hurt:
-      clips:
-      - {fileID: 8300000, guid: 407da2c642d44404eb566e4d7783f447, type: 3}
-      - {fileID: 8300000, guid: 9ba8575a83fd6f84d84c693672b27b80, type: 3}
+      clip: {fileID: 8300000, guid: 407da2c642d44404eb566e4d7783f447, type: 3}
       volume: 0.8
     death:
-      clips:
-      - {fileID: 8300000, guid: b23a504c700262846adb0d37ada0720d, type: 3}
+      clip: {fileID: 8300000, guid: b23a504c700262846adb0d37ada0720d, type: 3}
       volume: 0.85
     step:
-      clips: []
+      clip: {fileID: 0}
       volume: 1
