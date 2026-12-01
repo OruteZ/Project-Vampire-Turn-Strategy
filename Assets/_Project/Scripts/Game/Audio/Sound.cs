@@ -23,7 +23,7 @@ namespace VampireSpawn.Game
         public static void Play(Cue cue)
         {
             var clip = cue?.clip;
-            if (clip != null) Get().sfx.PlayOneShot(clip, cue.volume);
+            if (clip != null) Get().sfx.PlayOneShot(clip, cue.volume * GameSettings.Sfx);
         }
 
         // A unit's own slot, or SoundCatalog.unitDefault's when the unit leaves it empty.
@@ -47,7 +47,7 @@ namespace VampireSpawn.Game
             if (clip == null) return;
             var src = at.AddComponent<AudioSource>();
             src.clip = clip;
-            src.volume = cue.volume;
+            src.volume = cue.volume * GameSettings.Sfx;
             src.loop = true;
             src.spatialBlend = 1f;
             src.rolloffMode = AudioRolloffMode.Linear;
@@ -56,6 +56,14 @@ namespace VampireSpawn.Game
             // Start every loop at a different point so a row of braziers does not crackle in unison; offset from position, not random.
             src.timeSamples = Mathf.Abs(Mathf.RoundToInt(at.transform.position.x * 7919f + at.transform.position.z * 104729f)) % clip.samples;
             src.Play();
+        }
+
+        // Music and ambience already playing take a new settings level at once; world loops are made in battle, where settings cannot be opened.
+        public static void Relevel()
+        {
+            if (host == null) return;
+            host.music.volume = host.Target(host.music);
+            host.ambience.volume = host.Target(host.ambience);
         }
 
         static void Swap(AudioSource src, Func<SoundCatalog, Cue> pick)
@@ -83,6 +91,10 @@ namespace VampireSpawn.Game
         {
             public AudioSource sfx, music, ambience;
             readonly Dictionary<AudioSource, Coroutine> fading = new Dictionary<AudioSource, Coroutine>();
+            readonly Dictionary<AudioSource, float> cueVolume = new Dictionary<AudioSource, float>();
+
+            public float Target(AudioSource src) =>
+                (src.clip != null && cueVolume.TryGetValue(src, out var v) ? v : 0f) * (src == music ? GameSettings.Music : GameSettings.Sfx);
 
             public void Swap(AudioSource src, AudioClip clip, float volume)
             {
@@ -90,7 +102,7 @@ namespace VampireSpawn.Game
                 fading[src] = StartCoroutine(Fade(src, clip, volume));
             }
 
-            IEnumerator Fade(AudioSource src, AudioClip clip, float volume)
+            IEnumerator Fade(AudioSource src, AudioClip clip, float cue)
             {
                 for (var v = src.volume; src.isPlaying && v > 0f; v -= Time.unscaledDeltaTime / FadeSeconds)
                 {
@@ -99,15 +111,16 @@ namespace VampireSpawn.Game
                 }
                 src.Stop();
                 src.clip = clip;
+                cueVolume[src] = cue;
                 if (clip == null) yield break;
                 src.volume = 0f;
                 src.Play();
                 for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime / FadeSeconds)
                 {
-                    src.volume = volume * t;
+                    src.volume = Target(src) * t;
                     yield return null;
                 }
-                src.volume = volume;
+                src.volume = Target(src);
             }
         }
     }
