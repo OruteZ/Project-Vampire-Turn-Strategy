@@ -17,6 +17,7 @@
 6. 방향 검토: 다른 서브에이전트 → 사용자
 7. 화면별 기획서 (docs/ui/*.md) 를 스타일 기준으로 다시 씀
 8. 화면별 구현, 화면 하나에 이슈 하나. verify-unity 스크린샷으로 확인
+- 팩에 없는 그림은 SVG 로 그려 `Assets/_Project/UI/<묶음>/` 에 둔다. 이 Unity(6000.3)는 내장 모듈 `com.unity.modules.vectorgraphics` 가 .svg 를 바로 UI Toolkit `VectorImage` 로 들인다(설정 없음). USS 에서 `background-image: url("Bar/slot.svg")` 로 쓰고, 색은 흰 실루엣을 `-unity-background-image-tint-color` 로 물들인다. 선형·둥근 그러데이션도 그대로 나온다. 행동 바(#166)가 첫 사례
 
 ## 결정
 | 결정 | 상태(시험 중/확정 후보) | 날짜 | 출처(이슈·사용자 원문) |

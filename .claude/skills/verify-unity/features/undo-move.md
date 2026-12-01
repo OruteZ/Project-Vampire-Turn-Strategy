@@ -1,6 +1,6 @@
 # Undo move
 
-On the player turn, `Z` or the action bar's sixth slot (refresh icon, key label "Z") takes back the latest ally move: the unit is put back on its previous hex at once, selected, with its move, triggers and log as before (docs/ui/battle-hud.md 3-8). Moves undo newest first. An attack, skill, wait or end turn clears them; a move that ended the battle (escort arrived) cannot be undone.
+On the player turn, `Z` or the action bar's undo slot (last cell before End Turn, refresh icon, key tag "Z") takes back the latest ally move: the unit is put back on its previous hex at once, selected, with its move, triggers and log as before (docs/ui/battle-hud.md 3-8). Moves undo newest first. An attack, skill, wait or end turn clears them; a move that ended the battle (escort arrived) cannot be undone.
 
 ## Sub-features
 

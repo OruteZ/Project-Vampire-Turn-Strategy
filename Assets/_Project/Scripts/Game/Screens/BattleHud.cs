@@ -103,12 +103,7 @@ namespace VampireSpawn.Game.Screens
             Moon(root, b, hot, st.FullMoon, st.MoonFading);
             if (st.Deploying(b)) Deploy(root, s, st, a);
             else Fight(root, s, st, a);
-            if (!st.Deploying(b))
-            {
-                var bar = E(root, "action-bar");
-                Picture(bar, S(BarBack), Ui.Alpha(Ui.Panel, 0.92f));
-                Picture(E(bar, "bar-frame"), S(BarFrame), Color.white);
-            }
+            if (!st.Deploying(b)) E(root, "action-bar");
             hoverLayer = E(root, "layer");
             Hover(s, st, a);
             EndTurn(root, b, st, a);
@@ -282,19 +277,17 @@ namespace VampireSpawn.Game.Screens
         void EndTurn(VisualElement root, Battle b, HudState st, BattleActions a)
         {
             var label = BattleScreen.PrimaryLabel(b, st.EnemyPlaying, out var enabled, st.Speed);
-            var btn = E(root, st.Deploying(b) ? "end-turn deploy" : "end-turn", true);
-            Picture(E(btn, "ring-fill"), S(RingBack), enabled ? Ui.Panel : Ui.Panel2);
             var hot = b.Phase == Phase.Player && !st.EnemyPlaying && b.Stage.HasBoss && b.MoonNext();
-            Picture(E(btn, "ring"), S(Ring), hot ? Ui.MoonBlood : enabled ? Color.white : Ui.Line);
+            var btn = E(root, (st.Deploying(b) ? "end-turn deploy" : "end-turn") + (hot ? " hot" : ""), true);
             L(btn, label, "end-turn-text", enabled ? Ui.Bone : Ui.Muted);
-            L(btn, "Space", "key");
+            L(btn, "Space", "end-key");
             Click(btn, a.Primary, enabled);
             if (st.Deploying(b) && !enabled) Tip(btn, Loc.T("hud.needAlly"), 0);
             var left = b.Phase == Phase.Player && !st.EnemyPlaying ? b.Allies.Count(u => !u.Acted) : 0;
             if (left <= 0) return;
             var deploying = st.Deploying(b);
-            var badge = RingBadge(btn, art, left.ToString(), deploying ? 32 : 48, Ui.Steel, Ui.Ink, Ui.Bone);
-            if (!deploying) badge.Q<Label>().style.fontSize = 30f;
+            var badge = E(btn, deploying ? "end-badge small" : "end-badge", true);
+            L(badge, left.ToString());
             Tip(badge, Loc.T("battle.allyPhase"), 300);
         }
 
@@ -741,37 +734,69 @@ namespace VampireSpawn.Game.Screens
             return p;
         }
 
-        // battle-hud.md 3-4 8: the picked, else hovered, ally.
+        // battle-hud.md 3-4 8 (#166): the picked, else hovered, ally on a tab over the bar.
         void BarUnit(VisualElement root, Battle b, Unit o)
         {
-            var p = E(root, "bar-unit row", true);
-            var medal = E(p, "bar-medal");
-            if (o.Type != null && art.Icon(o.Type) is string wi) Icon(medal, wi, Ui.Steel);
-            var info = E(p, "bar-info col");
-            var head = E(info, "unit-head row");
-            L(head, Loc.Text(o.Name), "unit-name display");
-            if (o.Role == Role.Escort) L(head, Loc.T("unit.card.escort"), "unit-tag");
-            var id = o.Id;
-            var hp = StatRows(info, Ui.Steel, o.Hp + "/" + o.MaxHp, o.Mov, BattleScreen.Atk(o), o.Def, o.Rng, o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, o.Id.ToString());
-            InfoBtn(hp.parent, art, tip, () => acts?.Detail?.Invoke(id), infoOn);
-            // Skills that work by themselves: small rounds at the end of the small numbers, their names in the tooltip.
-            var passives = E(info.Q(className: "small"), "passives row");
+            var p = E(root, "bar-tab", true);
+            var row = E(p, "bar-tab-row row");
+            var title = E(row, "bar-title row");
+            if (o.Type != null && art.Icon(o.Type) is string wi) Icon(title, wi, Ui.Steel, "icon bar-weapon");
+            L(title, Loc.Text(o.Name), "bar-name");
+            if (o.Role == Role.Escort) L(title, Loc.T("unit.card.escort"), "unit-tag");
+            var big = E(row, "bar-stats big row");
+            BarStat(big, "hp", o.Hp + "/" + o.MaxHp, Loc.T("unit.card.hp"), o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, "hp" + o.Id);
+            BarStat(big, "mov", o.Mov.ToString(), Loc.T("unit.card.mov"), Ui.Bone, "mov" + o.Id);
+            var small = E(row, "bar-stats small row");
+            BarStat(small, "atk", BattleScreen.Atk(o), Loc.T("unit.card.atk"), Ui.Muted);
+            BarStat(small, "def", o.Def.ToString(), Loc.T("unit.card.def"), Ui.Muted);
+            BarStat(small, "rng", o.Rng.ToString(), Loc.T("unit.card.rng"), Ui.Muted);
+            // Skills that work by themselves: small rounds after the small numbers, their names in the tooltip.
             foreach (var name in BattleScreen.Passives(o))
             {
-                var round = E(passives, "passive", true);
-                Icon(round, Kit.Icon.Up, Ui.Muted);
+                var round = E(small, "passive", true);
+                BarIcon(round, "up", Ui.Muted);
                 Tip(round, name, 200);
             }
+            var id = o.Id;
+            var info = E(row, "bar-info-key", true);
+            L(info, "I");
+            Click(info, () => acts?.Detail?.Invoke(id), infoOn);
+            info.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            Tip(info, Loc.T("detail.open"), 300);
             var (warn, wc) = Warning(b, o);
             if (warn != null)
             {
-                // One line in the bar; a long warning ends in "…" and reads whole in its tooltip.
-                var w = L(info, warn, "warn", wc);
+                // One line over the row; a long warning ends in "…" and reads whole in its tooltip.
+                var w = L(null, warn, "warn bar-warn", wc);
                 w.pickingMode = PickingMode.Position;
+                p.Insert(0, w);
                 Tip(w, warn, 300);
             }
             Tip(p, BattleScreen.Note(o), 500);
         }
+
+        void BarStat(VisualElement row, string icon, string value, string label, Color valueColor, string watch = null)
+        {
+            var cell = E(row, "stat", true);
+            BarIcon(cell, icon, Ui.Steel, " stat-icon");
+            var v = L(cell, value, "stat-value", valueColor);
+            if (watch != null) Watch(v, watch);
+            Tip(cell, label, 300);
+        }
+
+        // battle-hud.md 3-4 (#166): the bar's own icons from the #153 mock, UI/Bar/<name>.svg through the .bi-<name> classes in Battle.uss.
+        static VisualElement BarIcon(VisualElement parent, string name, Color tint, string classes = "")
+        {
+            var e = E(parent, "bar-icon bi-" + name + classes);
+            e.style.unityBackgroundImageTintColor = tint;
+            return e;
+        }
+
+        static readonly Dictionary<string, string> BarIcons = new Dictionary<string, string>
+        {
+            [Kit.Icon.Mov] = "mov", [Kit.Icon.Atk] = "atk", [Kit.Icon.Wait] = "wait", [Kit.Icon.Dead] = "skull", [Kit.Icon.Heal] = "heal",
+            [Kit.Icon.Target] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound", [Kit.Icon.Undo] = "undo",
+        };
 
         static (string, Color) Warning(Battle b, Unit o)
         {
@@ -850,23 +875,17 @@ namespace VampireSpawn.Game.Screens
 
         void CornerBadge(VisualElement p, string icon, Color c) => Icon(E(p, "overhang decor"), icon, c, "icon corner-badge");
 
-        // battle-hud.md 3-4: the selected unit's actions as icons in one row inside the wide bar, left of the round button.
-        const string BarFrame = "SPR_DarkFantasy_Frame_Hotbar_03", BarBack = "SPR_DarkFantasy_Frame_Hotbar_03_Background",
-            SlotFrame = "SPR_DarkFantasy_Frame_Box_Medium_08", SlotBack = "SPR_DarkFantasy_Frame_Box_Medium_08_Background";
-
+        // battle-hud.md 3-4: the selected unit's actions as icons in one row inside the bar, left of the round button.
         void Actions(VisualElement root, BattleSession s, BattleActions a)
         {
             var row = E(root, "action-row");
             foreach (var x in BattleScreen.Slots(s, a))
             {
-                // Undo (key -1) keeps one place past the five action cells, whatever the unit can do.
+                // Undo (key -1) keeps one place past the six action cells, whatever the unit can do.
                 var slot = E(x.Key < 0 ? root : row, "slot" + (x.Key < 0 ? " undo" : "") + (x.On ? " on" : ""), true);
-                Picture(slot, S(SlotBack), Ui.Deep);
-                // Tinted inline only while its mode is on: an inline tint would beat the hover rule in Battle.uss.
-                Picture(E(slot, "slot-frame"), S(SlotFrame), x.On ? Ui.Candle : (Color?)null);
-                Icon(slot, x.Icon, x.Color);
+                BarIcon(slot, BarIcons[x.Icon], x.Color);
                 Tip(slot, x.Label, 200);
-                L(slot, x.Hotkey ?? x.Key.ToString(), "key");
+                L(slot, x.Hotkey ?? x.Key.ToString(), "slot-key");
                 if (x.Count != null) L(slot, x.Count, x.Ready ? "slot-count" : "slot-count empty");
                 Click(slot, x.Act, x.Ready);
             }
