@@ -1,5 +1,5 @@
 // Shared by the VFX shaders (docs/art/vfx.md). Noise from glsl-studies (Copyright (c) 2026 Gökay Aydoğan, MIT),
-// hash21 is Hash without Sine (Copyright (c)2014 David Hoskins, MIT). Notices: tools/vfx/THIRD_PARTY_NOTICES.md
+// hash21 is Hash without Sine (Copyright (c)2014 David Hoskins, MIT). Notices: THIRD_PARTY_NOTICES.md
 #ifndef VFX_NOISE_INCLUDED
 #define VFX_NOISE_INCLUDED
 

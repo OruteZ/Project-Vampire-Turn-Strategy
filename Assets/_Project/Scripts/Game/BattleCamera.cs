@@ -29,7 +29,7 @@ namespace VampireSpawn.Game
         // Shake amplitude is a fraction of the base camera distance; shake, stops and slow motion run in real seconds over speed, so a stop never freezes its own timer (battle-camera.md 6).
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
         // A big hit (battle-camera.md 6-2): ordinary damage in the data is 1-3.
-        const int BigDamage = 4;
+        public const int BigDamage = 4;
         // Player view, battle-camera.md 11: distance is a fraction of the fitted distance.
         const float ViewSeconds = 0.12f, WheelStep = 0.85f, NearDistance = 0.3f, TurnDegrees = 90f, PanRate = 0.8f, DragDegrees = 0.3f;
 
