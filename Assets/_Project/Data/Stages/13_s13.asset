@@ -19,12 +19,14 @@ MonoBehaviour:
   - sword
   - archer
   - knight
-  - hunter
   - gravedigger
   - doctor
   - scout
+  - shield
+  - lamp
+  - crossbow
   pop: 16
-  silver: 2
+  silver: 0
   reward: 50
   goal: 0
   spots: []
@@ -73,6 +75,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: gargoyle
     col: 5
     row: 3
@@ -80,6 +83,7 @@ MonoBehaviour:
     wave: 
     stance: 1
     alert: 2
+    group: 
   - kind: skeletonCaptain
     col: 2
     row: 2
@@ -87,6 +91,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 8
     row: 2
@@ -94,6 +99,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 3
     row: 1
@@ -101,6 +107,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 7
     row: 1
@@ -108,6 +115,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: skeleton
     col: 3
     row: 4
@@ -115,6 +123,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 7
     row: 4
@@ -122,6 +131,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 5
     row: 6
@@ -129,6 +139,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 4
     row: 10
@@ -136,6 +147,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 6
     row: 10
@@ -143,6 +155,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonHeavy
     col: 5
     row: 10
@@ -150,6 +163,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 5
     row: 10
@@ -157,6 +171,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []

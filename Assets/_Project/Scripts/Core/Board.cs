@@ -39,6 +39,12 @@ namespace VampireSpawn.Core
         // docs/systems/triggers.md 1-4: a door becomes plain ground when its trigger takes effect.
         public void Open(Hex h) => terrain[h.Col, h.Row] = Terrain.Plain;
 
+        // docs/content/units.md "해금 템포와 새 병종" 2: a lamplighter's lamp lights hexes within its radius; a mound is a gap.
+        readonly Dictionary<Hex, int> lamps = new Dictionary<Hex, int>();
+        public IReadOnlyDictionary<Hex, int> Lamps => lamps;
+        public void SetLamp(Hex h, int radius) => lamps[h] = radius;
+        public void Heap(Hex h) => terrain[h.Col, h.Row] = Terrain.Gap;
+
         // Row by row; callers that break ties by order (nearest cell, first free deploy cell) rely on it.
         public IEnumerable<Hex> Cells
         {
@@ -66,6 +72,8 @@ namespace VampireSpawn.Core
             if (At(h) == Terrain.Sun || At(h) == Terrain.Torch) return true;
             foreach (var n in Neighbors(h))
                 if (At(n) == Terrain.Torch) return true;
+            foreach (var l in lamps)
+                if (Hex.Distance(l.Key, h) <= l.Value) return true;
             return false;
         }
 

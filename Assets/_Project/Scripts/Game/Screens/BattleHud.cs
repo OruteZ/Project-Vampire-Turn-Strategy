@@ -903,7 +903,9 @@ namespace VampireSpawn.Game.Screens
                 }
                 y += 24f;
             }
-            if (target) Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y;
+            if (target) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
+            if (u.Pinned) { Icon(rt, Kit.Icon.Pinned, Ui.Steel, "icon head-target").style.bottom = y; y += 24f; }
+            if (u.Branded) Icon(rt, Kit.Icon.Branded, Ui.Candle, "icon head-target").style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
         }
 

@@ -86,7 +86,7 @@ namespace VampireSpawn.Core
 
             foreach (var u in units)
             {
-                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; }
+                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Pinned = false; u.Branded = false; }
                 else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; }
             }
             if (CheckEnd(dawn: true)) return;
@@ -155,9 +155,13 @@ namespace VampireSpawn.Core
                 Emit(BattleEvent.Hit(t.Id, v.Id));
                 Stats.Drained++;
                 Kill(t, v, DeathCause.Drain);
-                v.Hp = Math.Min(v.MaxHp, v.Hp + v.Heal);
-                Emit(BattleEvent.HpChanged(v.Id, v.Hp));
-                Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
+                if (v.Branded) Say(new Message("log.brandedFeed", v.Name), "h");
+                else
+                {
+                    v.Hp = Math.Min(v.MaxHp, v.Hp + v.Heal);
+                    Emit(BattleEvent.HpChanged(v.Id, v.Hp));
+                    Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
+                }
                 MoonSet();
                 return;
             }
@@ -224,6 +228,12 @@ namespace VampireSpawn.Core
                 Wake(e);
             }
             var adj = AlliesInReach(e, e.Pos);
+            if (e.Pinned)
+            {
+                Say(new Message("log.pinned", e.Name), "h");
+                if (adj.Count > 0) HitBest(e, adj);
+                return;
+            }
             if (e.Stance == Stance.Hold)
             {
                 if (adj.Count > 0) HitBest(e, adj);

@@ -24,7 +24,7 @@ MonoBehaviour:
   bane: 0
   heal: 0
   skills: 12000000
-  unlockAt: 8
+  unlockAt: 12
   upgrades:
   - id: knight_hp
     cost: 60

@@ -24,7 +24,7 @@ MonoBehaviour:
   bane: 2
   heal: 0
   skills: 0b000000
-  unlockAt: 9
+  unlockAt: 14
   upgrades:
   - id: hunter_mov
     cost: 50

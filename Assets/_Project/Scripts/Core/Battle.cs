@@ -36,6 +36,11 @@ namespace VampireSpawn.Core
         public bool Asleep { get; internal set; }
         public bool JustRisen { get; internal set; }
         public int TrapsLaid { get; internal set; }
+        public int LampsSet { get; internal set; }
+        public int MoundsHeaped { get; internal set; }
+        // Until the end of the next enemy phase (docs/content/units.md "해금 템포와 새 병종" 2).
+        public bool Branded { get; internal set; }
+        public bool Pinned { get; internal set; }
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
         public bool Wolf { get; internal set; }
@@ -587,6 +592,50 @@ namespace VampireSpawn.Core
             return Done();
         }
 
+        public const int LampsHeld = 1, LampTwoHeld = 2, LampRadius = 1, WickRadius = 2, MoundsHeld = 2;
+
+        public static int LampsCarried(Unit u) => u.Has(Ability.LampTwo) ? LampTwoHeld : LampsHeld;
+        public int LampsLeft(Unit u) => LampsCarried(u) - u.LampsSet;
+        public int MoundsLeft(Unit u) => MoundsHeld - u.MoundsHeaped;
+
+        bool FreeNext(Unit u, Hex h) => u != null && u.Side == Side.Ally && !u.Acted && Hex.Distance(u.Pos, h) == 1
+            && Board.InBounds(h) && Board.Walkable(h) && UnitAt(h) == null && CorpseAt(h) == null && TrapAt(h) == null && !Board.Lamps.ContainsKey(h);
+
+        public bool CanLamp(Unit u, Hex h) => FreeNext(u, h) && u.Has(Ability.Lamp) && LampsLeft(u) > 0;
+
+        // Not on a defended hex or destination (it would win a defence by itself), nor on a light source.
+        public bool CanMound(Unit u, Hex h) => FreeNext(u, h) && u.Has(Ability.Mound) && MoundsLeft(u) > 0
+            && Board.At(h) != Terrain.Torch && Board.At(h) != Terrain.Sun && !Stage.Spots.Contains(h);
+
+        public CommandResult SetLamp(int id, Hex at)
+        {
+            if (!Begin(Phase.Player, out var no)) return no;
+            var u = Ready(id);
+            if (!CanLamp(u, at)) return CommandResult.Rejected(new Message("reason.cannotLamp"));
+            undo.Clear();
+            u.LampsSet++;
+            Board.SetLamp(at, u.Has(Ability.Wick) ? WickRadius : LampRadius);
+            Emit(BattleEvent.LampSet(at));
+            Say(new Message("log.lampSet", u.Name), "h");
+            u.Acted = u.Moved = true;
+            return Done();
+        }
+
+        public CommandResult HeapMound(int id, Hex at)
+        {
+            if (!Begin(Phase.Player, out var no)) return no;
+            var u = Ready(id);
+            if (!CanMound(u, at)) return CommandResult.Rejected(new Message("reason.cannotMound"));
+            undo.Clear();
+            u.MoundsHeaped++;
+            Board.Heap(at);
+            Emit(BattleEvent.Heaped(at));
+            Say(new Message("log.moundSet", u.Name), "h");
+            u.Acted = u.Moved = true;
+            ActAgain(u, Ability.Twice, "log.buryAgain");
+            return Done();
+        }
+
         // The enemy that stepped on it is hurt and does nothing more this phase.
         void Spring(Trap t, Unit e)
         {
@@ -629,11 +678,27 @@ namespace VampireSpawn.Core
             if (att.Has(Ability.Ambush) && !att.Moved) { d += 1; tags.Add(new Message("tag.ambush")); }
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags.Add(new Message("tag.charge")); }
             var armor = def.Def;
-            if (InFormation(def)) { armor += 1; tags.Add(new Message("tag.formation")); }
-            var dealt = Math.Max(1, d - armor);
+            if (att.Has(Ability.Pierce)) { if (armor > 0 || InFormation(def)) tags.Add(new Message("tag.pierce")); armor = 0; }
+            else if (InFormation(def)) { armor += 1; tags.Add(new Message("tag.formation")); }
+            var shield = att.Rng >= 2 ? ShieldCut(def) : 0;
+            if (shield > 0) tags.Add(new Message("tag.shield"));
+            var dealt = Math.Max(1, d - armor - shield);
             if (att.Rng >= 2 && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags.Add(new Message("tag.pointBlank")); }
+            if (Beheads(att, def) && dealt < def.Hp) { dealt = def.Hp; tags.Add(new Message("tag.behead")); }
+            if (Pins(att, def)) tags.Add(new Message("tag.pin"));
             return (dealt, tags);
         }
+
+        public const int ShieldWallCut = 1, BigShieldCut = 2;
+
+        // Bearers do not stack: the biggest cut among the shield bearers next to def.
+        int ShieldCut(Unit def) => units.Where(o => o != def && o.Side == def.Side && o.Has(Ability.ShieldWall) && Hex.Distance(o.Pos, def.Pos) == 1)
+            .Select(o => o.Has(Ability.BigShield) ? BigShieldCut : ShieldWallCut).DefaultIfEmpty(0).Max();
+
+        // Judged on hp before the blow so the damage preview shows it.
+        static bool Beheads(Unit att, Unit def) => att.Has(Ability.Behead) && def.Role != Role.Vampire && (def.Side == att.Side || def.Hp * 2 <= def.MaxHp);
+
+        static bool Pins(Unit att, Unit def) => att.Has(Ability.Pin) && def.Side != att.Side && def.Role != Role.Vampire;
 
         bool InFormation(Unit u) => u.Has(Ability.Formation)
             && units.Any(o => o != u && o.Role == Role.Ally && o.Type == u.Type && Hex.Distance(o.Pos, u.Pos) == 1);
@@ -642,7 +707,15 @@ namespace VampireSpawn.Core
 
         void ApplyHit(Unit att, Unit def, Message why = default)
         {
-            if (Strike(att, def, DeathCause.Blow, why))
+            var pin = Pins(att, def);
+            var killed = Strike(att, def, DeathCause.Blow, why);
+            if (!killed && pin) def.Pinned = true;
+            if (!killed && att.Has(Ability.Brand) && def.Role == Role.Vampire && !def.Branded)
+            {
+                def.Branded = true;
+                Say(new Message("log.brand", def.Name), "h");
+            }
+            if (killed)
             {
                 var fed = Math.Min(FeastHeal, att.MaxHp - att.Hp);
                 if (att.Has(Ability.Feast) && fed > 0)

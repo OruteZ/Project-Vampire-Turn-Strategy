@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Wait, Undo, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Undo, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail;
         public Action<string> DetailKind;
@@ -144,6 +144,8 @@ namespace VampireSpawn.Game.Screens
             var exec = s.Mode == SelectMode.Execute;
             var mend = s.Mode == SelectMode.Mend;
             var trap = s.Mode == SelectMode.Trap;
+            var lamp = s.Mode == SelectMode.Lamp;
+            var mound = s.Mode == SelectMode.Mound;
             void Add(int key, string icon, UnityEngine.Color c, string label, Action act, bool ready, bool on = false) =>
                 list.Add(new ActionSlot { Key = key, Icon = icon, Color = c, Label = label, Act = act, Ready = ready, On = on });
             Add(1, Kit.Icon.Mov, Ui.Steel, Loc.T("hud.act.move"), a.Aim, !u.Moved);
@@ -157,14 +159,26 @@ namespace VampireSpawn.Game.Screens
                 Add(5, Kit.Icon.Target, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
                 list[list.Count - 1].Count = left + "/" + Battle.TrapsCarried(u);
             }
+            else if (u.Has(Ability.Lamp))
+            {
+                var left = s.Battle.LampsLeft(u);
+                Add(5, Kit.Icon.Lamp, Ui.Candle, Loc.T(lamp ? "hud.cancelLamp" : "hud.lamp"), a.Lamp, left > 0, lamp);
+                list[list.Count - 1].Count = left + "/" + Battle.LampsCarried(u);
+            }
             else if (u.Has(Ability.Bury)) Add(5, Kit.Icon.Fang, Ui.Spawn, SkillName(Ability.Bury), a.Aim, marks.Any(m => m.Mark == Mark.Bury));
+            if (u.Has(Ability.Mound))
+            {
+                var left = s.Battle.MoundsLeft(u);
+                Add(6, Kit.Icon.Mound, Ui.Steel, Loc.T(mound ? "hud.cancelMound" : "hud.mound"), a.Mound, left > 0, mound);
+                list[list.Count - 1].Count = left + "/" + Battle.MoundsHeld;
+            }
             list.Add(new ActionSlot { Key = -1, Hotkey = "Z", Icon = Kit.Icon.Undo, Color = Ui.Steel, Label = Loc.T("hud.act.undo"), Act = a.Undo, Ready = s.Battle.CanUndo });
             return list;
         }
 
         // battle-hud.md 3-4 8: skills that work by themselves are not actions; the unit block shows them as small rounds.
         public static IEnumerable<string> Passives(Unit u) =>
-            u.Abil.Where(k => k != Ability.Mend && k != Ability.Bury && k != Ability.Trap && k != Ability.None).Distinct().Select(SkillName);
+            u.Abil.Where(k => k != Ability.Mend && k != Ability.Bury && k != Ability.Trap && k != Ability.Lamp && k != Ability.Mound && k != Ability.None).Distinct().Select(SkillName);
 
         // battle-hud.md 3-7 5 (#156): why the hovered enemy cannot be shot from here, or null.
         public static string AimWhy(BattleSession s, Unit hover)
@@ -209,8 +223,9 @@ namespace VampireSpawn.Game.Screens
             }
             var trap = b.Traps.FirstOrDefault(x => x.Pos == h);
             if (trap != null) Add("trap", Kit.Icon.Target, Ui.Steel, Loc.T("tile.trap"), Loc.T("tile.trap.desc", trap.Damage));
+            if (board.Lamps.ContainsKey(h)) Add("lamp", Kit.Icon.Lamp, Ui.Candle, Loc.T("tile.lamp"), Loc.T("rules.term.light.desc"));
             var ground = board.At(h);
-            if (board.Lit(h))
+            if (board.Lit(h) && !board.Lamps.ContainsKey(h))
                 Add("light", Kit.Icon.Star, Ui.Candle, Loc.T(ground == Terrain.Torch ? "tile.torch" : ground == Terrain.Sun ? "tile.sun" : "tile.lit"), Loc.T("rules.term.light.desc"));
             if (ground == Terrain.Rough) Add("rough", Kit.Icon.Mov, Ui.Muted, Loc.T("terrain.rough"), Loc.T("terrain.rough.note"));
             if (ground == Terrain.Rock && !closed) Add("wall", Kit.Icon.Def, Ui.Muted, Loc.T("tile.wall"), Loc.T("tile.wall.desc"));

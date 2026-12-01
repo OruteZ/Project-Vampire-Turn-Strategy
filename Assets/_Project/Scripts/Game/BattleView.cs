@@ -209,6 +209,12 @@ namespace VampireSpawn.Game
                 case BattleEventKind.Opened:
                     if (board != null) board.OpenDoor(e.At);
                     break;
+                case BattleEventKind.LampSet:
+                    if (board != null && Battle.Board.Lamps.TryGetValue(e.At, out var radius)) board.PlaceLamp(e.At, radius);
+                    break;
+                case BattleEventKind.Heaped:
+                    if (board != null) board.HeapMound(e.At);
+                    break;
                 case BattleEventKind.Arrived:
                     var arrived = Battle.Find(e.UnitId);
                     if (arrived != null) AddUnit(arrived, e.At);

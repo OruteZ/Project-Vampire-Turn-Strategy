@@ -82,6 +82,8 @@ namespace VampireSpawn.Game.Screens
                 Exec = () => input.Act(s => s.Toggle(SelectMode.Execute)),
                 Mend = () => input.Act(s => s.Toggle(SelectMode.Mend)),
                 Trap = () => input.Act(s => s.Toggle(SelectMode.Trap)),
+                Lamp = () => input.Act(s => s.Toggle(SelectMode.Lamp)),
+                Mound = () => input.Act(s => s.Toggle(SelectMode.Mound)),
                 Wait = () => input.Run(s => s.Wait()),
                 Undo = Undo,
                 Aim = () => input.Act(s => s.ClearMode()),

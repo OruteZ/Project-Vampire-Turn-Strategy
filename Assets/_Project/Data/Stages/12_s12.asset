@@ -19,12 +19,13 @@ MonoBehaviour:
   - sword
   - archer
   - knight
-  - hunter
   - gravedigger
   - doctor
   - scout
+  - shield
+  - lamp
   pop: 14
-  silver: 2
+  silver: 0
   reward: 40
   goal: 2
   spots:
@@ -67,6 +68,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 5
     row: 2
@@ -74,6 +76,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 5
     row: 4
@@ -81,6 +84,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 7
     row: 1
@@ -88,6 +92,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 7
     row: 5
@@ -95,6 +100,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonArcher
     col: 9
     row: 3
@@ -102,6 +108,7 @@ MonoBehaviour:
     wave: 
     stance: 2
     alert: 0
+    group: 
   - kind: ghoul
     col: 6
     row: 1
@@ -109,6 +116,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 6
     row: 5
@@ -116,6 +124,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeletonCaptain
     col: 12
     row: 1
@@ -123,6 +132,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: skeleton
     col: 12
     row: 5
@@ -130,6 +140,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   - kind: ghoul
     col: 3
     row: 1
@@ -137,6 +148,7 @@ MonoBehaviour:
     wave: 
     stance: 0
     alert: 0
+    group: 
   triggers: []
   doors: []
   reinforcements: []

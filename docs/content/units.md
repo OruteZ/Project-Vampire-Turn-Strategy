@@ -429,7 +429,7 @@
 | | 3 | shield_def | 쇠테 두른 방패 / Iron-Rimmed Shield | 방어 +1 | 60 |
 | 등불지기 | 1 | lamp_hp | 털 망토 / Fur Cloak | 체력 +2 | 20 |
 | | 2 | lamp_two | 여분 등불 / Spare Lantern | 기술: 등불 둘 | 40 |
-| | 3 | lamp_wick | 기름 먹인 심지 / Oiled Wick | 기술: 기름 먹인 심지 | 40 |
+| | 3 | lamp_wick | 기름 먹인 심지 / Oiled Wick | 기술: 기름 먹인 심지 | 30 |
 | 석궁병 | 1 | crossbow_atk | 무거운 볼트 / Heavy Bolts | 공격 +1 | 80 |
 | | 2 | crossbow_rng | 긴 개머리 / Long Stock | 사거리 +1 | 90 |
 | | 3 | crossbow_reload | 재빠른 장전 / Quick Reload | 기술: 베어 넘기기 (`Cleave`) | 70 |
@@ -437,7 +437,7 @@
 | | 2 | headsman_cleave | 연달아 베기 / Chain Swing | 기술: 베어 넘기기 (`Cleave`) | 90 |
 | | 3 | headsman_ward | 참회의 두건 / Penitent's Hood | 기술: 성수 세례 (`Ward`) | 60 |
 | 심문관 | 1 | inquisitor_hp | 쇠사슬 갑주 / Chain Hauberk | 체력 +4 | 90 |
-| | 2 | inquisitor_bane | 은 박은 망치 / Silver-Studded Maul | 은탄 +2 | 90 |
+| | 2 | inquisitor_bane | 은 박은 망치 / Silver-Studded Maul | 은탄 +2 | 100 |
 | | 3 | inquisitor_ward | 성수 세례 / Holy Water | 기술: 성수 세례 (`Ward`) | 70 |
 
 ### 4. 해금 장 (튜토리얼)
@@ -458,20 +458,44 @@
 | 17 | 심문관 | 종탑 | 보스에 낙인, 보름달 흡혈 회복을 끊는다 |
 
 2. 5장(갈림길 묘지)은 장의사가 없어지므로 놓인 시신을 뺀다. 9장(은광)은 연금술사 튜토리얼이 아니게 되어 은 한도 0.
-3. 수치(적 수·증원 턴)는 측정 뒤 이 표 아래에 적는다. 장마다 난이도 곡선은 #160 에서 다시 맞춘다.
+3. 장마다 난이도 곡선은 #160 에서 다시 맞춘다. 이번에는 해금 장 출전 목록과 5·6장 시신만 옮겼다.
+
+측정 (2026-12-01, `tools/stage/tut.sh`, 그 병종 둘을 넣은 20빌드 / 뺀 20빌드 승수, 괄호는 이긴 판 평균 손실):
+
+| 장 | 병종 | 넣음 | 뺌 | 판정 |
+|---|---|---|---|---|
+| 3 | 검사 | 17 (1.0) | 20 (1.3) | 아님. 농민 궁수 공격 2 로 검사 없이도 이긴다 (전 17 / 11) |
+| 4 | 궁수 | 17 (1.8) | 19 (2.9) | 손실로만 드러난다. 같은 까닭 (전 16 / 12) |
+| 6 | 장의사 | 3 (3.7) | 3 (1.7) | 아님. 호위 장에 시신 셋이 첫 밤에 일어나 장이 어렵다. 판당 수습 2.5, 흙더미 4.0. 시신 둘·인구 13 으로 해도 3 / 4 |
+| 7 | 방패병 | 17 (3.1) | 18 (3.1) | 가리지 못함. 장이 쉬워(18~20/20) 씨앗에 따라 14~20 으로 흔들린다. 증원 해골 궁수 여섯, 방패병 공격 2 로 해도 차이 없음 |
+| 8 | 정찰병 | 19 (0.9) | 13 (2.2) | 맞다 |
+| 10 | 성녀 | 11 (1.4) | 6 (3.2) | 맞다 |
+| 11 | 등불지기 | 15 (6.6) | 13 (5.8) | 조금 |
+| 12 | 기사 | 8 (0.5) | 4 (2.2) | 맞다 |
+| 13 | 석궁병 | 9 (2.3) | 10 (4.2) | 손실로만. 스켈레톤 둘을 중갑병으로 바꿔도 10 / 10 |
+| 14 | 연금술사 | 17 (2.5) | 10 (4.7) | 맞다 |
+| 16 | 집행인 | 9 (3.2) | 5 (3.8) | 맞다 |
+| 17 | 심문관 | 20 (1.8) | 7 (2.1) | 맞다. 너무 셀 수 있다(#160 에서 전체 빌드 측정으로 본다) |
+
+- 봇은 흙더미를 가장 가까운 적 쪽 빈칸에, 방패병은 아무 데나 둔다. 자리로 돕는 병종(방패병·장의사 흙더미·등불지기)은 봇 측정이 사람보다 낮게 나온다.
+- 효과가 없던 장 고치기(6장 시신 둘·인구 13, 7장 해골 궁수, 13장 중갑병)는 되돌렸다. 해금 장 튜토리얼 맞추기는 #160 의 장 곡선과 함께 한다.
 
 ### 5. 모습
 
-| 병종 | 모델 | 무기 (손) | 동작 묶음 | 아이콘 |
-|---|---|---|---|---|
-| 방패병 | PolygonDarkFantasy `SM_Chr_Soldier_Male_01` | 오른손 검, 왼손 방패 `SM_Wep_Shield_0x` | 검 (Sword Combat) | 방패 |
-| 석궁병 | `SM_Chr_Soldier_Female_01` | 석궁 `SM_Wep_Crossbow_01` (사냥꾼 때 맞춘 쥐는 법, unit-visuals.md 3-1) | 활 (Bow Combat) | 석궁 |
-| 등불지기 | `SM_Chr_Peasant_Female_01` | 오른손 촛대 `SM_Item_Candlestick_0x` | Polygon 기본 | 촛불 |
-| 집행인 | `SM_Chr_Headsman_01` | 오른손 도끼 `SM_Wep_Axe_0x` | 검 | 도끼 |
-| 심문관 | `SM_Chr_Inquisitor_01` | 오른손 망치 `SM_Wep_Hammer_0x` | 검 | 망치 |
+모두 Polygon 뼈대(`Art/Units/<병종>.asset`).
 
-- 등불은 보드에 화톳불과 같은 광원 오브제와 빛 VFX 로 놓는다(battle-terrain.md 3-1). 흙더미는 틈 칸의 모습(흙더미)으로 놓는다.
-- 무기 번호·아이콘은 맞춰 보며 고른다(unit-visuals.md). 고른 결과는 이 표에 고쳐 적는다.
+| 병종 | 모델 | 무기 (손, 쥐는 법) | 동작 묶음 | 아이콘 |
+|---|---|---|---|---|
+| 방패병 | `SM_Chr_Soldier_Male_01` | 오른손 `SM_Wep_Sword_01` 칼날, 왼손 `SM_Wep_Shield_01` 그대로 | `Polygon` | `ICON_DarkFantasy_Inventory_Shields_01_Clean` |
+| 석궁병 | `SM_Chr_Hunter_Male_01` | 왼손 `SM_Wep_Rigged_CrossBow_01` 그대로, 회전 (0, 270, 327) (옛 사냥꾼 값) | `PolygonBow` | `ICON_SM_Wep_Crossbow_01_DarkFantasy` |
+| 등불지기 | `SM_Chr_Peasant_Female_01` | 오른손 `SM_Item_Candlestick_01` 그대로 | `Polygon` | `ICON_SM_Prop_Lantern_02_DarkFantasy` |
+| 집행인 | `SM_Chr_Headsman_01` | 오른손 `SM_Wep_Axe_01` 자루 | `Polygon` | `ICON_DarkFantasy_Inventory_Axes_01_Clean` |
+| 심문관 | `SM_Chr_Inquisitor_01` | 오른손 `SM_Wep_Hammer_01` 자루 | `Polygon` | `ICON_DarkFantasy_Inventory_Hammers_01_Clean` |
+
+- 석궁병은 처음에 `SM_Chr_Soldier_Female_01` 이었으나 그 모델은 시체 자세가 쓰러진 끝 프레임과 어긋났다(UnitLookTests). 웨어울프를 빼며 비어 있던 사냥꾼 남자 모델로 바꿨다.
+- 등불은 보드에 작은 화로·불·불티와 빛으로 놓고(`BoardView.PlaceLamp`), 빛 범위 테두리(화톳불과 같은 윤곽선)에 더한다. 흙더미는 낮은 담 틈 소품 첫째(`lowWallProps[0]`)로 놓는다.
+- 행동 바·상태 아이콘: 등불 `ICON_DarkFantasy_Element_Fire_01_Clean`, 흙더미 `ICON_DarkFantasy_Element_Earth_01_Clean`, 머리 위 묶임 `ICON_DarkFantasy_Status_Entangled_01_Clean`, 낙인 `ICON_DarkFantasy_Status_Burninating_01_Clean`.
+- 무기 쥐는 모습·크기는 화면으로 확인하지 못했다(사용자 확인).
 
 ### 6. 문장 (Text 표 새 키)
 
@@ -483,12 +507,12 @@
 | `unit.headsman.name` / `.glyph` / `.desc` | 집행인 / 집 / 도끼를 든 처형인. 다친 적을 한 번에 끝내고, 물린 아군도 망설임 없이 보낸다. | Headsman / EX / An executioner's axe. Finishes wounded foes in one blow, and bitten allies too. |
 | `unit.inquisitor.name` / `.glyph` / `.desc` | 심문관 / 심 / 은 박은 망치를 든 심문관. 뱀파이어에게 낙인을 찍어 피로 낫지 못하게 한다. | Inquisitor / IQ / Wields a silver-studded maul. Brands the vampire so blood cannot heal it. |
 | `upgrade.<id>.name` / `.desc` | 3절 표의 이름 / 효과 | |
-| `skill.shieldwall` / `tag.shield` | 방패벽 / 방패 | Shield Wall / Shield |
-| `skill.bigshield` | 큰 방패 | Tower Shield |
+| `skill.shieldWall` / `tag.shield` | 방패벽 / 방패 | Shield Wall / Shield |
+| `skill.bigShield` | 큰 방패 | Tower Shield |
 | `skill.pierce` / `tag.pierce` | 관통 / 관통 | Pierce / Pierce |
 | `skill.behead` / `tag.behead` | 처형 / 처형 | Behead / Behead |
 | `skill.brand` | 낙인 | Brand |
-| `skill.lamp` · `skill.lamptwo` · `skill.wick` | 등불 · 등불 둘 · 기름 먹인 심지 | Lamp · Two Lamps · Oiled Wick |
+| `skill.lamp` · `skill.lampTwo` · `skill.wick` | 등불 · 등불 둘 · 기름 먹인 심지 | Lamp · Two Lamps · Oiled Wick |
 | `skill.mound` | 흙더미 | Earth Mound |
 | `skill.pin` / `tag.pin` | 발 묶기 화살 / 묶음 | Pinning Shot / Pinned |
 | `log.lampSet` | `{0:josa(이\|가)} 등불을 놓았다.` | {0} sets down a lamp. |

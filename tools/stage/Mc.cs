@@ -94,6 +94,21 @@ namespace StagePlay
                     var spot = foe == null ? (Hex?)null : b.Board.Neighbors(u.Pos).Where(h => b.CanTrap(u, h)).OrderBy(h => Hex.Distance(h, foe.Pos)).Select(h => (Hex?)h).FirstOrDefault();
                     if (spot.HasValue) acts.Add($"t {u.Id} {spot.Value.Col},{spot.Value.Row}");
                 }
+                if (u.Has(Ability.Lamp))
+                {
+                    // Light the marked prey if it can be reached, else the spot next to the most allies.
+                    var spots = b.Board.Neighbors(u.Pos).Where(h => b.CanLamp(u, h)).ToList();
+                    var marked = b.EatTarget is int mk ? b.Find(mk) : null;
+                    var best = spots.OrderBy(h => marked != null && Hex.Distance(h, marked.Pos) <= Battle.LampRadius ? 0 : 1)
+                        .ThenByDescending(h => b.Allies.Count(a => Hex.Distance(a.Pos, h) <= Battle.LampRadius)).Select(h => (Hex?)h).FirstOrDefault();
+                    if (best.HasValue) { var s = $"l {u.Id} {best.Value.Col},{best.Value.Row}"; if (marked != null) acts.Insert(0, s); else acts.Add(s); }
+                }
+                if (u.Has(Ability.Mound))
+                {
+                    var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
+                    var spot = foe == null ? (Hex?)null : b.Board.Neighbors(u.Pos).Where(h => b.CanMound(u, h)).OrderBy(h => Hex.Distance(h, foe.Pos)).Select(h => (Hex?)h).FirstOrDefault();
+                    if (spot.HasValue) acts.Add($"g {u.Id} {spot.Value.Col},{spot.Value.Row}");
+                }
                 if (acts.Count == 0) continue;
                 Do(plain || rng.Next(10) < 6 ? acts[0] : acts[rng.Next(acts.Count)]);
             }

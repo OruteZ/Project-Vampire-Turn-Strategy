@@ -1,0 +1,127 @@
+using System.Linq;
+using NUnit.Framework;
+using VampireSpawn.Core;
+
+namespace VampireSpawn.Tests
+{
+    // #159: docs/content/units.md "해금 템포와 새 병종" 2.
+    public class NewUnitsTests
+    {
+        [TearDown] public void BackToShipped() => GameData.Use(null);
+
+        static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
+
+        static Stage Field(params Placement[] enemies) => new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss,
+            new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 5), Open, enemies, new Placement[0]);
+
+        static Placement P(string kind, int col, int row) => new Placement(kind, col, row);
+
+        static Battle Start(Placement[] enemies, Placement[] allies, params string[] upgrades)
+        {
+            var b = new Battle(Field(enemies), upgrades, allies);
+            b.Start();
+            return b;
+        }
+
+        static Unit At(Battle b, int col, int row) => b.UnitAt(new Hex(col, row));
+
+        [Test]
+        public void PierceIgnoresDefence()
+        {
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonHeavy", 3, 1) }, new[] { P("crossbow", 3, 3), P("archer", 2, 3) });
+            var heavy = b.Enemies.First(e => e.Kind == "skeletonHeavy");
+            Assert.AreEqual(3, b.Damage(At(b, 3, 3), heavy), "crossbow 3, defence ignored");
+            Assert.AreEqual(2, b.Damage(At(b, 2, 3), heavy), "archer 3 - defence 1");
+        }
+
+        [Test]
+        public void ShieldWallBluntsShotsAtTheAllyBesideIt()
+        {
+            var near = new Board(Open).Neighbors(new Hex(3, 3)).First(h => h != new Hex(3, 2));
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonArcher", 3, 1) }, new[] { P("pspear", 3, 3), P("shield", near.Col, near.Row) });
+            var archer = b.Enemies.First(e => e.Kind == "skeletonArcher");
+            var parts = b.DamageParts(archer, At(b, 3, 3));
+            Assert.AreEqual(1, parts.damage, "2 - shield 1");
+            Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.shield"));
+            var lone = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonArcher", 3, 1) }, new[] { P("pspear", 3, 3) });
+            Assert.AreEqual(2, lone.Damage(lone.Enemies.First(e => e.Kind == "skeletonArcher"), At(lone, 3, 3)));
+        }
+
+        [Test]
+        public void HeadsmanFinishesAFoeAtHalfHealthAndAnAllyAtOnce()
+        {
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonCaptain", 3, 2) },
+                new[] { P("sword", 2, 2), P("archer", 3, 4), P("headsman", 4, 2), P("pspear", 4, 3) });
+            var captain = b.Enemies.First(e => e.Kind == "skeletonCaptain");
+            Assert.IsFalse(b.DamageParts(At(b, 4, 2), captain).tags.Any(t => t.Key == "tag.behead"), "full health: an ordinary blow");
+            Assert.IsTrue(b.Attack(At(b, 2, 2).Id, captain.Id).Ok);
+            Assert.IsTrue(b.Attack(At(b, 3, 4).Id, captain.Id).Ok);
+            Assert.LessOrEqual(captain.Hp * 2, captain.MaxHp);
+            var parts = b.DamageParts(At(b, 4, 2), captain);
+            Assert.AreEqual(captain.Hp, parts.damage);
+            Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.behead"));
+            var spear = At(b, 4, 3);
+            Assert.AreEqual(spear.Hp, b.Damage(At(b, 4, 2), spear), "an ally goes in one blow");
+        }
+
+        [Test]
+        public void PinnedEnemyStaysPut()
+        {
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 1) }, new[] { P("parcher", 3, 3) }, "parcher_ambush");
+            var s = b.Enemies.First(e => e.Kind == "skeleton");
+            Assert.IsTrue(b.Attack(At(b, 3, 3).Id, s.Id).Ok);
+            Assert.IsTrue(s.Pinned);
+            b.EndTurn();
+            Assert.AreEqual(new Hex(3, 1), s.Pos, "pinned for this enemy phase");
+            Assert.IsFalse(s.Pinned, "only one phase");
+        }
+
+        [Test]
+        public void ALampLightsItsHexAndTheRingAround()
+        {
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6) }, new[] { P("lamp", 3, 3) });
+            var lamp = At(b, 3, 3);
+            var spot = b.Board.Neighbors(lamp.Pos).First();
+            var far = b.Board.Cells.First(h => Hex.Distance(h, spot) == 2);
+            Assert.IsFalse(b.Board.Lit(spot));
+            Assert.IsTrue(b.SetLamp(lamp.Id, spot).Ok);
+            Assert.IsTrue(b.Board.Lit(spot) && b.Board.Lit(lamp.Pos));
+            Assert.IsFalse(b.Board.Lit(far), "radius 1 without the oiled wick");
+            Assert.AreEqual(0, b.LampsLeft(lamp), "one lamp a battle");
+            Assert.IsTrue(b.Board.Walkable(spot), "a lamp can be walked over");
+        }
+
+        [Test]
+        public void AMoundBlocksWalkingButNotShots()
+        {
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6) }, new[] { P("gravedigger", 3, 3) });
+            var g = At(b, 3, 3);
+            var spot = b.Board.Neighbors(g.Pos).First();
+            Assert.IsTrue(b.HeapMound(g.Id, spot).Ok);
+            Assert.IsFalse(b.Board.Walkable(spot));
+            Assert.AreEqual(Terrain.Gap, b.Board.At(spot));
+            Assert.AreEqual(1, b.MoundsLeft(g), "two mounds a battle");
+        }
+
+        [Test]
+        public void BrandedVampireFeedsWithoutHealing()
+        {
+            var d = GameData.Current;
+            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, 0, 9, 0, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
+            var b = Start(new[] { P(EnemyType.Vampire, 3, 1) }, new[] { P("inquisitor", 3, 2), P("pspear", 3, 6) });
+            b.EndTurn();
+            var v = b.Vampire;
+            Assert.IsFalse(v.Asleep);
+            var inq = b.Allies.First(u => u.Type == "inquisitor");
+            if (!b.InRange(inq, inq.Pos, v.Pos)) Assert.Inconclusive("the vampire stepped away");
+            Assert.IsTrue(b.Attack(inq.Id, v.Id).Ok);
+            Assert.IsTrue(v.Branded);
+            var hp = v.Hp;
+            var drained = b.Stats.Drained;
+            b.EndTurn();
+            if (b.Stats.Drained == drained) Assert.Inconclusive("no feeding this phase");
+            Assert.LessOrEqual(v.Hp, hp, "no healing from blood");
+            Assert.IsFalse(v.Branded, "the brand lasts one enemy phase");
+        }
+    }
+}

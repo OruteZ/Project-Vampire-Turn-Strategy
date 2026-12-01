@@ -2759,6 +2759,410 @@ MonoBehaviour:
     m_Key: tile.gap.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 9036038504509440
+    m_Key: unit.shield.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258176
+    m_Key: unit.shield.glyph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258177
+    m_Key: unit.shield.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258178
+    m_Key: unit.crossbow.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258179
+    m_Key: unit.crossbow.glyph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258180
+    m_Key: unit.crossbow.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258181
+    m_Key: unit.lamp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258182
+    m_Key: unit.lamp.glyph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258183
+    m_Key: unit.lamp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258184
+    m_Key: unit.headsman.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258185
+    m_Key: unit.headsman.glyph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258186
+    m_Key: unit.headsman.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258187
+    m_Key: unit.inquisitor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258188
+    m_Key: unit.inquisitor.glyph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258189
+    m_Key: unit.inquisitor.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258190
+    m_Key: upgrade.shield_hp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258191
+    m_Key: upgrade.shield_hp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258192
+    m_Key: upgrade.shield_big.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258193
+    m_Key: upgrade.shield_big.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258194
+    m_Key: upgrade.shield_def.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258195
+    m_Key: upgrade.shield_def.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258196
+    m_Key: upgrade.lamp_hp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258197
+    m_Key: upgrade.lamp_hp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258198
+    m_Key: upgrade.lamp_two.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258199
+    m_Key: upgrade.lamp_two.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258200
+    m_Key: upgrade.lamp_wick.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258201
+    m_Key: upgrade.lamp_wick.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258202
+    m_Key: upgrade.crossbow_atk.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258203
+    m_Key: upgrade.crossbow_atk.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258204
+    m_Key: upgrade.crossbow_rng.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258205
+    m_Key: upgrade.crossbow_rng.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258206
+    m_Key: upgrade.crossbow_reload.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258207
+    m_Key: upgrade.crossbow_reload.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258208
+    m_Key: upgrade.headsman_atk.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258209
+    m_Key: upgrade.headsman_atk.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258210
+    m_Key: upgrade.headsman_cleave.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258211
+    m_Key: upgrade.headsman_cleave.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258212
+    m_Key: upgrade.headsman_ward.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258213
+    m_Key: upgrade.headsman_ward.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258214
+    m_Key: upgrade.inquisitor_hp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258215
+    m_Key: upgrade.inquisitor_hp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258216
+    m_Key: upgrade.inquisitor_bane.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258217
+    m_Key: upgrade.inquisitor_bane.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258218
+    m_Key: upgrade.inquisitor_ward.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258219
+    m_Key: upgrade.inquisitor_ward.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258220
+    m_Key: skill.shieldWall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258221
+    m_Key: skill.shieldWall.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258222
+    m_Key: skill.bigShield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258223
+    m_Key: skill.bigShield.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258224
+    m_Key: skill.pierce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258225
+    m_Key: skill.pierce.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258226
+    m_Key: skill.behead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258227
+    m_Key: skill.behead.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258228
+    m_Key: skill.brand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258229
+    m_Key: skill.brand.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258230
+    m_Key: skill.lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258231
+    m_Key: skill.lamp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258232
+    m_Key: skill.lampTwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258233
+    m_Key: skill.lampTwo.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258234
+    m_Key: skill.wick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258235
+    m_Key: skill.wick.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258236
+    m_Key: skill.mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258237
+    m_Key: skill.mound.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258238
+    m_Key: skill.pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258239
+    m_Key: skill.pin.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258240
+    m_Key: tag.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258241
+    m_Key: tag.pierce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258242
+    m_Key: tag.behead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258243
+    m_Key: tag.pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258244
+    m_Key: log.lampSet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258245
+    m_Key: log.moundSet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258246
+    m_Key: log.brand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258247
+    m_Key: log.brandedFeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258248
+    m_Key: log.pinned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258249
+    m_Key: reason.cannotLamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258250
+    m_Key: reason.cannotMound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258251
+    m_Key: hud.lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258252
+    m_Key: hud.cancelLamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258253
+    m_Key: hud.mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258254
+    m_Key: hud.cancelMound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258255
+    m_Key: hint.lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258256
+    m_Key: hint.mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258257
+    m_Key: state.lamps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258258
+    m_Key: state.lamps.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258259
+    m_Key: state.mounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258260
+    m_Key: state.mounds.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258261
+    m_Key: state.pinned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258262
+    m_Key: state.pinned.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258263
+    m_Key: state.branded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258264
+    m_Key: state.branded.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036038542258265
+    m_Key: tile.lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429493334016
+    m_Key: role.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499840
+    m_Key: card.unit.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499841
+    m_Key: role.crossbow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499842
+    m_Key: card.unit.crossbow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499843
+    m_Key: role.lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499844
+    m_Key: card.unit.lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499845
+    m_Key: role.headsman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499846
+    m_Key: card.unit.headsman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499847
+    m_Key: role.inquisitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9036429518499848
+    m_Key: card.unit.inquisitor
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
