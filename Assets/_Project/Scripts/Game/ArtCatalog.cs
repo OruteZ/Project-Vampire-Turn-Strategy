@@ -50,6 +50,7 @@ namespace VampireSpawn.Game
         [Tooltip("Sidekick 캐릭터가 스폰이 되었을 때 (맨손 근접)")] public RuntimeAnimatorController spawnAnimator;
         public float unitHeight = 1.5f;
         [Tooltip("잠든 뱀파이어의 관. 색칠 없이 그대로 (docs/art/unit-visuals.md 5)")] public GameObject coffin;
+        [Tooltip("관 열림 박쥐 떼 (docs/art/vfx.md 3 #13). 모습만 빌리고 뿜는 법은 BattleFx 가 정한다")] public GameObject bats;
 
         public UnitLook Look(string key) => Find(allyLooks, key) ?? Find(minionLooks, key);
 

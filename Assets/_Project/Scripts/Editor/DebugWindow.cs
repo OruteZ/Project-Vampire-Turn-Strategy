@@ -10,8 +10,7 @@ namespace VampireSpawn.Editor
 {
     public sealed class DebugWindow : EditorWindow
     {
-        const string PendingKey = "pvs-debug-test-pending", BakedKey = "pvs-debug-drain-baked";
-        static readonly string[] DrainChoices = { "플립북 (C)", "셰이더 (D)" };
+        const string PendingKey = "pvs-debug-test-pending";
 
         [SerializeField] int gold = 1000, clearedCount, testStage, testBranch = 1;
         [SerializeField] bool withBonus, deployAnywhere = true;
@@ -81,23 +80,45 @@ namespace VampireSpawn.Editor
             }
 
             EditorGUILayout.LabelField("VFX", EditorStyles.boldLabel);
-            var baked = EditorGUILayout.Popup(new GUIContent("흡혈 소용돌이", "#161 견주기: 구운 플립북(C) / 실시간 셰이더(D)"), SessionState.GetBool(BakedKey, true) ? 0 : 1, DrainChoices) == 0;
-            SessionState.SetBool(BakedKey, baked);
-            DrainFx.Baked = baked;
+            fxChoice = EditorGUILayout.Popup(new GUIContent("이펙트", "docs/art/vfx.md 3. 표적 = 뱀파이어와 가장 가까운 아군"), fxChoice, Previews.Select(p => p.name).ToArray());
             using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
-                if (GUILayout.Button("흡혈 VFX 보기 (뱀파이어와 가장 가까운 아군)")) PreviewDrain();
+                if (GUILayout.Button("VFX 보기")) PreviewFx(Previews[fxChoice].play);
         }
 
-        static void PreviewDrain()
+        [SerializeField] int fxChoice;
+
+        static Vector3 Body(UnitView u) => u.transform.position + Vector3.up * (u.Height * 0.6f);
+
+        // (target, vampire, art)
+        static readonly (string name, System.Action<UnitView, UnitView, ArtCatalog> play)[] Previews =
+        {
+            ("1·2 흡혈·흡혈 회복", (t, v, a) => { GroundFx.Drain(t.transform.position, v.transform.position, 1.56f); GroundFx.Feed(v.transform.position, 1f); }),
+            ("3 변이", (t, v, a) => BattleFx.Rise(t.transform.position)),
+            ("4 근접 타격", (t, v, a) => BattleFx.MeleeHit(Body(t))),
+            ("5 원거리 타격", (t, v, a) => BattleFx.RangedHit(Body(t))),
+            ("6·15·17·18 흙먼지 (죽음·매장·봉분·증원·문)", (t, v, a) => BattleFx.Earth(t.transform.position)),
+            ("7 큰 피해 (피)", (t, v, a) => { BattleFx.MeleeHit(Body(t)); BattleFx.Wound(Body(t), false); }),
+            ("7 큰 피해 (하수인 뼛가루)", (t, v, a) => { BattleFx.MeleeHit(Body(t)); BattleFx.Wound(Body(t), true); }),
+            ("8 은탄", (t, v, a) => { BattleFx.MeleeHit(Body(v)); BattleFx.SilverHit(Body(v)); }),
+            ("9 비산", (t, v, a) => BattleFx.Splash(Body(t))),
+            ("10 흡혈 실패", (t, v, a) => BattleFx.Repel(v.transform.position, 1f)),
+            ("11 치료", (t, v, a) => BattleFx.Heal(t.transform.position, 1f)),
+            ("12 처형", (t, v, a) => BattleFx.Execute(Body(t))),
+            ("13 관 열림", (t, v, a) => BattleFx.Wake(v.transform.position, a.bats)),
+            ("14 늑대 변신", (t, v, a) => BattleFx.Shift(Body(t))),
+            ("16 달 기욺", (t, v, a) => BattleFx.Rite(t.transform.position)),
+            ("19 함정", (t, v, a) => BattleFx.Trap(t.transform.position)),
+        };
+
+        static void PreviewFx(System.Action<UnitView, UnitView, ArtCatalog> play)
         {
             var view = FindFirstObjectByType<BattleView>();
             var vampire = view != null && view.Battle?.Vampire != null ? view.ViewOf(view.Battle.Vampire.Id) : null;
-            if (vampire == null) { Debug.Log("흡혈 VFX 보기: 뱀파이어가 있는 전투가 아니다"); return; }
+            if (vampire == null) { Debug.Log("VFX 보기: 뱀파이어가 있는 전투가 아니다"); return; }
             var ally = view.Battle.Allies.Select(u => view.ViewOf(u.Id)).Where(v => v != null)
                 .OrderBy(v => (v.transform.position - vampire.transform.position).sqrMagnitude).FirstOrDefault();
-            if (ally == null) { Debug.Log("흡혈 VFX 보기: 아군이 없다"); return; }
-            DrainFx.Drain(ally.transform.position, vampire.transform.position, 1.56f);
-            DrainFx.Feed(vampire.transform.position, 1f);
+            if (ally == null) { Debug.Log("VFX 보기: 아군이 없다"); return; }
+            play(ally, vampire, view.board.art);
         }
 
         // Play mode reloads the domain, so the request crosses it in SessionState; App.Campaign is set once the first scene's Start ran.
