@@ -99,6 +99,7 @@ MonoBehaviour:
   spawnAnimator: {fileID: 22100000, guid: 1fdfeebf2685688439c5272f58b765dd, type: 2}
   unitHeight: 1.8
   coffin: {fileID: 7416434307688326560, guid: bdf4e270f5d02034ab8ecb736e89b28e, type: 3}
+  bats: {fileID: 2688454215405826849, guid: 1ac625c3b27c0f348a524cdd539fd4dd, type: 3}
   ui:
   - {fileID: 21300000, guid: 5190468f75372b34c9ce4e588be76293, type: 3}
   - {fileID: 21300000, guid: e9242b3ca2c03c44e901fbfffe806b73, type: 3}

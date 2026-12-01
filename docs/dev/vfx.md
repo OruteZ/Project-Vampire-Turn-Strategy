@@ -2,19 +2,40 @@
 
 기획: docs/art/vfx.md. 주제 #161.
 
-## 흡혈 (vfx.md 3 #1·#2)
+## 구조
 
-- `Game/DrainFx.cs`: 표적 발밑 바닥에 눕힌 소용돌이 쿼드(지름 2.6, 회복은 3) + 바닥을 따라 표적 → 뱀파이어 피 줄기 쿼드(폭 0.6). 바닥에서 0.05 띄우고 앞뒤 0.15초 흐려진다. 세운 판은 유닛 모델이 뚫고 나와 바닥에 깐다(#161).
-- 셰이더 큐는 `Transparent+20`: 격자 오버레이(`Overlay.shader`, `Transparent+10`)보다 나중에 그려야 칸 채움에 덮이지 않는다.
-- `BattleView`: `Popup Drain` 다음 같은 표적의 `Hit` 에서 `DrainFx.Drain` (0.78 × Pace = 약 1.56초, 타격 대기 + 카메라 흡혈 멈춤), `Popup Feed` 에서 `DrainFx.Feed` (뱀파이어 소용돌이, 약 1초).
-- 셰이더 `Resources/Shaders/`: `DrainVortex`(`_BAKED` 켜면 플립북 `Resources/Vfx/DrainVortex.png` 4×4 16장, 끄면 같은 함수를 실시간), `DrainStream`(흐르는 노이즈 띠, 실시간), 공용 `VfxNoise.hlsl`(노이즈·피 색 띠). 머티리얼은 실행 중 `Resources.Load` 로 만든다.
-- 견주기(#161): 디버그 창 "VFX" > 흡혈 소용돌이 플립북(C) / 셰이더(D), 플레이 중 "흡혈 VFX 보기". 피 줄기는 두 판이 같다(구울 까닭이 없는 단순 노이즈).
+- `Game/BattleFx.cs`: 몸 높이·먼지·연기 이펙트. 이벤트마다 정적 함수 하나(`MeleeHit`, `RangedHit`, `Wound`, `SilverHit`, `Splash`, `Execute`, `Earth`, `Rise`, `Shift`, `Rite`, `Trap`, `Heal`, `Repel`, `Wake`). 이펙트 = `Burst` 값(개수·퍼짐·속도·수명·크기·중력·색·메쉬) 몇 개. 코드로 `ParticleSystem` 을 만들어 한 번 터뜨리고(`stopAction = Destroy`) 시드를 고정한다(vfx.md 1 무작위 없음). 메쉬는 정이십면체(연기·먼지·섬광, 코드에서 만듦)와 내장 정육면체(파편·불티), 셰이더 `Resources/Shaders/FxUnlit`(입자색 × 고정 빛, 면이 보이게).
+- `Burst` 숫자만 고치면 모양이 바뀐다. 새 이펙트는 `Burst` 하나와 함수 한 줄.
+- Synty 프리팹을 빌릴 때는 `Play(burst, at, prefab)`: 프리팹을 띄우고 뿜는 법만 `Burst` 로 덮어쓴다(반복·prewarm·범위를 끔). 지금은 박쥐 `ArtCatalog.bats` = `FX_Bats_01` 하나.
+- `Game/GroundFx.cs`: 바닥에 눕힌 쿼드 셰이더. 흡혈 소용돌이(`DrainVortex`, 지름 2.6, 회복 3) + 피 줄기(`DrainStream`, 폭 0.6), 육각 고리(`GroundRing`, 치료 금빛 2.2, 흡혈 실패 은빛 2.8). 바닥에서 0.05 띄우고 앞뒤 0.15초 흐려진다. 고리는 `_Progress`(0→1)로 퍼진다.
+- 셰이더 큐는 모두 `Transparent+20`: 격자 오버레이(`Overlay.shader`, `Transparent+10`)보다 나중에 그려야 칸 채움에 덮이지 않는다.
+- glsl-studies 에서 옮긴 소용돌이 함수의 고지: `Resources/Shaders/THIRD_PARTY_NOTICES.md`.
 
-## glsl-studies 플립북 굽기 (vfx.md 2 C)
+## BattleView 연결 (vfx.md 3)
 
-1. `tools/vfx/shaders/<이름>.glsl` 에 glsl-studies 셰이더를 옮기고 바닥·배경을 빼 알파를 내보내게 고친다(`uResolution`, `uTime` 만 받는다). 파일 머리에 출처·라이선스.
-2. 메인 트리 `.claude/launch.json` 의 `vfx-bake`(`py -I tools/vfx/serve.py --out <폴더>`, 포트 8766)를 브라우저 창으로 띄운다. launch.json 은 메인 트리 것만 읽히고 git 에 없다(경로는 작업 트리 절대경로).
-3. `http://localhost:8766/bake.html?src=shaders/<이름>.glsl&out=<이름>.png&frames=16&cols=4&size=256&loop=3` 을 연다. 화면 맨 위에 `saved <경로>` 가 뜨면 끝.
-4. 임포트 설정: 밉맵 끔, Clamp (칸 경계 번짐 방지).
-- 고지: 옮긴 코드는 `tools/vfx/THIRD_PARTY_NOTICES.md` 에 glsl-studies MIT 와 그 셰이더가 쓴 조각의 고지를 둔다.
-- 함정: 2D 캔버스를 거쳐 PNG 로 저장하므로 알파가 아주 낮은 픽셀은 색이 조금 뭉개진다. 지금 소용돌이는 가장자리가 또렷해 문제없다.
+| 이벤트 | 이펙트 |
+|---|---|
+| `Popup Drain` 다음 같은 표적의 `Hit` | `GroundFx.Drain` (0.78 × Pace) |
+| `Popup Feed` / `Heal` / `DrainFailed` | `GroundFx.Feed` / `BattleFx.Heal` / `BattleFx.Repel` (0.5 × Pace) |
+| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
+| `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
+| `Rose` | `BattleFx.Rise` (검붉은 안개) |
+| `Shifted` | `BattleFx.Shift` |
+| `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |
+| `MoonChanged` | 바로 앞 `Popup Bury` 의 장의사에 `BattleFx.Rite` |
+
+- 죽은 유닛도 공격자·표적의 편·칸·종류를 알아야 해서 `BattleView.models` 에 뷰를 만들 때의 `Unit` 을 둔다(죽어도 지우지 않음).
+- 공격자 없는 `Hit` 판정: `striker` = 마지막으로 친 유닛, 걷기가 나오면 0. `striker` 가 비산(`Ability.Splash`)이면 비산, 아니면 함정.
+- 입자는 실시간 초로 돈다(재생 배속 `speed`·`Pace` 를 따르지 않는다). 바닥 판은 `Wait()` 로 늘어난다.
+
+## 확인하는 법
+
+- 디버그 창(도구 모음 > 디버그 창) "VFX" > 이펙트 고르고, 플레이 중 전투에서 "VFX 보기". 표적은 뱀파이어와 가장 가까운 아군.
+- 에이전트 스크린샷: 이펙트가 0.2~1.4초라 eval 한 번(약 1.7초)이면 끝난다. 게임이 `Time.timeScale` 을 1 로 되돌리므로 느리게 할 수 없다. 이펙트를 띄우는 eval 안에서 `WaitForSeconds(t)` 뒤 `EditorApplication.isPaused = true` 하는 코루틴을 걸고, 멈춘 뒤 `vu.sh shot`, 다시 `isPaused = false`.
+- 이벤트 재생 경로는 리플렉션으로 `BattleView.Play(BattleEvent, true)` 를 코루틴으로 부른다.
+
+## 함정
+
+- Synty FX 프리팹은 환경용이라(수명 5~30초, 범위 3~20칸, prewarm) 그대로 띄우면 판 전체에 깔린다.
+- 입자 정점색은 Unity 가 리니어 공간에서 이미 바꿔 준다. 셰이더에서 `GammaToLinearSpace` 를 또 하면 거의 검게 나온다. 바닥 판(쿼드)의 셰이더 안 색 상수는 감마라 바꿔야 한다.
+- 에디터에서 `GetComponent<T>()` 는 없을 때 가짜 null 을 돌려줘 `??` 가 안 먹는다. `TryGetComponent`.

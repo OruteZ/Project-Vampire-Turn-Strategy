@@ -1,0 +1,174 @@
+using UnityEngine;
+
+namespace VampireSpawn.Game
+{
+    // One short low-poly particle burst per battle event (docs/art/vfx.md 3). A fixed seed keeps the same event looking the same (vfx.md 1).
+    public static class BattleFx
+    {
+        enum Spread { Ball, Up, Ground }
+
+        readonly struct Burst
+        {
+            public readonly int Count;
+            public readonly Spread Spread;
+            public readonly float Radius, Speed, Life, Size, Gravity, EndSize;
+            public readonly Color Color;
+            public readonly bool Puff;
+
+            public Burst(int count, Spread spread, float radius, float speed, float life, float size, float gravity, Color color, bool puff, float endSize = -1f)
+            {
+                Count = count; Spread = spread; Radius = radius; Speed = speed; Life = life; Size = size; Gravity = gravity; Color = color; Puff = puff;
+                EndSize = endSize >= 0f ? endSize : puff ? 1.5f : 0f;
+            }
+        }
+
+        // vfx.md 1 colour promise: blood dark red, silver/heal white and pale gold, earth grey-brown.
+        static readonly Color White = new Color(1f, 1f, 1f, 0.9f), Spark = new Color(1f, 0.85f, 0.45f), Grit = new Color(0.3f, 0.25f, 0.2f), Soil = new Color(0.45f, 0.4f, 0.33f, 0.75f),
+            Blood = new Color(0.45f, 0.03f, 0.05f), BloodFog = new Color(0.32f, 0.02f, 0.05f, 0.8f), Bone = new Color(0.85f, 0.82f, 0.72f, 0.85f),
+            Silver = new Color(0.88f, 0.93f, 1f, 0.95f), Gold = new Color(1f, 0.88f, 0.55f), Acid = new Color(0.5f, 0.65f, 0.12f),
+            Soot = new Color(0.15f, 0.12f, 0.15f, 0.7f), Ash = new Color(0.55f, 0.55f, 0.58f, 0.75f), Incense = new Color(0.82f, 0.8f, 0.76f, 0.45f),
+            Iron = new Color(0.5f, 0.5f, 0.53f);
+
+        static readonly Burst Flash = new Burst(4, Spread.Ball, 0.05f, 1f, 0.18f, 0.6f, 0f, White, true);
+        static readonly Burst Sparks = new Burst(8, Spread.Ball, 0.1f, 4f, 0.35f, 0.14f, 1.5f, Spark, false);
+        static readonly Burst Chips = new Burst(8, Spread.Ball, 0.1f, 3f, 0.45f, 0.18f, 1.5f, Grit, false);
+        static readonly Burst Gore = new Burst(12, Spread.Ball, 0.1f, 3.5f, 0.5f, 0.12f, 2f, Blood, false);
+        static readonly Burst BoneDust = new Burst(7, Spread.Ball, 0.15f, 1.2f, 0.6f, 0.35f, 0.2f, Bone, true);
+        static readonly Burst SilverFlash = new Burst(4, Spread.Ball, 0.05f, 1.2f, 0.22f, 0.7f, 0f, Silver, true);
+        static readonly Burst SilverSparks = new Burst(10, Spread.Up, 0.15f, 3.5f, 0.6f, 0.1f, -0.3f, Gold, false);
+        static readonly Burst Droplets = new Burst(10, Spread.Ball, 0.1f, 2.5f, 0.5f, 0.2f, 2f, Acid, true, 0.5f);
+        static readonly Burst DarkSmoke = new Burst(8, Spread.Ball, 0.2f, 0.9f, 0.9f, 0.55f, -0.1f, Soot, true);
+        static readonly Burst Dust = new Burst(9, Spread.Ground, 0.3f, 1.4f, 0.7f, 0.38f, 0f, Soil, true);
+        static readonly Burst BigDust = new Burst(14, Spread.Ground, 0.5f, 2f, 0.9f, 0.5f, 0f, Soil, true);
+        static readonly Burst Smoke = new Burst(10, Spread.Ball, 0.3f, 1f, 0.8f, 0.6f, -0.1f, Ash, true);
+        static readonly Burst Fumes = new Burst(7, Spread.Up, 0.3f, 0.5f, 1.4f, 0.3f, -0.15f, Incense, true);
+        static readonly Burst Mist = new Burst(12, Spread.Ground, 0.3f, 0.5f, 1.2f, 0.55f, -0.35f, BloodFog, true);
+        static readonly Burst Motes = new Burst(8, Spread.Up, 0.35f, 0.8f, 1f, 0.14f, -0.4f, Gold, true, 1f);
+        static readonly Burst Shards = new Burst(7, Spread.Up, 0.1f, 3f, 0.45f, 0.13f, 2f, Iron, false);
+        static readonly Burst Bats = new Burst(8, Spread.Up, 0.3f, 2.5f, 1.4f, 0.6f, -0.2f, Color.white, false, 1f);
+
+        const float RingSize = 2.2f, RepelSize = 2.8f;
+
+        public static void MeleeHit(Vector3 body) { Play(Flash, body); Play(Sparks, body); }
+        public static void RangedHit(Vector3 body) => Play(Chips, body);
+        public static void Wound(Vector3 body, bool bones) => Play(bones ? BoneDust : Gore, body);
+        public static void SilverHit(Vector3 body) { Play(SilverFlash, body); Play(SilverSparks, body); }
+        public static void Splash(Vector3 body) => Play(Droplets, body);
+        public static void Execute(Vector3 body) => Play(DarkSmoke, body);
+        public static void Earth(Vector3 feet) => Play(Dust, feet);
+        public static void Rise(Vector3 feet) => Play(Mist, feet);
+        public static void Shift(Vector3 body) => Play(Smoke, body);
+        public static void Rite(Vector3 feet) => Play(Fumes, feet);
+        public static void Trap(Vector3 feet) { Play(Shards, feet + Vector3.up * 0.2f); Play(Dust, feet); }
+        public static void Heal(Vector3 feet, float seconds) { GroundFx.Ring(feet, RingSize, seconds, Gold); Play(Motes, feet); }
+        public static void Repel(Vector3 feet, float seconds) => GroundFx.Ring(feet, RepelSize, seconds, Silver);
+
+        public static void Wake(Vector3 feet, GameObject bats)
+        {
+            Play(BigDust, feet);
+            if (bats != null) Play(Bats, feet + Vector3.up * 0.5f, bats);
+        }
+
+        static Material material;
+        static Mesh chunk, puff;
+
+        // prefab: borrow a Synty effect's look (material, texture animation) and replace its looping ambient emission with this burst.
+        static void Play(in Burst b, Vector3 at, GameObject prefab = null)
+        {
+            var go = prefab != null ? Object.Instantiate(prefab) : new GameObject("BattleFx");
+            go.transform.SetPositionAndRotation(at, Quaternion.identity);
+            if (!go.TryGetComponent<ParticleSystem>(out var ps)) ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.loop = false;
+            main.prewarm = false;
+            main.duration = 0.1f;
+            main.startDelay = 0f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(b.Life * 0.7f, b.Life);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(b.Speed * 0.5f, b.Speed);
+            main.startSize3D = false;
+            main.startSize = new ParticleSystem.MinMaxCurve(b.Size * 0.7f, b.Size);
+            main.startColor = b.Color;
+            main.gravityModifier = b.Gravity;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            main.maxParticles = b.Count;
+            main.stopAction = ParticleSystemStopAction.Destroy;
+            ps.useAutoRandomSeed = false;
+            ps.randomSeed = 7;
+
+            var emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.rateOverDistance = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)b.Count) });
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.radius = b.Radius;
+            shape.position = Vector3.zero;
+            shape.scale = Vector3.one;
+            switch (b.Spread)
+            {
+                case Spread.Ball: shape.shapeType = ParticleSystemShapeType.Sphere; shape.rotation = Vector3.zero; break;
+                case Spread.Up: shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 30f; shape.rotation = new Vector3(-90f, 0f, 0f); break;
+                default: shape.shapeType = ParticleSystemShapeType.Circle; shape.rotation = new Vector3(90f, 0f, 0f); break;
+            }
+
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            fade.color = g;
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, b.Puff ? 0.7f : 1f, 1f, b.EndSize));
+            var velocity = ps.velocityOverLifetime;
+            velocity.enabled = false;
+            var noise = ps.noise;
+            noise.enabled = false;
+
+            if (prefab == null)
+            {
+                main.startRotation3D = true;
+                main.startRotationX = main.startRotationY = main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                var r = go.GetComponent<ParticleSystemRenderer>();
+                r.renderMode = ParticleSystemRenderMode.Mesh;
+                if (chunk == null) chunk = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                if (material == null) material = new Material(Resources.Load<Shader>("Shaders/FxUnlit"));
+                r.mesh = b.Puff ? Puff() : chunk;
+                r.sharedMaterial = material;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            ps.Play(true);
+        }
+
+        // Icosahedron with flat facets: the low-poly puff for smoke, dust and flashes.
+        static Mesh Puff()
+        {
+            if (puff != null) return puff;
+            var t = (1f + Mathf.Sqrt(5f)) / 2f;
+            var v = new[]
+            {
+                new Vector3(-1, t, 0), new Vector3(1, t, 0), new Vector3(-1, -t, 0), new Vector3(1, -t, 0),
+                new Vector3(0, -1, t), new Vector3(0, 1, t), new Vector3(0, -1, -t), new Vector3(0, 1, -t),
+                new Vector3(t, 0, -1), new Vector3(t, 0, 1), new Vector3(-t, 0, -1), new Vector3(-t, 0, 1),
+            };
+            int[] f = { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+                3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
+            var verts = new Vector3[f.Length];
+            var tris = new int[f.Length];
+            for (var i = 0; i < f.Length; i += 3)
+            {
+                Vector3 a = v[f[i]].normalized * 0.5f, b = v[f[i + 1]].normalized * 0.5f, c = v[f[i + 2]].normalized * 0.5f;
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), a + b + c) < 0f) (b, c) = (c, b);
+                verts[i] = a; verts[i + 1] = b; verts[i + 2] = c;
+                tris[i] = i; tris[i + 1] = i + 1; tris[i + 2] = i + 2;
+            }
+            puff = new Mesh { name = "FxPuff", vertices = verts, triangles = tris };
+            puff.RecalculateNormals();
+            return puff;
+        }
+    }
+}

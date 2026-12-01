@@ -1,12 +1,10 @@
-// Blood vortex on a camera-facing quad (docs/art/vfx.md 4). _BAKED samples the flipbook baked from
-// tools/vfx/shaders/drain_vortex.glsl, otherwise the same function runs live.
+// Blood vortex on a quad laid on the ground (docs/art/vfx.md 4).
 // Derived from glsl-studies vfx_stylized/04 (Copyright (c) 2026 Gökay Aydoğan, MIT) and
-// Hash without Sine (Copyright (c)2014 David Hoskins, MIT). Notices: tools/vfx/THIRD_PARTY_NOTICES.md
+// Hash without Sine (Copyright (c)2014 David Hoskins, MIT). Notices: THIRD_PARTY_NOTICES.md
 Shader "VampireSpawn/DrainVortex"
 {
     Properties
     {
-        _MainTex ("Flipbook", 2D) = "white" {}
         _Fade ("Fade", Range(0, 1)) = 1
     }
     SubShader
@@ -21,10 +19,8 @@ Shader "VampireSpawn/DrainVortex"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_local _ _BAKED
             #include "UnityCG.cginc"
             #include "VfxNoise.hlsl"
-            sampler2D _MainTex;
             float _Fade;
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -49,16 +45,8 @@ Shader "VampireSpawn/DrainVortex"
 
             float4 frag(v2f i) : SV_Target
             {
-                float phase = frac(_Time.y / 3.0);
-            #if _BAKED
-                float frame = floor(phase * 16.0);
-                float2 cell = float2(fmod(frame, 4.0), 3.0 - floor(frame / 4.0));
-                float4 c = tex2D(_MainTex, (cell + i.uv) / 4.0);
-            #else
-                float4 c = vortex((i.uv * 2.0 - 1.0) * 2.2, phase * 6.28318530718);
-                c.rgb = GammaToLinearSpace(c.rgb);
-            #endif
-                return float4(c.rgb, c.a * _Fade);
+                float4 c = vortex((i.uv * 2.0 - 1.0) * 2.2, frac(_Time.y / 3.0) * 6.28318530718);
+                return float4(GammaToLinearSpace(c.rgb), c.a * _Fade);
             }
             ENDHLSL
         }
