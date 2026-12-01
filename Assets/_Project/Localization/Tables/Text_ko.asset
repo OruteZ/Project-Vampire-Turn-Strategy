@@ -3948,6 +3948,15 @@ MonoBehaviour:
       \uB0AB\uC9C0 \uBABB\uD55C\uB2E4."
     m_Metadata:
       m_Items: []
+  - m_Id: 9050208750858240
+    m_Localized: "{0:josa(\uC640|\uACFC)} {1:josa(\uC774|\uAC00)} \uC790\uB9AC\uB97C
+      \uBC14\uAFE8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9050208796995584
+    m_Localized: "\uC790\uB9AC\uB97C \uBC14\uAFC0 \uC218 \uC5C6\uB2E4"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

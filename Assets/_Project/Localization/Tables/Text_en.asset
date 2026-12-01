@@ -3683,6 +3683,14 @@ MonoBehaviour:
     m_Localized: A vampire it hits cannot heal by its next feeding.
     m_Metadata:
       m_Items: []
+  - m_Id: 9050208750858240
+    m_Localized: '{0} and {1} swap places.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9050208796995584
+    m_Localized: These two cannot swap places
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

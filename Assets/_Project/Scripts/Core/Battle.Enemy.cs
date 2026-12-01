@@ -87,7 +87,7 @@ namespace VampireSpawn.Core
             foreach (var u in units)
             {
                 if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Pinned = false; u.Branded = false; }
-                else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; }
+                else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; u.Swapped = false; }
             }
             if (CheckEnd(dawn: true)) return;
             Turn++;

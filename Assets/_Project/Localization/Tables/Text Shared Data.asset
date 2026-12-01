@@ -3163,6 +3163,14 @@ MonoBehaviour:
     m_Key: card.unit.inquisitor
     m_Metadata:
       m_Items: []
+  - m_Id: 9050208750858240
+    m_Key: log.swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9050208796995584
+    m_Key: reason.cannotSwap
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

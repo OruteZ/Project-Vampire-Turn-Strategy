@@ -107,6 +107,7 @@ namespace VampireSpawn.Core
                 }
                 if (co != null && Battle.CanBury(sel, co)) return After(Battle.Bury(sel.Id, co.Id));
                 if (u != null && u.Side == Side.Enemy && !u.Asleep && Battle.InRange(sel, sel.Pos, u.Pos)) return After(Battle.Attack(sel.Id, u.Id));
+                if (Battle.CanSwap(sel, u)) return After(Battle.Swap(sel.Id, u.Id));
                 if (!sel.Moved && u == null && co == null && Battle.Reach(sel).ContainsKey(h)) return After(Battle.Move(sel.Id, h));
             }
             if (u != null && u.Side == Side.Ally) { Selected = u.Acted ? (int?)null : u.Id; Inspect(u); Mode = SelectMode.Act; }
@@ -234,6 +235,7 @@ namespace VampireSpawn.Core
             {
                 if (!sel.Moved && !sel.Acted)
                     o.AddRange(b.Reach(sel).Keys.Where(h => h != sel.Pos).Select(h => new MarkedHex(Mark.Move, h)));
+                o.AddRange(b.Allies.Where(a => b.CanSwap(sel, a)).Select(a => new MarkedHex(Mark.Move, a.Pos)));
                 if (!sel.Acted)
                 {
                     if (Mode == SelectMode.Execute)

@@ -38,6 +38,7 @@ namespace VampireSpawn.Core
         public int TrapsLaid { get; internal set; }
         public int LampsSet { get; internal set; }
         public int MoundsHeaped { get; internal set; }
+        public bool Swapped { get; internal set; }
         // Until the end of the next enemy phase (docs/content/units.md "해금 템포와 새 병종" 2).
         public bool Branded { get; internal set; }
         public bool Pinned { get; internal set; }
@@ -239,8 +240,9 @@ namespace VampireSpawn.Core
             return CorpseAt(h) != null ? Occupant.Corpse : Occupant.Empty;
         }
 
+        // A swap already spent part of the move (docs/systems/turn.md 1).
         public Dictionary<Hex, int> Reach(Unit u) =>
-            Board.Reachable(u.Pos, u.Mov, u.Side, OccupantAt).ToDictionary(r => r.hex, r => r.steps);
+            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, OccupantAt).ToDictionary(r => r.hex, r => r.steps);
 
         public bool InDeploy(Hex h) => Reinforcing ? zone.Contains(h) && Board.InBounds(h) && Board.Walkable(h) : Board.InBounds(h) && Board.At(h) == Terrain.Deploy;
 
@@ -451,8 +453,8 @@ namespace VampireSpawn.Core
             var reach = Reach(u);
             if (to == u.Pos || OccupantAt(to) != Occupant.Empty || !reach.TryGetValue(to, out var steps))
                 return CommandResult.Rejected(new Message("reason.cannotReach"));
-            undo.Push((u.Id, u.Pos, u.MovedDist, fired.ToArray(), log.ToArray()));
-            u.MovedDist = steps;
+            Remember(u);
+            u.MovedDist += steps;
             u.Moved = true;
             Walk(u, to);
             Fire(t => t.Kind == TriggerKind.Reach && t.Hexes.Contains(to));
@@ -460,24 +462,61 @@ namespace VampireSpawn.Core
             return Done();
         }
 
-        // docs/ui/battle-hud.md 3-8: what a move changed, newest last. Any other player action clears it.
-        readonly Stack<(int Id, Hex From, int Dist, string[] Fired, LogEntry[] Log)> undo = new Stack<(int, Hex, int, string[], LogEntry[])>();
+        // docs/systems/turn.md 1: two unmoved allies side by side trade hexes; each spends one step of its move.
+        public bool CanSwap(Unit u, Unit o) => u != null && o != null && u != o && Phase == Phase.Player && Fresh(u) && Fresh(o)
+            && Hex.Distance(u.Pos, o.Pos) == 1;
+
+        static bool Fresh(Unit u) => u.Role == Role.Ally && !u.Moved && !u.Acted && !u.Swapped && u.MovedDist == 0;
+
+        public CommandResult Swap(int id, int otherId)
+        {
+            if (!Begin(Phase.Player, out var no)) return no;
+            var u = Find(id);
+            var o = Find(otherId);
+            if (!CanSwap(u, o)) return CommandResult.Rejected(new Message("reason.cannotSwap"));
+            Remember(u, o);
+            var (a, b) = (u.Pos, o.Pos);
+            foreach (var (x, to, from) in new[] { (u, b, a), (o, a, b) })
+            {
+                x.Pos = to;
+                x.MovedDist = 1;
+                x.Swapped = true;
+                x.Moved = x.Mov <= 1;
+                Emit(BattleEvent.Walk(x.Id, new[] { to }, from));
+            }
+            Say(new Message("log.swap", u.Name, o.Name), "h");
+            Fire(t => t.Kind == TriggerKind.Reach && (t.Hexes.Contains(a) || t.Hexes.Contains(b)));
+            CheckEnd();
+            return Done();
+        }
+
+        // docs/ui/battle-hud.md 3-8: what a move or swap changed, newest last. Any other player action clears it.
+        readonly Stack<(Unit[] Was, string[] Fired, LogEntry[] Log)> undo = new Stack<(Unit[], string[], LogEntry[])>();
+
+        void Remember(params Unit[] us) => undo.Push((us.Select(x => new Unit
+        {
+            Id = x.Id, Pos = x.Pos, MovedDist = x.MovedDist, Moved = x.Moved, Swapped = x.Swapped,
+        }).ToArray(), fired.ToArray(), log.ToArray()));
 
         public bool CanUndo => Phase == Phase.Player && undo.Count > 0;
 
-        public int? UndoUnit => CanUndo ? undo.Peek().Id : (int?)null;
+        public int? UndoUnit => CanUndo ? undo.Peek().Was[0].Id : (int?)null;
 
         public CommandResult UndoMove()
         {
             if (!Begin(Phase.Player, out var no)) return no;
             if (undo.Count == 0) return CommandResult.Rejected(new Message("reason.cannotMove"));
-            var (id, from, dist, was, said) = undo.Pop();
-            var u = Find(id);
-            u.Pos = from;
-            u.MovedDist = dist;
-            u.Moved = false;
+            var (was, fire, said) = undo.Pop();
+            foreach (var w in was)
+            {
+                var u = Find(w.Id);
+                u.Pos = w.Pos;
+                u.MovedDist = w.MovedDist;
+                u.Moved = w.Moved;
+                u.Swapped = w.Swapped;
+            }
             fired.Clear();
-            fired.UnionWith(was);
+            fired.UnionWith(fire);
             log.Clear();
             log.AddRange(said);
             return Done();
