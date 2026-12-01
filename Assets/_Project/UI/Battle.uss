@@ -273,6 +273,9 @@
 .head-mov > .icon { width: 20px; height: 20px; margin: 0 1px; }
 .head-mov > Label { font-size: 26px; -unity-font-style: bold; color: #c8304a; margin-right: 1px; }
 .head-target { position: absolute; left: 20px; width: 32px; height: 32px; }
+/* battle-hud.md 3-7 9 (#128): move and action still left. */
+.head-ready { position: absolute; left: 36px; translate: -50% 0; padding: 2px 5px; flex-direction: row; align-items: center; background-color: rgba(18, 19, 26, 0.85); border-radius: 6px; }
+.head-ready > .icon { width: 26px; height: 26px; margin: 0 1px; }
 /* ui-style.md 8-1 8 (#150 F): enemy bars end in small diamonds (11 across, 6 on screen), a spawn bar carries a fang at its left end (22, 12 on screen). */
 .head-spike { position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; rotate: 45deg; background-color: #c8304a; border-width: 1px; border-color: rgba(18, 19, 26, 0.85); }
 .head-spike.left { left: -10px; }
