@@ -171,6 +171,13 @@ namespace VampireSpawn.Game
             for (var i = shown; i < icons.Count; i++) icons[i].enabled = false;
             if (moon != null && moon.Target is Hex t && !moon.Safe) lines.Dashed(Center(moon.Vampire), Center(t), 2f * Scale, MoonBlood, 4f * Scale, 4f * Scale);
             LineOffFx();
+            // ui-style.md 8-2: the way the selected ally would walk to the hovered move cell.
+            if (session.MovePath(hover) is List<Hex> path)
+                for (var i = 1; i < path.Count; i++)
+                {
+                    lines.Segment(Center(path[i - 1]), Center(path[i]), 4f * Scale, Ally);
+                    lines.Fill(Center(path[i]), (i == path.Count - 1 ? 0.25f * R : 2f) * Scale, Ally);
+                }
             if (hover is Hex hv && session.Battle.Board.InBounds(hv)) Hexagon(Center(hv), HoverCell);
             if (drop is Hex d && session.Battle.Board.InBounds(d)) Hexagon(Center(d), session.Battle.InDeploy(d) ? DropIn : DropOut);
             lines.Apply(mesh);

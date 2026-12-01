@@ -7,6 +7,7 @@ On the player turn an ally spends its move in as many parts as it likes: a move 
 - Part of the move spent: `MovedDist` grows, `Moved` stays false, fewer move cells.
 - All spent: `Moved` true, no move cells, the action bar's move slot is dim; the unit can still act.
 - Acted with steps left: `Moved` true.
+- Path preview: hovering a move cell draws the way there (ui-style.md 8-2); `Session.MovePath(hex)` is the rule and returns null off a move cell. Hover with `$V click <x> <y> move`, then `$V shot`.
 
 ## How to get to it (user POV)
 

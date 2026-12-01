@@ -279,6 +279,17 @@ namespace VampireSpawn.Core
             return (sel.Pos, h, wall == null ? AimBlock.None : AimBlock.Wall, wall);
         }
 
+        // docs/art/ui-style.md 8-2: the hexes the selected ally would walk to the hovered move cell, its own first.
+        public List<Hex> MovePath(Hex? hover)
+        {
+            var sel = SelectedUnit;
+            if (!(hover is Hex h) || sel == null || sel.Moved || Mode != SelectMode.Act || Battle.Phase != Phase.Player) return null;
+            if (h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
+            var path = Battle.Board.PathTo(sel.Pos, h, sel.Side, Battle.OccupantAt);
+            path.Insert(0, sel.Pos);
+            return path;
+        }
+
         // docs/art/ui-style.md 8-6 6: every cell within the selected ranged ally's reach from where it stands, walls included.
         public IEnumerable<Hex> RangeCells()
         {

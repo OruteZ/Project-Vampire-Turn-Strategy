@@ -62,6 +62,23 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void HoveringAMoveCellShowsTheWayThere()
+        {
+            var s = new BattleSession(Start(Open, new Placement("scout", 3, 5), new Placement("pspear", 3, 6)));
+            Assert.IsNull(s.MovePath(new Hex(3, 3)), "nothing selected");
+            s.Click(new Hex(3, 5));
+            CollectionAssert.AreEqual(new[] { new Hex(3, 5), new Hex(3, 4), new Hex(3, 3) }, s.MovePath(new Hex(3, 3)));
+            Assert.IsNull(s.MovePath(new Hex(3, 6)), "an ally stands there");
+            Assert.IsNull(s.MovePath(new Hex(3, 0)), "too far");
+            Assert.IsNull(s.MovePath(null));
+            s.Click(new Hex(3, 3));
+            CollectionAssert.AreEqual(new[] { new Hex(3, 3), new Hex(3, 2) }, s.MovePath(new Hex(3, 2)), "from where it stands now");
+            Assert.IsNull(s.MovePath(new Hex(3, 1)), "one step left");
+            s.Toggle(SelectMode.Execute);
+            Assert.IsNull(s.MovePath(new Hex(3, 2)), "execute mode");
+        }
+
+        [Test]
         public void RoughGroundIsFreeOnlyAsTheFirstStepOfTheTurn()
         {
             var map = Open.ToArray();
