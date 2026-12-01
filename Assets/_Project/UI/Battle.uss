@@ -28,11 +28,11 @@
 /* ---------- corners ---------- */
 /* battle-hud.md 3-4, 3-6 (#166 B): the #153 mock's plate, cells, ring and icons as SVG (UI/Bar). Fixed px, never a percentage:
    that shrank the bar with the larger HUD sizes (#150 C2·C4). The plate sits 10 from the bottom so the tab over it ends at 374, inside the camera's free 380. */
-.action-bar { position: absolute; left: 50%; width: 2126px; margin-left: -1063px; bottom: 10px; height: 273px; background-image: url("Bar/plate.svg"); -unity-background-scale-mode: stretch-to-fill; }
-/* Cells run from 120 px into the plate; undo sits past the sixth (1518). */
-.action-row { position: absolute; left: 50%; margin-left: -943px; bottom: 44px; height: 204px; flex-direction: row; align-items: center; }
+.action-bar { position: absolute; left: 50%; width: 1891px; margin-left: -945px; bottom: 10px; height: 273px; background-image: url("Bar/plate.svg"); -unity-background-scale-mode: stretch-to-fill; }
+/* Cells run from 120 px into the plate. */
+.action-row { position: absolute; left: 50%; margin-left: -825px; bottom: 44px; height: 204px; flex-direction: row; align-items: center; }
 /* 244 holds the 225 circle and the mock's two outer rings; its centre is 222 in from the plate's right end. */
-.end-turn { position: absolute; left: 50%; bottom: 24px; width: 244px; height: 244px; margin-left: 719px; justify-content: center; align-items: center; background-image: url("Bar/ring.svg"); -unity-background-scale-mode: scale-to-fit; }
+.end-turn { position: absolute; left: 50%; bottom: 24px; width: 244px; height: 244px; margin-left: 602px; justify-content: center; align-items: center; background-image: url("Bar/ring.svg"); -unity-background-scale-mode: scale-to-fit; }
 .end-turn.hot { background-image: url("Bar/ring-hot.svg"); }
 .end-turn.disabled { opacity: 0.5; }
 .end-turn.deploy { bottom: 40px; width: 176px; height: 176px; margin-left: -88px; }
@@ -209,7 +209,7 @@
 .spike.right { right: -10px; }
 .corner-badge { position: absolute; left: -6px; top: -6px; width: 24px; height: 24px; }
 /* battle-hud.md 3-4 8 (#166 B): the picked ally on a tab joined to the plate's top edge; it grows up when a warning line is added. */
-.bar-tab { position: absolute; left: 50%; margin-left: -958px; bottom: 279px; max-width: 1916px; padding: 0 29px; background-color: rgba(22, 24, 34, 0.97); border-width: 4.5px 4.5px 0 4.5px; border-color: #6f6778; }
+.bar-tab { position: absolute; left: 50%; margin-left: -840px; bottom: 279px; max-width: 1681px; padding: 0 29px; background-color: rgba(22, 24, 34, 0.97); border-width: 4.5px 4.5px 0 4.5px; border-color: #6f6778; }
 .bar-tab-row { height: 95px; }
 .bar-tab-row > * { margin-right: 33px; flex-shrink: 0; }
 .bar-tab-row > *:last-child { margin-right: 0; }
@@ -238,7 +238,6 @@
 .bi-lamp { background-image: url("Bar/lamp.svg"); }
 .bi-mound { background-image: url("Bar/mound.svg"); }
 .bi-bury { background-image: url("Bar/bury.svg"); }
-.bi-undo { background-image: url("Bar/undo.svg"); }
 .bi-hp { background-image: url("Bar/hp.svg"); }
 .bi-def { background-image: url("Bar/def.svg"); }
 .bi-rng { background-image: url("Bar/rng.svg"); }
@@ -251,7 +250,6 @@
 .slot-key { position: absolute; left: -13px; top: -13px; min-width: 51px; height: 51px; padding: 0 11px; margin: 0; font-size: 31px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); border-width: 2.7px; border-color: #6f6778; border-radius: 7px; -unity-text-align: middle-center; }
 .slot-count { position: absolute; left: 50%; bottom: -13px; translate: -50% 0; height: 51px; padding: 0 11px; margin: 0; font-size: 31px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); border-width: 2.7px; border-color: #6f6778; border-radius: 7px; -unity-text-align: middle-center; white-space: nowrap; }
 .slot-count.empty { color: #c8304a; }
-.slot.undo { position: absolute; left: 50%; margin-left: 455px; margin-right: 0; bottom: 44px; }
 .slot:hover { background-image: url("Bar/slot-hover.svg"); }
 .slot.on { translate: 0 -14px; background-image: url("Bar/slot-on.svg"); }
 .slot.disabled { opacity: 0.35; }

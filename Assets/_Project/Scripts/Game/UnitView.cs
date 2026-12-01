@@ -196,13 +196,6 @@ namespace VampireSpawn.Game
             if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(name);
         }
 
-        readonly System.Collections.Generic.Stack<Quaternion> facingBeforeWalk = new System.Collections.Generic.Stack<Quaternion>();
-
-        // battle-hud.md 3-8: an undone move puts the unit back facing the way it did before the walk.
-        public void WalkStarts() { if (model != null) facingBeforeWalk.Push(model.rotation); }
-
-        public void FaceBack() { if (model != null && facingBeforeWalk.Count > 0) model.rotation = facingBeforeWalk.Pop(); }
-
         public void Face(Vector3 worldTarget)
         {
             if (model == null) return;

@@ -320,9 +320,7 @@ namespace VampireSpawn.Game.Screens
             if (!st.Demo && b.Phase != Phase.Deploy && b.Phase != Phase.Over)
             {
                 var armed = st.Armed == Arm.Restart;
-                var undo = Row(Kit.Icon.Undo, Loc.T(armed ? "battle.restartConfirm" : "battle.restart"), a.Restart, armed, !st.EnemyPlaying);
-                // The kit has one circular arrow and undo (Z) uses it; restart turns it the other way.
-                undo.style.scale = new Scale(new Vector3(-1f, 1f, 1f));
+                Row(Kit.Icon.Restart, Loc.T(armed ? "battle.restartConfirm" : "battle.restart"), a.Restart, armed, !st.EnemyPlaying);
                 var redeploy = st.Armed == Arm.Redeploy;
                 Row(Kit.Icon.Pop, Loc.T(redeploy ? "battle.redeployConfirm" : "over.redeploy"), a.BackToDeploy, redeploy, !st.EnemyPlaying);
             }
@@ -795,7 +793,7 @@ namespace VampireSpawn.Game.Screens
         static readonly Dictionary<string, string> BarIcons = new Dictionary<string, string>
         {
             [Kit.Icon.Mov] = "mov", [Kit.Icon.Atk] = "atk", [Kit.Icon.Wait] = "wait", [Kit.Icon.Dead] = "skull", [Kit.Icon.Heal] = "heal",
-            [Kit.Icon.Target] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound", [Kit.Icon.Undo] = "undo",
+            [Kit.Icon.Target] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound",
         };
 
         static (string, Color) Warning(Battle b, Unit o)
@@ -881,11 +879,10 @@ namespace VampireSpawn.Game.Screens
             var row = E(root, "action-row");
             foreach (var x in BattleScreen.Slots(s, a))
             {
-                // Undo (key -1) keeps one place past the six action cells, whatever the unit can do.
-                var slot = E(x.Key < 0 ? root : row, "slot" + (x.Key < 0 ? " undo" : "") + (x.On ? " on" : ""), true);
+                var slot = E(row, x.On ? "slot on" : "slot", true);
                 BarIcon(slot, BarIcons[x.Icon], x.Color);
                 Tip(slot, x.Label, 200);
-                L(slot, x.Hotkey ?? x.Key.ToString(), "slot-key");
+                L(slot, x.Key.ToString(), "slot-key");
                 if (x.Count != null) L(slot, x.Count, x.Ready ? "slot-count" : "slot-count empty");
                 Click(slot, x.Act, x.Ready);
             }

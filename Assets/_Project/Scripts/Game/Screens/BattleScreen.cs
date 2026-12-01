@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Undo, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail;
         public Action<string> DetailKind;
@@ -63,8 +63,6 @@ namespace VampireSpawn.Game.Screens
     public sealed class ActionSlot
     {
         public int Key;
-        // Shown instead of Key when the slot has a letter key (undo is Z).
-        public string Hotkey;
         public string Icon, Label;
         public UnityEngine.Color Color;
         public Action Act;
@@ -175,7 +173,6 @@ namespace VampireSpawn.Game.Screens
                 Add(6, Kit.Icon.Mound, Ui.Steel, Loc.T(mound ? "hud.cancelMound" : "hud.mound"), a.Mound, left > 0, mound);
                 list[list.Count - 1].Count = left + "/" + Battle.MoundsHeld;
             }
-            list.Add(new ActionSlot { Key = -1, Hotkey = "Z", Icon = Kit.Icon.Undo, Color = Ui.Steel, Label = Loc.T("hud.act.undo"), Act = a.Undo, Ready = s.Battle.CanUndo });
             return list;
         }
 
