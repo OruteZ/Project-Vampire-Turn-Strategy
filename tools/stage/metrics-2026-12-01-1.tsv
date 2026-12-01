@@ -1,0 +1,600 @@
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear1+parcher5		Wiped	0	6	13	0	0	0	0	1	2	9	0	0	13	13	0	13
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear2+parcher4		Wiped	0	6	12	0	0	0	0	2	3	8	0	0	12	12	0	12
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	1	9	0	0	11	11	0	11
+s1	pspear4+parcher2		Wiped	0	6	11	0	0	0	0	1	3	8	0	0	11	11	0	11
+s1	pspear4+parcher2		Wiped	0	6	11	0	0	0	0	1	3	8	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear1+parcher5		Wiped	0	6	13	0	0	0	0	1	2	9	0	0	13	13	0	13
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	1	9	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	1	9	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	1	9	0	0	11	11	0	11
+s1	pspear1+parcher5		Wiped	0	6	13	0	0	0	0	1	2	9	0	0	13	13	0	13
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear5+parcher1		Wiped	0	6	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s1	pspear2+parcher4		Wiped	0	6	12	0	0	0	0	2	3	8	0	0	12	12	0	12
+s1	pspear3+parcher3		Wiped	0	6	12	0	0	0	0	2	4	8	0	0	12	12	0	12
+s10	shield2+pspear10		Wiped	0	12	20	0	0	0	0	2	8	14	0	0	20	20	0	20
+s10	scout3+pspear2+doctor3		Wiped	0	8	22	0	10	8	0	3	8	14	0	0	22	22	0	22
+s10	gravedigger2+shield2+pspear3+doctor1	pspear_hp	cap	0	0	31	0	5	0	0	0	25	0	0	3	30	30	0	30
+s10	shield3+doctor3+parcher2	shield_hp,parcher_mov	Wiped	0	8	20	0	8	0	0	2	4	14	0	0	20	20	0	20
+s10	shield5+scout2	shield_def	Wiped	0	7	20	0	0	6	0	2	6	15	0	0	20	20	0	20
+s10	shield2+sword5		Wiped	0	7	18	0	0	0	0	2	8	14	0	0	18	18	0	18
+s10	pspear2+scout6	pspear_pike,scout_mov	Wiped	0	8	18	0	0	15	0	2	6	14	0	0	18	18	0	18
+s10	gravedigger3+archer4		cap	0	0	31	0	0	0	0	0	27	0	0	4	30	30	0	30
+s10	gravedigger3+scout2+doctor1+archer1	scout_satchel	cap	0	0	31	0	2	5	0	0	27	0	0	4	30	30	0	30
+s10	gravedigger1+pspear1+sword3+doctor2	pspear_pike	Wiped	0	6	19	3	5	0	1	1	6	19	0	2	19	19	0	19
+s10	sword3+doctor3+parcher2	sword_atk	Wiped	0	8	17	0	7	0	0	2	5	14	0	0	17	17	0	17
+s10	gravedigger1+pspear2+scout2+doctor3	gravedigger_twice,scout_barbs	Slain	1	5	26	4	19	6	0	1	7	0	0	2	26	26	0	26
+s10	gravedigger1+shield3+archer2+parcher2	gravedigger_twice,shield_big,parcher_mov	Wiped	0	8	20	2	0	0	0	2	5	14	0	2	20	20	0	20
+s10	gravedigger3+pspear8	gravedigger_twice	cap	0	4	31	0	0	0	0	0	23	0	0	5	30	30	0	30
+s10	shield3+parcher2+archer3	shield_big,parcher_ambush,archer_rng	Slain	1	2	16	0	0	0	0	1	5	13	0	0	16	16	0	16
+s10	sword2+doctor3+parcher4	parcher_mov	Wiped	0	9	14	0	1	0	0	2	6	13	0	0	14	14	0	14
+s10	shield2+sword3+pspear4	shield_hp,sword_def	Wiped	0	9	19	0	0	0	0	2	8	14	0	0	19	19	0	19
+s10	sword1+doctor2+parcher8	sword_def,parcher_mov	Wiped	0	11	17	0	3	0	0	2	5	13	0	0	17	17	0	17
+s10	scout1+pspear6+parcher6	scout_satchel,parcher_mov	Wiped	0	13	19	0	0	4	0	3	5	14	0	0	19	19	0	19
+s10	shield1+scout4+parcher4	shield_def,scout_mov	Wiped	0	9	21	0	0	9	0	3	8	13	0	0	21	21	0	21
+s10	shield1+parcher2+archer5	shield_hp,parcher_ambush	Wiped	0	8	19	0	0	0	0	3	7	13	0	0	19	19	0	19
+s10	gravedigger2+sword1+archer3+parcher2	sword_def,archer_atk	cap	0	0	31	0	0	0	0	0	26	0	0	3	30	30	0	30
+s10	gravedigger3+doctor4	gravedigger_rite	cap	0	0	31	0	15	0	0	0	17	0	0	4	30	30	0	30
+s10	gravedigger1+shield3+pspear3+parcher3		Wiped	0	10	20	1	0	0	0	2	5	16	0	2	20	20	0	20
+s10	gravedigger2+doctor3+parcher4	parcher_rng	cap	0	1	31	0	0	0	0	0	25	0	0	4	30	30	0	30
+s10	shield2+pspear3+doctor2+parcher3	shield_hp,pspear_pike,parcher_rng	Wiped	0	10	22	0	5	0	0	3	5	14	0	0	22	22	0	22
+s10	pspear3+doctor5	pspear_pike	Wiped	0	8	16	0	10	0	0	2	6	14	0	0	16	16	0	16
+s10	shield1+scout5+doctor1	shield_def	Wiped	0	7	20	0	4	15	0	2	8	14	0	0	20	20	0	20
+s10	shield2+sword3+scout1+parcher2	shield_def,sword_cleave,scout_satchel,parcher_ambush	Wiped	0	8	21	0	0	4	0	2	7	14	0	0	21	21	0	21
+s10	shield1+sword1+doctor3+parcher3	shield_big	Wiped	0	8	16	0	3	0	0	2	5	14	0	0	16	16	0	16
+s11	shield1+pspear1+parcher11	parcher_ambush	Held	1	12	10	0	0	0	0	1	2	10	0	0	10	10	0	10
+s11	sword3+scout1+lamp2+archer2	scout_satchel	Overrun	0	7	8	0	0	4	0	0	1	0	2	0	8	8	0	8
+s11	shield1+pspear3+scout2+archer2	shield_big,scout_mov	Overrun	0	5	8	0	0	6	0	0	1	0	0	0	8	8	0	8
+s11	scout6+archer1		Wiped	0	7	10	0	0	16	0	1	1	10	0	0	10	10	0	10
+s11	shield2+pspear10	shield_big,pspear_pike	Held	1	11	10	0	0	0	0	0	3	0	0	0	10	10	0	10
+s11	sword2+lamp2+doctor3+archer1	doctor_mov,archer_atk	Wiped	0	8	7	0	2	0	0	0	3	0	2	0	7	7	0	7
+s11	sword3+doctor2+parcher4	doctor_mov,parcher_mov	Overrun	0	9	8	0	4	0	0	0	2	0	0	0	8	8	0	8
+s11	shield4+sword3	shield_hp,sword_cleave	Overrun	0	6	10	0	0	0	0	0	3	0	0	0	10	10	0	10
+s11	gravedigger2+pspear2+parcher8	gravedigger_rite,parcher_rng	Held	1	9	10	0	0	0	0	1	1	0	0	4	10	10	0	10
+s11	gravedigger3+pspear3+lamp3+parcher2	parcher_ambush	Overrun	0	6	9	0	0	0	0	0	4	0	3	4	9	9	0	9
+s11	lamp4+doctor4+parcher2	doctor_def,parcher_mov	Wiped	0	10	9	0	8	0	0	0	3	0	4	0	9	9	0	9
+s11	scout3+doctor2+archer1+parcher2	scout_mov,doctor_def,archer_atk,parcher_ambush	Overrun	0	7	10	0	5	7	0	1	1	10	0	0	10	10	0	10
+s11	shield1+sword2+lamp2+doctor3	shield_big	Overrun	0	7	8	0	5	0	0	0	3	0	2	0	8	8	0	8
+s11	lamp10+archer2	archer_rng	Wiped	0	12	10	0	0	0	0	0	1	0	9	0	10	10	0	10
+s11	shield3+scout1+pspear6	shield_big,scout_satchel,pspear_pike	Held	1	9	10	0	0	3	0	0	3	0	0	0	10	10	0	10
+s11	pspear13+parcher1	pspear_pike,parcher_mov	Wiped	0	14	10	0	0	0	0	1	3	0	0	0	10	10	0	10
+s11	gravedigger3+sword4		Held	1	6	10	0	0	0	0	1	5	0	0	6	10	10	0	10
+s11	shield6+lamp2	shield_def	Held	1	6	10	0	0	0	0	0	3	0	2	0	10	10	0	10
+s11	shield3+sword3+archer1	sword_cleave,archer_bane	Wiped	0	7	9	0	0	0	0	0	1	0	0	0	9	9	0	9
+s11	gravedigger2+shield2+lamp2+doctor2	gravedigger_mov,shield_big	Overrun	0	5	10	0	5	0	0	0	4	0	2	4	10	10	0	10
+s11	shield1+lamp1+parcher11	parcher_rng	Overrun	0	10	10	0	0	0	0	1	2	0	1	0	10	10	0	10
+s11	pspear1+sword6	sword_cleave	Wiped	0	7	8	0	0	0	0	0	3	0	0	0	8	8	0	8
+s11	gravedigger1+pspear3+sword3+lamp3	gravedigger_mov,pspear_formation	Overrun	0	9	9	0	0	0	0	0	3	0	3	1	9	9	0	9
+s11	scout4+archer3		Wiped	0	7	10	0	0	11	0	1	1	10	0	0	10	10	0	10
+s11	lamp1+doctor3+parcher7		Overrun	0	10	8	0	6	0	0	0	2	0	1	0	8	8	0	8
+s11	pspear8+doctor3	pspear_formation,doctor_heal	Overrun	0	8	10	0	11	0	0	1	3	0	0	0	10	10	0	10
+s11	sword1+pspear6+parcher6	parcher_ambush	Wiped	0	13	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s11	gravedigger2+sword3+lamp3	sword_def	Overrun	0	5	9	0	0	0	0	0	4	0	3	3	9	9	0	9
+s11	shield1+doctor2+archer3+parcher2	archer_bane,parcher_ambush	Overrun	0	5	8	0	3	0	0	0	1	0	0	0	8	8	0	8
+s11	pspear11+doctor1+parcher1	doctor_def	Overrun	0	12	9	0	4	0	0	0	3	0	0	0	9	9	0	9
+s12	scout3+lamp1+parcher7	lamp_two	EscortFell	0	5	14	0	0	8	0	2	5	10	2	0	14	14	0	14
+s12	gravedigger1+scout3+sword2+parcher2	sword_def	EscortFell	0	3	9	0	0	7	0	1	3	0	0	2	9	9	0	9
+s12	shield6+scout1	scout_mov	EscortFell	0	1	9	0	0	3	0	0	2	0	0	0	9	9	0	9
+s12	knight1+gravedigger2+pspear3+scout2	gravedigger_mov,pspear_pike	cap	0	0	31	0	0	5	0	0	30	0	0	4	30	30	0	30
+s12	knight2+gravedigger1+sword3		EscortFell	0	4	19	1	0	0	0	1	3	15	0	2	19	19	0	19
+s12	pspear2+doctor6	pspear_hp,doctor_mov	Wiped	0	8	17	0	22	0	0	2	2	13	0	0	17	17	0	17
+s12	gravedigger2+sword3+parcher4	gravedigger_mov,sword_atk,parcher_mov	EscortFell	0	2	7	0	0	0	0	0	2	0	0	2	7	7	0	7
+s12	pspear13	pspear_formation	EscortFell	0	3	9	0	0	0	0	0	2	0	0	0	9	9	0	9
+s12	knight2+scout3+parcher1	scout_satchel	EscortFell	0	2	9	0	0	9	0	1	4	0	0	0	9	9	0	9
+s12	scout2+archer5		EscortFell	0	6	12	0	0	2	0	2	1	9	0	0	12	12	0	12
+s12	scout5+archer2	archer_rng	Wiped	0	7	14	0	0	10	0	2	0	9	0	0	14	14	0	14
+s12	knight1+shield2+lamp3+doctor2	lamp_hp,doctor_mov	EscortFell	0	7	27	0	35	0	0	3	2	13	3	0	27	27	0	27
+s12	sword3+parcher8	parcher_ambush	EscortFell	0	10	14	0	0	0	0	3	2	10	0	0	14	14	0	14
+s12	scout2+pspear6+archer2	scout_barbs,pspear_pike,archer_atk	EscortFell	0	1	9	0	0	5	0	1	2	0	0	0	9	9	0	9
+s12	shield3+scout1+sword3	shield_big,scout_satchel,sword_def	Wiped	0	6	16	0	0	4	1	1	4	12	0	0	16	16	0	16
+s12	pspear11+parcher2	pspear_hp,parcher_ambush	EscortFell	0	4	10	0	0	0	0	1	2	0	0	0	10	10	0	10
+s12	gravedigger6+parcher1	gravedigger_rite,parcher_mov	cap	0	0	31	0	0	0	0	0	30	0	0	8	30	30	0	30
+s12	gravedigger3+shield2+sword1+parcher1	gravedigger_twice,shield_hp,parcher_rng	cap	0	0	31	0	0	0	0	0	26	0	0	4	30	30	0	30
+s12	shield2+pspear9+lamp1		EscortFell	0	5	11	0	0	0	0	1	2	0	1	0	11	11	0	11
+s12	pspear2+parcher11	pspear_hp,parcher_rng	EscortFell	0	5	13	0	0	0	0	2	1	9	0	0	13	13	0	13
+s12	knight1+gravedigger5		cap	0	0	31	0	0	0	0	0	30	0	0	9	30	30	0	30
+s12	pspear2+doctor6		EscortFell	0	6	17	0	19	0	0	2	2	13	0	0	17	17	0	17
+s12	scout3+doctor3+parcher2	doctor_def	EscortFell	0	4	16	0	9	9	0	2	4	10	0	0	16	16	0	16
+s12	scout1+pspear8+doctor2	pspear_formation,doctor_mov	cap	0	1	31	0	30	3	0	1	10	11	0	0	30	30	0	30
+s12	shield2+sword2+archer3	sword_cleave,archer_rng	EscortFell	0	6	12	0	0	0	0	2	0	9	0	0	12	12	0	12
+s12	sword2+lamp5+parcher5	lamp_two	EscortFell	0	4	7	0	0	0	0	0	2	0	7	0	7	7	0	7
+s12	scout2+archer3+parcher4	scout_barbs	EscortFell	0	5	13	0	0	4	0	2	1	9	0	0	13	13	0	13
+s12	gravedigger3+scout2+parcher4	gravedigger_twice,scout_barbs,parcher_ambush	cap	0	0	31	0	0	2	0	0	30	0	0	4	30	30	0	30
+s12	scout2+archer5	scout_satchel	EscortFell	0	6	13	0	0	2	0	2	1	9	0	0	13	13	0	13
+s12	shield2+scout3+lamp4	lamp_two	EscortFell	0	8	18	0	0	7	0	2	4	11	8	0	18	18	0	18
+s13	scout7+lamp1		Wiped	0	8	13	0	0	17	0	2	3	11	1	0	13	13	0	13
+s13	knight3+gravedigger3		cap	0	1	31	0	0	0	0	0	22	0	0	6	30	30	0	30
+s13	knight2+pspear2+scout2+crossbow2	knight_def,scout_barbs	Wiped	0	8	13	0	0	6	0	1	2	11	0	0	13	13	0	13
+s13	shield2+scout1+crossbow3+archer2	scout_mov,archer_rng	Wiped	0	8	11	0	0	3	0	1	2	11	0	0	11	11	0	11
+s13	gravedigger2+shield2+doctor1+archer3	shield_hp,archer_bane	Wiped	0	8	16	0	3	0	0	0	3	0	0	4	16	16	0	16
+s13	shield2+sword1+parcher10	parcher_rng	Wiped	0	13	14	0	0	0	0	2	0	10	0	0	14	14	0	14
+s13	scout3+lamp8+doctor1	doctor_def	Wiped	0	12	16	0	2	7	0	1	2	13	8	0	16	16	0	16
+s13	gravedigger2+crossbow2+doctor3+parcher1	gravedigger_rite,parcher_ambush	Wiped	0	8	13	0	0	0	0	0	4	0	0	4	13	13	0	13
+s13	pspear6+scout4+archer1	pspear_formation	Wiped	0	11	13	0	0	10	0	2	2	11	0	0	13	13	0	13
+s13	scout6+archer2	scout_barbs	Wiped	0	8	13	0	0	13	0	2	3	11	0	0	13	13	0	13
+s13	shield3+scout2+parcher6	shield_hp,scout_mov,parcher_rng	Wiped	0	11	14	0	0	5	0	2	0	10	0	0	14	14	0	14
+s13	pspear1+lamp15	pspear_formation	Wiped	0	16	12	0	0	0	0	0	2	0	12	0	12	12	0	12
+s13	knight1+shield2+pspear9	knight_hp,pspear_formation	Wiped	0	12	12	0	0	0	0	2	2	10	0	0	12	12	0	12
+s13	knight2+shield5	knight_charge,shield_big	Wiped	0	7	13	0	0	0	0	1	3	13	0	0	13	13	0	13
+s13	pspear15+parcher1	pspear_hp,parcher_ambush	Wiped	0	16	19	0	0	0	0	3	2	10	0	0	19	19	0	19
+s13	sword1+pspear10+doctor2	sword_atk	Wiped	0	13	16	0	13	0	0	2	2	11	0	0	16	16	0	16
+s13	pspear2+lamp14	pspear_formation,lamp_hp	Wiped	0	16	22	0	0	0	0	0	4	0	13	0	22	22	0	22
+s13	knight1+sword1+pspear9+lamp2	lamp_hp	Wiped	0	13	13	0	0	0	0	2	2	11	2	0	13	13	0	13
+s13	knight1+pspear7+crossbow3	knight_charge,pspear_formation	Wiped	0	11	11	0	0	0	0	1	1	11	0	0	11	11	0	11
+s13	pspear14+lamp2		Wiped	0	15	12	0	0	0	1	1	2	10	2	0	12	12	0	12
+s13	pspear13+lamp1+parcher2	pspear_hp	Wiped	0	16	18	0	0	0	0	3	2	10	1	0	18	18	0	18
+s13	doctor6+archer2	doctor_heal	Wiped	0	8	8	0	3	0	0	0	2	0	0	0	8	8	0	8
+s13	gravedigger3+shield3+sword1+parcher2	shield_hp	Wiped	0	9	15	0	0	0	0	1	2	0	0	4	15	15	0	15
+s13	knight2+shield3+lamp4	lamp_two	Wiped	0	9	14	0	0	0	0	1	2	13	7	0	14	14	0	14
+s13	sword2+scout2+lamp1+archer3	lamp_two	Wiped	0	8	10	0	0	6	0	1	2	10	2	0	10	10	0	10
+s13	shield2+sword2+pspear2+doctor3	sword_def,pspear_pike,doctor_heal	Wiped	0	9	15	0	11	0	0	2	2	12	0	0	15	15	0	15
+s13	gravedigger2+scout2+crossbow3+parcher2	scout_satchel,parcher_ambush	Slain	1	5	13	2	0	7	0	1	1	0	0	1	13	13	0	13
+s13	shield3+pspear1+sword3+parcher3	pspear_formation	Wiped	0	10	11	0	0	0	0	1	1	10	0	0	11	11	0	11
+s13	gravedigger2+pspear2+parcher10	gravedigger_mov	Wiped	0	14	13	2	0	0	0	1	2	0	0	4	13	13	0	13
+s13	shield1+scout7	shield_big,scout_mov	Wiped	0	8	13	0	0	16	0	1	3	11	0	0	13	13	0	13
+s14	shield3+doctor5	doctor_heal	Wiped	0	8	21	0	23	0	0	2	3	14	0	0	21	21	0	21
+s14	gravedigger3+sword3+scout1+archer1	sword_def,archer_bane	cap	0	7	31	2	0	3	0	1	18	16	0	6	30	30	0	30
+s14	gravedigger1+shield3+scout1+hunter2	shield_hp,scout_mov	Wiped	0	7	23	0	0	3	0	1	3	11	0	2	23	23	0	23
+s14	gravedigger3+pspear6+doctor2	gravedigger_rite,pspear_pike,doctor_mov	cap	0	5	31	5	32	0	0	1	7	0	0	3	30	30	0	30
+s14	knight2+lamp4+archer3	lamp_hp,archer_atk	Slain	1	5	16	0	0	0	0	0	4	0	4	0	16	16	0	16
+s14	sword3+pspear6+hunter1+parcher1	sword_atk,pspear_formation,parcher_rng	Wiped	0	11	18	0	0	0	0	2	3	12	0	0	18	18	0	18
+s14	knight1+shield2+pspear1+scout4	shield_big,scout_barbs	Wiped	0	8	19	0	0	12	0	2	4	12	0	0	19	19	0	19
+s14	pspear4+crossbow3+archer3		Wiped	0	10	15	0	0	0	0	2	2	11	0	0	15	15	0	15
+s14	doctor6+archer2	doctor_def,archer_atk	Wiped	0	8	20	0	12	0	0	2	6	12	0	0	20	20	0	20
+s14	gravedigger3+pspear3+lamp1+hunter1+parcher3	gravedigger_rite	cap	0	9	31	3	0	0	0	1	16	19	1	5	30	30	0	30
+s14	hunter2+crossbow3+doctor2	crossbow_rng,doctor_heal	Wiped	0	7	16	0	4	0	0	1	1	15	0	0	16	16	0	16
+s14	crossbow2+doctor6	doctor_mov	Wiped	0	8	14	0	18	0	0	1	2	0	0	0	14	14	0	14
+s14	shield1+sword1+pspear12	sword_def	Wiped	0	14	21	0	0	0	0	3	3	12	0	0	21	21	0	21
+s14	hunter2+crossbow1	crossbow_atk	Wiped	0	3	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s14	scout2+hunter2+crossbow2+archer1	archer_bane	Wiped	0	7	14	0	0	6	0	1	4	11	0	0	14	14	0	14
+s14	gravedigger3+doctor5		cap	0	0	31	0	48	0	0	0	4	0	0	5	30	30	0	30
+s14	knight1+gravedigger2+doctor3+archer1	doctor_heal	Wiped	0	7	15	1	5	0	0	2	4	0	0	4	15	15	0	15
+s14	gravedigger6+crossbow1+doctor1	crossbow_rng	cap	0	0	31	0	0	0	0	0	30	0	0	10	30	30	0	30
+s14	gravedigger6+pspear3		cap	0	0	31	0	0	0	0	0	30	0	0	9	30	30	0	30
+s14	shield3+hunter2+parcher4	shield_big	Wiped	0	9	14	0	0	0	0	1	1	11	0	0	14	14	0	14
+s14	shield4+scout1+lamp4+archer1	lamp_hp	Wiped	0	10	20	0	0	3	0	2	3	13	4	0	20	20	0	20
+s14	sword1+lamp2+crossbow3+parcher6		Wiped	0	12	16	0	0	0	0	1	4	11	2	0	16	16	0	16
+s14	shield3+pspear4+crossbow3	pspear_pike	Wiped	0	10	19	0	0	0	0	2	5	12	0	0	19	19	0	19
+s14	gravedigger4+pspear4+lamp1+parcher3	lamp_wick,parcher_ambush	cap	0	10	31	2	0	0	0	2	11	15	1	6	30	30	0	30
+s14	shield7+parcher2	shield_def	Wiped	0	9	29	0	0	0	0	2	5	15	0	0	29	29	0	29
+s14	shield3+scout2+doctor3	shield_big,doctor_def	Wiped	0	8	22	0	21	6	0	2	3	15	0	0	22	22	0	22
+s14	gravedigger3+scout2+doctor3		cap	0	6	31	4	24	6	0	2	8	28	0	6	30	30	0	30
+s14	gravedigger2+shield2+sword3+pspear2	gravedigger_mov,shield_def,sword_atk	Wiped	0	9	18	0	0	0	0	1	4	11	0	4	18	18	0	18
+s14	scout3+parcher10	parcher_ambush	Wiped	0	13	22	0	0	7	0	4	1	11	0	0	22	22	0	22
+s14	hunter2+crossbow2+parcher6	parcher_rng	Wiped	0	10	17	0	0	0	0	2	3	10	0	0	17	17	0	17
+s15	shield3+doctor5	doctor_heal	Overrun	0	5	7	0	5	0	0	0	3	0	0	0	7	7	0	7
+s15	gravedigger3+sword3+scout1+archer1	sword_def,archer_bane	Overrun	0	4	8	0	0	3	0	1	3	0	0	5	8	8	0	8
+s15	gravedigger1+shield3+scout1+hunter2	shield_hp,scout_mov,hunter_bane	Overrun	0	3	7	0	0	3	0	0	3	0	0	2	7	7	0	7
+s15	knight2+pspear8+crossbow1	knight_def,pspear_hp	Overrun	0	4	7	0	0	0	0	0	3	0	0	0	7	7	0	7
+s15	shield2+sword3+lamp1+archer2	shield_hp,sword_cleave,lamp_hp	Overrun	0	3	7	0	0	0	0	0	2	0	1	0	7	7	0	7
+s15	shield1+scout3+lamp1+crossbow3	lamp_wick	Overrun	0	3	7	0	0	9	0	0	3	0	1	0	7	7	0	7
+s15	knight2+shield1+pspear2+hunter2	shield_big,hunter_ward	Overrun	0	3	7	0	0	0	0	0	3	0	0	0	7	7	0	7
+s15	knight2+pspear3+scout2+parcher2	knight_charge,pspear_formation	Overrun	0	5	8	0	0	6	0	1	3	0	0	0	8	8	0	8
+s15	shield7+scout1	shield_big,scout_mov	Overrun	0	3	9	0	0	3	0	0	3	0	0	0	9	9	0	9
+s15	scout2+hunter2+doctor1+crossbow2	hunter_bane	Overrun	0	4	7	0	0	5	0	0	2	0	0	0	7	7	0	7
+s15	crossbow2+doctor4+parcher4	crossbow_rng,doctor_mov,parcher_mov	Overrun	0	3	7	0	4	0	0	0	2	0	0	0	7	7	0	7
+s15	lamp3+hunter2+crossbow1	lamp_two,crossbow_reload	Overrun	0	3	7	0	0	0	0	0	2	0	5	0	7	7	0	7
+s15	pspear8+archer3+parcher2	pspear_hp,archer_rng,parcher_ambush	Overrun	0	4	9	0	0	0	0	1	1	9	0	0	9	9	0	9
+s15	scout2+archer3+parcher6	scout_mov	Overrun	0	3	7	0	0	4	0	0	2	0	0	0	7	7	0	7
+s15	knight2+hunter2+crossbow1	hunter_ward,crossbow_reload	Overrun	0	2	6	0	0	0	0	0	2	0	0	0	6	6	0	6
+s15	knight2+scout2+hunter1+doctor1	hunter_bane	Overrun	0	3	7	0	3	6	0	0	2	0	0	0	7	7	0	7
+s15	gravedigger6+crossbow1+doctor1	crossbow_rng	Overrun	0	4	9	0	1	0	0	0	4	0	0	12	9	9	0	9
+s15	gravedigger6+pspear3		Overrun	0	2	9	0	0	0	0	0	3	0	0	10	9	9	0	9
+s15	shield3+hunter2+parcher4	shield_big	Overrun	0	4	7	0	0	0	0	0	2	0	0	0	7	7	0	7
+s15	sword3+scout1+crossbow2+doctor2	scout_mov	Overrun	0	2	7	0	6	3	0	0	2	0	0	0	7	7	0	7
+s15	shield1+lamp5+crossbow4+parcher1		Overrun	0	5	7	0	0	0	0	0	3	0	5	0	7	7	0	7
+s15	shield3+pspear4+crossbow3	pspear_pike	Overrun	0	3	7	0	0	0	0	0	3	0	0	0	7	7	0	7
+s15	gravedigger4+pspear4+lamp1+parcher3	lamp_wick,parcher_ambush	Overrun	0	6	8	0	0	0	0	1	3	0	1	5	8	8	0	8
+s15	shield7+parcher2	shield_def	Overrun	0	4	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s15	shield3+scout2+doctor3	shield_big,doctor_def	Overrun	0	1	7	0	7	6	0	0	3	0	0	0	7	7	0	7
+s15	gravedigger3+scout2+doctor3		Overrun	0	3	7	0	3	6	0	0	4	0	0	6	7	7	0	7
+s15	gravedigger2+shield2+sword3+pspear2	gravedigger_mov,shield_def,sword_atk	Overrun	0	2	7	0	0	0	0	0	3	0	0	2	7	7	0	7
+s15	scout3+parcher10	parcher_ambush	Overrun	0	5	9	0	0	6	0	1	2	9	0	0	9	9	0	9
+s15	hunter2+crossbow2+parcher6	crossbow_reload,parcher_ambush	Overrun	0	5	9	0	0	0	0	1	2	9	0	0	9	9	0	9
+s15	crossbow1+doctor7		Overrun	0	8	7	0	2	0	0	0	3	0	0	0	7	7	0	7
+s16	shield3+doctor5	shield_big	Wiped	0	8	17	0	20	0	0	1	2	16	0	0	17	17	0	17
+s16	sword3+hunter2+doctor2+parcher1	sword_def,doctor_def	Wiped	0	8	17	0	6	0	0	2	4	12	0	0	17	17	0	17
+s16	knight3+crossbow1+doctor3	crossbow_atk,doctor_mov	Wiped	0	7	15	0	9	0	0	2	2	12	0	0	15	15	0	15
+s16	gravedigger1+doctor7	gravedigger_mov,doctor_heal	Wiped	0	8	14	0	19	0	0	0	3	0	0	2	14	14	0	14
+s16	gravedigger6+doctor2+parcher1	gravedigger_rite,doctor_mov,parcher_mov	cap	0	3	31	2	19	0	0	1	11	0	0	11	30	30	0	30
+s16	sword1+pspear11+hunter1+parcher1	sword_atk,hunter_ward	Wiped	0	14	18	0	0	0	0	3	5	12	0	0	18	18	0	18
+s16	headsman2+archer1+parcher11	parcher_ambush	Wiped	0	14	19	0	0	0	0	4	4	11	0	0	19	19	0	19
+s16	gravedigger2+pspear3+lamp4+archer3	archer_rng	Slain	1	4	14	1	0	0	0	1	5	0	3	2	14	14	0	14
+s16	hunter1+crossbow5+parcher3	crossbow_reload,parcher_ambush	Wiped	0	9	18	0	0	0	0	3	6	12	0	0	18	18	0	18
+s16	shield1+pspear2+parcher13	parcher_ambush	Wiped	0	16	24	0	0	0	0	6	6	11	0	0	24	24	0	24
+s16	shield2+scout2+hunter2+archer1	shield_big,scout_mov,hunter_mov	Wiped	0	7	17	0	0	6	0	2	3	12	0	0	17	17	0	17
+s16	knight3+shield1+lamp6	knight_def,shield_def,lamp_two	Wiped	0	10	21	0	0	0	0	0	3	0	12	0	21	21	0	21
+s16	pspear15+parcher2	parcher_ambush	Wiped	0	17	19	0	0	0	0	4	4	10	0	0	19	19	0	19
+s16	scout1+archer7	archer_atk	Slain	1	2	12	0	0	3	0	1	7	11	0	0	12	12	0	12
+s16	gravedigger3+doctor1+crossbow4	doctor_def,crossbow_reload	Wiped	0	8	16	2	5	0	0	2	3	0	0	6	16	16	0	16
+s16	knight1+scout3+hunter1+doctor2	hunter_bane	Wiped	0	7	12	0	0	9	0	2	2	11	0	0	12	12	0	12
+s16	headsman3+crossbow1+doctor4	crossbow_rng	Wiped	0	7	14	0	12	0	1	1	0	12	0	0	14	14	0	14
+s16	gravedigger7+pspear3	pspear_formation	cap	0	2	31	0	0	0	0	0	22	0	0	12	30	30	0	30
+s16	crossbow3+archer2+parcher7		Wiped	0	12	19	0	0	0	0	4	5	12	0	0	19	19	0	19
+s16	gravedigger3+shield1+headsman3+pspear2		Wiped	0	9	17	4	0	0	0	2	3	0	0	6	17	17	0	17
+s16	headsman5+scout1+pspear5		Wiped	0	11	17	0	0	3	0	2	4	13	0	0	17	17	0	17
+s16	gravedigger3+doctor3+crossbow2+parcher1	gravedigger_rite,parcher_ambush	Wiped	0	9	19	2	10	0	0	1	2	19	0	6	19	19	0	19
+s16	shield2+doctor3+archer2+parcher3	shield_big,doctor_heal,archer_rng	Wiped	0	10	20	0	10	0	0	3	2	12	0	0	20	20	0	20
+s16	knight2+gravedigger2+shield2+pspear3	knight_def,shield_hp,pspear_formation	Wiped	0	9	20	2	0	0	0	2	2	17	0	4	20	20	0	20
+s16	knight1+gravedigger3+crossbow1+archer3	archer_rng	Wiped	0	8	18	4	0	0	0	2	4	12	0	6	18	18	0	18
+s16	knight4+gravedigger1+lamp3		Wiped	0	8	18	0	0	0	0	0	5	0	3	2	18	18	0	18
+s16	pspear15+parcher2	pspear_hp	Wiped	0	17	26	0	0	0	0	5	4	11	0	0	26	26	0	26
+s16	hunter2+crossbow2+doctor3		Wiped	0	7	14	0	6	0	0	2	3	12	0	0	14	14	0	14
+s16	crossbow2+doctor6	crossbow_atk	Wiped	0	8	18	0	14	0	0	1	1	16	0	0	18	18	0	18
+s16	knight3+shield3+archer1	knight_charge	Wiped	0	7	18	0	0	0	0	2	0	13	0	0	18	18	0	18
+s17	shield2+doctor2+parcher8	parcher_mov	Wiped	0	12	14	0	6	0	0	3	1	10	0	0	14	14	0	14
+s17	inquisitor2+shield2+parcher3	parcher_ambush	Wiped	0	7	12	0	0	0	0	1	2	11	0	0	12	12	0	12
+s17	shield1+sword2+pspear3+hunter1+crossbow2	hunter_mov,crossbow_rng	Wiped	0	9	12	0	0	0	0	2	1	9	0	0	12	12	0	12
+s17	gravedigger2+hunter1+crossbow3+archer1	gravedigger_twice,hunter_mov,crossbow_atk,archer_rng	Wiped	0	7	13	3	0	0	0	2	2	13	0	4	13	13	0	13
+s17	sword3+scout3+archer2	archer_atk	Wiped	0	7	12	0	0	7	1	2	4	10	0	0	12	12	0	12
+s17	inquisitor1+pspear10+parcher3	pspear_formation	Wiped	0	13	13	0	0	0	1	1	4	10	0	0	13	13	0	13
+s17	headsman2+pspear3+parcher9	pspear_formation	Wiped	0	13	12	0	0	0	1	2	3	9	0	0	12	12	0	12
+s17	pspear4+crossbow3+doctor3	pspear_pike,doctor_heal	Wiped	0	10	13	0	14	0	0	2	1	10	0	0	13	13	0	13
+s17	knight1+inquisitor1+shield2+scout3	knight_charge,shield_hp,scout_barbs	Wiped	0	7	14	0	0	8	0	1	1	11	0	0	14	14	0	14
+s17	inquisitor2+headsman2+shield1+doctor2	headsman_cleave,shield_big,doctor_mov	Wiped	0	6	14	0	19	0	1	1	2	12	0	0	14	14	0	14
+s17	inquisitor1+headsman3+doctor3	headsman_cleave	Wiped	0	6	13	0	18	0	1	0	2	12	0	0	13	13	0	13
+s17	pspear8+hunter2+parcher2	pspear_hp,hunter_bane,parcher_ambush	Wiped	0	12	14	0	0	0	0	3	3	9	0	0	14	14	0	14
+s17	scout3+archer5	scout_mov	Wiped	0	7	13	0	0	7	1	2	0	10	0	0	13	13	0	13
+s17	inquisitor2+gravedigger2+headsman3	gravedigger_twice,headsman_ward	Wiped	0	7	12	0	0	0	0	1	2	11	0	4	12	12	0	12
+s17	knight1+scout2+hunter2+doctor1	scout_barbs,doctor_heal	Wiped	0	6	10	0	6	6	0	2	1	9	0	0	10	10	0	10
+s17	shield3+headsman4+lamp2	shield_hp,headsman_cleave,lamp_wick	Wiped	0	9	13	0	0	0	0	0	3	0	2	0	13	13	0	13
+s17	inquisitor2+pspear2+sword3+lamp1	pspear_pike	Wiped	0	8	11	0	0	0	0	1	2	9	1	0	11	11	0	11
+s17	shield1+sword1+parcher12	shield_def,sword_atk	Wiped	0	14	13	0	0	0	0	3	1	9	0	0	13	13	0	13
+s17	gravedigger1+sword2+doctor3+parcher4	gravedigger_twice,sword_cleave	Wiped	0	10	11	0	5	0	0	2	3	10	0	2	11	11	0	11
+s17	gravedigger2+headsman4+pspear1+lamp3	pspear_pike	Wiped	0	10	15	1	0	0	0	1	3	15	3	4	15	15	0	15
+s17	gravedigger2+scout2+pspear2+sword3	gravedigger_rite,sword_cleave	Wiped	0	9	14	2	0	6	0	1	4	14	0	4	14	14	0	14
+s17	gravedigger2+parcher4+archer4	gravedigger_mov,parcher_rng	Wiped	0	9	15	6	0	0	1	2	0	15	0	4	15	15	0	15
+s17	sword1+lamp2+hunter2+archer3	lamp_two	Wiped	0	8	11	0	0	0	0	1	1	10	4	0	11	11	0	11
+s17	knight3+sword1+scout1+crossbow1	knight_hp,sword_cleave,scout_mov	Wiped	0	6	13	0	0	3	0	1	4	9	0	0	13	13	0	13
+s17	scout2+pspear10+parcher2	pspear_pike,parcher_rng	Wiped	0	14	14	0	0	6	0	3	2	9	0	0	14	14	0	14
+s17	lamp13+hunter1		Wiped	0	14	12	0	0	0	0	1	3	12	10	0	12	12	0	12
+s17	scout1+doctor3+parcher8	parcher_ambush	Wiped	0	12	16	0	7	3	0	3	1	10	0	0	16	16	0	16
+s17	knight1+gravedigger6	knight_hp	cap	0	2	31	1	0	0	0	1	14	0	0	12	30	30	0	30
+s17	scout2+sword2+pspear8	sword_cleave	Wiped	0	12	13	0	0	5	0	2	2	10	0	0	13	13	0	13
+s17	shield3+pspear10		Wiped	0	12	13	0	0	0	1	2	3	10	0	0	13	13	0	13
+s18	shield2+doctor2+parcher10	parcher_mov	Wiped	0	14	17	0	3	0	0	2	3	11	0	0	17	17	0	17
+s18	inquisitor2+shield2+parcher3	shield_big	Wiped	0	7	10	0	0	0	0	0	4	0	0	0	10	10	0	10
+s18	knight1+scout1+lamp1+parcher12	knight_charge,parcher_mov	Wiped	0	15	17	0	0	3	0	3	3	11	1	0	17	17	0	17
+s18	inquisitor2+scout6		Wiped	0	8	17	0	0	15	0	2	4	11	0	0	17	17	0	17
+s18	inquisitor2+pspear1+parcher11	inquisitor_hp	Wiped	0	14	17	0	0	0	0	3	3	10	0	0	17	17	0	17
+s18	shield8+scout1	shield_def	Wiped	0	9	15	0	0	3	0	1	3	14	0	0	15	15	0	15
+s18	headsman1+archer2+parcher12	headsman_cleave,parcher_ambush	Wiped	0	14	17	0	0	0	1	2	3	10	0	0	17	17	0	17
+s18	pspear6+crossbow4+archer2	crossbow_rng,archer_bane	Wiped	0	12	15	0	0	0	0	3	3	10	0	0	15	15	0	15
+s18	headsman6+archer3	headsman_ward,archer_rng	Wiped	0	8	14	0	0	0	1	1	3	10	0	0	14	14	0	14
+s18	shield1+pspear16		Wiped	0	17	12	0	0	0	0	2	3	11	0	0	12	12	0	12
+s18	gravedigger3+headsman2+scout2+crossbow2	headsman_cleave,scout_mov,crossbow_atk	Wiped	0	9	15	0	0	6	0	1	4	13	0	6	15	15	0	15
+s18	lamp1+hunter2+crossbow5	lamp_two,hunter_ward,crossbow_rng	Wiped	0	8	12	0	0	0	0	1	5	12	2	0	12	12	0	12
+s18	pspear2+parcher16	pspear_pike,parcher_mov	Wiped	0	18	16	0	0	0	0	3	3	10	0	0	16	16	0	16
+s18	gravedigger1+crossbow7+parcher2	gravedigger_twice,parcher_rng	Wiped	0	10	17	1	0	0	0	2	6	13	0	2	17	17	0	17
+s18	gravedigger3+doctor6	doctor_heal	Wiped	0	9	10	0	7	0	0	0	3	0	0	6	10	10	0	10
+s18	pspear2+lamp2+crossbow7	lamp_two,crossbow_rng	Wiped	0	11	15	0	0	0	0	2	4	11	4	0	15	15	0	15
+s18	scout7+doctor2	scout_mov,doctor_heal	Wiped	0	9	17	0	15	20	0	2	3	11	0	0	17	17	0	17
+s18	knight1+headsman2+sword1+pspear9	sword_def	Wiped	0	13	15	0	0	0	0	2	4	11	0	0	15	15	0	15
+s18	pspear13+lamp1+archer2	lamp_hp	Wiped	0	16	15	0	0	0	0	2	3	11	1	0	15	15	0	15
+s18	gravedigger1+sword2+doctor3+parcher6	gravedigger_twice,sword_cleave	Wiped	0	12	16	3	9	0	0	2	3	14	0	2	16	16	0	16
+s18	gravedigger2+headsman5+pspear1+lamp3	pspear_pike	Wiped	0	11	13	0	0	0	0	1	4	13	3	4	13	13	0	13
+s18	gravedigger2+scout2+pspear2+sword4	gravedigger_rite,sword_cleave	Wiped	0	10	13	0	0	6	0	1	3	13	0	4	13	13	0	13
+s18	gravedigger2+parcher6+archer4	gravedigger_mov,parcher_rng	Wiped	0	12	17	1	0	0	0	3	4	10	0	4	17	17	0	17
+s18	sword1+lamp4+hunter2+archer3	lamp_two	Wiped	0	9	12	0	0	0	1	0	5	0	8	0	12	12	0	12
+s18	knight3+sword2+scout1+crossbow1	knight_hp,sword_cleave,scout_mov	Wiped	0	7	14	0	0	3	0	1	3	11	0	0	14	14	0	14
+s18	scout2+pspear12+parcher2	pspear_pike,parcher_rng	Wiped	0	15	17	0	0	6	1	2	3	11	0	0	17	17	0	17
+s18	lamp15+hunter1		Wiped	0	16	9	0	0	0	0	0	3	0	13	0	9	9	0	9
+s18	scout1+doctor3+parcher10	parcher_ambush	Wiped	0	14	15	0	3	3	0	2	3	11	0	0	15	15	0	15
+s18	knight1+gravedigger7	knight_hp	cap	0	5	31	1	0	0	0	1	20	0	0	14	30	30	0	30
+s18	scout2+sword2+pspear10	sword_cleave	Wiped	0	14	15	0	0	6	0	2	5	11	0	0	15	15	0	15
+s19	shield2+doctor2+parcher9	parcher_mov	Overrun	0	11	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s19	inquisitor2+shield2+parcher3	shield_big	Overrun	0	6	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s19	knight1+scout1+lamp1+parcher11	knight_charge,parcher_mov	Overrun	0	12	10	0	0	3	0	0	3	0	1	0	10	10	0	10
+s19	inquisitor2+scout5		Overrun	0	6	11	0	0	15	0	0	4	0	0	0	11	11	0	11
+s19	inquisitor2+pspear1+parcher10	inquisitor_hp	Overrun	0	9	8	0	0	0	0	0	3	0	0	0	8	8	0	8
+s19	shield7+scout1	shield_def	Overrun	0	5	11	0	0	3	0	0	4	0	0	0	11	11	0	11
+s19	headsman1+archer2+parcher11	headsman_cleave,parcher_ambush	Held	1	10	12	0	0	0	0	0	3	0	0	0	12	12	0	12
+s19	pspear5+crossbow4+archer2	crossbow_rng,archer_bane	Overrun	0	9	10	0	0	0	0	0	3	0	0	0	10	10	0	10
+s19	headsman5+archer3	headsman_ward,archer_rng	Wiped	0	8	10	0	0	0	0	0	2	0	0	0	10	10	0	10
+s19	shield1+pspear15		Overrun	0	12	10	0	0	0	0	0	4	0	0	0	10	10	0	10
+s19	gravedigger3+headsman2+scout2+crossbow1	headsman_cleave,scout_mov,crossbow_atk	Overrun	0	7	12	0	0	6	0	0	5	0	0	5	12	12	0	12
+s19	lamp1+hunter2+crossbow5	lamp_two,hunter_ward,crossbow_rng	Overrun	0	8	10	0	0	0	0	0	3	0	2	0	10	10	0	10
+s19	pspear2+parcher15	pspear_pike,parcher_mov	Overrun	0	13	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s19	gravedigger1+crossbow6+parcher2	gravedigger_twice,parcher_rng	Overrun	0	8	9	0	0	0	0	0	3	0	0	1	9	9	0	9
+s19	gravedigger3+doctor5	doctor_heal	Overrun	0	6	8	0	3	0	0	0	4	0	0	5	8	8	0	8
+s19	pspear2+lamp2+crossbow6	lamp_two,crossbow_rng	Overrun	0	10	12	0	0	0	0	0	3	0	4	0	12	12	0	12
+s19	scout6+doctor2	scout_mov,doctor_heal	Wiped	0	8	10	0	3	18	0	0	4	0	0	0	10	10	0	10
+s19	knight1+headsman2+sword1+pspear8	sword_def	Overrun	0	11	11	0	0	0	0	0	4	0	0	0	11	11	0	11
+s19	pspear12+lamp1+archer2	lamp_hp	Overrun	0	12	11	0	0	0	0	0	4	0	1	0	11	11	0	11
+s19	gravedigger1+sword2+doctor3+parcher5	gravedigger_twice,sword_cleave	Overrun	0	10	9	0	4	0	0	0	4	0	0	2	9	9	0	9
+s19	gravedigger2+headsman4+pspear1+lamp3	pspear_pike	Wiped	0	10	9	0	0	0	0	0	4	0	3	3	9	9	0	9
+s19	gravedigger2+scout2+pspear2+sword3	gravedigger_rite,sword_cleave	Overrun	0	6	9	0	0	6	0	0	4	0	0	4	9	9	0	9
+s19	gravedigger2+parcher5+archer4	gravedigger_mov,parcher_rng	Overrun	0	9	9	0	0	0	0	0	3	0	0	3	9	9	0	9
+s19	sword1+lamp3+hunter2+archer3	lamp_two	Wiped	0	9	10	0	0	0	0	0	3	0	6	0	10	10	0	10
+s19	knight3+sword2+scout1+crossbow1	knight_hp,sword_cleave,scout_mov	Overrun	0	6	11	0	0	3	0	0	5	0	0	0	11	11	0	11
+s19	scout2+pspear11+parcher2	pspear_pike,parcher_rng	Overrun	0	12	11	0	0	6	0	0	4	0	0	0	11	11	0	11
+s19	lamp14+hunter1		Overrun	0	12	8	0	0	0	0	0	4	0	13	0	8	8	0	8
+s19	scout1+doctor3+parcher9	parcher_ambush	Overrun	0	13	12	0	3	3	0	0	3	0	0	0	12	12	0	12
+s19	knight1+gravedigger7	knight_hp	Held	1	5	12	0	0	0	0	0	7	0	0	14	12	12	0	12
+s19	scout2+sword2+pspear9	sword_cleave	Overrun	0	12	11	0	0	6	0	0	4	0	0	0	11	11	0	11
+s2	pspear3+parcher3	pspear_pike	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	parcher_ambush	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear1+parcher5	pspear_formation,parcher_rng	Overrun	0	1	7	0	0	0	0	1	2	7	0	0	7	7	0	7
+s2	pspear3+parcher3	parcher_ambush	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	pspear_formation	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear2+parcher4	pspear_hp	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear4+parcher2	pspear_hp	Overrun	0	1	8	0	0	0	0	1	5	8	0	0	8	8	0	8
+s2	pspear3+parcher3	pspear_formation,parcher_rng	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear4+parcher2	pspear_pike,parcher_ambush	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear5+parcher1	parcher_mov	Held	1	3	8	0	0	0	0	1	4	0	0	0	8	8	0	8
+s2	pspear2+parcher4	parcher_mov	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	parcher_rng	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	parcher_mov	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear1+parcher5	pspear_formation	Overrun	0	4	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	parcher_mov	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear5+parcher1	pspear_hp	Held	1	1	8	0	0	0	0	0	4	0	0	0	8	8	0	8
+s2	pspear3+parcher3	pspear_formation	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	pspear_hp	Overrun	0	1	8	0	0	0	0	1	5	8	0	0	8	8	0	8
+s2	pspear3+parcher3	pspear_pike,parcher_rng	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	pspear_pike	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear1+parcher5	pspear_formation,parcher_ambush	Held	1	0	8	0	0	0	0	0	2	0	0	0	8	8	0	8
+s2	pspear2+parcher4	pspear_pike	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear5+parcher1	pspear_pike	Held	1	3	8	0	0	0	0	1	4	0	0	0	8	8	0	8
+s2	pspear4+parcher2	parcher_rng	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear3+parcher3	pspear_hp	Overrun	0	1	8	0	0	0	0	1	5	8	0	0	8	8	0	8
+s2	pspear4+parcher2	parcher_ambush	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear1+parcher5	pspear_hp	Overrun	0	4	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear4+parcher2	parcher_mov	Overrun	0	3	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s2	pspear5+parcher1	pspear_pike	Held	1	3	8	0	0	0	0	1	4	0	0	0	8	8	0	8
+s2	pspear4+parcher2	pspear_pike	Overrun	0	2	8	0	0	0	0	1	3	8	0	0	8	8	0	8
+s20	shield2+doctor2+parcher12	parcher_mov	Wiped	0	16	22	0	5	0	0	5	4	12	0	0	22	22	0	22
+s20	inquisitor2+shield2+parcher3	shield_big	Wiped	0	7	14	0	0	0	0	1	4	12	0	0	14	14	0	14
+s20	knight1+scout1+lamp1+parcher14	knight_charge,parcher_mov	Slain	1	3	16	0	0	3	0	1	5	13	1	0	16	16	0	16
+s20	inquisitor2+scout7		Wiped	0	9	17	0	0	17	0	2	7	12	0	0	17	17	0	17
+s20	inquisitor2+pspear1+parcher13	inquisitor_hp	Wiped	0	16	17	0	0	0	0	3	5	12	0	0	17	17	0	17
+s20	shield9+scout1	shield_def	Wiped	0	10	24	0	0	3	0	3	5	13	0	0	24	24	0	24
+s20	headsman1+archer2+parcher14	headsman_cleave,parcher_ambush	Wiped	0	17	24	0	0	0	0	5	5	12	0	0	24	24	0	24
+s20	pspear6+crossbow5+archer2	crossbow_rng,archer_bane	Slain	1	7	16	0	0	0	0	2	3	11	0	0	16	16	0	16
+s20	headsman7+archer3	headsman_ward,archer_rng	Wiped	0	10	18	0	0	0	0	2	4	13	0	0	18	18	0	18
+s20	shield1+pspear18		Wiped	0	19	21	0	0	0	0	4	6	13	0	0	21	21	0	21
+s20	gravedigger3+headsman3+scout2+crossbow2	headsman_cleave,scout_mov,crossbow_atk	cap	0	2	31	0	0	5	0	0	25	0	0	5	30	30	0	30
+s20	lamp1+hunter2+crossbow6	lamp_two,hunter_ward,crossbow_rng	Slain	1	3	14	0	0	0	0	1	4	12	2	0	14	14	0	14
+s20	pspear2+parcher18	pspear_pike,parcher_mov	Wiped	0	20	19	0	0	0	0	5	5	12	0	0	19	19	0	19
+s20	gravedigger1+crossbow8+parcher2	gravedigger_twice,parcher_rng	Wiped	0	11	19	3	0	0	0	3	5	12	0	2	19	19	0	19
+s20	gravedigger3+doctor7	doctor_heal	cap	0	0	31	0	15	0	0	0	15	0	0	3	30	30	0	30
+s20	pspear2+lamp2+crossbow8	lamp_two,crossbow_rng	Slain	1	2	12	0	0	0	0	0	4	0	3	0	12	12	0	12
+s20	scout8+doctor2	scout_mov,doctor_heal	Wiped	0	10	19	0	9	15	0	3	5	12	0	0	19	19	0	19
+s20	knight1+headsman2+sword1+pspear11	sword_def	Wiped	0	14	17	0	0	0	1	1	5	12	0	0	17	17	0	17
+s20	pspear15+lamp1+archer2	lamp_hp	Wiped	0	17	19	0	0	0	1	3	5	12	1	0	19	19	0	19
+s20	gravedigger1+sword2+doctor3+parcher8	gravedigger_twice,sword_cleave	Slain	1	9	21	4	7	0	0	2	4	14	0	2	21	21	0	21
+s20	gravedigger2+headsman6+pspear1+lamp3	pspear_pike	cap	0	4	31	0	0	0	0	0	22	0	3	4	30	30	0	30
+s20	gravedigger2+scout2+pspear2+sword5	gravedigger_rite,sword_cleave	cap	0	2	31	0	0	5	0	0	25	0	0	3	30	30	0	30
+s20	gravedigger2+parcher6+archer5	gravedigger_mov,parcher_rng	cap	0	0	31	0	0	0	0	0	26	0	0	3	30	30	0	30
+s20	sword1+lamp4+hunter2+archer4	lamp_two	Wiped	0	11	17	0	0	0	0	1	3	12	7	0	17	17	0	17
+s20	knight3+sword2+scout2+crossbow1	knight_hp,sword_cleave,scout_mov	Wiped	0	8	19	0	0	6	0	2	5	13	0	0	19	19	0	19
+s20	scout2+pspear14+parcher2	pspear_pike,parcher_rng	Wiped	0	18	24	0	0	6	0	5	5	12	0	0	24	24	0	24
+s20	lamp17+hunter1		Wiped	0	18	23	0	0	0	0	1	5	13	12	0	23	23	0	23
+s20	scout1+doctor3+parcher12	parcher_ambush	Wiped	0	16	24	0	1	3	0	5	4	12	0	0	24	24	0	24
+s20	knight1+gravedigger8	knight_hp	cap	0	1	31	0	0	0	0	0	28	0	0	12	30	30	0	30
+s20	scout2+sword2+pspear12	sword_cleave	Wiped	0	16	19	0	0	6	0	4	5	12	0	0	19	19	0	19
+s3	pspear2+parcher6	pspear_formation,parcher_ambush	Wiped	0	8	13	0	0	0	0	2	1	9	0	0	13	13	0	13
+s3	pspear3+parcher5	pspear_pike	Wiped	0	8	9	0	0	0	0	1	2	9	0	0	9	9	0	9
+s3	pspear3+sword1+parcher2	pspear_formation	Wiped	0	6	9	0	0	0	0	1	2	9	0	0	9	9	0	9
+s3	sword3+pspear1+parcher1	pspear_pike	Wiped	0	5	9	0	0	0	0	1	1	0	0	0	9	9	0	9
+s3	sword2+parcher4		Wiped	0	6	10	0	0	0	0	1	1	10	0	0	10	10	0	10
+s3	pspear1+sword2+parcher3	pspear_hp	Wiped	0	6	8	0	0	0	0	0	1	0	0	0	8	8	0	8
+s3	sword1+pspear5+parcher1	pspear_pike,parcher_rng	Wiped	0	7	11	0	0	0	0	1	2	10	0	0	11	11	0	11
+s3	sword1+pspear3+parcher3	pspear_formation	Wiped	0	7	10	0	0	0	0	1	1	10	0	0	10	10	0	10
+s3	sword2+parcher4	parcher_ambush	Wiped	0	6	11	0	0	0	0	2	1	9	0	0	11	11	0	11
+s3	pspear3+parcher5	pspear_formation,parcher_mov	Wiped	0	8	10	0	0	0	0	1	2	9	0	0	10	10	0	10
+s3	pspear2+parcher6	pspear_hp,parcher_mov	Wiped	0	8	11	0	0	0	0	1	1	9	0	0	11	11	0	11
+s3	sword3+pspear2		Wiped	0	5	10	0	0	0	0	1	3	10	0	0	10	10	0	10
+s3	sword3+pspear1+parcher1	pspear_hp,parcher_rng	Wiped	0	5	11	0	0	0	0	1	0	10	0	0	11	11	0	11
+s3	sword3+pspear1+parcher1	pspear_hp,parcher_rng	Wiped	0	4	11	0	0	0	1	0	0	10	0	0	11	11	0	11
+s3	pspear4+sword2	pspear_pike	Wiped	0	6	10	0	0	0	0	1	3	10	0	0	10	10	0	10
+s3	pspear1+sword2+parcher3	pspear_formation	Wiped	0	6	7	0	0	0	0	0	1	0	0	0	7	7	0	7
+s3	pspear1+sword3		Wiped	0	4	7	0	0	0	0	0	3	0	0	0	7	7	0	7
+s3	pspear2+sword2+parcher2	parcher_ambush	Wiped	0	6	10	0	0	0	0	1	1	9	0	0	10	10	0	10
+s3	pspear3+sword1+parcher3	parcher_ambush	Wiped	0	6	10	0	0	0	1	0	1	9	0	0	10	10	0	10
+s3	pspear1+sword2+parcher3	pspear_formation,parcher_ambush	Wiped	0	6	10	0	0	0	0	1	1	9	0	0	10	10	0	10
+s3	pspear3+sword2+parcher1	pspear_hp,parcher_mov	Wiped	0	6	11	0	0	0	0	1	3	9	0	0	11	11	0	11
+s3	sword2+parcher4		Wiped	0	6	8	0	0	0	0	0	1	0	0	0	8	8	0	8
+s3	pspear3+sword1+parcher3	pspear_pike,parcher_rng	Wiped	0	7	10	0	0	0	0	1	1	9	0	0	10	10	0	10
+s3	sword2+pspear1+parcher3	pspear_pike,parcher_ambush	Wiped	0	6	10	0	0	0	0	1	1	9	0	0	10	10	0	10
+s3	sword2+pspear4	pspear_pike	Wiped	0	6	10	0	0	0	0	1	3	10	0	0	10	10	0	10
+s3	sword2+parcher3	parcher_mov	Wiped	0	5	9	0	0	0	0	1	1	0	0	0	9	9	0	9
+s3	sword3+parcher2	parcher_ambush	Wiped	0	5	10	0	0	0	0	1	1	9	0	0	10	10	0	10
+s3	sword1+pspear5+parcher1	pspear_formation,parcher_ambush	Wiped	0	7	12	0	0	0	0	2	4	10	0	0	12	12	0	12
+s3	pspear1+sword2+parcher3	pspear_hp,parcher_ambush	Wiped	0	6	11	0	0	0	0	2	1	9	0	0	11	11	0	11
+s3	sword3+parcher2	parcher_rng	Wiped	0	5	8	0	0	0	0	1	2	0	0	0	8	8	0	8
+s4	pspear2+parcher7	parcher_ambush	Wiped	0	9	17	0	0	0	0	3	3	12	0	0	17	17	0	17
+s4	pspear2+parcher7		Wiped	0	8	13	0	0	0	1	1	1	10	0	0	13	13	0	13
+s4	pspear3+archer3		Wiped	0	5	12	0	0	0	1	1	2	10	0	0	12	12	0	12
+s4	pspear2+sword2+parcher3	sword_def	Wiped	0	7	12	0	0	0	0	2	2	9	0	0	12	12	0	12
+s4	sword2+pspear2+parcher1+archer1	sword_cleave,pspear_formation,parcher_ambush	Wiped	0	5	14	0	0	0	1	1	3	11	0	0	14	14	0	14
+s4	sword2+pspear3+parcher2	pspear_hp,parcher_ambush	Wiped	0	7	12	0	0	0	0	1	2	9	0	0	12	12	0	12
+s4	pspear1+sword1+archer2+parcher2	pspear_pike,sword_def	Wiped	0	6	12	0	0	0	0	2	3	9	0	0	12	12	0	12
+s4	sword1+pspear2+archer1+parcher3	sword_def,pspear_pike	Wiped	0	7	11	0	0	0	0	2	3	9	0	0	11	11	0	11
+s4	pspear3+parcher6	parcher_rng	Wiped	0	9	15	0	0	0	0	3	5	9	0	0	15	15	0	15
+s4	pspear2+archer3+parcher1	pspear_hp,parcher_rng	Wiped	0	6	12	0	0	0	0	2	4	9	0	0	12	12	0	12
+s4	sword3+pspear1+archer1	sword_cleave,pspear_hp	Wiped	0	5	11	0	0	0	0	1	3	9	0	0	11	11	0	11
+s4	sword1+pspear2+parcher2+archer1	pspear_pike	Wiped	0	6	11	0	0	0	0	1	3	9	0	0	11	11	0	11
+s4	sword3+archer1	sword_cleave	Wiped	0	4	8	0	0	0	0	1	1	0	0	0	8	8	0	8
+s4	pspear3+sword1+parcher2+archer1	pspear_pike,sword_cleave,parcher_rng	Wiped	0	7	13	0	0	0	0	2	4	9	0	0	13	13	0	13
+s4	pspear1+sword1+parcher2+archer2	pspear_formation,sword_atk	Wiped	0	6	11	0	0	0	0	1	3	9	0	0	11	11	0	11
+s4	pspear1+sword3+archer1	pspear_pike	Wiped	0	5	11	0	0	0	0	1	2	9	0	0	11	11	0	11
+s4	sword1+pspear4+parcher3		Wiped	0	8	13	0	0	0	0	2	3	9	0	0	13	13	0	13
+s4	pspear2+archer3+parcher1	pspear_hp	Wiped	0	6	11	0	0	0	0	1	4	9	0	0	11	11	0	11
+s4	sword2+pspear1+parcher2+archer1	sword_def,pspear_hp	Wiped	0	6	12	0	0	0	0	2	2	9	0	0	12	12	0	12
+s4	sword1+pspear4+parcher3	pspear_hp	Wiped	0	8	12	0	0	0	0	2	3	9	0	0	12	12	0	12
+s4	sword1+pspear6+parcher1	sword_atk,pspear_formation,parcher_ambush	Wiped	0	8	12	0	0	0	0	2	1	9	0	0	12	12	0	12
+s4	pspear2+parcher1+archer3	pspear_pike,parcher_ambush	Wiped	0	5	14	0	0	0	1	1	4	10	0	0	14	14	0	14
+s4	pspear3+archer3		Wiped	0	5	12	0	0	0	1	1	2	10	0	0	12	12	0	12
+s4	pspear2+sword3+parcher1	parcher_rng	Wiped	0	5	11	0	0	0	1	0	2	10	0	0	11	11	0	11
+s4	sword2+pspear3+archer1	sword_cleave,pspear_hp	Wiped	0	6	12	0	0	0	0	1	2	9	0	0	12	12	0	12
+s4	sword2+pspear2+parcher1+archer1	sword_def,parcher_mov	Wiped	0	6	12	0	0	0	0	2	2	9	0	0	12	12	0	12
+s4	sword1+pspear4+parcher3	sword_def	Wiped	0	8	15	0	0	0	0	2	6	10	0	0	15	15	0	15
+s4	pspear2+archer2+parcher3	pspear_hp	Wiped	0	7	12	0	0	0	0	1	3	9	0	0	12	12	0	12
+s4	pspear7+sword1		Wiped	0	7	11	0	0	0	1	0	1	10	0	0	11	11	0	11
+s4	sword2+archer2	sword_cleave	Wiped	0	3	10	0	0	0	1	0	3	0	0	0	10	10	0	10
+s5	pspear2+parcher7	parcher_ambush	Wiped	0	9	13	0	0	0	0	3	1	9	0	0	13	13	0	13
+s5	pspear2+parcher7		Wiped	0	9	12	0	0	0	0	3	1	8	0	0	12	12	0	12
+s5	pspear3+archer3		Wiped	0	6	10	0	0	0	0	2	1	7	0	0	10	10	0	10
+s5	pspear1+sword1+parcher3+archer1	sword_def	Wiped	0	6	12	0	0	0	0	2	1	10	0	0	12	12	0	12
+s5	pspear3+archer2+parcher2	pspear_formation,archer_bane,parcher_ambush	Slain	1	2	9	0	0	0	0	1	1	7	0	0	9	9	0	9
+s5	sword2+pspear3+parcher2	pspear_hp,parcher_ambush	Wiped	0	7	11	0	0	0	0	2	3	9	0	0	11	11	0	11
+s5	pspear1+sword1+archer2+parcher2	pspear_pike,sword_def	Wiped	0	6	9	0	0	0	0	2	1	7	0	0	9	9	0	9
+s5	sword2+parcher3+archer1	sword_def,archer_atk	Wiped	0	6	13	0	0	0	0	2	1	11	0	0	13	13	0	13
+s5	pspear7+archer1	archer_bane	Wiped	0	8	12	0	0	0	0	2	1	9	0	0	12	12	0	12
+s5	pspear2+archer3+parcher1	pspear_hp,archer_bane,parcher_rng	Slain	1	1	9	0	0	0	0	1	1	7	0	0	9	9	0	9
+s5	pspear1+sword1+archer1+parcher4	archer_atk	Wiped	0	7	9	0	0	0	0	2	1	7	0	0	9	9	0	9
+s5	pspear5+archer2	pspear_pike	Wiped	0	7	12	0	0	0	0	2	3	9	0	0	12	12	0	12
+s5	sword3+archer1	sword_cleave	Wiped	0	4	10	0	0	0	0	1	1	9	0	0	10	10	0	10
+s5	pspear3+archer2+parcher2	pspear_pike,archer_bane,parcher_rng	Slain	1	2	9	0	0	0	0	1	1	7	0	0	9	9	0	9
+s5	pspear1+sword1+parcher2+archer2	pspear_formation,sword_atk	Wiped	0	6	10	0	0	0	0	2	1	7	0	0	10	10	0	10
+s5	archer1+parcher7	archer_bane,parcher_ambush	Wiped	0	8	11	0	0	0	0	3	0	6	0	0	11	11	0	11
+s5	sword1+pspear1+archer2+parcher2	parcher_ambush	Wiped	0	6	9	0	0	0	0	2	1	7	0	0	9	9	0	9
+s5	sword1+archer2+parcher3	sword_def	Wiped	0	6	9	0	0	0	0	2	0	7	0	0	9	9	0	9
+s5	pspear5+archer2	pspear_pike,archer_atk	Wiped	0	7	11	0	0	0	0	2	3	9	0	0	11	11	0	11
+s5	sword3+pspear1+archer1	sword_cleave,pspear_hp	Wiped	0	5	10	0	0	0	0	1	1	9	0	0	10	10	0	10
+s5	sword1+pspear6+parcher1	sword_atk,pspear_formation,parcher_ambush	Wiped	0	8	13	0	0	0	0	2	3	9	0	0	13	13	0	13
+s5	pspear2+parcher1+archer3	pspear_pike,parcher_ambush,archer_atk	Wiped	0	6	10	0	0	0	0	2	1	7	0	0	10	10	0	10
+s5	parcher3+archer3	parcher_ambush,archer_atk	Wiped	0	6	10	0	0	0	0	2	1	7	0	0	10	10	0	10
+s5	sword2+pspear1+parcher2+archer1	sword_cleave,pspear_hp,parcher_ambush	Wiped	0	6	11	0	0	0	0	2	1	9	0	0	11	11	0	11
+s5	sword3+parcher2	sword_cleave,parcher_rng	Wiped	0	5	9	0	0	0	0	2	1	7	0	0	9	9	0	9
+s5	sword1+pspear3+parcher2+archer1	archer_atk	Wiped	0	7	11	0	0	0	0	2	3	9	0	0	11	11	0	11
+s5	pspear1+archer4	archer_rng	Wiped	0	5	9	0	0	0	0	2	0	6	0	0	9	9	0	9
+s5	sword3+pspear2+parcher1	pspear_hp,parcher_mov	Wiped	0	6	11	0	0	0	0	2	3	9	0	0	11	11	0	11
+s5	sword2+pspear2+parcher1+archer1	parcher_rng,archer_bane	Wiped	0	6	11	0	0	0	0	2	1	9	0	0	11	11	0	11
+s5	pspear3+archer3	pspear_hp,archer_bane	Slain	1	3	11	0	0	0	0	2	1	7	0	0	11	11	0	11
+s6	gravedigger5+pspear2	pspear_pike	Wiped	0	7	17	2	0	0	0	1	8	1	0	8	17	17	0	17
+s6	pspear1+parcher11		EscortFell	0	9	8	0	0	0	0	1	0	1	0	0	8	8	0	8
+s6	gravedigger2+pspear3+sword1+parcher3	parcher_rng	Wiped	0	9	12	2	0	0	0	1	2	1	0	2	12	12	0	12
+s6	gravedigger2+sword1+parcher3+archer1	archer_atk	Wiped	0	7	13	2	0	0	0	1	2	1	0	3	13	13	0	13
+s6	gravedigger3+sword2+parcher1	sword_def,parcher_mov	EscortFell	0	4	15	2	0	0	0	1	6	1	0	4	15	15	0	15
+s6	pspear3+archer4	pspear_hp,archer_rng	EscortFell	0	3	21	0	0	0	1	0	10	1	0	0	21	21	0	21
+s6	gravedigger3+pspear2+archer1+parcher2	pspear_hp	Wiped	0	8	15	2	0	0	0	1	4	1	0	4	15	15	0	15
+s6	gravedigger1+sword3+pspear2+parcher2	sword_def,parcher_mov	EscortFell	0	4	10	1	0	0	0	1	3	1	0	0	10	10	0	10
+s6	gravedigger3+archer3	archer_bane	EscortFell	0	2	14	2	0	0	0	1	6	1	0	6	14	14	0	14
+s6	gravedigger1+pspear7+archer1+parcher1	pspear_hp,parcher_rng	EscortFell	0	9	14	1	0	0	0	3	1	1	0	1	14	14	0	14
+s6	gravedigger1+pspear3+sword1+parcher5	sword_atk	EscortFell	0	9	13	1	0	0	0	2	1	1	0	0	13	13	0	13
+s6	pspear2+archer3+parcher4	pspear_formation,parcher_ambush	Wiped	0	9	9	0	0	0	0	1	1	1	0	0	9	9	0	9
+s6	gravedigger2+pspear3+sword2+parcher1		Wiped	0	8	14	2	0	0	0	0	4	1	0	2	14	14	0	14
+s6	pspear6+archer3	pspear_formation	Wiped	0	9	8	0	0	0	0	0	1	1	0	0	8	8	0	8
+s6	sword1+pspear4+archer3	sword_cleave,pspear_pike,archer_atk	EscortFell	0	6	10	0	0	0	0	0	2	1	0	0	10	10	0	10
+s6	gravedigger3+sword1+pspear1+archer1	sword_atk,pspear_pike	Wiped	0	6	9	2	0	0	0	0	2	1	0	4	9	9	0	9
+s6	gravedigger3+pspear3+parcher2	pspear_hp	EscortFell	0	6	11	2	0	0	0	0	3	1	0	4	11	11	0	11
+s6	sword3+pspear3+parcher1+archer1	sword_def,pspear_hp,archer_bane	EscortFell	0	5	10	0	0	0	0	0	1	1	0	0	10	10	0	10
+s6	gravedigger1+archer5	archer_atk	EscortFell	0	4	8	2	0	0	0	1	1	1	0	2	8	8	0	8
+s6	pspear1+sword1+archer1+parcher7	pspear_formation,sword_def,parcher_mov	EscortFell	0	9	10	0	0	0	0	2	1	1	0	0	10	10	0	10
+s6	gravedigger2+pspear2+sword1+archer2	sword_atk	EscortFell	0	5	10	2	0	0	0	0	3	1	0	2	10	10	0	10
+s6	gravedigger1+sword2+parcher3+archer1	sword_atk	EscortFell	0	6	8	1	0	0	0	1	1	1	0	0	8	8	0	8
+s6	gravedigger1+sword2+parcher6	sword_cleave,parcher_mov	EscortFell	0	6	9	1	0	0	0	1	1	1	0	1	9	9	0	9
+s6	gravedigger2+sword3+pspear1+parcher1	sword_def,pspear_hp,parcher_mov	EscortFell	0	4	17	2	0	0	0	1	8	1	0	2	17	17	0	17
+s6	gravedigger1+pspear2+parcher8		EscortFell	0	9	11	1	0	0	1	1	3	1	0	1	11	11	0	11
+s6	gravedigger2+sword1+parcher6	sword_atk	EscortFell	0	5	10	2	0	0	0	1	1	1	0	2	10	10	0	10
+s6	gravedigger2+sword2+parcher3	parcher_mov	EscortFell	0	6	10	2	0	0	0	1	2	1	0	2	10	10	0	10
+s6	gravedigger3+pspear3+parcher3		Wiped	0	9	16	2	0	0	0	1	5	1	0	4	16	16	0	16
+s6	gravedigger3+sword1+pspear1+parcher3	pspear_pike	EscortFell	0	7	13	2	0	0	0	1	5	1	0	4	13	13	0	13
+s6	gravedigger2+pspear3+archer2		EscortFell	0	6	11	2	0	0	0	0	4	1	0	2	11	11	0	11
+s7	shield2+pspear6	pspear_hp	Overrun	0	1	9	0	0	0	0	0	2	0	0	0	9	9	0	9
+s7	sword3+pspear1+archer1+parcher1	sword_cleave,pspear_formation	Overrun	0	2	8	0	0	0	0	0	3	0	0	0	8	8	0	8
+s7	shield1+pspear3+parcher2+archer1	pspear_pike	Overrun	0	3	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s7	gravedigger1+pspear4+archer2	pspear_hp,archer_atk	Overrun	0	2	10	0	0	0	0	0	6	0	0	2	10	10	0	10
+s7	shield1+parcher8	parcher_rng	Overrun	0	3	9	0	0	0	0	0	1	0	0	0	9	9	0	9
+s7	sword2+pspear2+archer2	archer_atk	Overrun	0	2	8	0	0	0	0	0	3	0	0	0	8	8	0	8
+s7	gravedigger2+shield1+pspear2+archer1	gravedigger_mov,pspear_hp,archer_bane	Overrun	0	0	9	0	0	0	0	0	6	0	0	3	9	9	0	9
+s7	pspear3+archer3		Overrun	0	1	8	0	0	0	0	0	3	0	0	0	8	8	0	8
+s7	gravedigger1+sword3+parcher1	sword_cleave	Overrun	0	1	9	0	0	0	0	0	5	0	0	2	9	9	0	9
+s7	gravedigger1+shield1+pspear3+sword1	gravedigger_mov	Overrun	0	1	9	0	0	0	0	0	6	0	0	2	9	9	0	9
+s7	shield3+sword2	sword_def	Overrun	0	0	9	0	0	0	0	0	2	0	0	0	9	9	0	9
+s7	gravedigger1+shield3+pspear1+parcher1	parcher_ambush	Overrun	0	0	9	0	0	0	0	0	6	0	0	2	9	9	0	9
+s7	shield2+sword1+parcher3	sword_def,parcher_ambush	Overrun	0	1	9	0	0	0	0	0	2	0	0	0	9	9	0	9
+s7	gravedigger1+pspear3+sword2+parcher1	gravedigger_twice,pspear_pike,parcher_mov	Overrun	0	3	9	0	0	0	0	0	6	0	0	2	9	9	0	9
+s7	gravedigger2+pspear6	pspear_pike	Overrun	0	3	9	0	0	0	0	0	6	0	0	2	9	9	0	9
+s7	gravedigger2+archer3		Overrun	0	2	9	0	0	0	0	0	5	0	0	3	9	9	0	9
+s7	shield4+archer1	archer_rng	Overrun	0	1	9	0	0	0	0	0	1	0	0	0	9	9	0	9
+s7	gravedigger3+sword1+pspear2	gravedigger_twice,sword_atk	Overrun	0	1	9	0	0	0	0	0	6	0	0	4	9	9	0	9
+s7	gravedigger1+sword1+pspear2+parcher4	gravedigger_rite,pspear_hp	Overrun	0	2	9	0	0	0	0	0	5	0	0	2	9	9	0	9
+s7	sword1+archer4	sword_atk	Overrun	0	2	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s7	gravedigger1+shield3+pspear2	gravedigger_twice	Overrun	0	0	9	0	0	0	0	0	6	0	0	2	9	9	0	9
+s7	pspear2+archer4	pspear_hp,archer_rng	Overrun	0	3	9	0	0	0	0	0	0	0	0	0	9	9	0	9
+s7	sword3+archer2		Overrun	0	2	8	0	0	0	0	0	3	0	0	0	8	8	0	8
+s7	shield2+sword1+archer2		Overrun	0	1	9	0	0	0	0	0	2	0	0	0	9	9	0	9
+s7	pspear1+parcher9	parcher_ambush	Overrun	0	3	9	0	0	0	0	0	3	0	0	0	9	9	0	9
+s7	gravedigger1+shield3+parcher2	gravedigger_mov,parcher_mov	Overrun	0	2	9	0	0	0	0	0	5	0	0	2	9	9	0	9
+s7	gravedigger1+shield2+sword1+parcher2	sword_cleave,parcher_rng	Overrun	0	1	9	0	0	0	0	0	5	0	0	2	9	9	0	9
+s7	gravedigger1+shield3+archer1	gravedigger_mov,archer_bane	Overrun	0	1	9	0	0	0	0	0	5	0	0	2	9	9	0	9
+s7	gravedigger3+pspear2+archer1		Overrun	0	1	9	0	0	0	0	0	6	0	0	4	9	9	0	9
+s7	gravedigger4+shield1	gravedigger_twice	Overrun	0	0	9	0	0	0	0	0	9	0	0	6	9	9	0	9
+s8	pspear1+scout5	pspear_hp	Wiped	0	6	13	0	0	14	0	1	4	11	0	0	13	13	0	13
+s8	gravedigger1+pspear3+archer3	pspear_formation,archer_bane	Wiped	0	7	15	2	0	0	0	2	3	10	0	2	15	15	0	15
+s8	pspear2+sword2+archer1+parcher3	sword_def	Wiped	0	8	12	0	0	0	0	1	1	10	0	0	12	12	0	12
+s8	gravedigger3+pspear3+archer1	gravedigger_rite,pspear_hp,archer_atk	Wiped	0	7	18	1	0	0	0	1	5	11	0	6	18	18	0	18
+s8	shield1+scout4		Wiped	0	5	10	0	0	11	0	1	3	0	0	0	10	10	0	10
+s8	gravedigger1+scout2+sword2	gravedigger_rite	Wiped	0	5	12	0	0	6	0	1	4	10	0	2	12	12	0	12
+s8	gravedigger2+shield2+sword1+parcher1	gravedigger_rite,shield_hp,sword_atk,parcher_rng	Wiped	0	6	18	2	0	0	0	1	5	10	0	4	18	18	0	18
+s8	pspear3+archer4		Wiped	0	7	13	0	0	0	0	2	3	9	0	0	13	13	0	13
+s8	pspear3+parcher8		Wiped	0	11	13	0	0	0	0	2	2	10	0	0	13	13	0	13
+s8	scout3+archer1+parcher3	archer_atk	Wiped	0	7	13	0	0	9	0	2	1	9	0	0	13	13	0	13
+s8	pspear7+archer2	pspear_formation	Wiped	0	9	14	0	0	0	0	2	1	10	0	0	14	14	0	14
+s8	pspear9+archer1	archer_bane	Wiped	0	10	13	0	0	0	0	2	2	10	0	0	13	13	0	13
+s8	scout3+sword2+parcher1	sword_def	Wiped	0	6	14	0	0	9	0	2	3	11	0	0	14	14	0	14
+s8	shield3+sword2+parcher1	shield_def,sword_def	Wiped	0	6	14	0	0	0	0	1	3	11	0	0	14	14	0	14
+s8	shield4+parcher2		Wiped	0	6	12	0	0	0	0	1	3	10	0	0	12	12	0	12
+s8	shield2+scout1+archer2	shield_hp	Wiped	0	5	12	0	0	3	0	1	2	10	0	0	12	12	0	12
+s8	scout2+sword2+parcher1+archer1	sword_def,parcher_rng,archer_rng	Wiped	0	6	11	0	0	6	0	1	0	9	0	0	11	11	0	11
+s8	shield1+sword3+archer1+parcher1	shield_def,sword_def,archer_atk,parcher_mov	Wiped	0	6	11	0	0	0	0	1	3	10	0	0	11	11	0	11
+s8	gravedigger1+scout3+parcher3	gravedigger_mov,parcher_ambush	Slain	1	5	16	2	0	9	1	0	3	0	0	2	16	16	0	16
+s8	scout4+parcher3		Wiped	0	7	13	0	0	12	0	2	2	10	0	0	13	13	0	13
+s8	gravedigger1+parcher9	gravedigger_twice	Wiped	0	10	14	2	0	0	0	2	2	10	0	2	14	14	0	14
+s8	shield2+sword3+parcher1	shield_def,sword_cleave,parcher_rng	Wiped	0	6	12	0	0	0	0	1	1	10	0	0	12	12	0	12
+s8	gravedigger1+shield1+scout2+sword1	shield_hp,sword_def	Wiped	0	5	14	1	0	6	0	1	4	11	0	2	14	14	0	14
+s8	sword2+scout2+archer1+parcher1	sword_atk,parcher_rng	Wiped	0	6	11	0	0	6	0	1	2	10	0	0	11	11	0	11
+s8	pspear9+sword1	sword_cleave	Wiped	0	10	13	0	0	0	0	2	3	10	0	0	13	13	0	13
+s8	pspear3+sword1+archer3	pspear_hp,sword_atk,archer_atk	Wiped	0	7	14	0	0	0	0	2	3	9	0	0	14	14	0	14
+s8	gravedigger1+scout3+parcher2		Wiped	0	6	13	1	0	9	0	1	5	0	0	2	13	13	0	13
+s8	shield1+pspear1+scout3+parcher1		Wiped	0	6	13	0	0	9	0	1	3	11	0	0	13	13	0	13
+s8	scout2+pspear7		Wiped	0	9	14	0	0	6	0	2	5	10	0	0	14	14	0	14
+s8	gravedigger1+shield2+sword1+scout1		Wiped	0	5	13	0	0	3	0	1	4	11	0	2	13	13	0	13
+s9	pspear1+scout5	pspear_hp,scout_satchel	cap	0	1	31	0	0	17	0	0	24	0	0	0	30	30	0	30
+s9	shield1+pspear3+sword2+parcher3	shield_def	cap	0	10	31	0	0	0	0	0	16	0	0	0	30	30	0	30
+s9	gravedigger2+shield1+pspear1+scout2	gravedigger_twice,pspear_hp,scout_barbs	cap	0	3	31	0	0	6	0	0	20	0	0	4	30	30	0	30
+s9	scout2+archer4	scout_mov,archer_atk	cap	0	0	31	0	0	6	0	0	25	0	0	0	30	30	0	30
+s9	shield1+scout5	scout_satchel	cap	0	1	31	0	0	17	0	0	23	0	0	0	30	30	0	30
+s9	pspear2+sword2+scout1+archer2	sword_atk,archer_bane	cap	0	0	31	0	0	3	0	0	21	0	0	0	30	30	0	30
+s9	sword1+pspear2+parcher8	sword_atk	cap	0	4	31	0	0	0	0	0	22	0	0	0	30	30	0	30
+s9	scout1+pspear9+parcher1	scout_mov,pspear_hp	cap	0	5	31	0	0	3	0	0	17	0	0	0	30	30	0	30
+s9	gravedigger1+shield1+sword3+parcher2	shield_hp,parcher_mov	cap	0	6	31	0	0	0	0	0	18	0	0	2	30	30	0	30
+s9	gravedigger3+scout2+parcher1	gravedigger_rite	cap	0	7	31	0	0	6	0	0	16	0	0	6	30	30	0	30
+s9	shield3+archer3	archer_rng	cap	0	0	31	0	0	0	0	0	23	0	0	0	30	30	0	30
+s9	scout3+sword2+parcher2	sword_def	cap	0	6	31	0	0	9	0	0	19	0	0	0	30	30	0	30
+s9	scout3+pspear4+archer1	pspear_pike	cap	0	6	31	0	0	9	0	0	17	0	0	0	30	30	0	30
+s9	shield5+parcher2		cap	0	4	31	0	0	0	0	0	15	0	0	0	30	30	0	30
+s9	shield2+scout1+archer3	shield_hp	cap	0	0	31	0	0	3	0	0	21	0	0	0	30	30	0	30
+s9	gravedigger3+shield2+pspear1	gravedigger_mov,pspear_formation	cap	0	3	31	0	0	0	0	0	19	0	0	6	30	30	0	30
+s9	gravedigger1+scout3+pspear4	gravedigger_rite,scout_satchel,pspear_pike	cap	0	6	31	0	0	11	0	0	18	0	0	1	30	30	0	30
+s9	pspear1+parcher11	pspear_pike,parcher_mov	cap	0	4	31	0	0	0	0	0	22	0	0	0	30	30	0	30
+s9	gravedigger2+sword3+parcher2	parcher_rng	cap	0	1	31	0	0	0	0	0	19	0	0	4	30	30	0	30
+s9	shield2+scout4	shield_def	cap	0	3	31	0	0	12	0	0	19	0	0	0	30	30	0	30
+s9	shield2+sword3+parcher1	shield_def,sword_cleave,parcher_rng	cap	0	0	31	0	0	0	0	0	20	0	0	0	30	30	0	30
+s9	gravedigger1+shield1+scout2+sword2	shield_hp,scout_barbs	cap	0	4	31	0	0	6	0	0	19	0	0	2	30	30	0	30
+s9	gravedigger4+shield1+parcher2	gravedigger_mov,parcher_rng	cap	0	1	31	0	0	0	0	0	19	0	0	7	30	30	0	30
+s9	pspear10+sword1	sword_cleave	cap	0	11	31	0	0	0	0	0	14	0	0	0	30	30	0	30
+s9	pspear3+sword1+archer3	pspear_hp,sword_atk,archer_atk	cap	0	0	31	0	0	0	0	0	23	0	0	0	30	30	0	30
+s9	gravedigger1+scout3+parcher2+archer1	archer_rng	cap	0	6	31	0	0	9	0	0	14	0	0	2	30	30	0	30
+s9	shield1+sword2+archer3	archer_atk	cap	0	0	31	0	0	0	0	0	25	0	0	0	30	30	0	30
+s9	shield1+sword2+archer3	sword_def,archer_atk	cap	0	0	31	0	0	0	0	0	25	0	0	0	30	30	0	30
+s9	pspear1+sword5		Wiped	0	8	27	0	0	0	0	0	15	0	0	0	27	27	0	27
+s9	gravedigger3+scout1+pspear3+parcher1	gravedigger_rite,parcher_ambush	cap	0	6	31	0	0	3	0	0	17	0	0	6	30	30	0	30

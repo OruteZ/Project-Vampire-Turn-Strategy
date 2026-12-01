@@ -13,7 +13,11 @@ namespace StagePlay
         public sealed class Result
         {
             public Ending? End; public bool Won; public int Turns, Lost, Risen, Drained, Idle, FirstSpawn; public bool Bonus; public List<string> Log;
+            public List<double[]> Spread = new List<double[]>(); // per player turn, the sampled turn scores, sorted
         }
+
+        // ponytail: one fixed threshold in Score points (a pop is worth 20, so about half a pop). Measured 2026-12-01 on s1, s6, s12; refit when Score changes.
+        public const double Near = 10;
 
         static Battle Rebuild(Stage s, string[] up, Placement[] f, List<string> log)
         {
@@ -29,11 +33,13 @@ namespace StagePlay
             var log = new List<string> { "go" };
             var b = Rebuild(s, up, f, log);
             int idle = 0, firstSpawn = 0;
+            var spread = new List<double[]>();
             while (b.Phase != Phase.Over && b.Turn <= cap)
             {
                 if (b.Reinforcing) { log.AddRange(StageSim.Reinforce(b).Select(p => $"p {p.Kind} {p.Col},{p.Row}")); log.Add("go"); b = Rebuild(s, up, f, log); continue; }
                 if (b.Phase != Phase.Player) break;
                 List<string> best = null; var bestScore = double.MinValue;
+                var scores = new double[samples];
                 for (var i = 0; i < samples; i++)
                 {
                     var t = Rebuild(s, up, f, log);
@@ -41,7 +47,10 @@ namespace StagePlay
                     plan.Add("end"); StageConsole.Do("end");
                     var sc = Score(t) + rng.NextDouble() * 0.01;
                     if (sc > bestScore) { bestScore = sc; best = plan; }
+                    scores[i] = Math.Max(-1000, Math.Min(1000, sc));
                 }
+                Array.Sort(scores);
+                spread.Add(scores);
                 var before = b.Units.Select(u => u.Id).ToList();
                 var turn = b.Turn;
                 log.AddRange(best);
@@ -50,7 +59,7 @@ namespace StagePlay
                 if (!best.Any(c => c.StartsWith("a ")) && before.All(id => b.Find(id) != null)) idle++;
                 if (firstSpawn == 0 && b.Stats.Risen > 0) firstSpawn = turn;
             }
-            return new Result { End = b.Ending, Won = b.Won == true, Turns = b.Turn, Lost = b.Stats.Lost, Risen = b.Stats.Risen, Drained = b.Stats.Drained, Bonus = b.Won == true && b.BonusMet, Idle = idle, FirstSpawn = firstSpawn, Log = log };
+            return new Result { End = b.Ending, Won = b.Won == true, Turns = b.Turn, Lost = b.Stats.Lost, Risen = b.Stats.Risen, Drained = b.Stats.Drained, Bonus = b.Won == true && b.BonusMet, Idle = idle, FirstSpawn = firstSpawn, Log = log, Spread = spread };
         }
 
         // One random turn, applied to b as it is built so every order is legal.
