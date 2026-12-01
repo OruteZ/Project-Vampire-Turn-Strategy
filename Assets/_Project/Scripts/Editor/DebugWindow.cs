@@ -96,9 +96,8 @@ namespace VampireSpawn.Editor
             var ally = view.Battle.Allies.Select(u => view.ViewOf(u.Id)).Where(v => v != null)
                 .OrderBy(v => (v.transform.position - vampire.transform.position).sqrMagnitude).FirstOrDefault();
             if (ally == null) { Debug.Log("흡혈 VFX 보기: 아군이 없다"); return; }
-            Vector3 Chest(UnitView v) => v.transform.position + Vector3.up * v.Height * 0.55f;
-            DrainFx.Drain(Chest(ally), Chest(vampire), 1.56f);
-            DrainFx.Feed(Chest(vampire), 1f);
+            DrainFx.Drain(ally.transform.position, vampire.transform.position, 1.56f);
+            DrainFx.Feed(vampire.transform.position, 1f);
         }
 
         // Play mode reloads the domain, so the request crosses it in SessionState; App.Campaign is set once the first scene's Start ran.

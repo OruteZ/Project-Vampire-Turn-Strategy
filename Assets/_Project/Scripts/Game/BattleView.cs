@@ -137,8 +137,6 @@ namespace VampireSpawn.Game
             done();
         }
 
-        static Vector3 Chest(UnitView v) => v.transform.position + Vector3.up * v.Height * 0.55f;
-
         float Wait(float seconds) => speed > 0f ? seconds * Pace / speed : 0f;
 
         IEnumerator Play(BattleEvent e, bool steps = true)
@@ -176,7 +174,7 @@ namespace VampireSpawn.Game
                         Sound.Play(attacker.Sounds, s => s.attack);
                     }
                     if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.hurt); }
-                    if (drained == e.UnitId && target != null && attacker != null) DrainFx.Drain(Chest(target), Chest(attacker), Wait(DrainSeconds));
+                    if (drained == e.UnitId && target != null && attacker != null) DrainFx.Drain(target.transform.position, attacker.transform.position, Wait(DrainSeconds));
                     drained = null;
                     yield return Delay(StrikeSeconds);
                     break;
@@ -185,7 +183,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Popup:
                     if (e.PopupKind == PopupKind.Drain) drained = e.UnitId;
-                    if (e.PopupKind == PopupKind.Feed && units.TryGetValue(e.UnitId, out var fed)) DrainFx.Feed(Chest(fed), Wait(FeedSeconds));
+                    if (e.PopupKind == PopupKind.Feed && units.TryGetValue(e.UnitId, out var fed)) DrainFx.Feed(fed.transform.position, Wait(FeedSeconds));
                     if (units.TryGetValue(e.UnitId, out var shown)) Popup.Spawn(shown.transform.position + Vector3.up * (shown.Height + 0.6f), Loc.Text(e.Text), e.Style, speed / Pace);
                     break;
                 case BattleEventKind.Died:

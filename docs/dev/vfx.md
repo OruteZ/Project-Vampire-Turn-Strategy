@@ -4,7 +4,8 @@
 
 ## 흡혈 (vfx.md 3 #1·#2)
 
-- `Game/DrainFx.cs`: 표적 가슴(키 0.55) 앞 소용돌이 쿼드 + 표적 → 뱀파이어 피 줄기 쿼드. 둘 다 카메라 쪽으로 0.5 당겨 몸에 묻히지 않게 하고, 앞뒤 0.15초 흐려진다.
+- `Game/DrainFx.cs`: 표적 발밑 바닥에 눕힌 소용돌이 쿼드(지름 2.6, 회복은 3) + 바닥을 따라 표적 → 뱀파이어 피 줄기 쿼드(폭 0.6). 바닥에서 0.05 띄우고 앞뒤 0.15초 흐려진다. 세운 판은 유닛 모델이 뚫고 나와 바닥에 깐다(#161).
+- 셰이더 큐는 `Transparent+20`: 격자 오버레이(`Overlay.shader`, `Transparent+10`)보다 나중에 그려야 칸 채움에 덮이지 않는다.
 - `BattleView`: `Popup Drain` 다음 같은 표적의 `Hit` 에서 `DrainFx.Drain` (0.78 × Pace = 약 1.56초, 타격 대기 + 카메라 흡혈 멈춤), `Popup Feed` 에서 `DrainFx.Feed` (뱀파이어 소용돌이, 약 1초).
 - 셰이더 `Resources/Shaders/`: `DrainVortex`(`_BAKED` 켜면 플립북 `Resources/Vfx/DrainVortex.png` 4×4 16장, 끄면 같은 함수를 실시간), `DrainStream`(흐르는 노이즈 띠, 실시간), 공용 `VfxNoise.hlsl`(노이즈·피 색 띠). 머티리얼은 실행 중 `Resources.Load` 로 만든다.
 - 견주기(#161): 디버그 창 "VFX" > 흡혈 소용돌이 플립북(C) / 셰이더(D), 플레이 중 "흡혈 VFX 보기". 피 줄기는 두 판이 같다(구울 까닭이 없는 단순 노이즈).

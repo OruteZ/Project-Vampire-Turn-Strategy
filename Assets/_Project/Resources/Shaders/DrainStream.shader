@@ -8,7 +8,8 @@ Shader "VampireSpawn/DrainStream"
     }
     SubShader
     {
-        Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
+        // After the grid overlay (Overlay.shader, Transparent+10) so hex fills do not wash the effect out.
+        Tags { "Queue" = "Transparent+20" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
         Blend SrcAlpha OneMinusSrcAlpha
         ZWrite Off
         Cull Off

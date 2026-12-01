@@ -2,13 +2,14 @@ using UnityEngine;
 
 namespace VampireSpawn.Game
 {
-    // Drain and feed VFX (docs/art/vfx.md 3 #1·#2, 4): a blood vortex on the drained unit, a stream to the vampire.
+    // Drain and feed VFX (docs/art/vfx.md 3 #1·#2, 4): a blood vortex at the drained unit's feet, a stream along the ground to the vampire.
+    // Laid flat on the ground: a quad standing in front of a unit gets pierced by its model (vfx.md 1).
     public sealed class DrainFx : MonoBehaviour
     {
         // ponytail: #161 compares the baked flipbook (C) with the live shader (D); drop the switch once one is picked.
         public static bool Baked = true;
 
-        const float VortexSize = 1.4f, FeedSize = 1.8f, StreamWidth = 0.7f, FadeSeconds = 0.15f;
+        const float VortexSize = 2.6f, FeedSize = 3f, StreamWidth = 0.6f, Lift = 0.05f, FadeSeconds = 0.15f;
         static Material vortexBaked, vortexLive, stream;
         static readonly int FadeId = Shader.PropertyToID("_Fade"), LengthId = Shader.PropertyToID("_Length");
 
@@ -55,25 +56,18 @@ namespace VampireSpawn.Game
         {
             age += Time.deltaTime;
             if (age >= seconds) { Destroy(gameObject); return; }
-            var cam = Camera.main;
-            if (cam == null) return;
-            var fade = Mathf.Min(1f, age / FadeSeconds, (seconds - age) / FadeSeconds);
-            block.SetFloat(FadeId, fade);
-
-            // Pulled toward the camera so the vortex is not swallowed by the unit's own body.
-            var toCam = (cam.transform.position - from).normalized;
-            vortex.SetPositionAndRotation(from + toCam * 0.5f, cam.transform.rotation);
+            block.SetFloat(FadeId, Mathf.Min(1f, age / FadeSeconds, (seconds - age) / FadeSeconds));
+            var up = Vector3.up * Lift;
+            vortex.SetPositionAndRotation(from + up, Quaternion.Euler(90f, 0f, 0f));
             vortex.GetComponent<Renderer>().SetPropertyBlock(block);
 
             if (ribbon == null) return;
-            var a = from + toCam * 0.5f;
-            var b = to + (cam.transform.position - to).normalized * 0.5f;
-            var dir = b - a;
+            var dir = to - from;
+            dir.y = 0f;
             var length = dir.magnitude;
             if (length < 0.01f) return;
             dir /= length;
-            var normal = Vector3.Cross(dir, Vector3.Cross(cam.transform.position - (a + b) * 0.5f, dir)).normalized;
-            ribbon.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(normal, Vector3.Cross(normal, dir)));
+            ribbon.SetPositionAndRotation((from + to) * 0.5f + up, Quaternion.LookRotation(Vector3.up, Vector3.Cross(Vector3.up, dir)));
             ribbon.localScale = new Vector3(length, StreamWidth, 1f);
             block.SetFloat(LengthId, length);
             ribbon.GetComponent<Renderer>().SetPropertyBlock(block);
