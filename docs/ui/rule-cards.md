@@ -3,7 +3,7 @@
 > 출처: docs/design/ui.md, docs/design/campaign.md (커밋 aa2a1aa). 이슈 #150 보고서 B2
 > 스타일: docs/art/ui-style.md (16-2 "특정한 순간", 14-1 글 예산). 함께 보는 기획서: docs/ui/battle-hud.md (규칙 요약 창 6-1), docs/content/stages.md (장마다 새것), docs/ui/unit-detail.md (용어 칩)
 > 레퍼런스: Into the Breach 의 "UI 로 설명 못 하는 기믹은 뺀다", 한 줄 툴팁 (#150 보고서 B2)
-> 목적: 장의 배치 단계가 시작될 때 그 장에서 처음 만나는 것을 카드 한 장씩으로 알린다. 튜토리얼이 따로 없는 게임의 온보딩이다.
+> 목적: 장의 배치 단계가 시작될 때 그 장에서 처음 만나는 것을 카드 한 장씩으로 알린다. 전투 중 그 일이 벌어지는 순간의 안내와 서장은 docs/ui/tutorial.md (#164).
 
 ## 요구사항
 

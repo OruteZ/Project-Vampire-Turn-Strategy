@@ -19,7 +19,9 @@ namespace VampireSpawn.Game.Screens
 
         public bool OverShown => overRoot != null && overRoot.ClassListContains("shown");
 
-        bool demo, rulesOpen, logOpen, menuOpen, finished, enemyPlaying, fullMoon, moonFading, altDown;
+        bool demo, intro, rulesOpen, logOpen, menuOpen, finished, enemyPlaying, fullMoon, moonFading, altDown;
+        // docs/ui/tutorial.md 1: the guide on show.
+        string guide;
         float bannerUntil;
         TwoPress arm = new TwoPress();
         int? eatBefore;
@@ -92,11 +94,12 @@ namespace VampireSpawn.Game.Screens
                 ToggleMenu = () => { menuOpen = !menuOpen; RenderBattle(); },
                 Retry = () => StartBattle(stage, Session.Battle.StartFormation, true),
                 Redeploy = () => StartBattle(stage, Session.Battle.StartFormation, false),
-                ToCamp = () => App.GoCamp(Back()),
+                ToCamp = ToCamp,
                 CloseOver = () => overRoot.RemoveFromClassList("shown"),
                 Detail = ShowDetail,
                 DetailKind = ShowDetailOf,
                 NextCard = () => NextCard(),
+                CloseGuide = () => { guide = null; RenderBattle(); },
             };
             demo = App.BattleStage == null || App.Demo;
             StartBattle(App.BattleStage ?? GameData.Stages[0], App.Formation, App.StartNow);
@@ -106,6 +109,8 @@ namespace VampireSpawn.Game.Screens
         public void StartBattle(Stage s, IEnumerable<Placement> formation, bool startNow)
         {
             stage = s;
+            intro = !demo && s.Id == Guide.Intro;
+            guide = null;
             View.speed = GameSettings.Speed;
             Sound.Music(x => x.battleMusic);
             Sound.Ambience(x => x.battleAmbience);
@@ -147,6 +152,36 @@ namespace VampireSpawn.Game.Screens
             RenderBattle();
         }
 
+        // sweep step 8f-guide: a named guide, shown without being remembered.
+        public void ShowGuide(string id)
+        {
+            guide = id;
+            hud.Build(hudRoot, Session, HudNow(), actions);
+        }
+
+        // docs/ui/tutorial.md 1-5, 1-6: a guide leaves when its moment is over; the next waits while a window or the enemy turn has the screen.
+        void PickGuide()
+        {
+            if (demo || !GameSettings.Guide) { guide = null; return; }
+            if (guide != null && !Guide.On(guide, Session)) guide = null;
+            if (guide != null || GuideQuiet) return;
+            guide = Guide.Next(Session, Campaign.Saw);
+            if (guide == null) return;
+            Campaign.SeeRule(Guide.Seen + guide);
+            CampaignStore.Save(Campaign);
+        }
+
+        bool GuideQuiet => View.IsBusy || enemyPlaying || CardOpen || rulesOpen || menuOpen || OverShown || UnitDetail.IsOpen || Session.Battle.Phase == Phase.Over;
+
+        // docs/ui/tutorial.md 3-3: winning or skipping the prologue is what lets the map open from then on.
+        void ToCamp()
+        {
+            if (!intro) { App.GoCamp(Back()); return; }
+            Campaign.SeeRule(Guide.Intro);
+            CampaignStore.Save(Campaign);
+            App.GoCamp(CampNav.FromMenu(Campaign, App.Nav));
+        }
+
         // stage-select.md 5-3 2: the stage just played; a first clear that opened the next one shows it on the map.
         CampNav Back()
         {
@@ -169,6 +204,7 @@ namespace VampireSpawn.Game.Screens
         void RenderBattle()
         {
             if (Session == null) return;
+            PickGuide();
             hud.Build(hudRoot, Session, HudNow(), actions);
         }
 
@@ -191,6 +227,8 @@ namespace VampireSpawn.Game.Screens
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,
                 CardCount = cards.Count > 1 ? (cardAt + 1) + "/" + cards.Count : "",
                 CardLast = cardAt == cards.Count - 1,
+                Guide = guide == null || GuideQuiet ? null : BattleScreen.GuideCard(guide),
+                GuideAt = guide == null || GuideQuiet ? null : Guide.At(guide, Session),
             };
         }
 
@@ -357,7 +395,7 @@ namespace VampireSpawn.Game.Screens
         {
             if (enemyPlaying) return;
             if (Session.Battle.Phase == Phase.Player && !arm.Press(Arm.Leave, Time.unscaledTime, ConfirmSeconds)) { RenderBattle(); return; }
-            if (demo) App.GoMenu(); else App.GoCamp(Back());
+            if (demo) App.GoMenu(); else ToCamp();
         }
 
         // battle-hud.md 6-2: the same as the result window's retry, from the turn-one start.
@@ -383,6 +421,7 @@ namespace VampireSpawn.Game.Screens
             Debug.Log("플레이 기록: " + playLog.Finish(Session.Battle, over.Won));
             Sound.Music(null);
             if (over.Won) Sound.Play(x => x.victory); else Sound.Play(x => x.defeat);
+            if (over.Won && intro) Campaign.SeeRule(Guide.Intro);
             if (over.Won && !demo) CampaignStore.Save(Campaign);
             hud.Over(overRoot, over, actions);
             overRoot.AddToClassList("shown");

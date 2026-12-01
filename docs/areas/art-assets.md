@@ -22,6 +22,7 @@
 | 메뉴 UI | Assets/Synty/InterfaceDarkFantasyMenus | INTERFACE_Dark_Fantasy_Menus | uGUI 프리팹 228 |
 | 메인 메뉴 바탕 | Assets/Synty/PolygonDarkFantasy/Scenes/Demo_Cathedral_01.unity | POLYGON_Dark_Fantasy | 백작성·큰 달 데모 씬. Build Settings 에 있고 `MenuFlow` 가 겹쳐 불러 그 씬 카메라로 그린다 (#116). |
 | UI 공용 스프라이트·셰이더 | Assets/Synty/InterfaceCore | INTERFACE 둘 다 | |
+| 행동 바 그림(판·칸·원·아이콘) | Assets/_Project/UI/Bar | 자작 SVG (#153 기획안 HTML 의 그림을 옮김, #166) | `plate`·`slot`(`-hover`·`-on`)·`ring`(`-hot`), 24 격자 흰 아이콘 14 (`mov` `atk` `wait` `skull` `undo` `hp` `def` `rng` `up` 은 HTML 그대로, `heal` `trap` `lamp` `mound` `bury` 는 새로 그림) |
 | 블록아웃 (회색 블록·격자) | Assets/Synty/PolygonPrototype | POLYGON_Prototype | 1~20장 전투 맵 블록아웃 바닥 재질 `PolygonPrototype_Grid_06` (2026-11-17 부터 안 씀), 테마 `Themes/Prototype` (#138, docs/art/stage-dressing.md 6) |
 
 ## 결정
