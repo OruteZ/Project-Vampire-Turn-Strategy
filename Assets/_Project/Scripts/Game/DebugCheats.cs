@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +6,7 @@ using VampireSpawn.Core;
 
 namespace VampireSpawn.Game
 {
-    // Editor-only (Tools window > 디버그). Edits go through the save format so Campaign keeps its own invariants.
+    // Editor (Tools window > 디버그) and development builds (DebugPanel). Edits go through the save format so Campaign keeps its own invariants.
     public static class DebugCheats
     {
         public const int NoCap = 999;
