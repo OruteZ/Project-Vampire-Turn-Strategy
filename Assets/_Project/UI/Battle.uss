@@ -217,11 +217,9 @@
 .bar-name { font-size: 40px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; white-space: nowrap; }
 .bar-title > .unit-tag { margin-left: 14px; }
 .bar-stats > .stat { margin-right: 29px; align-items: center; }
-.bar-stats > .stat .stat-icon { margin-right: 9px; }
+.bar-stats > .stat .stat-icon { width: 40px; height: 40px; margin-right: 9px; }
 .bar-stats.big .stat-value { font-size: 47px; }
-.bar-stats.big .stat-icon { width: 40px; height: 40px; }
 .bar-stats.small .stat-value { font-size: 36px; }
-.bar-stats.small .stat-icon { width: 29px; height: 29px; }
 .passive { width: 55px; height: 55px; margin-right: 11px; flex-shrink: 0; border-radius: 27.5px; border-width: 3px; border-color: var(--line); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
 .passive > .bar-icon { width: 29px; height: 29px; }
 .bar-info-key { height: 44px; padding: 0 11px; border-width: 2px; border-color: var(--line); background-color: rgb(15, 16, 22); justify-content: center; }
@@ -289,7 +287,6 @@
 .damage { position: absolute; left: 86px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; }
 .damage > Label { font-size: 26px; -unity-font-style: bold; }
 .damage > .icon { width: 24px; height: 24px; }
-.head-name { position: absolute; left: -164px; width: 400px; white-space: nowrap; height: 18px; font-size: 26px; -unity-font-style: bold; color: var(--bone); -unity-text-align: lower-center; }
 .head-hp { position: absolute; left: -24px; right: -24px; white-space: nowrap; top: 50%; height: 24px; margin-top: -12px; padding: 0; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
 .head-mov { position: absolute; left: -64px; width: 200px; height: 24px; flex-direction: row; justify-content: center; align-items: flex-end; }
 .head-mov > .icon { width: 20px; height: 20px; margin: 0 1px; }
