@@ -124,7 +124,7 @@ namespace VampireSpawn.Game.Screens
 
         static readonly Dictionary<Ability, (string icon, Color color)> Acts = new Dictionary<Ability, (string, Color)>
         {
-            [Ability.Mend] = (Kit.Icon.Heal, Ui.Steel), [Ability.Trap] = (Kit.Icon.Target, Ui.Steel), [Ability.Bury] = (Kit.Icon.Fang, Ui.Spawn),
+            [Ability.Mend] = (Kit.Icon.Heal, Ui.Steel), [Ability.Trap] = (Kit.Icon.Trap, Ui.Steel), [Ability.Bury] = (Kit.Icon.Fang, Ui.Spawn),
             [Ability.Lamp] = (Kit.Icon.Lamp, Ui.Candle), [Ability.Mound] = (Kit.Icon.Mound, Ui.Steel),
         };
 

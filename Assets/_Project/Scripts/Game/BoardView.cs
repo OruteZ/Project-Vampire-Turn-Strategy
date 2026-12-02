@@ -172,6 +172,16 @@ namespace VampireSpawn.Game
         }
 
         // docs/content/units.md "해금 템포와 새 병종" 5: a lamp looks like a small brazier; a mound like the low-wall gap.
+        readonly Dictionary<Hex, GameObject> traps = new Dictionary<Hex, GameObject>();
+
+        public void ShowTraps(IEnumerable<Hex> at)
+        {
+            var now = new HashSet<Hex>(at);
+            foreach (var h in traps.Keys.Where(h => !now.Contains(h)).ToList()) { Kill(traps[h]); traps.Remove(h); }
+            if (art.trap == null) return;
+            foreach (var h in now.Where(h => !traps.ContainsKey(h))) traps[h] = Prop(art.trap, transform, Stand(h), 0.7f, 0f, 0.3f);
+        }
+
         public void PlaceLamp(Hex h, int radius)
         {
             Board.SetLamp(h, radius);
@@ -291,6 +301,7 @@ namespace VampireSpawn.Game
             Board = null;
             Stage = null;
             doors.Clear();
+            traps.Clear();
             Ground = null;
             RenderSettings.fog = false;
         }

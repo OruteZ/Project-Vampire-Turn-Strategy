@@ -241,7 +241,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Arrived:
                     var arrived = Battle.Find(e.UnitId);
-                    if (arrived != null) AddUnit(arrived, e.At);
+                    if (arrived != null) { AddUnit(arrived, e.At); units[arrived.Id].Rise(Wait(RiseSeconds)); }
                     BattleFx.Earth(Ground(e.At));
                     yield return Delay(RiseSeconds);
                     break;
