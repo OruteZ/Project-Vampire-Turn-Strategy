@@ -52,7 +52,7 @@ namespace VampireSpawn.Editor
             return sb.ToString();
         }
 
-        // Off the panel, text wider than its label, outside its framed box. Ellipsized labels cut on purpose; .decor stands out on purpose.
+        // Off the panel, text wider than its label, outside its framed box. Ellipsized labels cut on purpose; .decor stands out on purpose; .bleed runs past the screen edge on purpose.
         static void Toolkit(UIDocument doc, List<string> found)
         {
             var root = doc.rootVisualElement;
@@ -65,7 +65,7 @@ namespace VampireSpawn.Editor
                 var drawn = e.resolvedStyle.backgroundImage.sprite != null || e.resolvedStyle.backgroundImage.texture != null || (label != null && !string.IsNullOrWhiteSpace(label.text));
                 if (!drawn) continue;
                 var path = Path(e);
-                if (Spill(screen, e.worldBound) is var s && s != "") found.Add("off-screen\t" + path + "\t" + s);
+                if (!e.ClassListContains("bleed") && Spill(screen, e.worldBound) is var s && s != "") found.Add("off-screen\t" + path + "\t" + s);
                 if (label != null && TextSpill(label) is var (kind, how) && kind != null) found.Add(kind + "\t" + path + "\t" + how + " \"" + Clip(label.text) + "\"");
                 VisualElement slot = null;
                 var scrolled = false;

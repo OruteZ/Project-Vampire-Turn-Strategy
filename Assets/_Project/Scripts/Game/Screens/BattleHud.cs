@@ -105,9 +105,9 @@ namespace VampireSpawn.Game.Screens
             else Fight(root, s, st, a);
             if (!st.Deploying(b))
             {
-                var bar = E(root, "action-bar");
+                var bar = E(root, "action-bar bleed");
                 Picture(bar, S("SPR_DarkFantasy_Frame_Hotbar_03_Background"), Ui.Alpha(Ui.Panel, 0.92f));
-                Picture(E(bar, "bar-frame"), S("SPR_DarkFantasy_Frame_Hotbar_03"), Color.white);
+                Picture(E(bar, "bar-frame bleed"), S("SPR_DarkFantasy_Frame_Hotbar_03"), Color.white);
             }
             hoverLayer = E(root, "layer");
             Hover(s, st, a);
