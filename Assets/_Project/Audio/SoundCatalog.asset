@@ -67,10 +67,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 5527c1a6379e2c2448e4b72866a3f219, type: 3}
     volume: 0.7
   execute:
-    clip: {fileID: 8300000, guid: 21a8f414659d27e479f33e3df0c34646, type: 3}
+    clip: {fileID: 8300000, guid: ca23e6cd83094028bf8f2da1cc7766fc, type: 3}
     volume: 0.9
   mend:
-    clip: {fileID: 8300000, guid: e0565d0962d24714d81a5c6462392212, type: 3}
+    clip: {fileID: 8300000, guid: ae11ffde7d64e2943a3246508d321692, type: 3}
     volume: 0.8
   bury:
     clip: {fileID: 8300000, guid: 12163ce30c423d041a2694809493186e, type: 3}
@@ -79,20 +79,20 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 24b9baa6c6d72544ebd1e1a0243fe6f4, type: 3}
     volume: 0.9
   drainFailed:
-    clip: {fileID: 8300000, guid: 4c60ac2394a4d154f939ff4275437bed, type: 3}
+    clip: {fileID: 8300000, guid: 34901f3388896cb48851f7a55f992146, type: 3}
     volume: 0.7
   rise:
     clip: {fileID: 8300000, guid: a3084035a9bd51c488afe5a320353b28, type: 3}
     volume: 0.9
   victory:
-    clip: {fileID: 8300000, guid: 4867d6669b57a7142aefc122fd09ce6c, type: 3}
+    clip: {fileID: 8300000, guid: 772676575358fde4ead847b49b5fcce3, type: 3}
     volume: 0.8
   defeat:
-    clip: {fileID: 8300000, guid: b43c09f9c07a30d44a42d0dd1cc4b2d7, type: 3}
+    clip: {fileID: 8300000, guid: d4918638f5c572f498ad66800962eaa3, type: 3}
     volume: 0.8
   unitDefault:
     attack:
-      clip: {fileID: 8300000, guid: 1ffc80f12dc9d7043ad3fdc65f4397d9, type: 3}
+      clip: {fileID: 8300000, guid: b065b6b7d884fee40a1268e5873983a8, type: 3}
       volume: 0.8
     hurt:
       clip: {fileID: 8300000, guid: 896d7836cdbd62548bf93e9e335163cf, type: 3}

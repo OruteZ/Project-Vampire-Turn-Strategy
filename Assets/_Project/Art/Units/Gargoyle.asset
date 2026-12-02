@@ -25,10 +25,10 @@ MonoBehaviour:
       clip: {fileID: 0}
       volume: 1
     hurt:
-      clip: {fileID: 8300000, guid: 407da2c642d44404eb566e4d7783f447, type: 3}
+      clip: {fileID: 8300000, guid: 28b1e1a51f28456792ad18b32321bac6, type: 3}
       volume: 0.8
     death:
-      clip: {fileID: 8300000, guid: b23a504c700262846adb0d37ada0720d, type: 3}
+      clip: {fileID: 8300000, guid: 9ffbb0b0ad9044f6bb7b478d199f6382, type: 3}
       volume: 0.85
     step:
       clip: {fileID: 0}

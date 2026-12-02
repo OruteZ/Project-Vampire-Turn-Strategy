@@ -32,7 +32,7 @@ MonoBehaviour:
   animator: {fileID: 22100000, guid: 1be2bda5d7de4af4b89a901a93e751e6, type: 2}
   sounds:
     attack:
-      clip: {fileID: 8300000, guid: 5ea90b144c8c44441968c7ca257c0f42, type: 3}
+      clip: {fileID: 8300000, guid: 2d947f46d66c44178359239340660ff5, type: 3}
       volume: 0.85
     hurt:
       clip: {fileID: 0}
