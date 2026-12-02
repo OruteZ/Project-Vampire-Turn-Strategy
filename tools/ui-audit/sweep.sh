@@ -4,7 +4,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export VU_PROJECT="${VU_PROJECT:-$ROOT}"
 V="$ROOT/.claude/skills/verify-unity/scripts/vu.sh"
-OUT="$ROOT/verify-artifacts/${VU_RUN:?set VU_RUN}"
+OUT="${VU_ART:-$ROOT/verify-artifacts/${VU_RUN:?set VU_RUN}}"
 mkdir -p "$OUT"
 REPORT="$OUT/audit.txt"
 : > "$REPORT"

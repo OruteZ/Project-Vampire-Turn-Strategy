@@ -1,7 +1,7 @@
 // PreToolUse: blocks what CLAUDE.md forbids. Exit 2 sends the message back to the session.
 import { execFileSync } from 'node:child_process';
-import { lstatSync, statfsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { lstatSync, mkdirSync, readFileSync, statfsSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 const VU = 'bash .claude/skills/verify-unity/scripts/vu.sh';
 // 작업 트리 하나가 Unity Library 로 1~9GB. 크기 합은 du 가 몇 분 걸려 훅에서 못 재니 개수와 디스크 남은 양으로 막는다.
@@ -25,8 +25,24 @@ function checkNewTree() {
   return `새 worktree 를 만들지 않는다: 지금 ${n}개(한도 ${MAX_TREES}), 디스크 남은 ${free.toFixed(0)}GB(최소 ${MIN_FREE_GB}GB). 메인 트리나 이미 있는 내 작업 트리에서 하거나, 사용자에게 알리고 dev 에 다 들어간 트리 정리를 허락받는다 (worktree 스킬의 제거 절차). 남의 세션이 쓰는 트리는 지우지 않는다.`;
 }
 
-function checkCommand(cmd) {
+// Scripts that drive an open Editor. tools/build/build.sh is not here: the daily build takes the second slot in its own tree.
+const DRIVES_EDITOR = /vu\.sh|sweep\.sh|stage-review\/capture\.sh|sidekick-bake\.sh|assets\/setup\.sh|import-unitypackage\.sh|recompile-ms\.sh|(^|[\s;&|(`])unity(\.exe)?\s+(--?[\w-]+\s+)*command\b/;
+
+// verify-desk: while _desk/OWNER names a session, only that session drives an Editor; the rest file a request.
+function checkDesk(cmd, sid) {
+  if (!DRIVES_EDITOR.test(cmd) || !sid || /^\s*(cd\s+("[^"]*"|\S+)\s*[;&]+\s*)?(grep|rg|cat|sed|head|tail|less|ls|wc|diff|git|bash\s+-n)\b/.test(cmd)) return;
+  let desk;
+  try { desk = resolve(dirname(execFileSync('git', ['-C', process.env.CLAUDE_PROJECT_DIR ?? '.', 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()), 'verify-artifacts/_desk'); } catch { return; }
+  if (/^\s*bash\s+("[^"]*vu\.sh"|\S*vu\.sh)\s+desk-claim\s*$/.test(cmd)) { mkdirSync(desk, { recursive: true }); writeFileSync(resolve(desk, 'OWNER'), sid); return; }
+  let owner = '';
+  try { owner = readFileSync(resolve(desk, 'OWNER'), 'utf8').trim(); } catch { return; }
+  if (owner && owner !== sid) return `Unity 에디터는 확인 담당 세션만 쓴다 (verify-desk 스킬). 컴파일·시험·스윕·스크린샷이 필요하면 커밋을 push 하고 ${desk.replace(/\\/g, '/')}/<주제>-<차수>/request.md 를 쓴 뒤 담당 세션에 "[확인 요청] <id> <경로>" 한 줄을 보낸다. 형식은 .claude/skills/verify-desk/SKILL.md.`;
+}
+
+function checkCommand(cmd, sid) {
   if (/^\s*git\s+commit\b/.test(cmd)) return;
+  const desk = checkDesk(cmd, sid);
+  if (desk) return desk;
   if (/\bgit\b.*\bworktree\s+add\b/s.test(cmd)) { const w = checkNewTree(); if (w) return w; }
   if (!/vu\.sh/.test(cmd)) {
     const cliLaunch = /(^|[\s;&|(`])unity(\.exe)?\s+(--?[\w-]+\s+)*(open|test|build)\b/i.test(cmd);
@@ -65,7 +81,7 @@ function checkFile(path, text) {
 
 let input = '';
 process.stdin.on('data', d => (input += d)).on('end', () => {
-  const { tool_name: tool = '', tool_input: ti = {} } = JSON.parse(input);
+  const { tool_name: tool = '', tool_input: ti = {}, session_id: sid = '' } = JSON.parse(input);
   let why;
   if (tool.startsWith('mcp__unityMCP__')) why = 'Unity MCP 는 쓰지 않는다. 에디터 작업은 Unity CLI(unity) 와 verify-unity 스킬의 vu.sh 로 한다.';
   else if (tool === 'EnterWorktree') why = checkNewTree();
@@ -74,7 +90,7 @@ process.stdin.on('data', d => (input += d)).on('end', () => {
     if (!why && /^pstack:/.test(ti.subagent_type ?? '') && !/pstack-unity/.test(ti.prompt ?? ''))
       why = 'pstack 에이전트 지시에 .claude/skills/pstack-unity/SKILL.md 의 절대경로를 넣고 "pstack 보다 이 파일 먼저" 라고 쓴다 (검증·PR·커밋 방식이 이 저장소와 다르다).';
   }
-  else if (tool === 'Bash' || tool === 'PowerShell') why = checkCommand(ti.command ?? '');
+  else if (tool === 'Bash' || tool === 'PowerShell') why = checkCommand(ti.command ?? '', sid);
   else if (ti.file_path || ti.notebook_path) {
     const text = [ti.content, ti.new_string, ...(ti.edits ?? []).map(e => e.new_string)].filter(Boolean).join('\n');
     why = checkFile(ti.file_path ?? ti.notebook_path, text);
