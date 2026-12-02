@@ -12,6 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2bbde8a5946a3b46aad317c565af2a2, type: 3}
   m_Name: SoundCatalog
   m_EditorClassIdentifier: VampireSpawn.Game::VampireSpawn.Game.SoundCatalog
+  mixer: {fileID: 24100000, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
+  groups:
+    music: {fileID: 8560458586715790619, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
+    ambience: {fileID: 4108362777879126462, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
+    ui: {fileID: -3630945648330271275, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
+    battle: {fileID: -5514539497794593281, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
+    units: {fileID: 6636072842236013407, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
   menuMusic:
     clip: {fileID: 0}
     volume: 1
