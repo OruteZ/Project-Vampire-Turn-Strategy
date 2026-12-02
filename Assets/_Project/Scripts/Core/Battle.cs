@@ -29,6 +29,7 @@ namespace VampireSpawn.Core
         public int Bane { get; internal set; }
         public int Heal { get; internal set; }
         public int MovedDist { get; internal set; }
+        public int MovLeft => Moved ? 0 : System.Math.Max(0, Mov - MovedDist);
         public bool Moved { get; internal set; }
         public bool Acted { get; internal set; }
         // The one extra action of Cleave or Twice was used this turn.

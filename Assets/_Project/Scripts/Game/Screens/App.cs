@@ -68,10 +68,13 @@ namespace VampireSpawn.Game.Screens
 
         static void UseData(GameDataAsset data)
         {
-            if (data == null) { Debug.LogError("App 에 게임 데이터 에셋이 없다"); return; }
-            var problems = data.Problems();
+            if (data == null || data.json == null) { Debug.LogError("App 에 게임 데이터(GameData.json)가 없다"); return; }
+            DataSet set;
+            try { set = data.ToDataSet(); }
+            catch (System.FormatException e) { Debug.LogError(e.Message); return; }
+            var problems = set.Validate();
             if (problems.Count > 0) Debug.LogError("게임 데이터에 문제가 있다:\n" + string.Join("\n", problems));
-            if (data.Missing().Count == 0) GameData.Use(data.ToDataSet());
+            GameData.Use(set);
         }
     }
 

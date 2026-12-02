@@ -1,7 +1,7 @@
 # 스테이지 목록
 
 > 출처: docs/design/campaign.md, docs/design/map.md, docs/design/combat.md, docs/design/vampire.md (커밋 f7fc7f8). 이슈 #113 (재설계), 이전 #99
-> 목적: 장마다 컨셉·고민·지도·적 배치(증원 포함)·목표·인구·보상·추가 목표·보스 수치·예시 편성·소개 문장을 정한다. 값은 `Assets/_Project/Data/Stages/*.asset` 에 들어간다. 병종은 docs/content/units.md, 적은 docs/content/enemies.md, 목표 규칙은 docs/systems/goals.md, 증원은 docs/systems/waves.md, 거친 땅은 docs/systems/hex-grid.md.
+> 목적: 장마다 컨셉·고민·지도·적 배치(증원 포함)·목표·인구·보상·추가 목표·보스 수치·예시 편성·소개 문장을 정한다. 값은 `Assets/_Project/Data/GameData.json` 의 `Stages` 에 들어간다. 병종은 docs/content/units.md, 적은 docs/content/enemies.md, 목표 규칙은 docs/systems/goals.md, 증원은 docs/systems/waves.md, 거친 땅은 docs/systems/hex-grid.md.
 
 ## 왜 다시 짰나 (#113 진단)
 
@@ -483,11 +483,11 @@
 - 사용자: "campaign.md 안에 장 수랑 구성을 확정짓고 싶지 않으니 area 에 알아서 정해서 우선 진행해봐" (#135). docs/design/campaign.md 에는 적지 않고, 결정은 docs/areas/battle.md 표에 `시험 중` 으로 둔다.
 - 1~9장은 마을에서 성 아래까지, **10~20장은 성 안**이다(성문 앞 → 해자 다리 → 성벽 위 → 안뜰 → 지하 감옥 → 예배실 → 대회랑 → 종탑 → 무도회장 → 계단 → 왕좌). 원정 지도는 두 면이다: 원정 길 면(1~10장)과 성 면(11~20장, 데모 성당을 놓은 성에 장마다 표식 하나). 지도 레이어에서 `Tab` 으로 오간다 (docs/art/campaign-map.md 12, docs/ui/stage-select.md 5-4, #150 사용자 요청).
 - 병종이 해금되는 장이 그 병종의 학습 장이다(#136). 정예는 4장부터, 가고일은 7장부터, 검은 기사는 11장부터 나온다(enemies.md 2-1).
-- 지도는 모두 1장식 촘촘한 판(9×9~13×12). 11~20장 지도·적 배치는 `tools/stage/data.json` 과 데이터 에셋 `Assets/_Project/Data/Stages/11_s11` ~ `20_s20` 에 있다.
+- 지도는 모두 1장식 촘촘한 판(9×9~13×12). 11~20장 지도·적 배치는 `Assets/_Project/Data/GameData.json` 에 있다.
 
 ### 8. 밸런스 판 (2026-11-17): 장별 값과 봇 결과
 
-> 2026-11-17 뒤에 장 내용을 옮겼다: 4장 = 횃불 고개, 5장 = 갈림길 묘지, 6장 = 성 아래 마을, 7장 = 버려진 장원, 8장 = 국경 망루. 웨어울프는 뺐다. 이 문서의 장 번호·표는 옮기기 전 것이다. 지금 값은 units.md "역할 구분과 해금 순서" 와 `tools/stage/data.json`.
+> 2026-11-17 뒤에 장 내용을 옮겼다: 4장 = 횃불 고개, 5장 = 갈림길 묘지, 6장 = 성 아래 마을, 7장 = 버려진 장원, 8장 = 국경 망루. 웨어울프는 뺐다. 이 문서의 장 번호·표는 옮기기 전 것이다. 지금 값은 units.md "역할 구분과 해금 순서" 와 `Assets/_Project/Data/GameData.json`.
 
 > 같은 날 "빌드 반복 측정"(units.md)으로 4·5·6·7·8·9·10·14·16·18·19장 수치와 병종 값이 더 바뀌었다. 아래 첫 표(장별 값)는 다시 뽑은 것이고, 편성별 승수 표는 그 전 값으로 잰 것이다. 지금 값의 결과는 units.md "빌드 반복 측정" 과 `tools/stage/loop-2026-11-17.tsv`.
 
@@ -616,7 +616,7 @@
 
 #### 12-3. 시범 장
 
-좌표는 (열,행). 무리 이름은 경계 묶음(`group`)이다. 값은 `tools/stage/data.json` 과 `Assets/_Project/Data/Stages/04_s4`·`06_s6`·`07_s7` 가 기준이다. 세 장 모두 그레이박스다(stage-dressing.md 6-6).
+좌표는 (열,행). 무리 이름은 경계 묶음(`group`)이다. 값은 `Assets/_Project/Data/GameData.json` 의 그 장이 기준이다. 세 장 모두 그레이박스다(stage-dressing.md 6-6).
 
 ##### 4장 횃불 고개 (s4) — 보스 처치, 19×18, 길이 약 25, 두 번 꺾임
 

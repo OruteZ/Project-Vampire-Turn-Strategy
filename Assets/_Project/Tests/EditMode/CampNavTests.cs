@@ -42,8 +42,8 @@ namespace VampireSpawn.Tests
         [Test]
         public void UpWalksNorthToTheNextStageAndStopsAtTheEnds()
         {
-            var c = ClearedUpTo(0);
-            var s = CampNav.FromMenu(c, null);
+            var c = ClearedUpTo(Stages.Length);
+            var s = CampNav.AfterReset();
             Assert.AreEqual(0, s.Stage);
             Assert.AreEqual(CampDo.None, s.Step(c, CampInput.Of(CampKey.Down, 0f)).act, "stops at the first stage");
             for (var i = 0; i < Stages.Length + 3; i++) s = Press(s, c, CampKey.Up);
@@ -67,9 +67,7 @@ namespace VampireSpawn.Tests
             var c = ClearedUpTo(1);
             var map = CampNav.FromMenu(c, null);
             Assert.AreEqual(CampDo.None, map.Step(c, CampInput.Pick(5, 0f)).act, "clicking a locked marker");
-            var onLocked = Press(map, c, CampKey.Up);
-            Assert.AreEqual(2, onLocked.Stage, "the map focus may rest on a locked stage");
-            Assert.AreEqual(CampLayer.Map, Press(onLocked, c, CampKey.Enter).Layer, "Enter on a locked focus");
+            Assert.AreEqual(CampDo.None, map.Step(c, CampInput.Of(CampKey.Up, 0f)).act, "#168: up on the map stops before a locked (hidden) stage");
             var info = map.Step(c, CampInput.Pick(1, 0f)).next;
             Assert.AreEqual(CampLayer.Info, info.Layer);
             Assert.AreEqual(1, Press(info, c, CampKey.Up).Stage, "up in Info stops before a locked stage");
@@ -192,18 +190,30 @@ namespace VampireSpawn.Tests
         [Test]
         public void FaceSwitchesOnTheMapToTheOtherFacesNextStage()
         {
-            var c = ClearedUpTo(3);
-            var road = CampNav.FromMenu(c, null);
+            var c = ClearedUpTo(CampNav.CastleFrom);
+            var road = CampNav.AfterReset();
             Assert.AreEqual(CampFace.Road, road.Face);
             var castle = Press(road, c, CampKey.Face);
-            Assert.AreEqual(CampFace.Castle, castle.Face, "the castle face shows before 10 is cleared");
-            Assert.AreEqual(CampNav.CastleFrom, castle.Stage, "nothing open there: its first stage");
+            Assert.AreEqual(CampFace.Castle, castle.Face);
+            Assert.AreEqual(CampNav.CastleFrom, castle.Stage, "the castle face's next stage");
             var back = Press(castle, c, CampKey.Face);
             Assert.AreEqual(CampFace.Road, back.Face);
-            Assert.AreEqual(3, back.Stage, "the road face's next stage");
+            Assert.AreEqual(CampNav.CastleFrom - 1, back.Stage, "a cleared road: its last stage");
             var info = road.Step(c, CampInput.Pick(2, 0f)).next;
             Assert.AreEqual(CampDo.None, info.Step(c, CampInput.Of(CampKey.Face, 0f)).act, "only the map layer switches faces");
             Assert.AreEqual(CampDo.None, Press(road, c, CampKey.Barracks).Step(c, CampInput.Of(CampKey.Face, 0f)).act, "not the barracks");
+        }
+
+        // #168: before chapter 2 (stage 11) opens, the castle face cannot be seen.
+        [Test]
+        public void TheCastleFaceStaysShutUntilChapter2Opens()
+        {
+            var c = ClearedUpTo(CampNav.CastleFrom - 1);
+            var road = CampNav.FromMenu(c, null);
+            var (next, act) = road.Step(c, CampInput.Of(CampKey.Face, 0f));
+            Assert.AreEqual(CampDo.None, act);
+            Assert.AreEqual(CampFace.Road, next.Face);
+            Assert.AreEqual(CampFace.Road, Press(road, c, CampKey.Up).Face, "up from 10 stops before a locked 11");
         }
 
         [Test]
@@ -237,7 +247,7 @@ namespace VampireSpawn.Tests
             var castle = CampNav.FromMenu(c, null);
             Assert.AreEqual(CampNav.CastleFrom + 1, castle.Stage);
             Assert.AreEqual(CampDo.None, castle.Step(c, CampInput.Pick(CampNav.CastleFrom + 2, 0f)).act);
-            Assert.AreEqual(CampLayer.Map, Press(Press(castle, c, CampKey.Up), c, CampKey.Enter).Layer);
+            Assert.AreEqual(CampNav.CastleFrom + 1, Press(castle, c, CampKey.Up).Stage);
         }
     }
 }

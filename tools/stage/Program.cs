@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using VampireSpawn.Core;
 
 namespace StagePlay
 {
-    // Headless seat at a battle (docs/dev/stage-tools.md): the rules assembly runs outside Unity on a data dump,
+    // Headless seat at a battle (docs/dev/stage-tools.md): the rules assembly runs outside Unity on the game's own GameData.json,
     // so stages can be played, replayed and bot-run from a shell, many at once.
     // A session is a text file: first line "stage|formation|upgrades", then one command line per call. Every call replays it from the top.
     public static class Program
@@ -19,9 +18,8 @@ namespace StagePlay
         public static int Main(string[] a)
         {
             Console.OutputEncoding = Encoding.UTF8;
-            var data = Environment.GetEnvironmentVariable("SP_DATA") ?? Path.Combine(Root, "data.json");
-            using (var doc = JsonDocument.Parse(File.ReadAllText(data)))
-                GameData.Use((DataSet)Reflect.Load(doc.RootElement, typeof(DataSet)));
+            var data = Environment.GetEnvironmentVariable("SP_DATA") ?? Path.Combine(Root, "..", "..", "Assets", "_Project", "Data", "GameData.json");
+            GameData.Use(GameDataJson.Read(File.ReadAllText(data)));
             if (a.Length == 0) { Console.WriteLine("new <session> <stage> [formation] [upgrades] | play <session> [cmds] | replay <file>... | bot [stage] [formation] [upgrades] | validate | info <session> threat|reach <id>"); return 1; }
             switch (a[0])
             {

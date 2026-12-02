@@ -69,18 +69,6 @@ namespace VampireSpawn.Core
             return i >= 0 && i < Stages.Length && cleared.Contains(Stages[i].Id);
         }
 
-        public int UnlockedTier
-        {
-            get
-            {
-                var n = 1;
-                for (var i = 0; i < Stages.Length; i++) if (StageOpen(i)) n = i + 1;
-                return n;
-            }
-        }
-
-        public int SpentGold => upgrades.Sum(id => GameData.Upgrades.First(u => u.Id == id).Cost);
-
         public Battle NewBattle(Stage stage, IEnumerable<Placement> formation = null) =>
             new Battle(stage, stage.Id == "demo" ? null : upgrades, formation);
 

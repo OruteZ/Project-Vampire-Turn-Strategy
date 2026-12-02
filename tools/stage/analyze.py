@@ -2,7 +2,7 @@
 # Comparisons are made inside each stage and then averaged, because early stages are easy and only field peasants.
 import sys, os, re, collections, json
 T = os.path.dirname(os.path.abspath(__file__))
-d = json.load(open(os.path.join(T, 'data.json'), encoding='utf8'))
+d = json.load(open(os.path.join(T, '..', '..', 'Assets', '_Project', 'Data', 'GameData.json'), encoding='utf8'))
 POP = {u['Key']: u['Pop'] for u in d['Types']}
 UPUNIT = {u['Id']: u['Unit'] for u in d['Upgrades']}
 STUNITS = {s['Id']: s['Units'] for s in d['Stages']}

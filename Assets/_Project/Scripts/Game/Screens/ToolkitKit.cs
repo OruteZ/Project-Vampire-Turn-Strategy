@@ -24,6 +24,7 @@ namespace VampireSpawn.Game.Screens
             var doc = go.AddComponent<UIDocument>();
             doc.panelSettings = panel;
             doc.visualTreeAsset = tree;
+            go.AddComponent<FitPanels>();
             go.SetActive(true);
             // The root and the template container cover the whole screen; left pickable they make every click "over UI".
             doc.rootVisualElement.pickingMode = PickingMode.Ignore;
@@ -39,16 +40,55 @@ namespace VampireSpawn.Game.Screens
         // Computed, not read from layout, so the first frame (before UI Toolkit lays out) already knows it.
         public static Vector2 PanelSize(float zoom = 1f)
         {
-            var scale = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f) * zoom;
+            var scale = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f) * zoom * Fit();
             return scale > 0f ? new Vector2(Screen.width / scale, Screen.height / scale) : new Vector2(1920f, 1080f) / zoom;
         }
+
+        // ui-style.md 15-1 2-1 (#171): above 1080p the UI grows slower than the screen, down to 0.8 of the plain scale (4K draws at 1.6 instead of 2);
+        // 1080p and below keep the plain scale, or small text drops under readable size there.
+        const float LargeScreenZoom = 0.8f;
+
+        static float Fit()
+        {
+            var s = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f);
+            return s > 0f ? Mathf.Clamp(1f / s, LargeScreenZoom, 1f) : 1f;
+        }
+
+        static readonly List<(PanelSettings copy, Vector2 reference, float zoom)> fitted = new List<(PanelSettings, Vector2, float)>();
+        static Vector2Int fittedScreen;
+        static PanelSettings shared;
+
+        // One copy shared by the menu and camp documents, as Panel.asset itself was.
+        public static PanelSettings Shared(PanelSettings panel) => shared != null ? shared : shared = Zoomed(panel, 1f);
 
         // A runtime copy lets one screen draw smaller without touching the shared Panel.asset; a bigger reference resolution shrinks every px.
         public static PanelSettings Zoomed(PanelSettings panel, float zoom)
         {
             var p = UnityEngine.Object.Instantiate(panel);
-            p.referenceResolution = new Vector2Int(Mathf.RoundToInt(panel.referenceResolution.x / zoom), Mathf.RoundToInt(panel.referenceResolution.y / zoom));
+            fitted.Add((p, panel.referenceResolution, zoom));
+            Size(fitted[fitted.Count - 1]);
             return p;
+        }
+
+        static void Size((PanelSettings copy, Vector2 reference, float zoom) f)
+        {
+            var z = f.zoom * Fit();
+            f.copy.referenceResolution = new Vector2Int(Mathf.RoundToInt(f.reference.x / z), Mathf.RoundToInt(f.reference.y / z));
+        }
+
+        // Fit changes with the screen size, which Scale With Screen Size alone cannot follow; every document's FitPanels calls this.
+        static void Refit()
+        {
+            var now = new Vector2Int(Screen.width, Screen.height);
+            if (now == fittedScreen) return;
+            fittedScreen = now;
+            fitted.RemoveAll(f => f.copy == null);
+            foreach (var f in fitted) Size(f);
+        }
+
+        sealed class FitPanels : MonoBehaviour
+        {
+            void Update() => Refit();
         }
 
         // True when the mouse is over an element that takes clicks; the screen-wide root and layers are Ignore.

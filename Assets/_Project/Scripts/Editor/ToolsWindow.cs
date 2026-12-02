@@ -14,8 +14,14 @@ namespace VampireSpawn.Editor
             EditorGUILayout.LabelField("데이터", EditorStyles.boldLabel);
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("게임 데이터 편집기")) GameDataWindow.Open();
-                if (GUILayout.Button("데이터 에셋 선택")) Selection.activeObject = DataAssetsBuilder.Root();
+                if (GUILayout.Button("GameData.json 선택")) Selection.activeObject = AssetDatabase.LoadAssetAtPath<TextAsset>(DataAssetsBuilder.JsonPath);
+                if (GUILayout.Button(new GUIContent("데이터 검사", "GameData.json 을 다시 읽어 문제를 콘솔에 찍는다 (docs/guides/data-editor.md)")))
+                {
+                    VampireSpawn.Core.GameData.Use(null);
+                    var p = VampireSpawn.Core.GameData.Current.Validate();
+                    if (p.Count == 0) Debug.Log("게임 데이터: 문제 없음");
+                    else Debug.LogError("게임 데이터에 문제가 있다:\n" + string.Join("\n", p));
+                }
             }
 
             EditorGUILayout.LabelField("디버그", EditorStyles.boldLabel);

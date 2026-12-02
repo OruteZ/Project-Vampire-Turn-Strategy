@@ -3,7 +3,7 @@
 대형 스테이지 계획(https://claude.ai/artifact/PZ4o7U466D1E5fVzE7sJmT) 6절의 도구. 모두 메뉴 없이 Unity CLI `script eval` 이나 시험으로 돈다.
 
 ## 지도 검증기
-- 자리: `Core/DataSet.cs` `ValidateLayout` (`Validate` 가 부른다). `GameDataAssetTests.ShippedAssetsAreComplete` 가 출하 데이터에 돌린다. 데이터 편집기도 같은 목록을 보인다.
+- 자리: `Core/DataSet.cs` `ValidateLayout` (`Validate` 가 부른다). `GameDataAssetTests.ShippedDataIsComplete` 가 출하 데이터에 돌린다. `sp validate` 와 도구 모음 "데이터 검사" 도 같은 목록을 보인다.
 - 보는 것: 문을 모두 연 상태에서 배치 구역과 안 이어진 칸, 배치 칸 < 인구, 예시 편성 인구 > 장 인구, 트리거 id 겹침·칸·값, 문 칸이 `#` 인지, 증원이 없는 트리거를 가리키는지, 증원 턴과 트리거를 같이 쓰는지, 경계의 깨는 거리, 묶음(`group`)에 경계가 아닌 적이 있는지.
 - 손으로 돌리기: `unity command --project-path <트리> script eval --code 'return string.Join("\n", VampireSpawn.Core.GameData.Current.Validate());'`
 
@@ -30,7 +30,7 @@
 
 ## 에디터 없이 두기 (`tools/stage`, 2026-11-17)
 - 규칙 코드(`Scripts/Core`)는 Unity 를 참조하지 않아서 .NET 콘솔 프로그램으로 그대로 돈다. 에디터 왕복(한 수에 3~5초) 없이 0.2초에 한 수, 여러 프로세스로 동시에 돌릴 수 있다.
-- `tools/stage/export.cs`: Unity `script eval --file` 로 지금 데이터 에셋을 `tools/stage/data.json` 에 내보낸다. `tools/stage/import.py`: `data.json` 을 다시 에셋에 넣는 eval 스크립트(`scratch/import.cs`)를 만든다. 넣은 뒤 다시 내보내 같아야 한다.
+- 데이터: 게임과 같은 `Assets/_Project/Data/GameData.json` 을 읽는다(`SP_DATA=<파일>` 로 바꿔 끼우기). 내보내기·넣기 단계는 없다(#172, docs/dev/data-json.md). 장을 고치면 JSON 을 바로 고치고 `sp validate`.
 - `tools/stage/sp` (처음 쓸 때 빌드):
   - `sp new <판> <장> ["sword@3,6 ..."] [강화 id,...]`, `sp play <판> "go; m 6 3,5; a 6 4; auto; end"`: 한 수씩 두기. 판은 `plays/<판>.play` 글 파일(첫 줄 장|편성|강화, 그 뒤 명령)이고 부를 때마다 처음부터 다시 재생한다. `auto` 는 아직 안 친 아군이 닿는 가장 약한 적을 친다.
   - `sp replay <판>...`: 기록을 다시 돌려 결과 한 줄(끝, 턴, 손실, 변이, 추가 목표).
