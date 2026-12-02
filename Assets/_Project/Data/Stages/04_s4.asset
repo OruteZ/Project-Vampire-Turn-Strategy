@@ -20,7 +20,7 @@ MonoBehaviour:
   - archer
   pop: 9
   silver: 0
-  reward: 25
+  reward: 50
   goal: 0
   spots: []
   hold: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
   escortAt: {x: 0, y: 0}
   bonusType: 2
   bonusValue: 0
-  bonusGold: 15
+  bonusGold: 20
   bossHp: 24
   bossAtk: 5
   bossDef: 0

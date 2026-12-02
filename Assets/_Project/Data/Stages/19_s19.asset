@@ -30,7 +30,7 @@ MonoBehaviour:
   - inquisitor
   pop: 17
   silver: 2
-  reward: 60
+  reward: 90
   goal: 1
   spots:
   - {x: 5, y: 7}
@@ -42,7 +42,7 @@ MonoBehaviour:
   escortAt: {x: 0, y: 0}
   bonusType: 3
   bonusValue: 4
-  bonusGold: 20
+  bonusGold: 30
   bossHp: 1
   bossAtk: 1
   bossDef: 0

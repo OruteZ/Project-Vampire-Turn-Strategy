@@ -18,7 +18,7 @@ MonoBehaviour:
   - parcher
   pop: 6
   silver: 0
-  reward: 20
+  reward: 40
   goal: 1
   spots:
   - {x: 4, y: 7}
@@ -30,7 +30,7 @@ MonoBehaviour:
   escortAt: {x: 0, y: 0}
   bonusType: 1
   bonusValue: 0
-  bonusGold: 10
+  bonusGold: 20
   bossHp: 18
   bossAtk: 3
   bossDef: 0

@@ -21,7 +21,7 @@ MonoBehaviour:
   - gravedigger
   pop: 12
   silver: 0
-  reward: 30
+  reward: 55
   goal: 2
   spots:
   - {x: 0, y: 0}
@@ -33,7 +33,7 @@ MonoBehaviour:
   escortAt: {x: 5, y: 9}
   bonusType: 0
   bonusValue: 13
-  bonusGold: 15
+  bonusGold: 25
   bossHp: 16
   bossAtk: 4
   bossDef: 0
