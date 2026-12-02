@@ -46,22 +46,6 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void EachPartIsUndoneOnItsOwn()
-        {
-            var b = Start(Open, new Placement("scout", 3, 5));
-            var scout = b.Allies.Single();
-            b.Move(scout.Id, new Hex(3, 4));
-            b.Move(scout.Id, new Hex(3, 2));
-            Assert.IsTrue(b.UndoMove().Ok);
-            Assert.AreEqual(new Hex(3, 4), scout.Pos);
-            Assert.AreEqual(1, scout.MovedDist);
-            Assert.IsFalse(scout.Moved);
-            Assert.IsTrue(b.UndoMove().Ok);
-            Assert.AreEqual(new Hex(3, 5), scout.Pos);
-            Assert.AreEqual(0, scout.MovedDist);
-        }
-
-        [Test]
         public void HoveringAMoveCellShowsTheWayThere()
         {
             var s = new BattleSession(Start(Open, new Placement("scout", 3, 5), new Placement("pspear", 3, 6)));

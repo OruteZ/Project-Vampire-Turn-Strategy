@@ -23,6 +23,16 @@ namespace VampireSpawn.Game.Screens
                 Array.IndexOf(GameSettings.Speeds, GameSettings.Speed), i => GameSettings.Speed = GameSettings.Speeds[i], changed);
             Row(box, art, tip, "settings.hud", new[] { Loc.T("settings.hudSmall"), Loc.T("settings.normal"), Loc.T("settings.hudLarge") },
                 Array.IndexOf(GameSettings.HudZooms, GameSettings.HudZoom), i => GameSettings.HudZoom = GameSettings.HudZooms[i], changed);
+            var volumes = new[] { Loc.T("settings.off"), Loc.T("settings.hudSmall"), Loc.T("settings.normal"), Loc.T("settings.hudLarge") };
+            Row(box, art, tip, "settings.music", volumes,
+                Array.IndexOf(GameSettings.Volumes, GameSettings.Music), i => GameSettings.Music = GameSettings.Volumes[i], changed);
+            Row(box, art, tip, "settings.sfx", volumes,
+                Array.IndexOf(GameSettings.Volumes, GameSettings.Sfx), i => GameSettings.Sfx = GameSettings.Volumes[i], changed);
+            Row(box, art, tip, "settings.guide", new[] { Loc.T("settings.on"), Loc.T("settings.off") },
+                GameSettings.Guide ? 0 : 1, i => GameSettings.Guide = i == 0, changed);
+            // The chip lights once nothing is left to forget, which is the only feedback the press gets.
+            Row(box, art, tip, "settings.guideAgain", new[] { Loc.T("settings.guideAgainDo") },
+                App.Campaign.SeenRules.Count == 0 ? 0 : -1, _ => { App.Campaign.ForgetSeen(); CampaignStore.Save(App.Campaign); }, changed);
 
             var done = ToolkitKit.Btn(box, art, Loc.T("settings.close"), BtnKind.Normal, "Esc", close);
             done.AddToClassList("settings-close");

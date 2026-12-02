@@ -19,7 +19,9 @@ namespace VampireSpawn.Core
     {
         public const string SaveKey = "pvs-campaign-v2";
 
-        public static Stage[] Stages => GameData.Stages.Where(s => s.Id != "demo").ToArray();
+        // The demo and the prologue (docs/ui/tutorial.md 3) are battles outside the campaign.
+        public static Stage[] Stages => GameData.Stages.Where(s => s.Id != "demo" && s.Id != Guide.Intro).ToArray();
+        public static Stage IntroStage => GameData.Stages.FirstOrDefault(s => s.Id == Guide.Intro);
 
         public int Gold { get; private set; }
         readonly List<string> cleared = new List<string>();
@@ -53,6 +55,11 @@ namespace VampireSpawn.Core
             if (!seen.Contains(id)) seen.Add(id);
         }
 
+        public bool Saw(string id) => seen.Contains(id);
+
+        // docs/ui/tutorial.md 4: guides, rule cards and the prologue all show again; progress stays.
+        public void ForgetSeen() => seen.Clear();
+
         public bool IsCleared(Stage s) => cleared.Contains(s.Id);
         public bool StageOpen(int index) => index == 0 || cleared.Contains(Stages[index - 1].Id);
 
@@ -61,18 +68,6 @@ namespace VampireSpawn.Core
             var i = GameData.Type(kind).UnlockAt - 1;
             return i >= 0 && i < Stages.Length && cleared.Contains(Stages[i].Id);
         }
-
-        public int UnlockedTier
-        {
-            get
-            {
-                var n = 1;
-                for (var i = 0; i < Stages.Length; i++) if (StageOpen(i)) n = i + 1;
-                return n;
-            }
-        }
-
-        public int SpentGold => upgrades.Sum(id => GameData.Upgrades.First(u => u.Id == id).Cost);
 
         public Battle NewBattle(Stage stage, IEnumerable<Placement> formation = null) =>
             new Battle(stage, stage.Id == "demo" ? null : upgrades, formation);

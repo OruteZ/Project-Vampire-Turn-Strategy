@@ -26,23 +26,24 @@
 .moon-state.hot { -unity-font-style: bold; }
 
 /* ---------- corners ---------- */
-/* battle-hud.md 3-4, 3-6 (#153): the wide action bar along the bottom, the round primary button inside its right end.
-   The Hotbar_03 picture stretches to the box's height and keeps clear margins: its plate is the middle 56% (22.9%..78.5% from the bottom),
-   its spikes reach 13.5%..86.1%. So the 440 box draws a 245 plate from 101 to 345, centred at 223, spikes up to 379: inside the 380 the camera keeps free (BattleFlow.FitCameraRect).
-   Fixed px, never a percentage: that shrank the bar with the larger HUD sizes (#150 C2·C4). */
-.action-bar { position: absolute; left: 50%; width: 2400px; margin-left: -1200px; bottom: 0; height: 440px; }
-.action-bar, .bar-frame { -unity-slice-scale: 0.75px; }
-.bar-frame, .slot-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-/* Cells run from 760 px into the bar; undo sits past the fifth (1796). */
-.action-row { position: absolute; left: 50%; margin-left: -440px; bottom: 132px; height: 182px; flex-direction: row; align-items: center; }
-.end-turn { position: absolute; left: 50%; bottom: 118px; width: 210px; height: 210px; margin-left: 859px; justify-content: center; align-items: center; }
+/* battle-hud.md 3-4, 3-6 (#166 B): the #153 mock's plate, cells, ring and icons as SVG (UI/Bar). Fixed px, never a percentage:
+   that shrank the bar with the larger HUD sizes (#150 C2·C4). The plate sits 10 from the bottom so the tab over it ends at 374, inside the camera's free 380. */
+.action-bar { position: absolute; left: 50%; width: 1891px; margin-left: -945px; bottom: 10px; height: 273px; background-image: url("Bar/plate.svg"); -unity-background-scale-mode: stretch-to-fill; }
+/* Cells run from 120 px into the plate. */
+.action-row { position: absolute; left: 50%; margin-left: -825px; bottom: 44px; height: 204px; flex-direction: row; align-items: center; }
+/* 244 holds the 225 circle and the mock's two outer rings; its centre is 222 in from the plate's right end. */
+.end-turn { position: absolute; left: 50%; bottom: 24px; width: 244px; height: 244px; margin-left: 602px; justify-content: center; align-items: center; background-image: url("Bar/ring.svg"); -unity-background-scale-mode: scale-to-fit; }
+.end-turn.hot { background-image: url("Bar/ring-hot.svg"); }
+.end-turn.disabled { opacity: 0.5; }
 .end-turn.deploy { bottom: 40px; width: 176px; height: 176px; margin-left: -88px; }
-.end-turn.deploy > .end-turn-text { width: 144px; font-size: 26px; }
-.end-turn.deploy > .key { bottom: 18px; }
-.end-turn-text { width: 170px; font-size: 38px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
-.end-turn > .key { right: auto; left: 50%; bottom: 28px; translate: -50% 0; }
-.end-turn > .ring-badge { position: absolute; left: 2px; top: 2px; }
-.end-turn:hover { scale: 1.04 1.04; }
+.end-turn.deploy > .end-turn-text { width: 144px; font-size: 26px; margin-top: -10px; }
+.end-turn.deploy > .end-key { bottom: 16px; }
+.end-turn-text { width: 204px; font-size: 38px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: -14px 0 0 0; }
+.end-key { position: absolute; left: 50%; bottom: 31px; translate: -50% 0; margin: 0; padding: 0; font-size: 26px; color: var(--muted); }
+.end-badge { position: absolute; left: 2px; top: 2px; width: 58px; height: 58px; border-radius: 29px; border-width: 3.6px; border-color: var(--steel); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
+.end-badge > Label { font-size: 31px; -unity-font-style: bold; color: var(--steel); padding: 0; margin: 0; }
+.end-badge.small { left: 0; top: 0; width: 40px; height: 40px; border-radius: 20px; border-width: 2px; }
+.end-badge.small > Label { font-size: 26px; }
 .end-turn.disabled:hover { scale: 1 1; }
 /* battle-hud.md 6-3 (#154): one menu button (about 121x40 on screen) instead of three 22 px icons. */
 .corner { position: absolute; left: 12px; bottom: 18px; height: 72px; flex-direction: row; align-items: flex-end; }
@@ -74,6 +75,11 @@
 .unit.tile { width: 640px; }
 .tile-term { min-height: 150px; }
 .tile-term:last-child { margin-bottom: 0; }
+/* docs/ui/tutorial.md 2: under the goal box, the same column. */
+.box.guide { left: 24px; top: 340px; width: 640px; padding: 20px 24px; }
+.guide:hover { scale: 1.02 1.02; }
+.guide-x { flex-shrink: 0; align-self: flex-start; font-size: 26px; color: var(--dim); padding: 0; margin: 0 0 0 12px; }
+.guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
 /* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
 .rule-card { width: 640px; height: 496px; padding: 0; }
 .card-count { position: absolute; right: 36px; top: 28px; font-size: 26px; color: var(--dim); padding: 0; margin: 0; }
@@ -202,39 +208,50 @@
 .spike.left { left: -10px; }
 .spike.right { right: -10px; }
 .corner-badge { position: absolute; left: -6px; top: -6px; width: 24px; height: 24px; }
-/* battle-hud.md 3-4 8 (#150 C4, #153): the picked ally in the bar's left part, clear of its pointed end: a weapon medal, then name and info button, hp and move, the small numbers with the passive skills, one warning line. */
-.bar-unit { position: absolute; left: 50%; margin-left: -1070px; bottom: 121px; width: 600px; height: 204px; align-items: center; }
-.bar-medal { width: 152px; height: 152px; margin-right: 24px; flex-shrink: 0; border-radius: 76px; border-width: 3px; border-color: var(--steel); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
-.bar-medal > .icon { width: 84px; height: 84px; }
-.bar-info { flex-grow: 1; flex-shrink: 1; width: 0; justify-content: center; }
-.bar-info > * { flex-shrink: 0; }
-/* The name has the whole line (the info button is at the end of the hp row, as in the panels); one longer than that folds and the block grows from its middle. */
-.bar-info > .unit-head { min-height: 52px; align-items: center; align-content: center; }
-.bar-info > .big { height: 62px; align-items: flex-end; }
-.bar-info > .big .stat-value { font-size: 54px; }
-.bar-info > .big .stat-icon { width: 40px; height: 40px; }
-.bar-info > .small { height: 46px; align-items: center; }
-.bar-info > .small .stat-value { font-size: 36px; }
-.bar-info > .small .stat-icon { width: 30px; height: 30px; }
-.passives { margin-left: auto; }
-.passive { width: 54px; height: 54px; margin-left: 8px; flex-shrink: 0; border-radius: 27px; border-width: 1px; border-color: var(--line); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
-.passive > .icon { width: 30px; height: 30px; }
-.bar-info > .warn { height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* battle-hud.md 3-4 8 (#166 B): the picked ally on a tab joined to the plate's top edge; it grows up when a warning line is added. */
+.bar-tab { position: absolute; left: 50%; margin-left: -840px; bottom: 279px; max-width: 1681px; padding: 0 29px; background-color: rgba(22, 24, 34, 0.97); border-width: 4.5px 4.5px 0 4.5px; border-color: #6f6778; }
+.bar-tab-row { height: 95px; }
+.bar-tab-row > * { margin-right: 33px; flex-shrink: 0; }
+.bar-tab-row > *:last-child { margin-right: 0; }
+.bar-weapon { width: 51px; height: 51px; margin-right: 18px; }
+.bar-name { font-size: 40px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; white-space: nowrap; }
+.bar-title > .unit-tag { margin-left: 14px; }
+.bar-stats > .stat { margin-right: 29px; align-items: center; }
+.bar-stats > .stat .stat-icon { width: 40px; height: 40px; margin-right: 9px; }
+.bar-stats.big .stat-value { font-size: 47px; }
+.bar-stats.small .stat-value { font-size: 36px; }
+.passive { width: 55px; height: 55px; margin-right: 11px; flex-shrink: 0; border-radius: 27.5px; border-width: 3px; border-color: var(--line); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
+.passive > .bar-icon { width: 29px; height: 29px; }
+.bar-info-key { height: 44px; padding: 0 11px; border-width: 2px; border-color: var(--line); background-color: rgb(15, 16, 22); justify-content: center; }
+.bar-info-key > Label { font-size: 26px; color: var(--muted); padding: 0; margin: 0; }
+.bar-info-key:hover { border-color: var(--steel); }
+.bar-warn { height: 40px; margin-top: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-icon { -unity-background-scale-mode: scale-to-fit; }
+.bi-mov { background-image: url("Bar/mov.svg"); }
+.bi-atk { background-image: url("Bar/atk.svg"); }
+.bi-wait { background-image: url("Bar/wait.svg"); }
+.bi-skull { background-image: url("Bar/skull.svg"); }
+.bi-heal { background-image: url("Bar/heal.svg"); }
+.bi-trap { background-image: url("Bar/trap.svg"); }
+.bi-lamp { background-image: url("Bar/lamp.svg"); }
+.bi-mound { background-image: url("Bar/mound.svg"); }
+.bi-bury { background-image: url("Bar/bury.svg"); }
+.bi-hp { background-image: url("Bar/hp.svg"); }
+.bi-def { background-image: url("Bar/def.svg"); }
+.bi-rng { background-image: url("Bar/rng.svg"); }
+.bi-up { background-image: url("Bar/up.svg"); }
 .recall { position: absolute; right: 16px; bottom: 12px; width: 90px; height: 32px; }
 
-/* battle-hud.md 3-4 2 (#153): 182 cells with the icon at 60% of the cell, the key on a tag over the frame's corner instead of over the icon.
-   0.355 = 182/512 draws the octagon frame at its own proportions. */
-.slot, .slot-frame { -unity-slice-scale: 0.355px; }
-.slot { width: 182px; height: 182px; flex-shrink: 0; margin-right: 26px; justify-content: center; align-items: center; }
-.slot > .icon { width: 110px; height: 110px; }
-.slot > .key { right: auto; bottom: auto; left: -12px; top: -12px; width: 50px; height: 50px; padding: 0; font-size: 32px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); }
-.slot-count { position: absolute; left: 50%; bottom: -12px; translate: -50% 0; height: 50px; padding: 0 10px; margin: 0; font-size: 32px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); border-width: 1px; border-color: var(--line); -unity-text-align: middle-center; white-space: nowrap; }
+/* battle-hud.md 3-4 2 (#166 B): the mock's octagon cell, 204 (112 on screen) with the icon at 60%, the key on a tag over the frame's corner. */
+.slot { width: 204px; height: 204px; flex-shrink: 0; margin-right: 29px; justify-content: center; align-items: center; background-image: url("Bar/slot.svg"); -unity-background-scale-mode: scale-to-fit; }
+.slot > .bar-icon { width: 122px; height: 122px; }
+.slot-key { position: absolute; left: -13px; top: -13px; min-width: 51px; height: 51px; padding: 0 11px; margin: 0; font-size: 31px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); border-width: 2.7px; border-color: #6f6778; border-radius: 7px; -unity-text-align: middle-center; }
+.slot-count { position: absolute; left: 50%; bottom: -13px; translate: -50% 0; height: 51px; padding: 0 11px; margin: 0; font-size: 31px; -unity-font-style: bold; color: var(--bone); background-color: rgb(15, 16, 22); border-width: 2.7px; border-color: #6f6778; border-radius: 7px; -unity-text-align: middle-center; white-space: nowrap; }
 .slot-count.empty { color: #c8304a; }
-.slot.undo { position: absolute; left: 50%; margin-left: 596px; margin-right: 0; bottom: 132px; }
-.slot.on { translate: 0 -14px; }
-.slot:hover > .slot-frame { -unity-background-image-tint-color: var(--steel); }
+.slot:hover { background-image: url("Bar/slot-hover.svg"); }
+.slot.on { translate: 0 -14px; background-image: url("Bar/slot-on.svg"); }
 .slot.disabled { opacity: 0.35; }
-.slot.disabled:hover > .slot-frame { -unity-background-image-tint-color: white; }
+.slot.disabled:hover { background-image: url("Bar/slot.svg"); }
 
 /* ---------- reinforcement badges and the brief's wave row (ui-style.md 8-7, battle-hud.md 2-4, #153): the badge's centre sits on its cell ---------- */
 .wave { position: absolute; height: 64px; padding: 0 16px; translate: -50% -50%; flex-direction: row; align-items: center; border-radius: 32px; border-width: 3px; border-color: #c8304a; background-color: rgba(15, 16, 22, 0.92); }
@@ -270,7 +287,6 @@
 .damage { position: absolute; left: 86px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; }
 .damage > Label { font-size: 26px; -unity-font-style: bold; }
 .damage > .icon { width: 24px; height: 24px; }
-.head-name { position: absolute; left: -164px; width: 400px; white-space: nowrap; height: 18px; font-size: 26px; -unity-font-style: bold; color: var(--bone); -unity-text-align: lower-center; }
 .head-hp { position: absolute; left: -24px; right: -24px; white-space: nowrap; top: 50%; height: 24px; margin-top: -12px; padding: 0; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
 .head-mov { position: absolute; left: -64px; width: 200px; height: 24px; flex-direction: row; justify-content: center; align-items: flex-end; }
 .head-mov > .icon { width: 20px; height: 20px; margin: 0 1px; }

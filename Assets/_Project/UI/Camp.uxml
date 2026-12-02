@@ -87,6 +87,7 @@
             <ui:VisualElement name="bk-stats" class="bk-stats" picking-mode="Ignore" />
             <ui:VisualElement name="bk-break" class="break bk-break" picking-mode="Ignore" />
             <ui:ScrollView name="bk-ups" class="bk-ups" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden" />
+            <ui:Label name="bk-lore" class="bk-lore" text="(테스트 문장) 이 병종의 내력과 세계관을 두세 줄로 적을 자리입니다." picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="buy-dialog" class="dialog-veil">

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VampireSpawn.Game::VampireSpawn.Game.BoardTheme
   stages:
   - s1
+  - intro
   ground: {r: 0.16862746, g: 0.18039216, b: 0.14117648, a: 1}
   floor: {fileID: 8574412962073106934, guid: a033ca75b42e7ce42af2b7e120ea902e, type: 2}
   patches: {fileID: 8574412962073106934, guid: 3e1567a80daf06649b934a9ab04f8208, type: 2}
@@ -26,6 +27,8 @@ MonoBehaviour:
   - {fileID: 5588130474426147851, guid: 98595a6531503c84eb939b1ff05c12da, type: 3}
   alignBlockers: 0
   blockerWidth: 1.4
+  gap: 0
+  lowWalls: []
   border:
   - {fileID: 472023531885247532, guid: 23d1a7dd3d1c2dd4888ad8183a624ebb, type: 3}
   - {fileID: 1880130991530675682, guid: 6b5cd3b0c50436a4db8637775a75d6ad, type: 3}
@@ -51,5 +54,6 @@ MonoBehaviour:
   - {fileID: 8674194441469524833, guid: 446d4b0c8ec16d14ba36df018594296c, type: 3}
   - {fileID: 5220026605064631487, guid: 4bb24cb54403d5f4ba033d88ded5aea3, type: 3}
   - {fileID: 4896451603243524774, guid: 256298740a6c77c4f8af89c39ad73925, type: 3}
+  bareFloor: {fileID: 0}
   fog: {r: 0.06666667, g: 0.07450981, b: 0.05882353, a: 1}
   ambient: {r: 0.23921569, g: 0.2509804, b: 0.21960784, a: 1}

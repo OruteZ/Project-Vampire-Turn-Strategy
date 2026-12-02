@@ -27,7 +27,7 @@ levels = sorted((int(os.path.basename(f)[len(TAG) + 1:-4]), f) for f in files)
 ladder = [read(f) for _, f in levels]
 top = ladder[-1]
 hold, nokill, curve = (read(find(f'{TAG}.{x}.tsv')) for x in ('hold', 'nokill', 'curve'))
-walk = {s['Id']: sum(ch not in '#_' for row in s['Map'] for ch in row) for s in json.load(open(os.path.join(T, 'data.json'), encoding='utf8'))['Stages']}
+walk = {s['Id']: sum(ch not in '#_' for row in s['Map'] for ch in row) for s in json.load(open(os.path.join(T, '..', '..', 'Assets', '_Project', 'Data', 'GameData.json'), encoding='utf8'))['Stages']}
 rate = lambda rs: sum(r['won'] for r in rs) / len(rs) if rs else None
 num = lambda x, f='{:.2f}': '-' if x is None else f.format(x)
 avg = lambda xs: sum(xs) / len(xs) if xs else None

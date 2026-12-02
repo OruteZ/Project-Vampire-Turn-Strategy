@@ -44,13 +44,14 @@ declare -A SCREENS=(
   [8c-enemy]="$BF var u = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Where(bf.input.Session.Battle.Units, x => x.Side == VampireSpawn.Core.Side.Enemy), x => x.Stance == VampireSpawn.Core.Stance.Guard ? 1 : 0)); return VampireSpawn.Editor.UiAudit.HexOnScreen(u.Pos.Col, u.Pos.Row);"
   [8d-detail-enemy]="$BF var b = bf.input.Session.Battle; bf.ShowDetail((b.Vampire ?? System.Linq.Enumerable.First(b.Enemies)).Id); return 1;"
   [8e-tile]="$BF ((VampireSpawn.Game.Screens.UnitDetail)T.GetField(\"detail\",F).GetValue(bf)).Close(); var b = bf.input.Session.Battle; var L = System.Linq.Enumerable.Where(b.Board.Cells, c => b.UnitAt(c) == null && b.CorpseAt(c) == null && !System.Linq.Enumerable.Any(b.Pending, p => p.Col == c.Col && p.Row == c.Row) && !System.Linq.Enumerable.Any(b.Upcoming, r => System.Linq.Enumerable.Contains(r.Hexes, c))); var h = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(L, c => System.Linq.Enumerable.Sum(VampireSpawn.Game.Screens.BattleScreen.TileTerms(b, c), t => t.Name.Length + t.Desc.Length))); return VampireSpawn.Editor.UiAudit.HexOnScreen(h.Col, h.Row);"
+  [8f-guide]="$BF bf.ShowGuide(System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.Ids, id => VampireSpawn.Game.Screens.BattleScreen.GuideCard(id).Desc.Length))); return 1;"
   [7-over]="$BF T.GetField(\"logOpen\",F).SetValue(bf,false); T.GetMethod(\"Finish\",F).Invoke(bf,null); return 1;"
 )
 # 8e hovers the free cell with the longest tile card (battle-hud.md 3-10) on the 8a stage.
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
 # A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile ")
+declare -A EXPECT=([2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Guide ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
