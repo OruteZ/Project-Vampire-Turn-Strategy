@@ -271,7 +271,7 @@ namespace VampireSpawn.Game
             if (!models.TryGetValue(e.OtherId, out var att))
             {
                 if (models.TryGetValue(striker, out var s) && s.Has(Ability.Splash)) BattleFx.Splash(body);
-                else BattleFx.Trap(target.transform.position);
+                else { BattleFx.Trap(target.transform.position); if (board != null) board.SpringTrap(target.transform.position); }
                 return;
             }
             striker = e.OtherId;
