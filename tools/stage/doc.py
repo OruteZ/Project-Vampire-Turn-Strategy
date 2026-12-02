@@ -1,6 +1,6 @@
 # Prints the stage table for docs/content/stages.md 8 from GameData.json and a matrix result (scratch/<tag>.tsv).
 #   py -3 tools/stage/doc.py final > table.md
-import json, os, sys, collections
+import json, os, re, sys, collections
 T = os.path.dirname(os.path.abspath(__file__))
 d = json.load(open(os.path.join(T, '..', '..', 'Assets', '_Project', 'Data', 'GameData.json'), encoding='utf8'))
 TITLE = {'s1': '잿빛 방앗간', 's2': '물레방아 다리', 's3': '무너진 예배당', 's4': '갈림길 묘지', 's5': '횃불 고개', 's6': '버려진 장원', 's7': '국경 망루',
@@ -9,6 +9,8 @@ TITLE = {'s1': '잿빛 방앗간', 's2': '물레방아 다리', 's3': '무너진
 EN = {'skeleton': '스켈레톤', 'skeletonArcher': '궁수', 'skeletonHeavy': '중갑병', 'ghoul': '구울', 'skeletonCaptain': '대장', 'gargoyle': '가고일', 'deathKnight': '검은 기사', 'spawn': '스폰', 'corpse': '시신'}
 GOAL = {'Boss': '보스 처치', 'Defense': '방어전 {h}턴', 'Escort': '호위'}
 BON = {'Turns': '{v}턴 안', 'NoEat': '흡혈 0회', 'AllMinions': '모든 하수인 처치', 'Losses': '아군 손실 {v} 이하'}
+# Campaign stages only: demo and the prologue (intro) sit outside the s1..sN numbering.
+CAMPAIGN = [s for s in d['Stages'] if re.fullmatch(r's\d+', s['Id'])]
 res = collections.defaultdict(dict)
 tag = sys.argv[1] if len(sys.argv) > 1 else 'final'
 p = os.path.join(T, tag + '.tsv') if os.path.exists(os.path.join(T, tag + '.tsv')) else os.path.join(T, 'scratch', tag + '.tsv')
@@ -20,8 +22,7 @@ if os.path.exists(p):
 out = []
 out.append('| 장 | 제목 | 크기 | 목표 | 인구 | 보스 (체력/공격/방어·흡혈 회복) | 하수인 (처음 + 증원) | 추가 목표 |')
 out.append('|---|---|---|---|---|---|---|---|')
-for s in d['Stages']:
-    if s['Id'] == 'demo': continue
+for s in CAMPAIGN:
     n = s['Id'][1:]
     es = [e for e in s['Enemies'] if e['Kind'] != 'vampire']
     def cnt(xs):
@@ -37,8 +38,7 @@ out.append('한 수 앞 봇(`tools/stage/sp mc`, 4판·턴마다 100가지 수)�
 out.append('')
 out.append('| 장 | 예시 편성 | 검사 쌓기 | 궁수 쌓기 | 기사 쌓기 | 연금술사 둘 + 섞기 | 고르게 섞기 |')
 out.append('|---|---|---|---|---|---|---|')
-for s in d['Stages']:
-    if s['Id'] == 'demo': continue
+for s in CAMPAIGN:
     r = res.get(s['Id'], {})
     cell = lambda k: f'{r[k][1]} · {r[k][2]} ({r[k][0]})' if k in r else '-'
     out.append(f'| {s["Id"][1:]}장 | ' + ' | '.join(cell(f'c{i}') for i in range(1, 7)) + ' |')
