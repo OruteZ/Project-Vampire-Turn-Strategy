@@ -77,14 +77,15 @@
 .value-name { font-size: 20px; color: var(--muted); padding: 0; margin: 0 0 0 4px; }
 
 .foes { position: absolute; left: 40px; top: 468px; width: 680px; height: 180px; }
-.foe-grid { flex-direction: row; flex-wrap: wrap; }
+/* Rows that exactly fill the width wrap one cell early once the panel scales below 1 (rounding); 700 leaves slack. docs/areas/ui.md */
+.foe-grid { width: 700px; flex-direction: row; flex-wrap: wrap; }
 .foe { width: 330px; height: 38px; margin-right: 10px; flex-direction: row; align-items: center; }
 .foe-icon { width: 30px; height: 30px; margin-right: 12px; flex-shrink: 0; }
 .foe-name { flex-grow: 1; flex-shrink: 1; font-size: 20px; color: var(--bone); padding: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .foe-count { font-size: 24px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0 8px 0 8px; }
 
 .roster { position: absolute; left: 40px; top: 672px; width: 680px; height: 212px; }
-.unit-grid { width: 690px; flex-direction: row; flex-wrap: wrap; }
+.unit-grid { width: 700px; flex-direction: row; flex-wrap: wrap; }
 .unit-cell { width: 220px; height: 36px; margin-right: 10px; flex-direction: row; align-items: center; }
 .unit-cell > .chip { width: 32px; height: 32px; margin: 0 8px 0 0; flex-shrink: 0; }
 .unit-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 18px; color: var(--muted); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

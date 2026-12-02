@@ -75,11 +75,11 @@ namespace VampireSpawn.Editor
                     {
                         if (Spill(p.worldBound, e.worldBound) is var f && f != "") found.Add("out-of-frame\t" + path + "\t" + f + " frame=" + Name(p));
                         else if (label != null && Spill(p.LocalToWorld(p.contentRect), e.worldBound) is var g && g != "") found.Add("in-padding\t" + path + "\t" + g + " frame=" + Name(p));
-                        // A slot's overflow stays inside the frame but runs under the next slot (#174: the 9th roster chip sat behind the march button).
-                        if (slot != null && !scrolled && slot.worldBound.width > Slack && slot.worldBound.height > Slack && Spill(slot.worldBound, e.worldBound) is var o && o != "") found.Add("out-of-slot\t" + path + "\t" + o + " slot=" + Name(slot));
+                        // Flow content that outgrows its slot stays inside the frame but runs under the next slot (#174). Absolute pieces (ring, key tag) overhang on purpose.
+                        if (slot != null && !scrolled && e.resolvedStyle.position != Position.Absolute && slot.worldBound.width > Slack && slot.worldBound.height > Slack && Spill(slot.worldBound, e.worldBound) is var o && o != "") found.Add("out-of-slot\t" + path + "\t" + o + " slot=" + Name(slot));
                         break;
                     }
-                    else
+                    else if (slot == null)
                     {
                         scrolled |= p is ScrollView;
                         if (p.resolvedStyle.position == Position.Absolute) slot = p;
