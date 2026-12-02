@@ -103,7 +103,12 @@ namespace VampireSpawn.Game.Screens
             Moon(root, b, hot, st.FullMoon, st.MoonFading);
             if (st.Deploying(b)) Deploy(root, s, st, a);
             else Fight(root, s, st, a);
-            if (!st.Deploying(b)) E(root, "action-bar");
+            if (!st.Deploying(b))
+            {
+                var bar = E(root, "action-bar");
+                Picture(bar, S("SPR_DarkFantasy_Frame_Hotbar_03_Background"), Ui.Alpha(Ui.Panel, 0.92f));
+                Picture(E(bar, "bar-frame"), S("SPR_DarkFantasy_Frame_Hotbar_03"), Color.white);
+            }
             hoverLayer = E(root, "layer");
             Hover(s, st, a);
             EndTurn(root, b, st, a);

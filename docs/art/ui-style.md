@@ -102,7 +102,7 @@
 | `btn.normal` | `Frame_Box_Medium_02` + `_Background`, `bg.panel` 채움 + 틀(원래 색 + `ally` 20%) | `body`, `text.1` | 보통 행동 | `Normal`, `Choice` |
 | `btn.ghost` | 틀 없음 | `body`, `text.2` | 나가기, 접기·펼치기, 취소 | `Ghost` |
 | `btn.danger` | `Frame_Box_Medium_02` + `_Background`, `bg.panel` 채움 + 틀(원래 색 + `enemy` 20%, 켜짐은 `enemy` 그대로) | `body`, `enemy` | 아군 직접 처치 | `Danger` |
-| `btn.slot` | `UI/Bar/slot.svg`(#153 기획안 HTML 의 팔각 칸: 세로 그러데이션 테두리 + 둥근 그러데이션 안), 호버 `slot-hover.svg`, 켜진 모드 `slot-on.svg`. 아이콘은 `UI/Bar/<이름>.svg` 칸의 60% (battle-hud.md 3-4, #166) | 왼쪽 위 단축키 딱지, 이름은 호버 툴팁 | 행동 줄 | — |
+| `btn.slot` | `UI/Bar/slot.svg`(#153 기획안 HTML 의 팔각 칸: 단색 테두리 + 단색 안, 그러데이션은 빌드에서 깨져 쓰지 않음), 호버 `slot-hover.svg`, 켜진 모드 `slot-on.svg`. 아이콘은 `UI/Bar/<이름>.svg` 칸의 60% (battle-hud.md 3-4, #166) | 왼쪽 위 단축키 딱지, 이름은 호버 툴팁 | 행동 줄 | — |
 | `btn.roster` | `frame.ally` 축소판, 초상 + 이름 | `small` | 배치 화면 유닛 목록 | `Roster` |
 
 ### 상태
@@ -304,7 +304,7 @@
 | 오른쪽 위 | 전투 기록: 접힌 상태 최근 3줄, 펼치면 320×400 `frame.tip`. 글자는 `body` `text.2`, 줄마다 한 줄로 넘치면 말줄임. 진영 색은 줄 앞 아이콘 16px 에만 | 폭 320 | 2·3 |
 | 아래, 행동 바 판 위 | 유닛 탭: 선택한(없으면 호버한) 아군. 무기 아이콘·이름, 체력·이동력(크게)·공격·방어·사거리 한 줄, 정보 딱지, 경고 줄. 왼쪽 아래 아군 패널은 없앴다 (battle-hud.md 3-4 8, #166) | 내용만큼 | 1 |
 | 오른쪽 아래 | 적 패널: 호버한 적(뱀파이어 포함). 같은 구성, `frame.enemy`. 스폰은 `frame.spawn`. 유닛 이름은 말줄임 없이 접힌다 (battle-hud.md 3-2 3, #153) | 400×190 | 1 |
-| 아래 | 행동 바 판(`UI/Bar/plate.svg`, 1891×273) 안에 `btn.slot` 아이콘만 한 줄(이름은 툴팁), 원형 주 버튼(턴 종료, `UI/Bar/ring.svg`) 지름 225 가 판 안 오른쪽 끝. 배치 중에는 판 없이 아래 가운데 지름 176 "전투 개시" (battle-hud.md 3-4·3-6, #166) | 칸 204, 간격 29 | 1 |
+| 아래 | 행동 바 판(Synty `SPR_DarkFantasy_Frame_Hotbar_03` + `_Background`, 판 부분 1891×273) 안에 `btn.slot` 아이콘만 한 줄(이름은 툴팁), 원형 주 버튼(턴 종료, `UI/Bar/ring.svg`) 지름 225 가 판 안 오른쪽 끝. 배치 중에는 판 없이 아래 가운데 지름 176 "전투 개시" (battle-hud.md 3-4·3-6, #166) | 칸 204, 간격 29 | 1 |
 | 왼쪽 아래 끝 | 규칙 요약 `btn.ghost` "?" (펼치면 `frame.popup`), 나가기 `btn.ghost` | | 3 |
 | 아래 가운데 위 | 안내 문구 한 줄 `small` `text.3` (지금 화면 맨 아래 문구) | | 3 |
 

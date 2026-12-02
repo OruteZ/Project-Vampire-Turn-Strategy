@@ -27,8 +27,11 @@
 
 /* ---------- corners ---------- */
 /* battle-hud.md 3-4, 3-6 (#166 B): the #153 mock's plate, cells, ring and icons as SVG (UI/Bar). Fixed px, never a percentage:
-   that shrank the bar with the larger HUD sizes (#150 C2·C4). The plate sits 10 from the bottom so the tab over it ends at 374, inside the camera's free 380. */
-.action-bar { position: absolute; left: 50%; width: 1891px; margin-left: -945px; bottom: 10px; height: 273px; background-image: url("Bar/plate.svg"); -unity-background-scale-mode: stretch-to-fill; }
+   that shrank the bar with the larger HUD sizes (#150 C2·C4). The plate (Synty Hotbar_03) sits 10 from the bottom so the tab over it ends at 374, inside the camera's free 380. */
+/* Hotbar_03 (1024x512, slices 500 left/right) stretches vertically: its plate is rows 110..403, so a 477 box draws the 273 plate from 10 to 283 and the spikes to 319. */
+.action-bar { position: absolute; left: 50%; width: 1931px; margin-left: -965px; bottom: -92px; height: 477px; }
+.action-bar, .bar-frame { -unity-slice-scale: 0.93px; }
+.bar-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* Cells run from 120 px into the plate. */
 .action-row { position: absolute; left: 50%; margin-left: -825px; bottom: 44px; height: 204px; flex-direction: row; align-items: center; }
 /* 244 holds the 225 circle and the mock's two outer rings; its centre is 222 in from the plate's right end. */
