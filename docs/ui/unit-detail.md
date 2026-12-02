@@ -140,7 +140,7 @@
 | lamps | 등불 {남은 수}/{최대} | Lamps {n}/{max} | `light` | 등불 기술이 있는 아군 | 이번 전투에 더 놓을 수 있는 등불 수. 다시 채워지지 않는다. |
 | mounds | 흙더미 {남은 수}/{최대} | Mounds {n}/{max} | `ally` | 흙더미 기술이 있는 아군 | 이번 전투에 더 쌓을 수 있는 흙더미 수. 다시 채워지지 않는다. |
 | pinned | 발 묶임 | Pinned | `text.2` | 발 묶기 화살에 맞은 적 | 이번 적 페이즈에 움직이지 못한다. 그 자리에서 칠 수 있으면 친다. |
-| branded | 낙인 | Branded | `light` | 심문관에게 맞은 뱀파이어 | 이번 적 페이즈가 끝날 때까지 흡혈로 체력을 되찾지 못한다. |
+| branded | 낙인 | Branded | `light` | 심문관에게 맞은 뱀파이어 | 다음 적 페이즈가 끝날 때까지 아군에게 맞을 때 피해 +{낙인}. |
 
 6. 새 상태가 생기면 이 표에 한 줄을 더한다(코드에서도 상태 목록 한 곳). "행동을 마침" 은 상태로 두지 않는다(보드에서 흐린 모습으로 이미 보인다).
 
@@ -183,7 +183,8 @@
 | 큰 방패 bigShield | 지속 | 방패벽이 **−{BigShield}** 가 된다. | Shield Wall becomes **−{BigShield}**. |
 | 관통 pierce | 지속 | 공격할 때 표적의 **방어를 무시**한다(밀집 대형 포함). | Attacks **ignore the target's DEF** (including Close Ranks). |
 | 처형 behead | 지속 | 친 적(뱀파이어 제외)의 체력이 **최대의 절반 이하**면 한 번에 쓰러뜨린다. 아군 공격은 늘 한 번에 쓰러뜨린다. | Kills outright any foe (not the vampire) at **half HP or less**. Attacking an ally always kills outright. |
-| 낙인 brand | 지속 | 이 유닛에게 맞은 뱀파이어는 **다음 보름달 흡혈로 체력을 되찾지 못한다**(다음 적 페이즈가 끝날 때까지). | A vampire hit by this unit **gains no HP from its next feeding** (until the end of the next enemy phase). |
+| 낙인 brand | 지속 | 이 유닛에게 맞은 뱀파이어는 다음 적 페이즈가 끝날 때까지 **아군에게 맞을 때 피해 +1**. | A vampire hit by this unit **takes +1 damage from allies** until the end of the next enemy phase. |
+| 달군 낙인 searingBrand | 지속 | 낙인이 주는 추가 피해가 **+2** 가 된다. | Brand bonus damage becomes **+2**. |
 | 등불 lamp | 행동 | **바로 옆 칸**에 등불을 놓는다. 그 칸과 둘레 **{빛 거리}칸**이 빛 칸이 된다(시신이 남지 않고 흡혈 표적이 되지 않는다). 판 끝까지 남는다. 한 판에 **{등불 수}개**. 행동을 쓴다. | Set a lamp on an **adjacent hex**; it and hexes within **{radius}** become lit (no bodies, no feeding). Lasts the battle. **{count}** per battle. Uses the action. |
 | 등불 둘 lampTwo | 지속 | 한 판에 등불을 **2개**까지 놓는다. | Set up to **2** lamps per battle. |
 | 기름 먹인 심지 wick | 지속 | 등불의 빛이 둘레 **2칸**까지 닿는다. | Lamps light hexes within **2**. |
