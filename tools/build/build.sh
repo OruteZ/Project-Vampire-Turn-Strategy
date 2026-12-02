@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# Windows build of local dev into Builds/VampireSpawn/ (overwritten each run); the version shows on the main menu.
+# Windows build of the latest pushed dev (fetched first) into Builds/VampireSpawn/ (overwritten each run); the version shows on the main menu.
 # --dev: Development build into Builds/VampireSpawn-dev/ with the in-game debug panel (` key).
 # Builds from its own worktree because batchmode can't run while an Editor holds the main tree.
 set -euo pipefail
 MAIN="$(cd "$(dirname "$0")/../.." && pwd -W)"
 TREE="${BUILD_TREE:-C:/Unity Projects/PVS-build}"
-REF="${BUILD_REF:-dev}"
+git -C "$MAIN" fetch -q origin
+# Builds the pushed dev so commits other sessions pushed are in; local dev is fast-forwarded when it can be.
+REF="${BUILD_REF:-origin/dev}"
+if [ "$(git -C "$MAIN" branch --show-current)" = dev ]; then
+  git -C "$MAIN" merge --ff-only -q origin/dev 2>/dev/null || echo "WARN: main tree dev not fast-forwarded (local changes overlap or diverged)" >&2
+fi
+ahead="$(git -C "$MAIN" rev-list --count origin/dev..dev)"
+[ "$ahead" = 0 ] || echo "WARN: local dev has $ahead commit(s) not on origin/dev; they are NOT in this build (push them first)" >&2
 export BUILD_DEV=""
 [ "${1:-}" = "--dev" ] && BUILD_DEV=1
 
