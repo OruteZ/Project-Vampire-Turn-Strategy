@@ -59,7 +59,8 @@ namespace VampireSpawn.Editor
                 if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(CampNav.FaceOf(i)));
             }
             Wide(root, cams, "Shot Road", "Road Regions", CampaignMapLayout.Road, i => CampNav.FaceOf(i) == CampFace.Road);
-            Wide(root, cams, "Shot Road Early", "Early Regions", CampaignMapLayout.RoadEarly, i => i <= CampaignMapLayout.RevealStage);
+            // Looking almost straight down, the brain's target-keeping blend swings yaw by ~45° (desk 167-3), so this shot's blends slerp instead.
+            Wide(root, cams, "Shot Road Early", "Early Regions", CampaignMapLayout.RoadEarly, i => i <= CampaignMapLayout.RevealStage, CinemachineCore.BlendHints.IgnoreTarget);
             Wide(root, cams, "Shot Castle", "Castle Regions", CampaignMapLayout.Castle, i => CampNav.FaceOf(i) == CampFace.Castle);
 
             var camp = root.Find("Camp");
@@ -99,7 +100,7 @@ namespace VampireSpawn.Editor
         }
 
         // 5-2: a wide shot frames its regions as a group, adjusting only distance.
-        static void Wide(Transform root, Transform cams, string name, string groupName, MapShot shot, System.Func<int, bool> member)
+        static void Wide(Transform root, Transform cams, string name, string groupName, MapShot shot, System.Func<int, bool> member, CinemachineCore.BlendHints hint = 0)
         {
             if (cams.Find(name) != null) return;
             var group = new GameObject(groupName).AddComponent<CinemachineTargetGroup>();
@@ -107,6 +108,7 @@ namespace VampireSpawn.Editor
             for (var i = 0; i < CampaignMapLayout.Spots.Length; i++)
                 if (member(i)) group.AddMember(root.Find("Region " + CampaignMapLayout.Spots[i].Stage), 1f, 3f);
             var wide = NewShot(cams, name, group.transform, shot);
+            wide.BlendHint = hint;
             var framing = wide.gameObject.AddComponent<CinemachineGroupFraming>();
             framing.SizeAdjustment = CinemachineGroupFraming.SizeAdjustmentModes.DollyOnly;
             framing.FramingMode = CinemachineGroupFraming.FramingModes.HorizontalAndVertical;
