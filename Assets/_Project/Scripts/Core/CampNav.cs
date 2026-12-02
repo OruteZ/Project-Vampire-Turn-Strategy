@@ -139,8 +139,8 @@ namespace VampireSpawn.Core
                 case CampKey.Down:
                     if (Barracks) return Unchanged(calm, wasArmed);
                     var to = System.Math.Max(0, System.Math.Min(Last, Stage + (input.Key == CampKey.Up ? 1 : -1)));
-                    // Info only ever shows a playable stage (#48), so stepping stops before a locked one there.
-                    return to == Stage || (Info && !c.StageOpen(to)) ? Unchanged(calm, wasArmed) : (calm.With(stage: to), CampDo.Redraw);
+                    // Locked stages have no marker (#168) and no info (#48), so stepping stops before one.
+                    return to == Stage || !c.StageOpen(to) ? Unchanged(calm, wasArmed) : (calm.With(stage: to), CampDo.Redraw);
                 case CampKey.Left:
                 case CampKey.Right:
                     if (!Barracks) return Unchanged(calm, wasArmed);
@@ -150,7 +150,7 @@ namespace VampireSpawn.Core
                         return Unchanged(calm, wasArmed);
                     return (calm.With(tab: input.Index), CampDo.Redraw);
                 case CampKey.Face:
-                    if (Layer != CampLayer.Map) return Unchanged(calm, wasArmed);
+                    if (Layer != CampLayer.Map || !c.StageOpen(CastleFrom)) return Unchanged(calm, wasArmed);
                     return (calm.With(stage: DefaultStage(c, Face == CampFace.Road ? CampFace.Castle : CampFace.Road)), CampDo.Redraw);
                 case CampKey.Enter:
                     if (Barracks) return Unchanged(calm, wasArmed);
