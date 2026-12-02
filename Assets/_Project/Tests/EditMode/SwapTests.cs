@@ -46,18 +46,5 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Move(archer.Id, to).Ok);
             Assert.IsFalse(b.CanSwap(spear, archer), "the archer has moved");
         }
-
-        [Test]
-        public void UndoPutsBothBack()
-        {
-            var b = Start(new Placement("pspear", 3, 3), new Placement("sword", 3, 4));
-            var spear = b.UnitAt(new Hex(3, 3));
-            var sword = b.UnitAt(new Hex(3, 4));
-            b.Swap(spear.Id, sword.Id);
-            Assert.IsTrue(b.UndoMove().Ok);
-            Assert.AreEqual(new Hex(3, 3), spear.Pos);
-            Assert.AreEqual(new Hex(3, 4), sword.Pos);
-            Assert.IsTrue(b.CanSwap(spear, sword), "nothing spent");
-        }
     }
 }

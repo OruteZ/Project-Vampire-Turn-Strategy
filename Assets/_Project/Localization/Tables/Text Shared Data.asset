@@ -3251,6 +3251,22 @@ MonoBehaviour:
     m_Key: stage.intro.boss
     m_Metadata:
       m_Items: []
+  - m_Id: 9403618889101312
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9403619073650688
+    m_Key: settings.musicTip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9403619073650689
+    m_Key: settings.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9403619073650690
+    m_Key: settings.sfxTip
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

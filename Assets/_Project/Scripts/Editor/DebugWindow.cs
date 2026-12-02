@@ -1,7 +1,6 @@
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using VampireSpawn.Core;
 using VampireSpawn.Game;
 using VampireSpawn.Game.Screens;
@@ -25,13 +24,6 @@ namespace VampireSpawn.Editor
             get { App.Ensure(DataAssetsBuilder.Root()); return App.Campaign; }
         }
 
-        static void Apply(Campaign next)
-        {
-            App.UseCampaign(next);
-            var scene = SceneManager.GetActiveScene().name;
-            if (EditorApplication.isPlaying && scene != App.BattleScene) SceneManager.LoadScene(scene);
-        }
-
         void OnGUI()
         {
             var c = Current;
@@ -43,8 +35,8 @@ namespace VampireSpawn.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 gold = Mathf.Max(0, EditorGUILayout.IntField(gold));
-                if (GUILayout.Button("설정")) Apply(DebugCheats.With(c, gold: gold));
-                if (GUILayout.Button("+1000")) Apply(DebugCheats.With(c, gold: c.Gold + 1000));
+                if (GUILayout.Button("설정")) DebugCheats.Apply(DebugCheats.With(c, gold: gold));
+                if (GUILayout.Button("+1000")) DebugCheats.Apply(DebugCheats.With(c, gold: c.Gold + 1000));
             }
 
             EditorGUILayout.LabelField("진도", EditorStyles.boldLabel);
@@ -52,10 +44,10 @@ namespace VampireSpawn.Editor
             withBonus = EditorGUILayout.Toggle("보너스도 받은 것으로", withBonus);
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("진도 적용")) Apply(DebugCheats.Progress(clearedCount, withBonus));
-                if (GUILayout.Button("모두 깸")) Apply(DebugCheats.Progress(stages.Length, withBonus));
+                if (GUILayout.Button("진도 적용")) DebugCheats.Apply(DebugCheats.Progress(clearedCount, withBonus));
+                if (GUILayout.Button("모두 깸")) DebugCheats.Apply(DebugCheats.Progress(stages.Length, withBonus));
                 if (GUILayout.Button("처음부터") && EditorUtility.DisplayDialog("원정 초기화", "은화·진도·강화를 모두 지웁니다.", "지우기", "취소"))
-                    Apply(new Campaign());
+                    DebugCheats.Apply(new Campaign());
             }
 
             EditorGUILayout.LabelField("강화", EditorStyles.boldLabel);
@@ -63,8 +55,8 @@ namespace VampireSpawn.Editor
             {
                 EditorGUILayout.LabelField(new GUIContent("갈래 받기", "은화를 쓰지 않고 모든 병종이 그 번호의 갈래를 고른 것으로 한다"), GUILayout.Width(60));
                 for (var n = 1; n <= 3; n++)
-                    if (GUILayout.Button(n.ToString())) Apply(DebugCheats.With(c, ups: DebugCheats.Branch(n)));
-                if (GUILayout.Button("비우기")) Apply(DebugCheats.With(c, ups: new string[0]));
+                    if (GUILayout.Button(n.ToString())) DebugCheats.Apply(DebugCheats.With(c, ups: DebugCheats.Branch(n)));
+                if (GUILayout.Button("비우기")) DebugCheats.Apply(DebugCheats.With(c, ups: new string[0]));
             }
 
             EditorGUILayout.LabelField("테스트 전투", EditorStyles.boldLabel);
