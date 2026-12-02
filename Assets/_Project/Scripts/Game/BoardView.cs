@@ -179,7 +179,7 @@ namespace VampireSpawn.Game
             var now = new HashSet<Hex>(at);
             foreach (var h in traps.Keys.Where(h => !now.Contains(h)).ToList()) { Kill(traps[h]); traps.Remove(h); }
             if (art.trap == null) return;
-            foreach (var h in now.Where(h => !traps.ContainsKey(h))) traps[h] = Prop(art.trap, transform, Stand(h), 0.7f, 0f, 0.3f);
+            foreach (var h in now.Where(h => !traps.ContainsKey(h))) traps[h] = Prop(art.trap, transform, OnHologram(HexToWorld(h), 0.02f), 0.7f, 0f);
         }
 
         public void PlaceLamp(Hex h, int radius)
