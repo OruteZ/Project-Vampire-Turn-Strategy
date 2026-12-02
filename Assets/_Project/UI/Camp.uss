@@ -84,10 +84,10 @@
 .foe-count { font-size: 24px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0 8px 0 8px; }
 
 .roster { position: absolute; left: 40px; top: 672px; width: 680px; height: 212px; }
-.unit-grid { flex-direction: row; flex-wrap: wrap; }
-.unit-cell { width: 170px; height: 88px; margin-bottom: 8px; align-items: center; }
-.unit-cell > .chip { width: 64px; height: 64px; margin: 0; }
-.unit-name { height: 20px; margin: 4px 0 0 0; padding: 0; font-size: 16px; color: var(--muted); -unity-text-align: middle-center; white-space: nowrap; }
+.unit-grid { width: 690px; flex-direction: row; flex-wrap: wrap; }
+.unit-cell { width: 220px; height: 36px; margin-right: 10px; flex-direction: row; align-items: center; }
+.unit-cell > .chip { width: 32px; height: 32px; margin: 0 8px 0 0; flex-shrink: 0; }
+.unit-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 18px; color: var(--muted); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .march { position: absolute; left: 40px; top: 912px; width: 680px; height: 80px; }
 .march > .btn { left: 0; top: 0; width: 680px; height: 80px; }
