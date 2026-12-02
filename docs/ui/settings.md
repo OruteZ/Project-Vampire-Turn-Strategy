@@ -65,7 +65,7 @@
 | settings.close | 닫기 | Close |
 | settings.music | 음악 크기 | Music volume |
 | settings.musicTip | 배경 음악 소리 크기 | How loud the background music plays |
-| settings.sfx | 효과음 크기 | Sound effects volume |
+| settings.sfx | 효과음 크기 | Effects volume |
 | settings.sfxTip | 버튼·전투·환경음 소리 크기 | How loud buttons, battle sounds and ambience play |
 | settings.guide | 안내 | Guides |
 | settings.guideTip | 전투 중 처음 겪는 일을 알려 주는 안내와 서장. 끄면 뜨지 않는다 | First-time guides in battle and the prologue. Off hides both |

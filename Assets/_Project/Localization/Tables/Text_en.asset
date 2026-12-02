@@ -3798,6 +3798,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
+  - m_Id: 9403618889101312
+    m_Localized: Music volume
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9403619073650688
+    m_Localized: How loud the background music plays
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9403619073650689
+    m_Localized: Sound effects volume
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
+  - m_Id: 9403619073650690
+    m_Localized: How loud buttons, battle sounds and ambience play
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332005
   references:
     version: 2
     RefIds:
@@ -4187,3 +4207,7 @@ MonoBehaviour:
         - id: 9153710005219346
         - id: 9153710005219347
         - id: 9153710005219348
+        - id: 9403618889101312
+        - id: 9403619073650688
+        - id: 9403619073650689
+        - id: 9403619073650690
