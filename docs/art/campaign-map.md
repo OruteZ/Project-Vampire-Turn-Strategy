@@ -28,13 +28,13 @@
 | `Region s1` … `Region s20` | 장 자리 (4절). 자식 점 `Marker` (표식을 붙이는 점), `Brazier` (클리어 화로), `View` (가까운 시점이 보는 점) |
 | `Camp` | 야영지 자리 (6절). 모닥불과 빛. 자식 점 `Unit` 은 #153 부터 쓰지 않는다 (병영 병종은 유닛 스튜디오에 선다, docs/ui/upgrade.md 9) |
 | `Fill Light` | 지도용 보조광 (7절) |
-| `Cameras` | Cinemachine 시점 (5절): `Shot Road`, `Shot Castle`, `Shot s1`…`Shot s20`, `Shot Camp`, 묶음 `Road Regions`·`Castle Regions` |
+| `Cameras` | Cinemachine 시점 (5절): `Shot Road`, `Shot Road Early`, `Shot Castle`, `Shot s1`…`Shot s20`, `Shot Camp`, 묶음 `Road Regions`·`Early Regions`·`Castle Regions` |
 
 ## 3. 두 면
 
 | 면 | 장 | 성당 | 전경 시점 |
 |---|---|---|---|
-| 원정 길 | 1~10 | 닫힘 (그대로) | `Shot Road` |
+| 원정 길 | 1~10 | 닫힘 (그대로) | 9장 클리어 전 `Shot Road Early`, 뒤 `Shot Road` (5절) |
 | 성 안 | 11~20 | 1층 평면 | `Shot Castle` |
 
 1. 면은 장에서 정해진다 (11장부터 성 안, stage-select.md 5-4). 병영 레이어는 지도가 아니라 유닛 스튜디오를 본다 (docs/ui/upgrade.md 9, #153). 병영에 있는 동안 걷어 내기는 원정 길 면 상태로 둔다.
@@ -74,19 +74,22 @@
 
 ## 5. 시점
 
-모두 Cinemachine 카메라이고 `Main Camera` 의 브레인이 0.3초 EaseInOut 으로 블렌드한다. 기울기·돌림·FOV 는 시점마다 다르다 (#152 "카메라 각도도 의도에 따라 변경해도 됨"). 돌림 222~229° 는 다리 쪽(동남)에서 성당을 보는 방향이고, 길 면에서는 성 뒤로 달이 온다.
+모두 Cinemachine 카메라이고 `Main Camera` 의 브레인이 0.3초 EaseInOut 으로 블렌드한다. 기울기·돌림·FOV 는 시점마다 다르다 (#152 "카메라 각도도 의도에 따라 변경해도 됨"). 돌림 222~229° 는 다리 쪽(동남)에서 성당을 보는 방향이다.
+
+#167 사용자 원문: "월드맵 뷰에서 1~10장 보여주는 부분 카메라 각도를 훨씬 높이 잡아줘. 11~20장처럼", "9장을 깨기전까지 카메라 각도와 이동제한을 조정해서 10장과 그 성채가 안보이도록 조절해줘" → 후보 스크린샷 비교 뒤 "A: 70° + 앞 이동 막기".
 
 | 시점 | 언제 | 보는 것 | 기울기 | 돌림 | FOV | 거리 |
 |---|---|---|---|---|---|---|
-| `Shot Road` | 지도 레이어, 원정 길 면 | 묶음 `Road Regions` (1~10장) | 16° | 222° | 45 | 묶음 맞춤 (처음 150) |
-| `Shot s1`…`s10` | 장 정보 레이어 | 그 장의 `View` | 16° | 222° | 45 | 40 |
+| `Shot Road Early` | 지도 레이어, 원정 길 면, 9장 클리어 전 | 묶음 `Early Regions` (1~9장) | 70° | 222° | 40 | 묶음 맞춤 (처음 150) |
+| `Shot Road` | 지도 레이어, 원정 길 면, 9장 클리어 뒤 | 묶음 `Road Regions` (1~10장) | 52° | 222° | 40 | 묶음 맞춤 (처음 150) |
+| `Shot s1`…`s10` | 장 정보 레이어 | 그 장의 `View` | 52° | 222° | 40 | 32 |
 | `Shot Castle` | 지도 레이어, 성 안 면 | 묶음 `Castle Regions` (11~20장) | 52° | 229° | 40 | 묶음 맞춤 (처음 85) |
 | `Shot s11`…`s20` | 장 정보 레이어 | 그 장의 `View` | 52° | 229° | 40 | 32 |
 | `Shot Camp` | 쓰지 않는다 (#153: 병영 레이어는 실행 중에 짓는 스튜디오 시점 `Shot Studio`, docs/ui/upgrade.md 9. 씬에는 야영지를 보는 시점으로 남아 있다) | `Camp` | 16° | 222° | 45 | 22 |
 
 1. 빈 곳 맞춤: 고른 시점은 보는 것을 화면에서 UI 칸을 뺀 빈 곳(stage-select.md 2-3)의 가운데에 둔다. 렌즈 시프트로 옮긴다 (구현 메모).
 2. 전경 두 시점은 묶음 맞춤(`CinemachineGroupFraming`, 거리만 조절)이라 어느 화면비에서도 그 면의 표식 10개가 빈 곳 안에 든다.
-3. 지도 레이어에서 WASD 로 시점을 옮긴다 (#137). 좌우는 카메라 오른쪽, 앞뒤는 땅과 나란한 카메라 앞쪽이다. 속도·범위는 `CampaignMapView` 인스펙터 `panSpeed`(기본 40/초)·`panRange`(기본 25, 25). 지도를 다시 보이거나 면이 바뀌면 0 으로 돌아간다.
+3. 지도 레이어에서 WASD 로 시점을 옮긴다 (#137). 좌우는 카메라 오른쪽, 앞뒤는 땅과 나란한 카메라 앞쪽이다. 속도·범위는 `CampaignMapView` 인스펙터 `panSpeed`(기본 40/초)·`panRange`(기본 25, 25). 지도를 다시 보이거나 면·전경 시점이 바뀌면 0 으로 돌아간다. `Shot Road Early` 에서는 앞(W, 성당 쪽)으로 가지 못한다(앞뒤 범위 −25~0). 좌우·뒤는 같다.
 4. 마우스로 끌기·바퀴 확대는 없다.
 
 ## 6. 장 상태와 야영지
@@ -115,13 +118,13 @@
 1. 처음 값은 `Assets/_Project/Scripts/Game/CampaignMapLayout.cs` 의 표(지역 20, 시점 다섯 갈래, 걷어 내기 기준, 안개 끝, 보조광, 야영지)다. 도구 모음 > 지도 > **지도 층 굽기** (`CampaignMapBaker.Bake`) 가 Camp 씬에 `World Map` 을 짓는다. 있는 것은 건드리지 않고 없는 것만 더한다 (손으로 옮긴 점·시점이 남는다). 처음부터 다시 지으려면 `World Map` 을 지우고 누른다.
 2. 굽기는 예전 지도(`Campaign Map`, `Castle Map`, Camp 씬의 방향광 둘)를 지우고, `World.unity` 가 없으면 원본에서 복사하고 Build Settings 에 넣는다.
 3. `CampaignMapView` 하나가 지도를 쓴다: 세계 씬 부르기, 진행 반영(`Show`), 레이어별 시점과 걷어 내기(`Look`), 표식 점(`ScreenPoint`), 병영의 유닛 스튜디오와 병종(`BuildStudio`·`Studio`·`ShowUnit`, docs/ui/upgrade.md 9).
-4. 시험 `CampaignMapSceneTests`: Camp 씬에 모든 장의 `Region`·`Marker`·`Brazier`·`View`·`Shot`, 전경 시점 둘, `Camp/Unit`, `Fill Light` 가 있다. `CampaignMapLayoutTests`: 표에 모든 캠페인 장이 한 번씩 있다.
+4. 시험 `CampaignMapSceneTests`: Camp 씬에 모든 장의 `Region`·`Marker`·`Brazier`·`View`·`Shot`, 전경 시점 셋, `Camp/Unit`, `Fill Light` 가 있다. `CampaignMapLayoutTests`: 표에 모든 캠페인 장이 한 번씩 있다.
 
 ## 정한 세부 (docs/design 에 없는 것)
 
 - **`World.unity` 는 git 에 올린다.** 근거: #152 사용자 결정 "올리고 dev 반영". 파일에는 배치와 Synty 프리팹 참조만 있고 메시·텍스처는 없다 (유료 에셋 자체는 여전히 git 밖, docs/areas/art-assets.md).
 - **지도 층은 Camp 씬, 풍경은 World 씬.** 근거: 풍경 파일은 Synty 데모 씬과 내용이 같아 우리 것과 섞지 않는다. 메인 메뉴가 원본을 겹쳐 부르는 방식(#116)과 같아 새 구조가 없다.
-- **낮은 길 면 시점(16°).** 근거: 하늘·달·성 실루엣이 보여야 메뉴에서 본 그 세계로 읽힌다. 예전 50° 내려다보기는 땅만 보였다.
+- **길 면도 52° 내려다보기, 9장 전엔 70°.** 근거: #167 사용자 요청 "11~20장처럼 훨씬 높이"(예전 16° 는 하늘·달·성 실루엣을 보이려던 값). 9장 자리가 성당 정문 앞 10 거리라 52° 로 1~9장을 담으면 성당 앞면이 화면 위에 들어온다. 70° 는 첨탑 끝만 화면 위 끝에 걸리고, 앞으로 밀면 성당이 다 들어와 앞 이동을 막는다 (`verify-artifacts/m167/b70-n8*.png`). 10장 표식은 잠겨 있어 따로 그리지 않는다 (stage-select.md 4-2).
 - **성 안은 52° 내려다보기.** 근거: 벽 밑동 너머 바닥이 보이려면 가팔라야 한다.
 - **야영지는 한 곳.** 근거: 진행은 화로가 말한다. 야영지를 장마다 옮기려면 풍경 속 빈 자리 열 곳이 더 필요하다.
 - **길 띠·강·숲·지역 모형·성 섬은 없앤다.** 근거: 풍경이 이미 그것들이다.
@@ -135,7 +138,7 @@
 - 함정: 빈 곳 맞춤에 컴포저(`CinemachineRotationComposer`) 화면 위치를 쓰면 옆으로 약 35% 덜 간다. 렌즈 시프트(물리 카메라)로 옮긴다. 브레인은 `LensModeOverride` 가 꺼져 있으면 이미 물리 카메라인 카메라에만 시프트를 쓰므로 `UseBrain` 이 `usePhysicalProperties` 를 켠다.
 - 함정: 다른 씬을 겹쳐 불러도 하늘·안개·주변광은 활성 씬 것만 쓴다. 세계 씬을 `SetActiveScene` 한다.
 - 함정: 세계 씬에는 콜라이더가 5,949개 있다. 화면 점에서 광선을 쏴 장 자리를 찾을 수 있다 (#152 시제품이 이렇게 찾았다).
-- 확인: verify-unity 로 `Shot Road`, `Shot Castle`, 장 정보(1장, 5장, 16장, 20장), 병영 시점 스크린샷을 1920×1080, 2560×1080, 1280×1024 에서 찍는다 (`verify-artifacts/`, 경로는 주제 이슈 댓글에).
+- 확인: verify-unity 로 `Shot Road Early`, `Shot Road`, `Shot Castle`, 장 정보(1장, 5장, 16장, 20장), 병영 시점 스크린샷을 1920×1080, 2560×1080, 1280×1024 에서 찍는다 (`verify-artifacts/`, 경로는 주제 이슈 댓글에).
 - 함정: Camp 카메라가 단색 클리어(SolidColor)면 세계 씬 하늘이 안 보인다. 굽기가 `Main Camera` 를 Skybox 로 둔다.
 - 함정: `World.unity` 가 git 에 없으면 `tools/assets/scan.mjs`(추적 파일만 읽음)가 그 Synty 참조를 못 넣어 `RequiredAssetsTests.ListCoversEverySyntyReference` 가 실패한다. `World.unity` 를 커밋한 뒤 scan 을 다시 돌린다. 지운 파일이 아직 커밋 전이면 scan 이 그 파일을 읽다 멈춘다.
 - 함정: 걷어 내기 대상은 세계 씬이 불린 뒤 한 번 모은다(플레이에서 잰 값 2,797개). `Look` 이 세계 씬보다 먼저 불리므로 원하는 상태만 적어 두고 불린 때 적용한다.

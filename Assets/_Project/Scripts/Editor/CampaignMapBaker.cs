@@ -58,8 +58,9 @@ namespace VampireSpawn.Editor
                 var view = Point(region, "View", CampaignMapLayout.ViewLift);
                 if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(CampNav.FaceOf(i)));
             }
-            Wide(root, cams, "Shot Road", "Road Regions", CampFace.Road);
-            Wide(root, cams, "Shot Castle", "Castle Regions", CampFace.Castle);
+            Wide(root, cams, "Shot Road", "Road Regions", CampaignMapLayout.Road, i => CampNav.FaceOf(i) == CampFace.Road);
+            Wide(root, cams, "Shot Road Early", "Early Regions", CampaignMapLayout.RoadEarly, i => i <= CampaignMapLayout.RevealStage);
+            Wide(root, cams, "Shot Castle", "Castle Regions", CampaignMapLayout.Castle, i => CampNav.FaceOf(i) == CampFace.Castle);
 
             var camp = root.Find("Camp");
             if (camp == null)
@@ -97,15 +98,15 @@ namespace VampireSpawn.Editor
                 + ", 시점 " + cams.GetComponentsInChildren<CinemachineCamera>(true).Length + ", 옛 지도·빛 지움 " + removed;
         }
 
-        // 5-2: a wide shot frames its face's regions as a group, adjusting only distance.
-        static void Wide(Transform root, Transform cams, string name, string groupName, CampFace face)
+        // 5-2: a wide shot frames its regions as a group, adjusting only distance.
+        static void Wide(Transform root, Transform cams, string name, string groupName, MapShot shot, System.Func<int, bool> member)
         {
             if (cams.Find(name) != null) return;
             var group = new GameObject(groupName).AddComponent<CinemachineTargetGroup>();
             group.transform.SetParent(cams, false);
             for (var i = 0; i < CampaignMapLayout.Spots.Length; i++)
-                if (CampNav.FaceOf(i) == face) group.AddMember(root.Find("Region " + CampaignMapLayout.Spots[i].Stage), 1f, 3f);
-            var wide = NewShot(cams, name, group.transform, CampaignMapLayout.Wide(face));
+                if (member(i)) group.AddMember(root.Find("Region " + CampaignMapLayout.Spots[i].Stage), 1f, 3f);
+            var wide = NewShot(cams, name, group.transform, shot);
             var framing = wide.gameObject.AddComponent<CinemachineGroupFraming>();
             framing.SizeAdjustment = CinemachineGroupFraming.SizeAdjustmentModes.DollyOnly;
             framing.FramingMode = CinemachineGroupFraming.FramingModes.HorizontalAndVertical;
