@@ -23,6 +23,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         Marker[] markers;
+        bool[] open;
         CampaignMapView map;
         ArtCatalog art;
         VisualElement layer;
@@ -66,6 +67,7 @@ namespace VampireSpawn.Game.Screens
             focus = nav.Stage;
             this.empty = empty;
             face = nav.Face;
+            open = Enumerable.Range(0, markers.Length).Select(i => c.StageOpen(i)).ToArray();
             for (var i = 0; i < markers.Length; i++)
             {
                 var m = markers[i];
@@ -78,9 +80,7 @@ namespace VampireSpawn.Game.Screens
                 m.Fill.style.unityBackgroundImageTintColor = fill;
                 m.Number.style.color = ink;
                 if (c.StageOpen(i) && !c.IsCleared(s)) m.Pulse = Fx.Pulse(m.Ring, ring);
-                var locked = !c.StageOpen(i);
-                ToolkitKit.Picture(m.Star, art.Ui(locked ? Kit.Icon.Lock : Kit.Icon.Star), locked ? Ui.Dim : c.BonusDone.Contains(s.Id) ? Ui.Candle : Ui.Line);
-                m.Star.EnableInClassList("locked", locked);
+                ToolkitKit.Picture(m.Star, art.Ui(Kit.Icon.Star), c.BonusDone.Contains(s.Id) ? Ui.Candle : Ui.Line);
                 m.Name.style.color = last ? Ui.Blood : Ui.Bone;
             }
             Restyle();
@@ -105,13 +105,13 @@ namespace VampireSpawn.Game.Screens
 
         void LateUpdate()
         {
-            if (markers == null || map == null) return;
+            if (markers == null || map == null || open == null) return;
             var size = ToolkitKit.PanelSize();
             for (var i = 0; i < markers.Length; i++)
             {
                 var m = markers[i];
                 var p = shownLayer == CampLayer.Barracks ? null : map.ScreenPoint(i);
-                var show = p.HasValue && empty.Contains(p.Value) && CampNav.FaceOf(i) == face;
+                var show = open[i] && p.HasValue && empty.Contains(p.Value) && CampNav.FaceOf(i) == face;
                 m.Root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
                 if (show)
                 {
