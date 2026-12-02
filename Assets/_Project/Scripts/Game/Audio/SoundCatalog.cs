@@ -34,6 +34,8 @@ namespace VampireSpawn.Game
     {
         [Header("믹서")] [Tooltip("설정 창 음량이 MusicVolume·AmbienceVolume·SfxVolume 을 바꾼다 (Sound.Relevel)")] public AudioMixer mixer;
         public MixerGroups groups;
+        [Tooltip("효과음(UI·전투·유닛)에서 이 주파수 위를 깎는다. 음악·환경음은 그대로 (docs/audio/sounds.md 1). 플레이 중에 바꿔 들어 볼 수 있다")]
+        [Range(1000f, 22000f)] public float effectsCutoffHz = 4000f;
 
         [Header("음악 (2)")] public Cue menuMusic;
         public Cue campMusic, battleMusic;
