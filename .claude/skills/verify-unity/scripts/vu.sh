@@ -29,8 +29,8 @@ frames() { uj script eval --code 'UnityEngine.Time.frameCount' | field result; }
 background_mode() {
   uj editor set_auto_tick --enabled true --interval-ms 16 >/dev/null
   uj editor.playmode set_run_in_background --enabled true >/dev/null
-  # Game view default "Play Focused" raises the Editor window over the user's work on every play mode entry.
-  uj script eval --code 'UnityEditor.PlayModeWindow.SetPlayModeFocused(false); 1' >/dev/null
+  # "Play Focused" and "Play Maximized" both raise the Editor over the user's work on play enter/exit; only Play Unfocused doesn't (GameView.enterPlayModeBehavior is internal).
+  uj script eval --code 'var gv=System.Type.GetType("UnityEditor.GameView,UnityEditor"); var p=gv.GetProperty("enterPlayModeBehavior",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance); foreach (var w in UnityEngine.Resources.FindObjectsOfTypeAll(gv)) p.SetValue(w, System.Enum.Parse(p.PropertyType, "PlayUnfocused")); 1' >/dev/null
 }
 
 # Machine-wide editor slots shared by every session, worktree and project set up from this one (max 2 editors). A slot is a file naming a project.
