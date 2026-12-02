@@ -13,8 +13,8 @@
 
 ## 옮길 때 값 확인
 
-- `GameData.json` 은 옮기기 직전 에셋에서 `dump.cs` 로 썼다.
-- 견주기: 옛 에셋으로 만든 `DataSet` 과 JSON 으로 읽은 `DataSet` 을 모든 필드(리플렉션)로 펼쳐 문자열로 견줘 같았다. 옛 `tools/stage/data.json` 을 옛 `Reflect` 로 읽은 것과도 같았다.
+- `GameData.json` 은 옮기기 직전 에셋(#158 장 보상 포함, dev 3f46c3a)에서 `dump.cs` 로 썼다(커밋 026c53e).
+- 견주기: 옛 에셋으로 만든 `DataSet` 과 JSON 으로 읽은 `DataSet` 을 모든 필드(리플렉션)로 펼친 문자열이 같았다(50385자). 옛 `tools/stage/data.json` 을 옛 `Reflect` 로 읽은 것과도 같았다(#158 전 값으로).
 
 ## 다른 브랜치가 dev 를 받을 때
 
