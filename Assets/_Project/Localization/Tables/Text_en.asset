@@ -3809,7 +3809,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9403619073650689
-    m_Localized: Sound effects volume
+    m_Localized: Effects volume
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
