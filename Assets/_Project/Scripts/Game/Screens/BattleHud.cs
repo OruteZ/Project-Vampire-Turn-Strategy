@@ -788,7 +788,7 @@ namespace VampireSpawn.Game.Screens
         static readonly Dictionary<string, string> BarIcons = new Dictionary<string, string>
         {
             [Kit.Icon.Mov] = "mov", [Kit.Icon.Atk] = "atk", [Kit.Icon.Wait] = "wait", [Kit.Icon.Dead] = "skull", [Kit.Icon.Heal] = "heal",
-            [Kit.Icon.Target] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound",
+            [Kit.Icon.Target] = "trap", [Kit.Icon.Trap] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound",
         };
 
         static (string, Color) Warning(Battle b, Unit o)

@@ -241,7 +241,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Arrived:
                     var arrived = Battle.Find(e.UnitId);
-                    if (arrived != null) AddUnit(arrived, e.At);
+                    if (arrived != null) { AddUnit(arrived, e.At); units[arrived.Id].Rise(Wait(RiseSeconds)); }
                     BattleFx.Earth(Ground(e.At));
                     yield return Delay(RiseSeconds);
                     break;
@@ -271,7 +271,7 @@ namespace VampireSpawn.Game
             if (!models.TryGetValue(e.OtherId, out var att))
             {
                 if (models.TryGetValue(striker, out var s) && s.Has(Ability.Splash)) BattleFx.Splash(body);
-                else BattleFx.Trap(target.transform.position);
+                else { BattleFx.Trap(target.transform.position); if (board != null) board.SpringTrap(target.transform.position); }
                 return;
             }
             striker = e.OtherId;

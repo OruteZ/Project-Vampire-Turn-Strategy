@@ -99,6 +99,7 @@ MonoBehaviour:
   spawnAnimator: {fileID: 22100000, guid: 1fdfeebf2685688439c5272f58b765dd, type: 2}
   unitHeight: 1.8
   coffin: {fileID: 7416434307688326560, guid: bdf4e270f5d02034ab8ecb736e89b28e, type: 3}
+  trap: {fileID: 5748731145243893980, guid: 02fbb48a6ea5f0545b309c8dd7978ef5, type: 3}
   bats: {fileID: 2688454215405826849, guid: 1ac625c3b27c0f348a524cdd539fd4dd, type: 3}
   ui:
   - {fileID: 21300000, guid: 5190468f75372b34c9ce4e588be76293, type: 3}
@@ -168,6 +169,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 9811114b1404c1645ac358b29da82e62, type: 3}
   - {fileID: 21300000, guid: 59f3270490dc9b04184881d7716fe842, type: 3}
   - {fileID: 21300000, guid: 42fe1b584163a584682bba36e6565f29, type: 3}
+  - {fileID: 21300000, guid: e6108c946fb6341409243ccb10f3218c, type: 3}
   uiPrefabs:
   - {fileID: 4654971216602336425, guid: 8a6d5f97315c9a04f9ceb0e8317bb261, type: 3}
   - {fileID: 7476782851927854031, guid: 91a89f5b582042147a074fc07aa52830, type: 3}

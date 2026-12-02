@@ -246,7 +246,7 @@ namespace VampireSpawn.Game
             cutWanted = !barracks && face == CampFace.Castle;
             ApplyCut();
             var chosen = barracks ? studioShot : layer == CampLayer.Info && r != null ? Shot("Shot " + Campaign.Stages[stage].Id)
-                : Shot(face == CampFace.Castle ? "Shot Castle" : "Shot Road");
+                : Shot(face == CampFace.Castle ? "Shot Castle" : CastleHidden ? "Shot Road Early" : "Shot Road");
             foreach (var cam in Shots()) cam.enabled = cam == chosen;
             if (studioShot != null) studioShot.enabled = barracks;
             Studio(barracks);
@@ -273,6 +273,8 @@ namespace VampireSpawn.Game
         }
 
         Rect empty = new Rect(0f, 0f, 1f, 1f);
+
+        bool CastleHidden => campaign != null && !campaign.IsCleared(Campaign.Stages[CampaignMapLayout.RevealStage]);
 
         // Sensor at the screen's aspect with a vertical gate, so the vertical FOV holds and a shift of 1 is one screen width.
         void Shift(CinemachineCamera cam)
@@ -314,7 +316,9 @@ namespace VampireSpawn.Game
             if (!Showing || panning == null || kb == null) return;
             var move = new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
             pan += move.normalized * panSpeed * Time.unscaledDeltaTime;
-            pan = new Vector2(Mathf.Clamp(pan.x, -panRange.x, panRange.x), Mathf.Clamp(pan.y, -panRange.y, panRange.y));
+            // campaign-map.md 5-3: the early shot cannot move forward, toward the cathedral.
+            var forward = panning.name == "Shot Road Early" ? 0f : panRange.y;
+            pan = new Vector2(Mathf.Clamp(pan.x, -panRange.x, panRange.x), Mathf.Clamp(pan.y, -panRange.y, forward));
             if (!panning.TryGetComponent<CinemachineCameraOffset>(out var offset)) offset = panning.gameObject.AddComponent<CinemachineCameraOffset>();
             var rad = PitchOf(panning) * Mathf.Deg2Rad;
             offset.Offset = new Vector3(pan.x, pan.y * Mathf.Sin(rad), pan.y * Mathf.Cos(rad));

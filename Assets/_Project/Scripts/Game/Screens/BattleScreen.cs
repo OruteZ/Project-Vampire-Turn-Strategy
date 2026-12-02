@@ -157,7 +157,7 @@ namespace VampireSpawn.Game.Screens
             else if (u.Has(Ability.Trap))
             {
                 var left = s.Battle.TrapsLeft(u);
-                Add(5, Kit.Icon.Target, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
+                Add(5, Kit.Icon.Trap, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
                 list[list.Count - 1].Count = left + "/" + Battle.TrapsCarried(u);
             }
             else if (u.Has(Ability.Lamp))
@@ -222,7 +222,7 @@ namespace VampireSpawn.Game.Screens
                 Add("trigger", Kit.Icon.Star, Ui.Candle, Loc.T("tile.trigger"), Loc.T("tile.trigger.desc", string.Join(" · ", fx)));
             }
             var trap = b.Traps.FirstOrDefault(x => x.Pos == h);
-            if (trap != null) Add("trap", Kit.Icon.Target, Ui.Steel, Loc.T("tile.trap"), Loc.T("tile.trap.desc", trap.Damage));
+            if (trap != null) Add("trap", Kit.Icon.Trap, Ui.Steel, Loc.T("tile.trap"), Loc.T("tile.trap.desc", trap.Damage));
             if (board.Lamps.ContainsKey(h)) Add("lamp", Kit.Icon.Lamp, Ui.Candle, Loc.T("tile.lamp"), Loc.T("rules.term.light.desc"));
             var ground = board.At(h);
             if (board.Lit(h) && !board.Lamps.ContainsKey(h))

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -172,6 +173,52 @@ namespace VampireSpawn.Game
         }
 
         // docs/content/units.md "해금 템포와 새 병종" 5: a lamp looks like a small brazier; a mound like the low-wall gap.
+        readonly Dictionary<Hex, GameObject> traps = new Dictionary<Hex, GameObject>();
+        readonly HashSet<Hex> sprung = new HashSet<Hex>();
+
+        public void ShowTraps(IEnumerable<Hex> at)
+        {
+            var now = new HashSet<Hex>(at);
+            foreach (var h in traps.Keys.Where(h => !now.Contains(h)).ToList()) { Kill(traps[h]); traps.Remove(h); sprung.Remove(h); }
+            if (art.trap == null) return;
+            foreach (var h in now.Where(h => !traps.ContainsKey(h)))
+            {
+                var spot = OnHologram(HexToWorld(h), 0.02f);
+                var trap = traps[h] = Prop(art.trap, transform, spot, 1f, 0f);
+                // Dark Fortress floor traps pivot on a corner, not the plate centre.
+                if (Drawn(trap.transform, out var b)) trap.transform.position += new Vector3(spot.x - b.center.x, 0f, spot.z - b.center.z);
+                var spikes = Spikes(trap);
+                if (spikes != null) spikes.position -= Vector3.up * Height(spikes);
+            }
+        }
+
+        static Transform Spikes(GameObject trap) => trap.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name.Contains("Spikes"));
+
+        public void SpringTrap(Vector3 near)
+        {
+            foreach (var kv in traps)
+            {
+                var d = HexToWorld(kv.Key) - near;
+                if (kv.Value == null || d.x * d.x + d.z * d.z > art.hexSize * art.hexSize * 0.25f || !sprung.Add(kv.Key)) continue;
+                var spikes = Spikes(kv.Value);
+                if (spikes != null) StartCoroutine(Pop(spikes, Height(spikes)));
+            }
+        }
+
+        static float Height(Transform t) => Drawn(t, out var b) ? b.size.y : 0f;
+
+        static IEnumerator Pop(Transform spikes, float rise)
+        {
+            var down = spikes.position;
+            for (var t = 0f; t < 0.2f && spikes != null; t += Time.deltaTime)
+            {
+                var k = t < 0.08f ? t / 0.08f * 1.3f : Mathf.Lerp(1.3f, 1f, (t - 0.08f) / 0.12f);
+                spikes.position = down + Vector3.up * rise * k;
+                yield return null;
+            }
+            if (spikes != null) spikes.position = down + Vector3.up * rise;
+        }
+
         public void PlaceLamp(Hex h, int radius)
         {
             Board.SetLamp(h, radius);
@@ -291,6 +338,8 @@ namespace VampireSpawn.Game
             Board = null;
             Stage = null;
             doors.Clear();
+            traps.Clear();
+            sprung.Clear();
             Ground = null;
             RenderSettings.fog = false;
         }
