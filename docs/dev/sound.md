@@ -7,7 +7,8 @@
 | 파일 | 하는 일 |
 |---|---|
 | `SoundCatalog.cs` | `Cue` (클립 하나 + 볼륨. 한 상황 = 한 소리, sounds.md 1), `UnitSounds` (공격·맞음·죽음·걸음), `SoundCatalog` (기획서 표의 칸 = 필드 하나) |
-| `Sound.cs` | 재생기. 효과음은 한 AudioSource 의 PlayOneShot, 음악·환경음은 루프 소스 둘 (0.25 초 줄이고 0.25 초 키움), 화로는 그 칸에 3D 루프 소스 |
+| `Sound.cs` | 재생기. 효과음은 UI·전투·유닛 소스 셋의 PlayOneShot (UI 칸 7개면 UI, 나머지 `Play(s => …)` 는 전투, `Play(UnitSounds, …)` 는 유닛), 음악·환경음은 루프 소스 둘 (0.25 초 줄이고 0.25 초 키움), 화로는 그 칸에 3D 루프 소스 |
+| `Mixer.mixer` | `Assets/_Project/Audio/`. Master › Music · Ambience · SFX › UI · Battle · Units. 소스마다 `SoundCatalog.groups` 의 그룹으로 나간다 |
 | `BattleSounds.cs` | 전투 이벤트 → 칸. 배너·팝업은 Core 의 `BannerKind`·`PopupKind` enum 으로 가른다 |
 | `UiSound.cs` | 버튼 올림·누름 (UI Toolkit `VisualElement`, `.disabled` 면 거부음). 버튼 만드는 함수(`ToolkitKit.Click`)가 부른다 |
 
@@ -15,6 +16,9 @@
 - 카탈로그 위치: `Assets/_Project/Audio/SoundCatalog.asset`, `ArtCatalog.sound` 에 걸려 있다. 각 화면 Flow 가 `Sound.Use(art.sound)` 를 부른다 (씬에 새 참조를 걸지 않는다).
 - 유닛 소리: `UnitLook.sounds` (모습마다). 빈 칸은 `SoundCatalog.unitDefault`. 스폰은 `SoundCatalog.spawn`. BattleView 가 애니메이션 트리거 바로 옆에서 부른다 (소리 = 동작 시점).
 - 카탈로그가 없거나 칸이 비면 소리 없이 지나간다.
+- 음량 설정(settings.md 7-3)은 믹서의 노출 볼륨 `MusicVolume`·`AmbienceVolume`·`SfxVolume` 을 `Sound.Relevel` 이 dB(`20·log10`, 끔 -80)로 바꾼다. 효과음 줄이 AmbienceVolume·SfxVolume 둘을 맡는다. `Cue.volume` 은 소스에 그대로, 설정은 믹서에서만 곱해진다. 노출 볼륨만 이름(문자열)으로 부른다 (`AudioMixer.SetFloat` 이 이름만 받는다, `SoundTests` 가 이름을 지킨다).
+- 함정: 믹서가 한 프레임 돌기 전의 `SetFloat` 은 버려진다. 그래서 `Sound` 의 호스트가 `Start` 에서 한 번 더 맞춘다.
+- 믹서 에셋은 공개 API 가 없어 에디터 내부 `AudioMixerController` 를 리플렉션으로 불러 만들었다 (verify-artifacts/_desk/105-3/make-mixer.cs). 그룹을 더하려면 Unity 의 Audio Mixer 창에서 고치고 `MixerGroups` 에 칸을 더한다.
 
 ## 새 사운드 더하기
 
@@ -26,5 +30,5 @@
 
 ## 검증
 
-- `SoundTests` (EditMode): 이벤트 → 칸 매핑, 배너·팝업 style 이 enum 도입 전과 같음, 칸은 클립 하나만 갖고 늘 그 소리를 낸다.
+- `SoundTests` (EditMode): 이벤트 → 칸 매핑, 배너·팝업 style 이 enum 도입 전과 같음, 칸은 클립 하나만 갖고 늘 그 소리를 낸다, 카탈로그 믹서가 그룹 다섯·노출 볼륨 셋을 갖고 dB 바꾸기가 맞다.
 - 소리는 사람이 듣고 확인한다 (이슈 #105 `## 확인`).

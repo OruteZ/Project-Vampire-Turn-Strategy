@@ -33,7 +33,7 @@ namespace VampireSpawn.Game
             set { shake = value; PlayerPrefs.SetFloat("camera.shake", value); PlayerPrefs.Save(); }
         }
 
-        // docs/ui/settings.md 7-3: multiplies every SoundCatalog cue volume. Music covers music only; sfx covers effects, ambience and world loops.
+        // docs/ui/settings.md 7-3: becomes the mixer group volumes (Sound.Relevel). Music covers music only; sfx covers effects, ambience and world loops.
         public static float Music
         {
             get => music ??= Mathf.Clamp01(PlayerPrefs.GetFloat("audio.music", 1f));

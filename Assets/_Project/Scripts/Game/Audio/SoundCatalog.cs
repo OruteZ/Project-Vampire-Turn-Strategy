@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace VampireSpawn.Game
 {
@@ -20,10 +21,20 @@ namespace VampireSpawn.Game
         public Cue attack, hurt, death, step;
     }
 
+    // Where each AudioSource goes in SoundCatalog.mixer: Master › Music · Ambience · SFX › UI · Battle · Units.
+    [Serializable]
+    public sealed class MixerGroups
+    {
+        public AudioMixerGroup music, ambience, ui, battle, units;
+    }
+
     // Every sound the game plays, as typed slots (docs/audio/sounds.md). Code picks a slot by field, never by name.
     [CreateAssetMenu(fileName = "SoundCatalog", menuName = "VampireSpawn/Sound Catalog")]
     public sealed class SoundCatalog : ScriptableObject
     {
+        [Header("믹서")] [Tooltip("설정 창 음량이 MusicVolume·AmbienceVolume·SfxVolume 을 바꾼다 (Sound.Relevel)")] public AudioMixer mixer;
+        public MixerGroups groups;
+
         [Header("음악 (2)")] public Cue menuMusic;
         public Cue campMusic, battleMusic;
 

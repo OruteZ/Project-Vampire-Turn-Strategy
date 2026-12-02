@@ -5,13 +5,14 @@
 - 기획서: docs/audio/sounds.md
 - 코드: Assets/_Project/Scripts/Game/Audio/ (재생), Core/BattleEvent.cs (`BannerKind`·`PopupKind`)
 - 구현 기록: docs/dev/sound.md
-- 데이터: Assets/_Project/Audio/SoundCatalog.asset (ArtCatalog.sound 에 걸려 있음), UnitLook.sounds. 사운드 파일도 Assets/_Project/Audio/ 아래에 둔다 (팩은 모두 Packs/<팩>: 400 Sounds Pack·Free Pack·Free UI Click Sound Effects Pack·Shapeforms CASSETTE·UI SFX Mega Pack. 팩은 .gitignore 하지 않고 커밋한다)
+- 데이터: Assets/_Project/Audio/SoundCatalog.asset (ArtCatalog.sound 에 걸려 있음), UnitLook.sounds, Mixer.mixer. 손본 소리(자르기·어둡게)는 Audio/Edited. 사운드 파일도 Assets/_Project/Audio/ 아래에 둔다 (팩은 모두 Packs/<팩>: 400 Sounds Pack·Free Pack·Free UI Click Sound Effects Pack·Shapeforms CASSETTE·UI SFX Mega Pack. 팩은 .gitignore 하지 않고 커밋한다)
 
 ## 결정
 | 결정 | 상태(시험 중/확정 후보) | 날짜 | 출처(이슈·사용자 원문) |
 |---|---|---|---|
 | 사운드는 카탈로그의 타입 있는 필드로 고르고, 이름(문자열)으로 찾지 않는다 | 시험 중 | 2026-11-09 | #105 "확장 가능하게 이름으로 부르는 짓거리같은거 하지말고" |
 | 한 상황 = 한 소리. 칸마다 클립 하나, 변형을 돌리지 않는다. 여러 개였던 칸은 첫 클립을 남겼다 (docs/audio/sounds.md 1) | 시험 중 | 2026-12-01 | #105 "효과음이 여러개가 랜덤으로 나오는거 별로야. 정해진 상황에서는 하나의 소리만 나게 해줘" |
+| 믹서 하나(Master › Music · Ambience · SFX › UI · Battle · Units). 그룹은 `SoundCatalog.groups` 타입 칸으로 잇고, 설정 창 음량은 믹서 볼륨으로 (곱하던 것을 옮김) | 시험 중 | 2026-12-02 | #105 "믹서 작업 진행해줄 수 있나?" → 그룹 나누기·음량 설정을 믹서로 |
 | 원본 재배포만 막는 무료 팩(400 Sounds Pack)은 git 에 올린다 (Assets/_Project/Audio/Packs/). Asset Store 팩은 UPackage 로 git 밖 | 시험 중 | 2026-11-10 | #105 "깃에 넣은건 정확히는 배포가 아니지" |
 
 ## 맡길 때

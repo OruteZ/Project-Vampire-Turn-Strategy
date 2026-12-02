@@ -10,20 +10,32 @@ namespace VampireSpawn.Game
     {
         const float FadeSeconds = 0.25f;
 
+        // AudioMixer.SetFloat takes only names; these are the volumes exposed on SoundCatalog.mixer.
+        public const string MusicVolume = "MusicVolume", AmbienceVolume = "AmbienceVolume", SfxVolume = "SfxVolume";
+
         static SoundCatalog bank;
         static Host host;
 
-        public static void Use(SoundCatalog catalog) => bank = catalog;
+        public static void Use(SoundCatalog catalog)
+        {
+            bank = catalog;
+            if (host != null) host.Route();
+        }
 
         public static void Play(Func<SoundCatalog, Cue> pick)
         {
-            if (bank != null) Play(pick(bank));
+            if (bank == null) return;
+            var cue = pick(bank);
+            Play(cue, IsUi(cue) ? Get().ui : Get().battle);
         }
 
-        public static void Play(Cue cue)
+        static bool IsUi(Cue c) =>
+            c == bank.click || c == bank.hover || c == bank.denied || c == bank.select || c == bank.place || c == bank.purchase || c == bank.march;
+
+        static void Play(Cue cue, AudioSource src)
         {
             var clip = cue?.clip;
-            if (clip != null) Get().sfx.PlayOneShot(clip, cue.volume * GameSettings.Sfx);
+            if (clip != null) src.PlayOneShot(clip, cue.volume);
         }
 
         // A unit's own slot, or SoundCatalog.unitDefault's when the unit leaves it empty.
@@ -31,7 +43,7 @@ namespace VampireSpawn.Game
         {
             var cue = own != null ? pick(own) : null;
             if ((cue == null || cue.Empty) && bank != null && bank.unitDefault != null) cue = pick(bank.unitDefault);
-            Play(cue);
+            Play(cue, Get().units);
         }
 
         // Pass null to fade the music out. The same clip keeps playing across scenes.
@@ -47,7 +59,8 @@ namespace VampireSpawn.Game
             if (clip == null) return;
             var src = at.AddComponent<AudioSource>();
             src.clip = clip;
-            src.volume = cue.volume * GameSettings.Sfx;
+            src.volume = cue.volume;
+            src.outputAudioMixerGroup = bank.groups?.ambience;
             src.loop = true;
             src.spatialBlend = 1f;
             src.rolloffMode = AudioRolloffMode.Linear;
@@ -58,13 +71,17 @@ namespace VampireSpawn.Game
             src.Play();
         }
 
-        // Music and ambience already playing take a new settings level at once; world loops are made in battle, where settings cannot be opened.
+        // docs/ui/settings.md 7-3 levels as mixer volumes. Sfx covers effects, ambience and world loops.
         public static void Relevel()
         {
-            if (host == null) return;
-            host.music.volume = host.Target(host.music);
-            host.ambience.volume = host.Target(host.ambience);
+            var mixer = bank != null ? bank.mixer : null;
+            if (mixer == null) return;
+            mixer.SetFloat(MusicVolume, Db(GameSettings.Music));
+            mixer.SetFloat(AmbienceVolume, Db(GameSettings.Sfx));
+            mixer.SetFloat(SfxVolume, Db(GameSettings.Sfx));
         }
+
+        public static float Db(float level) => level > 0.0001f ? 20f * Mathf.Log10(level) : -80f;
 
         static void Swap(AudioSource src, Func<SoundCatalog, Cue> pick)
         {
@@ -80,21 +97,37 @@ namespace VampireSpawn.Game
             var go = new GameObject("Sound");
             UnityEngine.Object.DontDestroyOnLoad(go);
             host = go.AddComponent<Host>();
-            host.sfx = go.AddComponent<AudioSource>();
+            host.ui = go.AddComponent<AudioSource>();
+            host.battle = go.AddComponent<AudioSource>();
+            host.units = go.AddComponent<AudioSource>();
             host.music = go.AddComponent<AudioSource>();
             host.ambience = go.AddComponent<AudioSource>();
             host.music.loop = host.ambience.loop = true;
+            host.Route();
             return host;
         }
 
         sealed class Host : MonoBehaviour
         {
-            public AudioSource sfx, music, ambience;
+            public AudioSource ui, battle, units, music, ambience;
             readonly Dictionary<AudioSource, Coroutine> fading = new Dictionary<AudioSource, Coroutine>();
             readonly Dictionary<AudioSource, float> cueVolume = new Dictionary<AudioSource, float>();
 
-            public float Target(AudioSource src) =>
-                (src.clip != null && cueVolume.TryGetValue(src, out var v) ? v : 0f) * (src == music ? GameSettings.Music : GameSettings.Sfx);
+            // SetFloat on a mixer that has not run a frame yet is dropped, so set the levels again once the host starts.
+            void Start() => Relevel();
+
+            public void Route()
+            {
+                var g = bank != null ? bank.groups : null;
+                ui.outputAudioMixerGroup = g?.ui;
+                battle.outputAudioMixerGroup = g?.battle;
+                units.outputAudioMixerGroup = g?.units;
+                music.outputAudioMixerGroup = g?.music;
+                ambience.outputAudioMixerGroup = g?.ambience;
+                Relevel();
+            }
+
+            float Target(AudioSource src) => src.clip != null && cueVolume.TryGetValue(src, out var v) ? v : 0f;
 
             public void Swap(AudioSource src, AudioClip clip, float volume)
             {
