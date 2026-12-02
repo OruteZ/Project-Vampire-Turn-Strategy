@@ -640,9 +640,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899953
-    m_Localized: The first vampire sleeps in a coffin in the ashen mill, and the
-      coffin opens at the full moon. Hold the two gaps in the yard wall and make
-      your stand by the yard torch. In the light, none can be drained.
+    m_Localized: A straight village road runs to the mill. Skeletons hold each broken
+      fence, and the first vampire will not leave its coffin at the far end. Reach
+      the brazier halfway and reinforcements join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -662,8 +662,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899957
-    m_Localized: Two bridges and a ford cross the stream, and only the left bridge
-      is torchlit. Hold the mill for eight nights.
+    m_Localized: Hold the mill in the middle of the road for fourteen nights. The
+      dead come from both ends. Reach the spot beside the way and the villagers hiding
+      there come out.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -683,8 +684,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094209
-    m_Localized: The ruined chapel's screen has two gaps. While you hold them, the
-      side doors and the back door open.
+    m_Localized: A long nave leads through the ruined chapel. A pack waits behind
+      each broken wall, and the vampire is at the altar's end. Reach the brazier
+      halfway and reinforcements join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -726,9 +728,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094217
-    m_Localized: Villagers lie dead at three gates of the crossroads graveyard. They
-      rise when the first night falls, unless a gravedigger within two hexes buries
-      them first.
+    m_Localized: The cemetery path bends once. Get past the packs among the graves
+      to the vampire in the crypt at the end. Reach the brazier halfway and reinforcements
+      join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -793,8 +795,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094229
-    m_Localized: The watchtower has a single door, and the heavy skeleton and the
-      captain inside come charging out. A knight in the doorway draws every blow.
+    m_Localized: A straight road runs along the wall to the watchtower. Break the
+      packs before it to reach the vampire. Reach the brazier halfway and reinforcements
+      join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -814,9 +817,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094233
-    m_Localized: The deep chamber's door opens only when someone reaches the top
-      of the middle shaft. When to open it is your choice, but enemies will appear
-      behind the entrance.
+    m_Localized: The tunnels bend twice. Skeletons hold every turn, and the vampire
+      waits in the deepest gallery. Reach the brazier halfway and reinforcements
+      join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -836,8 +839,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094237
-    m_Localized: The outer gate of the castle. Its keeper waits in the inner room.
-      The further you push, the more enemies come through the gate behind you.
+    m_Localized: A straight road to the gate. Gatekeepers stand at every narrow,
+      and the vampire waits before the gate. Reach the brazier halfway and reinforcements
+      join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2261,8 +2265,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144705
-    m_Localized: Two bridges cross the moat. Hold the gate threshold for ten nights.
-      A scout's trap at the end of a bridge stops whatever crosses.
+    m_Localized: Hold the gate threshold in the middle of the moat bridge for sixteen
+      nights. The dead come from both ends of the bridge. Reach the spot beside the
+      way and those hiding there come out.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144706
@@ -2283,7 +2288,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3548993875144710
     m_Localized: Bring the keykeeper to the tower at the end of the wall. The wall
-      walk is narrow, and ghouls give chase from behind.
+      turns at the corner, and the vampire hides beside the way. Reach the brazier
+      halfway and reinforcements join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144711
@@ -2307,8 +2313,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144716
-    m_Localized: Beyond the fountain are three gates, and a gargoyle guards the middle
-      one. Ghouls come in through the gate behind you.
+    m_Localized: The courtyard path turns at the fountain. The vampire is at the
+      end of it. Reach the brazier halfway and reinforcements join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144717
@@ -2324,8 +2330,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144720
-    m_Localized: Something is locked in every cell. Fell four, and the remaining
-      cell doors open.
+    m_Localized: The prison corridor bends twice. Get past the packs between the
+      cells to the vampire in the deepest one. Reach the brazier halfway and reinforcements
+      join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144721
@@ -2341,8 +2348,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144724
-    m_Localized: Hold the ground between the two altar candles for ten nights. The
-      enemy comes from north and south in turn.
+    m_Localized: Hold the altar in the middle of the chapel for sixteen nights. The
+      dead come from both ends of the hall. Reach the spot beside the way and those
+      hiding there come out.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144725
@@ -2362,8 +2370,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144729
-    m_Localized: A black knight guards the middle of the pillared gallery. The pillars
-      stop arrows.
+    m_Localized: A long gallery lined with pillars. Three packs stand between you
+      and the vampire at its end. Reach the brazier halfway and reinforcements join
+      you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144730
@@ -2379,8 +2388,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144733
-    m_Localized: The room beneath the bell tower is small. Enemies come through both
-      side doors every second night.
+    m_Localized: The bell tower stair turns as it climbs. A pack holds every landing,
+      and the vampire waits at the top. Reach the brazier halfway and reinforcements
+      join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144734
@@ -2396,8 +2406,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144737
-    m_Localized: There is no wall to hide behind in the wide ballroom. Only the light
-      of the chandelier in the middle keeps the feeding at bay.
+    m_Localized: Cross the wide ballroom. Get past the packs behind the pillars to
+      the vampire at the far end. Reach the brazier halfway and reinforcements join
+      you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144738
@@ -2413,8 +2424,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144741
-    m_Localized: Hold the landing for twelve nights. The black knight comes down
-      twice.
+    m_Localized: Hold the landing for eighteen nights. The stair bends twice and
+      the dead come from both ends. Reach the spot beside the way and those hiding
+      there come out.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144742
@@ -2434,8 +2446,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144746
-    m_Localized: The Count waits on his throne. Gargoyles hold the two doors to it,
-      and a black knight stands within.
+    m_Localized: The last road to the throne bends once. The count will not leave
+      his throne. Reach the brazier halfway and reinforcements join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144747
