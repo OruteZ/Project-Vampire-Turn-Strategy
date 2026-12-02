@@ -179,7 +179,13 @@ namespace VampireSpawn.Game
             var now = new HashSet<Hex>(at);
             foreach (var h in traps.Keys.Where(h => !now.Contains(h)).ToList()) { Kill(traps[h]); traps.Remove(h); }
             if (art.trap == null) return;
-            foreach (var h in now.Where(h => !traps.ContainsKey(h))) traps[h] = Prop(art.trap, transform, OnHologram(HexToWorld(h), 0.02f), 0.7f, 0f);
+            foreach (var h in now.Where(h => !traps.ContainsKey(h)))
+            {
+                var at = OnHologram(HexToWorld(h), 0.02f);
+                var trap = traps[h] = Prop(art.trap, transform, at, 0.85f, 0f);
+                // Dark Fortress floor traps pivot on a corner, not the plate centre.
+                if (Drawn(trap.transform, out var b)) trap.transform.position += new Vector3(at.x - b.center.x, 0f, at.z - b.center.z);
+            }
         }
 
         public void PlaceLamp(Hex h, int radius)
