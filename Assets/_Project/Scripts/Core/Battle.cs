@@ -456,7 +456,6 @@ namespace VampireSpawn.Core
             var reach = Reach(u);
             if (to == u.Pos || OccupantAt(to) != Occupant.Empty || !reach.TryGetValue(to, out var steps))
                 return CommandResult.Rejected(new Message("reason.cannotReach"));
-            Remember(u);
             u.MovedDist += steps;
             u.Moved = u.MovedDist >= u.Mov;
             Walk(u, to);
@@ -477,7 +476,6 @@ namespace VampireSpawn.Core
             var u = Find(id);
             var o = Find(otherId);
             if (!CanSwap(u, o)) return CommandResult.Rejected(new Message("reason.cannotSwap"));
-            Remember(u, o);
             var (a, b) = (u.Pos, o.Pos);
             foreach (var (x, to, from) in new[] { (u, b, a), (o, a, b) })
             {
@@ -493,38 +491,6 @@ namespace VampireSpawn.Core
             return Done();
         }
 
-        // docs/ui/battle-hud.md 3-8: what a move or swap changed, newest last. Any other player action clears it.
-        readonly Stack<(Unit[] Was, string[] Fired, LogEntry[] Log)> undo = new Stack<(Unit[], string[], LogEntry[])>();
-
-        void Remember(params Unit[] us) => undo.Push((us.Select(x => new Unit
-        {
-            Id = x.Id, Pos = x.Pos, MovedDist = x.MovedDist, Moved = x.Moved, Swapped = x.Swapped,
-        }).ToArray(), fired.ToArray(), log.ToArray()));
-
-        public bool CanUndo => Phase == Phase.Player && undo.Count > 0;
-
-        public int? UndoUnit => CanUndo ? undo.Peek().Was[0].Id : (int?)null;
-
-        public CommandResult UndoMove()
-        {
-            if (!Begin(Phase.Player, out var no)) return no;
-            if (undo.Count == 0) return CommandResult.Rejected(new Message("reason.cannotMove"));
-            var (was, fire, said) = undo.Pop();
-            foreach (var w in was)
-            {
-                var u = Find(w.Id);
-                u.Pos = w.Pos;
-                u.MovedDist = w.MovedDist;
-                u.Moved = w.Moved;
-                u.Swapped = w.Swapped;
-            }
-            fired.Clear();
-            fired.UnionWith(fire);
-            log.Clear();
-            log.AddRange(said);
-            return Done();
-        }
-
         public CommandResult Attack(int id, int targetId)
         {
             if (!Begin(Phase.Player, out var no)) return no;
@@ -532,7 +498,6 @@ namespace VampireSpawn.Core
             var t = Find(targetId);
             if (u == null || t == null || t.Side != Side.Enemy || t.Asleep || !InRange(u, u.Pos, t.Pos))
                 return CommandResult.Rejected(new Message("reason.cannotAttack"));
-            undo.Clear();
             ApplyHit(u, t);
             Spend(u);
             if (CheckEnd()) return Done();
@@ -556,7 +521,6 @@ namespace VampireSpawn.Core
             var t = Find(targetId);
             if (u == null || t == null || t.Role != Role.Ally || t == u || !InRange(u, u.Pos, t.Pos))
                 return CommandResult.Rejected(new Message("reason.cannotExecute"));
-            undo.Clear();
             Strike(u, t, DeathCause.Execute);
             Spend(u);
             CheckEnd();
@@ -574,7 +538,6 @@ namespace VampireSpawn.Core
             var u = Ready(id);
             var c = corpses.FirstOrDefault(x => x.Id == corpseId);
             if (!CanBury(u, c)) return CommandResult.Rejected(new Message("reason.cannotBury"));
-            undo.Clear();
             corpses.Remove(c);
             Emit(BattleEvent.Buried(c.Id, c.Pos));
             Emit(BattleEvent.Popup(u.Id, PopupKind.Bury, new Message("popup.bury")));
@@ -602,7 +565,6 @@ namespace VampireSpawn.Core
             var u = Ready(id);
             var t = Find(targetId);
             if (!CanMend(u, t)) return CommandResult.Rejected(new Message("reason.cannotMend"));
-            undo.Clear();
             var heal = MendAmount(u, t);
             t.Hp += heal;
             Emit(BattleEvent.HpChanged(t.Id, t.Hp));
@@ -626,7 +588,6 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             if (!CanTrap(u, at)) return CommandResult.Rejected(new Message("reason.cannotTrap"));
-            undo.Clear();
             u.TrapsLaid++;
             traps.Add(new Trap { Id = nextId++, Pos = at, Owner = u.Id, Damage = TrapDamage + (u.Has(Ability.Barbs) ? BarbsDamage : 0) });
             Say(new Message("log.trapSet", u.Name), "h");
@@ -654,7 +615,6 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             if (!CanLamp(u, at)) return CommandResult.Rejected(new Message("reason.cannotLamp"));
-            undo.Clear();
             u.LampsSet++;
             Board.SetLamp(at, u.Has(Ability.Wick) ? WickRadius : LampRadius);
             Emit(BattleEvent.LampSet(at));
@@ -668,7 +628,6 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             if (!CanMound(u, at)) return CommandResult.Rejected(new Message("reason.cannotMound"));
-            undo.Clear();
             u.MoundsHeaped++;
             Board.Heap(at);
             Emit(BattleEvent.Heaped(at));
@@ -692,7 +651,6 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             if (u == null) return CommandResult.Rejected(new Message("reason.noWait"));
-            undo.Clear();
             Spend(u);
             return Done();
         }
@@ -700,7 +658,6 @@ namespace VampireSpawn.Core
         public CommandResult EndTurn()
         {
             if (!Begin(Phase.Player, out var no)) return no;
-            undo.Clear();
             EnemyPhase();
             return Done();
         }

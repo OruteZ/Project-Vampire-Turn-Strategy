@@ -1,15 +1,30 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 using VampireSpawn.Core;
+using VampireSpawn.Game.Screens;
 
 namespace VampireSpawn.Game
 {
-    // Editor-only (Tools window > 디버그). Edits go through the save format so Campaign keeps its own invariants.
+    // Editor (Tools window > 디버그) and development builds (DebugPanel). Edits go through the save format so Campaign keeps its own invariants.
     public static class DebugCheats
     {
         public const int NoCap = 999;
+
+        // Menu and camp make an additive backdrop scene active, so reopen the screen scene itself; a battle keeps running.
+        public static void Apply(Campaign next)
+        {
+            App.UseCampaign(next);
+            if (!Application.isPlaying) return;
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var name = SceneManager.GetSceneAt(i).name;
+                if (name == App.MenuScene || name == App.CampScene) { SceneManager.LoadScene(name); return; }
+            }
+        }
 
         public static Campaign With(Campaign c, int? gold = null, IEnumerable<string> cleared = null, IEnumerable<string> bonus = null, IEnumerable<string> ups = null) =>
             Campaign.Parse("{\"gold\":" + Math.Max(0, gold ?? c.Gold) + ",\"cleared\":" + Set(cleared ?? c.Cleared) + ",\"bonus\":" + Set(bonus ?? c.BonusDone) + ",\"ups\":" + Set(ups ?? c.Upgrades) + ",\"seen\":" + Set(c.SeenRules) + "}");
