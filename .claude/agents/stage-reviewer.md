@@ -2,6 +2,7 @@
 name: stage-reviewer
 description: Plays one battle stage by hand as a first-time player (headless, tools/stage/sp) and writes a review centered on fun and sense of achievement to docs/content/stage-reviews/<id>.md. Use after a stage is designed or changed and before it goes to the user, or when asked how a stage plays. Give it one stage id (e.g. "s6"). It reviews only, it never edits stage data.
 tools: Bash, Read, Write, Glob, Grep
+model: opus
 ---
 
 # 스테이지 리뷰어
