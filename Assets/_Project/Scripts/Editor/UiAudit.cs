@@ -67,13 +67,22 @@ namespace VampireSpawn.Editor
                 var path = Path(e);
                 if (Spill(screen, e.worldBound) is var s && s != "") found.Add("off-screen\t" + path + "\t" + s);
                 if (label != null && TextSpill(label) is var (kind, how) && kind != null) found.Add(kind + "\t" + path + "\t" + how + " \"" + Clip(label.text) + "\"");
+                VisualElement slot = null;
+                var scrolled = false;
                 for (var p = e.parent; p != null; p = p.parent)
                     if (p.ClassListContains("decor")) break;
                     else if (Frames.Any(p.ClassListContains))
                     {
-                        if (Spill(p.worldBound, e.worldBound) is var f && f != "") found.Add("out-of-frame\t" + path + "\t" + f + " frame=" + (string.IsNullOrEmpty(p.name) ? p.GetClasses().FirstOrDefault() : p.name));
-                        else if (label != null && Spill(p.LocalToWorld(p.contentRect), e.worldBound) is var g && g != "") found.Add("in-padding\t" + path + "\t" + g + " frame=" + (string.IsNullOrEmpty(p.name) ? p.GetClasses().FirstOrDefault() : p.name));
+                        if (Spill(p.worldBound, e.worldBound) is var f && f != "") found.Add("out-of-frame\t" + path + "\t" + f + " frame=" + Name(p));
+                        else if (label != null && Spill(p.LocalToWorld(p.contentRect), e.worldBound) is var g && g != "") found.Add("in-padding\t" + path + "\t" + g + " frame=" + Name(p));
+                        // Flow content that outgrows its slot stays inside the frame but runs under the next slot (#174). Absolute pieces (ring, key tag) overhang on purpose.
+                        if (slot != null && !scrolled && e.resolvedStyle.position != Position.Absolute && slot.worldBound.width > Slack && slot.worldBound.height > Slack && Spill(slot.worldBound, e.worldBound) is var o && o != "") found.Add("out-of-slot\t" + path + "\t" + o + " slot=" + Name(slot));
                         break;
+                    }
+                    else if (slot == null)
+                    {
+                        scrolled |= p is ScrollView;
+                        if (p.resolvedStyle.position == Position.Absolute) slot = p;
                     }
             }
         }
@@ -123,6 +132,8 @@ namespace VampireSpawn.Editor
             Add("B", inner.yMax - outer.yMax);
             return string.Join(",", parts);
         }
+
+        static string Name(VisualElement e) => string.IsNullOrEmpty(e.name) ? e.GetClasses().FirstOrDefault() : e.name;
 
         static string Clip(string s) { s = s.Replace("\n", " "); return s.Length > 40 ? s.Substring(0, 40) + "…" : s; }
     }

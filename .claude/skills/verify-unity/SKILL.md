@@ -7,6 +7,8 @@ description: Drive the Project Vampire Spawn Unity game the way a player does, t
 
 The game runs inside the Unity Editor (6000.3.27f2, URP, Input System). Everything here goes through `unity command` (the `com.unity.pipeline` package). Never use Unity MCP, never hand-edit scene or asset YAML, never focus or click the Editor window (CLAUDE.md). The Editor may sit behind other windows the whole time.
 
+While `verify-artifacts/_desk/OWNER` exists only the 확인 담당 session drives an Editor; every other session files a request instead (verify-desk skill).
+
 Helper is `.claude/skills/verify-unity/scripts/vu.sh`, run from Git Bash. It targets the repo it lives in, or `VU_PROJECT=<path>` (a worktree). `VU_RUN=<id>` names the evidence folder `verify-artifacts/<id>/` (gitignored, survives cleanup).
 
 ```bash

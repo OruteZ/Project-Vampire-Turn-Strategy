@@ -1,7 +1,7 @@
 # 적 유닛 목록
 
 > 출처: docs/design/vampire.md, docs/design/combat.md, docs/design/map.md, docs/design/overview.md, docs/design/art.md (커밋 f7fc7f8). 이슈 #99
-> 목적: 적의 종류(하수인 3종, 뱀파이어, 스폰)와 수치·행동·처음 나오는 장을 정한다. 하수인 값은 `Assets/_Project/Data/Enemies/<종류>.asset`, 뱀파이어 값은 장마다 스테이지 에셋에 있다. 행동 규칙은 docs/systems/ai.md, 장별 배치는 docs/content/stages.md.
+> 목적: 적의 종류(하수인 3종, 뱀파이어, 스폰)와 수치·행동·처음 나오는 장을 정한다. 하수인 값은 `Assets/_Project/Data/GameData.json` 의 `Minions`, 뱀파이어 값은 장마다 그 파일 `Stages` 의 `Boss` 에 있다. 행동 규칙은 docs/systems/ai.md, 장별 배치는 docs/content/stages.md.
 
 ## 요구사항
 

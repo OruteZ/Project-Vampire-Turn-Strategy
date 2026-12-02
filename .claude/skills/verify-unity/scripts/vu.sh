@@ -4,7 +4,8 @@ set -euo pipefail
 PROJECT="${VU_PROJECT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 PROJECT="$(cd "$PROJECT" && pwd -W 2>/dev/null || pwd)"
 RUN_ID="${VU_RUN:-default}"
-ART="$PROJECT/verify-artifacts/$RUN_ID"
+# verify-desk: VU_ART puts evidence in the main tree's _desk/<id>/ whatever tree the editor runs in.
+ART="${VU_ART:-$PROJECT/verify-artifacts/$RUN_ID}"
 STATE="$PROJECT/verify-artifacts/.state"
 mkdir -p "$ART" "$STATE"
 
@@ -186,6 +187,12 @@ cmd_test() {
   die "playmode tests did not finish in 30 min"
 }
 
+# The guard hook records the calling session as the desk owner before this runs (verify-desk skill).
+cmd_desk_claim() {
+  local main; main="$(dirname "$(git -C "$PROJECT" rev-parse --path-format=absolute --git-common-dir)")"
+  echo "OWNER $(cat "$main/verify-artifacts/_desk/OWNER" 2>/dev/null || echo none)"
+}
+
 cmd_cleanup() { cmd_close; echo "artifacts kept in $ART"; }
 
 cmd_close() {
@@ -199,6 +206,6 @@ cmd_close() {
 
 CMD="${1:-}"
 case "$CMD" in
-  launch|batch|doctor|play|stop|shot|window|eval|key|click|input-probe|input-read|console|test|cleanup|close) c="${1/-/_}"; shift; "cmd_$c" "$@" ;;
-  *) echo "usage: vu.sh launch|batch <unity args>|doctor|play|stop|shot <slug> [w h]|window <title> <slug>|eval <code>|key <Key> [press|down|up]|click <x> <y> [click|down|up|move]|input-probe|input-read|console [log|warn|error] [n]|test [editor|playmode] [filter]|cleanup|close" >&2; exit 2 ;;
+  launch|batch|doctor|play|stop|shot|window|eval|key|click|input-probe|input-read|console|test|cleanup|close|desk-claim) c="${1/-/_}"; shift; "cmd_$c" "$@" ;;
+  *) echo "usage: vu.sh launch|batch <unity args>|doctor|play|stop|shot <slug> [w h]|window <title> <slug>|eval <code>|key <Key> [press|down|up]|click <x> <y> [click|down|up|move]|input-probe|input-read|console [log|warn|error] [n]|test [editor|playmode] [filter]|cleanup|close|desk-claim" >&2; exit 2 ;;
 esac

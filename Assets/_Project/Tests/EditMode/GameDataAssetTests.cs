@@ -1,7 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
 using VampireSpawn.Core;
 using VampireSpawn.Game.Data;
 
@@ -9,26 +11,23 @@ namespace VampireSpawn.Tests
 {
     public class GameDataAssetTests
     {
+        const string Json = "Assets/_Project/Data/GameData.json";
+
         [TearDown] public void BackToShipped() => GameData.Use(null);
 
-        static GameDataAsset Shipped => AssetDatabase.LoadAssetAtPath<GameDataAsset>("Assets/_Project/Data/GameData.asset");
-
-        // Copies every asset so a test can change values without touching the shipped files.
-        static GameDataAsset Copy()
-        {
-            var root = Object.Instantiate(Shipped);
-            root.rules = Object.Instantiate(root.rules);
-            root.units = root.units.Select(Object.Instantiate).ToList();
-            root.minions = root.minions.Select(Object.Instantiate).ToList();
-            root.stages = root.stages.Select(Object.Instantiate).ToList();
-            return root;
-        }
+        // The shipped file as a plain tree, so a test can change values without touching the file.
+        static Dictionary<string, object> Tree() => D(GameDataJson.Parse(File.ReadAllText(Json)));
+        static Dictionary<string, object> D(object o) => (Dictionary<string, object>)o;
+        static List<object> L(object o) => (List<object>)o;
+        static Dictionary<string, object> Spot(string kind, int col, int row) => new Dictionary<string, object> { { "Kind", kind }, { "Col", (double)col }, { "Row", (double)row } };
+        static Dictionary<string, object> Knight(Dictionary<string, object> t) => L(t["Types"]).Select(D).First(u => (string)u["Key"] == "knight");
 
         [Test]
-        public void ShippedAssetsAreComplete()
+        public void ShippedDataIsComplete()
         {
-            Assert.IsNotNull(Shipped, "Assets/_Project/Data/GameData.asset");
-            Assert.IsEmpty(Shipped.Problems(), "데이터 편집기에 나오는 문제를 고친다");
+            var root = AssetDatabase.LoadAssetAtPath<GameDataAsset>("Assets/_Project/Data/GameData.asset");
+            Assert.AreEqual(Json, AssetDatabase.GetAssetPath(root.json), "씬이 쓰는 GameData.asset 이 GameData.json 을 가리킨다");
+            Assert.IsEmpty(GameDataJson.Read(File.ReadAllText(Json)).Validate(), "도구 모음 > 데이터 검사 에 나오는 문제를 고친다");
         }
 
         [Test]
@@ -47,32 +46,38 @@ namespace VampireSpawn.Tests
         [Test]
         public void GameReadsTheDataInUse()
         {
-            var root = Copy();
-            root.units.First(u => u.key == "knight").hp = 21;
-            root.rules.moonWake = 2;
-            root.stages[0].pop = 13;
-            GameData.Use(root.ToDataSet());
+            var t = Tree();
+            var shippedHp = (int)(double)Knight(t)["Hp"];
+            Knight(t)["Hp"] = 21.0;
+            D(t["Rules"])["MoonWake"] = 2.0;
+            D(L(t["Stages"])[0])["Pop"] = 13.0;
+            GameData.Use(GameDataJson.Read(t));
             var b = new Battle(GameData.Stages[0]);
             Assert.AreEqual(21, b.Allies.First(u => u.Type == "knight").MaxHp);
             Assert.AreEqual(2, Rules.MoonWake);
             Assert.AreEqual(13, b.Stage.Pop);
             GameData.Use(null);
-            Assert.AreEqual(Shipped.units.First(u => u.key == "knight").hp, new Battle(GameData.Stages[0]).Allies.First(u => u.Type == "knight").MaxHp, "Use(null) reads the assets again");
+            Assert.AreEqual(shippedHp, new Battle(GameData.Stages[0]).Allies.First(u => u.Type == "knight").MaxHp, "Use(null) reads the file again");
         }
 
         [Test]
         public void ValidateNamesBrokenData()
         {
-            var root = Copy();
-            var s = root.stages[1];
-            s.map[2] = s.map[2] + ".";
-            s.enemies.Add(new EnemySpot { kind = EnemyType.Vampire, col = 0, row = 0 });
-            s.enemies.Add(new EnemySpot { kind = "ghost", col = 1, row = 0 });
-            s.enemies.Add(new EnemySpot { kind = "skeleton", col = 2, row = 0, group = "g" });
-            s.sample.Add(new UnitSpot { kind = "hunter", col = 0, row = 1 });
-            s.units.Add("dragoon");
-            root.units[0].upgrades[0].id = root.units[0].upgrades[1].id;
-            var problems = string.Join("\n", root.Problems());
+            var t = Tree();
+            var s = D(L(t["Stages"])[1]);
+            var map = L(s["Map"]);
+            map[2] = (string)map[2] + ".";
+            var enemies = L(s["Enemies"]);
+            enemies.Add(Spot(EnemyType.Vampire, 0, 0));
+            enemies.Add(Spot("ghost", 1, 0));
+            var grouped = Spot("skeleton", 2, 0);
+            grouped["Group"] = "g";
+            enemies.Add(grouped);
+            L(s["Sample"]).Add(Spot("hunter", 0, 1));
+            L(s["Units"]).Add("dragoon");
+            var ups = L(t["Upgrades"]);
+            D(ups[0])["Id"] = D(ups[1])["Id"];
+            var problems = string.Join("\n", GameDataJson.Read(t).Validate());
             StringAssert.Contains("지도 2행 길이", problems);
             StringAssert.Contains("뱀파이어는 보스 처치 장에 하나", problems);
             StringAssert.Contains("없는 적 ghost", problems);
@@ -87,15 +92,31 @@ namespace VampireSpawn.Tests
         [Test]
         public void ValidateNamesBrokenLooks()
         {
-            var root = Copy();
-            var s = root.stages[3];
-            var c = s.map[0][0] == '_' ? 1 : 0;
-            s.looks = s.map.Select(row => new string('.', row.Length)).ToList();
-            s.looks[0] = s.looks[0].Remove(c, 1).Insert(c, "~");
-            root.stages[4].map[0] = "~" + root.stages[4].map[0].Substring(1);
-            var problems = string.Join("\n", root.Problems());
+            var t = Tree();
+            var s = D(L(t["Stages"])[3]);
+            var map = L(s["Map"]).Cast<string>().ToList();
+            var c = map[0][0] == '_' ? 1 : 0;
+            var looks = map.Select(row => (object)new string('.', row.Length)).ToList();
+            looks[0] = ((string)looks[0]).Remove(c, 1).Insert(c, "~");
+            s["Looks"] = looks;
+            var next = L(D(L(t["Stages"])[4])["Map"]);
+            next[0] = "~" + ((string)next[0]).Substring(1);
+            var problems = string.Join("\n", GameDataJson.Read(t).Validate());
             StringAssert.Contains("은(는) 틈(_) 칸에만", problems);
             StringAssert.Contains("옛 물 ~ 는 칸 _ + 모습 ~", problems);
+        }
+
+        // A hand-edited file must not pass a typo silently.
+        [Test]
+        public void ReaderNamesTyposAndBadSyntax()
+        {
+            var t = Tree();
+            D(L(t["Minions"])[0])["Atck"] = 1.0;
+            StringAssert.Contains("\"Atck\"", Assert.Throws<FormatException>(() => GameDataJson.Read(t)).Message);
+            t = Tree();
+            D(L(D(L(t["Stages"])[1])["Enemies"])[0])["Stance"] = "Charg";
+            StringAssert.Contains("Guard", Assert.Throws<FormatException>(() => GameDataJson.Read(t)).Message);
+            StringAssert.Contains("3행", Assert.Throws<FormatException>(() => GameDataJson.Parse("{\n\"a\": 1,\n}")).Message);
         }
     }
 }

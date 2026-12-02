@@ -21,7 +21,7 @@ namespace VampireSpawn.Game.Screens
 
         public VisualElement Root => root;
 
-        // unit-detail.md 2: a unit type asked for from the stage roster or the barracks; HoverKind is the roster chip under the pointer.
+        // unit-detail.md 2: a unit type asked for from the stage roster or the barracks; HoverKind is the roster row under the pointer.
         public Action<string> Detail;
         public string HoverKind { get; private set; }
         string barracksKind;
@@ -37,7 +37,7 @@ namespace VampireSpawn.Game.Screens
 
         public static CampToolkit Build(Transform host, ArtCatalog art, Func<CampKey, CampInput> input, Action<CampInput> send)
         {
-            var doc = ToolkitKit.Document(host, "Camp (UI Toolkit)", art.panel, art.campDocument);
+            var doc = ToolkitKit.Document(host, "Camp (UI Toolkit)", ToolkitKit.Shared(art.panel), art.campDocument);
             var ui = new CampToolkit(doc, art, send);
             var r = ui.root;
             ui.Wire(r.Q("menu"), BtnKind.Normal, () => send(input(CampKey.Esc)));
@@ -97,6 +97,7 @@ namespace VampireSpawn.Game.Screens
             SetTip(barracks, buyable > 0 ? Loc.T("camp.affordable", buyable) : null);
 
             var face = root.Q("face");
+            face.style.display = c.StageOpen(CampNav.CastleFrom) ? DisplayStyle.Flex : DisplayStyle.None;
             var toCastle = nav.Face == CampFace.Road;
             face.Q<Label>(className: "btn-text").text = Loc.T(toCastle ? "camp.toCastle" : "camp.toRoad");
             ToolkitKit.Picture(face.Q(className: "icon"), art.Ui(toCastle ? Kit.Icon.Boss : Kit.Icon.Flag));
@@ -222,14 +223,14 @@ namespace VampireSpawn.Game.Screens
             {
                 var t = GameData.Type(k);
                 var isNew = t.UnlockAt == i + 1;
-                var cell = ToolkitKit.E(unitGrid, "unit-cell");
-                var chip = ToolkitKit.Chip(cell, art, isNew ? Ui.Candle : Ui.SteelDim, art.Ui(art.Icon(k)), isNew ? Ui.Candle : Ui.Steel, 42f);
+                var cell = ToolkitKit.E(unitGrid, "unit-cell", true);
+                ToolkitKit.Chip(cell, art, isNew ? Ui.Candle : Ui.SteelDim, art.Ui(art.Icon(k)), isNew ? Ui.Candle : Ui.Steel, 24f);
                 ToolkitKit.L(cell, Loc.Text(t.Name), "unit-name", isNew ? Ui.Candle : (Color?)null);
-                SetTip(chip, isNew ? Loc.T("camp.new", t.Name) : Loc.Text(t.Name));
-                UiSound.Add(chip);
-                chip.RegisterCallback<ClickEvent>(_ => Detail?.Invoke(k));
-                chip.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
-                chip.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
+                SetTip(cell, isNew ? Loc.T("camp.new", t.Name) : Loc.Text(t.Name));
+                UiSound.Add(cell);
+                cell.RegisterCallback<ClickEvent>(_ => Detail?.Invoke(k));
+                cell.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
+                cell.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
             }
 
             var march = panel.Q("info-march");
@@ -364,11 +365,9 @@ namespace VampireSpawn.Game.Screens
 
         internal static (Color ring, Color fill, Color ink) BadgeColors(Campaign c, int i)
         {
-            var last = i == Campaign.Stages.Length - 1;
-            var accent = last ? Ui.Blood : Ui.Steel;
-            if (c.IsCleared(Campaign.Stages[i])) return (accent, accent, Ui.Ink);
-            if (c.StageOpen(i)) return (last ? Ui.Blood : Ui.Sun, Ui.Deep, Ui.Bone);
-            return (last ? Ui.BloodDim : Ui.Line, Ui.Deep, Ui.Dim);
+            if (c.IsCleared(Campaign.Stages[i])) return (Ui.Bone, Ui.Bone, Ui.Ink);
+            if (c.StageOpen(i)) return (Ui.Bone, Ui.Ink, Ui.Bone);
+            return (Ui.Line, Ui.Deep, Ui.Dim);
         }
 
         void Line(VisualElement line, string icon, Color iconColor, string text, Color color, string tipText)

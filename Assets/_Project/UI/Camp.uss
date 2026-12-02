@@ -36,9 +36,8 @@
 .badge-text { font-size: 13px; color: var(--ink); -unity-font-style: bold; padding: 0; margin: 0; }
 
 .panel { position: absolute; right: 24px; top: 24px; width: 560px; -unity-slice-scale: 0.111px; }
-/* stage-select.md 3-1 (#154 B): the info panel is a strip down the right side; the barracks panel keeps 560. */
-.info-panel { width: 760px; height: 1032px; }
-.barracks-panel { height: 840px; }
+/* stage-select.md 3-1 (#154 B) and upgrade.md 1-4 (#170): both panels are the same strip down the right side. */
+.info-panel, .barracks-panel { width: 760px; height: 1032px; }
 
 /* The crest prefab draws about 1.9x its box wide and 1.3x tall, so an 80 box fills the gap left of the shortened March. */
 .info-crest { position: absolute; left: 64px; top: 912px; width: 80px; height: 80px; }
@@ -50,6 +49,7 @@
 .close .key { right: -2px; bottom: -14px; }
 .info-panel .close { left: 688px; top: 24px; width: 44px; height: 44px; }
 .info-panel .close .icon { width: 22px; height: 22px; }
+.barracks-panel .close { left: 704px; }
 .break { position: absolute; left: 32px; top: 100px; width: 496px; height: 24px; }
 .info-panel > .break { left: 40px; top: 112px; width: 680px; }
 
@@ -77,17 +77,18 @@
 .value-name { font-size: 20px; color: var(--muted); padding: 0; margin: 0 0 0 4px; }
 
 .foes { position: absolute; left: 40px; top: 468px; width: 680px; height: 180px; }
-.foe-grid { flex-direction: row; flex-wrap: wrap; }
+/* Rows that exactly fill the width wrap one cell early once the panel scales below 1 (rounding); 700 leaves slack. docs/areas/ui.md */
+.foe-grid { width: 700px; flex-direction: row; flex-wrap: wrap; }
 .foe { width: 330px; height: 38px; margin-right: 10px; flex-direction: row; align-items: center; }
 .foe-icon { width: 30px; height: 30px; margin-right: 12px; flex-shrink: 0; }
 .foe-name { flex-grow: 1; flex-shrink: 1; font-size: 20px; color: var(--bone); padding: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .foe-count { font-size: 24px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0 8px 0 8px; }
 
 .roster { position: absolute; left: 40px; top: 672px; width: 680px; height: 212px; }
-.unit-grid { flex-direction: row; flex-wrap: wrap; }
-.unit-cell { width: 170px; height: 88px; margin-bottom: 8px; align-items: center; }
-.unit-cell > .chip { width: 64px; height: 64px; margin: 0; }
-.unit-name { height: 20px; margin: 4px 0 0 0; padding: 0; font-size: 16px; color: var(--muted); -unity-text-align: middle-center; white-space: nowrap; }
+.unit-grid { width: 700px; flex-direction: row; flex-wrap: wrap; }
+.unit-cell { width: 220px; height: 36px; margin-right: 10px; flex-direction: row; align-items: center; }
+.unit-cell > .chip { width: 32px; height: 32px; margin: 0 8px 0 0; flex-shrink: 0; }
+.unit-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 18px; color: var(--muted); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .march { position: absolute; left: 40px; top: 912px; width: 680px; height: 80px; }
 .march > .btn { left: 0; top: 0; width: 680px; height: 80px; }
@@ -95,44 +96,46 @@
 .info-panel.last .march { left: 168px; width: 552px; }
 .info-panel.last .march > .btn { width: 552px; }
 
-.bk-icon { position: absolute; left: 32px; top: 44px; width: 32px; height: 32px; }
-.bk-name { position: absolute; left: 76px; top: 32px; width: 200px; height: 56px; font-size: 29px; color: var(--bone); -unity-text-align: middle-left; }
-.bk-gold { position: absolute; left: 312px; top: 32px; width: 168px; height: 56px; flex-direction: row; justify-content: flex-end; align-items: center; }
+.bk-icon { position: absolute; left: 40px; top: 44px; width: 32px; height: 32px; }
+.bk-name { position: absolute; left: 84px; top: 32px; width: 200px; height: 56px; font-size: 29px; color: var(--bone); -unity-text-align: middle-left; }
+.bk-gold { position: absolute; left: 480px; top: 32px; width: 200px; height: 56px; flex-direction: row; justify-content: flex-end; align-items: center; }
 .bk-gold .value-icon { width: 28px; height: 28px; }
 .bk-gold .value-text { font-size: 31px; }
-.tabs { position: absolute; left: 32px; top: 108px; width: 496px; height: 56px; flex-direction: row; }
+.tabs { position: absolute; left: 40px; top: 108px; width: 680px; height: 136px; flex-direction: row; flex-wrap: wrap; }
+.tabs > .chip { width: 64px; height: 64px; margin: 0 8px 8px 0; }
 .tab-dot { position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 5px; background-color: #e3a84b; }
 .tab-lock { position: absolute; right: 4px; bottom: 4px; width: 18px; height: 18px; }
 .chip.on .chip-frame { border-width: 2px; border-color: rgba(143, 176, 204, 0.4); }
-.bk-unit { position: absolute; left: 32px; top: 188px; width: 496px; height: 40px; flex-direction: row; align-items: center; }
+.bk-unit { position: absolute; left: 40px; top: 268px; width: 680px; height: 40px; flex-direction: row; align-items: center; }
 .bk-unit-icon { width: 40px; height: 40px; margin-right: 12px; }
 .bk-unit-name { font-size: 20px; color: var(--bone); max-width: 256px; margin-right: 8px; }
 .bk-cost { flex-grow: 1; flex-direction: row; justify-content: flex-end; align-items: center; }
 .bk-cost > .value { margin-left: 14px; }
 .bk-cost .value-text { font-size: 18px; }
-.bk-stats { position: absolute; left: 84px; top: 240px; width: 412px; height: 32px; flex-direction: row; align-items: center; }
+.bk-stats { position: absolute; left: 92px; top: 320px; width: 628px; height: 32px; flex-direction: row; align-items: center; }
 .bk-stats > .value { margin-right: 14px; }
 .bk-stats .value-text { font-size: 15px; -unity-font-style: normal; }
 .bk-stats .value-icon { width: 22px; height: 22px; }
-.bk-break { top: 280px; height: 16px; }
-.bk-ups { position: absolute; left: 32px; top: 328px; width: 496px; height: 480px; }
+.bk-break { left: 40px; top: 360px; width: 680px; height: 16px; }
+.bk-ups { position: absolute; left: 40px; top: 392px; width: 680px; height: 480px; }
+.bk-lore { position: absolute; left: 40px; top: 896px; width: 680px; height: 96px; font-size: 15px; -unity-font-style: italic; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
 
 .up {
-    width: 496px; height: 152px; margin-bottom: 12px; flex-shrink: 0; -unity-slice-scale: 0.0714px;
+    width: 680px; height: 152px; margin-bottom: 12px; flex-shrink: 0; -unity-slice-scale: 0.0714px;
 }
-.up-name { position: absolute; left: 16px; top: 16px; width: 400px; height: 24px; flex-direction: row; align-items: center; }
+.up-name { position: absolute; left: 16px; top: 16px; width: 584px; height: 24px; flex-direction: row; align-items: center; }
 .up-name > Label { font-size: 15px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; }
 .up-fang { width: 18px; height: 18px; margin-right: 6px; }
 /* upgrade.md 5-1 (#150 E3): the spawn strip on the card's left edge and the tag after the name. */
 .up-strip { position: absolute; left: 6px; top: 10px; bottom: 10px; width: 5px; border-radius: 2px; }
 .up-name > .up-tag { font-size: 13px; -unity-font-style: normal; margin-left: 10px; }
 .up-desc.up-change { color: var(--bone); font-size: 15px; }
-.up-owned { position: absolute; left: 456px; top: 16px; width: 24px; height: 24px; font-size: 18px; color: #e3a84b; -unity-text-align: middle-center; padding: 0; margin: 0; }
-.up-desc { position: absolute; left: 16px; top: 48px; width: 464px; height: 40px; font-size: 13px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
+.up-owned { position: absolute; left: 640px; top: 16px; width: 24px; height: 24px; font-size: 18px; color: #e3a84b; -unity-text-align: middle-center; padding: 0; margin: 0; }
+.up-desc { position: absolute; left: 16px; top: 48px; width: 648px; height: 40px; font-size: 13px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
 .up-price { position: absolute; left: 16px; top: 96px; width: 120px; height: 40px; flex-direction: row; align-items: center; }
 .up-price .value-icon { width: 22px; height: 22px; }
 .up-price .value-text { font-size: 18px; }
-.up-act { position: absolute; left: 280px; top: 96px; width: 200px; height: 40px; }
+.up-act { position: absolute; left: 464px; top: 96px; width: 200px; height: 40px; }
 .up-act > .btn { left: 0; top: 0; width: 200px; height: 40px; }
 .up-lock { position: absolute; right: 0; top: 8px; width: 24px; height: 24px; }
 
@@ -159,7 +162,6 @@
 .marker-badge { width: 44px; height: 44px; justify-content: center; align-items: center; }
 .marker-badge .ring-text { font-size: 18px; }
 .marker-star { position: absolute; left: 66px; top: 66px; width: 20px; height: 20px; margin-left: -10px; margin-top: -10px; -unity-background-scale-mode: scale-to-fit; }
-.marker-star.locked { width: 18px; height: 18px; margin-left: -9px; margin-top: -9px; }
 .marker-name {
     position: absolute; left: -92px; top: 96px; width: 280px; height: 32px;
     -unity-slice-scale: 0.0714px;

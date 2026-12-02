@@ -6,6 +6,7 @@ description: Rules for git worktrees and branches in this repo, including the pa
 # 작업 트리·브랜치
 
 - 메인 작업 트리(저장소 폴더)는 한 번에 한 에이전트만 쓴다. 다른 에이전트는 `git worktree add` 로 작업 트리를 따로 만든다
+- 작업 트리는 하나에 Unity Library 로 1~9GB 를 먹는다. 12개 이상이거나 디스크가 40GB 아래면 훅이 새 worktree 를 막는다. 막히면 있는 트리를 쓰거나, 사용자에게 알리고 dev 에 다 들어간 트리 정리를 허락받는다
 - 새 작업 트리는 유료 에셋이 git 에 없으니 메인 트리로 junction 을 건다: `cmd //c mklink //J "<트리>\Assets\Synty" "<메인 트리>\Assets\Synty"` (`UPackage` 도 같게)
 - 다른 작업 트리의 브랜치를 바꾸지 않는다(훅이 `git -C <남의 트리> checkout|switch` 를 막는다). dev 가 메인 트리에 체크아웃돼 있으면, merge 는 메인 트리가 깨끗한지 확인한 뒤 `git -C <메인 트리> merge --no-ff` 로 한다
 - 파일 쓰기는 항상 절대경로로 한다 (상대경로는 다른 트리에 잘못 쓰일 수 있다)

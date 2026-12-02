@@ -37,10 +37,11 @@ namespace VampireSpawn.Game
             new MapSpot("s19", 0f, 0.7f, -31.9f), new MapSpot("s20", -0.7f, 0f, -40.5f),
         };
 
-        public static readonly MapShot Road = new MapShot(16f, 222f, 45f, 150f), RoadStage = new MapShot(16f, 222f, 45f, 40f),
+        // RoadEarly is the wide shot until stage 9 (index RevealStage) is cleared: steep enough that the cathedral stays off the top of the screen.
+        public static readonly MapShot Road = new MapShot(52f, 222f, 40f, 150f), RoadEarly = new MapShot(70f, 222f, 40f, 150f), RoadStage = new MapShot(52f, 222f, 40f, 32f),
             Castle = new MapShot(52f, 229f, 40f, 85f), CastleStage = new MapShot(52f, 229f, 40f, 32f), Camp = new MapShot(16f, 222f, 45f, 22f);
 
-        public static MapShot Wide(CampFace face) => face == CampFace.Castle ? Castle : Road;
+        public const int RevealStage = 8;
 
         public static MapShot Stage(CampFace face) => face == CampFace.Castle ? CastleStage : RoadStage;
 

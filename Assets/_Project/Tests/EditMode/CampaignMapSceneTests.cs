@@ -29,7 +29,7 @@ namespace VampireSpawn.Tests
                         Assert.That(region.Find(point), Is.Not.Null, s.Id + " " + point);
                     Assert.AreEqual(1, shots.Count(n => n == "Shot " + s.Id), "Shot " + s.Id);
                 }
-                foreach (var wide in new[] { "Shot Road", "Shot Castle", "Shot Camp" }) Assert.AreEqual(1, shots.Count(n => n == wide), wide);
+                foreach (var wide in new[] { "Shot Road", "Shot Road Early", "Shot Castle", "Shot Camp" }) Assert.AreEqual(1, shots.Count(n => n == wide), wide);
                 Assert.That(root.Find("Camp/Unit"), Is.Not.Null, "Camp/Unit");
                 Assert.That(root.Find("Fill Light")?.GetComponent<Light>(), Is.Not.Null, "Fill Light");
                 var directional = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Light>(true)).Where(l => l.type == LightType.Directional);
