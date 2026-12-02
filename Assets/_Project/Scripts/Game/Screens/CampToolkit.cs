@@ -37,7 +37,7 @@ namespace VampireSpawn.Game.Screens
 
         public static CampToolkit Build(Transform host, ArtCatalog art, Func<CampKey, CampInput> input, Action<CampInput> send)
         {
-            var doc = ToolkitKit.Document(host, "Camp (UI Toolkit)", art.panel, art.campDocument);
+            var doc = ToolkitKit.Document(host, "Camp (UI Toolkit)", ToolkitKit.Shared(art.panel), art.campDocument);
             var ui = new CampToolkit(doc, art, send);
             var r = ui.root;
             ui.Wire(r.Q("menu"), BtnKind.Normal, () => send(input(CampKey.Esc)));

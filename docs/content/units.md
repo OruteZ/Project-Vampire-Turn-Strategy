@@ -1,7 +1,7 @@
 # 아군 유닛 목록
 
 > 출처: docs/design/units.md, docs/design/progression.md, docs/design/vampire.md, docs/design/combat.md, docs/design/art.md (커밋 f7fc7f8). 이슈 #99
-> 목적: 아군 병종 8종의 수치·비용·해금 장·기본 기술·강화 3개와 기술 규칙을 정한다. 값은 `Assets/_Project/Data/Units/*.asset` 에 들어간다. 강화를 사는 규칙은 docs/systems/progression.md, 스폰이 되었을 때는 docs/systems/spawn.md.
+> 목적: 아군 병종 8종의 수치·비용·해금 장·기본 기술·강화 3개와 기술 규칙을 정한다. 값은 `Assets/_Project/Data/GameData.json` 의 `Types`·`Upgrades` 에 들어간다. 강화를 사는 규칙은 docs/systems/progression.md, 스폰이 되었을 때는 docs/systems/spawn.md.
 
 ## 요구사항
 
@@ -421,7 +421,7 @@
 
 ### 3. 강화
 
-1번 = 스폰이 물려받는 능력치, 2·3번 = 물려받지 않는 것(위 3절 규칙). 값은 #158(강화 값과 금화)에서 다시 잡는다. 지금 값은 같은 등급 병종에 맞춘 임시 값이다.
+1번 = 스폰이 물려받는 능력치, 2·3번 = 물려받지 않는 것(위 3절 규칙). 값은 같은 등급 병종에 맞춘 것을 #158 에서 그대로 확정했다(docs/systems/progression.md "금화" 24).
 
 | 병종 | 갈래 | id | 이름 / EN | 효과 | 값 |
 |---|---|---|---|---|---|

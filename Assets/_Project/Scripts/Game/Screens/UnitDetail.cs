@@ -26,7 +26,7 @@ namespace VampireSpawn.Game.Screens
         {
             this.art = art;
             // Its own panel one order above, so it covers both the shared camp panel and the battle's zoomed copy.
-            var panel = UnityEngine.Object.Instantiate(art.panel);
+            var panel = Zoomed(art.panel, 1f);
             panel.sortingOrder = art.panel.sortingOrder + 10f;
             var doc = Document(host, "Unit Detail (UI Toolkit)", panel, art.detailDocument);
             root = doc.rootVisualElement.Q("detail");
