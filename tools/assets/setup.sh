@@ -39,4 +39,4 @@ if ! git diff --quiet -- Packages ProjectSettings; then
   echo "주의: 임포트가 Packages/ 또는 ProjectSettings/ 를 바꿨다. 커밋하기 전에 확인한다:"
   git diff --stat -- Packages ProjectSettings
 fi
-echo "준비 끝. 다음: bash $V test editor  /  bash $V test playmode"
+echo "준비 끝. 다음: bash $V test editor"

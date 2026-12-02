@@ -58,7 +58,7 @@ HTML 이 바뀌면 두 명령을 차례로 돌리고, `data.json` 과 `GameData.
 
 ## 캠페인 진행과 저장 (P5)
 
-- `Campaign` 은 금화, 클리어한 장, 추가 목표를 받은 장, 산 강화를 순서대로 가진다. `StageOpen`, `UpgradesOpen`, `UnlockedTier`, `SpentGold`, `Buy`, `Respec`, `Finish` 가 HTML `stageOpen`, `upgradesOpen`, `unlockedTier`, `spentGold`, 병영 클릭 처리기, `finish` 와 같다. 추가 목표 보상은 처음 달성할 때 한 번만 준다.
+- `Campaign` 은 금화, 클리어한 장, 추가 목표를 받은 장, 산 강화를 순서대로 가진다. `StageOpen`, `UpgradesOpen`, `Buy`, `Respec`, `Finish` 가 HTML `stageOpen`, `upgradesOpen`, 병영 클릭 처리기, `finish` 와 같다. 추가 목표 보상은 처음 달성할 때 한 번만 준다.
 - `Campaign.NewBattle(stage)` 가 전투를 만든다. 데모에는 강화를 넣지 않는다 (HTML `M==='camp'`).
 - 저장 문자열은 HTML `JSON.stringify(C)` 와 글자까지 같다 (`ToJson`). 불러오기는 HTML `loadCamp` 처럼 숫자 `gold` 가 없으면 빈 캠페인으로 시작한다. `Game/CampaignStore` 가 `PlayerPrefs` 키 `pvs-campaign-v2` 에 쓴다. 브라우저 `localStorage` 저장은 옮겨 오지 않는다.
 - 추가 목표 판정은 `Bonus.IsMet(턴, 흡혈 횟수, 스켈레톤 남음)` 이고 `Battle.BonusMet` 이 부른다.
@@ -73,11 +73,10 @@ HTML 이 바뀌면 두 명령을 차례로 돌리고, `data.json` 과 `GameData.
 
 ## 유닛 모델과 전투 연출 (P7)
 
-- `Game/BattleView` 가 `Battle` 하나를 화면에 붙인다. `Begin(battle)` 이 보드와 유닛을 그리고, `Run(b => b.명령())` 이 명령을 실행한 뒤 결과 이벤트를 차례로 재생한다. 기다리는 시간은 HTML `wait` 값 그대로이고 `speed` 로 빠르게 돌릴 수 있다. `Mismatches()` 는 재생이 끝난 뒤 화면(위치, 체력 막대, 눕기, 시신)과 규칙 상태의 차이를 돌려준다.
+- `Game/BattleView` 가 `Battle` 하나를 화면에 붙인다. `Begin(battle)` 이 보드와 유닛을 그리고, `Run(b => b.명령())` 이 명령을 실행한 뒤 결과 이벤트를 차례로 재생한다. 기다리는 시간은 HTML `wait` 값 그대로이고 `speed` 로 빠르게 돌릴 수 있다.
 - `Game/UnitView` 는 모델 하나와 발밑 고리(아군은 병종 등급 색, 스켈레톤 뼈색, 뱀파이어 붉은색, 스폰 보라), 체력 막대, 애니메이터(`Art/Unit.controller`)를 가진다. 잠든 뱀파이어와 시신은 눕힌다.
 - `Game/Popup` 은 피해·흡혈 숫자를 띄운다. 기본 레거시 폰트라 한글은 OS 폰트로 대신 그려진다. 한글 폰트는 P9 에서 들인다.
 - 모델 표는 `docs/areas/art-assets.md`. 스크린샷은 `docs/review/p7-*.png`.
-- `Tests/PlayMode/BattlePlaybackTests` 가 골든 기록 넷을 화면으로 재생하며 명령마다 `Mismatches()` 가 비었는지 본다.
 
 ## 칸 선택, 배치, 범위 표시 (P8)
 
