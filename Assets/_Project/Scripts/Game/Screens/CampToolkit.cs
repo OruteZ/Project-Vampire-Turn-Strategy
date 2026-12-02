@@ -97,6 +97,7 @@ namespace VampireSpawn.Game.Screens
             SetTip(barracks, buyable > 0 ? Loc.T("camp.affordable", buyable) : null);
 
             var face = root.Q("face");
+            face.style.display = c.StageOpen(CampNav.CastleFrom) ? DisplayStyle.Flex : DisplayStyle.None;
             var toCastle = nav.Face == CampFace.Road;
             face.Q<Label>(className: "btn-text").text = Loc.T(toCastle ? "camp.toCastle" : "camp.toRoad");
             ToolkitKit.Picture(face.Q(className: "icon"), art.Ui(toCastle ? Kit.Icon.Boss : Kit.Icon.Flag));
@@ -364,11 +365,9 @@ namespace VampireSpawn.Game.Screens
 
         internal static (Color ring, Color fill, Color ink) BadgeColors(Campaign c, int i)
         {
-            var last = i == Campaign.Stages.Length - 1;
-            var accent = last ? Ui.Blood : Ui.Steel;
-            if (c.IsCleared(Campaign.Stages[i])) return (accent, accent, Ui.Ink);
-            if (c.StageOpen(i)) return (last ? Ui.Blood : Ui.Sun, Ui.Deep, Ui.Bone);
-            return (last ? Ui.BloodDim : Ui.Line, Ui.Deep, Ui.Dim);
+            if (c.IsCleared(Campaign.Stages[i])) return (Ui.Bone, Ui.Bone, Ui.Ink);
+            if (c.StageOpen(i)) return (Ui.Bone, Ui.Ink, Ui.Bone);
+            return (Ui.Line, Ui.Deep, Ui.Dim);
         }
 
         void Line(VisualElement line, string icon, Color iconColor, string text, Color color, string tipText)
