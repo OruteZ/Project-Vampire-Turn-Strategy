@@ -36,7 +36,7 @@ function checkDesk(cmd, sid) {
   if (/^\s*bash\s+("[^"]*vu\.sh"|\S*vu\.sh)\s+desk-claim\s*$/.test(cmd)) { mkdirSync(desk, { recursive: true }); writeFileSync(resolve(desk, 'OWNER'), sid); return; }
   let owner = '';
   try { owner = readFileSync(resolve(desk, 'OWNER'), 'utf8').trim(); } catch { return; }
-  if (owner && owner !== sid) return `Unity 에디터는 확인 담당 세션만 쓴다 (verify-desk 스킬). 컴파일·시험·스윕·스크린샷이 필요하면 커밋을 push 하고 ${desk.replace(/\\/g, '/')}/<주제>-<차수>/request.md 를 쓴 뒤 담당 세션에 "[확인 요청] <id> <경로>" 한 줄을 보낸다. 형식은 .claude/skills/verify-desk/SKILL.md.`;
+  if (owner && owner !== sid) return `Unity 에디터는 확인 담당 세션만 쓴다 (verify-desk 스킬). 컴파일·시험·스윕·스크린샷이 필요하면 커밋을 push 하고 ${desk.replace(/\\/g, '/')}/<주제>-<차수>/request.md 를 쓴 뒤 담당 세션에 "[확인 요청] <id> <경로>" 한 줄을 보낸다. 형식은 .claude/skills/verify-desk/SKILL.md. 담당 세션이 없거나 알림에 답이 없으면 기다리지 말고 사용자에게 "확인 담당 세션 응답 없음(_desk/OWNER)" 이라고 알리고 그 단계는 체크하지 않는다.`;
 }
 
 function checkCommand(cmd, sid) {
