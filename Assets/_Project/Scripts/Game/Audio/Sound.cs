@@ -97,9 +97,13 @@ namespace VampireSpawn.Game
             var go = new GameObject("Sound");
             UnityEngine.Object.DontDestroyOnLoad(go);
             host = go.AddComponent<Host>();
-            host.ui = go.AddComponent<AudioSource>();
-            host.battle = go.AddComponent<AudioSource>();
-            host.units = go.AddComponent<AudioSource>();
+            // A filter shapes every AudioSource on its GameObject, so the one-shot sources get their own child to leave music and ambience unfiltered.
+            var effects = new GameObject("Effects");
+            effects.transform.SetParent(go.transform, false);
+            host.ui = effects.AddComponent<AudioSource>();
+            host.battle = effects.AddComponent<AudioSource>();
+            host.units = effects.AddComponent<AudioSource>();
+            host.lowpass = effects.AddComponent<AudioLowPassFilter>();
             host.music = go.AddComponent<AudioSource>();
             host.ambience = go.AddComponent<AudioSource>();
             host.music.loop = host.ambience.loop = true;
@@ -110,11 +114,18 @@ namespace VampireSpawn.Game
         sealed class Host : MonoBehaviour
         {
             public AudioSource ui, battle, units, music, ambience;
+            public AudioLowPassFilter lowpass;
             readonly Dictionary<AudioSource, Coroutine> fading = new Dictionary<AudioSource, Coroutine>();
             readonly Dictionary<AudioSource, float> cueVolume = new Dictionary<AudioSource, float>();
 
             // SetFloat on a mixer that has not run a frame yet is dropped, so set the levels again once the host starts.
             void Start() => Relevel();
+
+            // Read every frame so the cutoff can be tuned on the catalog during play.
+            void Update()
+            {
+                if (bank != null) lowpass.cutoffFrequency = bank.effectsCutoffHz;
+            }
 
             public void Route()
             {
