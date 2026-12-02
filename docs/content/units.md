@@ -1,7 +1,7 @@
 # 아군 유닛 목록
 
 > 출처: docs/design/units.md, docs/design/progression.md, docs/design/vampire.md, docs/design/combat.md, docs/design/art.md (커밋 f7fc7f8). 이슈 #99
-> 목적: 아군 병종 8종의 수치·비용·해금 장·기본 기술·강화 3개와 기술 규칙을 정한다. 값은 `Assets/_Project/Data/Units/*.asset` 에 들어간다. 강화를 사는 규칙은 docs/systems/progression.md, 스폰이 되었을 때는 docs/systems/spawn.md.
+> 목적: 아군 병종 8종의 수치·비용·해금 장·기본 기술·강화 3개와 기술 규칙을 정한다. 값은 `Assets/_Project/Data/GameData.json` 의 `Types`·`Upgrades` 에 들어간다. 강화를 사는 규칙은 docs/systems/progression.md, 스폰이 되었을 때는 docs/systems/spawn.md.
 
 ## 요구사항
 
