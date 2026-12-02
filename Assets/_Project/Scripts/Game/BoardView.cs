@@ -181,10 +181,10 @@ namespace VampireSpawn.Game
             if (art.trap == null) return;
             foreach (var h in now.Where(h => !traps.ContainsKey(h)))
             {
-                var at = OnHologram(HexToWorld(h), 0.02f);
-                var trap = traps[h] = Prop(art.trap, transform, at, 0.85f, 0f);
+                var spot = OnHologram(HexToWorld(h), 0.02f);
+                var trap = traps[h] = Prop(art.trap, transform, spot, 0.85f, 0f);
                 // Dark Fortress floor traps pivot on a corner, not the plate centre.
-                if (Drawn(trap.transform, out var b)) trap.transform.position += new Vector3(at.x - b.center.x, 0f, at.z - b.center.z);
+                if (Drawn(trap.transform, out var b)) trap.transform.position += new Vector3(spot.x - b.center.x, 0f, spot.z - b.center.z);
             }
         }
 
