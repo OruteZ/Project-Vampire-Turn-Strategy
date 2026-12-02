@@ -320,9 +320,7 @@ namespace VampireSpawn.Game.Screens
             if (!st.Demo && b.Phase != Phase.Deploy && b.Phase != Phase.Over)
             {
                 var armed = st.Armed == Arm.Restart;
-                var undo = Row(Kit.Icon.Undo, Loc.T(armed ? "battle.restartConfirm" : "battle.restart"), a.Restart, armed, !st.EnemyPlaying);
-                // The kit has one circular arrow and undo (Z) uses it; restart turns it the other way.
-                undo.style.scale = new Scale(new Vector3(-1f, 1f, 1f));
+                Row(Kit.Icon.Restart, Loc.T(armed ? "battle.restartConfirm" : "battle.restart"), a.Restart, armed, !st.EnemyPlaying);
                 var redeploy = st.Armed == Arm.Redeploy;
                 Row(Kit.Icon.Pop, Loc.T(redeploy ? "battle.redeployConfirm" : "over.redeploy"), a.BackToDeploy, redeploy, !st.EnemyPlaying);
             }
@@ -518,14 +516,6 @@ namespace VampireSpawn.Game.Screens
         void DeployHover(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
             var b = s.Battle;
-            // battle-hud.md 2-3 5 (#128): every placed ally carries its kind's name while deploying.
-            foreach (var u in b.Allies)
-            {
-                var plate = E(headLayer, "head");
-                plate.style.display = DisplayStyle.None;
-                L(plate, Loc.Text(GameData.Type(u.Type).Name), "head-name outline").style.bottom = 0f;
-                heads[u.Id] = new HeadMark { Root = plate, MaxHp = 1 };
-            }
             var ins = s.InspectUnit is int id ? b.Find(id) : null;
             var show = st.Hover ?? (st.HoverTile == null ? ins : null);
             if (show == null)
@@ -795,7 +785,7 @@ namespace VampireSpawn.Game.Screens
         static readonly Dictionary<string, string> BarIcons = new Dictionary<string, string>
         {
             [Kit.Icon.Mov] = "mov", [Kit.Icon.Atk] = "atk", [Kit.Icon.Wait] = "wait", [Kit.Icon.Dead] = "skull", [Kit.Icon.Heal] = "heal",
-            [Kit.Icon.Target] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound", [Kit.Icon.Undo] = "undo",
+            [Kit.Icon.Target] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound",
         };
 
         static (string, Color) Warning(Battle b, Unit o)
@@ -881,11 +871,10 @@ namespace VampireSpawn.Game.Screens
             var row = E(root, "action-row");
             foreach (var x in BattleScreen.Slots(s, a))
             {
-                // Undo (key -1) keeps one place past the six action cells, whatever the unit can do.
-                var slot = E(x.Key < 0 ? root : row, "slot" + (x.Key < 0 ? " undo" : "") + (x.On ? " on" : ""), true);
+                var slot = E(row, x.On ? "slot on" : "slot", true);
                 BarIcon(slot, BarIcons[x.Icon], x.Color);
                 Tip(slot, x.Label, 200);
-                L(slot, x.Hotkey ?? x.Key.ToString(), "slot-key");
+                L(slot, x.Key.ToString(), "slot-key");
                 if (x.Count != null) L(slot, x.Count, x.Ready ? "slot-count" : "slot-count empty");
                 Click(slot, x.Act, x.Ready);
             }
@@ -895,10 +884,10 @@ namespace VampireSpawn.Game.Screens
 
         const float HeadBarW = 72f;
 
-        // ui-style.md 8-1 3 (#154): the bar keeps its height; the 22 px hp over it pokes about 6 above, so the name sits that much higher.
-        const float NamedLift = 6f;
+        // ui-style.md 8-1 3 (#154): the bar keeps its height; the 22 px hp over it pokes about 6 above, so what sits over the bar goes that much higher.
+        const float HpLift = 6f;
 
-        void Head(VisualElement layer, Battle b, Unit u, bool named, bool showMov, int damage, bool target, bool ready)
+        void Head(VisualElement layer, Battle b, Unit u, bool showHp, bool showMov, int damage, bool target, bool ready)
         {
             var cells = Mathf.Max(1, u.MaxHp);
             var full = u.Hp;
@@ -943,14 +932,9 @@ namespace VampireSpawn.Game.Screens
                 if (damage >= u.Hp) Icon(at, "ICON_DarkFantasy_Status_Dead_01_Stroke", Color.white);
                 else L(at, "−" + damage, "outline", u.Side == Side.Ally ? Ui.Blood : Ui.Bone);
             }
-            // Stacked above the bar: name, enemy move/range (Alt), the vampire's target mark.
-            var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (named ? NamedLift : 0f);
-            if (named)
-            {
-                L(rt, Loc.Text(u.Name), "head-name outline").style.bottom = y - 4f;
-                Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
-                y += 18f;
-            }
+            // Stacked above the bar: enemy move/range (Alt), what an ally has left, the vampire's target mark. No name (#166).
+            var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
+            if (showHp) Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
             if (showMov)
             {
                 var m = E(rt, "head-mov");
