@@ -675,12 +675,15 @@ namespace VampireSpawn.Game.Screens
             return cell;
         }
 
+        // battle-hud.md 3-4: allies spend their move over the turn, so they show what is left; enemies never move in the player turn.
+        static string MovText(Unit o) => o.Side == Side.Ally ? o.MovLeft + "/" + o.Mov : o.Mov.ToString();
+
         // The five numbers every unit panel shows; watch is the unit id when changes should flash. Returns the hp cell.
-        VisualElement StatRows(VisualElement col, Color color, string hp, int mov, string atk, int def, int rng, Color? hpColor = null, string watch = null)
+        VisualElement StatRows(VisualElement col, Color color, string hp, string mov, string atk, int def, int rng, Color? hpColor = null, string watch = null)
         {
             var big = E(col, "big row");
             var cell = StatCell(big, Kit.Icon.Hp, hp, Loc.T("unit.card.hp"), color, hpColor ?? Ui.Bone, watch == null ? null : "hp" + watch);
-            StatCell(big, Kit.Icon.Mov, mov.ToString(), Loc.T("unit.card.mov"), color, Ui.Bone, watch == null ? null : "mov" + watch);
+            StatCell(big, Kit.Icon.Mov, mov, Loc.T("unit.card.mov"), color, Ui.Bone, watch == null ? null : "mov" + watch);
             var small = E(col, "small row");
             StatCell(small, Kit.Icon.Atk, atk, Loc.T("unit.card.atk"), color, Ui.Muted);
             StatCell(small, Kit.Icon.Def, def.ToString(), Loc.T("unit.card.def"), color, Ui.Muted);
@@ -713,7 +716,7 @@ namespace VampireSpawn.Game.Screens
             if (o.Type != null && art.Icon(o.Type) is string wi) Icon(title, wi, color, "icon unit-weapon");
             L(title, spawn ? Loc.T("hud.spawnOf", o.Origin) : Loc.Text(o.Name), "unit-name display");
             if (o.Role == Role.Escort) L(head, Loc.T("unit.card.escort"), "unit-tag");
-            var hp = StatRows(col, color, o.Hp + "/" + o.MaxHp, o.Mov, BattleScreen.Atk(o), o.Def, o.Rng, o.Side == Side.Ally && o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, o.Id.ToString());
+            var hp = StatRows(col, color, o.Hp + "/" + o.MaxHp, MovText(o), BattleScreen.Atk(o), o.Def, o.Rng, o.Side == Side.Ally && o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, o.Id.ToString());
             if (heal > 0) L(hp, "+" + heal, "stat-value stat-heal");
             var (warn, wc) = Warning(b, o);
             if (warn != null) L(col, warn, "warn", wc);
@@ -735,7 +738,7 @@ namespace VampireSpawn.Game.Screens
             if (o.Role == Role.Escort) L(title, Loc.T("unit.card.escort"), "unit-tag");
             var big = E(row, "bar-stats big row");
             BarStat(big, "hp", o.Hp + "/" + o.MaxHp, Loc.T("unit.card.hp"), o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, "hp" + o.Id);
-            BarStat(big, "mov", o.Mov.ToString(), Loc.T("unit.card.mov"), Ui.Bone, "mov" + o.Id);
+            BarStat(big, "mov", MovText(o), Loc.T("unit.card.mov"), Ui.Bone, "mov" + o.Id);
             var small = E(row, "bar-stats small row");
             BarStat(small, "atk", BattleScreen.Atk(o), Loc.T("unit.card.atk"), Ui.Muted);
             BarStat(small, "def", o.Def.ToString(), Loc.T("unit.card.def"), Ui.Muted);
@@ -823,7 +826,7 @@ namespace VampireSpawn.Game.Screens
             var head = E(col, "unit-head row");
             L(head, Loc.Text(m.Name), "unit-name display");
             L(head, BattleScreen.WhenText(BattleScreen.When(b, a.Wave, a.Arrive)), "unit-tag");
-            StatRows(col, Ui.Blood, m.Hp.ToString(), m.Mov, m.Atk.ToString(), m.Def, m.Rng);
+            StatRows(col, Ui.Blood, m.Hp.ToString(), m.Mov.ToString(), m.Atk.ToString(), m.Def, m.Rng);
             L(col, Loc.Text(m.Note), "warn", Ui.Blood);
         }
 
@@ -851,7 +854,7 @@ namespace VampireSpawn.Game.Screens
             var head = E(col, "unit-head row");
             L(head, Loc.T("unit.card.corpseOf", c.Name), "unit-name display");
             L(head, Loc.T("unit.card.corpse"), "unit-tag");
-            StatRows(col, Ui.Spawn, c.MaxHp.ToString(), c.Mov, c.Atk.ToString(), 0, 1);
+            StatRows(col, Ui.Spawn, c.MaxHp.ToString(), c.Mov.ToString(), c.Atk.ToString(), 0, 1);
             L(col, Loc.T("hud.warn.corpse"), "warn", Ui.Spawn);
         }
 

@@ -16,7 +16,7 @@ namespace VampireSpawn.Game.Screens
 
         public static UIDocument Build(Transform host, ArtCatalog art, Campaign campaign, Action demo, Action camp, int selected, Action settings)
         {
-            var doc = ToolkitKit.Document(host, "Menu (UI Toolkit)", art.panel, art.menuDocument);
+            var doc = ToolkitKit.Document(host, "Menu (UI Toolkit)", ToolkitKit.Shared(art.panel), art.menuDocument);
             var root = doc.rootVisualElement;
             ToolkitKit.Prefab(root.Q("crest"), art.UiPrefab(Crest));
             ToolkitKit.Prefab(root.Q("break"), art.UiPrefab("Component_DarkFantasyMenus_Section_Break_02"));

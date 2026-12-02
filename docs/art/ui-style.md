@@ -404,6 +404,7 @@
 
 1. CanvasScaler: Scale With Screen Size, 기준 1920×1080, Screen Match Mode = **Expand**. 캔버스는 1920×1080 보다 작아지지 않고, 남는 쪽 축만 늘어난다. UI Toolkit `PanelSettings`(`Assets/_Project/UI/Panel.asset`)도 같은 값(Scale With Screen Size, 1920×1080, Expand)이다. 두 UI 가 한 화면에서 같은 px 로 맞아야 한다.
 2. 화면 전체가 한 비율로 커지고 작아진다. 칸·글·아이콘을 따로 키우지 않는다.
+2-1. 2026-12-02 (#171): 모든 화면이 판의 0.8 배로 그려진다(`ToolkitKit.UiZoom`, 판이 1920×1080 의 1/0.8 인 2400×1350 이 된다. 전투는 HUD 크기 배율에 이 값을 곱한다). 사용자 "UI 크기 지나치게 큼. 전체적으로 줄이기 (4K 환경, UI 설정 작음 기준)". 아래 표의 캔버스 px 는 이 값을 곱하기 전이다. 그래서 4절 최소 글자 14px 은 1080p 화면에서 약 11px, 720p 에서 약 7.5px 로 보인다.
 3. 화면비별 캔버스 (검사 6개 화면비, docs/dev/ui-audit.md):
 
 | 화면 | 비율(배율) | 캔버스 (px) | 늘어난 쪽 |

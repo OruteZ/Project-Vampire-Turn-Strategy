@@ -37,11 +37,19 @@ namespace VampireSpawn.Game.Screens
 
         // ui-style.md 15-1 on Panel.asset (Scale With Screen Size, Expand, 1920x1080): the panel never shrinks below 1920x1080, the spare axis grows.
         // Computed, not read from layout, so the first frame (before UI Toolkit lays out) already knows it.
-        public static Vector2 PanelSize(float zoom = 1f)
+        public static Vector2 PanelSize(float zoom = UiZoom)
         {
             var scale = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f) * zoom;
             return scale > 0f ? new Vector2(Screen.width / scale, Screen.height / scale) : new Vector2(1920f, 1080f) / zoom;
         }
+
+        // ui-style.md 15-1 (#171): every screen draws at this fraction of the 1920x1080 panel; 1 looked too big on 4K.
+        public const float UiZoom = 0.8f;
+
+        static PanelSettings shared;
+
+        // One zoomed copy shared by the menu and camp documents, as Panel.asset itself was.
+        public static PanelSettings Shared(PanelSettings panel) => shared != null ? shared : shared = Zoomed(panel, UiZoom);
 
         // A runtime copy lets one screen draw smaller without touching the shared Panel.asset; a bigger reference resolution shrinks every px.
         public static PanelSettings Zoomed(PanelSettings panel, float zoom)
