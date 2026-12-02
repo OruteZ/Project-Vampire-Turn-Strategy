@@ -44,16 +44,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d7b45b2cbfe05bc49842af43536ba4dd, type: 2}
   - {fileID: 11400000, guid: c6914f234bc69094c89a597d4f57404e, type: 2}
   - {fileID: 11400000, guid: 683de39d41503894692809cc4b1d46d7, type: 2}
-  blockout: {fileID: 0}
+  blockout: {fileID: 11400000, guid: 3081759be51f2d44a8ea07f25fb53039, type: 2}
   stageDressings:
   - {fileID: 5263859813698259627, guid: c2bf055dd9852504d9fc338050feebf6, type: 3}
   - {fileID: 8235852113075213892, guid: b346508cfcf9f814989c37d45f9c15c6, type: 3}
   - {fileID: 4992439281116040844, guid: ca6cf397aa9b3934a9c951e0a41b6756, type: 3}
   - {fileID: 187285849653627705, guid: aef51b2cc3a40bb49b18e5680795e76e, type: 3}
-  - {fileID: 5810650943124826130, guid: df031f008ff01d44695f2e91ffd1bd94, type: 3}
+  - {fileID: 1951378473354387275, guid: df031f008ff01d44695f2e91ffd1bd94, type: 3}
   - {fileID: 3786305025110782232, guid: 6bec02f0a396bb7448880cdb658c17cf, type: 3}
-  - {fileID: 1665164442840912502, guid: 924beddbdc6f915419c1dc9f7bdef9cd, type: 3}
-  - {fileID: 768934575115698979, guid: a87062c78d217534d93cabbb22573d0a, type: 3}
+  - {fileID: 4557643438850826321, guid: 924beddbdc6f915419c1dc9f7bdef9cd, type: 3}
+  - {fileID: 606607114289440791, guid: a87062c78d217534d93cabbb22573d0a, type: 3}
   - {fileID: 8297338489131585640, guid: 9915853746d8c35478fcde5fced70954, type: 3}
   - {fileID: 7093329003679278447, guid: 3dc674aa4121ade4393a00a269891e75, type: 3}
   - {fileID: 3443978750382020265, guid: b5a6c6ae51cec644a86cd94cab450e51, type: 3}
@@ -68,6 +68,7 @@ MonoBehaviour:
   - {fileID: 6280699926376339287, guid: dd2f6566da45d324bb0decffa05755cb, type: 3}
   - {fileID: 4700425920014832695, guid: 665613cebfef0634cb61b7cae25281bc, type: 3}
   - {fileID: 2322592522948632405, guid: 18c07556c77fd4f46a353e8b85872660, type: 3}
+  hexPillar: {fileID: 4300000, guid: 1887442be99335e468bac1f7e48bbb7d, type: 2}
   allyLooks:
   - {fileID: 11400000, guid: 7f5413a4c00440d48a8145a5224ad24a, type: 2}
   - {fileID: 11400000, guid: 9f9bd31ff4586394ea905716c8df4be9, type: 2}

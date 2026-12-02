@@ -3267,6 +3267,10 @@ MonoBehaviour:
     m_Key: settings.sfxTip
     m_Metadata:
       m_Items: []
+  - m_Id: 9410447065018368
+    m_Key: stage.s7.place
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
