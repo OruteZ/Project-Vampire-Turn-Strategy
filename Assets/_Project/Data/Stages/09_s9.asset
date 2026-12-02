@@ -23,7 +23,7 @@ MonoBehaviour:
   - shield
   pop: 12
   silver: 0
-  reward: 35
+  reward: 65
   goal: 0
   spots: []
   hold: 0
@@ -33,7 +33,7 @@ MonoBehaviour:
   escortAt: {x: 0, y: 0}
   bonusType: 0
   bonusValue: 14
-  bonusGold: 15
+  bonusGold: 25
   bossHp: 20
   bossAtk: 5
   bossDef: 0

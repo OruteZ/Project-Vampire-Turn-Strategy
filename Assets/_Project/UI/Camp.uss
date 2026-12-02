@@ -161,7 +161,6 @@
 .marker-badge { width: 44px; height: 44px; justify-content: center; align-items: center; }
 .marker-badge .ring-text { font-size: 18px; }
 .marker-star { position: absolute; left: 66px; top: 66px; width: 20px; height: 20px; margin-left: -10px; margin-top: -10px; -unity-background-scale-mode: scale-to-fit; }
-.marker-star.locked { width: 18px; height: 18px; margin-left: -9px; margin-top: -9px; }
 .marker-name {
     position: absolute; left: -92px; top: 96px; width: 280px; height: 32px;
     -unity-slice-scale: 0.0714px;

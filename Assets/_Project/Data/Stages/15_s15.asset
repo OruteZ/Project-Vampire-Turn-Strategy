@@ -28,7 +28,7 @@ MonoBehaviour:
   - crossbow
   pop: 16
   silver: 2
-  reward: 50
+  reward: 80
   goal: 1
   spots:
   - {x: 5, y: 5}
@@ -40,7 +40,7 @@ MonoBehaviour:
   escortAt: {x: 0, y: 0}
   bonusType: 3
   bonusValue: 4
-  bonusGold: 20
+  bonusGold: 30
   bossHp: 30
   bossAtk: 6
   bossDef: 1

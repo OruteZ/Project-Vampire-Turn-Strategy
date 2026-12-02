@@ -25,7 +25,7 @@ MonoBehaviour:
   - lamp
   pop: 14
   silver: 0
-  reward: 40
+  reward: 70
   goal: 1
   spots:
   - {x: 5, y: 8}
@@ -37,7 +37,7 @@ MonoBehaviour:
   escortAt: {x: 0, y: 0}
   bonusType: 3
   bonusValue: 4
-  bonusGold: 15
+  bonusGold: 30
   bossHp: 26
   bossAtk: 5
   bossDef: 0
