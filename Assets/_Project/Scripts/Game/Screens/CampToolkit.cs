@@ -21,7 +21,7 @@ namespace VampireSpawn.Game.Screens
 
         public VisualElement Root => root;
 
-        // unit-detail.md 2: a unit type asked for from the stage roster or the barracks; HoverKind is the roster chip under the pointer.
+        // unit-detail.md 2: a unit type asked for from the stage roster or the barracks; HoverKind is the roster row under the pointer.
         public Action<string> Detail;
         public string HoverKind { get; private set; }
         string barracksKind;
@@ -223,14 +223,14 @@ namespace VampireSpawn.Game.Screens
             {
                 var t = GameData.Type(k);
                 var isNew = t.UnlockAt == i + 1;
-                var cell = ToolkitKit.E(unitGrid, "unit-cell");
-                var chip = ToolkitKit.Chip(cell, art, isNew ? Ui.Candle : Ui.SteelDim, art.Ui(art.Icon(k)), isNew ? Ui.Candle : Ui.Steel, 42f);
+                var cell = ToolkitKit.E(unitGrid, "unit-cell", true);
+                ToolkitKit.Chip(cell, art, isNew ? Ui.Candle : Ui.SteelDim, art.Ui(art.Icon(k)), isNew ? Ui.Candle : Ui.Steel, 24f);
                 ToolkitKit.L(cell, Loc.Text(t.Name), "unit-name", isNew ? Ui.Candle : (Color?)null);
-                SetTip(chip, isNew ? Loc.T("camp.new", t.Name) : Loc.Text(t.Name));
-                UiSound.Add(chip);
-                chip.RegisterCallback<ClickEvent>(_ => Detail?.Invoke(k));
-                chip.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
-                chip.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
+                SetTip(cell, isNew ? Loc.T("camp.new", t.Name) : Loc.Text(t.Name));
+                UiSound.Add(cell);
+                cell.RegisterCallback<ClickEvent>(_ => Detail?.Invoke(k));
+                cell.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
+                cell.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
             }
 
             var march = panel.Q("info-march");
