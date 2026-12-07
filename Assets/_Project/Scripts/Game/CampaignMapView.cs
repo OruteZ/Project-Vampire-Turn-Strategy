@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Cinemachine;
@@ -71,6 +72,57 @@ namespace VampireSpawn.Game
                 if (art.fire != null) BoardView.Place(art.fire, progress, at + Vector3.up * 0.55f, 0f, 0f);
                 BoardView.AddLight(progress, at + Vector3.up * 3f, LightType.Point, art.torchLight, 60f, 20f);
             }
+            Fog();
+        }
+
+        // Static so a scene reloaded after a battle still knows which stages were locked when the map was last shown.
+        static HashSet<string> fogged;
+
+        void Fog()
+        {
+            StopAllCoroutines();
+            var now = new HashSet<string>();
+            for (var i = 0; i < Campaign.Stages.Length; i++)
+            {
+                var id = Campaign.Stages[i].Id;
+                var on = !campaign.StageOpen(i);
+                if (on) now.Add(id);
+                var lift = fogged != null && fogged.Contains(id);
+                var r = RegionOf(i);
+                SetFog(r != null ? r.Find("Fog") : null, on, lift);
+                if (i == CampaignMapLayout.CathedralFogStage) SetFog(worldMap.Find("Castle Fog"), on, lift);
+            }
+            fogged = now;
+        }
+
+        void SetFog(Transform fog, bool on, bool lift)
+        {
+            if (fog == null) return;
+            var systems = fog.GetComponentsInChildren<ParticleSystem>(true);
+            if (on)
+            {
+                // A lift cut short restarts as the prefab's prewarmed full cloud.
+                if (systems.Any(ps => !ps.isEmitting)) fog.gameObject.SetActive(false);
+                foreach (var ps in systems) { var m = ps.main; m.simulationSpeed = 1f; }
+                fog.gameObject.SetActive(true);
+            }
+            else if (lift && fog.gameObject.activeSelf) StartCoroutine(Lift(fog.gameObject, systems));
+            else fog.gameObject.SetActive(false);
+        }
+
+        // campaign-map.md 6-1-4: fast-forward the particles so they fade along the prefab's own lifetime curve.
+        IEnumerator Lift(GameObject fog, ParticleSystem[] systems)
+        {
+            yield return new WaitForSecondsRealtime(CampaignMapLayout.FogLiftDelay);
+            foreach (var ps in systems)
+            {
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                var m = ps.main;
+                m.simulationSpeed = CampaignMapLayout.FogLiftSpeed;
+            }
+            while (systems.Any(ps => ps.particleCount > 0)) yield return null;
+            fog.SetActive(false);
+            foreach (var ps in systems) { var m = ps.main; m.simulationSpeed = 1f; }
         }
 
         void OnDestroy() => SceneManager.sceneLoaded -= OnLoaded;
@@ -246,7 +298,7 @@ namespace VampireSpawn.Game
             cutWanted = !barracks && face == CampFace.Castle;
             ApplyCut();
             var chosen = barracks ? studioShot : layer == CampLayer.Info && r != null ? Shot("Shot " + Campaign.Stages[stage].Id)
-                : Shot(face == CampFace.Castle ? "Shot Castle" : CastleHidden ? "Shot Road Early" : "Shot Road");
+                : Shot(face == CampFace.Castle ? "Shot Castle" : "Shot Road");
             foreach (var cam in Shots()) cam.enabled = cam == chosen;
             if (studioShot != null) studioShot.enabled = barracks;
             Studio(barracks);
@@ -273,8 +325,6 @@ namespace VampireSpawn.Game
         }
 
         Rect empty = new Rect(0f, 0f, 1f, 1f);
-
-        bool CastleHidden => campaign != null && !campaign.IsCleared(Campaign.Stages[CampaignMapLayout.RevealStage]);
 
         // Sensor at the screen's aspect with a vertical gate, so the vertical FOV holds and a shift of 1 is one screen width.
         void Shift(CinemachineCamera cam)
@@ -316,9 +366,7 @@ namespace VampireSpawn.Game
             if (!Showing || panning == null || kb == null) return;
             var move = new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
             pan += move.normalized * panSpeed * Time.unscaledDeltaTime;
-            // campaign-map.md 5-3: the early shot cannot move forward, toward the cathedral.
-            var forward = panning.name == "Shot Road Early" ? 0f : panRange.y;
-            pan = new Vector2(Mathf.Clamp(pan.x, -panRange.x, panRange.x), Mathf.Clamp(pan.y, -panRange.y, forward));
+            pan = new Vector2(Mathf.Clamp(pan.x, -panRange.x, panRange.x), Mathf.Clamp(pan.y, -panRange.y, panRange.y));
             if (!panning.TryGetComponent<CinemachineCameraOffset>(out var offset)) offset = panning.gameObject.AddComponent<CinemachineCameraOffset>();
             var rad = PitchOf(panning) * Mathf.Deg2Rad;
             offset.Offset = new Vector3(pan.x, pan.y * Mathf.Sin(rad), pan.y * Mathf.Cos(rad));

@@ -37,11 +37,16 @@ namespace VampireSpawn.Game
             new MapSpot("s19", 0f, 0.7f, -31.9f), new MapSpot("s20", -0.7f, 0f, -40.5f),
         };
 
-        // RoadEarly is the wide shot until stage 9 (index RevealStage) is cleared: near top-down with the cathedral above the screen's top edge (70° still showed its front).
-        public static readonly MapShot Road = new MapShot(52f, 222f, 40f, 150f), RoadEarly = new MapShot(88f, 180f, 40f, 150f), RoadStage = new MapShot(52f, 222f, 40f, 32f),
+        public static readonly MapShot Road = new MapShot(52f, 222f, 40f, 150f), RoadStage = new MapShot(52f, 222f, 40f, 32f),
             Castle = new MapShot(52f, 229f, 40f, 85f), CastleStage = new MapShot(52f, 229f, 40f, 32f), Camp = new MapShot(16f, 222f, 45f, 22f);
 
-        public const int RevealStage = 8;
+        public const string FogPrefab = "Assets/Synty/PolygonDarkFantasy/Prefabs/FX/FX_Fog_01.prefab";
+        public static readonly Vector3 FogAbove = new Vector3(0f, 0.5f, 0f), RoadFog = new Vector3(0.4f, 0.25f, 0.4f), CastleRoomFog = new Vector3(0.25f, 0.25f, 0.25f),
+            CathedralFogAt = new Vector3(0f, 0f, -21f), CathedralFogScale = new Vector3(0.9f, 0.25f, 1.25f);
+        public static readonly float[] CathedralFogLayers = { 1f, 7f, 13f };
+        // Stage 10's index: the cathedral stays fogged while stage 10 is locked.
+        public const int CathedralFogStage = 9;
+        public const float FogLiftDelay = 0.6f, FogLiftSpeed = 8f;
 
         public static MapShot Stage(CampFace face) => face == CampFace.Castle ? CastleStage : RoadStage;
 

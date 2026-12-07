@@ -48,6 +48,13 @@ namespace VampireSpawn.Editor
             }
             map.worldMap = root;
             var cams = Point(root, "Cameras", Vector3.zero);
+            foreach (var old in new[] { "Shot Road Early", "Early Regions" }.Select(n => cams.Find(n)).Where(t => t != null))
+            {
+                Object.DestroyImmediate(old.gameObject);
+                removed++;
+            }
+            var fog = AssetDatabase.LoadAssetAtPath<GameObject>(CampaignMapLayout.FogPrefab);
+            if (fog == null) return "안개 프리팹 없음: " + CampaignMapLayout.FogPrefab;
 
             var spots = CampaignMapLayout.Spots;
             for (var i = 0; i < spots.Length; i++)
@@ -56,12 +63,19 @@ namespace VampireSpawn.Editor
                 Point(region, "Marker", CampaignMapLayout.MarkerLift);
                 Point(region, "Brazier", Vector3.zero);
                 var view = Point(region, "View", CampaignMapLayout.ViewLift);
+                if (region.Find("Fog") == null)
+                    Fog(fog, region, "Fog", CampaignMapLayout.FogAbove, CampNav.FaceOf(i) == CampFace.Castle ? CampaignMapLayout.CastleRoomFog : CampaignMapLayout.RoadFog);
                 if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(CampNav.FaceOf(i)));
             }
             Wide(root, cams, "Shot Road", "Road Regions", CampaignMapLayout.Road, i => CampNav.FaceOf(i) == CampFace.Road);
-            // Looking almost straight down, the brain's target-keeping blend swings yaw by ~45° (desk 167-3), so this shot's blends slerp instead.
-            Wide(root, cams, "Shot Road Early", "Early Regions", CampaignMapLayout.RoadEarly, i => i <= CampaignMapLayout.RevealStage, CinemachineCore.BlendHints.IgnoreTarget);
             Wide(root, cams, "Shot Castle", "Castle Regions", CampaignMapLayout.Castle, i => CampNav.FaceOf(i) == CampFace.Castle);
+
+            if (root.Find("Castle Fog") == null)
+            {
+                var castleFog = Point(root, "Castle Fog", CampaignMapLayout.CathedralFogAt);
+                for (var k = 0; k < CampaignMapLayout.CathedralFogLayers.Length; k++)
+                    Fog(fog, castleFog, "Fog " + (k + 1), new Vector3(0f, CampaignMapLayout.CathedralFogLayers[k], 0f), CampaignMapLayout.CathedralFogScale);
+            }
 
             var camp = root.Find("Camp");
             if (camp == null)
@@ -96,11 +110,12 @@ namespace VampireSpawn.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             return "지도 층: 지역 " + spots.Count(s => root.Find("Region " + s.Stage) != null) + "/" + spots.Length
-                + ", 시점 " + cams.GetComponentsInChildren<CinemachineCamera>(true).Length + ", 옛 지도·빛 지움 " + removed;
+                + ", 시점 " + cams.GetComponentsInChildren<CinemachineCamera>(true).Length + ", 옛 지도·빛 지움 " + removed
+                + ", 안개 " + spots.Count(s => root.Find("Region " + s.Stage + "/Fog") != null) + "/" + spots.Length;
         }
 
         // 5-2: a wide shot frames its regions as a group, adjusting only distance.
-        static void Wide(Transform root, Transform cams, string name, string groupName, MapShot shot, System.Func<int, bool> member, CinemachineCore.BlendHints hint = 0)
+        static void Wide(Transform root, Transform cams, string name, string groupName, MapShot shot, System.Func<int, bool> member)
         {
             if (cams.Find(name) != null) return;
             var group = new GameObject(groupName).AddComponent<CinemachineTargetGroup>();
@@ -108,7 +123,6 @@ namespace VampireSpawn.Editor
             for (var i = 0; i < CampaignMapLayout.Spots.Length; i++)
                 if (member(i)) group.AddMember(root.Find("Region " + CampaignMapLayout.Spots[i].Stage), 1f, 3f);
             var wide = NewShot(cams, name, group.transform, shot);
-            wide.BlendHint = hint;
             var framing = wide.gameObject.AddComponent<CinemachineGroupFraming>();
             framing.SizeAdjustment = CinemachineGroupFraming.SizeAdjustmentModes.DollyOnly;
             framing.FramingMode = CinemachineGroupFraming.FramingModes.HorizontalAndVertical;
@@ -132,6 +146,15 @@ namespace VampireSpawn.Editor
             composer.Damping = Vector2.zero;
             cam.enabled = false;
             return cam;
+        }
+
+        static void Fog(GameObject prefab, Transform parent, string name, Vector3 local, Vector3 scale)
+        {
+            var t = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
+            t.name = name;
+            t.localPosition = local;
+            t.localRotation = Quaternion.identity;
+            t.localScale = scale;
         }
 
         static Transform Point(Transform parent, string name, Vector3 local)
