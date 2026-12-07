@@ -297,6 +297,13 @@ namespace VampireSpawn.Game
             var barracks = layer == CampLayer.Barracks;
             cutWanted = !barracks && face == CampFace.Castle;
             ApplyCut();
+            // Stages 11~13 stand outside the cathedral, so the castle face's fog would show on the road face (desk 167-5).
+            for (var i = CampNav.CastleFrom; i < Campaign.Stages.Length; i++)
+            {
+                var room = RegionOf(i);
+                var fog = room != null ? room.Find("Fog") : null;
+                if (fog != null) foreach (var pr in fog.GetComponentsInChildren<ParticleSystemRenderer>(true)) pr.enabled = cutWanted;
+            }
             var chosen = barracks ? studioShot : layer == CampLayer.Info && r != null ? Shot("Shot " + Campaign.Stages[stage].Id)
                 : Shot(face == CampFace.Castle ? "Shot Castle" : "Shot Road");
             foreach (var cam in Shots()) cam.enabled = cam == chosen;
