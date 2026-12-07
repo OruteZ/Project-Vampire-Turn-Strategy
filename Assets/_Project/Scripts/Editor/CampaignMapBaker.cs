@@ -55,6 +55,7 @@ namespace VampireSpawn.Editor
             }
             var fog = AssetDatabase.LoadAssetAtPath<GameObject>(CampaignMapLayout.FogPrefab);
             if (fog == null) return "안개 프리팹 없음: " + CampaignMapLayout.FogPrefab;
+            var fogMaterial = FogMaterial(fog);
 
             var spots = CampaignMapLayout.Spots;
             for (var i = 0; i < spots.Length; i++)
@@ -65,7 +66,7 @@ namespace VampireSpawn.Editor
                 var view = Point(region, "View", CampaignMapLayout.ViewLift);
                 if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(CampNav.FaceOf(i)));
             }
-            FogCells(fog, root, spots);
+            FogCells(fog, fogMaterial, root, spots);
             Wide(root, cams, "Shot Road", "Road Regions", CampaignMapLayout.Road, i => CampNav.FaceOf(i) == CampFace.Road);
             Wide(root, cams, "Shot Castle", "Castle Regions", CampaignMapLayout.Castle, i => CampNav.FaceOf(i) == CampFace.Castle);
 
@@ -73,7 +74,7 @@ namespace VampireSpawn.Editor
             {
                 var castleFog = Point(root, "Castle Fog", CampaignMapLayout.CathedralFogAt);
                 for (var k = 0; k < CampaignMapLayout.CathedralFogLayers.Length; k++)
-                    Fog(fog, castleFog, "Fog " + (k + 1), new Vector3(0f, CampaignMapLayout.CathedralFogLayers[k], 0f), CampaignMapLayout.CathedralFogScale);
+                    Fog(fog, fogMaterial, castleFog, "Fog " + (k + 1), new Vector3(0f, CampaignMapLayout.CathedralFogLayers[k], 0f), CampaignMapLayout.CathedralFogScale);
             }
 
             var camp = root.Find("Camp");
@@ -148,7 +149,7 @@ namespace VampireSpawn.Editor
         }
 
         // 6-1-2: every grid cell joins its nearest road stage, so the locked ground between stages reads as one cover.
-        static void FogCells(GameObject prefab, Transform root, MapSpot[] spots)
+        static void FogCells(GameObject prefab, Material material, Transform root, MapSpot[] spots)
         {
             var road = Enumerable.Range(0, spots.Length).Where(i => CampNav.FaceOf(i) == CampFace.Road).ToArray();
             if (road.Any(i => root.Find("Region " + spots[i].Stage + "/Fog") != null)) return;
@@ -157,7 +158,7 @@ namespace VampireSpawn.Editor
             {
                 var cells = Point(root.Find("Region " + spots[i].Stage), "Fog", CampaignMapLayout.FogAbove);
                 var at = cells.InverseTransformPoint(new Vector3(x, cells.position.y, z));
-                Fog(prefab, cells, "Cell " + cells.childCount, at, CampaignMapLayout.RoadFog);
+                Fog(prefab, material, cells, "Cell " + cells.childCount, at, CampaignMapLayout.RoadFog);
             }
             foreach (var i in road) Cell(i, spots[i].At.x, spots[i].At.z);
             float step = CampaignMapLayout.FogCellStep, reach = CampaignMapLayout.FogReach;
@@ -169,7 +170,19 @@ namespace VampireSpawn.Editor
             }
         }
 
-        static void Fog(GameObject prefab, Transform parent, string name, Vector3 local, Vector3 scale)
+        static Material FogMaterial(GameObject prefab)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(CampaignMapLayout.FogMaterial);
+            if (material != null) return material;
+            // The Synty material's Color mode takes lightness from the texture, so a darker start color only kept the hue (desk 167-10).
+            material = new Material(prefab.GetComponentInChildren<ParticleSystemRenderer>().sharedMaterial);
+            material.SetFloat("_ColorMode", 0f);
+            material.DisableKeyword("_COLORCOLOR_ON");
+            AssetDatabase.CreateAsset(material, CampaignMapLayout.FogMaterial);
+            return material;
+        }
+
+        static void Fog(GameObject prefab, Material material, Transform parent, string name, Vector3 local, Vector3 scale)
         {
             var t = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
             t.name = name;
@@ -180,7 +193,10 @@ namespace VampireSpawn.Editor
             {
                 var main = ps.main;
                 main.startColor = CampaignMapLayout.FogColor;
+                var renderer = ps.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = material;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(ps);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
             }
         }
 
