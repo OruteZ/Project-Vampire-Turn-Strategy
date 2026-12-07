@@ -43,9 +43,9 @@ namespace VampireSpawn.Game
         public const string FogPrefab = "Assets/Synty/PolygonDarkFantasy/Prefabs/FX/FX_Fog_01.prefab";
         public static readonly Vector3 FogAbove = new Vector3(0f, 0.5f, 0f), RoadFog = new Vector3(0.4f, 0.25f, 0.4f),
             CathedralFogAt = new Vector3(0f, 0f, -21f), CathedralFogScale = new Vector3(0.9f, 0.25f, 1.25f);
-        public static readonly float[] CathedralFogLayers = { 1f, 7f, 13f, 19f, 25f, 31f };
-        // The World scene's ground fog FX_Fog_01 (1) tint; the prefab's own white glares in the red night.
-        public static readonly Color FogColor = new Color(0.33f, 0.192f, 0.192f, 0.192f);
+        public static readonly float[] CathedralFogLayers = { 1f, 7f, 13f, 19f, 25f, 31f, 37f };
+        // The World scene's ground fog FX_Fog_01 (1) tint; alpha 0.7 because the prefab's 0.19 let buildings show through (desk 167-8).
+        public static readonly Color FogColor = new Color(0.33f, 0.192f, 0.192f, 0.7f);
         // Stage 10's index: the cathedral stays fogged while stage 10 is locked.
         public const int CathedralFogStage = 9;
         public const float FogLiftDelay = 0.6f, FogLiftSpeed = 8f;
