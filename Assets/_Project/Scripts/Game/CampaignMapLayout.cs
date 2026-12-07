@@ -44,13 +44,10 @@ namespace VampireSpawn.Game
         public static readonly Vector3 FogAbove = new Vector3(0f, 0.5f, 0f), RoadFog = new Vector3(0.45f, 0.25f, 0.45f),
             CathedralFogAt = new Vector3(0f, 0f, -21f), CathedralFogScale = new Vector3(0.9f, 0.25f, 1.25f);
         public static readonly float[] CathedralFogLayers = { 1f, 7f, 13f, 19f, 25f, 31f, 37f };
-        // The World scene's ground fog FX_Fog_01 (1) tint, multiplied rather than hue-only (FogMaterial) so it stays dusky; 0.19 alpha let buildings show through (desk 167-8).
-        public static readonly Color FogColor = new Color(0.33f, 0.192f, 0.192f, 0.7f);
         // Grid cells spread a locked stage's fog over the ground nearest it; none within FogClear of an earlier stage, which may be open.
         public const float FogCellStep = 12f, FogReach = 20f, FogClear = 12f;
         // Stage 10's index: the cathedral stays fogged while stage 10 is locked.
         public const int CathedralFogStage = 9;
-        public const float FogLiftDelay = 0.6f, FogLiftSpeed = 8f;
 
         public static MapShot Stage(CampFace face) => face == CampFace.Castle ? CastleStage : RoadStage;
 
