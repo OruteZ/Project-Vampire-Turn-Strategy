@@ -63,8 +63,8 @@ namespace VampireSpawn.Editor
                 Point(region, "Marker", CampaignMapLayout.MarkerLift);
                 Point(region, "Brazier", Vector3.zero);
                 var view = Point(region, "View", CampaignMapLayout.ViewLift);
-                if (region.Find("Fog") == null)
-                    Fog(fog, region, "Fog", CampaignMapLayout.FogAbove, CampNav.FaceOf(i) == CampFace.Castle ? CampaignMapLayout.CastleRoomFog : CampaignMapLayout.RoadFog);
+                if (CampNav.FaceOf(i) == CampFace.Road && region.Find("Fog") == null)
+                    Fog(fog, region, "Fog", CampaignMapLayout.FogAbove, CampaignMapLayout.RoadFog);
                 if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(CampNav.FaceOf(i)));
             }
             Wide(root, cams, "Shot Road", "Road Regions", CampaignMapLayout.Road, i => CampNav.FaceOf(i) == CampFace.Road);
@@ -111,7 +111,7 @@ namespace VampireSpawn.Editor
             EditorSceneManager.SaveScene(scene);
             return "지도 층: 지역 " + spots.Count(s => root.Find("Region " + s.Stage) != null) + "/" + spots.Length
                 + ", 시점 " + cams.GetComponentsInChildren<CinemachineCamera>(true).Length + ", 옛 지도·빛 지움 " + removed
-                + ", 안개 " + spots.Count(s => root.Find("Region " + s.Stage + "/Fog") != null) + "/" + spots.Length;
+                + ", 장 안개 " + spots.Count(s => root.Find("Region " + s.Stage + "/Fog") != null);
         }
 
         // 5-2: a wide shot frames its regions as a group, adjusting only distance.
@@ -155,6 +155,12 @@ namespace VampireSpawn.Editor
             t.localPosition = local;
             t.localRotation = Quaternion.identity;
             t.localScale = scale;
+            foreach (var ps in t.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var main = ps.main;
+                main.startColor = CampaignMapLayout.FogColor;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(ps);
+            }
         }
 
         static Transform Point(Transform parent, string name, Vector3 local)
