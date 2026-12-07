@@ -407,8 +407,8 @@ namespace VampireSpawn.Game.Screens
             if (b.SilverCap > 0) Value(res, Kit.Icon.Silver, b.Used(t => t.Silver) + "/" + b.SilverCap, Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
             Value(res, Kit.Icon.Flag, b.Allies.Count().ToString(), Ui.Steel, Ui.Bone, Loc.T("battle.deployed"));
 
-            // battle-hud.md 2-1 2: past nine kinds the rows tighten, and the list scrolls if it still does not fit.
-            var roster = E(root, stg.Units.Length > RosterRoomy ? "box roster col dense" : "box roster col", true);
+            // battle-hud.md 2-2 2: the panel keeps its content height from the bottom; only the list scrolls once it reaches the title.
+            var roster = E(E(root, "roster-room col"), "box roster col", true);
             Frame(roster, art, Ui.Steel);
             L(roster, Loc.T("battle.formation"), "box-title display");
             var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
@@ -535,8 +535,6 @@ namespace VampireSpawn.Game.Screens
             var uid = show.Id;
             Btn(p, Loc.T("unit.card.recall"), () => a.Recall?.Invoke(uid), BtnKind.Normal, true, null, "recall");
         }
-
-        const int RosterRoomy = 9;
 
         VisualElement RosterRow(VisualElement parent, UnitType t, string k, bool on, bool can, IEnumerable<string> upgrades, Action pick)
         {
