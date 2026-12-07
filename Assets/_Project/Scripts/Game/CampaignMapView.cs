@@ -365,10 +365,10 @@ namespace VampireSpawn.Game
         CinemachineCamera panning, mapShot;
         Vector2 pan;
 
-        // 5-3: right is the camera's right, forward is the camera's forward laid flat; the offset is camera-local, tilted by the shot's own pitch.
         bool restyle;
         void OnValidate() => restyle = Application.isPlaying;
 
+        // 5-3: right is the camera's right, forward is the camera's forward laid flat; the offset is camera-local, tilted by the shot's own pitch.
         void Update()
         {
             if (restyle && campaign != null && Showing) { restyle = false; Fog(); }
