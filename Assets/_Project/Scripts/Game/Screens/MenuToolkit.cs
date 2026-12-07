@@ -37,6 +37,15 @@ namespace VampireSpawn.Game.Screens
             UiSound.Add(open);
             open.RegisterCallback<ClickEvent>(_ => settings?.Invoke());
             row.Add(open);
+            // Temporary (#175): removed with Campaign.Trial once the trial stage has been judged.
+            if (GameData.Stages.FirstOrDefault(s => s.Id == Campaign.Trial) is Stage trial)
+            {
+                var play = new Label(Loc.Text(trial.Title));
+                play.AddToClassList("lang");
+                UiSound.Add(play);
+                play.RegisterCallback<ClickEvent>(_ => App.GoBattle(trial, demo: true));
+                row.Add(play);
+            }
             Languages(row);
             root.Q<Label>("version").text = "v" + Application.version;
             return doc;

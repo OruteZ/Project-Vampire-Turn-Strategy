@@ -20,7 +20,9 @@ namespace VampireSpawn.Core
         public const string SaveKey = "pvs-campaign-v2";
 
         // The demo and the prologue (docs/ui/tutorial.md 3) are battles outside the campaign.
-        public static Stage[] Stages => GameData.Stages.Where(s => s.Id != "demo" && s.Id != Guide.Intro).ToArray();
+        // Temporary (#175): the trial stage of the new feeding rule, opened from the main menu only.
+        public const string Trial = "trial";
+        public static Stage[] Stages => GameData.Stages.Where(s => s.Id != "demo" && s.Id != Guide.Intro && s.Id != Trial).ToArray();
         public static Stage IntroStage => GameData.Stages.FirstOrDefault(s => s.Id == Guide.Intro);
 
         public int Gold { get; private set; }

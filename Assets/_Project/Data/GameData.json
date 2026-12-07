@@ -1,5 +1,5 @@
 {
-  "Rules": {"DrainHeal": 8, "MoonMax": 4, "EatRange": 3, "MoonWake": 4, "MendRange": 3},
+  "Rules": {"DrainHeal": 8, "MoonMax": 4, "MoonWake": 4, "MendRange": 3},
   "Types": [
     {"Key": "pspear", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 6, "Atk": 2, "Def": 0, "Mov": 1, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},
     {"Key": "parcher", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 4, "Atk": 2, "Def": 0, "Mov": 1, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},
@@ -1280,6 +1280,104 @@
       "Triggers": [],
       "Doors": [],
       "Reinforcements": []
+    },
+    {
+      "Id": "trial",
+      "Units": ["pspear", "parcher", "sword", "archer", "doctor", "scout", "shield"],
+      "Pop": 14,
+      "Silver": 0,
+      "Reward": 0,
+      "Goal": "Boss",
+      "Bonus": {"Type": "AllMinions", "Value": 0, "Gold": 30},
+      "Boss": {"Hp": 44, "Atk": 5, "Def": 0, "Mov": 2, "Heal": 12},
+      "Map": [
+        "###..#..###",
+        "#..#...#..#",
+        ".##ddddd##.",
+        ".#dTd#ddd#.",
+        "..dd#.#dd..",
+        "..dd###dd..",
+        "##ddddddd##",
+        "####ddd####",
+        "###########"
+      ],
+      "Looks": [],
+      "Enemies": [
+        {"Kind": "vampire", "Col": 5, "Row": 4},
+        {"Kind": "skeleton", "Col": 0, "Row": 4},
+        {"Kind": "skeleton", "Col": 0, "Row": 5},
+        {"Kind": "skeleton", "Col": 10, "Row": 4},
+        {"Kind": "skeletonArcher", "Col": 10, "Row": 5},
+        {"Kind": "ghoul", "Col": 4, "Row": 0, "Arrive": 1},
+        {"Kind": "skeletonHeavy", "Col": 0, "Row": 4, "Arrive": 2},
+        {"Kind": "skeletonArcher", "Col": 0, "Row": 3, "Arrive": 2},
+        {"Kind": "ghoul", "Col": 10, "Row": 4, "Arrive": 3},
+        {"Kind": "skeleton", "Col": 10, "Row": 5, "Arrive": 3},
+        {"Kind": "skeletonCaptain", "Col": 4, "Row": 0, "Arrive": 4},
+        {"Kind": "ghoul", "Col": 6, "Row": 0, "Arrive": 4},
+        {"Kind": "ghoul", "Col": 0, "Row": 4, "Arrive": 5},
+        {"Kind": "skeletonHeavy", "Col": 10, "Row": 4, "Arrive": 6},
+        {"Kind": "skeletonArcher", "Col": 10, "Row": 3, "Arrive": 6},
+        {"Kind": "ghoul", "Col": 0, "Row": 4, "Arrive": 8},
+        {"Kind": "skeleton", "Col": 0, "Row": 5, "Arrive": 8},
+        {"Kind": "skeletonArcher", "Col": 4, "Row": 0, "Arrive": 9},
+        {"Kind": "skeleton", "Col": 6, "Row": 0, "Arrive": 9},
+        {"Kind": "skeletonHeavy", "Col": 10, "Row": 4, "Arrive": 10},
+        {"Kind": "ghoul", "Col": 10, "Row": 5, "Arrive": 10}
+      ],
+      "Sample": [
+        {"Kind": "sword", "Col": 2, "Row": 5},
+        {"Kind": "shield", "Col": 2, "Row": 4},
+        {"Kind": "sword", "Col": 8, "Row": 5},
+        {"Kind": "pspear", "Col": 8, "Row": 4},
+        {"Kind": "archer", "Col": 3, "Row": 4},
+        {"Kind": "archer", "Col": 7, "Row": 4},
+        {"Kind": "pspear", "Col": 4, "Row": 2},
+        {"Kind": "pspear", "Col": 6, "Row": 2},
+        {"Kind": "parcher", "Col": 5, "Row": 2}
+      ],
+      "Spots": [],
+      "Hold": 0,
+      "Triggers": [
+        {"Id": "crypt", "Kind": "Kills", "Value": 12, "Hexes": []},
+        {"Id": "m0", "Kind": "Kills", "Value": 8, "Hexes": []},
+        {"Id": "m1", "Kind": "Kills", "Value": 16, "Hexes": []}
+      ],
+      "Doors": [{"Hexes": [{"Col": 5, "Row": 3}, {"Col": 5, "Row": 5}], "Trigger": "crypt"}],
+      "Reinforcements": [
+        {
+          "Trigger": "m0",
+          "Pop": 4,
+          "Silver": 0,
+          "Hexes": [
+            {"Col": 3, "Row": 4},
+            {"Col": 3, "Row": 5},
+            {"Col": 7, "Row": 4},
+            {"Col": 7, "Row": 5},
+            {"Col": 4, "Row": 3},
+            {"Col": 6, "Row": 3},
+            {"Col": 4, "Row": 6},
+            {"Col": 6, "Row": 6},
+            {"Col": 5, "Row": 6}
+          ]
+        },
+        {
+          "Trigger": "m1",
+          "Pop": 2,
+          "Silver": 0,
+          "Hexes": [
+            {"Col": 3, "Row": 4},
+            {"Col": 3, "Row": 5},
+            {"Col": 7, "Row": 4},
+            {"Col": 7, "Row": 5},
+            {"Col": 4, "Row": 3},
+            {"Col": 6, "Row": 3},
+            {"Col": 4, "Row": 6},
+            {"Col": 6, "Row": 6},
+            {"Col": 5, "Row": 6}
+          ]
+        }
+      ]
     }
   ]
 }

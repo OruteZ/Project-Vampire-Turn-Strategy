@@ -8,10 +8,11 @@ namespace VampireSpawn.Core
     {
         static readonly Role[] ActingOrder = { Role.Minion, Role.Spawn, Role.Vampire };
 
+        // docs/systems/full-moon.md 3: on the coming enemy phase the vampire marks an ally or bites the marked one.
         public bool MoonNext()
         {
             var v = Vampire;
-            return v != null && !v.Asleep && Moon >= Rules.MoonMax;
+            return v != null && !v.Asleep && (EatTarget.HasValue || Moon >= Rules.MoonMax);
         }
 
         // docs/systems/waves.md 2-3: due reinforcements appear before anyone acts and wait one phase.
@@ -57,7 +58,7 @@ namespace VampireSpawn.Core
             foreach (var c in corpses.ToList()) Rise(c);
 
             var v = Vampire;
-            var full = MoonNext() && EatTarget.HasValue;
+            var full = v != null && EatTarget.HasValue;
             if (full) Say(new Message("log.fullMoon"), "k");
             if (v != null && v.Asleep && (Moon >= Rules.MoonWake || units.All(u => u == v || u.Side != Side.Enemy)))
             {
@@ -94,7 +95,6 @@ namespace VampireSpawn.Core
             Phase = Phase.Player;
             Say(new Message("log.playerTurn", Turn), "t");
             Emit(BattleEvent.Banner(BannerKind.PlayerTurn, new Message("banner.playerTurn", Turn)));
-            FixEatTarget();
             OpenReinforcements();
         }
 
@@ -113,42 +113,27 @@ namespace VampireSpawn.Core
             Say(new Message("log.rose", c.Name), "s");
         }
 
-        Unit PickEat(Unit v)
+        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit and warded ones last.
+        bool MarkPrey(Unit e)
         {
-            Unit best = null;
-            var bestScore = 0;
-            foreach (var u in Targets)
-            {
-                var d = Hex.Distance(v.Pos, u.Pos);
-                if (d > Rules.EatRange || Board.Lit(u.Pos) || u.Has(Ability.Ward)) continue;
-                var score = d * 100 - Pop(u);
-                if (best == null || score < bestScore) { best = u; bestScore = score; }
-            }
-            return best;
-        }
-
-        // docs/systems/full-moon.md 5: also right after a kill fills the moon mid-turn.
-        void FixEatTarget()
-        {
-            if (Phase != Phase.Player || EatTarget.HasValue || !MoonNext()) return;
-            var v = Vampire;
-            var t = PickEat(v);
-            if (t == null)
-            {
-                if (Moon >= Rules.MoonMax)
-                    Say(new Message("log.moonNoTarget", v.Name), "sys");
-                return;
-            }
+            if (e.Role != Role.Vampire || EatTarget.HasValue || Moon < Rules.MoonMax) return false;
+            var t = Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward)).ThenBy(u => Hex.Distance(e.Pos, u.Pos) * 100 - Pop(u)).FirstOrDefault();
+            if (t == null) return false;
             EatTarget = t.Id;
-            Say(new Message("log.moonTarget", v.Name, t.Name), "k");
+            Say(new Message("log.moonTarget", e.Name, t.Name), "k");
+            return true;
         }
 
         void FullMoonAct(Unit v)
         {
-            var t = EatTarget.HasValue ? Find(EatTarget.Value) : null;
-            void MoonSet() { Moon = 0; EatTarget = null; Say(new Message("log.moonSet"), "sys"); }
+            var t = Find(EatTarget.Value);
             Emit(BattleEvent.Banner(BannerKind.FullMoon, new Message("banner.fullMoon")));
-            if (t != null && Hex.Distance(v.Pos, t.Pos) <= Rules.EatRange && !Board.Lit(t.Pos))
+            if (t == null)
+            {
+                Say(new Message("log.drainFailed", v.Name), "h");
+                Emit(BattleEvent.Popup(v.Id, PopupKind.DrainFailed, new Message("popup.drainFailed")));
+            }
+            else
             {
                 Say(new Message("log.drained", v.Name, t.Name), "k");
                 Emit(BattleEvent.Popup(t.Id, PopupKind.Drain, new Message("popup.drain")));
@@ -158,20 +143,15 @@ namespace VampireSpawn.Core
                 if (v.Branded) Say(new Message("log.brandedFeed", v.Name), "h");
                 else
                 {
-                    v.Hp = Math.Min(v.MaxHp, v.Hp + v.Heal);
+                    v.Hp += v.Heal;
+                    v.MaxHp = Math.Max(v.MaxHp, v.Hp);
                     Emit(BattleEvent.HpChanged(v.Id, v.Hp));
                     Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
                 }
-                MoonSet();
-                return;
             }
-            var why = t == null ? new Message("why.gone")
-                : Board.Lit(t.Pos) ? new Message("why.lit", t.Name)
-                : new Message("why.far", t.Name);
-            Say(new Message("log.drainFailed", why, v.Name), "h");
-            Emit(BattleEvent.Popup(v.Id, PopupKind.DrainFailed, new Message("popup.drainFailed")));
-            MoonSet();
-            MeleeAct(v);
+            Moon = 0;
+            EatTarget = null;
+            Say(new Message("log.moonSet"), "sys");
         }
 
         double TargetScore(Unit att, Unit t)
@@ -224,19 +204,19 @@ namespace VampireSpawn.Core
             // docs/systems/triggers.md 2: a guard wakes for good once an ally comes within its alert range.
             if (e.Stance == Stance.Guard)
             {
-                if (!Targets.Any(a => Hex.Distance(a.Pos, e.Pos) <= e.Alert)) return;
+                if (!Targets.Any(a => Hex.Distance(a.Pos, e.Pos) <= e.Alert)) { MarkPrey(e); return; }
                 Wake(e);
             }
             var adj = AlliesInReach(e, e.Pos);
             if (e.Pinned)
             {
                 Say(new Message("log.pinned", e.Name), "h");
-                if (adj.Count > 0) HitBest(e, adj);
+                if (!MarkPrey(e) && adj.Count > 0) HitBest(e, adj);
                 return;
             }
             if (e.Stance == Stance.Hold)
             {
-                if (adj.Count > 0) HitBest(e, adj);
+                if (!MarkPrey(e) && adj.Count > 0) HitBest(e, adj);
                 return;
             }
             var reach = Board.Reachable(e.Pos, e.Mov, e.Side, OccupantAt);
@@ -280,7 +260,7 @@ namespace VampireSpawn.Core
                 if (!units.Contains(e)) return;
                 adj = AlliesInReach(e, e.Pos);
             }
-            if (adj.Count > 0) HitBest(e, adj);
+            if (!MarkPrey(e) && adj.Count > 0) HitBest(e, adj);
         }
 
         // True when a trap on the way stopped it (it then does not attack this phase).

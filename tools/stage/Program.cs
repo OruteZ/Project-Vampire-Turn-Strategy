@@ -74,7 +74,7 @@ namespace StagePlay
                         var n = int.Parse(a[2]);
                         var rng = new Random(a.Length > 3 ? int.Parse(a[3]) : 1);
                         var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
-                        var num = int.Parse(s.Id.Substring(1));
+                        int.TryParse(s.Id.Substring(1), out var num);
                         var curves = 0;
                         for (var i = 0; i < n; i++)
                         {

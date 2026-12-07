@@ -107,9 +107,11 @@ namespace VampireSpawn.Tests
         public void BrandedVampireFeedsWithoutHealing()
         {
             var d = GameData.Current;
-            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, 0, 9, 0, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
+            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, 0, 0, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
             var b = Start(new[] { P(EnemyType.Vampire, 3, 1) }, new[] { P("inquisitor", 3, 2), P("pspear", 3, 6) });
             b.EndTurn();
+            b.EndTurn();
+            Assert.IsNotNull(b.EatTarget, "marked the phase after it woke");
             var v = b.Vampire;
             Assert.IsFalse(v.Asleep);
             var inq = b.Allies.First(u => u.Type == "inquisitor");

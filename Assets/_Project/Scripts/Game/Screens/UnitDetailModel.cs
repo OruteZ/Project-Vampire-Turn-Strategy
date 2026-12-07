@@ -102,12 +102,7 @@ namespace VampireSpawn.Game.Screens
                 m.States.Add(new State { Id = id, Name = Loc.T("state." + id, args), Desc = Loc.T("state." + id + ".desc", args), Color = c });
             var ally = u.Side == Side.Ally;
             var lit = b.Board.Lit(u.Pos);
-            if (ally && b.EatTarget == u.Id)
-            {
-                Add("target", Ui.Blood, Rules.EatRange);
-                var v = b.Vampire;
-                if (v != null && (Hex.Distance(v.Pos, u.Pos) > Rules.EatRange || lit)) Add("safe", Ui.Muted);
-            }
+            if (ally && b.EatTarget == u.Id) Add("target", Ui.Blood);
             if (ally && lit) Add("lit", Ui.Candle);
             if (u.JustRisen) Add("risen", Ui.Spawn);
             if (u.Role == Role.Vampire && u.Asleep) Add("coffin", Ui.Candle, Rules.MoonWake);
@@ -178,7 +173,7 @@ namespace VampireSpawn.Game.Screens
                     break;
                 case Role.Vampire:
                     m.Skills.Add(Trait("coffin", Kit.Icon.Turn, Ui.Blood, Rules.MoonWake));
-                    m.Skills.Add(Trait("feed", Kit.Icon.Target, Ui.Blood, Rules.MoonMax, Rules.EatRange, u.Heal));
+                    m.Skills.Add(Trait("feed", Kit.Icon.Target, Ui.Blood, Rules.MoonMax, u.Heal));
                     m.Skills.Add(Trait("turn", Kit.Icon.Fang, Ui.Spawn));
                     break;
                 default:

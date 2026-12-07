@@ -19,7 +19,7 @@
 
 | 칸 | 내용 |
 |---|---|
-| `Rules` | 흡혈 회복 `DrainHeal`, 보름달 `MoonMax`, 흡혈 범위 `EatRange`, 관 열림 `MoonWake`, 치료 거리 `MendRange` |
+| `Rules` | 흡혈 회복 `DrainHeal`, 보름달 `MoonMax`, 관 열림 `MoonWake`, 치료 거리 `MendRange` |
 | `Types` | 병종. 한 줄에 하나. 목록 순서가 병영 탭·편성 목록 순서. `Tier`(`Peasant` `Regular` `Knight` `Hunter`), `Pop` 인구, `Silver` 은, `Hp` `Atk` `Def` `Mov` `Rng`, `Bane` 언데드 추가 공격, `Heal` 치료량, `UnlockAt` 처음 쓰는 장 번호, `Skills` 처음부터 가진 기술 이름 목록 |
 | `Upgrades` | 강화. `Unit` 병종 key, `Id`, `Cost`, `Mod`(더하는 능력치), `Ability`(주는 기술, 없으면 `None`). 한 병종의 강화 순서가 갈래 순서 |
 | `Minions` | 하수인. `Key`, `Hp` `Atk` `Def` `Mov` `Rng` |

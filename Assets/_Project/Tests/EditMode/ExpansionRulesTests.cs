@@ -12,8 +12,9 @@ namespace VampireSpawn.Tests
 
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
 
-        static Stage Field(Placement[] enemies, int bossAtk = 1) => new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss,
-            new Bonus(BonusType.NoEat, 0, 0), new Boss(30, bossAtk, 0, 0, 0), Open, enemies, new Placement[0]);
+        static Stage Field(Placement[] enemies, int bossAtk = 1, int bossMov = 0, int heal = 0, string[] map = null) =>
+            new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss,
+                new Bonus(BonusType.NoEat, 0, 0), new Boss(30, bossAtk, 0, bossMov, heal), map ?? Open, enemies, new Placement[0]);
 
         static Placement P(string kind, int col, int row) => new Placement(kind, col, row);
 
@@ -21,10 +22,10 @@ namespace VampireSpawn.Tests
 
         static Unit Ally(Battle b, int col, int row) => b.UnitAt(At(col, row));
 
-        static void Rules(int moonMax, int eatRange, int moonWake)
+        static void Rules(int moonMax, int moonWake)
         {
             var d = GameData.Current;
-            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, moonMax, eatRange, moonWake, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
+            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, moonMax, moonWake, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
         }
 
         // A neighbour of h, and a hex next to that neighbour but two away from h.
@@ -66,21 +67,75 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void HolyWaterIsNeverTheFullMoonsPrey()
+        public void HolyWaterIsMarkedOnlyWhenNoOneElseIsLeft()
         {
-            Rules(moonMax: 0, eatRange: 9, moonWake: 0);
+            Rules(moonMax: 0, moonWake: 0);
             var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }), new[] { "hunter_ward" }, new[] { P("hunter", 3, 2), P("pspear", 3, 6) });
+            var hunter = Ally(b, 3, 2);
             b.Start();
             b.EndTurn();
-            Assert.IsTrue(b.MoonNext());
+            Assert.IsNull(b.EatTarget, "the phase it wakes it does nothing");
+            b.EndTurn();
             Assert.AreEqual(Ally(b, 3, 6).Id, b.EatTarget, "the far spearman, not the warded hunter next to the vampire");
+            b.EndTurn();
+            Assert.IsNull(b.UnitAt(At(3, 6)), "bitten six hexes away");
+            b.EndTurn();
+            Assert.AreEqual(hunter.Id, b.EatTarget, "no one else is left");
         }
 
-        // docs/systems/full-moon.md 2, 5
+        // docs/systems/full-moon.md 4, 5
         [Test]
-        public void OnlyDeathsFillTheMoonAndTheKillThatFillsItPicksThePreyAtOnce()
+        public void TheMarkedAllyIsBittenEvenInTheLightAndFeedsTheVampirePastItsMaxHp()
         {
-            Rules(moonMax: 1, eatRange: 9, moonWake: 0);
+            Rules(moonMax: 0, moonWake: 0);
+            var map = Open.ToArray();
+            map[6] = "...S...";
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, heal: 8, map: map), null, new[] { P("pspear", 3, 6) });
+            b.Start();
+            b.EndTurn();
+            b.EndTurn();
+            Assert.IsTrue(b.Board.Lit(At(3, 6)));
+            Assert.AreEqual(Ally(b, 3, 6).Id, b.EatTarget, "a lit ally is marked when no one stands in the dark");
+            var v = b.Vampire;
+            b.EndTurn();
+            Assert.AreEqual(1, b.Stats.Drained);
+            Assert.IsNotNull(b.CorpseAt(At(3, 6)), "a bitten ally leaves a body even in the light");
+            Assert.AreEqual(38, v.Hp, "blood over full health is kept");
+            Assert.AreEqual(38, v.MaxHp);
+        }
+
+        // docs/systems/full-moon.md 4, 6
+        [Test]
+        public void TheVampireMarksInPlaceOfItsAttackAndRestsWhenItsPreyIsAlreadyDead()
+        {
+            Rules(moonMax: 0, moonWake: 0);
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, bossMov: 2, heal: 8), null, new[] { P("parcher", 3, 3), P("sword", 3, 4) });
+            var archer = Ally(b, 3, 3);
+            var sword = Ally(b, 3, 4);
+            var v = b.Vampire;
+            b.Start();
+            b.EndTurn();
+            b.EndTurn();
+            Assert.AreEqual(1, Hex.Distance(v.Pos, archer.Pos), "it walks up as usual");
+            Assert.AreEqual(archer.MaxHp, archer.Hp, "and marks in place of its attack");
+            Assert.AreEqual(archer.Id, b.EatTarget, "the nearest ally out of the light");
+            Assert.IsTrue(b.Execute(sword.Id, archer.Id).Ok);
+            Assert.IsNull(b.UnitAt(At(3, 3)));
+            Assert.IsNull(b.CorpseAt(At(3, 3)), "an ally felled by its own side leaves no body");
+            var (at, hp) = (v.Pos, sword.Hp);
+            b.EndTurn();
+            Assert.AreEqual(0, b.Stats.Drained);
+            Assert.IsNull(b.EatTarget);
+            Assert.AreEqual(30, v.Hp, "no blood, no healing");
+            Assert.AreEqual(at, v.Pos, "it rests that phase");
+            Assert.AreEqual(hp, sword.Hp);
+        }
+
+        // docs/systems/full-moon.md 2, 4
+        [Test]
+        public void OnlyDeathsFillTheMoonAndTheVampireMarksOnItsNextTurn()
+        {
+            Rules(moonMax: 1, moonWake: 0);
             var knightAt = At(3, 3);
             var skeletonAt = new Board(Open).Neighbors(knightAt).First();
             var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 0), new Placement("skeleton", skeletonAt.Col, skeletonAt.Row, stance: Stance.Hold) }),
@@ -99,14 +154,17 @@ namespace VampireSpawn.Tests
             }
             Assert.AreEqual(Phase.Player, b.Phase);
             Assert.AreEqual(1, b.Moon, "an enemy death fills it");
-            Assert.AreEqual(knight.Id, b.EatTarget, "picked in the same ally turn");
+            Assert.IsNull(b.EatTarget, "no one is marked until the vampire's turn");
             Assert.IsTrue(b.MoonNext());
+            b.EndTurn();
+            Assert.AreEqual(knight.Id, b.EatTarget);
+            Assert.AreEqual(1, b.Moon, "the moon stays full until the bite");
         }
 
         [Test]
         public void BuryingRemovesTheBodyAndHolyBurialWanesTheMoon()
         {
-            Rules(moonMax: 6, eatRange: 2, moonWake: 0);
+            Rules(moonMax: 6, moonWake: 0);
             var victim = At(3, 3);
             var board = new Board(Open);
             var vampireAt = board.Neighbors(victim).First();
@@ -201,7 +259,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void DefenceIsWonByHoldingAndLostOnceAnEnemyStandsOnTheSpot()
         {
-            Rules(moonMax: 9, eatRange: 2, moonWake: 9);
+            Rules(moonMax: 9, moonWake: 9);
             var held = new Battle(GoalStage(Goal.Defense, new[] { P(EnemyType.Vampire, 6, 6) }, new[] { At(0, 0) }, hold: 2), null, new[] { P("knight", 3, 3) });
             held.Start();
             held.EndTurn();

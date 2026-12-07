@@ -6,11 +6,11 @@ namespace VampireSpawn.Core
 {
     public sealed class RuleSet
     {
-        public readonly int DrainHeal, MoonMax, EatRange, MoonWake, MendRange;
+        public readonly int DrainHeal, MoonMax, MoonWake, MendRange;
 
-        public RuleSet(int drainHeal, int moonMax, int eatRange, int moonWake, int mendRange = 2)
+        public RuleSet(int drainHeal, int moonMax, int moonWake, int mendRange = 2)
         {
-            DrainHeal = drainHeal; MoonMax = moonMax; EatRange = eatRange; MoonWake = moonWake; MendRange = mendRange;
+            DrainHeal = drainHeal; MoonMax = moonMax; MoonWake = moonWake; MendRange = mendRange;
         }
     }
 
@@ -53,7 +53,6 @@ namespace VampireSpawn.Core
             }
             foreach (var d in Upgrades.GroupBy(u => u.Id).Where(g => g.Count() > 1)) p.Add($"강화 id {d.Key} 가 겹친다 (캠페인 저장이 id 로 강화를 기억한다)");
             if (Rules.MoonWake < 1 || Rules.MoonWake > Rules.MoonMax) p.Add("관이 열리는 달은 1 이상, 보름달 이하");
-            if (Rules.EatRange < 1) p.Add("흡혈 범위는 1 이상");
             if (Rules.MendRange < 1) p.Add("치료 거리는 1 이상");
             if (Stages.Length == 0 || Stages[0].Id != "demo") p.Add("첫 장은 데모(id demo)여야 한다");
             foreach (var d in Stages.GroupBy(s => s.Id).Where(g => g.Count() > 1)) p.Add($"장 id {d.Key} 가 겹친다");

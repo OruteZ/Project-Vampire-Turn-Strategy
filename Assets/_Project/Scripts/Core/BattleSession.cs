@@ -5,7 +5,7 @@ namespace VampireSpawn.Core
 {
     public enum SelectMode { Act, Execute, Mend, Trap, Lamp, Mound }
 
-    public enum Mark { Deploy, Move, Atk, Exec, Sel, MarkZone, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
+    public enum Mark { Deploy, Move, Atk, Exec, Sel, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
 
     public enum AimBlock { None, Wall, Range, Asleep }
 
@@ -21,8 +21,6 @@ namespace VampireSpawn.Core
         public Hex Vampire;
         public Message VampireLabel;
         public Hex? Target;
-        public Message TargetLabel;
-        public bool Safe;
     }
 
     // Click and selection state of the battle screen. Threat cells are not drawn: docs/ui/battle-hud.md 1-4.
@@ -246,13 +244,7 @@ namespace VampireSpawn.Core
                 }
                 o.Add(new MarkedHex(Mark.Sel, sel.Pos));
             }
-            var moon = Moon();
-            if (moon != null)
-            {
-                var v = b.Vampire;
-                o.AddRange(b.Board.Cells.Where(h => b.Board.Walkable(h) && Hex.Distance(v.Pos, h) <= Rules.EatRange && h != v.Pos).Select(h => new MarkedHex(Mark.MarkZone, h)));
-                if (moon.Target is Hex t) o.Add(new MarkedHex(moon.TargetLabel.Key == "moon.target" ? Mark.Target : Mark.Exec, t));
-            }
+            if (Moon()?.Target is Hex prey) o.Add(new MarkedHex(Mark.Target, prey));
             return o;
         }
 
@@ -293,16 +285,8 @@ namespace VampireSpawn.Core
             var b = Battle;
             var v = b.Vampire;
             if (v == null || !b.MoonNext() || b.Phase != Phase.Player) return null;
-            var m = new MoonMark { Vampire = v.Pos, VampireLabel = new Message(b.EatTarget.HasValue ? "moon.nextTurn" : "moon.starving") };
             var t = b.EatTarget is int id ? b.Find(id) : null;
-            if (t != null)
-            {
-                var safe = Hex.Distance(v.Pos, t.Pos) > Rules.EatRange || b.Board.Lit(t.Pos);
-                m.Target = t.Pos;
-                m.Safe = safe;
-                m.TargetLabel = new Message(safe ? "moon.safe" : "moon.target");
-            }
-            return m;
+            return new MoonMark { Vampire = v.Pos, Target = t?.Pos, VampireLabel = new Message(t != null ? "moon.nextTurn" : b.EatTarget.HasValue ? "moon.starving" : "moon.marking") };
         }
     }
 }

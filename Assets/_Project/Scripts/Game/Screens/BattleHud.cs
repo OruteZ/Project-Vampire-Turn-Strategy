@@ -92,13 +92,13 @@ namespace VampireSpawn.Game.Screens
             values.Clear();
             var b = s.Battle;
             Shade(E(root, "shade"));
-            var hot = b.Phase == Phase.Player && b.MoonNext() && !st.FullMoon;
+            var hot = st.FullMoon ? null : s.Moon();
             if (st.FullMoon || st.MoonFading)
             {
                 var vg = Vignette(root, 0.15f);
                 if (st.MoonFading) Fx.FadeOut(vg, 0.4f);
             }
-            else if (hot) Vignette(root, 0.08f);
+            else if (hot != null) Vignette(root, 0.08f);
             headLayer = E(root, "layer");
             Moon(root, b, hot, st.FullMoon, st.MoonFading);
             if (st.Deploying(b)) Deploy(root, s, st, a);
@@ -219,10 +219,11 @@ namespace VampireSpawn.Game.Screens
         }
 
         // full: the full-moon enemy turn is playing (7-2); fading: it just ended, so the blood drains away over 0.4 s.
-        void Moon(VisualElement root, Battle b, bool hot, bool full, bool fading)
+        void Moon(VisualElement root, Battle b, MoonMark mark, bool full, bool fading)
         {
             moonDisk = null;
             if (!b.Stage.HasBoss) return;
+            var hot = mark != null;
             var box = E(root, "moon");
             Tip(box, Loc.T("battle.moon") + " · " + Loc.T("battle.rule.moon", Rules.MoonMax), 400);
             Picture(E(box, "fill"), S(RingBack), Ui.Deep);
@@ -249,7 +250,7 @@ namespace VampireSpawn.Game.Screens
                 }
             var label = E(root, "moon-label col");
             Watch(L(label, moon + "/" + max, "moon-count"), "moon");
-            if (hot) L(label, Loc.T("moon.nextTurn"), "moon-state hot", Ui.MoonBlood);
+            if (hot) L(label, Loc.Text(mark.VampireLabel), "moon-state hot", Ui.MoonBlood);
         }
 
         // ui-style.md 7: a waxing moon, lit from the right; the terminator is a half ellipse whose width runs r -> 0 -> -r as f goes 0 -> 0.5 -> 1.
@@ -796,12 +797,7 @@ namespace VampireSpawn.Game.Screens
 
         static (string, Color) Warning(Battle b, Unit o)
         {
-            if (o.Side == Side.Ally && b.EatTarget == o.Id)
-            {
-                var v = b.Vampire;
-                var safe = v != null && (Hex.Distance(v.Pos, o.Pos) > Rules.EatRange || b.Board.Lit(o.Pos));
-                return (Loc.T("hud.warn.target") + (safe ? " · " + Loc.T("hud.warn.safeNow") : ""), Ui.Blood);
-            }
+            if (o.Side == Side.Ally && b.EatTarget == o.Id) return (Loc.T("hud.warn.target"), Ui.Blood);
             if (o.Side == Side.Ally && b.Board.Lit(o.Pos)) return (Loc.T("hud.warn.lit"), Ui.Candle);
             if (o.JustRisen) return (Loc.T("hud.warn.risen"), Ui.Spawn);
             if (o.Role == Role.Vampire && o.Asleep) return (Loc.T("hud.warn.coffin", Rules.MoonWake), Ui.Candle);

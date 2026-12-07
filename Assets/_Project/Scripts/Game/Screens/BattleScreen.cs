@@ -267,7 +267,7 @@ namespace VampireSpawn.Game.Screens
             {
                 case Role.Ally: return Loc.Text(GameData.Type(o.Type).Desc);
                 case Role.Minion: return Loc.Text(GameData.Minion(o.Minion).Note);
-                case Role.Vampire: return Loc.T("unit.card.vampireNote", Rules.MoonWake, Rules.MoonMax, Rules.EatRange, o.Heal);
+                case Role.Vampire: return Loc.T("unit.card.vampireNote", Rules.MoonWake, Rules.MoonMax, o.Heal);
                 case Role.Escort: return Loc.T("unit.card.escortNote");
             }
             return Loc.T("unit.card.spawnNote", o.Origin);
@@ -280,8 +280,8 @@ namespace VampireSpawn.Game.Screens
             Term("corpse", Kit.Icon.Skulls, Ui.Spawn),
             Term("coffin", Kit.Icon.Boss, Ui.Candle, Rules.MoonWake),
             Term("moon", Kit.Icon.Turn, Ui.Sun, Rules.MoonMax),
-            Term("target", Kit.Icon.Target, Ui.Blood, Rules.EatRange),
-            Term("drain", Kit.Icon.Hp, Ui.Blood, Rules.EatRange),
+            Term("target", Kit.Icon.Target, Ui.Blood, Rules.MoonMax),
+            Term("drain", Kit.Icon.Hp, Ui.Blood),
             Term("exec", Kit.Icon.Dead, Ui.Blood),
             Term("light", Kit.Icon.Star, Ui.Candle),
             Term("spawn", Kit.Icon.Pop, Ui.Spawn),

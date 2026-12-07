@@ -129,8 +129,7 @@
 
 | id | 이름 | English | 색 | 누구에게 | 설명 (호버) |
 |---|---|---|---|---|---|
-| target | 보름달 표적 | Moon's Prey | `enemy` | 흡혈 표적으로 정해진 아군 | 다음 적 페이즈에 뱀파이어가 흡혈해 쓰러뜨린다. 그때 빛 칸에 있거나 뱀파이어에게서 {EatRange}칸 넘게 떨어져 있으면 피한다. |
-| safe | 지금은 안전 | Safe for Now | `text.2` | 표적인데 지금 자리에서는 흡혈당하지 않는 아군 (표적 칩 바로 뒤) | 지금 자리에 그대로 있으면 이번 흡혈을 피한다. |
+| target | 보름달 표적 | Moon's Prey | `enemy` | 흡혈 표적으로 찍힌 아군 | 다음 적 페이즈에 뱀파이어가 흡혈해 쓰러뜨린다. 어디에 있든 피할 수 없고, 빛 칸에서도 시신이 남는다. 그 전에 아군 공격으로 쓰러뜨리면 시신 없이 잠들고 흡혈은 실패한다. |
 | lit | 빛 속 | In the Light | `light` | 빛 칸에 선 아군 | 흡혈 표적으로 정해지지 않는다. 여기서 쓰러지면 시신이 남지 않아 스폰이 되지 않는다. |
 | risen | 방금 일어남 | Just Risen | `spawn` | 이번 적 페이즈에 일어난 스폰 | 이번 적 페이즈에 시신에서 일어난 스폰이다. |
 | coffin | 관 속 | In the Coffin | `light` | 잠든 뱀파이어 | 잠들어 있어 공격받지 않는다. 달이 {MoonWake} 인 채로 시작하는 적 페이즈에 깨어난다. |
@@ -211,7 +210,7 @@
 | 뱀파이어·스폰 | 변이 `detail.trait.turn` | 이 적에게 쓰러진 아군은 시신을 남기고 **다음 적 페이즈에 스폰으로 일어난다.** 빛 칸에서 쓰러지면 일어나지 않는다. 은탄의 추가 피해를 받는다. | Allies it kills leave a body that **rises as spawn next enemy phase** — unless they fall on a lit hex. Takes extra damage from silver. |
 | 사거리 2 이상인 적·아군 | 원거리 `detail.trait.ranged` | **{사거리}칸** 안을 쏜다. 바로 옆 칸은 피해가 절반이다. 바위에 가린 대상은 쏘지 못한다. | Shoots within **{rng} hexes**. Half damage at point-blank. Cannot shoot past rocks. |
 | 뱀파이어 | 관 `detail.trait.coffin` | 달이 **{MoonWake}** 인 채로 시작하는 적 페이즈에 깨어난다. 다른 적이 모두 쓰러져도 깨어난다. 잠든 동안은 공격받지 않고, 깬 페이즈에는 행동하지 않는다. | Wakes on an enemy phase that begins with the Moon at **{MoonWake}**, or once no other enemy remains. Cannot be attacked while asleep; does not act on the phase it wakes. |
-| 뱀파이어 | 보름달 흡혈 `detail.trait.feed` | 달이 **{MoonMax}** 이면 **{EatRange}칸** 안의 빛 밖 아군 하나를 표적으로 정하고, 다음 적 페이즈에 흡혈해 쓰러뜨린다. 체력을 **{흡혈 회복}** 되찾는다. | At Moon **{MoonMax}** it marks one unlit ally within **{EatRange} hexes** and drains it next enemy phase, restoring **{heal}** HP. |
+| 뱀파이어 | 보름달 흡혈 `detail.trait.feed` | 달이 **{MoonMax}** 이면 자기 차례에 공격 대신 가장 가까운 빛 밖 아군 하나를 표적으로 찍고, 다음 적 페이즈에 **어디에 있든** 흡혈해 쓰러뜨린다. 체력을 **{흡혈 회복}** 되찾고, 넘친 만큼 최대 체력이 오른다. 표적이 먼저 죽으면 그 페이즈를 쉰다. | At Moon **{MoonMax}** it marks the nearest unlit ally in place of its attack, and next enemy phase drains it **wherever it stands**, restoring **{heal}** HP; any excess raises its max HP. If the prey dies first, it rests that phase. |
 | 스폰 | 물려받은 몸 `detail.trait.origin` | **{원본 이름}** 의 체력·공격·이동을 물려받았다. 방어는 0 이고 근접 공격만 한다. | Inherited HP, ATK and MOV from **{origin}**. DEF 0, melee only. |
 
 - 아군의 "원거리" 는 9절 기술 구역 맨 끝에 꼬리표 없이 둔다.

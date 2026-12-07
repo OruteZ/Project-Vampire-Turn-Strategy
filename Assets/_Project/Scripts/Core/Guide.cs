@@ -21,7 +21,7 @@ namespace VampireSpawn.Core
             if (id == "place") return b.Phase == Phase.Deploy && !b.Reinforcing;
             if (b.Phase != Phase.Player) return false;
             var sel = s.SelectedUnit;
-            var prey = s.Moon() is MoonMark m && m.Target.HasValue && !m.Safe;
+            var prey = s.Moon() is MoonMark m && m.Target.HasValue;
             switch (id)
             {
                 case "select": return sel == null && b.Allies.Any(u => !u.Acted);

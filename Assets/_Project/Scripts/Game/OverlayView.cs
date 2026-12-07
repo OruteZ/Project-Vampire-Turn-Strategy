@@ -36,7 +36,6 @@ namespace VampireSpawn.Game
             [Mark.Mend] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.TrapSpot] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.Sel] = S(Ally, 0f, Ally, 1f, R - 3f, 3f),
-            [Mark.MarkZone] = S(MoonBlood, 0.05f, MoonBlood, 1f, R - 2f, 1f),
             [Mark.Target] = S(Enemy, 0f, Enemy, 1f, R - 1.5f, 3f),
             [Mark.Hold] = S(Screens.Ui.Candle, 0.12f, Screens.Ui.Candle, 1f, R - 1f, 2f),
             [Mark.Goal] = S(Ally, 0.12f, Ally, 1f, R - 1f, 2f),
@@ -104,11 +103,6 @@ namespace VampireSpawn.Game
         List<MarkedHex> marks;
         MoonMark moon;
 
-        // battle-hud.md 3-7 1 (#154): when the target steps somewhere safe its line shrinks away and a ring spreads on it.
-        const float LineOff = 0.5f;
-        float lineOffAt = -1f;
-        Hex lineFrom, lineTo;
-        bool threatened;
         RegionOutline range;
 
         public void Show(BattleSession session, Hex? drop = null)
@@ -118,34 +112,9 @@ namespace VampireSpawn.Game
             marks = session.Overlay();
             board.ShowTraps(session.Battle.Traps.Select(t => t.Pos));
             moon = session.Moon();
-            var nowThreat = moon != null && moon.Target.HasValue && !moon.Safe;
-            if (threatened && moon != null && moon.Safe && moon.Target is Hex to)
-            {
-                lineOffAt = Time.unscaledTime;
-                lineFrom = moon.Vampire;
-                lineTo = to;
-            }
-            else if (nowThreat) lineOffAt = -1f;
-            threatened = nowThreat;
             if (range == null) range = RegionOutline.Create(board, "AttackRange", session.RangeCells(), RegionOutline.Look.Flow, Enemy);
             else range.Show(board, session.RangeCells());
             Draw();
-        }
-
-        void Update()
-        {
-            if (lineOffAt >= 0f && last != null) Draw();
-        }
-
-        void LineOffFx()
-        {
-            if (lineOffAt < 0f) return;
-            var k = (Time.unscaledTime - lineOffAt) / LineOff;
-            if (k >= 1f) { lineOffAt = -1f; return; }
-            var e = 1f - (1f - k) * (1f - k);
-            var a = Center(lineFrom);
-            if (e < 0.98f) lines.Dashed(a, Vector3.Lerp(a, Center(lineTo), 1f - e), 2f * Scale, Screens.Ui.Alpha(MoonBlood, 1f - e), 4f * Scale, 4f * Scale);
-            Hexagon(Center(lineTo), S(Ally, 0f, Ally, 1f - e, R * (1f + 0.4f * e), 2f));
         }
 
         // Hover redraws the marks of the last Show: during playback the model is already at the turn's end (#125, #126).
@@ -168,8 +137,7 @@ namespace VampireSpawn.Game
                 zones[z] = RegionOutline.Create(board, z + "Zone", cells, RegionOutline.Look.Solid, Ally);
             }
             for (var i = shown; i < icons.Count; i++) icons[i].enabled = false;
-            if (moon != null && moon.Target is Hex t && !moon.Safe) lines.Dashed(Center(moon.Vampire), Center(t), 2f * Scale, MoonBlood, 4f * Scale, 4f * Scale);
-            LineOffFx();
+            if (moon?.Target is Hex t) lines.Dashed(Center(moon.Vampire), Center(t), 2f * Scale, MoonBlood, 4f * Scale, 4f * Scale);
             // ui-style.md 8-2: the way the selected ally would walk to the hovered move cell.
             if (session.MovePath(hover) is List<Hex> path)
                 for (var i = 1; i < path.Count; i++)

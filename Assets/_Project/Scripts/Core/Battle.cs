@@ -549,7 +549,6 @@ namespace VampireSpawn.Core
                 Moon--;
                 Emit(BattleEvent.MoonChanged(Moon));
                 Say(new Message("log.rite", Moon, Rules.MoonMax), "h");
-                if (!MoonNext()) EatTarget = null;
             }
             ActAgain(u, Ability.Twice, "log.buryAgain");
             return Done();
@@ -782,12 +781,6 @@ namespace VampireSpawn.Core
 
         void Kill(Unit u, Unit killer, DeathCause cause)
         {
-            Fall(u, killer, cause);
-            FixEatTarget();
-        }
-
-        void Fall(Unit u, Unit killer, DeathCause cause)
-        {
             units.Remove(u);
             if (u.Wolf) SetWolf(u, false);
             Moon = Math.Min(Rules.MoonMax, Moon + 1);
@@ -815,7 +808,7 @@ namespace VampireSpawn.Core
             }
             Stats.Lost++;
             if (!killer.IsUndead) { Say(new Message("log.diedToMinion", u.Name), "sys"); return; }
-            if (Board.Lit(u.Pos)) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
+            if (Board.Lit(u.Pos) && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
             var corpse = new Corpse
             {
                 Id = nextId++, Pos = u.Pos, Name = u.Name, Type = u.Type, Glyph = u.Glyph,

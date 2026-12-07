@@ -118,12 +118,10 @@ namespace StagePlay
                 }
                 if (u.Has(Ability.Lamp))
                 {
-                    // Light the marked prey if it can be reached, else the spot next to the most allies.
-                    var spots = b.Board.Neighbors(u.Pos).Where(h => b.CanLamp(u, h)).ToList();
-                    var marked = b.EatTarget is int mk ? b.Find(mk) : null;
-                    var best = spots.OrderBy(h => marked != null && Hex.Distance(h, marked.Pos) <= Battle.LampRadius ? 0 : 1)
-                        .ThenByDescending(h => b.Allies.Count(a => Hex.Distance(a.Pos, h) <= Battle.LampRadius)).Select(h => (Hex?)h).FirstOrDefault();
-                    if (best.HasValue) { var s = $"l {u.Id} {best.Value.Col},{best.Value.Row}"; if (marked != null) acts.Insert(0, s); else acts.Add(s); }
+                    // The spot next to the most allies.
+                    var best = b.Board.Neighbors(u.Pos).Where(h => b.CanLamp(u, h))
+                        .OrderByDescending(h => b.Allies.Count(a => Hex.Distance(a.Pos, h) <= Battle.LampRadius)).Select(h => (Hex?)h).FirstOrDefault();
+                    if (best.HasValue) acts.Add($"l {u.Id} {best.Value.Col},{best.Value.Row}");
                 }
                 if (u.Has(Ability.Mound))
                 {
@@ -162,15 +160,11 @@ namespace StagePlay
                 }
             }
             s -= 12 * b.Corpses.Count;
-            if (b.EatTarget is int eat && b.Find(eat) is Unit prey && b.Vampire is Unit v)
-            {
-                var d = Hex.Distance(v.Pos, prey.Pos);
-                var safe = d >= GameData.Current.Rules.EatRange && prey.Mov >= 1;
-                if (!safe) s -= PopOf(prey) * 10;
-            }
+            if (b.EatTarget is int eat && b.Find(eat) is Unit prey) s -= PopOf(prey) * 10;
             if (b.Stage.Goal == Goal.Boss)
             {
-                var foes = b.Enemies.Where(e => !e.Asleep).ToList();
+                // A vampire walled into its crypt is no one to walk toward yet.
+                var foes = b.Enemies.Where(e => !e.Asleep && (e.Role != Role.Vampire || b.Board.Neighbors(e.Pos).Any(b.Board.Walkable))).ToList();
                 if (foes.Count > 0) s -= 0.15 * b.Allies.Sum(a => foes.Min(e => Hex.Distance(a.Pos, e.Pos)));
             }
             // A door that opens when someone reaches a hex: lean toward it, or the bot never finds the boss behind it.
