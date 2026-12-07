@@ -63,10 +63,9 @@ namespace VampireSpawn.Editor
                 Point(region, "Marker", CampaignMapLayout.MarkerLift);
                 Point(region, "Brazier", Vector3.zero);
                 var view = Point(region, "View", CampaignMapLayout.ViewLift);
-                if (CampNav.FaceOf(i) == CampFace.Road && region.Find("Fog") == null)
-                    Fog(fog, region, "Fog", CampaignMapLayout.FogAbove, CampaignMapLayout.RoadFog);
                 if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(CampNav.FaceOf(i)));
             }
+            FogCells(fog, root, spots);
             Wide(root, cams, "Shot Road", "Road Regions", CampaignMapLayout.Road, i => CampNav.FaceOf(i) == CampFace.Road);
             Wide(root, cams, "Shot Castle", "Castle Regions", CampaignMapLayout.Castle, i => CampNav.FaceOf(i) == CampFace.Castle);
 
@@ -146,6 +145,28 @@ namespace VampireSpawn.Editor
             composer.Damping = Vector2.zero;
             cam.enabled = false;
             return cam;
+        }
+
+        // 6-1-2: every grid cell joins its nearest road stage, so the locked ground between stages reads as one cover.
+        static void FogCells(GameObject prefab, Transform root, MapSpot[] spots)
+        {
+            var road = Enumerable.Range(0, spots.Length).Where(i => CampNav.FaceOf(i) == CampFace.Road).ToArray();
+            if (road.Any(i => root.Find("Region " + spots[i].Stage + "/Fog") != null)) return;
+            float Flat(float x, float z, int i) => new Vector2(x - spots[i].At.x, z - spots[i].At.z).magnitude;
+            void Cell(int i, float x, float z)
+            {
+                var cells = Point(root.Find("Region " + spots[i].Stage), "Fog", CampaignMapLayout.FogAbove);
+                var at = cells.InverseTransformPoint(new Vector3(x, cells.position.y, z));
+                Fog(prefab, cells, "Cell " + cells.childCount, at, CampaignMapLayout.RoadFog);
+            }
+            foreach (var i in road) Cell(i, spots[i].At.x, spots[i].At.z);
+            float step = CampaignMapLayout.FogCellStep, reach = CampaignMapLayout.FogReach;
+            for (var x = road.Min(i => spots[i].At.x) - reach; x <= road.Max(i => spots[i].At.x) + reach; x += step)
+            for (var z = road.Min(i => spots[i].At.z) - reach; z <= road.Max(i => spots[i].At.z) + reach; z += step)
+            {
+                var own = road.OrderBy(i => Flat(x, z, i)).First();
+                if (Flat(x, z, own) <= reach && !road.Any(j => j < own && Flat(x, z, j) < CampaignMapLayout.FogClear)) Cell(own, x, z);
+            }
         }
 
         static void Fog(GameObject prefab, Transform parent, string name, Vector3 local, Vector3 scale)

@@ -41,11 +41,13 @@ namespace VampireSpawn.Game
             Castle = new MapShot(52f, 229f, 40f, 85f), CastleStage = new MapShot(52f, 229f, 40f, 32f), Camp = new MapShot(16f, 222f, 45f, 22f);
 
         public const string FogPrefab = "Assets/Synty/PolygonDarkFantasy/Prefabs/FX/FX_Fog_01.prefab";
-        public static readonly Vector3 FogAbove = new Vector3(0f, 0.5f, 0f), RoadFog = new Vector3(0.4f, 0.25f, 0.4f),
+        public static readonly Vector3 FogAbove = new Vector3(0f, 0.5f, 0f), RoadFog = new Vector3(0.45f, 0.25f, 0.45f),
             CathedralFogAt = new Vector3(0f, 0f, -21f), CathedralFogScale = new Vector3(0.9f, 0.25f, 1.25f);
         public static readonly float[] CathedralFogLayers = { 1f, 7f, 13f, 19f, 25f, 31f, 37f };
-        // The World scene's ground fog FX_Fog_01 (1) tint; alpha 0.7 because the prefab's 0.19 let buildings show through (desk 167-8).
-        public static readonly Color FogColor = new Color(0.33f, 0.192f, 0.192f, 0.7f);
+        // Half the World scene's ground fog FX_Fog_01 (1) tint (stacked at alpha 0.7 it read brighter than the ground fog); 0.19 alpha let buildings show through (desk 167-8).
+        public static readonly Color FogColor = new Color(0.165f, 0.096f, 0.096f, 0.7f);
+        // Grid cells spread a locked stage's fog over the ground nearest it; none within FogClear of an earlier stage, which may be open.
+        public const float FogCellStep = 12f, FogReach = 20f, FogClear = 12f;
         // Stage 10's index: the cathedral stays fogged while stage 10 is locked.
         public const int CathedralFogStage = 9;
         public const float FogLiftDelay = 0.6f, FogLiftSpeed = 8f;
