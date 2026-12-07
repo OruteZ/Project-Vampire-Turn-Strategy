@@ -240,14 +240,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 3991484035113
-    m_Localized: The full moon is up. With no one in reach, {0} advances, starving.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 3991484035114
-    m_Localized: The full moon approaches. Next enemy turn, {0} will hunt {1}. Move
-      them out of range or into the light, or mercy kill them, and the drain fails.
+    m_Localized: The moon is full. {0} marks {1}. Next enemy turn it is drained wherever
+      it stands. Fell it yourself first and the drain fails, and the vampire rests
+      that turn.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -271,23 +267,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 3991484035119
-    m_Localized: the target is already gone
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 3991484035120
-    m_Localized: '{0} stands in the light'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 3991484035121
-    m_Localized: '{0} is out of reach'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 3991484035122
-    m_Localized: The full moon rises, but {0}. The drain fails. {1} lunges, starving.
+    m_Localized: The full moon rises, but the prey is already gone. The drain fails.
+      {0} rests this turn.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -344,22 +326,12 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 3991484035133
-    m_Localized: Moon Next Turn
+    m_Localized: Drain Next Turn
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 3991484035134
-    m_Localized: "Full Moon \xB7 Starving"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 3991484035135
-    m_Localized: "Target \xB7 Safe for Now"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 3991484035136
-    m_Localized: Full Moon Target
+    m_Localized: Drain Fails Next Turn
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1107,31 +1079,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841265
-    m_Localized: Full-moon target. If it is within {0} hexes of the vampire and out
-      of the light on the next enemy turn, it is devoured and rises as spawn. Move
-      it out of range, stand it in light, or mercy-kill it to make the drain fail.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841266
     m_Localized: It is safe where it stands.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841267
-    m_Localized: In light. Cannot be drained and does not rise if it falls.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841268
     m_Localized: In the coffin. Wakes when the Moon reaches {0} (now {1}).
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841269
-    m_Localized: The full moon rises next enemy turn. If it devours its target it
-      does not move that turn. If it misses, it attacks as usual.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1182,10 +1136,10 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846568841279
     m_Localized: Sleeps in its coffin until the Moon reaches {0}. Cannot be attacked
-      while asleep. Once awake it moves and attacks normally. On the enemy turn the
-      Moon reaches {1}, it does not move and devours its chosen target if it is within
-      {2} hexes and out of the light (instant kill, restores {3} HP). If there is
-      no target or it got away, the drain fails and it moves and attacks as usual.
+      while asleep. Once awake it moves and attacks normally. At Moon {1} it marks
+      the nearest unlit ally in place of its attack, and on the next enemy turn devours
+      it wherever it stands (instant kill, restores {2} HP, any excess raises its
+      max HP). If the prey is already dead, the drain fails and it rests that turn.
       Either way, the moon sets.
     m_Metadata:
       m_Items:
@@ -1211,37 +1165,6 @@ MonoBehaviour:
   - m_Id: 9846568841283
     m_Localized: '<b>Moon</b>: Fills by 1 for each unit that dies (ally or enemy).
       At {0} the moon is full.'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841284
-    m_Localized: '<b>Full-moon target</b>: If the next enemy turn brings the full
-      moon, the nearest ally within {0} hexes of the vampire and out of the light
-      becomes its target at the start of the ally turn, and the target does not change.
-      If no one is in range then, there is no target, the moon stays full, and the
-      vampire advances as usual.'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841285
-    m_Localized: '<b>Full-moon drain</b>: On the full-moon turn the vampire does
-      not move, and devours its target if it is still within {0} hexes and out of
-      the light. If the target is out of range, in light, or already dead, the drain
-      fails and the vampire moves and attacks as usual. Either way, the Moon returns
-      to 0.'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841286
-    m_Localized: '<b>Attack an ally</b>: You may attack an ally within attack range.
-      An ally felled this way rests without rising. Felling the full-moon target
-      also makes the drain fail.'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841287
-    m_Localized: '<b>Light</b>: Bonfire hexes, the hexes around them, and hexes in
-      sunlight. Allies in light cannot be targeted and do not rise if they fall.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1542,12 +1465,8 @@ MonoBehaviour:
     m_Localized: "Full-moon target \xB7 drained next enemy turn"
     m_Metadata:
       m_Items: []
-  - m_Id: 51181384429568
-    m_Localized: safe for now
-    m_Metadata:
-      m_Items: []
   - m_Id: 51181384429569
-    m_Localized: "In light \xB7 cannot be targeted"
+    m_Localized: "In light \xB7 marked last"
     m_Metadata:
       m_Items: []
   - m_Id: 51181384429570
@@ -1758,7 +1677,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736848
-    m_Localized: Never chosen as the full moon's prey
+    m_Localized: Marked last as the full moon's prey
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736849
@@ -2691,8 +2610,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701920
-    m_Localized: <b>Never chosen as the full moon's prey.</b> Other attacks hit as
-      usual.
+    m_Localized: <b>Never marked as the full moon's prey while any other ally stands
+      out of the light.</b> Other attacks hit as usual.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701921
@@ -2702,8 +2621,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5253301473701922
-    m_Localized: Each burial <b>lowers the Moon by 1</b>. If that breaks the full
-      moon, its prey is released.
+    m_Localized: Each burial <b>lowers the Moon by 1</b>. A mark already made still
+      holds.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701923
@@ -2756,26 +2675,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701933
-    m_Localized: Next enemy phase the vampire drains and kills it. It escapes by
-      standing on a lit hex or more than {0} hexes from the vampire.
+    m_Localized: Next enemy phase the vampire drains and kills it wherever it stands;
+      even on a lit hex it leaves a body. Fell it with an ally's attack first and
+      it rests without a body, and the drain fails.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 5253301473701934
-    m_Localized: Safe for Now
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701935
-    m_Localized: Staying where it is, it escapes this bite.
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701936
     m_Localized: In the Light
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896192
-    m_Localized: Cannot be chosen as prey. If it falls here it leaves no body and
-      does not rise.
+    m_Localized: Marked as prey only when no ally stands out of the light. If it
+      falls to an attack here it leaves no body and does not rise. A drain leaves
+      a body even here.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896193
@@ -2828,7 +2741,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301477896204
     m_Localized: Allies it kills leave a body that <b>rises as spawn next enemy phase</b>,
-      unless they fall on a lit hex. Takes extra damage from silver.
+      unless they fall to an attack on a lit hex (a drain leaves a body even there).
+      Takes extra damage from silver.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896205
@@ -2857,8 +2771,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896210
-    m_Localized: At Moon <b>{0}</b> it marks one unlit ally within <b>{1} hexes</b>
-      and drains it next enemy phase, restoring <b>{2}</b> HP.
+    m_Localized: At Moon <b>{0}</b> it marks the nearest unlit ally in place of its
+      attack, and next enemy phase drains it <b>wherever it stands</b>, restoring
+      <b>{1}</b> HP; any excess raises its max HP. If the prey dies first, it rests
+      that phase.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2964,8 +2880,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366216
-    m_Localized: On the ally turn before the full moon, the nearest unlit ally within
-      {0} hexes of the vampire is marked, and the mark holds.
+    m_Localized: At Moon {0} the vampire, in place of its attack, marks the nearest
+      ally out of the light; a lit ally only when no one else is left. The mark holds.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366217
@@ -2973,8 +2889,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366218
-    m_Localized: On the full-moon turn the target is devoured if still unlit within
-      {0} hexes; either way the Moon returns to 0.
+    m_Localized: Next enemy turn the prey is devoured wherever it stands and leaves
+      a body even in light. The vampire heals, and any excess raises its max HP.
+      The Moon returns to 0.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366219
@@ -2982,8 +2899,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366220
-    m_Localized: An ally you fell yourself rests without rising; felling the prey
-      also foils the drain.
+    m_Localized: An ally you fell yourself rests without a body. If it was the prey,
+      the drain fails and the vampire rests that turn.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366221
@@ -2992,7 +2909,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100538560512
     m_Localized: Bonfire hexes, their neighbours and sunlit hexes. Allies in light
-      are never marked and do not rise.
+      do not rise if they fall to an attack, and are marked last.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100538560513
@@ -3422,7 +3339,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258213
-    m_Localized: Never chosen as the full moon's prey
+    m_Localized: Marked last as the full moon's prey
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258214
@@ -3446,7 +3363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258219
-    m_Localized: Never chosen as the full moon's prey
+    m_Localized: Marked last as the full moon's prey
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258220
@@ -3498,8 +3415,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258231
     m_Localized: Set a lamp on an <b>adjacent hex</b>; it and hexes within <b>{0}</b>
-      become lit (no bodies, no feeding). Lasts the battle. <b>{1}</b> per battle.
-      Uses the action.
+      become lit (no bodies from attacks, marked last as prey). Lasts the battle.
+      <b>{1}</b> per battle. Uses the action.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258232
@@ -3818,6 +3735,28 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
+  - m_Id: 11341273583382528
+    m_Localized: Marks Prey Next Turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519872
+    m_Localized: Trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519873
+    m_Localized: The Trial Crypt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519874
+    m_Localized: A vampire sleeps in the crypt at the centre. Its minions come by
+      the west, north and east roads. Fell twelve and the crypt doors open. A battle
+      to try the new feeding rule.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519875
+    m_Localized: Vampire of the Crypt
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -3870,15 +3809,11 @@ MonoBehaviour:
         - id: 3991484035110
         - id: 3991484035111
         - id: 3991484035112
-        - id: 3991484035113
         - id: 3991484035114
         - id: 3991484035115
         - id: 3991484035116
         - id: 3991484035117
         - id: 3991484035118
-        - id: 3991484035119
-        - id: 3991484035120
-        - id: 3991484035121
         - id: 3991484035122
         - id: 3991484035123
         - id: 3991484035124
@@ -3891,8 +3826,6 @@ MonoBehaviour:
         - id: 3991484035132
         - id: 3991484035133
         - id: 3991484035134
-        - id: 3991484035135
-        - id: 3991484035136
         - id: 3991484035137
         - id: 3991484035138
         - id: 3991484035139
@@ -4037,11 +3970,8 @@ MonoBehaviour:
         - id: 9846568841262
         - id: 9846568841263
         - id: 9846568841264
-        - id: 9846568841265
         - id: 9846568841266
-        - id: 9846568841267
         - id: 9846568841268
-        - id: 9846568841269
         - id: 9846568841270
         - id: 9846568841271
         - id: 9846568841272
@@ -4056,10 +3986,6 @@ MonoBehaviour:
         - id: 9846568841281
         - id: 9846568841282
         - id: 9846568841283
-        - id: 9846568841284
-        - id: 9846568841285
-        - id: 9846568841286
-        - id: 9846568841287
         - id: 9846568841288
         - id: 9846568841290
         - id: 9846568841291

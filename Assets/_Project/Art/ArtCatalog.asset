@@ -68,6 +68,7 @@ MonoBehaviour:
   - {fileID: 6280699926376339287, guid: dd2f6566da45d324bb0decffa05755cb, type: 3}
   - {fileID: 4700425920014832695, guid: 665613cebfef0634cb61b7cae25281bc, type: 3}
   - {fileID: 2322592522948632405, guid: 18c07556c77fd4f46a353e8b85872660, type: 3}
+  - {fileID: 2680567381820847526, guid: a10e9c6bc5b78344e9d518b8884b60d9, type: 3}
   allyLooks:
   - {fileID: 11400000, guid: 7f5413a4c00440d48a8145a5224ad24a, type: 2}
   - {fileID: 11400000, guid: 9f9bd31ff4586394ea905716c8df4be9, type: 2}

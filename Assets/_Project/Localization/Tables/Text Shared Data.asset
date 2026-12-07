@@ -191,10 +191,6 @@ MonoBehaviour:
     m_Key: log.rose
     m_Metadata:
       m_Items: []
-  - m_Id: 3991484035113
-    m_Key: log.moonNoTarget
-    m_Metadata:
-      m_Items: []
   - m_Id: 3991484035114
     m_Key: log.moonTarget
     m_Metadata:
@@ -213,18 +209,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3991484035118
     m_Key: log.moonSet
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3991484035119
-    m_Key: why.gone
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3991484035120
-    m_Key: why.lit
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3991484035121
-    m_Key: why.far
     m_Metadata:
       m_Items: []
   - m_Id: 3991484035122
@@ -277,14 +261,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3991484035134
     m_Key: moon.starving
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3991484035135
-    m_Key: moon.safe
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3991484035136
-    m_Key: moon.target
     m_Metadata:
       m_Items: []
   - m_Id: 3991484035137
@@ -863,24 +839,12 @@ MonoBehaviour:
     m_Key: unit.card.rng
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841265
-    m_Key: unit.card.target
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841266
     m_Key: unit.card.safeNow
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841267
-    m_Key: unit.card.inLight
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841268
     m_Key: unit.card.coffin
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841269
-    m_Key: unit.card.moonNext
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841270
@@ -937,22 +901,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841283
     m_Key: battle.rule.moon
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841284
-    m_Key: battle.rule.target
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841285
-    m_Key: battle.rule.drain
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841286
-    m_Key: battle.rule.exec
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841287
-    m_Key: battle.rule.light
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841288
@@ -1185,10 +1133,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51181313126400
     m_Key: hud.warn.target
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51181384429568
-    m_Key: hud.warn.safeNow
     m_Metadata:
       m_Items: []
   - m_Id: 51181384429569
@@ -2311,14 +2255,6 @@ MonoBehaviour:
     m_Key: state.target.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701934
-    m_Key: state.safe
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701935
-    m_Key: state.safe.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701936
     m_Key: state.lit
     m_Metadata:
@@ -3265,6 +3201,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9403619073650690
     m_Key: settings.sfxTip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273583382528
+    m_Key: moon.marking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519872
+    m_Key: stage.trial.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519873
+    m_Key: stage.trial.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519874
+    m_Key: stage.trial.brief
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11341273629519875
+    m_Key: stage.trial.boss
     m_Metadata:
       m_Items: []
   m_Metadata:
