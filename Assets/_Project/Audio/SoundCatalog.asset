@@ -19,6 +19,7 @@ MonoBehaviour:
     ui: {fileID: -3630945648330271275, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
     battle: {fileID: -5514539497794593281, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
     units: {fileID: 6636072842236013407, guid: 16a5ef3b47a4bc042821d332bd5f93e1, type: 2}
+  effectsCutoffHz: 4000
   menuMusic:
     clip: {fileID: 0}
     volume: 1
@@ -50,7 +51,7 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: c230389cdba1a4d47bda71c4d0e2b6f9, type: 3}
     volume: 0.8
   place:
-    clip: {fileID: 8300000, guid: b7cd703bfb101f4489fce92b8bbf68e1, type: 3}
+    clip: {fileID: 8300000, guid: 1d0b2aa3a7eec4e4d806a8a551586703, type: 3}
     volume: 0.8
   purchase:
     clip: {fileID: 8300000, guid: c0bab065919cfed46a8a238b32542c5c, type: 3}
@@ -99,8 +100,8 @@ MonoBehaviour:
     volume: 0.8
   unitDefault:
     attack:
-      clip: {fileID: 8300000, guid: b065b6b7d884fee40a1268e5873983a8, type: 3}
-      volume: 0.8
+      clip: {fileID: 8300000, guid: 76b75a70a2b3818418974bc4078e575d, type: 3}
+      volume: 1
     hurt:
       clip: {fileID: 8300000, guid: 896d7836cdbd62548bf93e9e335163cf, type: 3}
       volume: 0.8
@@ -110,6 +111,9 @@ MonoBehaviour:
     step:
       clip: {fileID: 8300000, guid: 6e1cea405f4a4f749a4c57cc978304d0, type: 3}
       volume: 0.35
+    impact:
+      clip: {fileID: 8300000, guid: b065b6b7d884fee40a1268e5873983a8, type: 3}
+      volume: 0.8
   spawn:
     attack:
       clip: {fileID: 8300000, guid: ac0f74a56fa188e488fb7c9a1de44e0a, type: 3}
@@ -121,5 +125,8 @@ MonoBehaviour:
       clip: {fileID: 0}
       volume: 1
     step:
+      clip: {fileID: 0}
+      volume: 1
+    impact:
       clip: {fileID: 0}
       volume: 1
