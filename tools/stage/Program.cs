@@ -115,9 +115,9 @@ namespace StagePlay
                             var rs = Enumerable.Range(1, seeds).Select(seed => Mc.Play(s, up, f, seed, samples)).ToList();
                             var wins = rs.Where(r => r.Won).ToList();
                             Console.WriteLine($"{s.Id}	{(f == null ? "sample" : string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count())))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
-                            if (save != null && wins.Count > 0)
+                            if (save != null)
                             {
-                                var w = wins.OrderBy(r => r.Lost).First();
+                                var w = wins.Count > 0 ? wins.OrderBy(r => r.Lost).First() : rs[0]; // no win: the first game, to see where it stuck
                                 var form = f ?? s.Sample;
                                 File.WriteAllText(SessionPath(save + s.Id), $"{s.Id}|{string.Join(" ", form.Select(p => $"{p.Kind}@{p.Col},{p.Row}"))}|{(up == null ? "" : string.Join(",", up))}\n{string.Join("; ", w.Log)}\n");
                             }

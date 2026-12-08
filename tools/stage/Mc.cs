@@ -87,7 +87,12 @@ namespace StagePlay
                 {
                     var reach = b.Reach(u).Keys.ToList();
                     var dest = b.Stage.Spots.OrderBy(h => Hex.Distance(u.Pos, h)).First();
-                    var to = rng.Next(3) == 0 ? reach[rng.Next(reach.Count)] : reach.OrderBy(h => Hex.Distance(h, dest)).First();
+                    // A person keeps the guide out of reach of the next enemy phase; without this the guide walks ahead of its guards and dies two turns later.
+                    int Gap(Hex h) => b.Enemies.Select(e => Hex.Distance(h, e.Pos) - (e.Stance == Stance.Hold ? 0 : e.Mov) - b.Range(e, e.Pos)).DefaultIfEmpty(9).Min();
+                    var safe = reach.Where(h => Gap(h) > 0).ToList();
+                    if (safe.Count == 0) safe.Add(reach.OrderByDescending(Gap).First());
+                    var way = Walk(b, b.Stage.Spots);
+                    var to = rng.Next(3) == 0 ? safe[rng.Next(safe.Count)] : safe.OrderBy(h => way.TryGetValue(h, out var d) ? d : 99).First();
                     if (to != u.Pos) Do($"m {u.Id} {to.Col},{to.Row}");
                     continue;
                 }
@@ -136,6 +141,29 @@ namespace StagePlay
             return plan;
         }
 
+        // Walking distance to the nearest foe (straight-line distance parks the bot under a wall). A boulder, keg or fence in the way costs 3, so breaking it shortens the way.
+        static Dictionary<Hex, int> Walk(Battle b, IEnumerable<Hex> from)
+        {
+            var dist = new Dictionary<Hex, int>();
+            var q = new Queue<Hex>();
+            foreach (var h in from) { dist[h] = 0; q.Enqueue(h); }
+            while (q.Count > 0)
+            {
+                var h = q.Dequeue();
+                var d = dist[h];
+                foreach (var n in b.Board.Neighbors(h))
+                {
+                    var t = b.Board.At(n);
+                    if (t == Terrain.Rock || t == Terrain.Gap) continue;
+                    var nd = d + (t >= Terrain.Boulder ? 3 : 1);
+                    if (dist.TryGetValue(n, out var old) && old <= nd) continue;
+                    dist[n] = nd;
+                    q.Enqueue(n);
+                }
+            }
+            return dist;
+        }
+
         static int PopOf(Unit u) => GameData.Current.Types.FirstOrDefault(t => t.Key == u.Type)?.Pop ?? 3;
 
         static double Score(Battle b)
@@ -153,7 +181,7 @@ namespace StagePlay
                 }
                 else if (u.Role == Role.Escort)
                 {
-                    s += 30.0 * u.Hp / u.MaxHp - 4 * b.Stage.Spots.Min(h => Hex.Distance(u.Pos, h));
+                    s += 30.0 * u.Hp / u.MaxHp - 4 * (Walk(b, b.Stage.Spots).TryGetValue(u.Pos, out var left) ? left : 99);
                 }
                 else
                 {
@@ -161,12 +189,20 @@ namespace StagePlay
                 }
             }
             s -= 12 * b.Corpses.Count;
-            if (b.EatTarget is int eat && b.Find(eat) is Unit prey) s -= PopOf(prey) * 10;
-            if (b.Stage.Goal == Goal.Boss)
+            // A marked guide is a lost battle one turn later.
+            if (b.EatTarget is int eat && b.Find(eat) is Unit prey) s -= prey.Role == Role.Escort ? 50000 : PopOf(prey) * 10;
+            if (b.Stage.Goal != Goal.Defense)
             {
-                // A vampire walled into its crypt is no one to walk toward yet.
-                var foes = b.Enemies.Where(e => !e.Asleep && (e.Role != Role.Vampire || b.Board.Neighbors(e.Pos).Any(b.Board.Walkable))).ToList();
-                if (foes.Count > 0) s -= 0.15 * b.Allies.Sum(a => foes.Min(e => Hex.Distance(a.Pos, e.Pos)));
+                // A vampire walled into its crypt or behind a door that has not opened is no one to walk toward yet.
+                var shut = b.Stage.Doors.Any(d => d.Hexes.Any(h => b.Board.At(h) == Terrain.Rock));
+                var foes = b.Enemies.Where(e => !e.Asleep && (e.Role != Role.Vampire || !shut && b.Board.Neighbors(e.Pos).Any(b.Board.Walkable))).ToList();
+                // When everyone left stands still (held posts), nothing comes to the bot: walking in has to outweigh the first hits taken.
+                var still = foes.All(e => e.Role == Role.Vampire || e.Stance != Stance.Charge);
+                if (foes.Count > 0)
+                {
+                    var walk = Walk(b, foes.Select(e => e.Pos));
+                    s -= (still ? 3.0 : 0.15) * b.Allies.Sum(a => walk.TryGetValue(a.Pos, out var d) ? d : 30);
+                }
             }
             // A door that opens when someone reaches a hex: lean toward it, or the bot never finds the boss behind it.
             foreach (var t in b.Stage.Triggers.Where(t => t.Kind == TriggerKind.Reach && !b.Fired(t.Id) && t.Hexes.Length > 0))
