@@ -6,7 +6,7 @@
 - 코드: Assets/_Project/Scripts/Game/Audio/ (재생), Core/BattleEvent.cs (`BannerKind`·`PopupKind`)
 - 구현 기록: docs/dev/sound.md
 - 데이터: Assets/_Project/Audio/SoundCatalog.asset (ArtCatalog.sound 에 걸려 있음), UnitLook.sounds, Mixer.mixer. 손본 소리(자르기·어둡게)는 Audio/Edited. 사운드 파일도 Assets/_Project/Audio/ 아래에 둔다 (팩은 모두 Packs/<팩>: 400 Sounds Pack·Free Pack·Free UI Click Sound Effects Pack·Shapeforms CASSETTE·UI SFX Mega Pack. 팩은 .gitignore 하지 않고 커밋한다)
-- 메타데이터: `py tools/audio/scan.py` (약 50초) → `tools/audio/sounds.tsv`(측정, 통째로 다시 씀)·`tools/audio/tags.tsv`(재질·동작·강도)·`docs/_temp/sound-meta-176/browse.html`(찾아보기, git 밖). 한 파일 공진 진단은 `--diagnose <wav>`, 자체 검사는 `--selftest`. 팩을 넣거나 칸을 바꾸면 다시 돌려 커밋한다
+- 메타데이터: `py tools/audio/scan.py` (약 50초) → `tools/audio/sounds.tsv`(측정, 통째로 다시 씀)·`tools/audio/tags.tsv`(재질·동작·강도)·`docs/_temp/sound-meta-176/browse.html`(찾아보기, git 밖). 한 파일 공진 진단은 `--diagnose <wav>`, 자체 검사는 `--selftest`. 팩을 넣거나 칸을 바꾸면 다시 돌려 커밋한다. 사운드를 찾을 때의 순서는 `sound-catalog` 스킬
 
 ## 결정
 | 결정 | 상태(시험 중/확정 후보) | 날짜 | 출처(이슈·사용자 원문) |
@@ -18,6 +18,7 @@
 | 사운드 메타데이터는 저장소 TSV 두 장(측정표·태그표)에 둔다. Unity 에셋 라벨은 쓰지 않는다 | 시험 중 | 2026-12-08 | #176 "추천안대로 진행" (기획안 7-1) |
 | 사람 태그는 이름 낱말 추정 + 지금 쓰는 소리·고를 후보만 손으로. 고친 줄은 `by` 를 `사람` 으로 하면 측정기가 덮어쓰지 않는다 | 시험 중 | 2026-12-08 | #176 "추천안대로 진행" (기획안 7-2) |
 | 측정기는 보고만. 경고 걸린 지금 쓰는 소리만 Audio/Edited 에 손본 복사본을 만든다, 원본 팩은 그대로 | 시험 중 | 2026-12-08 | #176 "추천안대로 진행" (기획안 7-3) |
+| 사운드를 찾을 때는 항상 측정표·태그표를 먼저 본다 (`sound-catalog` 스킬). 폴더를 뒤지거나 이름으로 짐작하지 않는다 | 시험 중 | 2026-12-08 | #176 "사운드를 탐색할때 항상 이 카탈로그를 참조하도록 스킬 작성해줘" |
 | 원본 재배포만 막는 무료 팩(400 Sounds Pack)은 git 에 올린다 (Assets/_Project/Audio/Packs/). Asset Store 팩은 UPackage 로 git 밖 | 시험 중 | 2026-11-10 | #105 "깃에 넣은건 정확히는 배포가 아니지" |
 
 ## 맡길 때
