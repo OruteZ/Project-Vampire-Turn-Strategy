@@ -14,12 +14,21 @@ namespace VampireSpawn.Game
         public bool Empty => clip == null;
     }
 
-    // docs/audio/sounds.md 6. Each UnitLook carries one; an empty slot falls back to SoundCatalog.unitDefault. A hit plays impact and hurt together.
+    // docs/audio/sounds.md 6. Each UnitLook carries one; an empty slot falls back to SoundCatalog.unitDefault. A hit plays attack, impact and hurt as layers, each later by SoundCatalog.hitLayback.
     [Serializable]
     public sealed class UnitSounds
     {
         public Cue attack, hurt, death, step;
         [Tooltip("맞을 때 맞음과 같이 나는 파열음 층. 맞음은 맞는 쪽 몸, 파열음은 때린 순간")] public Cue impact;
+    }
+
+    // Hit layers start this long after the hit event, so swing, impact and body land in that order (docs/audio/sounds.md 1).
+    [Serializable]
+    public sealed class HitLayback
+    {
+        [Range(0f, 300f)] public float attackMs;
+        [Tooltip("whoosh_1 꼭대기가 트리거 뒤 약 80 ms(앞 무음 43 + 어택 37)라 파열음을 거기에 맞춘다")] [Range(0f, 300f)] public float impactMs = 80f;
+        [Tooltip("punch 꼭대기가 클립 안 약 113 ms 라 40 ms 를 더하면 파열음 뒤 약 70 ms 에 몸 소리가 온다")] [Range(0f, 300f)] public float hurtMs = 40f;
     }
 
     // Where each AudioSource goes in SoundCatalog.mixer: Master › Music · Ambience · SFX › UI · Battle · Units.
@@ -53,6 +62,7 @@ namespace VampireSpawn.Game
 
         [Header("유닛 (6)")]
         [Tooltip("UnitLook 의 빈 칸 대신")] public UnitSounds unitDefault;
+        [Tooltip("맞을 때 세 층(공격·파열음·맞음)이 트리거 뒤 각각 얼마나 늦게 나는지. 플레이 중에 바꿔 들어 볼 수 있다")] public HitLayback hitLayback = new HitLayback();
         [Tooltip("시체에서 일어난 아군. 원래 병종 소리 대신")] public UnitSounds spawn;
     }
 }

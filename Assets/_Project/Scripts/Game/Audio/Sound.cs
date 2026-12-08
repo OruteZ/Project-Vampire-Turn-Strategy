@@ -46,6 +46,20 @@ namespace VampireSpawn.Game
             Play(cue, Get().units);
         }
 
+        // ponytail: coroutine timing lands on a frame (about 16 ms off at 60 fps); PlayScheduled on pooled sources if that is audible.
+        public static void Play(UnitSounds own, Func<UnitSounds, Cue> pick, Func<HitLayback, float> delayMs)
+        {
+            var ms = bank != null && bank.hitLayback != null ? delayMs(bank.hitLayback) : 0f;
+            if (ms <= 0f) Play(own, pick);
+            else Get().StartCoroutine(Later(ms / 1000f, () => Play(own, pick)));
+        }
+
+        static IEnumerator Later(float seconds, Action then)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            then();
+        }
+
         // Pass null to fade the music out. The same clip keeps playing across scenes.
         public static void Music(Func<SoundCatalog, Cue> pick) => Swap(Get().music, pick);
 

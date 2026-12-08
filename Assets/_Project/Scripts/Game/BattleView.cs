@@ -177,9 +177,9 @@ namespace VampireSpawn.Game
                     {
                         attacker.Face(target.transform.position);
                         attacker.Trigger("Attack");
-                        Sound.Play(attacker.Sounds, s => s.attack);
+                        Sound.Play(attacker.Sounds, s => s.attack, l => l.attackMs);
                     }
-                    if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact); Sound.Play(target.Sounds, s => s.hurt); }
+                    if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact, l => l.impactMs); Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs); }
                     if (drained == e.UnitId && target != null && attacker != null) GroundFx.Drain(target.transform.position, attacker.transform.position, Wait(DrainSeconds));
                     else if (target != null) HitFx(e, target);
                     drained = null;
