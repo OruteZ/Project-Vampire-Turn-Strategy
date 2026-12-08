@@ -127,3 +127,8 @@
 - 함정: 원정 지도의 하늘·안개·주변광·후처리는 겹쳐 부른 `World.unity` 것이다(활성 씬). `CampaignMapView` 는 안개 끝 거리만 바꾼다. 지도를 밝히려면 Camp 씬 `World Map/Fill Light` 를 고친다. Camp 씬 카메라는 Skybox 로 지워야 세계 씬 하늘이 보인다 (campaign-map.md 7, #152)
 - 함정: 성 안 면은 세계 씬 `Cathedral` 의 렌더러를 높이로 골라 끈다. 고르기는 세계 씬이 불린 때 한 번만 한다. 걷어 낸 채로 다시 고르면 꺼진 렌더러가 목록에서 빠져 길 면에서도 성당이 잘린 채 남는다 (진행 초기화가 이 길을 탄다, #152)
 - 함정: 장 자리의 y 는 그 자리 바닥 높이여야 화로가 뜨거나 묻히지 않는다. 세계 씬에는 콜라이더가 있어 위에서 아래로 광선을 쏴 잰다. 성당 날개 방은 바닥이 3 높고, 무너진 다리는 x 42~62 가 끊겨 있다 (#152)
+- 저장 자리(#177): 파일 층 `Game/CampaignStore.cs` 의 `SaveSlots`(자리 0 = F5 빠른 저장 `quicksave.json`, 1~8 = `save<n>.json`)와 `SlotFile`(줄 값 + 판). 창 줄은 `Screens/SaveRows.cs` 의 순수 함수(`SaveRows.Rows`·`FirstPick`·`Step`, 시험 `SaveRowsTests`), 창은 전투·메인 메뉴가 같이 쓰는 `Screens/SaveWindowView.cs`(`SlotPicker` 가 열린 창·고른 줄·알림), 크기는 `Battle.uss`·`Menu.uss` 의 `.save-window`. 다른 장 저장은 `App.GoBattle(Battle, Message)` 로 넘어가 `BattleFlow.Start` 가 `App.TakeResume` 으로 그 판을 쓴다
+- 함정: 저장 창 줄은 판을 되살리지 않고 파일의 줄 값만 그린다. 망가진 저장은 누를 때(`SlotPicker.Load`) 알게 되고 그 자리를 지운다. 저장을 새로 넣거나 F5·F8 을 바꿀 때 파일을 따로 쓰지 말고 `SaveSlots` 하나로 쓴다
+- 함정: 저장 창이 열린 동안 ↑/↓ 는 창 것이다. `BattleCamera` 는 `BattleFlow.SlotsOpen` 이면 키 이동을 멈춘다(`UnitDetail.IsOpen` 과 같은 자리)
+- 함정: UI 스윕의 저장 창 단계는 `SaveSlots.Folder` 를 임시 폴더로 돌려 9자리를 채우고 끝에 되돌린다. 에디터의 `persistentDataPath` 는 같은 컴퓨터의 작업 트리 에디터가 함께 쓰니 검증으로 진짜 자리에 쓰지 않는다
+- 함정: 메인 메뉴 `App.MenuSel` 은 위에서부터 0 캠페인·1 불러오기·2 데모다(#177 전에는 1 캠페인·0 데모)
