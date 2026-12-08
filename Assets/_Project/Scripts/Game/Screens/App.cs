@@ -63,7 +63,33 @@ namespace VampireSpawn.Game.Screens
             DemoUpgrades = demo ? demoUpgrades : null;
             Formation = formation;
             StartNow = startNow;
+            resume = null;
             SceneManager.LoadScene(BattleScene);
+        }
+
+        static Battle resume;
+        static Message resumeSaid;
+
+        // battle-hud.md 6-5 10: a save of another stage opens that stage's campaign battle on the loaded board.
+        public static void GoBattle(Battle loaded, Message said)
+        {
+            BattleStage = loaded.Stage;
+            Demo = false;
+            DemoUpgrades = null;
+            Formation = null;
+            StartNow = false;
+            resume = loaded;
+            resumeSaid = said;
+            SceneManager.LoadScene(BattleScene);
+        }
+
+        // Taken once, so a later Play started in the Battle scene does not reopen an old save.
+        public static bool TakeResume(out Battle loaded, out Message said)
+        {
+            loaded = resume;
+            said = resumeSaid;
+            resume = null;
+            return loaded != null;
         }
 
         static void UseData(GameDataAsset data)

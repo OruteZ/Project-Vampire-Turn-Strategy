@@ -24,6 +24,8 @@ namespace VampireSpawn.Game.Screens
         string guide;
         float bannerUntil;
         TwoPress arm = new TwoPress();
+        readonly SlotPicker slots = new SlotPicker();
+        static BattleFlow live;
         int? eatBefore;
         Vector2Int fittedSize;
         Stage stage;
@@ -43,6 +45,9 @@ namespace VampireSpawn.Game.Screens
 
         public bool CardOpen => cardAt < cards.Count;
 
+        // BattleCamera leaves the arrow keys to the save and load window (battle-hud.md 6-5 8).
+        public static bool SlotsOpen => live != null && live.slots.Open;
+
         BattleSession Session => input.Session;
         BattleView View => input.battle;
         Campaign Campaign => App.Campaign;
@@ -53,6 +58,7 @@ namespace VampireSpawn.Game.Screens
         void Start()
         {
             App.Ensure(data);
+            live = this;
             Sound.Use(View.board.art.sound);
             doc = ToolkitKit.Document(transform, "Battle (UI Toolkit)", ToolkitKit.Zoomed(View.board.art.panel, HudZoom), View.board.art.battleDocument);
             var root = doc.rootVisualElement;
@@ -99,9 +105,14 @@ namespace VampireSpawn.Game.Screens
                 DetailKind = ShowDetailOf,
                 NextCard = () => NextCard(),
                 CloseGuide = () => { guide = null; RenderBattle(); },
+                OpenSave = () => ShowSlots(SlotWindow.Save),
+                OpenLoad = () => ShowSlots(SlotWindow.Load),
+                CloseSlots = () => ShowSlots(SlotWindow.Closed),
+                PressSlot = PressSlot,
             };
             demo = App.BattleStage == null || App.Demo;
-            StartBattle(App.BattleStage ?? GameData.Stages[0], App.Formation, App.StartNow);
+            if (App.TakeResume(out var loaded, out var said)) Restore(loaded, said);
+            else StartBattle(App.BattleStage ?? GameData.Stages[0], App.Formation, App.StartNow);
             Fx.FadeIn(root);
         }
 
@@ -122,6 +133,7 @@ namespace VampireSpawn.Game.Screens
             Sound.Music(x => x.battleMusic);
             Sound.Ambience(x => x.battleAmbience);
             finished = enemyPlaying = rulesOpen = logOpen = menuOpen = false;
+            slots.Show(SlotWindow.Closed);
             arm = new TwoPress();
             hoverId = hoverCorpse = null;
             hoverArrival = hoverTile = null;
@@ -170,6 +182,46 @@ namespace VampireSpawn.Game.Screens
             input.Act(x => x.Tell(said));
         }
 
+        // battle-hud.md 6-5: opened from the menu window (or by the UI sweep), closed by Esc, the close button or the veil, always back to the board.
+        public void ShowSlots(SlotWindow w)
+        {
+            menuOpen = false;
+            arm = new TwoPress();
+            slots.Show(w);
+            RenderBattle();
+        }
+
+        // 6-5 9, 10: a row press; overwriting and loading over a battle still in play take a second press.
+        void PressSlot(int slot)
+        {
+            if (!slots.Open || View.IsBusy || enemyPlaying) return;
+            slots.Pick = slot;
+            slots.Note = null;
+            if (!slots.CanPress(slot)) { RenderBattle(); return; }
+            if (slots.Window == SlotWindow.Save)
+            {
+                if (!CanSave) return;
+                if (slots.Rows[slot].State != SlotState.Empty && !arm.Press(Arm.Slot, Time.unscaledTime, ConfirmSeconds, slot)) { RenderBattle(); return; }
+                SaveSlots.Write(slot, Session.Battle);
+                ShowSlots(SlotWindow.Closed);
+                input.Act(x => x.Tell(new Message("battle.saved", slot)));
+                return;
+            }
+            if (!finished && !arm.Press(Arm.Slot, Time.unscaledTime, ConfirmSeconds, slot)) { RenderBattle(); return; }
+            arm = new TwoPress();
+            var loaded = slots.Load(slot);
+            if (loaded == null) RenderBattle();
+            else if (loaded.Stage.Id == stage.Id) Restore(loaded, SlotPicker.Said(slot));
+            else App.GoBattle(loaded, SlotPicker.Said(slot));
+        }
+
+        void SlotKeys(UnityEngine.InputSystem.Keyboard kb)
+        {
+            var dir = (keys.Pressed("down", kb.downArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("up", kb.upArrowKey.isPressed) ? 1 : 0);
+            if (dir != 0) { slots.Step(dir); RenderBattle(); }
+            if (keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) PressSlot(slots.Pick);
+        }
+
         public void ShowCards(IEnumerable<string> ids)
         {
             cards = ids.ToList();
@@ -209,7 +261,7 @@ namespace VampireSpawn.Game.Screens
             CampaignStore.Save(Campaign);
         }
 
-        bool GuideQuiet => View.IsBusy || enemyPlaying || CardOpen || rulesOpen || menuOpen || OverShown || UnitDetail.IsOpen || Session.Battle.Phase == Phase.Over;
+        bool GuideQuiet => View.IsBusy || enemyPlaying || CardOpen || rulesOpen || menuOpen || slots.Open || OverShown || UnitDetail.IsOpen || Session.Battle.Phase == Phase.Over;
 
         // docs/ui/tutorial.md 3-3: winning or skipping the prologue is what lets the map open from then on.
         void ToCamp()
@@ -259,6 +311,8 @@ namespace VampireSpawn.Game.Screens
                 HoverReinforce = hoverArrival is Hex rh && !b.Reinforcing ? b.Upcoming.FirstOrDefault(r => r.Hexes.Contains(rh)) : null,
                 Speed = View.speed,
                 Alt = altDown, EnemyPlaying = enemyPlaying, Armed = arm.Armed, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, Demo = demo,
+                Slots = slots, ArmedSlot = arm.Armed == Arm.Slot ? arm.Slot : -1,
+                AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
                 FullMoon = fullMoon, MoonFading = moonFading,
                 EatTarget = enemyPlaying ? eatBefore : b.EatTarget,
                 Upgrades = Upgrades,
@@ -273,7 +327,7 @@ namespace VampireSpawn.Game.Screens
         IEnumerable<string> Upgrades => (demo ? App.DemoUpgrades : Campaign.Upgrades) ?? Enumerable.Empty<string>();
 
         // unit-detail.md 2-3: only while the player can act, and not over another window.
-        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !rulesOpen && !menuOpen && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
+        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !rulesOpen && !menuOpen && !slots.Open && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
 
         public void ShowDetail(int unitId)
         {
@@ -303,6 +357,7 @@ namespace VampireSpawn.Game.Screens
         {
             if (UnitDetail.IsOpen) { detail.Close(); return true; }
             if (CardOpen) { NextCard(true); return true; }
+            if (slots.Open) { ShowSlots(SlotWindow.Closed); return true; }
             if (rulesOpen || logOpen || menuOpen)
             {
                 rulesOpen = logOpen = menuOpen = false;
@@ -354,8 +409,11 @@ namespace VampireSpawn.Game.Screens
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
-            if (keys.Pressed("f5", kb.f5Key.isPressed)) QuickSaveNow();
-            if (keys.Pressed("f8", kb.f8Key.isPressed)) { QuickLoad(); return; }
+            var f5 = keys.Pressed("f5", kb.f5Key.isPressed);
+            var f8 = keys.Pressed("f8", kb.f8Key.isPressed);
+            if (slots.Open) { SlotKeys(kb); return; }
+            if (f5) QuickSaveNow();
+            if (f8) { QuickLoad(); return; }
             if (CardOpen)
             {
                 if (keys.Pressed("space", kb.spaceKey.isPressed) | keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) NextCard();

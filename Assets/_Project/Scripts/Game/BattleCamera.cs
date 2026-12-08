@@ -293,7 +293,7 @@ namespace VampireSpawn.Game
         {
             var dt = Time.unscaledDeltaTime;
             var kb = Keyboard.current;
-            if (kb != null && !Screens.UnitDetail.IsOpen)
+            if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.SlotsOpen)
             {
                 if (kb.rKey.isPressed)
                 {
