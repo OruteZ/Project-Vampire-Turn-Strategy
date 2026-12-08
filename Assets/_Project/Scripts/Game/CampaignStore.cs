@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using VampireSpawn.Core;
 
@@ -20,25 +22,79 @@ namespace VampireSpawn.Game
         }
     }
 
-    // docs/ui/battle-hud.md 6-4: one quick save slot, kept across restarts.
-    public static class QuickSave
+    // docs/ui/battle-hud.md 6-5 2: a slot holds the battle plus what its row shows, so the window draws without replaying nine battles.
+    [System.Serializable]
+    public sealed class SlotFile
     {
-        static string FilePath => Path.Combine(Application.persistentDataPath, "quicksave.json");
+        public const string Deploy = "deploy", Reinforce = "reinforce", Player = "player";
 
-        public static void Write(BattleSave save)
+        // UTC, round-trip "o"; the time is stamped here because Core keeps no clock (docs/areas/battle.md).
+        public string savedAt;
+        public string step;
+        public int turn;
+        public BattleSave battle;
+
+        public static SlotFile Of(Battle b, System.DateTime utc) => new SlotFile
         {
-            var temp = FilePath + ".tmp";
-            File.WriteAllText(temp, JsonUtility.ToJson(save));
-            if (File.Exists(FilePath)) File.Replace(temp, FilePath, null);
-            else File.Move(temp, FilePath);
+            savedAt = utc.ToString("o", CultureInfo.InvariantCulture),
+            step = b.Phase == Phase.Player ? Player : b.Reinforcing ? Reinforce : Deploy,
+            turn = b.Turn,
+            battle = b.Save(),
+        };
+    }
+
+    // docs/ui/battle-hud.md 6-4, 6-5 1: nine slot files, 0 the F5 quick save and 1~8 the numbered slots, kept across restarts.
+    public static class SaveSlots
+    {
+        public const int Quick = 0, Count = 9;
+
+        static string folder;
+        // The UI sweep points this at a scratch folder so it can fill every slot without touching the player's saves.
+        public static string Folder { get => folder ?? Application.persistentDataPath; set => folder = value; }
+
+        static string PathOf(int slot) => Path.Combine(Folder, slot == Quick ? "quicksave.json" : "save" + slot + ".json");
+
+        public static void Write(int slot, Battle b) => Write(slot, SlotFile.Of(b, System.DateTime.UtcNow));
+
+        public static void Write(int slot, SlotFile f)
+        {
+            var path = PathOf(slot);
+            var temp = path + ".tmp";
+            File.WriteAllText(temp, JsonUtility.ToJson(f));
+            if (File.Exists(path)) File.Replace(temp, path, null);
+            else File.Move(temp, path);
         }
 
-        public static BattleSave Read()
+        // Null for a missing or unreadable file: the row shows empty and a save writes over it (6-5 12).
+        public static SlotFile Read(int slot)
         {
-            try { return File.Exists(FilePath) ? JsonUtility.FromJson<BattleSave>(File.ReadAllText(FilePath)) : null; }
-            catch (System.Exception e) when (e is IOException || e is System.ArgumentException) { return null; }
+            var path = PathOf(slot);
+            try { return File.Exists(path) ? Parse(File.ReadAllText(path), File.GetLastWriteTimeUtc(path)) : null; }
+            catch (IOException) { return null; }
         }
 
-        public static void Delete() => File.Delete(FilePath);
+        public static SlotFile[] ReadAll() => Enumerable.Range(0, Count).Select(Read).ToArray();
+
+        // 6-5 2: the first quick save (#177 6-4) stored a bare BattleSave; it shows the file's write time and no step.
+        public static SlotFile Parse(string json, System.DateTime writtenUtc)
+        {
+            try
+            {
+                var f = JsonUtility.FromJson<SlotFile>(json);
+                if (f != null && !string.IsNullOrEmpty(f.battle?.stage)) return f;
+                var old = JsonUtility.FromJson<BattleSave>(json);
+                if (old == null || string.IsNullOrEmpty(old.stage)) return null;
+                return new SlotFile { savedAt = writtenUtc.ToString("o", CultureInfo.InvariantCulture), step = "", battle = old };
+            }
+            catch (System.ArgumentException) { return null; }
+        }
+
+        public static void Delete(int slot) => File.Delete(PathOf(slot));
+
+        // 6-5 3: a progress reset takes every slot with it.
+        public static void DeleteAll()
+        {
+            for (var i = 0; i < Count; i++) Delete(i);
+        }
     }
 }

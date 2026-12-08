@@ -135,33 +135,39 @@ namespace VampireSpawn.Game.Screens
             playLog = new PlayLog(stage.Id);
         }
 
-        // docs/ui/battle-hud.md 6-4.
+        // docs/ui/battle-hud.md 6-4 1: the player's moment in a campaign battle, the same for F5 and the save window.
+        bool CanSave => !demo && !View.IsBusy && !enemyPlaying && !finished && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
+
         void QuickSaveNow()
         {
-            if (demo || View.IsBusy || enemyPlaying || finished) return;
-            var b = Session.Battle;
-            if (b.Phase != Phase.Deploy && b.Phase != Phase.Player) return;
-            QuickSave.Write(b.Save());
+            if (!CanSave) return;
+            SaveSlots.Write(SaveSlots.Quick, Session.Battle);
             input.Act(x => x.Tell(new Message("battle.quickSaved")));
         }
 
         void QuickLoad()
         {
             if (demo || View.IsBusy || enemyPlaying) return;
-            var save = QuickSave.Read();
-            if (save == null || save.stage != stage.Id) { input.Act(x => x.Tell(new Message("battle.noQuickSave"))); return; }
-            var loaded = Battle.Load(save);
+            var save = SaveSlots.Read(SaveSlots.Quick);
+            if (save == null || save.battle.stage != stage.Id) { input.Act(x => x.Tell(new Message("battle.noQuickSave"))); return; }
+            var loaded = Battle.Load(save.battle);
             if (loaded == null)
             {
-                QuickSave.Delete();
+                SaveSlots.Delete(SaveSlots.Quick);
                 input.Act(x => x.Tell(new Message("battle.quickSaveBroken")));
                 return;
             }
+            Restore(loaded, new Message("battle.quickLoaded"));
+        }
+
+        // 6-4 3: selection, modes and windows close, the camera frames the board and the rule cards stay away.
+        void Restore(Battle loaded, Message said)
+        {
             if (UnitDetail.IsOpen) detail.Close();
             ShowBattle(loaded);
             if (loaded.Phase != Phase.Deploy) playLog.Started();
             ShowCards(new string[0]);
-            input.Act(x => x.Tell(new Message("battle.quickLoaded")));
+            input.Act(x => x.Tell(said));
         }
 
         public void ShowCards(IEnumerable<string> ids)
