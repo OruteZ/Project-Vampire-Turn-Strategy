@@ -3283,6 +3283,74 @@ MonoBehaviour:
     m_Key: battle.quickSaveBroken
     m_Metadata:
       m_Items: []
+  - m_Id: 11712457072242688
+    m_Key: save.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380032
+    m_Key: save.load
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380033
+    m_Key: save.quick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380034
+    m_Key: save.quickOnly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380035
+    m_Key: save.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380036
+    m_Key: save.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380037
+    m_Key: save.deploy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380038
+    m_Key: save.reinforce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380039
+    m_Key: save.turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380040
+    m_Key: save.timeFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380041
+    m_Key: save.overwriteConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380042
+    m_Key: save.loadConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380043
+    m_Key: save.brokenRemoved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380044
+    m_Key: battle.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380045
+    m_Key: battle.loaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380046
+    m_Key: menu.loadDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380047
+    m_Key: menu.loadNone
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
