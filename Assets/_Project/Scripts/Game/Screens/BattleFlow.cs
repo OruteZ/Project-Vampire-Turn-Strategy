@@ -107,8 +107,16 @@ namespace VampireSpawn.Game.Screens
 
         public void StartBattle(Stage s, IEnumerable<Placement> formation, bool startNow)
         {
-            stage = s;
-            intro = !demo && s.Id == Guide.Intro;
+            ShowBattle(demo ? new Battle(s, App.DemoUpgrades, formation) : Campaign.NewBattle(s, formation));
+            // rule-cards.md 2: the demo saves nothing and a retry has just seen them.
+            ShowCards(demo || startNow ? new string[0] : Campaign.UnseenRules(System.Array.FindIndex(Campaign.Stages, x => x.Id == s.Id)));
+            if (startNow) { playLog.Started(); input.Run(x => x.Start()); }
+        }
+
+        void ShowBattle(Battle battle)
+        {
+            stage = battle.Stage;
+            intro = !demo && stage.Id == Guide.Intro;
             guide = null;
             View.speed = GameSettings.Speed;
             Sound.Music(x => x.battleMusic);
@@ -123,12 +131,37 @@ namespace VampireSpawn.Game.Screens
             overRoot.Clear();
             overRoot.RemoveFromClassList("shown");
             FitCameraRect();
-            var battle = demo ? new Battle(s, App.DemoUpgrades, formation) : Campaign.NewBattle(s, formation);
             input.Begin(new BattleSession(battle));
-            playLog = new PlayLog(s.Id);
-            // rule-cards.md 2: the demo saves nothing and a retry has just seen them.
-            ShowCards(demo || startNow ? new string[0] : Campaign.UnseenRules(System.Array.FindIndex(Campaign.Stages, x => x.Id == s.Id)));
-            if (startNow) { playLog.Started(); input.Run(x => x.Start()); }
+            playLog = new PlayLog(stage.Id);
+        }
+
+        // docs/ui/battle-hud.md 6-4.
+        void QuickSaveNow()
+        {
+            if (demo || View.IsBusy || enemyPlaying || finished) return;
+            var b = Session.Battle;
+            if (b.Phase != Phase.Deploy && b.Phase != Phase.Player) return;
+            QuickSave.Write(b.Save());
+            input.Act(x => x.Tell(new Message("battle.quickSaved")));
+        }
+
+        void QuickLoad()
+        {
+            if (demo || View.IsBusy || enemyPlaying) return;
+            var save = QuickSave.Read();
+            if (save == null || save.stage != stage.Id) { input.Act(x => x.Tell(new Message("battle.noQuickSave"))); return; }
+            var loaded = Battle.Load(save);
+            if (loaded == null)
+            {
+                QuickSave.Delete();
+                input.Act(x => x.Tell(new Message("battle.quickSaveBroken")));
+                return;
+            }
+            if (UnitDetail.IsOpen) detail.Close();
+            ShowBattle(loaded);
+            if (loaded.Phase != Phase.Deploy) playLog.Started();
+            ShowCards(new string[0]);
+            input.Act(x => x.Tell(new Message("battle.quickLoaded")));
         }
 
         public void ShowCards(IEnumerable<string> ids)
@@ -315,6 +348,8 @@ namespace VampireSpawn.Game.Screens
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
+            if (keys.Pressed("f5", kb.f5Key.isPressed)) QuickSaveNow();
+            if (keys.Pressed("f8", kb.f8Key.isPressed)) { QuickLoad(); return; }
             if (CardOpen)
             {
                 if (keys.Pressed("space", kb.spaceKey.isPressed) | keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) NextCard();

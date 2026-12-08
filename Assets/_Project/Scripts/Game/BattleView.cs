@@ -50,6 +50,12 @@ namespace VampireSpawn.Game
             playing = false;
             Battle = battle;
             board.Show(battle.Stage);
+            // Doors, mounds and lamps are drawn only from events, so a loaded battle (battle-hud.md 6-4) catches up here.
+            var fresh = new Board(battle.Stage.Map);
+            foreach (var h in battle.Board.Cells.Where(h => battle.Board.At(h) != fresh.At(h)))
+                if (battle.Board.At(h) == Terrain.Plain) board.OpenDoor(h);
+                else if (battle.Board.At(h) == Terrain.Gap) board.HeapMound(h);
+            foreach (var l in battle.Board.Lamps) board.PlaceLamp(l.Key, l.Value);
             if (layer != null) Destroy(layer.gameObject);
             layer = new GameObject("Units").transform;
             layer.SetParent(transform, false);
