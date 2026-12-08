@@ -35,7 +35,7 @@ b23a504c700262846adb0d37ada0720d	Assets/_Project/Audio/Packs/400 Sounds Pack/Com
 e053e3621fe7d2247ab5d0845f72afa1	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/kick.wav	살			이름
 896d7836cdbd62548bf93e9e335163cf	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/punch.wav	살	타격		이름
 9ba8575a83fd6f84d84c693672b27b80	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/punch_2.wav	살	타격		이름
-b065b6b7d884fee40a1268e5873983a8	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/punch_3.wav	살	타격		이름
+b065b6b7d884fee40a1268e5873983a8	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/punch_3.wav	살	타격	강	사람
 89f1940f13de5364d9a543036cedba21	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/slap.wav	살			이름
 c4e12bd6f9e566f4a9ccde85fbea1d5c	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/splat_double_quick.wav	살		약	이름
 a058da56adb8fab4ba9242018986d590	Assets/_Project/Audio/Packs/400 Sounds Pack/Combat and Gore/splat_quick.wav	살		약	이름
@@ -92,7 +92,7 @@ fa091f10a8cf49f4fafb6c299dfb1b91	Assets/_Project/Audio/Packs/400 Sounds Pack/Foo
 acdce3ad2404a3344b659bc9f6e275f4	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_concrete_1.wav		걸음		이름
 118ecb4cd2f5732408d17099c8138d8b	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_concrete_2.wav		걸음		이름
 7f19ae9a832f3a143a04e9db3100f615	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_concrete_3.wav		걸음		이름
-1d0b2aa3a7eec4e4d806a8a551586703	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_concrete_4.wav		걸음		이름
+1d0b2aa3a7eec4e4d806a8a551586703	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_concrete_4.wav	돌	걸음		사람
 6e1cea405f4a4f749a4c57cc978304d0	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_gravel_1.wav	돌	걸음		이름
 550e47a1a2acc0e43b458de28b71c358	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_gravel_2.wav	돌	걸음		이름
 00c7c363f347faf47bbdcfdcbfc84b7f	Assets/_Project/Audio/Packs/400 Sounds Pack/Footsteps/foley_footstep_gravel_3.wav	돌	걸음		이름
@@ -331,7 +331,7 @@ cb3afd6049eb542449634a8fc46cd51d	Assets/_Project/Audio/Packs/400 Sounds Pack/Oth
 d4b1373a1bb69e24587d304d8de1a121	Assets/_Project/Audio/Packs/400 Sounds Pack/Other/subtle_knock.wav		타격		이름
 1fb9c029f14d24f4aa46981fab59d479	Assets/_Project/Audio/Packs/400 Sounds Pack/Other/white_noise_long.wav	전자			이름
 3d9bd612faa375241b84667973a0ce8d	Assets/_Project/Audio/Packs/400 Sounds Pack/Other/white_noise_short.wav	전자			이름
-76b75a70a2b3818418974bc4078e575d	Assets/_Project/Audio/Packs/400 Sounds Pack/Other/whoosh_1.wav				이름
+76b75a70a2b3818418974bc4078e575d	Assets/_Project/Audio/Packs/400 Sounds Pack/Other/whoosh_1.wav		베기		사람
 694be3a4f08412a4080e8332d4dcdd02	Assets/_Project/Audio/Packs/400 Sounds Pack/Other/whoosh_2.wav				이름
 0623ed1a6661fc343b5b479d264c244f	Assets/_Project/Audio/Packs/400 Sounds Pack/Retro/coin.wav	금속	구매		이름
 d63718f50b6fea541ae8d2fa69e10273	Assets/_Project/Audio/Packs/400 Sounds Pack/Retro/coin_2.wav	금속	구매		이름

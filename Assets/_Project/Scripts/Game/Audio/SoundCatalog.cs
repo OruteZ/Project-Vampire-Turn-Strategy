@@ -14,11 +14,12 @@ namespace VampireSpawn.Game
         public bool Empty => clip == null;
     }
 
-    // docs/audio/sounds.md 6. Each UnitLook carries one; an empty slot falls back to SoundCatalog.unitDefault.
+    // docs/audio/sounds.md 6. Each UnitLook carries one; an empty slot falls back to SoundCatalog.unitDefault. A hit plays impact and hurt together.
     [Serializable]
     public sealed class UnitSounds
     {
         public Cue attack, hurt, death, step;
+        [Tooltip("맞을 때 맞음과 같이 나는 파열음 층. 맞음은 맞는 쪽 몸, 파열음은 때린 순간")] public Cue impact;
     }
 
     // Where each AudioSource goes in SoundCatalog.mixer: Master › Music · Ambience · SFX › UI · Battle · Units.

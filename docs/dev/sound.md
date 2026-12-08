@@ -6,7 +6,7 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `SoundCatalog.cs` | `Cue` (클립 하나 + 볼륨. 한 상황 = 한 소리, sounds.md 1), `UnitSounds` (공격·맞음·죽음·걸음), `SoundCatalog` (기획서 표의 칸 = 필드 하나) |
+| `SoundCatalog.cs` | `Cue` (클립 하나 + 볼륨. 한 상황 = 한 소리, sounds.md 1), `UnitSounds` (공격·맞음·파열음·죽음·걸음), `SoundCatalog` (기획서 표의 칸 = 필드 하나) |
 | `Sound.cs` | 재생기. 효과음은 UI·전투·유닛 소스 셋의 PlayOneShot (UI 칸 7개면 UI, 나머지 `Play(s => …)` 는 전투, `Play(UnitSounds, …)` 는 유닛), 음악·환경음은 루프 소스 둘 (0.25 초 줄이고 0.25 초 키움), 화로는 그 칸에 3D 루프 소스 |
 | `Mixer.mixer` | `Assets/_Project/Audio/`. Master › Music · Ambience · SFX › UI · Battle · Units. 소스마다 `SoundCatalog.groups` 의 그룹으로 나간다 |
 | `BattleSounds.cs` | 전투 이벤트 → 칸. 배너·팝업은 Core 의 `BannerKind`·`PopupKind` enum 으로 가른다 |
@@ -15,6 +15,7 @@
 - 칸은 **필드로 고른다**: `Sound.Play(s => s.click)`. 문자열 키·이름 찾기가 없어서 칸 이름을 바꾸거나 지우면 컴파일 오류로 드러난다.
 - 카탈로그 위치: `Assets/_Project/Audio/SoundCatalog.asset`, `ArtCatalog.sound` 에 걸려 있다. 각 화면 Flow 가 `Sound.Use(art.sound)` 를 부른다 (씬에 새 참조를 걸지 않는다).
 - 유닛 소리: `UnitLook.sounds` (모습마다). 빈 칸은 `SoundCatalog.unitDefault`. 스폰은 `SoundCatalog.spawn`. BattleView 가 애니메이션 트리거 바로 옆에서 부른다 (소리 = 동작 시점).
+- 층: 맞을 때(`BattleEventKind.Hit`) 공격·파열음(`impact`)·맞음 세 칸을 같은 프레임에 유닛 소스로 PlayOneShot 한다. 칸마다 따로 기본 줄로 물러나서, 모습이 맞음만 갖고 파열음을 비우면 기본 파열음이 깔린다.
 - 카탈로그가 없거나 칸이 비면 소리 없이 지나간다.
 - 음량 설정(settings.md 7-3)은 믹서의 노출 볼륨 `MusicVolume`·`AmbienceVolume`·`SfxVolume` 을 `Sound.Relevel` 이 dB(`20·log10`, 끔 -80)로 바꾼다. 효과음 줄이 AmbienceVolume·SfxVolume 둘을 맡는다. `Cue.volume` 은 소스에 그대로, 설정은 믹서에서만 곱해진다. 노출 볼륨만 이름(문자열)으로 부른다 (`AudioMixer.SetFloat` 이 이름만 받는다, `SoundTests` 가 이름을 지킨다).
 - 효과음 소스 셋(UI·전투·유닛)은 `Sound/Effects` 자식 오브젝트에 있고 거기 `AudioLowPassFilter` 가 붙는다 (필터는 같은 오브젝트의 소스 전부를 거르므로 음악·환경음과 오브젝트를 나눴다). 차단 주파수는 `SoundCatalog.effectsCutoffHz` 를 매 프레임 읽는다.
