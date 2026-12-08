@@ -14,7 +14,7 @@ namespace VampireSpawn.Game.Screens
 
         public static Campaign Campaign { get; private set; }
         public static bool Demo { get; private set; } = true;
-        public static int MenuSel = 1;
+        public static int MenuSel;
         // The camp state picked last this run (stage-select.md 5-3 1), and the one the next camp scene opens on.
         public static CampNav? Nav, CampStart;
         public static Stage BattleStage { get; private set; }

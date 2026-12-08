@@ -198,3 +198,16 @@
     font-size: 12px;
     color: var(--dim);
 }
+
+/* main-menu.md 14: the load window at the settings window's width, text at the battle window's on-screen size. */
+.save-window > .btn.save-row { width: 576px; min-height: 64px; margin-bottom: 6px; padding: 8px 16px 6px 64px; }
+.save-window > .btn.save-row.quick { margin-bottom: 12px; }
+.save-window .save-mark { width: 52px; }
+.save-window .save-num { font-size: 22px; }
+.save-window .save-stage { font-size: 18px; }
+.save-window .save-sub { margin-top: 4px; }
+.save-window .save-step, .save-window .save-time { font-size: 14px; }
+.save-window .save-foot { margin-top: 6px; }
+.save-window .save-note { font-size: 14px; }
+.save-window .save-foot > .btn { width: 180px; height: 44px; }
+.card.disabled { opacity: 0.4; }
