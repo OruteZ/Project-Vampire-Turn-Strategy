@@ -33,7 +33,7 @@ namespace VampireSpawn.Core
         // Branch order is list order (docs/systems/progression.md 7).
         public Upgrade[] Branches(string unit) => Upgrades.Where(u => u.Unit == unit).ToArray();
 
-        const string Tiles = ".#TSd,_", Looks = ".~_=-";
+        const string Tiles = ".#TSd,_WBOP=", Looks = ".~_=-";
 
         public List<string> Validate()
         {
@@ -83,6 +83,7 @@ namespace VampireSpawn.Core
             }
             var board = new Board(s.Map);
             foreach (var h in s.Doors.SelectMany(d => d.Hexes)) if (board.InBounds(h)) board.Open(h);
+            foreach (var h in board.Cells.Where(h => board.At(h) >= Terrain.Boulder).ToList()) board.Open(h);
             var cells = board.Cells.ToList();
             var deploy = cells.Where(h => board.At(h) == Terrain.Deploy).ToList();
             if (deploy.Count < s.Pop) p.Add($"{at}: 배치 칸 {deploy.Count} 이(가) 인구 {s.Pop} 보다 적다");

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, CorpseLeft, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, Shifted, LampSet, Heaped }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, CorpseLeft, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, Shifted, LampSet, Heaped, PropUsed, Rolled }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
@@ -44,6 +44,9 @@ namespace VampireSpawn.Core
         public static BattleEvent Opened(Hex at) => new BattleEvent(BattleEventKind.Opened, at: at);
         public static BattleEvent LampSet(Hex at) => new BattleEvent(BattleEventKind.LampSet, at: at);
         public static BattleEvent Heaped(Hex at) => new BattleEvent(BattleEventKind.Heaped, at: at);
+        // value: the Terrain the tile held before it was used.
+        public static BattleEvent PropUsed(int unitId, Hex at, int terrain) => new BattleEvent(BattleEventKind.PropUsed, unitId, at: at, value: terrain);
+        public static BattleEvent Rolled(Hex from, IReadOnlyList<Hex> path) => new BattleEvent(BattleEventKind.Rolled, path: path, at: from);
         public static BattleEvent Arrived(int unitId, Hex at) => new BattleEvent(BattleEventKind.Arrived, unitId, at: at);
         public static BattleEvent Shifted(int unitId, bool wolf) => new BattleEvent(BattleEventKind.Shifted, unitId, value: wolf ? 1 : 0);
         public static BattleEvent MoonChanged(int moon) => new BattleEvent(BattleEventKind.MoonChanged, value: moon);
@@ -123,6 +126,8 @@ namespace VampireSpawn.Core
             BattleEventKind.Opened => "opened|" + At,
             BattleEventKind.LampSet => "lamp|" + At,
             BattleEventKind.Heaped => "mound|" + At,
+            BattleEventKind.PropUsed => "prop|" + UnitId + "|" + At + "|" + Value,
+            BattleEventKind.Rolled => "rolled|" + At + "|" + string.Join(" ", Path),
             BattleEventKind.Shifted => "shift|" + UnitId + "|" + Value,
             _ => "hp|" + UnitId + "|" + Value,
         };

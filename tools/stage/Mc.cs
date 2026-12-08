@@ -32,7 +32,7 @@ namespace StagePlay
             return b;
         }
 
-        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, int cap = 30, List<string> start = null)
+        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, int cap = 45, List<string> start = null)
         {
             var rng = new Random(seed);
             var log = start ?? new List<string> { "go" };
@@ -129,6 +129,7 @@ namespace StagePlay
                     var spot = foe == null ? (Hex?)null : b.Board.Neighbors(u.Pos).Where(h => b.CanMound(u, h)).OrderBy(h => Hex.Distance(h, foe.Pos)).Select(h => (Hex?)h).FirstOrDefault();
                     if (spot.HasValue) acts.Add($"g {u.Id} {spot.Value.Col},{spot.Value.Row}");
                 }
+                foreach (var h in b.Board.Cells.Where(h => b.CanUse(u, h))) acts.Add($"u {u.Id} {h.Col},{h.Row}");
                 if (acts.Count == 0) continue;
                 Do(plain || rng.Next(10) < 6 ? acts[0] : acts[rng.Next(acts.Count)]);
             }

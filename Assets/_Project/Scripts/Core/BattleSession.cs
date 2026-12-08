@@ -256,7 +256,7 @@ namespace VampireSpawn.Core
             var t = Battle.UnitAt(h);
             if (t == null || t.Side != Side.Enemy) return null;
             if (t.Asleep) return (sel.Pos, h, AimBlock.Asleep, null);
-            if (Hex.Distance(sel.Pos, h) > sel.Rng) return (sel.Pos, h, AimBlock.Range, null);
+            if (Hex.Distance(sel.Pos, h) > Battle.Range(sel, sel.Pos)) return (sel.Pos, h, AimBlock.Range, null);
             var wall = Battle.Board.Blocker(sel.Pos, h);
             return (sel.Pos, h, wall == null ? AimBlock.None : AimBlock.Wall, wall);
         }
@@ -277,7 +277,7 @@ namespace VampireSpawn.Core
         {
             var sel = SelectedUnit;
             if (sel == null || sel.Rng < 2 || sel.Acted || Mode != SelectMode.Act || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
-            return Battle.Board.Cells.Where(h => Hex.Distance(sel.Pos, h) <= sel.Rng);
+            return Battle.Board.Cells.Where(h => Hex.Distance(sel.Pos, h) <= Battle.Range(sel, sel.Pos));
         }
 
         public MoonMark Moon()

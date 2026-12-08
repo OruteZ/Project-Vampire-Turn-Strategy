@@ -27,7 +27,7 @@ namespace VampireSpawn.Core
 
         static Hex ParseHex(string s) { var a = s.Split(','); return new Hex(int.Parse(a[0]), int.Parse(a[1])); }
 
-        // m id c,r | a id target | x id target | b id corpse | h id target | w id | t id c,r | l id c,r (lamp) | g id c,r (mound) | s id other (swap) | p kind c,r | r id (recall) | go | end
+        // m id c,r | a id target | x id target | b id corpse | h id target | w id | t id c,r | l id c,r (lamp) | g id c,r (mound) | u id c,r (use a prop) | s id other (swap) | p kind c,r | r id (recall) | go | end
         public static string Do(string commands)
         {
             var sb = new StringBuilder();
@@ -48,6 +48,7 @@ namespace VampireSpawn.Core
                     case "s": r = B.Swap(int.Parse(c[1]), int.Parse(c[2])); break;
                     case "l": r = B.SetLamp(int.Parse(c[1]), ParseHex(c[2])); break;
                     case "g": r = B.HeapMound(int.Parse(c[1]), ParseHex(c[2])); break;
+                    case "u": r = B.Use(int.Parse(c[1]), ParseHex(c[2])); break;
                     case "p": r = B.Place(c[1], ParseHex(c[2])); break;
                     case "r": r = B.Recall(int.Parse(c[1])); break;
                     case "go": r = B.Start(); break;
@@ -90,7 +91,7 @@ namespace VampireSpawn.Core
                     var u = B.UnitAt(h);
                     sb.Append(u != null ? Glyph(u) : B.CorpseAt(h) != null ? '%' : B.Board.At(h) switch
                     {
-                        Terrain.Rock => '#', Terrain.Gap => '_', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
+                        Terrain.Rock => '#', Terrain.Gap => '_', Terrain.Tower => 'W', Terrain.Brazier => 'B', Terrain.Boulder => 'O', Terrain.Keg => 'P', Terrain.Fence => '=', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
                         _ => B.InDeploy(h) ? 'd' : B.Board.Lit(h) ? ':' : '.',
                     });
                 }

@@ -5,7 +5,8 @@ using System.Linq;
 namespace VampireSpawn.Core
 {
     // Rules only (hex-grid.md 1-0): Rock blocks walking and shots, Gap blocks walking only. What a blocked cell looks like is the stage's look map.
-    public enum Terrain { Plain, Rock, Torch, Sun, Deploy, Rough, Gap }
+    // From Tower on: things on a tile the player can use (docs/systems/props.md). Boulder blocks like Rock, Keg and Fence like Gap.
+    public enum Terrain { Plain, Rock, Torch, Sun, Deploy, Rough, Gap, Tower, Brazier, Boulder, Keg, Fence }
     public enum Side { Ally, Enemy }
     public enum Occupant { Empty, Ally, Enemy, Corpse }
 
@@ -33,11 +34,17 @@ namespace VampireSpawn.Core
             'd' => Terrain.Deploy,
             ',' => Terrain.Rough,
             '_' => Terrain.Gap,
+            'W' => Terrain.Tower,
+            'B' => Terrain.Brazier,
+            'O' => Terrain.Boulder,
+            'P' => Terrain.Keg,
+            '=' => Terrain.Fence,
             _ => throw new ArgumentException("unknown map tile '" + ch + "'"),
         };
 
         // docs/systems/triggers.md 1-4: a door becomes plain ground when its trigger takes effect.
         public void Open(Hex h) => terrain[h.Col, h.Row] = Terrain.Plain;
+        public void Kindle(Hex h) => terrain[h.Col, h.Row] = Terrain.Torch;
 
         // docs/content/units.md "해금 템포와 새 병종" 2: a lamplighter's lamp lights hexes within its radius; a mound is a gap.
         readonly Dictionary<Hex, int> lamps = new Dictionary<Hex, int>();
@@ -57,7 +64,7 @@ namespace VampireSpawn.Core
 
         public bool InBounds(Hex h) => h.Col >= 0 && h.Col < Cols && h.Row >= 0 && h.Row < Rows;
         public Terrain At(Hex h) => terrain[h.Col, h.Row];
-        public bool Walkable(Hex h) => At(h) != Terrain.Rock && At(h) != Terrain.Gap;
+        public bool Walkable(Hex h) => At(h) != Terrain.Rock && At(h) != Terrain.Gap && At(h) < Terrain.Boulder;
 
         public List<Hex> Neighbors(Hex h)
         {
@@ -110,7 +117,7 @@ namespace VampireSpawn.Core
                 if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs;
                 int col = (int)rq, row = (int)rr + (col - (col & 1)) / 2;
                 var h = new Hex(col, row);
-                if (InBounds(h) && At(h) == Terrain.Rock) return h;
+                if (InBounds(h) && (At(h) == Terrain.Rock || At(h) == Terrain.Boulder)) return h;
             }
             return null;
         }

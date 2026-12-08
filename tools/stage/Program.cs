@@ -95,7 +95,7 @@ namespace StagePlay
                             foreach (var fl in flat) { run = fl ? run + 1 : 0; longest = Math.Max(longest, run); }
                             // SP_CURVE=k: for the first 6 won games, win probability at the start of each player turn, from k more games played on from there (docs/dev/stage-metrics.md 3).
                             var curve = !r.Won || curves >= 6 || !int.TryParse(Environment.GetEnvironmentVariable("SP_CURVE"), out var k) ? "" : string.Join(",", r.Marks.Select((m, t) =>
-                                (Enumerable.Range(1, k).Count(j => Mc.Play(s, up, f, 1000 + i * 100 + t * 10 + j, samples, 30, r.Log.Take(m).ToList()).Won) / (double)k).ToString("0.00")));
+                                (Enumerable.Range(1, k).Count(j => Mc.Play(s, up, f, 1000 + i * 100 + t * 10 + j, samples, 45, r.Log.Take(m).ToList()).Won) / (double)k).ToString("0.00")));
                             if (curve != "") curves++;
                             // Hexes an ally stood on: where it was placed and every move's end (stage-metrics.md 2, row 8).
                             var stood = f.Select(p => $"{p.Col},{p.Row}").Concat(r.Log.Where(l => l.StartsWith("m ") || l.StartsWith("p ")).Select(l => l.Split(' ')[2])).Distinct();

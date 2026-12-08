@@ -227,7 +227,9 @@ namespace VampireSpawn.Core
         public IEnumerable<Unit> Enemies => units.Where(u => u.Side == Side.Enemy);
         public Unit Vampire => units.FirstOrDefault(u => u.Role == Role.Vampire);
         // Ranged attacks (range 2 or more) need a clear line; a wall blocks it (hex-grid.md 4-1).
-        public bool InRange(Unit u, Hex from, Hex to) => Hex.Distance(from, to) <= u.Rng && (u.Rng <= 1 || Board.Sees(from, to));
+        public bool InRange(Unit u, Hex from, Hex to) => Hex.Distance(from, to) <= Range(u, from) && (u.Rng <= 1 || Board.Sees(from, to));
+        // docs/systems/props.md 2: a tower lengthens a ranged unit's reach by one, either side.
+        public int Range(Unit u, Hex from) => u.Rng + (u.Rng >= 2 && Board.At(from) == Terrain.Tower ? TowerReach : 0);
         public Unit UnitAt(Hex h) => units.FirstOrDefault(u => u.Pos == h);
         public Corpse CorpseAt(Hex h) => corpses.FirstOrDefault(c => c.Pos == h);
         public Unit Find(int id) => units.FirstOrDefault(u => u.Id == id);
@@ -635,6 +637,73 @@ namespace VampireSpawn.Core
             Spend(u);
             ActAgain(u, Ability.Twice, "log.buryAgain");
             return Done();
+        }
+
+        public const int TowerReach = 1, BoulderDamage = 4, BoulderRoll = 3, KegDamage = 3;
+
+        // docs/systems/props.md: a brazier is lit from next to it or on it, a boulder is pushed from next to it, a keg or a fence is hit from attack range.
+        public bool CanUse(Unit u, Hex h)
+        {
+            if (u == null || u.Role != Role.Ally || u.Acted || !Board.InBounds(h)) return false;
+            switch (Board.At(h))
+            {
+                case Terrain.Brazier: return Hex.Distance(u.Pos, h) <= 1;
+                case Terrain.Boulder: return Hex.Distance(u.Pos, h) == 1;
+                case Terrain.Keg: case Terrain.Fence: return InRange(u, u.Pos, h);
+                default: return false;
+            }
+        }
+
+        public CommandResult Use(int id, Hex at)
+        {
+            if (!Begin(Phase.Player, out var no)) return no;
+            var u = Ready(id);
+            if (!CanUse(u, at)) return CommandResult.Rejected(new Message("reason.cannotUse"));
+            var kind = Board.At(at);
+            if (kind == Terrain.Brazier) Board.Kindle(at); else Board.Open(at);
+            Emit(BattleEvent.PropUsed(u.Id, at, (int)kind));
+            Say(new Message("log.prop." + kind.ToString().ToLowerInvariant(), u.Name), "h");
+            if (kind == Terrain.Boulder) Roll(u, at);
+            if (kind == Terrain.Keg) Burst(u, at);
+            Spend(u);
+            CheckEnd();
+            return Done();
+        }
+
+        // Away from the pusher in a straight line, through units, until a blocked hex or the board edge.
+        void Roll(Unit by, Hex from)
+        {
+            int Q(Hex h) => h.Col;
+            int R(Hex h) => h.Row - (h.Col - (h.Col & 1)) / 2;
+            int dq = Q(from) - Q(by.Pos), dr = R(from) - R(by.Pos), q = Q(from), r = R(from);
+            var path = new List<Hex>();
+            for (var i = 0; i < BoulderRoll; i++)
+            {
+                q += dq; r += dr;
+                var h = new Hex(q, r + (q - (q & 1)) / 2);
+                if (!Board.InBounds(h) || !Board.Walkable(h)) break;
+                path.Add(h);
+            }
+            Emit(BattleEvent.Rolled(from, path));
+            foreach (var h in path) Crush(by, UnitAt(h), BoulderDamage);
+        }
+
+        void Burst(Unit by, Hex at)
+        {
+            foreach (var n in Board.Neighbors(at))
+            {
+                if (Board.At(n) == Terrain.Keg) { Board.Open(n); Emit(BattleEvent.PropUsed(by.Id, n, (int)Terrain.Keg)); Burst(by, n); }
+                Crush(by, UnitAt(n), KegDamage);
+            }
+        }
+
+        void Crush(Unit by, Unit t, int damage)
+        {
+            if (t == null || !units.Contains(t)) return;
+            Hurt(t, damage);
+            if (t.Side == Side.Enemy) Provoke(by, t);
+            Say(new Message("log.prop.hurt", t.Name, damage), "h");
+            if (t.Hp <= 0) Kill(t, by, t.Role == Role.Ally ? DeathCause.Execute : DeathCause.Blow);
         }
 
         // The enemy that stepped on it is hurt and does nothing more this phase.
