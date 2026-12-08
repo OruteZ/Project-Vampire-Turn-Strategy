@@ -36,6 +36,7 @@ namespace VampireSpawn.Game.Screens
         {
             Campaign = new Campaign();
             CampaignStore.Save(Campaign);
+            SaveSlots.DeleteAll();
             Nav = null;
         }
 
