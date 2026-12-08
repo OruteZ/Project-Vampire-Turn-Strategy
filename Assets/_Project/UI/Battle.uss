@@ -338,3 +338,16 @@
 
 /* battle-hud.md 1: the HUD draws at 0.55 (BattleFlow.HudZoom); 26 px here is the 14 px floor on screen, also for the Theme.uss text classes. */
 .value-text, .tip, .btn-text, .key, .ring-text { font-size: 26px; }
+
+/* battle-hud.md 6-5 5, 6 (board px): window 960, rows 896x104, quick save row then a 20 gap. */
+.save-window { width: 960px; }
+.save-window > .btn.save-row { width: 896px; min-height: 104px; margin-bottom: 8px; padding: 14px 28px 10px 112px; }
+.save-window > .btn.save-row.quick { margin-bottom: 20px; }
+.save-window .save-mark { width: 88px; }
+.save-window .save-num { font-size: 40px; }
+.save-window .save-stage { font-size: 33px; }
+.save-window .save-sub { margin-top: 6px; }
+.save-window .save-step, .save-window .save-time { font-size: 26px; }
+.save-window .save-foot { margin-top: 8px; }
+.save-window .save-note { font-size: 26px; }
+.save-window .save-foot > .btn { width: 160px; height: 56px; }

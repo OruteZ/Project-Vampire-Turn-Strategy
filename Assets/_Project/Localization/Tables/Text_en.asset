@@ -3818,6 +3818,90 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
+  - m_Id: 11706710913511424
+    m_Localized: Quick saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454464
+    m_Localized: Quick loaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454465
+    m_Localized: No quick save for this stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454466
+    m_Localized: Quick save no longer fits the game and was removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457072242688
+    m_Localized: Save Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380032
+    m_Localized: Load Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380033
+    m_Localized: Quick save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380034
+    m_Localized: The quick save slot is written with F5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380035
+    m_Localized: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380036
+    m_Localized: Unknown stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380037
+    m_Localized: Deployment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380038
+    m_Localized: Reinforcing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380039
+    m_Localized: Turn {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380040
+    m_Localized: dd MMM yyyy HH:mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380041
+    m_Localized: Overwrite?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380042
+    m_Localized: Abandon this battle and load?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380043
+    m_Localized: This save no longer fits the game and was removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380044
+    m_Localized: Saved to slot {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380045
+    m_Localized: Loaded slot {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380046
+    m_Localized: Continue a saved battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11712457118380047
+    m_Localized: No saved battles.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

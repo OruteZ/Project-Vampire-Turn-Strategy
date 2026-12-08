@@ -1,0 +1,133 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using VampireSpawn.Core;
+using VampireSpawn.Game;
+using VampireSpawn.Game.Screens;
+
+namespace VampireSpawn.Tests
+{
+    // docs/ui/battle-hud.md 6-5 (#177): what the save and load windows show for nine slot files.
+    public class SaveRowsTests
+    {
+        static readonly DateTime At = new DateTime(2026, 12, 8, 21, 47, 0, DateTimeKind.Utc);
+
+        static Stage S => GameData.Stages.First(s => s.Id != "demo");
+
+        static SlotFile Slot(string stage, string step = SlotFile.Player, int turn = 5, DateTime? at = null) =>
+            new SlotFile { savedAt = (at ?? At).ToString("o"), step = step, turn = turn, battle = new BattleSave { stage = stage } };
+
+        static SlotFile[] Nine(params (int slot, SlotFile file)[] filled)
+        {
+            var all = new SlotFile[SaveSlots.Count];
+            foreach (var (slot, file) in filled) all[slot] = file;
+            return all;
+        }
+
+        static SaveRow[] Rows(params (int, SlotFile)[] filled) => SaveRows.Rows(Nine(filled), "yyyy.MM.dd HH:mm", TimeZoneInfo.Utc);
+
+        [Test]
+        public void AnEmptySlotSaysSoAndHasNoSecondLine()
+        {
+            var rows = Rows();
+            Assert.AreEqual(9, rows.Length);
+            Assert.That(rows.Select(r => r.Slot), Is.EqualTo(Enumerable.Range(0, 9)));
+            Assert.That(rows.All(r => r.State == SlotState.Empty && r.Stage == "빈 자리" && r.Step == "" && r.Time == ""));
+        }
+
+        [Test]
+        public void AFullSlotShowsStageStepAndTime()
+        {
+            var r = Rows((3, Slot(S.Id)))[3];
+            Assert.AreEqual(SlotState.Full, r.State);
+            Assert.AreEqual(Loc.Text(S.Label) + " · " + Loc.Text(S.Title), r.Stage);
+            Assert.AreEqual("5턴", r.Step);
+            Assert.AreEqual("2026.12.08 21:47", r.Time);
+        }
+
+        [Test]
+        public void AStageTheDataNoLongerHasIsUnknownWithOnlyItsTime()
+        {
+            var r = Rows((1, Slot("noSuchStage")))[1];
+            Assert.AreEqual(SlotState.Unknown, r.State);
+            Assert.AreEqual("알 수 없는 장", r.Stage);
+            Assert.AreEqual("", r.Step);
+            Assert.AreEqual("2026.12.08 21:47", r.Time);
+        }
+
+        [Test]
+        public void TheThreeStepsReadDeployReinforceAndTurn()
+        {
+            var rows = Rows((1, Slot(S.Id, SlotFile.Deploy, 1)), (2, Slot(S.Id, SlotFile.Reinforce, 3)), (3, Slot(S.Id, SlotFile.Player, 12)));
+            Assert.AreEqual("배치", rows[1].Step);
+            Assert.AreEqual("증원 배치", rows[2].Step);
+            Assert.AreEqual("12턴", rows[3].Step);
+        }
+
+        [Test]
+        public void TimeUsesTheTableFormatInTheLocalZone()
+        {
+            var nine = Nine((1, Slot(S.Id)));
+            Assert.AreEqual("yyyy.MM.dd HH:mm", Loc.T("save.timeFormat"));
+            Assert.AreEqual("2026.12.08 21:47", SaveRows.Rows(nine, Loc.T("save.timeFormat"), TimeZoneInfo.Utc)[1].Time);
+            Assert.AreEqual("08 Dec 2026 21:47", SaveRows.Rows(nine, "dd MMM yyyy HH:mm", TimeZoneInfo.Utc)[1].Time);
+            var seoul = TimeZoneInfo.CreateCustomTimeZone("plus9", TimeSpan.FromHours(9), "plus9", "plus9");
+            Assert.AreEqual("2026.12.09 06:47", SaveRows.Rows(nine, "yyyy.MM.dd HH:mm", seoul)[1].Time);
+        }
+
+        [Test]
+        public void TheFirstQuickSaveFormatShowsItsFileTimeAndNoStep()
+        {
+            var old = JsonUtility.ToJson(new BattleSave { stage = S.Id, upgrades = new string[0], formation = new string[0], orders = new string[0] });
+            var f = SaveSlots.Parse(old, At);
+            Assert.IsNotNull(f);
+            Assert.AreEqual(S.Id, f.battle.stage);
+            var r = SaveRows.Rows(Nine((0, f)), "yyyy.MM.dd HH:mm", TimeZoneInfo.Utc)[0];
+            Assert.AreEqual(SlotState.Full, r.State);
+            Assert.AreEqual("", r.Step);
+            Assert.AreEqual("2026.12.08 21:47", r.Time);
+            Assert.AreEqual(Loc.Text(S.Label), SaveRows.Latest(new[] { r }));
+        }
+
+        [Test]
+        public void ASlotFileRoundTripsAndBrokenJsonReadsAsEmpty()
+        {
+            var f = SaveSlots.Parse(JsonUtility.ToJson(Slot(S.Id, SlotFile.Reinforce, 4)), DateTime.UtcNow);
+            Assert.AreEqual(SlotFile.Reinforce, f.step);
+            Assert.AreEqual(4, f.turn);
+            Assert.AreEqual(S.Id, f.battle.stage);
+            Assert.IsNull(SaveSlots.Parse("{ not json", DateTime.UtcNow));
+            Assert.IsNull(SaveSlots.Parse("{}", DateTime.UtcNow));
+        }
+
+        [Test]
+        public void SaveOpensOnTheFirstEmptyNumberedSlotElseTheOldest()
+        {
+            Assert.AreEqual(1, SaveRows.FirstPick(SlotWindow.Save, Rows((0, Slot(S.Id)))));
+            Assert.AreEqual(3, SaveRows.FirstPick(SlotWindow.Save, Rows((1, Slot(S.Id)), (2, Slot(S.Id)))));
+            var full = Enumerable.Range(1, 8).Select(i => (i, Slot(S.Id, at: At.AddHours(i == 6 ? -5 : i)))).ToArray();
+            Assert.AreEqual(6, SaveRows.FirstPick(SlotWindow.Save, Rows(full)));
+        }
+
+        [Test]
+        public void LoadOpensOnTheNewestFullSlotAndArrowsSkipEmptyOnes()
+        {
+            var rows = Rows((0, Slot(S.Id, at: At.AddHours(2))), (4, Slot(S.Id, at: At)), (7, Slot(S.Id, at: At.AddHours(1))));
+            Assert.AreEqual(0, SaveRows.FirstPick(SlotWindow.Load, rows));
+            Assert.AreEqual(4, SaveRows.Step(SlotWindow.Load, rows, 0, 1));
+            Assert.AreEqual(7, SaveRows.Step(SlotWindow.Load, rows, 4, 1));
+            Assert.AreEqual(7, SaveRows.Step(SlotWindow.Load, rows, 7, 1), "stops at the end");
+            Assert.AreEqual(0, SaveRows.Step(SlotWindow.Load, rows, 0, -1));
+            Assert.AreEqual(1, SaveRows.Step(SlotWindow.Save, rows, 1, -1), "the quick slot cannot be pressed in the save window");
+        }
+
+        [Test]
+        public void TheMenuLoadLineIsTheNewestSaveLabelAndStep()
+        {
+            var rows = Rows((2, Slot(S.Id, SlotFile.Player, 5, At)), (5, Slot(S.Id, SlotFile.Deploy, 1, At.AddMinutes(-1))));
+            Assert.AreEqual(Loc.Text(S.Label) + " · 5턴", SaveRows.Latest(rows));
+            Assert.AreEqual("", SaveRows.Latest(Rows()));
+        }
+    }
+}

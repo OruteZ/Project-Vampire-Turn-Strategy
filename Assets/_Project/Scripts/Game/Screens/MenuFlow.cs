@@ -20,6 +20,8 @@ namespace VampireSpawn.Game.Screens
 
         UIDocument menu;
         bool settingsOpen;
+        readonly SlotPicker slots = new SlotPicker();
+        SaveRow[] saves = new SaveRow[0];
         readonly KeyEdges keys = new KeyEdges();
 
         void Start()
@@ -58,9 +60,11 @@ namespace VampireSpawn.Game.Screens
         public void Show(bool fade)
         {
             if (menu != null) Destroy(menu.gameObject);
-            menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, App.MenuSel, () => Settings(true));
+            saves = SaveRows.Rows(SaveSlots.ReadAll());
+            menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, () => ShowLoad(true), saves, App.MenuSel, () => Settings(true));
             var root = menu.rootVisualElement;
             if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false));
+            if (slots.Open) SaveWindowView.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), SaveWindowView.InMenu, slots, -1, PressSlot, () => ShowLoad(false));
             if (fade) Fx.FadeIn(menu.rootVisualElement);
         }
 
@@ -76,6 +80,30 @@ namespace VampireSpawn.Game.Screens
 
         void Settings(bool open) { settingsOpen = open; Show(false); }
 
+        // main-menu.md 14: the battle screen's load window; the UI sweep opens it directly (1b-menu-load).
+        public void ShowLoad(bool open)
+        {
+            slots.Show(open ? SlotWindow.Load : SlotWindow.Closed);
+            Show(false);
+        }
+
+        // battle-hud.md 6-5 10: from the menu nothing is lost, so one press loads into that stage's battle.
+        void PressSlot(int slot)
+        {
+            slots.Pick = slot;
+            slots.Note = null;
+            var loaded = slots.CanPress(slot) ? slots.Load(slot) : null;
+            if (loaded != null) App.GoBattle(loaded, SlotPicker.Said(slot));
+            else Show(false);
+        }
+
+        void Press(int row)
+        {
+            if (row == 0) Camp();
+            else if (row == 1) { if (MenuToolkit.HasSave(saves)) ShowLoad(true); }
+            else Demo();
+        }
+
         void Update()
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
@@ -85,9 +113,19 @@ namespace VampireSpawn.Game.Screens
             var up = keys.Pressed("up", kb.upArrowKey.isPressed);
             var down = keys.Pressed("down", kb.downArrowKey.isPressed);
             var enter = keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed);
-            // Campaign (1) sits above the demo (0) in the list.
-            if ((up && App.MenuSel != 1) || (down && App.MenuSel != 0)) { App.MenuSel = up ? 1 : 0; Show(false); }
-            else if (enter) { if (App.MenuSel == 0) Demo(); else Camp(); }
+            if (slots.Open)
+            {
+                if (esc) ShowLoad(false);
+                else if (up || down) { slots.Step(up ? -1 : 1); Show(false); }
+                else if (enter) PressSlot(slots.Pick);
+                return;
+            }
+            // main-menu.md 11: campaign 0, load 1, demo 2 top to bottom; arrows skip the greyed load row and stop at the ends.
+            var dir = (down ? 1 : 0) - (up ? 1 : 0);
+            var next = App.MenuSel + dir;
+            if (next == 1 && !MenuToolkit.HasSave(saves)) next += dir;
+            if (dir != 0 && next >= 0 && next <= 2) { App.MenuSel = next; Show(false); }
+            else if (enter) Press(App.MenuSel);
         }
     }
 }
