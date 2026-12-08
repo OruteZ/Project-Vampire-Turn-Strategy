@@ -3267,6 +3267,22 @@ MonoBehaviour:
     m_Key: settings.sfxTip
     m_Metadata:
       m_Items: []
+  - m_Id: 11706710913511424
+    m_Key: battle.quickSaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454464
+    m_Key: battle.quickLoaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454465
+    m_Key: battle.noQuickSave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454466
+    m_Key: battle.quickSaveBroken
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

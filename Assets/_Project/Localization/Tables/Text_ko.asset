@@ -4093,6 +4093,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
+  - m_Id: 11706710913511424
+    m_Localized: "\uBE60\uB978 \uC800\uC7A5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454464
+    m_Localized: "\uBE60\uB978 \uBD88\uB7EC\uC624\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454465
+    m_Localized: "\uC774 \uC7A5\uC758 \uBE60\uB978 \uC800\uC7A5\uC774 \uC5C6\uB2E4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11706710955454466
+    m_Localized: "\uBE60\uB978 \uC800\uC7A5\uC774 \uC9C0\uAE08 \uAC8C\uC784\uACFC
+      \uB9DE\uC9C0 \uC54A\uC544 \uC9C0\uC6E0\uB2E4"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
