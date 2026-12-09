@@ -29,28 +29,29 @@ namespace VampireSpawn.Tests
 
             s.Click(new Hex(1, 1));
             var doc = BattleScreen.Slots(s, a);
-            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5 }, doc.Select(x => x.Key));
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, doc.Select(x => x.Key), "no ally attack cell, the attack cell strikes allies too (#180)");
             Assert.IsTrue(doc[0].Ready, "can still move");
-            Assert.IsFalse(doc[1].Ready, "no enemy in range");
-            Assert.AreEqual(Loc.T("hud.mend"), doc[4].Label);
+            Assert.IsTrue(doc[0].On, "a new pick starts in move mode");
+            Assert.IsFalse(doc[1].Ready, "no enemy or ally in range");
+            Assert.AreEqual(Loc.T("hud.mend"), doc[3].Label);
 
             s.Toggle(SelectMode.Mend);
-            Assert.IsTrue(BattleScreen.Slots(s, a)[4].On);
+            Assert.IsTrue(BattleScreen.Slots(s, a)[3].On);
             s.ClearMode();
-            Assert.AreEqual(SelectMode.Act, s.Mode);
+            Assert.AreEqual(SelectMode.Move, s.Mode);
 
             var to = s.Battle.Reach(s.SelectedUnit).OrderByDescending(r => r.Value).Select(r => r.Key).First(h => s.Battle.UnitAt(h) == null);
-            s.Click(to);
+            s.Order(to);
             Assert.IsFalse(BattleScreen.Slots(s, a)[0].Ready, "moved already");
 
             s.Click(new Hex(3, 1));
             var hunter = BattleScreen.Slots(s, a);
-            Assert.IsFalse(hunter.Any(x => x.Key == 5));
+            Assert.IsFalse(hunter.Any(x => x.Key == 4));
             Assert.IsFalse(hunter.Any(x => x.Key == 0), "skills that work by themselves are not action cells (#153)");
             CollectionAssert.Contains(BattleScreen.Passives(s.SelectedUnit), BattleScreen.SkillName(Ability.Splash), "splash shows in the unit block");
 
             s.Click(new Hex(5, 1));
-            var digger = BattleScreen.Slots(s, a).First(x => x.Key == 5);
+            var digger = BattleScreen.Slots(s, a).First(x => x.Key == 4);
             Assert.AreEqual(BattleScreen.SkillName(Ability.Bury), digger.Label);
             Assert.IsFalse(digger.Ready, "no corpse next to it");
         }
@@ -62,13 +63,46 @@ namespace VampireSpawn.Tests
             var a = new BattleActions();
             s.Click(new Hex(1, 3));
             var scout = s.SelectedUnit;
-            Assert.AreEqual("3/3", BattleScreen.Slots(s, a).First(x => x.Key == 5).Count);
+            Assert.AreEqual("3/3", BattleScreen.Slots(s, a).First(x => x.Key == 4).Count);
             Assert.IsTrue(s.Battle.SetTrap(scout.Id, new Hex(1, 4)).Ok);
             s.Battle.EndTurn();
             s.Click(new Hex(1, 3));
-            var trap = BattleScreen.Slots(s, a).First(x => x.Key == 5);
+            var trap = BattleScreen.Slots(s, a).First(x => x.Key == 4);
             Assert.AreEqual("2/3", trap.Count);
             Assert.IsTrue(trap.Ready);
+        }
+
+        [Test]
+        public void LeftPicksRightActsAndOnlyAttackModeStrikes()
+        {
+            var s = Field(new Placement("knight", 1, 2));
+            var knight = s.Battle.UnitAt(new Hex(1, 2));
+            var doctor = s.Battle.UnitAt(new Hex(1, 1));
+            Assume.That(Hex.Distance(knight.Pos, doctor.Pos), Is.EqualTo(1));
+            s.Click(knight.Pos);
+            Assert.AreEqual(knight.Id, s.Selected);
+
+            s.Toggle(SelectMode.Attack);
+            s.Click(doctor.Pos);
+            Assert.AreEqual(doctor.Id, s.Selected, "a left click hands over, even in attack mode");
+            Assert.AreEqual(SelectMode.Move, s.Mode, "a new pick starts in move mode");
+
+            s.Click(knight.Pos);
+            var (k0, d0) = (knight.Pos, doctor.Pos);
+            s.Order(d0);
+            Assert.AreEqual((d0, k0), (knight.Pos, doctor.Pos), "in move mode a right click on a fresh neighbour swaps");
+
+            s.Order(s.Battle.Vampire.Pos);
+            Assert.AreEqual("hint.needAttack", s.Flash.Key, "move mode never strikes");
+            Assert.IsFalse(knight.Acted);
+
+            s.Toggle(SelectMode.Attack);
+            CollectionAssert.Contains(s.Overlay(), new MarkedHex(Mark.Exec, doctor.Pos));
+            var hp = doctor.Hp;
+            s.Order(doctor.Pos);
+            Assert.IsTrue(knight.Acted, "attack mode strikes an ally");
+            Assert.Less(doctor.Hp, hp);
+            Assert.AreEqual(SelectMode.Move, s.Mode, "back to move mode after a blow");
         }
     }
 }

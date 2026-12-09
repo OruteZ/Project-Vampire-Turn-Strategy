@@ -90,7 +90,7 @@ namespace VampireSpawn.Game.Screens
                 Pick = k => input.Act(s => s.Pick(k)),
                 Recall = id => input.Run(s => s.Recall(id)),
                 RecallKind = k => input.Run(s => s.ClearAllies(k)),
-                Exec = () => input.Act(s => s.Toggle(SelectMode.Execute)),
+                Attack = () => input.Act(s => s.Toggle(SelectMode.Attack)),
                 Mend = () => input.Act(s => s.Toggle(SelectMode.Mend)),
                 Trap = () => input.Act(s => s.Toggle(SelectMode.Trap)),
                 Lamp = () => input.Act(s => s.Toggle(SelectMode.Lamp)),
@@ -414,8 +414,8 @@ namespace VampireSpawn.Game.Screens
                 return true;
             }
             // battle-hud.md 6 Esc: with nothing left to close, cancel or deselect, Esc opens the menu.
-            if (Session.Mode == SelectMode.Act && (Session.Selected != null || Session.Battle.Phase == Phase.Over)) return false;
-            if (Session.Mode == SelectMode.Act) { menuOpen = true; RenderBattle(); return true; }
+            if (Session.Mode == SelectMode.Move && (Session.Selected != null || Session.Battle.Phase == Phase.Over)) return false;
+            if (Session.Mode == SelectMode.Move) { menuOpen = true; RenderBattle(); return true; }
             input.Act(x => x.ClearMode());
             return true;
         }

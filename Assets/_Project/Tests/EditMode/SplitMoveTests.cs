@@ -55,11 +55,11 @@ namespace VampireSpawn.Tests
             Assert.IsNull(s.MovePath(new Hex(3, 6)), "an ally stands there");
             Assert.IsNull(s.MovePath(new Hex(3, 0)), "too far");
             Assert.IsNull(s.MovePath(null));
-            s.Click(new Hex(3, 3));
+            s.Order(new Hex(3, 3));
             CollectionAssert.AreEqual(new[] { new Hex(3, 3), new Hex(3, 2) }, s.MovePath(new Hex(3, 2)), "from where it stands now");
             Assert.IsNull(s.MovePath(new Hex(3, 1)), "one step left");
-            s.Toggle(SelectMode.Execute);
-            Assert.IsNull(s.MovePath(new Hex(3, 2)), "execute mode");
+            s.Toggle(SelectMode.Attack);
+            Assert.IsNull(s.MovePath(new Hex(3, 2)), "attack mode");
         }
 
         [Test]

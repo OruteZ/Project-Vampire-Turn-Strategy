@@ -28,6 +28,8 @@ namespace VampireSpawn.Tests
             Assert.IsNull(s.AimAt(Near), "nothing selected");
             s.Click(Shooter);
             Assume.That(s.SelectedUnit.Rng, Is.InRange(2, 4));
+            Assert.IsNull(s.AimAt(Near), "move mode does not aim (#180)");
+            s.Toggle(SelectMode.Attack);
 
             Assert.AreEqual((Shooter, Near, AimBlock.None, (Hex?)null), s.AimAt(Near));
             Assert.AreEqual((Shooter, Far, AimBlock.Range, (Hex?)null), s.AimAt(Far), "out of range");
@@ -37,6 +39,7 @@ namespace VampireSpawn.Tests
 
             var walled = Field("archer", wall: true);
             walled.Click(Shooter);
+            walled.Toggle(SelectMode.Attack);
             Assert.AreEqual((Shooter, Near, AimBlock.Wall, (Hex?)new Hex(3, 2)), walled.AimAt(Near), "a wall blocks the line, and it is the one in between");
         }
 
@@ -50,8 +53,10 @@ namespace VampireSpawn.Tests
             var cells = s.RangeCells().ToList();
             CollectionAssert.AreEquivalent(s.Battle.Board.Cells.Where(h => Hex.Distance(Shooter, h) <= rng), cells);
             CollectionAssert.Contains(cells, new Hex(3, 2), "the wall is inside the range");
-            s.Toggle(SelectMode.Execute);
-            CollectionAssert.IsEmpty(s.RangeCells(), "execute mode");
+            s.Toggle(SelectMode.Attack);
+            CollectionAssert.AreEquivalent(cells, s.RangeCells(), "attack mode too");
+            s.Toggle(SelectMode.Mend);
+            CollectionAssert.IsEmpty(s.RangeCells(), "other modes");
 
             var melee = Field("knight");
             melee.Click(Shooter);
@@ -63,14 +68,15 @@ namespace VampireSpawn.Tests
         {
             var melee = Field("knight");
             melee.Click(Shooter);
+            melee.Toggle(SelectMode.Attack);
             Assert.IsNull(melee.AimAt(Near), "melee units do not aim");
 
             var s = Field("archer");
             s.Click(Shooter);
-            s.Toggle(SelectMode.Execute);
-            Assert.IsNull(s.AimAt(Near), "execute mode aims at allies");
-            s.ClearMode();
-            s.Click(Near);
+            s.Toggle(SelectMode.Mend);
+            Assert.IsNull(s.AimAt(Near), "other modes do not aim");
+            s.Toggle(SelectMode.Attack);
+            s.Order(Near);
             Assert.IsNull(s.AimAt(Near), "already shot");
         }
     }

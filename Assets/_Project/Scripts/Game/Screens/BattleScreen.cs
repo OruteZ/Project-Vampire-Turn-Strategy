@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Attack, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
@@ -120,36 +120,35 @@ namespace VampireSpawn.Game.Screens
             var list = new List<ActionSlot>();
             var u = s.SelectedUnit;
             if (u == null || u.Acted || s.Battle.Phase != Phase.Player) return list;
-            var marks = s.Overlay();
-            var exec = s.Mode == SelectMode.Execute;
+            var attack = s.Mode == SelectMode.Attack;
             var mend = s.Mode == SelectMode.Mend;
             var trap = s.Mode == SelectMode.Trap;
             var lamp = s.Mode == SelectMode.Lamp;
             var mound = s.Mode == SelectMode.Mound;
             void Add(int key, string icon, UnityEngine.Color c, string label, Action act, bool ready, bool on = false) =>
                 list.Add(new ActionSlot { Key = key, Icon = icon, Color = c, Label = label, Act = act, Ready = ready, On = on });
-            Add(1, Kit.Icon.Mov, Ui.Steel, Loc.T("hud.act.move"), a.Aim, !u.Moved);
-            Add(2, Kit.Icon.Atk, Ui.Steel, Loc.T("hud.act.attack"), a.Aim, marks.Any(m => m.Mark == Mark.Atk));
+            Add(1, Kit.Icon.Mov, Ui.Steel, Loc.T("hud.act.move"), a.Aim, !u.Moved, s.Mode == SelectMode.Move);
+            Add(2, Kit.Icon.Atk, Ui.Steel, Loc.T(attack ? "hud.cancelAttack" : "hud.act.attack"), a.Attack,
+                attack || u.Role != Role.Escort && (s.Battle.Enemies.Any(e => !e.Asleep && s.Battle.InRange(u, u.Pos, e.Pos)) || s.Battle.Allies.Any(o => s.CanStrikeAlly(u, o))), attack);
             Add(3, Kit.Icon.Wait, Ui.Steel, Loc.T("unit.card.wait"), a.Wait, true);
-            if (u.Role != Role.Escort) Add(4, Kit.Icon.Dead, Ui.Blood, Loc.T(exec ? "unit.card.cancelExec" : "unit.card.exec"), a.Exec, true, exec);
-            if (u.Has(Ability.Mend)) Add(5, Kit.Icon.Heal, Ui.Steel, Loc.T(mend ? "hud.cancelMend" : "hud.mend"), a.Mend, true, mend);
+            if (u.Has(Ability.Mend)) Add(4, Kit.Icon.Heal, Ui.Steel, Loc.T(mend ? "hud.cancelMend" : "hud.mend"), a.Mend, true, mend);
             else if (u.Has(Ability.Trap))
             {
                 var left = s.Battle.TrapsLeft(u);
-                Add(5, Kit.Icon.Trap, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
+                Add(4, Kit.Icon.Trap, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
                 list[list.Count - 1].Count = left + "/" + Battle.TrapsCarried(u);
             }
             else if (u.Has(Ability.Lamp))
             {
                 var left = s.Battle.LampsLeft(u);
-                Add(5, Kit.Icon.Lamp, Ui.Candle, Loc.T(lamp ? "hud.cancelLamp" : "hud.lamp"), a.Lamp, left > 0, lamp);
+                Add(4, Kit.Icon.Lamp, Ui.Candle, Loc.T(lamp ? "hud.cancelLamp" : "hud.lamp"), a.Lamp, left > 0, lamp);
                 list[list.Count - 1].Count = left + "/" + Battle.LampsCarried(u);
             }
-            else if (u.Has(Ability.Bury)) Add(5, Kit.Icon.Fang, Ui.Spawn, SkillName(Ability.Bury), a.Aim, marks.Any(m => m.Mark == Mark.Bury));
+            else if (u.Has(Ability.Bury)) Add(4, Kit.Icon.Fang, Ui.Spawn, SkillName(Ability.Bury), a.Aim, s.Battle.Corpses.Any(c => s.Battle.CanBury(u, c)));
             if (u.Has(Ability.Mound))
             {
                 var left = s.Battle.MoundsLeft(u);
-                Add(6, Kit.Icon.Mound, Ui.Steel, Loc.T(mound ? "hud.cancelMound" : "hud.mound"), a.Mound, left > 0, mound);
+                Add(5, Kit.Icon.Mound, Ui.Steel, Loc.T(mound ? "hud.cancelMound" : "hud.mound"), a.Mound, left > 0, mound);
                 list[list.Count - 1].Count = left + "/" + Battle.MoundsHeld;
             }
             return list;
@@ -230,7 +229,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         // ui-style.md 14-1-6: the guide line stays only where it is the sole feedback for a mode (placing units, execute).
-        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.Act || !s.Flash.IsEmpty);
+        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.Move || !s.Flash.IsEmpty);
 
         public static string Hint(BattleSession s, bool enemyPlaying) => Loc.Text(enemyPlaying ? new Message("hint.enemyActing") : s.Hint);
 
