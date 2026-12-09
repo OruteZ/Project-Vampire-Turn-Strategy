@@ -858,10 +858,35 @@ namespace VampireSpawn.Game.Screens
             return (null, default);
         }
 
+        // battle-hud.md 3-10 1 (#179): a cell card trails the pointer, flipping sides to stay on screen; hidden until its size is known.
+        static void AtPointer(VisualElement p)
+        {
+            const float gap = 32f;
+            p.style.right = StyleKeyword.Auto;
+            p.style.bottom = StyleKeyword.Auto;
+            p.style.visibility = Visibility.Hidden;
+            void Place()
+            {
+                if (p.parent == null || !(Pointer(p.panel) is Vector2 world) || float.IsNaN(p.layout.height)) return;
+                var at = p.parent.WorldToLocal(world);
+                var room = p.parent.contentRect;
+                var w = p.layout.width;
+                var h = p.layout.height;
+                var x = at.x + gap + w <= room.width ? at.x + gap : at.x - gap - w;
+                var y = at.y + gap + h <= room.height ? at.y + gap : at.y - gap - h;
+                p.style.left = Mathf.Clamp(x, 0f, Mathf.Max(0f, room.width - w));
+                p.style.top = Mathf.Clamp(y, 0f, Mathf.Max(0f, room.height - h));
+                p.style.visibility = Visibility.Visible;
+            }
+            p.RegisterCallback<GeometryChangedEvent>(_ => Place());
+            p.schedule.Execute(Place).Every(16);
+        }
+
         // docs/systems/reinforce.md 4-1: an ally reinforcement zone not opened yet.
         void ReinforcePanel(VisualElement root, Battle b, Reinforcement r)
         {
             var p = PanelFrame(root, "Reinforce " + r.Trigger, "ally-side", Ui.Steel);
+            AtPointer(p);
             var col = E(p, "unit-body col");
             var head = E(col, "unit-head row");
             L(head, Loc.T("unit.card.reinforce", r.Pop), "unit-name display");
@@ -873,6 +898,7 @@ namespace VampireSpawn.Game.Screens
         {
             var m = GameData.Minion(a.Kind);
             var p = PanelFrame(root, "Arrival " + a.Col + "," + a.Row, "other-side", Ui.Blood);
+            AtPointer(p);
             var col = E(p, "unit-body col");
             var head = E(col, "unit-head row");
             L(head, Loc.Text(m.Name), "unit-name display");
@@ -884,9 +910,12 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 3-10 (#156): the rules window's term rows, for one cell.
         void TilePanel(VisualElement root, Battle b, Hex h, string side)
         {
+            var terms = BattleScreen.TileTerms(b, h);
             var p = PanelFrame(root, "Tile " + h.Col + "," + h.Row, side + " tile", Ui.Steel);
+            // #179: light-only cells (the campfire and its glow) cover wide areas, so their card stays in the corner.
+            if (terms.Any(t => t.Id != "light")) AtPointer(p);
             var col = E(p, "unit-body col");
-            foreach (var t in BattleScreen.TileTerms(b, h))
+            foreach (var t in terms)
             {
                 var row = E(col, "rules-term tile-term row");
                 row.name = "Term " + t.Id;

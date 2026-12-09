@@ -1,6 +1,6 @@
 # Tile info card
 
-Hovering a cell that has something to explain (hold point, destination, closed door, trigger cell, trap, light, rough ground, wall, gap) shows a card at the bottom right with one row per thing: icon, coloured name, one-line rule (docs/ui/battle-hud.md 3-10, #156). Plain ground and the deploy zone show nothing. Another bottom-right card (enemy, corpse, waiting reinforcement, ally zone, mend target) wins; in deploy the hovered tile wins over the inspected unit.
+Hovering a cell that has something to explain (hold point, destination, closed door, trigger cell, trap, light, rough ground, wall, gap) shows a card beside the pointer (it trails the pointer and flips to stay on screen, #179; cells whose only row is light stay at the bottom right) with one row per thing: icon, coloured name, one-line rule (docs/ui/battle-hud.md 3-10, #156). Plain ground and the deploy zone show nothing. Another bottom-right card (enemy, corpse, waiting reinforcement, ally zone, mend target) wins; in deploy the hovered tile wins over the inspected unit.
 
 ## Sub-features
 
