@@ -49,7 +49,7 @@ namespace VampireSpawn.Game
         List<int> group;
         readonly HashSet<int> allies = new HashSet<int>(), notable = new HashSet<int>();
         int rises;
-        bool moonOn, riseOn, drainOn, drainNext, finished, turning;
+        bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown;
         float previewUntil, openingUntil, saturation, saturationVelocity, vignetteAmount, vignetteVelocity, orbit, orbitVelocity, low, lowVelocity;
         float shakeUntil, shakeStart = -1f, stopUntil, slowUntil;
 
@@ -300,6 +300,17 @@ namespace VampireSpawn.Game
         void Steer()
         {
             var dt = Time.unscaledDeltaTime;
+            // battle-camera.md 11 6: on a long board a reinforcement deploy opens off screen, so the view goes to its hexes once.
+            if (!Battle.Reinforcing) reinforceShown = false;
+            else if (!reinforceShown && !view.IsBusy)
+            {
+                reinforceShown = true;
+                Vector3 sum = Vector3.zero;
+                var n = 0;
+                foreach (var h in Board.Board.Cells)
+                    if (Battle.InDeploy(h)) { sum += Board.HexToWorld(h); n++; }
+                if (n > 0 && Board.FarDistance > 1f) { viewPan = sum / n - Board.BaseLook; viewPan.y = 0f; }
+            }
             var kb = Keyboard.current;
             if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.SlotsOpen)
             {

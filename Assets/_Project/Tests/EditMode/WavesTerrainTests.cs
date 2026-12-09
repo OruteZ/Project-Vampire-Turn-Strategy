@@ -102,7 +102,7 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void LostUnitsFreeTheirPopulation()
+        public void LostUnitsDoNotFreeTheirPopulation()
         {
             var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 3, 0, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), Open,
                 new[] { new Placement(EnemyType.Vampire, 6, 6) }, new Placement[0],
@@ -119,7 +119,8 @@ namespace VampireSpawn.Tests
             b.EndTurn();
             Assert.IsTrue(b.Reinforcing);
             Assert.AreEqual(2, b.Used(t => t.Pop));
-            Assert.IsTrue(b.Place("sword", new Hex(0, 0)).Ok, "cap 4, two spearmen alive: room for a sword");
+            Assert.IsFalse(b.Place("sword", new Hex(0, 0)).Ok, "two spearmen alive + 1: the archer's population is gone");
+            Assert.IsTrue(b.Place("pspear", new Hex(0, 0)).Ok);
         }
 
         // docs/systems/triggers.md 1
