@@ -95,11 +95,17 @@ namespace VampireSpawn.Game.Screens
         public static bool PointerOverUi(UIDocument doc)
         {
             var panel = doc != null ? doc.rootVisualElement.panel : null;
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            if (panel == null || mouse == null) return false;
-            var p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(mouse.position.x.ReadValue(), Screen.height - mouse.position.y.ReadValue()));
+            if (!(Pointer(panel) is Vector2 p)) return false;
             var hit = panel.Pick(p);
             return hit != null && hit.pickingMode == PickingMode.Position;
+        }
+
+        // The mouse in panel (world) coordinates; null without a mouse or panel.
+        public static Vector2? Pointer(IPanel panel)
+        {
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (panel == null || mouse == null) return null;
+            return RuntimePanelUtils.ScreenToPanel(panel, new Vector2(mouse.position.x.ReadValue(), Screen.height - mouse.position.y.ReadValue()));
         }
 
         public static void UseFonts(VisualElement root)

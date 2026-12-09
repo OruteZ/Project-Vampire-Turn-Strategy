@@ -39,6 +39,6 @@ Each feature file starts with an H1 title and one paragraph describing the playe
 - [Split move](./split-move.md) covers spending an ally's move in several parts and movement ending once it acts.
 - [Rule cards](./rule-cards.md) covers the deploy-start rule cards, the seen record in the save, and the rules window terms.
 - [Restart battle](./restart.md) covers the menu rows that restart a battle or go back to deployment on a second press.
-- [Tile info card](./tile-card.md) covers the bottom-right card that explains a hovered special cell.
+- [Tile info card](./tile-card.md) covers the card beside the pointer that explains a hovered special cell.
 - [Reinforcement badges](./wave-badges.md) covers the turns-left badges on waiting enemy cells, doors and ally zones, and the brief's wave chips.
 - [Barracks studio](./barracks-studio.md) covers the barracks unit shown large in its own lit set, the cut to it, and turning it by dragging.
