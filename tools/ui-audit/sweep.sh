@@ -29,6 +29,7 @@ declare -A SCREENS=(
   [1b-menu-load]="$SLOTS UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().ShowLoad(true); return 1;"
   [2a-camp-l1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Face, 0f) })); return 1;"
   [2g-camp-l1-castle]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new VampireSpawn.Core.CampInput[0])); return 1;"
+  [2h-camp-reset]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Reset, 0f) })); return 1;"
   [2b-camp-l2-s1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f) })); return 1;"
   [2c-camp-l2-s8]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(7, 0f) })); return 1;"
   [2d-camp-l2-s10]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(9, 0f) })); return 1;"
@@ -43,7 +44,9 @@ declare -A SCREENS=(
   [4b-detail-ally]="$BF bf.ShowDetail(bf.input.Session.SelectedUnit.Id); return 1;"
   [5-rules]="$BF ((VampireSpawn.Game.Screens.UnitDetail)T.GetField(\"detail\",F).GetValue(bf)).Close(); T.GetField(\"rulesOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
   [5b-menu]="$BF T.GetField(\"rulesOpen\",F).SetValue(bf,false); T.GetField(\"menuOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
+  [5b-menu-ask]="$BF T.GetField(\"asking\",F).SetValue(bf,VampireSpawn.Game.Screens.Ask.Restart); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
   [5c-save]="$BF $SLOTS bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Save); return 1;"
+  [5c-save-ask-overwrite]="$BF T.GetMethod(\"PressSlot\",F).Invoke(bf,new object[]{1}); return 1;"
   [5d-load]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Load); return 1;"
   [6-log]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Closed); T.GetField(\"rulesOpen\",F).SetValue(bf,false); T.GetField(\"menuOpen\",F).SetValue(bf,false); T.GetField(\"logOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
   [8a-wave]="$WAVE var best = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Campaign.Stages, st => System.Linq.Enumerable.Max(System.Linq.Enumerable.Append(System.Linq.Enumerable.Select(st.Enemies, p => W(st, p)), -1)))); VampireSpawn.Game.Screens.App.GoBattle(best, false); return 1;"
@@ -54,11 +57,13 @@ declare -A SCREENS=(
   [8f-guide]="$BF bf.ShowGuide(System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.Ids, id => VampireSpawn.Game.Screens.BattleScreen.GuideCard(id).Desc.Length))); return 1;"
   [7-over]="$BF T.GetField(\"logOpen\",F).SetValue(bf,false); T.GetMethod(\"Finish\",F).Invoke(bf,null); return 1;"
 )
+# Confirm dialogs (battle-hud.md 6-6) sit on the window before them: 5b-menu-ask over the menu (Restart, the longest warning), 5c-save-ask-overwrite over the full save window;
+# the step after each (5c-save, 5d-load) reopens its window, which drops the ask. Names extend the step before so any sort collation keeps the order.
 # 8e hovers the free cell with the longest tile card (battle-hud.md 3-10) on the 8a stage.
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
 # A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([1b-menu-load]="Slots " [5c-save]="Slots " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Guide ")
+declare -A EXPECT=([1b-menu-load]="Slots " [2h-camp-reset]="buy-box" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Guide ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
