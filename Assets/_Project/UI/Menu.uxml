@@ -14,6 +14,11 @@
                     <ui:Label class="card-name display" picking-mode="Ignore" />
                     <ui:VisualElement class="card-meta" picking-mode="Ignore" />
                 </ui:VisualElement>
+                <ui:VisualElement name="load" class="card">
+                    <ui:VisualElement class="card-icon" picking-mode="Ignore" />
+                    <ui:Label class="card-name display" picking-mode="Ignore" />
+                    <ui:VisualElement class="card-meta" picking-mode="Ignore" />
+                </ui:VisualElement>
                 <ui:VisualElement name="demo" class="card">
                     <ui:VisualElement class="card-icon" picking-mode="Ignore" />
                     <ui:Label class="card-name display" picking-mode="Ignore" />

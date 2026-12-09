@@ -6,6 +6,7 @@
 - 코드: Assets/_Project/Scripts/Game/Audio/ (재생), Core/BattleEvent.cs (`BannerKind`·`PopupKind`)
 - 구현 기록: docs/dev/sound.md
 - 데이터: Assets/_Project/Audio/SoundCatalog.asset (ArtCatalog.sound 에 걸려 있음), UnitLook.sounds, Mixer.mixer. 손본 소리(자르기·어둡게)는 Audio/Edited. 사운드 파일도 Assets/_Project/Audio/ 아래에 둔다 (팩은 모두 Packs/<팩>: 400 Sounds Pack·Free Pack·Free UI Click Sound Effects Pack·Shapeforms CASSETTE·UI SFX Mega Pack. 팩은 .gitignore 하지 않고 커밋한다)
+- 메타데이터: `py tools/audio/scan.py` (약 50초) → `tools/audio/sounds.tsv`(측정, 통째로 다시 씀)·`tools/audio/tags.tsv`(재질·동작·강도)·`docs/_temp/sound-meta-176/browse.html`(찾아보기, git 밖). 한 파일 공진 진단은 `--diagnose <wav>`, 자체 검사는 `--selftest`. 팩을 넣거나 칸을 바꾸면 다시 돌려 커밋한다. 사운드를 찾을 때의 순서는 `sound-catalog` 스킬
 
 ## 결정
 | 결정 | 상태(시험 중/확정 후보) | 날짜 | 출처(이슈·사용자 원문) |
@@ -14,9 +15,18 @@
 | 한 상황 = 한 소리. 칸마다 클립 하나, 변형을 돌리지 않는다. 여러 개였던 칸은 첫 클립을 남겼다 (docs/audio/sounds.md 1) | 시험 중 | 2026-12-01 | #105 "효과음이 여러개가 랜덤으로 나오는거 별로야. 정해진 상황에서는 하나의 소리만 나게 해줘" |
 | 믹서 하나(Master › Music · Ambience · SFX › UI · Battle · Units). 그룹은 `SoundCatalog.groups` 타입 칸으로 잇고, 설정 창 음량은 믹서 볼륨으로 (곱하던 것을 옮김) | 시험 중 | 2026-12-02 | #105 "믹서 작업 진행해줄 수 있나?" → 그룹 나누기·음량 설정을 믹서로 |
 | 효과음(UI·전투·유닛)은 한 저역 통과를 지난다, 처음 4 kHz, `SoundCatalog.effectsCutoffHz` 로 플레이 중에 맞춘다. 쨍한 칸을 하나씩 어둡게 만들던 것(Audio/Edited)을 일반 규칙으로 | 시험 중 | 2026-12-03 | #105 "일정 HZ 이상이면 다 하이를 깎는 방향으로 가자" |
+| 맞을 때는 층을 쌓는다: 공격(휘두름, 기본 whoosh_1) + 파열음(`UnitSounds.impact`, 기본 punch_3) + 맞음. 칸은 여전히 클립 하나, 층 = 같은 순간에 늘 같이 나는 칸 | 시험 중 | 2026-12-08 | #176 "공격은 whoosh_1로 넣고 피격음을 파열음으로 넣어서 레이어를 쌓는 방식으로 하고싶은데, 이에 관련한 시스템 만들 수 있어?" |
+| 맞을 때 층마다 늦춤(레이백): 공격 0 · 파열음 80 · 맞음 40 ms 로 시작(whoosh_1 꼭대기 약 80 ms 에 파열음을 맞춤), `SoundCatalog.hitLayback` 에서 플레이 중에 맞춘다 | 시험 중 | 2026-12-08 | #176 "레이어가 다른만큼 약간 레이백으로 차이를 줘야할텐데" |
+| 사운드 메타데이터는 저장소 TSV 두 장(측정표·태그표)에 둔다. Unity 에셋 라벨은 쓰지 않는다 | 시험 중 | 2026-12-08 | #176 "추천안대로 진행" (기획안 7-1) |
+| 사람 태그는 이름 낱말 추정 + 지금 쓰는 소리·고를 후보만 손으로. 고친 줄은 `by` 를 `사람` 으로 하면 측정기가 덮어쓰지 않는다 | 시험 중 | 2026-12-08 | #176 "추천안대로 진행" (기획안 7-2) |
+| 측정기는 보고만. 경고 걸린 지금 쓰는 소리만 Audio/Edited 에 손본 복사본을 만든다, 원본 팩은 그대로 | 시험 중 | 2026-12-08 | #176 "추천안대로 진행" (기획안 7-3) |
+| 사운드를 찾을 때는 항상 측정표·태그표를 먼저 본다 (`sound-catalog` 스킬). 폴더를 뒤지거나 이름으로 짐작하지 않는다 | 시험 중 | 2026-12-08 | #176 "사운드를 탐색할때 항상 이 카탈로그를 참조하도록 스킬 작성해줘" |
 | 원본 재배포만 막는 무료 팩(400 Sounds Pack)은 git 에 올린다 (Assets/_Project/Audio/Packs/). Asset Store 팩은 UPackage 로 git 밖 | 시험 중 | 2026-11-10 | #105 "깃에 넣은건 정확히는 배포가 아니지" |
 
 ## 맡길 때
 - 모델: 칸 더하기·연결은 sonnet, 사운드 방향·목록은 opus
 - 함정: 한 상황 = 한 소리 — 칸(`Cue`)은 클립 하나뿐이다. 변형·피치 흔들기를 다시 넣지 않는다
-- 함정: 같은 순간에 두 소리가 겹치지 않게. 피해 팝업·뱀파이어 회복 팝업은 소리가 없다 (맞음·흡혈 소리가 이미 난다)
+- 측정표 칸: `lead_ms` 피크-30 dB 에 닿기까지(팩 파일 앞은 디지털 무음이 아니라 피크보다 40~50 dB 낮은 잡음이다), `attack_ms` 거기서 피크-6 dB 까지, `tail_ms` 피크에서 -40 dB 까지, `lufs` BS.1770 0.4초 창 최대(더 짧으면 전체 평균), `above_cut` effectsCutoffHz 위 에너지 몫, `eff_lufs` = lufs + Cue 볼륨. 경고 기준은 scan.py 맨 위 상수(`LEAD_WARN_MS`·`CUT_WARN`·`LOUD_WARN_DB`·`ONSET_DB`)
+- 함정: 공진 의심을 칸으로 두지 않는다. 전체에 돌리면 40% 가 걸린다(하프시코드·물방울처럼 음정 있는 소리의 배음). `--diagnose` 로 한 파일씩 본다
+- 함정: 피크 칸은 없다. 팩 파일 86% 가 0 dB 바로 밑으로 맞춰져 있어 크기 비교는 LUFS 로만
+- 함정: 같은 순간에 두 소리가 겹치지 않게(정해 둔 층만 예외: 맞을 때 공격·파열음·맞음, 대역·역할을 나눠 고른다). 피해 팝업·뱀파이어 회복 팝업은 소리가 없다 (맞음·흡혈 소리가 이미 난다)

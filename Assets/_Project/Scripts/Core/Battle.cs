@@ -216,7 +216,9 @@ namespace VampireSpawn.Core
                 });
             PopCap = stage.Pop;
             SilverCap = stage.Silver;
-            foreach (var a in formation ?? stage.Sample)
+            formation = (formation ?? stage.Sample).ToArray();
+            savedFormation = formation.Select(a => $"{a.Kind} {a.Col} {a.Row}").ToArray();
+            foreach (var a in formation)
                 if (stage.Units.Contains(a.Kind) && UnitAt(new Hex(a.Col, a.Row)) == null) units.Add(MakeAlly(a.Kind, new Hex(a.Col, a.Row)));
             TrimToCaps();
         }
@@ -370,7 +372,7 @@ namespace VampireSpawn.Core
             var made = MakeAlly(kind, at);
             units.Add(made);
             if (Reinforcing) newcomers.Add(made.Id);
-            return Done();
+            return Kept("Place", kind, at.Col, at.Row);
         }
 
         public CommandResult Recall(int id)
@@ -380,7 +382,7 @@ namespace VampireSpawn.Core
             if (u == null || u.Role != Role.Ally || (Reinforcing && !IsNewcomer(u))) return CommandResult.Rejected(new Message("reason.noRecall"));
             units.Remove(u);
             newcomers.Remove(u.Id);
-            return Done();
+            return Kept("Recall", id);
         }
 
         public CommandResult Relocate(int id, Hex to)
@@ -393,12 +395,12 @@ namespace VampireSpawn.Core
                 units.Remove(u);
                 newcomers.Remove(u.Id);
                 Emit(BattleEvent.Hint(new Message("hint.recalled", u.Name)));
-                return Done();
+                return Kept("Relocate", id, to.Col, to.Row);
             }
             var o = UnitAt(to);
             if (o == null) u.Pos = to;
             else if (o.Role == Role.Ally && o != u && (!Reinforcing || IsNewcomer(o))) { var p = u.Pos; u.Pos = o.Pos; o.Pos = p; }
-            return Done();
+            return Kept("Relocate", id, to.Col, to.Row);
         }
 
         public CommandResult ClearAllies(string kind = null)
@@ -406,7 +408,7 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Deploy, out var no)) return no;
             units.RemoveAll(u => u.Role == Role.Ally && (!Reinforcing || newcomers.Contains(u.Id)) && (kind == null || u.Type == kind));
             newcomers.RemoveWhere(id => Find(id) == null);
-            return Done();
+            return Kept("ClearAllies", kind);
         }
 
         // Unlike the constructor this does not filter by stage.Units: the sample is the stage's own, so it is trusted.
@@ -418,13 +420,13 @@ namespace VampireSpawn.Core
             foreach (var a in Stage.Sample)
                 if (UnitAt(new Hex(a.Col, a.Row)) == null) units.Add(MakeAlly(a.Kind, new Hex(a.Col, a.Row)));
             TrimToCaps();
-            return Done();
+            return Kept("UseSample");
         }
 
         public CommandResult Start()
         {
             if (!Begin(Phase.Deploy, out var no)) return no;
-            if (Reinforcing) return FinishReinforcing();
+            if (Reinforcing) { FinishReinforcing(); return Kept("Start"); }
             if (!Allies.Any()) return CommandResult.Rejected(new Message("reason.noAllies"));
             var count = Allies.GroupBy(u => u.Type).ToDictionary(g => g.Key, g => g.Count());
             foreach (var kv in count) numbered[kv.Key] = kv.Value;
@@ -439,7 +441,7 @@ namespace VampireSpawn.Core
             Phase = Phase.Player;
             Say(Stage.Goal == Goal.Boss ? new Message("log.start", Stage.BossName) : new Message("log.startGoal", Stage.Objective), "t");
             Emit(BattleEvent.Banner(BannerKind.PlayerTurn, new Message("banner.playerTurn", 1)));
-            return Done();
+            return Kept("Start");
         }
 
         Unit Ready(int id)
@@ -464,7 +466,7 @@ namespace VampireSpawn.Core
             Walk(u, to);
             Fire(t => t.Kind == TriggerKind.Reach && t.Hexes.Contains(to));
             CheckEnd();
-            return Done();
+            return Kept("Move", id, to.Col, to.Row);
         }
 
         // docs/systems/turn.md 1: two unmoved allies side by side trade hexes; each spends one step of its move.
@@ -491,7 +493,7 @@ namespace VampireSpawn.Core
             Say(new Message("log.swap", u.Name, o.Name), "h");
             Fire(t => t.Kind == TriggerKind.Reach && (t.Hexes.Contains(a) || t.Hexes.Contains(b)));
             CheckEnd();
-            return Done();
+            return Kept("Swap", id, otherId);
         }
 
         public CommandResult Attack(int id, int targetId)
@@ -503,9 +505,9 @@ namespace VampireSpawn.Core
                 return CommandResult.Rejected(new Message("reason.cannotAttack"));
             ApplyHit(u, t);
             Spend(u);
-            if (CheckEnd()) return Done();
+            if (CheckEnd()) return Kept("Attack", id, targetId);
             if (!units.Contains(t)) ActAgain(u, Ability.Cleave, "log.cleave");
-            return Done();
+            return Kept("Attack", id, targetId);
         }
 
         // The one extra action a turn: Cleave after a kill, Twice after a burial.
@@ -527,7 +529,7 @@ namespace VampireSpawn.Core
             Strike(u, t, DeathCause.Execute);
             Spend(u);
             CheckEnd();
-            return Done();
+            return Kept("Execute", id, targetId);
         }
 
         public const int BuryRange = 2;
@@ -553,7 +555,7 @@ namespace VampireSpawn.Core
                 Say(new Message("log.rite", Moon, Rules.MoonMax), "h");
             }
             ActAgain(u, Ability.Twice, "log.buryAgain");
-            return Done();
+            return Kept("Bury", id, corpseId);
         }
 
         public bool CanMend(Unit u, Unit t) => u != null && t != null && u != t && u.Side == Side.Ally && t.Side == Side.Ally && !u.Acted
@@ -573,7 +575,7 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.Popup(t.Id, PopupKind.Heal, new Message("popup.heal", heal)));
             Say(new Message("log.mend", u.Name, t.Name, heal), "h");
             Spend(u);
-            return Done();
+            return Kept("Mend", id, targetId);
         }
 
         public const int TrapDamage = 3, BarbsDamage = 2, TrapsHeld = 3, SatchelHeld = 4;
@@ -594,7 +596,7 @@ namespace VampireSpawn.Core
             traps.Add(new Trap { Id = nextId++, Pos = at, Owner = u.Id, Damage = TrapDamage + (u.Has(Ability.Barbs) ? BarbsDamage : 0) });
             Say(new Message("log.trapSet", u.Name), "h");
             Spend(u);
-            return Done();
+            return Kept("SetTrap", id, at.Col, at.Row);
         }
 
         public const int LampsHeld = 1, LampTwoHeld = 2, LampRadius = 1, WickRadius = 2, MoundsHeld = 2;
@@ -622,7 +624,7 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.LampSet(at));
             Say(new Message("log.lampSet", u.Name), "h");
             Spend(u);
-            return Done();
+            return Kept("SetLamp", id, at.Col, at.Row);
         }
 
         public CommandResult HeapMound(int id, Hex at)
@@ -636,7 +638,7 @@ namespace VampireSpawn.Core
             Say(new Message("log.moundSet", u.Name), "h");
             Spend(u);
             ActAgain(u, Ability.Twice, "log.buryAgain");
-            return Done();
+            return Kept("HeapMound", id, at.Col, at.Row);
         }
 
         public const int TowerReach = 1, BoulderDamage = 4, BoulderRoll = 3, KegDamage = 3;
@@ -667,7 +669,7 @@ namespace VampireSpawn.Core
             if (kind == Terrain.Keg) Burst(u, at);
             Spend(u);
             CheckEnd();
-            return Done();
+            return Kept("Use", id, at.Col, at.Row);
         }
 
         // Away from the pusher in a straight line, through units, until a blocked hex or the board edge.
@@ -721,14 +723,14 @@ namespace VampireSpawn.Core
             var u = Ready(id);
             if (u == null) return CommandResult.Rejected(new Message("reason.noWait"));
             Spend(u);
-            return Done();
+            return Kept("Wait", id);
         }
 
         public CommandResult EndTurn()
         {
             if (!Begin(Phase.Player, out var no)) return no;
             EnemyPhase();
-            return Done();
+            return Kept("EndTurn");
         }
 
         void Walk(Unit u, Hex to)

@@ -18,11 +18,15 @@ PICK='VampireSpawn.Core.CampInput.Pick'
 WAVE='System.Func<VampireSpawn.Core.Stage, VampireSpawn.Core.Placement, int> W = (st, p) => { if (p.Wave == null) return -1; var t = st.Triggers == null ? null : System.Linq.Enumerable.FirstOrDefault(st.Triggers, x => x.Id == p.Wave); return (t == null ? "" : VampireSpawn.Game.Loc.Text(t.Condition) ?? "").Length + (VampireSpawn.Game.Loc.Text(VampireSpawn.Core.GameData.Minion(p.Kind).Note) ?? "").Length; };'
 # Rule cards (docs/ui/rule-cards.md): 2z shows them longest line first on stage 1's deploy, and 3-deploy closes them without marking them seen.
 CARDS='var LONGEST = System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.SelectMany(System.Linq.Enumerable.Range(0, VampireSpawn.Core.Campaign.Stages.Length), VampireSpawn.Core.Campaign.NewRules), id => VampireSpawn.Game.Screens.BattleScreen.Card(id).Line.Length);'
+# Save windows (battle-hud.md 6-5, main-menu.md 14): every slot holds the stage with the longest "label · title" in the sweep's language,
+# written to a scratch folder so the player's own saves stay untouched; the folder goes back before the sweep stops.
+SLOTS='var SF = VampireSpawn.Game.SaveSlots.Folder = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "ui-audit-slots"); System.IO.Directory.CreateDirectory(SF); var LS = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.GameData.Stages, st => (VampireSpawn.Game.Loc.Text(st.Label) + VampireSpawn.Game.Loc.Text(st.Title)).Length)); string[] STEPS = { "deploy", "reinforce", "player" }; for (var i = 0; i < VampireSpawn.Game.SaveSlots.Count; i++) VampireSpawn.Game.SaveSlots.Write(i, new VampireSpawn.Game.SlotFile { savedAt = System.DateTime.UtcNow.AddMinutes(-i).ToString("o"), step = STEPS[i % 3], turn = 12, battle = new VampireSpawn.Core.BattleSave { stage = LS.Id } });'
 # Camp states are stepped on a fully cleared campaign so L2 opens on any stage (#48 keeps locked stages out of L2); the screen still draws the real save.
 # A fully cleared campaign opens on the castle face (next stage = 20), so 2a steps once to the road face.
 # Each screen is its own scene (docs/dev/scene-split.md); a step loads it and the next eval finds its flow. Battle steps run in order after 3-deploy.
 declare -A SCREENS=(
   [1-menu]="VampireSpawn.Game.Screens.App.GoMenu(); return 1;"
+  [1b-menu-load]="$SLOTS UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().ShowLoad(true); return 1;"
   [2a-camp-l1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Face, 0f) })); return 1;"
   [2g-camp-l1-castle]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new VampireSpawn.Core.CampInput[0])); return 1;"
   [2b-camp-l2-s1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f) })); return 1;"
@@ -39,7 +43,9 @@ declare -A SCREENS=(
   [4b-detail-ally]="$BF bf.ShowDetail(bf.input.Session.SelectedUnit.Id); return 1;"
   [5-rules]="$BF ((VampireSpawn.Game.Screens.UnitDetail)T.GetField(\"detail\",F).GetValue(bf)).Close(); T.GetField(\"rulesOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
   [5b-menu]="$BF T.GetField(\"rulesOpen\",F).SetValue(bf,false); T.GetField(\"menuOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
-  [6-log]="$BF T.GetField(\"rulesOpen\",F).SetValue(bf,false); T.GetField(\"menuOpen\",F).SetValue(bf,false); T.GetField(\"logOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
+  [5c-save]="$BF $SLOTS bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Save); return 1;"
+  [5d-load]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Load); return 1;"
+  [6-log]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Closed); T.GetField(\"rulesOpen\",F).SetValue(bf,false); T.GetField(\"menuOpen\",F).SetValue(bf,false); T.GetField(\"logOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
   [8a-wave]="$WAVE var best = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Campaign.Stages, st => System.Linq.Enumerable.Max(System.Linq.Enumerable.Append(System.Linq.Enumerable.Select(st.Enemies, p => W(st, p)), -1)))); VampireSpawn.Game.Screens.App.GoBattle(best, false); return 1;"
   [8b-arrival]="$BF $WAVE bf.ShowCards(new string[0]); var b = bf.input.Session.Battle; if (b.Phase == VampireSpawn.Core.Phase.Deploy) { bf.input.Run(s=>s.UseSample()); bf.input.Run(s=>s.Start()); } var p = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(b.Pending, x => W(b.Stage, x))); return VampireSpawn.Editor.UiAudit.HexOnScreen(p.Col, p.Row);"
   [8c-enemy]="$BF var u = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Where(bf.input.Session.Battle.Units, x => x.Side == VampireSpawn.Core.Side.Enemy), x => x.Stance == VampireSpawn.Core.Stance.Guard ? 1 : 0)); return VampireSpawn.Editor.UiAudit.HexOnScreen(u.Pos.Col, u.Pos.Row);"
@@ -52,7 +58,7 @@ declare -A SCREENS=(
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
 # A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Guide ")
+declare -A EXPECT=([1b-menu-load]="Slots " [5c-save]="Slots " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Guide ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
@@ -81,6 +87,7 @@ for size in $SIZES; do
     bash "$V" shot "$key-$size" "$w" "$h" >/dev/null
   done
 done
+ev "VampireSpawn.Game.SaveSlots.Folder = null; return 1;" >/dev/null
 bash "$V" stop >/dev/null
 grep -c $'\t' "$REPORT" | xargs echo "total issue lines:"
 grep '^## \|issues=' "$REPORT" | paste - - | awk '{print $2, $3, $5}'

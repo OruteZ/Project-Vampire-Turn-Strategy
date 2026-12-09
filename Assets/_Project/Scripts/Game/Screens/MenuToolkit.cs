@@ -14,7 +14,8 @@ namespace VampireSpawn.Game.Screens
         // Crest_*_Large_01 is a demon skull; Large_03 has none, so the hunters' menu wears it (ui-style.md 5-3).
         public const string Crest = "Crest_DarkFantasyMenus_Large_03";
 
-        public static UIDocument Build(Transform host, ArtCatalog art, Campaign campaign, Action demo, Action camp, int selected, Action settings)
+        // selected: 0 campaign, 1 load, 2 demo, top to bottom (main-menu.md 5).
+        public static UIDocument Build(Transform host, ArtCatalog art, Campaign campaign, Action demo, Action camp, Action load, SaveRow[] saves, int selected, Action settings)
         {
             var doc = ToolkitKit.Document(host, "Menu (UI Toolkit)", ToolkitKit.Shared(art.panel), art.menuDocument);
             var root = doc.rootVisualElement;
@@ -23,12 +24,19 @@ namespace VampireSpawn.Game.Screens
             var tip = root.Q<Label>("tip");
 
             var s0 = GameData.Stages[0];
-            var demoMeta = Card(root.Q("demo"), art, Kit.Icon.Sword, Loc.T("menu.demo"), Loc.T("menu.demoDesc"), demo, selected == 0, tip);
+            var demoMeta = Card(root.Q("demo"), art, Kit.Icon.Sword, Loc.T("menu.demo"), Loc.T("menu.demoDesc"), demo, selected == 2, tip);
             ToolkitKit.Value(demoMeta, art, Kit.Icon.Pop, s0.Pop.ToString(), Ui.Candle, Ui.Candle);
             if (s0.Silver > 0) ToolkitKit.Value(demoMeta, art, Kit.Icon.Silver, s0.Silver.ToString(), Ui.Candle, Ui.Candle);
-            var campMeta = Card(root.Q("camp"), art, Kit.Icon.Home, Loc.T("menu.campaign"), Loc.T("menu.campaignDesc"), camp, selected == 1, tip);
+            var campMeta = Card(root.Q("camp"), art, Kit.Icon.Home, Loc.T("menu.campaign"), Loc.T("menu.campaignDesc"), camp, selected == 0, tip);
             ToolkitKit.Value(campMeta, art, Kit.Icon.Flag, Campaign.Stages.Count(campaign.IsCleared) + "/" + Campaign.Stages.Length, Ui.Steel, Ui.Bone);
             ToolkitKit.Value(campMeta, art, Kit.Icon.Gold, campaign.Gold.ToString(), Ui.Candle, Ui.Candle);
+            // main-menu.md 6: with no save the row greys and cannot be pressed, but stays with its tooltip.
+            var any = HasSave(saves);
+            var loadCard = root.Q("load");
+            var loadMeta = Card(loadCard, art, Kit.Icon.Turn, Loc.T("save.load"), Loc.T(any ? "menu.loadDesc" : "menu.loadNone"), any ? load : null, selected == 1, tip);
+            loadCard.EnableInClassList("disabled", !any);
+            var latest = SaveRows.Latest(saves);
+            if (latest.Length > 0) ToolkitKit.Value(loadMeta, art, Kit.Icon.Flag, latest, Ui.Steel, Ui.Bone);
 
             Shade(root.Q("shade"));
             var row = root.Q("languages");
@@ -50,6 +58,8 @@ namespace VampireSpawn.Game.Screens
             root.Q<Label>("version").text = "v" + Application.version;
             return doc;
         }
+
+        public static bool HasSave(SaveRow[] saves) => saves.Any(r => r.State != SlotState.Empty);
 
         static VisualElement Card(VisualElement card, ArtCatalog art, string icon, string title, string desc, Action click, bool on, Label tip)
         {

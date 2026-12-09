@@ -7,24 +7,27 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots;
         public Action<string> Pick, RecallKind;
-        public Action<int> Recall, Detail;
+        public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
     }
 
-    public enum Arm { None, Leave, Restart, Redeploy }
+    public enum Arm { None, Leave, Restart, Redeploy, Slot }
 
     // battle-hud.md 6: leave and restart act on a second press inside the window; arming one disarms the other.
     public sealed class TwoPress
     {
         float until;
         public Arm Armed { get; private set; }
+        // The save slot an Arm.Slot press is for (battle-hud.md 6-5 8); one armed row at a time.
+        public int Slot { get; private set; } = -1;
 
-        public bool Press(Arm which, float now, float seconds)
+        public bool Press(Arm which, float now, float seconds, int slot = -1)
         {
-            if (Armed == which && now <= until) { Armed = Arm.None; return true; }
+            if (Armed == which && Slot == slot && now <= until) { Armed = Arm.None; Slot = -1; return true; }
             Armed = which;
+            Slot = slot;
             until = now + seconds;
             return false;
         }
@@ -33,6 +36,7 @@ namespace VampireSpawn.Game.Screens
         {
             if (Armed == Arm.None || now <= until) return false;
             Armed = Arm.None;
+            Slot = -1;
             return true;
         }
     }
@@ -251,7 +255,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         // ui-style.md 14-1-6: the guide line stays only where it is the sole feedback for a mode (placing units, execute).
-        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.Act);
+        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.Act || !s.Flash.IsEmpty);
 
         public static string Hint(BattleSession s, bool enemyPlaying) => Loc.Text(enemyPlaying ? new Message("hint.enemyActing") : s.Hint);
 

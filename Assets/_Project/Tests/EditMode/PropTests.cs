@@ -77,5 +77,19 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Use(spear.Id, new Hex(1, 0)).Ok);
             Assert.IsTrue(b.Board.Walkable(new Hex(1, 0)));
         }
+
+        // docs/ui/battle-hud.md 6-4: using a prop is an order like any other, so a loaded battle has it used.
+        [Test]
+        public void AUsedPropSurvivesSaveAndLoad()
+        {
+            // 7장 예시 편성의 궁수(5,4)는 대청 화로(6,5) 옆에서 시작한다.
+            var b = new Battle(GameData.Stages.First(s => s.Id == "s7"));
+            Assert.IsTrue(b.UseSample().Ok);
+            Assert.IsTrue(b.Start().Ok);
+            Assert.IsTrue(b.Use(b.UnitAt(new Hex(5, 4)).Id, new Hex(6, 5)).Ok);
+            var loaded = Battle.Load(b.Save());
+            Assert.IsNotNull(loaded, "the Use order replays");
+            Assert.AreEqual(Terrain.Torch, loaded.Board.At(new Hex(6, 5)));
+        }
     }
 }

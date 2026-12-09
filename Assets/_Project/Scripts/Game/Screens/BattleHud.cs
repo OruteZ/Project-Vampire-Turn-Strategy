@@ -18,6 +18,10 @@ namespace VampireSpawn.Game.Screens
         public Hex? HoverTile;
         public float Speed = 1f;
         public Arm Armed;
+        // battle-hud.md 6-3, 6-5: the save and load window, the row armed for its second press, and whether any slot holds a save.
+        public SlotPicker Slots;
+        public int ArmedSlot = -1;
+        public bool AnySave;
         public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, Demo, FullMoon, MoonFading;
         // docs/ui/rule-cards.md: the card on show and "n/total", or null.
         public BattleScreen.RuleCard Card;
@@ -116,6 +120,7 @@ namespace VampireSpawn.Game.Screens
             if (BattleScreen.ShowsHint(s, st.EnemyPlaying)) L(root, BattleScreen.Hint(s, st.EnemyPlaying), st.Deploying(b) ? "hint deploy" : "hint");
             if (st.RulesOpen) RulesPopup(root, a);
             if (st.MenuOpen) MenuPopup(root, b, st, a);
+            if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, st.ArmedSlot, a.PressSlot, a.CloseSlots);
             if (st.Guide != null) GuideCard(root, st, a);
             if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);
@@ -314,15 +319,22 @@ namespace VampireSpawn.Game.Screens
             var p = E(veil, "window game-menu", true);
             Frame(p, art, Ui.Steel);
             L(p, Loc.T("battle.menu"), "menu-title display");
-            VisualElement Row(string icon, string text, Action click, bool armed, bool enabled = true)
+            VisualElement Row(string icon, string text, Action click, bool armed, bool enabled = true, string tipText = null)
             {
-                var r = Btn(p, text, click, armed ? BtnKind.Danger : BtnKind.Normal, enabled, null, "menu-row");
+                var r = Btn(p, text, click, armed ? BtnKind.Danger : BtnKind.Normal, enabled, tipText, "menu-row");
                 var i = E(null, "icon menu-icon");
                 r.Insert(1, i);
                 Picture(i, S(icon), armed ? Ui.Blood : Ui.Steel);
                 return i;
             }
             Row(Kit.Icon.Rules, Loc.T("battle.rules"), () => { a.ToggleMenu(); a.ToggleRules(); }, false);
+            if (!st.Demo)
+            {
+                // 6-3: the save row stays, greyed, through enemy playback so the rows below keep their places.
+                var saving = b.Phase == Phase.Deploy || b.Phase == Phase.Player;
+                if (saving || st.EnemyPlaying) Row(Kit.Icon.Flag, Loc.T("save.save"), a.OpenSave, false, saving && !st.EnemyPlaying);
+                Row(Kit.Icon.Turn, Loc.T("save.load"), a.OpenLoad, false, st.AnySave && !st.EnemyPlaying, st.AnySave ? null : Loc.T("menu.loadNone"));
+            }
             if (!st.Demo && b.Phase != Phase.Deploy && b.Phase != Phase.Over)
             {
                 var armed = st.Armed == Arm.Restart;

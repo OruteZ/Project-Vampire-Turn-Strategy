@@ -21,6 +21,12 @@ namespace VampireSpawn.Game
         [Tooltip("지도 레이어 WASD 이동 속도 (초당 단위)")] public float panSpeed = 40f;
         [Tooltip("지도 레이어 WASD 이동 범위: 전경 시점에서 좌우(x)·앞뒤(y)로 갈 수 있는 거리")] public Vector2 panRange = new Vector2(25f, 25f);
 
+        [Header("안개 (campaign-map.md 6-1)")]
+        [Tooltip("잠긴 장·성당 안개 색. 밝기는 RGB, 짙기는 알파. 플레이 중에 바꾸면 바로 다시 피어난다. 지도 층 굽기를 누르면 씬 안개에도 저장된다")]
+        public Color fogColor = new Color(0.396f, 0.23f, 0.23f, 0.7f);
+        [Tooltip("장을 깨고 지도로 돌아온 뒤 안개가 걷히기 시작할 때까지 (초)")] public float fogLiftDelay = 0.6f;
+        [Tooltip("걷힐 때 알갱이 시간 배속. 클수록 빨리 걷힌다")] public float fogLiftSpeed = 8f;
+
         public const float BlendSeconds = 0.3f;
 
         // upgrade.md 9: the set stands far under the map. Places are from the stand's centre in hex sizes (x right, y up, z away from the camera).
@@ -101,9 +107,9 @@ namespace VampireSpawn.Game
             var systems = fog.GetComponentsInChildren<ParticleSystem>(true);
             if (on)
             {
-                // A lift cut short restarts as the prefab's prewarmed full cloud.
-                if (systems.Any(ps => !ps.isEmitting)) fog.gameObject.SetActive(false);
-                foreach (var ps in systems) { var m = ps.main; m.simulationSpeed = 1f; }
+                // A lift cut short or a new color restarts as the prefab's prewarmed full cloud.
+                if (systems.Any(ps => !ps.isEmitting || ps.main.startColor.color != fogColor)) fog.gameObject.SetActive(false);
+                foreach (var ps in systems) { var m = ps.main; m.simulationSpeed = 1f; m.startColor = fogColor; }
                 fog.gameObject.SetActive(true);
             }
             else if (lift && fog.gameObject.activeSelf) StartCoroutine(Lift(fog.gameObject, systems));
@@ -113,12 +119,12 @@ namespace VampireSpawn.Game
         // campaign-map.md 6-1-4: fast-forward the particles so they fade along the prefab's own lifetime curve.
         IEnumerator Lift(GameObject fog, ParticleSystem[] systems)
         {
-            yield return new WaitForSecondsRealtime(CampaignMapLayout.FogLiftDelay);
+            yield return new WaitForSecondsRealtime(fogLiftDelay);
             foreach (var ps in systems)
             {
                 ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
                 var m = ps.main;
-                m.simulationSpeed = CampaignMapLayout.FogLiftSpeed;
+                m.simulationSpeed = fogLiftSpeed;
             }
             while (systems.Any(ps => ps.particleCount > 0)) yield return null;
             fog.SetActive(false);
@@ -297,13 +303,6 @@ namespace VampireSpawn.Game
             var barracks = layer == CampLayer.Barracks;
             cutWanted = !barracks && face == CampFace.Castle;
             ApplyCut();
-            // Stages 11~13 stand outside the cathedral, so the castle face's fog would show on the road face (desk 167-5).
-            for (var i = CampNav.CastleFrom; i < Campaign.Stages.Length; i++)
-            {
-                var room = RegionOf(i);
-                var fog = room != null ? room.Find("Fog") : null;
-                if (fog != null) foreach (var pr in fog.GetComponentsInChildren<ParticleSystemRenderer>(true)) pr.enabled = cutWanted;
-            }
             var chosen = barracks ? studioShot : layer == CampLayer.Info && r != null ? Shot("Shot " + Campaign.Stages[stage].Id)
                 : Shot(face == CampFace.Castle ? "Shot Castle" : "Shot Road");
             foreach (var cam in Shots()) cam.enabled = cam == chosen;
@@ -366,9 +365,13 @@ namespace VampireSpawn.Game
         CinemachineCamera panning, mapShot;
         Vector2 pan;
 
+        bool restyle;
+        void OnValidate() => restyle = Application.isPlaying;
+
         // 5-3: right is the camera's right, forward is the camera's forward laid flat; the offset is camera-local, tilted by the shot's own pitch.
         void Update()
         {
+            if (restyle && campaign != null && Showing) { restyle = false; Fog(); }
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (!Showing || panning == null || kb == null) return;
             var move = new Vector2((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));

@@ -6,8 +6,9 @@
 VU_RUN=<id> bash tools/ui-audit/sweep.sh
 ```
 
-- 에디터가 열려 있어야 한다 (`.claude/skills/verify-unity`). 재생을 켜고 화면(메뉴·장 선택(원정 길 면·성 면 지도, 1·8·10·15·17장 장 정보, 병영)·규칙 카드·배치·아군 턴·규칙·기록·결과, 조건·설명이 가장 긴 증원 카드·적 카드 호버, 유닛 상세 창 셋: 병영 병종·아군 유닛·적 유닛) × 화면비 6개(1920x1080, 1280x720, 1920x1200, 1440x1080, 1280x1024, 2560x1080) 를 돈다
+- 에디터가 열려 있어야 한다 (`.claude/skills/verify-unity`). 재생을 켜고 화면(메뉴·메뉴 불러오기 창·장 선택(원정 길 면·성 면 지도, 1·8·10·15·17장 장 정보, 병영)·규칙 카드·배치·아군 턴·규칙·메뉴·저장 창·불러오기 창·기록·결과, 조건·설명이 가장 긴 증원 카드·적 카드 호버, 유닛 상세 창 셋: 병영 병종·아군 유닛·적 유닛) × 화면비 6개(1920x1080, 1280x720, 1920x1200, 1440x1080, 1280x1024, 2560x1080) 를 돈다
 - 규칙 카드 (docs/ui/rule-cards.md): `2z-cards` 가 1장 배치에 모든 카드를 문장이 긴 것부터 띄우고, `3-deploy` 가 저장에 남기지 않고 닫는다. 그래서 `3-deploy` 는 `2z-cards` 다음에 돈다. `8a-wave` 가 여는 장에도 카드가 뜰 수 있어 `8b-arrival` 이 먼저 닫는다 (카드의 막이 보드 호버를 막는다)
+- 저장·불러오기 창 (docs/ui/battle-hud.md 6-5, main-menu.md 14, #177): `1b-menu-load`(메인 메뉴 불러오기 창), `5c-save`(전투 저장 창), `5d-load`(전투 불러오기 창). 9자리를 모두 그 언어에서 "장 label · title" 이 가장 긴 장으로 채운다. 플레이어 저장을 건드리지 않게 `SaveSlots.Folder` 를 `temporaryCachePath/ui-audit-slots` 로 돌리고 스윕 끝에 되돌린다. `6-log` 가 창을 닫는다. 창 이름 `Slots ` 이 없으면 no-card
 - 안내 카드 (docs/ui/tutorial.md): `8f-guide` 가 문장이 가장 긴 안내를 저장에 남기지 않고 띄운다. 다른 전투 단계에는 그 저장에서 아직 안 본 안내가 뜰 수 있고, 뜬 안내는 저장에 남는다
 - 결과: `verify-artifacts/<id>/audit.txt` 와 화면마다 스크린샷. 문제가 하나라도 있으면 exit 1
 - 화면비는 `UiAudit.Resize` (`PlayModeWindow.SetCustomRenderingResolution`) 로 바꾼다. `capture game_view` 의 크기 인자는 그림을 늘일 뿐 다시 배치하지 않는다

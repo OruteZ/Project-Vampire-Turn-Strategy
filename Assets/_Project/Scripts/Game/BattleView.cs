@@ -50,6 +50,14 @@ namespace VampireSpawn.Game
             playing = false;
             Battle = battle;
             board.Show(battle.Stage);
+            // Doors, mounds, lamps and used tile props are drawn only from events, so a loaded battle (battle-hud.md 6-4) catches up here.
+            var fresh = new Board(battle.Stage.Map);
+            foreach (var h in battle.Board.Cells.Where(h => battle.Board.At(h) != fresh.At(h)))
+                // An empty roll takes a pushed boulder off the board at once.
+                if (fresh.At(h) >= Core.Terrain.Tower) { board.UseProp(h); StartCoroutine(board.Roll(h, new Hex[0])); }
+                else if (battle.Board.At(h) == Core.Terrain.Plain) board.OpenDoor(h);
+                else if (battle.Board.At(h) == Core.Terrain.Gap) board.HeapMound(h);
+            foreach (var l in battle.Board.Lamps) board.PlaceLamp(l.Key, l.Value);
             if (layer != null) Destroy(layer.gameObject);
             layer = new GameObject("Units").transform;
             layer.SetParent(transform, false);
@@ -177,9 +185,9 @@ namespace VampireSpawn.Game
                     {
                         attacker.Face(target.transform.position);
                         attacker.Trigger("Attack");
-                        Sound.Play(attacker.Sounds, s => s.attack);
+                        Sound.Play(attacker.Sounds, s => s.attack, l => l.attackMs);
                     }
-                    if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.hurt); }
+                    if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact, l => l.impactMs); Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs); }
                     if (drained == e.UnitId && target != null && attacker != null) GroundFx.Drain(target.transform.position, attacker.transform.position, Wait(DrainSeconds));
                     else if (target != null) HitFx(e, target);
                     drained = null;
@@ -241,7 +249,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.PropUsed:
                     if (board != null) board.UseProp(e.At);
-                    if (e.Value != (int)VampireSpawn.Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
+                    if (e.Value != (int)Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
                     break;
                 case BattleEventKind.Rolled:
                     if (board != null) yield return board.Roll(e.At, e.Path);

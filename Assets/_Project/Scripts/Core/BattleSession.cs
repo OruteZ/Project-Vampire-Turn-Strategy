@@ -47,6 +47,7 @@ namespace VampireSpawn.Core
         public Message Hint => Flash.IsEmpty ? HintText() : Flash;
 
         public void ClearFlash() => Flash = default;
+        public void Tell(Message text) => Flash = text;
 
         void Inspect(Unit u) { InspectUnit = u?.Id; InspectCorpse = null; }
 

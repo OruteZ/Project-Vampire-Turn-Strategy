@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사운드 찾아보기</title>
+<style>
+:root{color-scheme:dark;--night:#12131a;--panel:#1a1c25;--deep:#0f1016;--line:#3a3442;--t1:#ebe3d2;--t2:#b9b2bf;--t3:#7d7684;--light:#e3a84b;--new:#9fc79a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--t1);font:14px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;padding:20px}
+h1{font-size:22px;margin:0 0 4px}
+.cap{color:var(--t3);font-size:13px;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:10px 14px;margin-bottom:12px}
+input,select{background:var(--deep);color:var(--t1);border:1px solid var(--line);padding:5px 8px;font:inherit}
+input[type=search]{width:240px}
+label{color:var(--t2);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
+th{color:var(--t3);font-weight:500;cursor:pointer;position:sticky;top:0;background:var(--night);z-index:2}
+th.on{color:var(--light)}
+td{color:var(--t2)}
+td.n{font-family:Consolas,monospace;text-align:right;color:var(--t1)}
+td.name{color:var(--t1);cursor:pointer;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+td.name:hover{color:var(--light)}
+tr.playing td{background:rgba(227,168,75,.12)}
+td.w{color:var(--light)}
+td.u{color:var(--new);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.bands{display:flex;width:120px;height:12px;border:1px solid var(--line)}
+.bands i{display:block;height:100%}
+.legend{display:flex;gap:10px;font-size:12px;color:var(--t3)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+#count{color:var(--t3)}
+</style>
+</head>
+<body>
+<h1>사운드 찾아보기</h1>
+<p class="cap">tools/audio/scan.py 가 만든다. 이름을 누르면 재생. 머리글을 누르면 정렬. 저역 통과 기준 {{CUT}} Hz. 태그를 고치려면 tools/audio/tags.tsv 의 그 줄을 고치고 by 칸을 "사람" 으로.</p>
+<div class="bar">
+  <input type="search" id="q" placeholder="이름·폴더·태그·쓰는 칸 검색">
+  <select id="pack"><option value="">팩 전체</option></select>
+  <select id="role"><option value="">역할 전체</option><option>어택</option><option>바디</option><option>꼬리</option><option>혼합</option></select>
+  <select id="bright"><option value="">밝기 전체</option><option>어두움</option><option>보통</option><option>밝음</option></select>
+  <select id="warn"><option value="">경고 전체</option><option value="*">경고 있음</option><option>앞 무음</option><option>저역 통과</option><option>크기</option><option>빈 파일</option></select>
+  <label><input type="checkbox" id="used"> 지금 쓰는 소리만</label>
+  <label>길이 ≤ <input type="number" id="maxdur" step="0.1" min="0" style="width:70px"> 초</label>
+  <span id="count"></span>
+  <span class="legend" id="legend"></span>
+</div>
+<table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
+<script>
+const RAW = /*DATA*/null;
+const DATA = RAW.rows.map(v => Object.fromEntries(RAW.cols.map((k, i) => [k, v[i]])));
+const BANDS = [["sub","#4a3f8f"],["low","#6b5bc4"],["lowmid","#8f6bb0"],["mid","#6f8f7a"],["himid","#e3a84b"],["pres","#e07a4b"],["air","#e0e0e0"]];
+const BAND_NAME = {sub:"서브 20–60",low:"저 60–200",lowmid:"저중 200–500",mid:"중 500–2k",himid:"고중 2–5k",pres:"5–10k",air:"10k+"};
+const COLS = [
+  ["path","파일"],["pack","팩"],["used","쓰는 칸"],["dur_s","길이 s",1],["lead_ms","앞 무음 ms",1],["attack_ms","어택 ms",1],
+  ["tail_ms","꼬리 ms",1],["lufs","LUFS",1],["eff_lufs","실효 LUFS",1],["centroid_hz","밝기 Hz",1],["above_cut","컷 위 %",1],
+  ["bands","대역"],["role","역할"],["bright","밝기"],["material","재질"],["action","동작"],["intensity","강도"],["warn","경고"]];
+let sortKey = "path", sortDir = 1, playing = null;
+const audio = new Audio();
+const $ = id => document.getElementById(id);
+const packs = [...new Set(DATA.map(r => r.pack))].sort();
+packs.forEach(p => $("pack").add(new Option(p, p)));
+$("legend").innerHTML = BANDS.map(([k,c]) => `<span><i style="background:${c}"></i>${BAND_NAME[k]}</span>`).join("");
+$("head").innerHTML = COLS.map(([k,t]) => `<th data-k="${k}">${t}</th>`).join("");
+$("head").onclick = e => { const k = e.target.dataset.k; if (!k || k === "bands") return; sortDir = sortKey === k ? -sortDir : (COLS.find(c => c[0] === k)[2] ? -1 : 1); sortKey = k; render(); };
+["q","pack","role","bright","warn","used","maxdur"].forEach(id => $(id).oninput = render);
+function cell(r, [k,, num]) {
+  if (k === "path") return `<td class="name" title="${r.path}">${r.path.split("/").pop()}</td>`;
+  if (k === "bands") return `<td><div class="bands" title="${BANDS.map(([b]) => BAND_NAME[b] + " " + Math.round((r[b] || 0) * 100) + "%").join("\n")}">${BANDS.map(([b,c]) => `<i style="width:${(r[b] || 0) * 100}%;background:${c}"></i>`).join("")}</div></td>`;
+  if (k === "above_cut") return `<td class="n">${r.above_cut === undefined || r.above_cut === "" ? "" : Math.round(r.above_cut * 100)}</td>`;
+  if (k === "warn") return `<td class="w">${r.warn}</td>`;
+  if (k === "used") return `<td class="u" title="${r.used}">${r.used}</td>`;
+  return `<td class="${num ? "n" : ""}">${r[k] ?? ""}</td>`;
+}
+function render() {
+  const q = $("q").value.trim().toLowerCase(), pack = $("pack").value, role = $("role").value, bright = $("bright").value,
+        warn = $("warn").value, used = $("used").checked, maxdur = parseFloat($("maxdur").value);
+  let rows = DATA.filter(r => (!pack || r.pack === pack) && (!role || r.role === role) && (!bright || r.bright === bright)
+    && (!warn || (warn === "*" ? r.warn : r.warn.includes(warn))) && (!used || r.used) && (isNaN(maxdur) || r.dur_s <= maxdur)
+    && (!q || [r.path, r.used, r.material, r.action, r.intensity].join(" ").toLowerCase().includes(q)));
+  rows.sort((a, b) => { const x = a[sortKey], y = b[sortKey]; const ex = x === "" || x === undefined, ey = y === "" || y === undefined;
+    if (ex !== ey) return ex ? 1 : -1; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+  $("count").textContent = `${rows.length}개` + (rows.length > 600 ? " (앞 600개만 보임)" : "");
+  document.querySelectorAll("th").forEach(th => th.classList.toggle("on", th.dataset.k === sortKey));
+  $("body").innerHTML = rows.slice(0, 600).map(r => `<tr data-p="${r.path}"${r.path === playing ? ' class="playing"' : ""}>${COLS.map(c => cell(r, c)).join("")}</tr>`).join("");
+}
+$("body").onclick = e => {
+  const td = e.target.closest("td.name"); if (!td) return;
+  const tr = td.parentElement; playing = tr.dataset.p;
+  document.querySelectorAll("tr.playing").forEach(t => t.classList.remove("playing")); tr.classList.add("playing");
+  audio.src = "../../../" + playing.split("/").map(encodeURIComponent).join("/"); audio.currentTime = 0; audio.play();
+};
+render();
+</script>
+</body>
+</html>
