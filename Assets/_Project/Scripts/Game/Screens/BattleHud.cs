@@ -120,7 +120,7 @@ namespace VampireSpawn.Game.Screens
             if (BattleScreen.ShowsHint(s, st.EnemyPlaying)) L(root, BattleScreen.Hint(s, st.EnemyPlaying), st.Deploying(b) ? "hint deploy" : "hint");
             if (st.RulesOpen) RulesPopup(root, a);
             if (st.MenuOpen) MenuPopup(root, b, st, a);
-            if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, st.ArmedSlot, a.PressSlot, a.CloseSlots);
+            if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, st.ArmedSlot, a.PressSlot, a.CloseSlots, a.DisarmSlot);
             if (st.Guide != null) GuideCard(root, st, a);
             if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);

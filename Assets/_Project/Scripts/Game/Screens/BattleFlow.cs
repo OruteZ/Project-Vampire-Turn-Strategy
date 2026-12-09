@@ -111,6 +111,7 @@ namespace VampireSpawn.Game.Screens
                 OpenLoad = () => ShowSlots(SlotWindow.Load),
                 CloseSlots = () => ShowSlots(SlotWindow.Closed),
                 PressSlot = PressSlot,
+                DisarmSlot = DisarmSlot,
             };
             demo = App.BattleStage == null || App.Demo;
             if (App.TakeResume(out var loaded, out var said)) Restore(loaded, said);
@@ -212,13 +213,13 @@ namespace VampireSpawn.Game.Screens
             if (slots.Window == SlotWindow.Save)
             {
                 if (!CanSave) return;
-                if (slots.Rows[slot].State != SlotState.Empty && !arm.Press(Arm.Slot, Time.unscaledTime, ConfirmSeconds, slot)) { RenderBattle(); return; }
+                if (slots.Rows[slot].State != SlotState.Empty && !arm.Press(Arm.Slot, Time.unscaledTime, float.PositiveInfinity, slot)) { RenderBattle(); return; }
                 SaveSlots.Write(slot, Session.Battle);
                 ShowSlots(SlotWindow.Closed);
                 input.Act(x => x.Tell(new Message("battle.saved", slot)));
                 return;
             }
-            if (!finished && !arm.Press(Arm.Slot, Time.unscaledTime, ConfirmSeconds, slot)) { RenderBattle(); return; }
+            if (!finished && !arm.Press(Arm.Slot, Time.unscaledTime, float.PositiveInfinity, slot)) { RenderBattle(); return; }
             arm = new TwoPress();
             var loaded = slots.Load(slot);
             if (loaded == null) RenderBattle();
@@ -226,10 +227,23 @@ namespace VampireSpawn.Game.Screens
             else App.GoBattle(loaded, SlotPicker.Said(slot));
         }
 
+        // 6-5 8: a slot row stays armed while the cursor is on it; a timer ran out while the confirm line was still being read.
+        void DisarmSlot()
+        {
+            if (arm.Armed != Arm.Slot) return;
+            arm = new TwoPress();
+            RenderBattle();
+        }
+
         void SlotKeys(UnityEngine.InputSystem.Keyboard kb)
         {
             var dir = (keys.Pressed("down", kb.downArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("up", kb.upArrowKey.isPressed) ? 1 : 0);
-            if (dir != 0) { slots.Step(dir); RenderBattle(); }
+            if (dir != 0)
+            {
+                slots.Step(dir);
+                if (arm.Armed == Arm.Slot && arm.Slot != slots.Pick) arm = new TwoPress();
+                RenderBattle();
+            }
             if (keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) PressSlot(slots.Pick);
         }
 
