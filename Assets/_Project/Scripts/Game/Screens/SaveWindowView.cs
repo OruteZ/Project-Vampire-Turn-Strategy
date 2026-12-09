@@ -40,7 +40,8 @@ namespace VampireSpawn.Game.Screens
             return null;
         }
 
-        public static Message Said(int slot) => slot == SaveSlots.Quick ? new Message("battle.quickLoaded") : new Message("battle.loaded", slot);
+        public static Message Said(int slot) =>
+            slot == SaveSlots.Quick ? new Message("battle.quickLoaded") : SaveSlots.IsAuto(slot) ? new Message("battle.autoLoaded") : new Message("battle.loaded", slot);
     }
 
     // battle-hud.md 6-5 4~7 and main-menu.md 14: one window for both screens; each screen's USS sizes it (Battle.uss, Menu.uss).
@@ -67,7 +68,9 @@ namespace VampireSpawn.Game.Screens
             foreach (var row in p.Rows)
             {
                 var quick = row.Slot == SaveSlots.Quick;
-                var r = E(box, quick ? "btn save-row quick" : "btn save-row", true);
+                var auto = SaveSlots.IsAuto(row.Slot);
+                if (saving && auto) continue;
+                var r = E(box, quick || (!saving && row.Slot == SaveSlots.Long) ? "btn save-row group-end" : "btn save-row", true);
                 E(r, "btn-frame");
                 var on = armed == row.Slot;
                 Style(r, art, on ? BtnKind.Danger : BtnKind.Normal);
@@ -77,6 +80,11 @@ namespace VampireSpawn.Game.Screens
                 {
                     L(mark, "F5", "key");
                     Tip(mark, Loc.T("save.quick"), tip, 300);
+                }
+                else if (auto)
+                {
+                    L(mark, Loc.T("save.auto"), "save-auto");
+                    Tip(mark, Loc.T("save.autoTip"), tip, 300);
                 }
                 else L(mark, row.Slot.ToString(), "save-num");
                 var first = on ? Loc.T(saving ? "save.overwriteConfirm" : "save.loadConfirm") : row.Stage;

@@ -42,6 +42,8 @@ namespace VampireSpawn.Game.Screens
         readonly KeyEdges keys = new KeyEdges();
         List<string> cards = new List<string>();
         int cardAt;
+        // The turn whose start is already in auto1, so a load or a repaint does not write it twice (battle-hud.md 6-5 1-1).
+        int autoTurn;
 
         public bool CardOpen => cardAt < cards.Count;
 
@@ -127,6 +129,7 @@ namespace VampireSpawn.Game.Screens
         void ShowBattle(Battle battle)
         {
             stage = battle.Stage;
+            autoTurn = battle.Phase == Phase.Player ? battle.Turn : -1;
             intro = !demo && stage.Id == Guide.Intro;
             guide = null;
             View.speed = GameSettings.Speed;
@@ -155,6 +158,14 @@ namespace VampireSpawn.Game.Screens
             if (!CanSave) return;
             SaveSlots.Write(SaveSlots.Quick, Session.Battle);
             input.Act(x => x.Tell(new Message("battle.quickSaved")));
+        }
+
+        void AutoSave()
+        {
+            var b = Session.Battle;
+            if (!CanSave || b.Phase != Phase.Player || b.Turn == autoTurn) return;
+            autoTurn = b.Turn;
+            SaveSlots.WriteAuto(b);
         }
 
         void QuickLoad()
@@ -378,6 +389,7 @@ namespace VampireSpawn.Game.Screens
                 if (enemyPlaying) playLog?.EnemyEnds(Session.Battle);
                 enemyPlaying = false;
                 if (fullMoon) { fullMoon = false; moonFading = true; }
+                AutoSave();
             }
             RenderBattle();
             moonFading = false;

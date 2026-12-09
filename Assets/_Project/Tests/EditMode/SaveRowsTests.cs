@@ -8,7 +8,7 @@ using VampireSpawn.Game.Screens;
 
 namespace VampireSpawn.Tests
 {
-    // docs/ui/battle-hud.md 6-5 (#177): what the save and load windows show for nine slot files.
+    // docs/ui/battle-hud.md 6-5 (#177): what the save and load windows show for the slot files.
     public class SaveRowsTests
     {
         static readonly DateTime At = new DateTime(2026, 12, 8, 21, 47, 0, DateTimeKind.Utc);
@@ -31,8 +31,8 @@ namespace VampireSpawn.Tests
         public void AnEmptySlotSaysSoAndHasNoSecondLine()
         {
             var rows = Rows();
-            Assert.AreEqual(9, rows.Length);
-            Assert.That(rows.Select(r => r.Slot), Is.EqualTo(Enumerable.Range(0, 9)));
+            Assert.AreEqual(19, rows.Length);
+            Assert.That(rows.Select(r => r.Slot), Is.EqualTo(Enumerable.Range(0, 19)));
             Assert.That(rows.All(r => r.State == SlotState.Empty && r.Stage == "빈 자리" && r.Step == "" && r.Time == ""));
         }
 
@@ -120,6 +120,44 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(7, SaveRows.Step(SlotWindow.Load, rows, 7, 1), "stops at the end");
             Assert.AreEqual(0, SaveRows.Step(SlotWindow.Load, rows, 0, -1));
             Assert.AreEqual(1, SaveRows.Step(SlotWindow.Save, rows, 1, -1), "the quick slot cannot be pressed in the save window");
+        }
+
+        [Test]
+        public void AutosavesLoadButNeverTakeAManualSave()
+        {
+            var rows = Rows((8, Slot(S.Id)), (9, Slot(S.Id, at: At.AddHours(1))), (18, Slot(S.Id)));
+            Assert.IsTrue(SaveRows.Pressable(SlotWindow.Load, rows[9]));
+            Assert.IsFalse(SaveRows.Pressable(SlotWindow.Save, rows[9]));
+            Assert.AreEqual(8, SaveRows.Step(SlotWindow.Save, rows, 8, 1), "the save window stops at slot 8");
+            Assert.AreEqual(9, SaveRows.Step(SlotWindow.Load, rows, 8, 1));
+            Assert.AreEqual(9, SaveRows.FirstPick(SlotWindow.Load, rows));
+        }
+
+        // 6-5 1-1: each autosave pushes the older ones down a slot and the eleventh falls off.
+        [Test]
+        public void AutosavesShiftDownAndKeepTen()
+        {
+            var dir = System.IO.Path.Combine(Application.temporaryCachePath, "autosave-test");
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            System.IO.Directory.CreateDirectory(dir);
+            SaveSlots.Folder = dir;
+            try
+            {
+                var b = new Battle(S);
+                SaveSlots.WriteAuto(b);
+                SaveSlots.Write(9, Slot(S.Id, turn: 99));
+                for (var i = 0; i < 9; i++) SaveSlots.WriteAuto(b);
+                Assert.AreEqual(99, SaveSlots.Read(18).turn);
+                Assert.That(Enumerable.Range(9, 9).All(s => SaveSlots.Read(s) != null && SaveSlots.Read(s).turn != 99));
+                SaveSlots.WriteAuto(b);
+                Assert.That(Enumerable.Range(9, 10).All(s => SaveSlots.Read(s).turn != 99));
+                Assert.AreEqual(10, System.IO.Directory.GetFiles(dir, "auto*.json").Length);
+            }
+            finally
+            {
+                SaveSlots.Folder = null;
+                System.IO.Directory.Delete(dir, true);
+            }
         }
 
         [Test]

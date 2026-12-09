@@ -40,14 +40,14 @@ namespace VampireSpawn.Game.Screens
         static string Step(SlotFile f) =>
             f.step == SlotFile.Deploy ? Loc.T("save.deploy") : f.step == SlotFile.Reinforce ? Loc.T("save.reinforce") : f.step == SlotFile.Player ? Loc.T("save.turn", f.turn) : "";
 
-        public static bool Pressable(SlotWindow w, SaveRow r) => w == SlotWindow.Save ? r.Slot != SaveSlots.Quick : r.State != SlotState.Empty;
+        public static bool Pressable(SlotWindow w, SaveRow r) => w == SlotWindow.Save ? SaveSlots.IsLong(r.Slot) : r.State != SlotState.Empty;
 
         // 6-5 8: save opens on the first empty numbered slot, else the oldest; load on the newest full slot, the quick save included.
         public static int FirstPick(SlotWindow w, IReadOnlyList<SaveRow> rows)
         {
             if (w == SlotWindow.Save)
             {
-                var numbered = rows.Where(r => r.Slot != SaveSlots.Quick).ToList();
+                var numbered = rows.Where(r => SaveSlots.IsLong(r.Slot)).ToList();
                 var empty = numbered.FirstOrDefault(r => r.State == SlotState.Empty);
                 return (empty ?? numbered.OrderBy(r => r.SavedAt ?? DateTime.MinValue).First()).Slot;
             }

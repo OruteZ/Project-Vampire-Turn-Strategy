@@ -200,13 +200,17 @@
 }
 
 /* main-menu.md 14: the load window at the settings window's width, text at the battle window's on-screen size. */
-.save-window > .btn.save-row { width: 576px; min-height: 64px; margin-bottom: 6px; padding: 8px 16px 6px 64px; }
-.save-window > .btn.save-row.quick { margin-bottom: 12px; }
+.settings.save-window { width: 760px; }
+.save-window > .btn.save-row { width: 696px; min-height: 36px; margin-bottom: 4px; padding: 7px 16px 7px 64px; }
+.save-window > .btn.save-row.group-end { margin-bottom: 10px; }
 .save-window .save-mark { width: 52px; }
-.save-window .save-num { font-size: 22px; }
-.save-window .save-stage { font-size: 18px; }
-.save-window .save-sub { margin-top: 4px; }
+.save-window .save-num { font-size: 18px; }
+.save-window .save-auto { font-size: 14px; }
+.save-window .save-stage { font-size: 16px; }
+.save-window .save-sub { margin-left: 14px; }
 .save-window .save-step, .save-window .save-time { font-size: 14px; }
+.save-window .save-step { min-width: 84px; }
+.save-window .save-time { margin-left: 14px; }
 .save-window .save-foot { margin-top: 6px; }
 .save-window .save-note { font-size: 14px; }
 .save-window .save-foot > .btn { width: 180px; height: 44px; }

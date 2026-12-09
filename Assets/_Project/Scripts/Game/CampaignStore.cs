@@ -43,16 +43,29 @@ namespace VampireSpawn.Game
         };
     }
 
-    // docs/ui/battle-hud.md 6-4, 6-5 1: nine slot files, 0 the F5 quick save and 1~8 the numbered slots, kept across restarts.
+    // docs/ui/battle-hud.md 6-4, 6-5 1: 0 the F5 quick save, 1~8 the numbered slots, then ten autosaves newest first, kept across restarts.
     public static class SaveSlots
     {
-        public const int Quick = 0, Count = 9;
+        public const int Quick = 0, Long = 8, Autos = 10, Count = 1 + Long + Autos;
+
+        public static bool IsLong(int slot) => slot >= 1 && slot <= Long;
+        public static bool IsAuto(int slot) => slot > Long;
 
         static string folder;
         // The UI sweep points this at a scratch folder so it can fill every slot without touching the player's saves.
         public static string Folder { get => folder ?? Application.persistentDataPath; set => folder = value; }
 
-        static string PathOf(int slot) => Path.Combine(Folder, slot == Quick ? "quicksave.json" : "save" + slot + ".json");
+        static string PathOf(int slot) =>
+            Path.Combine(Folder, slot == Quick ? "quicksave.json" : IsAuto(slot) ? "auto" + (slot - Long) + ".json" : "save" + slot + ".json");
+
+        // 6-5 1-1: shifting the files keeps auto1 the newest, so the window's row order reads as turns ago.
+        public static void WriteAuto(Battle b)
+        {
+            if (File.Exists(PathOf(Count - 1))) Delete(Count - 1);
+            for (var s = Count - 2; s > Long; s--)
+                if (File.Exists(PathOf(s))) File.Move(PathOf(s), PathOf(s + 1));
+            Write(Long + 1, b);
+        }
 
         public static void Write(int slot, Battle b) => Write(slot, SlotFile.Of(b, System.DateTime.UtcNow));
 

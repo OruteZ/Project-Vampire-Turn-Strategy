@@ -102,17 +102,18 @@ Label {
 .info-btn.disabled { opacity: 0.35; }
 
 /* docs/ui/battle-hud.md 6-5 6, 7 and main-menu.md 14: the save and load window rows (SaveWindowView); sizes are in Battle.uss and Menu.uss. */
-.btn.save-row { flex-direction: column; justify-content: flex-start; align-items: stretch; flex-shrink: 0; border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
+.btn.save-row { flex-direction: row; justify-content: flex-start; align-items: center; flex-shrink: 0; border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
 .btn.save-row.picked { border-left-color: var(--steel); }
 .save-mark { position: absolute; left: 0; top: 0; bottom: 0; justify-content: center; align-items: center; }
 .save-mark > .key { position: relative; right: auto; bottom: auto; }
 .save-num { margin: 0; padding: 0; color: var(--muted); -unity-font-style: bold; }
-.save-stage { margin: 0; padding: 0; color: var(--bone); -unity-font-style: bold; }
+.save-auto { margin: 0; padding: 0; color: var(--muted); }
+.save-stage { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; white-space: normal; color: var(--bone); -unity-font-style: bold; }
 .save-stage.faint { color: var(--dim); -unity-font-style: normal; }
 .btn.save-row.danger .save-stage { color: #c8304a; }
-.save-sub { flex-direction: row; justify-content: space-between; }
+.save-sub { flex-direction: row; flex-shrink: 0; align-items: center; }
 .save-step, .save-time { margin: 0; padding: 0; color: var(--muted); }
-.save-time { flex-shrink: 0; white-space: nowrap; margin-left: 16px; }
+.save-step, .save-time { flex-shrink: 0; white-space: nowrap; }
 .save-foot { flex-direction: row; align-items: center; }
 .save-note { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; padding: 0; color: #c8304a; }
 .save-foot > .btn { flex-shrink: 0; }
