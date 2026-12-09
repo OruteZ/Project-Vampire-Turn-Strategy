@@ -164,8 +164,11 @@
 | 기술 | 종류 | 한국어 | English |
 |---|---|---|---|
 | 도발 taunt | 지속 | 이 유닛을 공격할 수 있는 적은 다른 아군 대신 **이 유닛만** 공격한다. 근접·원거리 모두 해당한다. 보름달 흡혈의 표적은 바꾸지 못한다. | Any enemy able to attack this unit attacks **only this unit**, melee or ranged. Does not change the full moon's prey. |
-| 창벽 pike | 지속 | 적이 이동을 마친 칸이 이 유닛의 **바로 옆**이면 그 적에게 **1** 피해를 준다(방어 무시). 창벽을 가진 아군마다 따로 듣는다. | When an enemy ends its move **next to** this unit, it takes **1** damage (ignores DEF). Each unit with Pike Wall triggers separately. |
+| 창벽 pike | 지속 | 적이 이동을 마친 칸이 이 유닛의 **바로 옆**이면 그 적에게 **1** 피해를 준다(방어 무시). 창벽을 가진 아군이 여럿이어도 **한 번**만. | When an enemy ends its move **next to** this unit, it takes **1** damage (ignores DEF). Does not stack with other Pike Walls. |
 | 밀집 대형 formation | 지속 | 공격받을 때 **바로 옆에 다른 농민 창병**이 있으면 방어 **+1**. 여럿이어도 +1 이다. 보름달 흡혈은 막지 못한다. | DEF **+1** when attacked while **next to another Peasant Spearman**. Does not stack. No effect against the full moon's bite. |
+| 제물 offering | 지속 | 보름달 표적을 찍을 때 **같은 거리의 다른 아군보다 먼저** 찍힌다. 더 가까운 아군이 있으면 그쪽이 찍힌다. | Chosen as the full moon's prey **before other allies at the same distance**. A closer ally is still chosen first. |
+| 이웃의 화살 kin | 지속 | **스폰**을 칠 때 피해 **+1**. | **+1** damage against **spawn**. |
+| 원한의 화살 spite | 지속 | **뱀파이어나 스폰에게 쓰러지면**(흡혈 포함) 그 적에게 **{SpiteDamage}** 피해(방어 무시). | When **slain by a vampire or spawn** (including the bite), deals **{SpiteDamage}** damage to it (ignores DEF). |
 | 발 묶기 화살 pin | 지속 | 이 유닛에게 맞은 적은 **다음 적 페이즈에 움직이지 못한다**(그 자리에서 칠 수 있으면 친다). 뱀파이어에게는 듣지 않는다. | An enemy hit by this unit **cannot move during the next enemy phase** (it still attacks if it can). No effect on the vampire. |
 | 베어 넘기기 cleave | 지속 | 공격으로 적을 쓰러뜨리면 **한 번 더 행동**한다. 이동은 못 한다. 턴당 1회. | After killing an enemy with an attack, **act once more** (no movement). Once per turn. |
 | 돌격 charge | 지속 | 이번 턴에 **2칸 이상 이동**한 뒤 공격하면 피해 **+2**. | **+2** damage when attacking after moving **2 or more hexes** this turn. |
@@ -190,6 +193,7 @@
 | 흙더미 mound | 행동 | **바로 옆 빈칸**에 흙더미를 쌓는다. 아무도 들어가지 못하고 원거리 공격은 넘어간다. 지킬 칸·목적지·광원 칸에는 못 쌓는다. 한 판에 **{흙더미 수}개**. 행동을 쓴다. | Heap an earth mound on an **adjacent empty hex**. Nobody can enter it; shots pass over. Not on defended hexes, destinations or light sources. **{count}** per battle. Uses the action. |
 
 - 값: `BuryRange` 2, `MendRange`(Rules) 3, 치료량 = 병종 값 + 산 강화, 함정 피해 `TrapDamage` 3 (+톱니 덫), 함정 수 `TrapsHeld` 3 (덫 꾸러미 4). 함정 설명의 피해·개수는 그 유닛이 가진 강화가 반영된 값을 쓴다.
+- 원한의 화살 피해 `SpiteDamage` 2. 밀집 대형·발 묶기 화살과 발 묶임 상태는 이제 어느 병종도 갖지 않지만(units.md "농민 증강 개편") 코드가 남아 있어 줄을 둔다.
 - 도발은 이름 키가 아직 없다. `skill.taunt` "도발" / "Taunt" 를 더한다(지금 Text 표에 `skill.taunt` 가 없다).
 - 달의 피·포식·초승의 부름(웨어울프)은 병종이 빠졌지만 기술 코드는 남아 있어, 키가 비지 않게 한 줄짜리 설명만 둔다.
 
