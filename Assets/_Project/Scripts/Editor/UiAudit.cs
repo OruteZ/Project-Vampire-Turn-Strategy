@@ -35,7 +35,8 @@ namespace VampireSpawn.Editor
             var found = new List<string>();
             foreach (var doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) Toolkit(doc, found);
             var board = Object.FindFirstObjectByType<VampireSpawn.Game.BoardView>();
-            if (board != null && board.Board != null && board.viewCamera != null && board.viewCamera.targetTexture == null)
+            // A long board is scrolled by the player (stages.md 12-2 3), so only a board shown whole is checked for cropping.
+            if (board != null && board.Board != null && board.Board.Rows <= VampireSpawn.Game.BoardView.WholeRows && board.viewCamera != null && board.viewCamera.targetTexture == null)
             {
                 var b = board.Board;
                 foreach (var h in new[] { new Core.Hex(0, 0), new Core.Hex(b.Cols - 1, 0), new Core.Hex(0, b.Rows - 1), new Core.Hex(b.Cols - 1, b.Rows - 1) })
@@ -52,7 +53,7 @@ namespace VampireSpawn.Editor
             return sb.ToString();
         }
 
-        // Off the panel, text wider than its label, outside its framed box. Ellipsized labels cut on purpose; .decor stands out on purpose; .bleed runs past the screen edge on purpose.
+        // Off the panel, text wider than its label, outside its framed box. Ellipsized labels cut on purpose; .decor stands out on purpose; .bleed runs past the screen edge on purpose, and so does anything under .world.
         static void Toolkit(UIDocument doc, List<string> found)
         {
             var root = doc.rootVisualElement;
@@ -65,7 +66,7 @@ namespace VampireSpawn.Editor
                 var drawn = e.resolvedStyle.backgroundImage.sprite != null || e.resolvedStyle.backgroundImage.texture != null || (label != null && !string.IsNullOrWhiteSpace(label.text));
                 if (!drawn) continue;
                 var path = Path(e);
-                if (!e.ClassListContains("bleed") && Spill(screen, e.worldBound) is var s && s != "") found.Add("off-screen\t" + path + "\t" + s);
+                if (!e.ClassListContains("bleed") && !World(e) && Spill(screen, e.worldBound) is var s && s != "") found.Add("off-screen\t" + path + "\t" + s);
                 if (label != null && TextSpill(label) is var (kind, how) && kind != null) found.Add(kind + "\t" + path + "\t" + how + " \"" + Clip(label.text) + "\"");
                 VisualElement slot = null;
                 var scrolled = false;
@@ -113,6 +114,9 @@ namespace VampireSpawn.Editor
                 if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden || p.resolvedStyle.opacity < 0.02f) return true;
             return false;
         }
+
+        // Marks pinned to board cells follow the camera and cross the screen edge with it.
+        static bool World(VisualElement e) { for (var p = e.parent; p != null; p = p.parent) if (p.ClassListContains("world")) return true; return false; }
 
         static string Path(VisualElement e)
         {

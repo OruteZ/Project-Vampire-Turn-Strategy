@@ -103,7 +103,7 @@ namespace VampireSpawn.Game.Screens
                 if (st.MoonFading) Fx.FadeOut(vg, 0.4f);
             }
             else if (hot != null) Vignette(root, 0.08f);
-            headLayer = E(root, "layer");
+            headLayer = E(root, "layer world");
             Moon(root, b, hot, st.FullMoon, st.MoonFading);
             if (st.Deploying(b)) Deploy(root, s, st, a);
             else Fight(root, s, st, a);
