@@ -287,7 +287,15 @@ namespace VampireSpawn.Game
         Vector3 Eye => Look + Quaternion.Euler(0f, yawNow, 0f) * (Board.BasePosition - Board.BaseLook) * distanceNow;
 
         // The shot as an offset from the player view.
-        Vector3 Offset() => (focus - Look) * shot.Pan + (Look - Eye) * shot.Zoom;
+        // A shot pans at least far enough to bring a focus that is off the screen within Near of its centre (battle-camera.md 4): on a long board the action may be a screen away.
+        const float Near = 7f;
+
+        Vector3 Offset()
+        {
+            var to = focus - Look;
+            var pan = shot.Pan > 0f ? Mathf.Max(shot.Pan, 1f - Near * Board.art.hexSize / Mathf.Max(to.magnitude, 0.001f)) : 0f;
+            return to * pan + (Look - Eye) * shot.Zoom;
+        }
 
         void Steer()
         {
@@ -299,7 +307,7 @@ namespace VampireSpawn.Game
                 {
                     viewDistance = 1f;
                     viewYaw = 0f;
-                    viewPan = Vector3.zero;
+                    viewPan = Party();
                 }
                 viewYaw += (Held(kb.eKey) - Held(kb.qKey)) * TurnDegrees * dt;
                 var x = Held(kb.dKey, kb.rightArrowKey) - Held(kb.aKey, kb.leftArrowKey);
@@ -315,7 +323,7 @@ namespace VampireSpawn.Game
             var wheel = m != null ? m.scroll.ReadValue().y : 0f;
             if (wheel != 0f && !(input != null && input.PointerBlocked()))
             {
-                var next = Mathf.Clamp(viewDistance * (wheel > 0f ? WheelStep : 1f / WheelStep), NearDistance, 1f);
+                var next = Mathf.Clamp(viewDistance * (wheel > 0f ? WheelStep : 1f / WheelStep), NearDistance, Board.FarDistance);
                 // Scaling the view about the ground under the cursor keeps that point still on screen.
                 var ray = cam.ScreenPointToRay(m.position.ReadValue());
                 if (new Plane(Vector3.up, Board.BaseLook).Raycast(ray, out var hit))
@@ -335,6 +343,20 @@ namespace VampireSpawn.Game
             distanceNow = Mathf.SmoothDamp(distanceNow, viewDistance, ref distanceVelocity, ViewSeconds, Mathf.Infinity, dt);
             yawNow = Mathf.SmoothDamp(yawNow, viewYaw, ref yawVelocity, ViewSeconds, Mathf.Infinity, dt);
             panNow = Vector3.SmoothDamp(panNow, viewPan, ref panVelocity, ViewSeconds, Mathf.Infinity, dt);
+        }
+
+        // battle-camera.md 11: on a board longer than a screen R goes back to where the allies are, not to the deployment zone they left.
+        Vector3 Party()
+        {
+            if (Board.FarDistance <= 1f) return Vector3.zero;
+            Vector3 sum = Vector3.zero;
+            var n = 0;
+            foreach (var id in allies)
+                if (view.ViewOf(id) is UnitView v) { sum += v.transform.position; n++; }
+            if (n == 0) return Vector3.zero;
+            var to = sum / n - Board.BaseLook;
+            to.y = 0f;
+            return to;
         }
 
         static float Held(KeyControl a, KeyControl b = null) => a.isPressed || (b != null && b.isPressed) ? 1f : 0f;

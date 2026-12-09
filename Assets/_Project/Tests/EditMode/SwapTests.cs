@@ -27,10 +27,11 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Swap(spear.Id, knight.Id).Ok);
             Assert.AreEqual(new Hex(3, 4), spear.Pos);
             Assert.AreEqual(new Hex(3, 3), knight.Pos);
-            Assert.IsTrue(spear.Moved, "move 1: done moving");
+            Assert.IsFalse(spear.Moved, "move 2: one step left");
+            Assert.IsTrue(b.Reach(spear).Keys.All(h => Hex.Distance(h, spear.Pos) <= 1));
             Assert.IsFalse(spear.Acted, "can still attack");
-            Assert.IsFalse(knight.Moved, "move 2: one step left");
-            Assert.IsTrue(b.Reach(knight).Keys.All(h => Hex.Distance(h, knight.Pos) <= 1));
+            Assert.IsFalse(knight.Moved, "move 3: two steps left");
+            Assert.IsTrue(b.Reach(knight).Keys.All(h => Hex.Distance(h, knight.Pos) <= 2));
             Assert.IsFalse(b.CanSwap(knight, spear), "once a turn");
         }
 

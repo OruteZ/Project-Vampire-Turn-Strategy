@@ -21,16 +21,16 @@ namespace VampireSpawn.Tests
         [Test]
         public void AMoveOfThreeIsSpentAsTwoThenOne()
         {
-            var b = Start(Open, new Placement("scout", 3, 5));
-            var scout = b.Allies.Single();
-            Assert.AreEqual(3, scout.Mov, "the scout moves 3");
-            Assert.IsTrue(b.Move(scout.Id, new Hex(3, 3)).Ok, "two steps");
-            Assert.IsFalse(scout.Moved, "one step left");
-            Assert.IsTrue(b.Reach(scout).Keys.All(h => Hex.Distance(h, scout.Pos) <= 1), "only the step that is left");
-            Assert.IsTrue(b.Move(scout.Id, new Hex(3, 2)).Ok, "the last step");
-            Assert.IsTrue(scout.Moved);
-            Assert.IsFalse(scout.Acted, "it can still act");
-            Assert.IsFalse(b.Move(scout.Id, new Hex(3, 1)).Ok, "nothing left");
+            var b = Start(Open, new Placement("knight", 3, 5));
+            var knight = b.Allies.Single();
+            Assert.AreEqual(3, knight.Mov, "the knight moves 3");
+            Assert.IsTrue(b.Move(knight.Id, new Hex(3, 3)).Ok, "two steps");
+            Assert.IsFalse(knight.Moved, "one step left");
+            Assert.IsTrue(b.Reach(knight).Keys.All(h => Hex.Distance(h, knight.Pos) <= 1), "only the step that is left");
+            Assert.IsTrue(b.Move(knight.Id, new Hex(3, 2)).Ok, "the last step");
+            Assert.IsTrue(knight.Moved);
+            Assert.IsFalse(knight.Acted, "it can still act");
+            Assert.IsFalse(b.Move(knight.Id, new Hex(3, 1)).Ok, "nothing left");
         }
 
         [Test]
@@ -41,14 +41,14 @@ namespace VampireSpawn.Tests
             var spear = b.Allies.First(u => u.Kind == "pspear");
             Assert.IsTrue(b.Move(scout.Id, new Hex(3, 4)).Ok);
             Assert.IsTrue(b.Execute(scout.Id, spear.Id).Ok, "an action");
-            Assert.AreEqual(1, scout.MovedDist, "two steps were left");
+            Assert.AreEqual(1, scout.MovedDist, "steps were left");
             Assert.IsFalse(b.Move(scout.Id, new Hex(3, 5)).Ok, "no move after acting");
         }
 
         [Test]
         public void HoveringAMoveCellShowsTheWayThere()
         {
-            var s = new BattleSession(Start(Open, new Placement("scout", 3, 5), new Placement("pspear", 3, 6)));
+            var s = new BattleSession(Start(Open, new Placement("knight", 3, 5), new Placement("pspear", 3, 6)));
             Assert.IsNull(s.MovePath(new Hex(3, 3)), "nothing selected");
             s.Click(new Hex(3, 5));
             CollectionAssert.AreEqual(new[] { new Hex(3, 5), new Hex(3, 4), new Hex(3, 3) }, s.MovePath(new Hex(3, 3)));
@@ -67,13 +67,13 @@ namespace VampireSpawn.Tests
         {
             var map = Open.ToArray();
             map[1] = "...,...";
-            var b = Start(map, new Placement("knight", 3, 3), new Placement("pspear", 3, 0));
-            var knight = b.Allies.First(u => u.Kind == "knight");
-            var spear = b.Allies.First(u => u.Kind == "pspear");
-            Assert.IsTrue(b.Reach(spear).ContainsKey(new Hex(3, 1)), "a move of 1 still steps onto rough ground");
-            Assert.IsFalse(b.Reach(knight).ContainsKey(new Hex(3, 1)), "1 + 2 is more than a move of 2");
-            Assert.IsTrue(b.Move(knight.Id, new Hex(3, 2)).Ok);
-            Assert.IsFalse(b.Reach(knight).ContainsKey(new Hex(3, 1)), "splitting the move does not make it free");
+            var b = Start(map, new Placement("pspear", 3, 3), new Placement("pspear", 3, 0));
+            var far = b.UnitAt(new Hex(3, 3));
+            var next = b.UnitAt(new Hex(3, 0));
+            Assert.IsTrue(b.Reach(next).ContainsKey(new Hex(3, 1)), "the first step goes onto rough ground whatever is left");
+            Assert.IsFalse(b.Reach(far).ContainsKey(new Hex(3, 1)), "1 + 2 is more than a move of 2");
+            Assert.IsTrue(b.Move(far.Id, new Hex(3, 2)).Ok);
+            Assert.IsFalse(b.Reach(far).ContainsKey(new Hex(3, 1)), "splitting the move does not make it free");
         }
     }
 }

@@ -39,7 +39,7 @@ namespace VampireSpawn.Tests
             s.ClearMode();
             Assert.AreEqual(SelectMode.Act, s.Mode);
 
-            var to = s.Battle.Reach(s.SelectedUnit).Keys.First(h => s.Battle.UnitAt(h) == null);
+            var to = s.Battle.Reach(s.SelectedUnit).OrderByDescending(r => r.Value).Select(r => r.Key).First(h => s.Battle.UnitAt(h) == null);
             s.Click(to);
             Assert.IsFalse(BattleScreen.Slots(s, a)[0].Ready, "moved already");
 
