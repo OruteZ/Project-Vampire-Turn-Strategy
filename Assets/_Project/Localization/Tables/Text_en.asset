@@ -877,7 +877,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9846568841222
-    m_Localized: Abandon Battle?
+    m_Localized: Abandon this battle?
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1358,7 +1358,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9846568841318
-    m_Localized: Really Reset?
+    m_Localized: Reset your progress?
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -3086,7 +3086,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7589887846707200
-    m_Localized: Restart battle?
+    m_Localized: Restart this battle from turn 1?
     m_Metadata:
       m_Items: []
   - m_Id: 7592554962677760
@@ -3098,7 +3098,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 8865729897885696
-    m_Localized: Back to deployment?
+    m_Localized: Return to deployment?
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -3839,7 +3839,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380041
-    m_Localized: Overwrite?
+    m_Localized: Overwrite slot {0}?
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380042
@@ -3899,6 +3899,59 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 12116046856908801
     m_Localized: Autosave loaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451456163840
+    m_Localized: Same deployment, from turn 1. Progress in this battle is lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689792
+    m_Localized: Restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689793
+    m_Localized: This battle is abandoned. Your deployment stays in place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689794
+    m_Localized: Redeploy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689795
+    m_Localized: This battle is lost and not saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689796
+    m_Localized: Abandon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689797
+    m_Localized: Skip the prologue?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689798
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689799
+    m_Localized: 'This save is replaced: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689800
+    m_Localized: Overwrite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689801
+    m_Localized: Load
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689802
+    m_Localized: Unlocked stages, upgrades, gold and saves are all erased. This cannot
+      be undone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689803
+    m_Localized: Reset
     m_Metadata:
       m_Items: []
   references:

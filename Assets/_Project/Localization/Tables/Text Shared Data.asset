@@ -1091,10 +1091,6 @@ MonoBehaviour:
     m_Key: camp.noInherit
     m_Metadata:
       m_Items: []
-  - m_Id: 9846573035522
-    m_Key: camp.buyConfirm
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846573035523
     m_Key: camp.upgrade
     m_Metadata:
@@ -3345,6 +3341,58 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 12116046856908801
     m_Key: battle.autoLoaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451456163840
+    m_Key: battle.restartWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689792
+    m_Key: battle.restartOk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689793
+    m_Key: battle.redeployWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689794
+    m_Key: battle.redeployOk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689795
+    m_Key: battle.leaveWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689796
+    m_Key: battle.leaveOk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689797
+    m_Key: battle.skipIntroConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689798
+    m_Key: battle.skipIntroOk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689799
+    m_Key: save.overwriteWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689800
+    m_Key: save.overwriteOk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689801
+    m_Key: save.loadOk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689802
+    m_Key: camp.resetWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12249451510689803
+    m_Key: camp.resetOk
     m_Metadata:
       m_Items: []
   m_Metadata:
