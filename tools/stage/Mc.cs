@@ -205,8 +205,8 @@ namespace StagePlay
                 // A vampire walled into its crypt or behind a door that has not opened is no one to walk toward yet.
                 var shut = b.Stage.Doors.Any(d => d.Hexes.Any(h => b.Board.At(h) == Terrain.Rock));
                 var foes = b.Enemies.Where(e => !e.Asleep && (e.Role != Role.Vampire || !shut && b.Board.Neighbors(e.Pos).Any(b.Board.Walkable))).ToList();
-                // When everyone left stands still (held posts), nothing comes to the bot: walking in has to outweigh the first hits taken.
-                var still = foes.All(e => e.Role == Role.Vampire || e.Stance != Stance.Charge);
+                // When everyone left holds a post, nothing comes to the bot: walking in has to outweigh the first hits taken. A pack on guard comes once woken, so it does not count.
+                var still = foes.All(e => e.Role == Role.Vampire || e.Stance == Stance.Hold);
                 if (foes.Count > 0)
                 {
                     var walk = Walk(b, foes.Select(e => e.Pos));

@@ -255,17 +255,17 @@
       "Reward": 50,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 22, "Gold": 20},
-      "Boss": {"Hp": 10, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 10, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 3},
       "Map": [
         "##.....##",
         "#.......#",
         "#...T...#",
         "###._.###",
-        ".........",
+        "....B....",
         ".__._.__.",
         ".........",
         ".__._.__.",
-        ".........",
+        "....B....",
         ".__._.__.",
         ".........",
         "#.#.T.#.#",
@@ -311,16 +311,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 4, "Row": 11}, {"Col": 4, "Row": 10}, {"Col": 4, "Row": 12}, {"Col": 3, "Row": 10}, {"Col": 3, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 11}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 2, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 7, "Row": 4}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 2,
+          "Pop": 3,
           "Silver": 0,
           "Hexes": [{"Col": 4, "Row": 11}, {"Col": 4, "Row": 10}, {"Col": 4, "Row": 12}, {"Col": 3, "Row": 10}, {"Col": 3, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 11}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 2, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 7, "Row": 4}]}
       ]
     },
     {
@@ -331,17 +333,17 @@
       "Reward": 50,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 20, "Gold": 20},
-      "Boss": {"Hp": 18, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 8},
+      "Boss": {"Hp": 18, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 4},
       "Map": [
         "###########......##",
         "###########........",
         "##########.......T.",
         "##########.#_._#...",
-        "##.......#..#.....#",
-        "#........#....,,,,.",
+        "##.......#..#B....#",
+        "#........#..W.,,,,.",
         "................_..",
         "....#...._..._.....",
-        "........._.........",
+        ".......W._.........",
         ".._..._....T..#....",
         ".......T.#....#....",
         ".........#.......##",
@@ -389,7 +391,8 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 11, "Row": 9}, {"Col": 10, "Row": 9}, {"Col": 12, "Row": 9}, {"Col": 11, "Row": 8}, {"Col": 11, "Row": 10}, {"Col": 10, "Row": 10}, {"Col": 12, "Row": 10}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 11, "Row": 4}, {"Col": 10, "Row": 5}, {"Col": 11, "Row": 5}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -398,7 +401,8 @@
           "Pop": 3,
           "Silver": 0,
           "Hexes": [{"Col": 11, "Row": 9}, {"Col": 10, "Row": 9}, {"Col": 12, "Row": 9}, {"Col": 11, "Row": 8}, {"Col": 11, "Row": 10}, {"Col": 10, "Row": 10}, {"Col": 12, "Row": 10}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 11, "Row": 4}, {"Col": 10, "Row": 5}, {"Col": 11, "Row": 5}]}
       ]
     },
     {
@@ -409,14 +413,14 @@
       "Reward": 55,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 19, "Gold": 20},
-      "Boss": {"Hp": 12, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 12, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 4},
       "Map": [
         "..............#...",
         "....,,,..,,,..#...",
         "....,,,..,,,......",
         "....,,,..,,,..#...",
         "..............#...",
-        "..#############...",
+        "..##########O##...",
         "..........._..#...",
         "......._..._..#...",
         "..................",
@@ -442,14 +446,14 @@
         {"Kind": "skeleton", "Col": 9, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "south"},
         {"Kind": "skeleton", "Col": 9, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "south"},
         {"Kind": "skeletonArcher", "Col": 12, "Row": 7, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 12, "Row": 9, "Stance": "Hold"},
         {"Kind": "vampire", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "skeleton", "Col": 16, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeleton", "Col": 16, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeleton", "Col": 3, "Row": 19, "Arrive": 7},
         {"Kind": "skeleton", "Col": 7, "Row": 19, "Arrive": 7},
         {"Kind": "skeleton", "Col": 4, "Row": 19, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 6, "Row": 19, "Arrive": 11}
+        {"Kind": "skeleton", "Col": 6, "Row": 19, "Arrive": 11},
+        {"Kind": "skeletonArcher", "Col": 12, "Row": 8, "Stance": "Hold"}
       ],
       "Sample": [
         {"Kind": "sword", "Col": 5, "Row": 17},
@@ -466,16 +470,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 10}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 3, "Row": 8}, {"Col": 3, "Row": 9}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 13, "Row": 9}, {"Col": 13, "Row": 10}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 6}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 2,
+          "Pop": 3,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 10}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 3, "Row": 8}, {"Col": 3, "Row": 9}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 13, "Row": 9}, {"Col": 13, "Row": 10}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 6}]}
       ]
     },
     {
@@ -486,7 +492,7 @@
       "Reward": 55,
       "Goal": "Escort",
       "Bonus": {"Type": "Turns", "Value": 25, "Gold": 25},
-      "Boss": {"Hp": 16, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 10},
+      "Boss": {"Hp": 16, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 4},
       "Map": [
         ".########################",
         "..............###########",
@@ -495,10 +501,10 @@
         "#############..##########",
         "#._..._.........#......##",
         "........._......#.......#",
-        "........#..#.._....##.T..",
+        "........#..#B._....##.T..",
         "...##.T.#..#........#....",
         "#...#....._.....#._..._..",
-        "##...._.........#........",
+        "##...._.........=........",
         "#################.......#",
         "###############..##.##...",
         "##############...#._.#...",
@@ -529,9 +535,7 @@
         {"Kind": "skeletonArcher", "Col": 1, "Row": 2, "Stance": "Hold"},
         {"Kind": "ghoul", "Col": 14, "Row": 14, "Arrive": 5},
         {"Kind": "ghoul", "Col": 24, "Row": 14, "Arrive": 5},
-        {"Kind": "ghoul", "Col": 24, "Row": 8, "Arrive": 8},
-        {"Kind": "skeleton", "Col": 1, "Row": 1, "Arrive": 10},
-        {"Kind": "skeleton", "Col": 13, "Row": 1, "Arrive": 10}
+        {"Kind": "ghoul", "Col": 24, "Row": 8, "Arrive": 8}
       ],
       "Sample": [
         {"Kind": "sword", "Col": 18, "Row": 15},
@@ -545,9 +549,15 @@
       "Spots": [{"Col": 0, "Row": 0}, {"Col": 0, "Row": 7}],
       "Hold": 0,
       "Escort": {"Hp": 8, "Def": 0, "Mov": 2, "Start": {"Col": 19, "Row": 16}},
-      "Triggers": [{"Id": "post", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 22, "Row": 7}, {"Col": 21, "Row": 7}, {"Col": 22, "Row": 8}, {"Col": 22, "Row": 6}, {"Col": 23, "Row": 7}]}],
+      "Triggers": [
+        {"Id": "post", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 22, "Row": 7}, {"Col": 21, "Row": 7}, {"Col": 22, "Row": 8}, {"Col": 22, "Row": 6}, {"Col": 23, "Row": 7}]},
+        {"Id": "market", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 6}, {"Col": 12, "Row": 6}, {"Col": 13, "Row": 6}, {"Col": 12, "Row": 8}]}
+      ],
       "Doors": [],
-      "Reinforcements": [{"Trigger": "post", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 22, "Row": 7}, {"Col": 21, "Row": 7}, {"Col": 22, "Row": 8}, {"Col": 22, "Row": 6}, {"Col": 23, "Row": 7}]}]
+      "Reinforcements": [
+        {"Trigger": "post", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 22, "Row": 7}, {"Col": 21, "Row": 7}, {"Col": 22, "Row": 8}, {"Col": 22, "Row": 6}, {"Col": 23, "Row": 7}]},
+        {"Trigger": "market", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 11, "Row": 6}, {"Col": 12, "Row": 6}, {"Col": 13, "Row": 6}, {"Col": 12, "Row": 8}]}
+      ]
     },
     {
       "Id": "s7",
@@ -563,14 +573,14 @@
         "....#...#....",
         "....._._.....",
         "#....._.....#",
-        ".............",
+        "......P......",
         "...##...##...",
-        "...#.....#...",
-        "._........._.",
-        ".............",
-        ".,.#.....#.,.",
+        "...#..B..#...",
+        "._.=......._.",
+        "...=.........",
+        ".,.#..B..#.,.",
         "...##...##...",
-        ".._.......#..",
+        ".._...P...#..",
         "#...........#",
         "....._#_.....",
         "...##...##...",
@@ -617,15 +627,19 @@
       ],
       "Spots": [{"Col": 6, "Row": 7}, {"Col": 6, "Row": 8}],
       "Hold": 16,
-      "Triggers": [{"Id": "chapel", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 13}, {"Col": 12, "Row": 13}]}],
+      "Triggers": [
+        {"Id": "chapel", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 13}, {"Col": 12, "Row": 13}]},
+        {"Id": "west", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 8}, {"Col": 2, "Row": 8}]}
+      ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "chapel",
-          "Pop": 3,
+          "Pop": 4,
           "Silver": 0,
           "Hexes": [{"Col": 9, "Row": 12}, {"Col": 10, "Row": 13}, {"Col": 9, "Row": 13}, {"Col": 8, "Row": 12}, {"Col": 11, "Row": 12}, {"Col": 8, "Row": 13}]
-        }
+        },
+        {"Trigger": "west", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 1, "Row": 8}, {"Col": 2, "Row": 8}]}
       ]
     },
     {
@@ -636,22 +650,22 @@
       "Reward": 60,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 25, "Gold": 25},
-      "Boss": {"Hp": 16, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 8},
+      "Boss": {"Hp": 20, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5},
       "Map": [
         "...........",
         "...........",
         "##.#####.##",
-        "...........",
+        ".....B.....",
         "...........",
         ".,,,...,,,.",
         ".....T.....",
         "...........",
         "...........",
         "###.###.###",
-        "...........",
+        "...O...O...",
         "...........",
         ".._....._..",
-        ".._.#..._..",
+        ".._.#W.._..",
         ".._...#._..",
         ".._....._..",
         "##...#...##",
@@ -678,7 +692,9 @@
         {"Kind": "skeletonCaptain", "Col": 7, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeleton", "Col": 3, "Row": 22, "Arrive": 7},
         {"Kind": "skeleton", "Col": 7, "Row": 22, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 5, "Row": 22, "Arrive": 11}
+        {"Kind": "skeleton", "Col": 5, "Row": 22, "Arrive": 11},
+        {"Kind": "skeleton", "Col": 3, "Row": 14, "Stance": "Guard", "Alert": 4, "Group": "gallery"},
+        {"Kind": "skeleton", "Col": 7, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "gallery"}
       ],
       "Sample": [
         {"Kind": "sword", "Col": 5, "Row": 20},
@@ -695,16 +711,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 5, "Row": 6}, {"Col": 5, "Row": 5}, {"Col": 5, "Row": 7}, {"Col": 4, "Row": 6}, {"Col": 4, "Row": 7}, {"Col": 6, "Row": 6}, {"Col": 6, "Row": 7}]
-        }
+        },
+        {"Id": "camp0", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 2,
+          "Pop": 4,
           "Silver": 0,
           "Hexes": [{"Col": 5, "Row": 6}, {"Col": 5, "Row": 5}, {"Col": 5, "Row": 7}, {"Col": 4, "Row": 6}, {"Col": 4, "Row": 7}, {"Col": 6, "Row": 6}, {"Col": 6, "Row": 7}]
-        }
+        },
+        {"Trigger": "camp0", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}]}
       ]
     },
     {
@@ -715,7 +733,7 @@
       "Reward": 65,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 19, "Gold": 25},
-      "Boss": {"Hp": 15, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 10},
+      "Boss": {"Hp": 15, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5},
       "Map": [
         "##########.........",
         "##########.........",
@@ -723,12 +741,12 @@
         "##########.T.......",
         "#########..........",
         "...................",
-        "..T............,,,,",
+        "..T..........B.,,,,",
         "...............,,,,",
-        "###############....",
+        "###############..O.",
         "............_......",
-        "............_......",
-        "...................",
+        "............_...B..",
+        "..........P........",
         "............_......",
         ".........##########",
         ".........##########",
@@ -770,16 +788,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 2, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}, {"Col": 1, "Row": 6}, {"Col": 3, "Row": 5}, {"Col": 3, "Row": 6}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 3,
+          "Pop": 4,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}, {"Col": 1, "Row": 6}, {"Col": 3, "Row": 5}, {"Col": 3, "Row": 6}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}]}
       ]
     },
     {
@@ -789,16 +809,16 @@
       "Silver": 0,
       "Reward": 75,
       "Goal": "Boss",
-      "Bonus": {"Type": "NoEat", "Value": 0, "Gold": 25},
-      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 13},
+      "Bonus": {"Type": "Losses", "Value": 5, "Gold": 25},
+      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
       "Map": [
         "...........",
         "...........",
         "...........",
         "...........",
-        "..T........",
+        "..T.....B..",
         "...........",
-        "...........",
+        ".....P.....",
         "###.###.###",
         "...........",
         "...........",
@@ -809,7 +829,7 @@
         "...........",
         "__._____.__",
         "__._____.__",
-        "...........",
+        "..W.....O..",
         "...........",
         ".....#.....",
         "...........",
@@ -823,7 +843,6 @@
         {"Kind": "skeleton", "Col": 3, "Row": 19},
         {"Kind": "skeleton", "Col": 7, "Row": 19},
         {"Kind": "skeletonArcher", "Col": 2, "Row": 13, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 8, "Row": 13, "Stance": "Hold"},
         {"Kind": "skeleton", "Col": 4, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "outer"},
         {"Kind": "skeleton", "Col": 6, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "outer"},
         {"Kind": "skeletonCaptain", "Col": 5, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "outer"},
@@ -834,7 +853,8 @@
         {"Kind": "skeletonArcher", "Col": 8, "Row": 0, "Stance": "Hold"},
         {"Kind": "skeleton", "Col": 3, "Row": 24, "Arrive": 7},
         {"Kind": "skeleton", "Col": 7, "Row": 24, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 5, "Row": 24, "Arrive": 11}
+        {"Kind": "skeleton", "Col": 5, "Row": 24, "Arrive": 11},
+        {"Kind": "skeletonArcher", "Col": 8, "Row": 14, "Stance": "Hold"}
       ],
       "Sample": [
         {"Kind": "sword", "Col": 5, "Row": 22},
@@ -852,16 +872,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 3,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}]}
       ]
     },
     {
@@ -872,20 +894,20 @@
       "Reward": 70,
       "Goal": "Defense",
       "Bonus": {"Type": "Losses", "Value": 4, "Gold": 30},
-      "Boss": {"Hp": 26, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 12},
+      "Boss": {"Hp": 26, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 6},
       "Map": [
         ".........",
         ".........",
         "_......._",
         "_......._",
         "_......._",
+        "_...P..._",
         "_......._",
-        "_......._",
-        "_......._",
+        "_..O.O.._",
         "_......._",
         "_.#...#._",
         "_......._",
-        "_......._",
+        "_...W..._",
         "_......._",
         "_...T..._",
         "_......._",
@@ -928,9 +950,15 @@
       ],
       "Spots": [{"Col": 4, "Row": 9}, {"Col": 4, "Row": 10}],
       "Hold": 16,
-      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 15}, {"Col": 1, "Row": 16}]}],
+      "Triggers": [
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 15}, {"Col": 1, "Row": 16}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 7, "Row": 15}, {"Col": 7, "Row": 16}]}
+      ],
       "Doors": [],
-      "Reinforcements": [{"Trigger": "camp", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 1, "Row": 15}, {"Col": 1, "Row": 16}]}]
+      "Reinforcements": [
+        {"Trigger": "camp", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 1, "Row": 15}, {"Col": 1, "Row": 16}]},
+        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 7, "Row": 15}, {"Col": 7, "Row": 16}]}
+      ]
     },
     {
       "Id": "s12",
@@ -940,21 +968,21 @@
       "Reward": 70,
       "Goal": "Escort",
       "Bonus": {"Type": "Turns", "Value": 22, "Gold": 30},
-      "Boss": {"Hp": 18, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 10},
+      "Boss": {"Hp": 18, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5},
       "Map": [
         "...................",
         "...................",
         "...................",
+        ".B.................",
+        "..#####=####....T..",
         "...................",
-        "..##########....T..",
-        "...................",
         "...#....#..........",
         "...#....#..........",
         "...#....#..........",
         "#############...###",
         "#############...###",
         "#############...###",
-        "##########.........",
+        "##########....O....",
         "##########.........",
         "##########.........",
         "##########.ddddddd.",
@@ -1001,7 +1029,7 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 3,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 16, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 16, "Row": 5}, {"Col": 15, "Row": 3}, {"Col": 15, "Row": 4}, {"Col": 17, "Row": 3}, {"Col": 17, "Row": 4}]
         }
@@ -1015,7 +1043,7 @@
       "Reward": 80,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 24, "Gold": 30},
-      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 11},
+      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
       "Map": [
         ".....................",
         ".....................",
@@ -1023,10 +1051,10 @@
         ".....................",
         ".................T...",
         "___.______._______.__",
-        ".....................",
+        "..........O..........",
         "..T..........#.#.#.#.",
         ".....___.............",
-        ".....___.............",
+        ".....___P.B.........O",
         ".....___.............",
         ".............#.#.#.#.",
         ".....................",
@@ -1050,11 +1078,11 @@
         {"Kind": "ghoul", "Col": 19, "Row": 9, "Stance": "Guard", "Alert": 5, "Group": "arcade"},
         {"Kind": "skeletonArcher", "Col": 20, "Row": 7, "Stance": "Hold"},
         {"Kind": "skeletonArcher", "Col": 20, "Row": 11, "Stance": "Hold"},
-        {"Kind": "gargoyle", "Col": 12, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "garden"},
         {"Kind": "skeletonArcher", "Col": 9, "Row": 1, "Stance": "Hold"},
         {"Kind": "vampire", "Col": 18, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "gargoyle", "Col": 15, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "ghoul", "Col": 3, "Row": 19, "Arrive": 7}
+        {"Kind": "ghoul", "Col": 3, "Row": 19, "Arrive": 7},
+        {"Kind": "gargoyle", "Col": 10, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "garden"}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 6, "Row": 17},
@@ -1074,16 +1102,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 3, "Row": 6}, {"Col": 3, "Row": 7}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 4,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 3, "Row": 6}, {"Col": 3, "Row": 7}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}]}
       ]
     },
     {
@@ -1093,8 +1123,8 @@
       "Silver": 2,
       "Reward": 80,
       "Goal": "Boss",
-      "Bonus": {"Type": "NoEat", "Value": 0, "Gold": 30},
-      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 11},
+      "Bonus": {"Type": "Losses", "Value": 5, "Gold": 30},
+      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
       "Map": [
         ".........##########",
         ".........##########",
@@ -1103,10 +1133,10 @@
         "....#..............",
         ".T..#..............",
         "....#..............",
-        ".____._______.____.",
-        "...................",
-        "...................",
-        ".________._____.__.",
+        ".____=_______=____.",
+        "..........B........",
+        "..P................",
+        ".________=_____=__.",
         "...................",
         "...................",
         "##########.........",
@@ -1150,16 +1180,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}, {"Col": 0, "Row": 5}, {"Col": 0, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 6}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 4,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}, {"Col": 0, "Row": 5}, {"Col": 0, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 6}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}]}
       ]
     },
     {
@@ -1170,18 +1202,18 @@
       "Reward": 80,
       "Goal": "Defense",
       "Bonus": {"Type": "Losses", "Value": 4, "Gold": 30},
-      "Boss": {"Hp": 30, "Atk": 6, "Def": 1, "Mov": 3, "Heal": 14},
+      "Boss": {"Hp": 30, "Atk": 6, "Def": 1, "Mov": 3, "Heal": 7},
       "Map": [
         "...........",
         "...........",
         "...#...#...",
         "...........",
-        "...#...#...",
-        "...........",
-        "...#...#...",
+        "...#.P.#...",
+        "...=...=...",
+        "...#.B.#...",
         "...........",
         "..T#...#...",
-        "...........",
+        "...=.B.=...",
         "...#___#...",
         "...........",
         "...#...#...",
@@ -1239,28 +1271,28 @@
       "Reward": 85,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 27, "Gold": 30},
-      "Boss": {"Hp": 24, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 13},
+      "Boss": {"Hp": 24, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
       "Map": [
         "...........",
         "...........",
         ".....T.....",
         "...........",
         "...........",
-        "..#.....#..",
+        "..#..B..#..",
         "...........",
         "...........",
         "#####.#####",
         "...........",
-        "...........",
+        ".....O.....",
         ".....T.....",
         "...........",
         "...........",
         "##.#####.##",
-        "...........",
+        "..P........",
+        "...#...#P..",
+        ".....W.....",
         "...#...#...",
-        "...........",
-        "...#...#...",
-        "...........",
+        ".....B.....",
         "...........",
         "...........",
         "...........",
@@ -1303,17 +1335,19 @@
           "Id": "camp",
           "Kind": "Reach",
           "Value": 0,
-          "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
-        }
+          "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 4, "Row": 6}, {"Col": 5, "Row": 6}, {"Col": 6, "Row": 6}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 4,
+          "Pop": 5,
           "Silver": 0,
-          "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
-        }
+          "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
+        },
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 4, "Row": 6}, {"Col": 5, "Row": 6}, {"Col": 6, "Row": 6}]}
       ]
     },
     {
@@ -1324,24 +1358,24 @@
       "Reward": 85,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 3, "Gold": 30},
-      "Boss": {"Hp": 26, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 13},
+      "Boss": {"Hp": 20, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4},
       "Map": [
         "...................",
-        "............T......",
-        "...................",
-        "...................",
+        ".......B....T......",
+        "................P..",
+        "............W......",
         "....#######.#######",
         "........._.........",
         "........._.........",
         "........._.........",
         "...................",
         "##########.........",
-        "##########.........",
+        "##########....B....",
         ".........#.........",
         "...T.....#.........",
         "...................",
         ".........#.........",
-        "###############....",
+        "###############.O..",
         "...................",
         "...........,,......",
         "...........,,......",
@@ -1360,11 +1394,11 @@
         {"Kind": "skeletonCaptain", "Col": 6, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "side"},
         {"Kind": "ghoul", "Col": 12, "Row": 6, "Stance": "Guard", "Alert": 5, "Group": "floor2"},
         {"Kind": "ghoul", "Col": 6, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "floor2"},
-        {"Kind": "skeletonCaptain", "Col": 2, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
         {"Kind": "vampire", "Col": 17, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "skeletonCaptain", "Col": 14, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeleton", "Col": 2, "Row": 23, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 6, "Row": 23, "Arrive": 7}
+        {"Kind": "skeleton", "Col": 6, "Row": 23, "Arrive": 7},
+        {"Kind": "skeleton", "Col": 2, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 4, "Row": 20},
@@ -1384,16 +1418,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 3, "Row": 13}, {"Col": 2, "Row": 12}, {"Col": 2, "Row": 13}, {"Col": 4, "Row": 12}, {"Col": 4, "Row": 13}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 14, "Row": 8}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 4,
+          "Pop": 6,
           "Silver": 0,
           "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 3, "Row": 13}, {"Col": 2, "Row": 12}, {"Col": 2, "Row": 13}, {"Col": 4, "Row": 12}, {"Col": 4, "Row": 13}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 14, "Row": 8}]}
       ]
     },
     {
@@ -1404,7 +1440,7 @@
       "Reward": 90,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 27, "Gold": 30},
-      "Boss": {"Hp": 18, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 11},
+      "Boss": {"Hp": 22, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
       "Map": [
         ".............",
         ".............",
@@ -1412,15 +1448,15 @@
         ".............",
         ".............",
         "___._____.___",
-        ".............",
+        "...O.........",
         ".._......._..",
-        ".............",
+        "....P...P....",
         "......T......",
         ".............",
         ".............",
         ".............",
         "..#..#..#..#.",
-        ".............",
+        "......B......",
         ".............",
         "...#..#..#...",
         ".............",
@@ -1444,12 +1480,14 @@
         {"Kind": "skeletonArcher", "Col": 1, "Row": 7, "Stance": "Hold"},
         {"Kind": "skeletonArcher", "Col": 11, "Row": 7, "Stance": "Hold"},
         {"Kind": "ghoul", "Col": 6, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "stairs"},
-        {"Kind": "ghoul", "Col": 2, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "stairs"},
         {"Kind": "skeletonHeavy", "Col": 10, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "stairs"},
         {"Kind": "vampire", "Col": 6, "Row": 0, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "skeletonCaptain", "Col": 4, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "ghoul", "Col": 8, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "ghoul", "Col": 6, "Row": 24, "Arrive": 7}
+        {"Kind": "ghoul", "Col": 6, "Row": 24, "Arrive": 7},
+        {"Kind": "ghoul", "Col": 3, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "stairs"},
+        {"Kind": "skeletonHeavy", "Col": 5, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "torch"},
+        {"Kind": "skeletonHeavy", "Col": 7, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "torch"}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 6, "Row": 22},
@@ -1468,16 +1506,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 14}, {"Col": 7, "Row": 14}, {"Col": 5, "Row": 15}, {"Col": 7, "Row": 15}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 4,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 5, "Row": 14}, {"Col": 7, "Row": 14}, {"Col": 5, "Row": 15}, {"Col": 7, "Row": 15}]}
       ]
     },
     {
@@ -1494,11 +1534,11 @@
         "##########.........",
         "##########.........",
         "##########.........",
-        "..........,,,,,,,,,",
-        "..........,,,,,,,,,",
-        "......#.....#......",
+        "..........,,,,,P,,,",
+        "..........,,P,,,,,,",
+        "......#...O.#.O....",
         "...................",
-        "...................",
+        "........W.W........",
         "...................",
         "......#..T..#......",
         ",,,,,,,,,..........",
@@ -1551,8 +1591,8 @@
       "Silver": 2,
       "Reward": 120,
       "Goal": "Boss",
-      "Bonus": {"Type": "NoEat", "Value": 0, "Gold": 40},
-      "Boss": {"Hp": 24, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 13},
+      "Bonus": {"Type": "Losses", "Value": 6, "Gold": 40},
+      "Boss": {"Hp": 22, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4},
       "Map": [
         ".............#........",
         ".............#.....T..",
@@ -1560,15 +1600,15 @@
         "...#.....#........_...",
         ".............#...._...",
         ".............#...._...",
-        ".............#........",
-        "...#.....#...#...._...",
-        ".............#...._...",
-        "......T..........._...",
+        ".............#.....P..",
+        "...#.....#...#.P.._...",
+        ".............#..B._...",
+        "......T....W.=...._...",
         ".............#...._...",
         ".............#........",
         ".............#........",
         "###.#####.############",
-        ".............#########",
+        "...O.........#########",
         ".............#########",
         "......#......#########",
         ".............#########",
@@ -1616,16 +1656,18 @@
           "Kind": "Reach",
           "Value": 0,
           "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
-        }
+        },
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 14, "Row": 9}, {"Col": 15, "Row": 9}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 9}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 5,
+          "Pop": 7,
           "Silver": 0,
           "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
-        }
+        },
+        {"Trigger": "camp2", "Pop": 6, "Silver": 0, "Hexes": [{"Col": 14, "Row": 9}, {"Col": 15, "Row": 9}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 9}]}
       ]
     },
     {

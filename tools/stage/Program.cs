@@ -115,6 +115,7 @@ namespace StagePlay
                             var rs = Enumerable.Range(1, seeds).Select(seed => Mc.Play(s, up, f, seed, samples)).ToList();
                             var wins = rs.Where(r => r.Won).ToList();
                             Console.WriteLine($"{s.Id}	{(f == null ? "sample" : string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count())))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
+                            Console.Error.WriteLine($"{s.Id}	" + string.Join(" ", rs.Select(r => $"{r.End?.ToString() ?? "cap"}:t{r.Turns}:lost{r.Lost}:bite{r.Drained}")));
                             if (save != null)
                             {
                                 var w = wins.OrderBy(r => r.Lost).FirstOrDefault() ?? rs[0]; // no win: the first game, to see where it stuck
