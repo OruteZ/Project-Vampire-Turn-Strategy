@@ -55,7 +55,7 @@ namespace VampireSpawn.Game.Screens
         public static readonly Look InBattle = new Look { Veil = "veil", Box = "window", Title = "menu-title display" };
         public static readonly Look InMenu = new Look { Veil = "settings-veil", Box = "settings", Title = "settings-title display" };
 
-        public static void Build(VisualElement parent, ArtCatalog art, Label tip, Look look, SlotPicker p, int armed, Action<int> press, Action close, Action disarm = null)
+        public static void Build(VisualElement parent, ArtCatalog art, Label tip, Look look, SlotPicker p, Action<int> press, Action close)
         {
             var saving = p.Window == SlotWindow.Save;
             var veil = E(parent, look.Veil, true);
@@ -72,10 +72,7 @@ namespace VampireSpawn.Game.Screens
                 if (saving && auto) continue;
                 var r = E(box, quick || (!saving && row.Slot == SaveSlots.Long) ? "btn save-row group-end" : "btn save-row", true);
                 E(r, "btn-frame");
-                var on = armed == row.Slot;
-                Style(r, art, on ? BtnKind.Danger : BtnKind.Normal);
-                // The row is rebuilt on every render, so the replaced one (no panel) must not disarm the new one.
-                if (on && disarm != null) r.RegisterCallback<PointerLeaveEvent>(_ => { if (r.panel != null) disarm(); });
+                Style(r, art, BtnKind.Normal);
                 r.EnableInClassList("picked", p.Pick == row.Slot);
                 var mark = E(r, "save-mark");
                 if (quick)
@@ -89,8 +86,7 @@ namespace VampireSpawn.Game.Screens
                     Tip(mark, Loc.T("save.autoTip"), tip, 300);
                 }
                 else L(mark, row.Slot.ToString(), "save-num");
-                var first = on ? Loc.T(saving ? "save.overwriteConfirm" : "save.loadConfirm") : row.Stage;
-                L(r, first, row.State == SlotState.Full || on ? "save-stage" : "save-stage faint");
+                L(r, row.Stage, row.State == SlotState.Full ? "save-stage" : "save-stage faint");
                 if (row.State != SlotState.Empty)
                 {
                     var sub = E(r, "save-sub");

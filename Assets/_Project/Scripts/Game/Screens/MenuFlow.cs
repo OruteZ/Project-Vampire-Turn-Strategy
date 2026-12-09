@@ -64,7 +64,7 @@ namespace VampireSpawn.Game.Screens
             menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, () => ShowLoad(true), saves, App.MenuSel, () => Settings(true));
             var root = menu.rootVisualElement;
             if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false));
-            if (slots.Open) SaveWindowView.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), SaveWindowView.InMenu, slots, -1, PressSlot, () => ShowLoad(false));
+            if (slots.Open) SaveWindowView.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), SaveWindowView.InMenu, slots, PressSlot, () => ShowLoad(false));
             if (fade) Fx.FadeIn(menu.rootVisualElement);
         }
 

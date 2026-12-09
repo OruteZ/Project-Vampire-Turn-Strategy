@@ -14,8 +14,8 @@ namespace VampireSpawn.Game.Screens
         [Tooltip("게임이 쓰는 데이터. 비었거나 문제가 있으면 콘솔에 오류가 뜬다")] public GameDataAsset data;
         public Camera viewCamera;
 
-        // Prototype timers: confirm window 2500 ms, phase banner 1300 ms.
-        const float ConfirmSeconds = 2.5f, BannerSeconds = 1.3f;
+        // Prototype timer: phase banner 1300 ms.
+        const float BannerSeconds = 1.3f;
 
         public bool OverShown => overRoot != null && overRoot.ClassListContains("shown");
 
@@ -23,7 +23,8 @@ namespace VampireSpawn.Game.Screens
         // docs/ui/tutorial.md 1: the guide on show.
         string guide;
         float bannerUntil;
-        TwoPress arm = new TwoPress();
+        Ask asking;
+        int askSlot;
         readonly SlotPicker slots = new SlotPicker();
         static BattleFlow live;
         int? eatBefore;
@@ -47,8 +48,8 @@ namespace VampireSpawn.Game.Screens
 
         public bool CardOpen => cardAt < cards.Count;
 
-        // BattleCamera leaves the arrow keys to the save and load window (battle-hud.md 6-5 8).
-        public static bool SlotsOpen => live != null && live.slots.Open;
+        // BattleCamera leaves the arrow keys to the save and load window (battle-hud.md 6-5 8) and the confirm dialog (6-6).
+        public static bool SlotsOpen => live != null && (live.slots.Open || live.asking != Ask.None);
 
         BattleSession Session => input.Session;
         BattleView View => input.battle;
@@ -111,7 +112,8 @@ namespace VampireSpawn.Game.Screens
                 OpenLoad = () => ShowSlots(SlotWindow.Load),
                 CloseSlots = () => ShowSlots(SlotWindow.Closed),
                 PressSlot = PressSlot,
-                DisarmSlot = DisarmSlot,
+                ConfirmAsk = ConfirmAsk,
+                CancelAsk = () => { asking = Ask.None; RenderBattle(); },
             };
             demo = App.BattleStage == null || App.Demo;
             if (App.TakeResume(out var loaded, out var said)) Restore(loaded, said);
@@ -138,7 +140,7 @@ namespace VampireSpawn.Game.Screens
             Sound.Ambience(x => x.battleAmbience);
             finished = enemyPlaying = rulesOpen = logOpen = menuOpen = false;
             slots.Show(SlotWindow.Closed);
-            arm = new TwoPress();
+            asking = Ask.None;
             hoverId = hoverCorpse = null;
             hoverArrival = hoverTile = null;
             over = null;
@@ -198,12 +200,12 @@ namespace VampireSpawn.Game.Screens
         public void ShowSlots(SlotWindow w)
         {
             menuOpen = false;
-            arm = new TwoPress();
+            asking = Ask.None;
             slots.Show(w);
             RenderBattle();
         }
 
-        // 6-5 9, 10: a row press; overwriting and loading over a battle still in play take a second press.
+        // 6-5 9, 10: a row press; overwriting and loading over a battle still in play ask first (6-6).
         void PressSlot(int slot)
         {
             if (!slots.Open || View.IsBusy || enemyPlaying) return;
@@ -213,26 +215,48 @@ namespace VampireSpawn.Game.Screens
             if (slots.Window == SlotWindow.Save)
             {
                 if (!CanSave) return;
-                if (slots.Rows[slot].State != SlotState.Empty && !arm.Press(Arm.Slot, Time.unscaledTime, float.PositiveInfinity, slot)) { RenderBattle(); return; }
-                SaveSlots.Write(slot, Session.Battle);
-                ShowSlots(SlotWindow.Closed);
-                input.Act(x => x.Tell(new Message("battle.saved", slot)));
+                if (slots.Rows[slot].State != SlotState.Empty) { AskFor(Ask.Overwrite, slot); return; }
+                Overwrite(slot);
                 return;
             }
-            if (!finished && !arm.Press(Arm.Slot, Time.unscaledTime, float.PositiveInfinity, slot)) { RenderBattle(); return; }
-            arm = new TwoPress();
+            if (!finished) { AskFor(Ask.Load, slot); return; }
+            Load(slot);
+        }
+
+        void AskFor(Ask what, int slot = -1)
+        {
+            asking = what;
+            askSlot = slot;
+            RenderBattle();
+        }
+
+        void ConfirmAsk()
+        {
+            var what = asking;
+            asking = Ask.None;
+            switch (what)
+            {
+                case Ask.Restart: actions.Retry(); break;
+                case Ask.Redeploy: actions.Redeploy(); break;
+                case Ask.Leave: if (demo) App.GoMenu(); else ToCamp(); break;
+                case Ask.Overwrite: Overwrite(askSlot); break;
+                case Ask.Load: Load(askSlot); break;
+            }
+        }
+
+        void Overwrite(int slot)
+        {
+            SaveSlots.Write(slot, Session.Battle);
+            ShowSlots(SlotWindow.Closed);
+            input.Act(x => x.Tell(new Message("battle.saved", slot)));
+        }
+
+        void Load(int slot)
+        {
             var loaded = slots.Load(slot);
             if (loaded == null) RenderBattle();
             else if (loaded.Stage.Id == stage.Id) Restore(loaded, SlotPicker.Said(slot));
             else App.GoBattle(loaded, SlotPicker.Said(slot));
-        }
-
-        // 6-5 8: a slot row stays armed while the cursor is on it; a timer ran out while the confirm line was still being read.
-        void DisarmSlot()
-        {
-            if (arm.Armed != Arm.Slot) return;
-            arm = new TwoPress();
-            RenderBattle();
         }
 
         void SlotKeys(UnityEngine.InputSystem.Keyboard kb)
@@ -241,7 +265,6 @@ namespace VampireSpawn.Game.Screens
             if (dir != 0)
             {
                 slots.Step(dir);
-                if (arm.Armed == Arm.Slot && arm.Slot != slots.Pick) arm = new TwoPress();
                 RenderBattle();
             }
             if (keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) PressSlot(slots.Pick);
@@ -335,8 +358,8 @@ namespace VampireSpawn.Game.Screens
                 HoverTile = hoverTile,
                 HoverReinforce = hoverArrival is Hex rh && !b.Reinforcing ? b.Upcoming.FirstOrDefault(r => r.Hexes.Contains(rh)) : null,
                 Speed = View.speed,
-                Alt = altDown, EnemyPlaying = enemyPlaying, Armed = arm.Armed, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, Demo = demo,
-                Slots = slots, ArmedSlot = arm.Armed == Arm.Slot ? arm.Slot : -1,
+                Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, Demo = demo,
+                Slots = slots, AskSlot = askSlot,
                 AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
                 FullMoon = fullMoon, MoonFading = moonFading,
                 EatTarget = enemyPlaying ? eatBefore : b.EatTarget,
@@ -380,6 +403,7 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 6: Esc closes a window, then leaves execute or mend mode, and only then drops the selection.
         bool CloseBattlePopup()
         {
+            if (asking != Ask.None) { asking = Ask.None; RenderBattle(); return true; }
             if (UnitDetail.IsOpen) { detail.Close(); return true; }
             if (CardOpen) { NextCard(true); return true; }
             if (slots.Open) { ShowSlots(SlotWindow.Closed); return true; }
@@ -424,7 +448,6 @@ namespace VampireSpawn.Game.Screens
         void Update()
         {
             if (Session == null) return;
-            if (arm.Expire(Time.unscaledTime)) RenderBattle();
             if (banner != null && banner.ClassListContains("shown") && Time.unscaledTime > bannerUntil) banner.RemoveFromClassList("shown");
             if (Screen.width != fittedSize.x || Screen.height != fittedSize.y) FitCameraRect();
             TrackHover();
@@ -437,6 +460,11 @@ namespace VampireSpawn.Game.Screens
             if (kb == null) return;
             var f5 = keys.Pressed("f5", kb.f5Key.isPressed);
             var f8 = keys.Pressed("f8", kb.f8Key.isPressed);
+            if (asking != Ask.None)
+            {
+                if (keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) ConfirmAsk();
+                return;
+            }
             if (slots.Open) { SlotKeys(kb); return; }
             if (f5) QuickSaveNow();
             if (f8) { QuickLoad(); return; }
@@ -508,7 +536,7 @@ namespace VampireSpawn.Game.Screens
         void Leave()
         {
             if (enemyPlaying) return;
-            if (Session.Battle.Phase == Phase.Player && !arm.Press(Arm.Leave, Time.unscaledTime, ConfirmSeconds)) { RenderBattle(); return; }
+            if (Session.Battle.Phase == Phase.Player) { AskFor(Ask.Leave); return; }
             if (demo) App.GoMenu(); else ToCamp();
         }
 
@@ -516,16 +544,14 @@ namespace VampireSpawn.Game.Screens
         void Restart()
         {
             if (enemyPlaying || View.IsBusy || demo) return;
-            if (!arm.Press(Arm.Restart, Time.unscaledTime, ConfirmSeconds)) { RenderBattle(); return; }
-            actions.Retry();
+            AskFor(Ask.Restart);
         }
 
         // battle-hud.md 6-3 (#156): the result window's redeploy, from the menu mid-battle.
         void BackToDeploy()
         {
             if (enemyPlaying || View.IsBusy || demo) return;
-            if (!arm.Press(Arm.Redeploy, Time.unscaledTime, ConfirmSeconds)) { RenderBattle(); return; }
-            actions.Redeploy();
+            AskFor(Ask.Redeploy);
         }
 
         void Finish()

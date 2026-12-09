@@ -354,3 +354,12 @@
 .save-window .save-foot { margin-top: 8px; }
 .save-window .save-note { font-size: 26px; }
 .save-window .save-foot > .btn { width: 160px; height: 56px; }
+
+/* ui-style.md 6 / battle-hud.md 6-6: the confirm dialog, Camp.uss .dialog (480x264) divided by the 0.55 HUD zoom so both read the same size. */
+.window.ask { width: 872px; height: 480px; padding: 0; }
+.ask-name { position: absolute; left: 58px; top: 58px; width: 756px; height: 58px; font-size: 40px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; margin: 0; }
+.ask-ask { position: absolute; left: 58px; top: 131px; width: 756px; height: 44px; font-size: 27px; color: var(--muted); -unity-text-align: middle-center; padding: 0; margin: 0; }
+.ask-warn { position: absolute; left: 58px; top: 189px; width: 756px; height: 73px; font-size: 24px; color: #c8304a; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
+.ask > .btn { position: absolute; top: 356px; width: 327px; height: 80px; }
+.ask > .btn.ask-cancel { left: 87px; }
+.ask > .btn.ask-ok { left: 458px; }

@@ -11,29 +11,6 @@ namespace VampireSpawn.Tests
         [TearDown] public void BackToShipped() => GameData.Use(null);
 
         [Test]
-        public void RestartArmsOnTheFirstPressAndDisarmsLeave()
-        {
-            var arm = new TwoPress();
-            Assert.IsFalse(arm.Press(Arm.Leave, 0f, 2.5f));
-            Assert.AreEqual(Arm.Leave, arm.Armed);
-            Assert.IsFalse(arm.Press(Arm.Restart, 1f, 2.5f), "pressing the other button arms it, it does not confirm");
-            Assert.AreEqual(Arm.Restart, arm.Armed, "only one is armed");
-            Assert.IsTrue(arm.Press(Arm.Restart, 3f, 2.5f), "second press inside the window");
-            Assert.AreEqual(Arm.None, arm.Armed);
-        }
-
-        [Test]
-        public void TheArmRunsOut()
-        {
-            var arm = new TwoPress();
-            arm.Press(Arm.Restart, 0f, 2.5f);
-            Assert.IsFalse(arm.Expire(2f));
-            Assert.IsTrue(arm.Expire(2.6f));
-            Assert.AreEqual(Arm.None, arm.Armed);
-            Assert.IsFalse(arm.Press(Arm.Restart, 2.7f, 2.5f), "after running out a press only arms again");
-        }
-
-        [Test]
         public void RestartingFromTheStartFormationIsTurnOneWithTheSameAlliesAndNoMoon()
         {
             var stage = GameData.Stages[0];

@@ -7,39 +7,14 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, DisarmSlot;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Exec, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
     }
 
-    public enum Arm { None, Leave, Restart, Redeploy, Slot }
-
-    // battle-hud.md 6: leave and restart act on a second press inside the window; arming one disarms the other.
-    public sealed class TwoPress
-    {
-        float until;
-        public Arm Armed { get; private set; }
-        // The save slot an Arm.Slot press is for (battle-hud.md 6-5 8); one armed row at a time.
-        public int Slot { get; private set; } = -1;
-
-        public bool Press(Arm which, float now, float seconds, int slot = -1)
-        {
-            if (Armed == which && Slot == slot && now <= until) { Armed = Arm.None; Slot = -1; return true; }
-            Armed = which;
-            Slot = slot;
-            until = now + seconds;
-            return false;
-        }
-
-        public bool Expire(float now)
-        {
-            if (Armed == Arm.None || now <= until) return false;
-            Armed = Arm.None;
-            Slot = -1;
-            return true;
-        }
-    }
+    // battle-hud.md 6-6: what the centre confirm dialog is asking about; Overwrite and Load also carry a save slot.
+    public enum Ask { None, Restart, Redeploy, Leave, Overwrite, Load }
 
     public sealed class OverInfo
     {

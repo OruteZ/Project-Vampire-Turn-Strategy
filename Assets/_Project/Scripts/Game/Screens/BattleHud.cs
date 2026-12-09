@@ -17,10 +17,11 @@ namespace VampireSpawn.Game.Screens
         // A cell with something to explain under the pointer (battle-hud.md 3-10).
         public Hex? HoverTile;
         public float Speed = 1f;
-        public Arm Armed;
-        // battle-hud.md 6-3, 6-5: the save and load window, the row armed for its second press, and whether any slot holds a save.
+        // battle-hud.md 6-6: the confirm dialog on show and, for overwrite and load, its slot.
+        public Ask Asking;
+        public int AskSlot = -1;
+        // battle-hud.md 6-3, 6-5: the save and load window and whether any slot holds a save.
         public SlotPicker Slots;
-        public int ArmedSlot = -1;
         public bool AnySave;
         public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, Demo, FullMoon, MoonFading;
         // docs/ui/rule-cards.md: the card on show and "n/total", or null.
@@ -120,7 +121,8 @@ namespace VampireSpawn.Game.Screens
             if (BattleScreen.ShowsHint(s, st.EnemyPlaying)) L(root, BattleScreen.Hint(s, st.EnemyPlaying), st.Deploying(b) ? "hint deploy" : "hint");
             if (st.RulesOpen) RulesPopup(root, a);
             if (st.MenuOpen) MenuPopup(root, b, st, a);
-            if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, st.ArmedSlot, a.PressSlot, a.CloseSlots, a.DisarmSlot);
+            if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, a.PressSlot, a.CloseSlots);
+            if (st.Asking != Ask.None) AskPopup(root, b, st, a);
             if (st.Guide != null) GuideCard(root, st, a);
             if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);
@@ -319,33 +321,71 @@ namespace VampireSpawn.Game.Screens
             var p = E(veil, "window game-menu", true);
             Frame(p, art, Ui.Steel);
             L(p, Loc.T("battle.menu"), "menu-title display");
-            VisualElement Row(string icon, string text, Action click, bool armed, bool enabled = true, string tipText = null)
+            VisualElement Row(string icon, string text, Action click, bool enabled = true, string tipText = null)
             {
-                var r = Btn(p, text, click, armed ? BtnKind.Danger : BtnKind.Normal, enabled, tipText, "menu-row");
+                var r = Btn(p, text, click, BtnKind.Normal, enabled, tipText, "menu-row");
                 var i = E(null, "icon menu-icon");
                 r.Insert(1, i);
-                Picture(i, S(icon), armed ? Ui.Blood : Ui.Steel);
+                Picture(i, S(icon), Ui.Steel);
                 return i;
             }
-            Row(Kit.Icon.Rules, Loc.T("battle.rules"), () => { a.ToggleMenu(); a.ToggleRules(); }, false);
+            Row(Kit.Icon.Rules, Loc.T("battle.rules"), () => { a.ToggleMenu(); a.ToggleRules(); });
             if (!st.Demo)
             {
                 // 6-3: the save row stays, greyed, through enemy playback so the rows below keep their places.
                 var saving = b.Phase == Phase.Deploy || b.Phase == Phase.Player;
-                if (saving || st.EnemyPlaying) Row(Kit.Icon.Flag, Loc.T("save.save"), a.OpenSave, false, saving && !st.EnemyPlaying);
-                Row(Kit.Icon.Turn, Loc.T("save.load"), a.OpenLoad, false, st.AnySave && !st.EnemyPlaying, st.AnySave ? null : Loc.T("menu.loadNone"));
+                if (saving || st.EnemyPlaying) Row(Kit.Icon.Flag, Loc.T("save.save"), a.OpenSave, saving && !st.EnemyPlaying);
+                Row(Kit.Icon.Turn, Loc.T("save.load"), a.OpenLoad, st.AnySave && !st.EnemyPlaying, st.AnySave ? null : Loc.T("menu.loadNone"));
             }
             if (!st.Demo && b.Phase != Phase.Deploy && b.Phase != Phase.Over)
             {
-                var armed = st.Armed == Arm.Restart;
-                Row(Kit.Icon.Restart, Loc.T(armed ? "battle.restartConfirm" : "battle.restart"), a.Restart, armed, !st.EnemyPlaying);
-                var redeploy = st.Armed == Arm.Redeploy;
-                Row(Kit.Icon.Pop, Loc.T(redeploy ? "battle.redeployConfirm" : "over.redeploy"), a.BackToDeploy, redeploy, !st.EnemyPlaying);
+                Row(Kit.Icon.Restart, Loc.T("battle.restart"), a.Restart, !st.EnemyPlaying);
+                Row(Kit.Icon.Pop, Loc.T("over.redeploy"), a.BackToDeploy, !st.EnemyPlaying);
             }
-            var leaveArmed = st.Armed == Arm.Leave;
-            Row(Kit.Icon.Home, Loc.T(leaveArmed ? "battle.leaveConfirm" : st.Demo ? "camp.menu" : b.Stage.Id == Guide.Intro ? "battle.skipIntro" : "camp.toMap"), a.Leave, leaveArmed, !st.EnemyPlaying);
+            Row(Kit.Icon.Home, LeaveText(b, st), a.Leave, !st.EnemyPlaying);
             var close = ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, "Esc", a.ToggleMenu);
             KeepClearOfKey(close, "Esc");
+        }
+
+        static bool Intro(Battle b, HudState st) => !st.Demo && b.Stage.Id == Guide.Intro;
+
+        static string LeaveText(Battle b, HudState st) => Loc.T(st.Demo ? "camp.menu" : Intro(b, st) ? "battle.skipIntro" : "camp.toMap");
+
+        // battle-hud.md 6-6: title, question, warning (or null) and the danger button's verb for each ask.
+        static (string Title, string Ask, string Warn, string Ok) AskText(Battle b, HudState st)
+        {
+            var row = st.Slots != null && st.AskSlot >= 0 && st.AskSlot < st.Slots.Rows.Length ? st.Slots.Rows[st.AskSlot] : null;
+            return st.Asking switch
+            {
+                Ask.Restart => (Loc.T("battle.restart"), Loc.T("battle.restartConfirm"), Loc.T("battle.restartWarn"), Loc.T("battle.restartOk")),
+                Ask.Redeploy => (Loc.T("over.redeploy"), Loc.T("battle.redeployConfirm"), Loc.T("battle.redeployWarn"), Loc.T("battle.redeployOk")),
+                Ask.Leave when Intro(b, st) => (LeaveText(b, st), Loc.T("battle.skipIntroConfirm"), null, Loc.T("battle.skipIntroOk")),
+                Ask.Leave => (LeaveText(b, st), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
+                Ask.Overwrite => (Loc.T("save.save"), Loc.T("save.overwriteConfirm", st.AskSlot),
+                    Loc.T("save.overwriteWarn", row == null ? "" : row.Stage + " · " + row.Step + " · " + row.Time), Loc.T("save.overwriteOk")),
+                _ => (Loc.T("save.load"), Loc.T("save.loadConfirm"), Loc.T("battle.leaveWarn"), Loc.T("save.loadOk")),
+            };
+        }
+
+        // ui-style.md 6: the centre confirm dialog over the menu or save window; the veil cancels.
+        void AskPopup(VisualElement root, Battle b, HudState st, BattleActions a)
+        {
+            var t = AskText(b, st);
+            var veil = E(root, "veil", true);
+            Click(veil, null);
+            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.CancelAsk?.Invoke(); });
+            var p = E(veil, "window ask", true);
+            p.name = "Ask " + st.Asking;
+            Frame(p, art, Ui.Steel);
+            L(p, t.Title, "ask-name display");
+            L(p, t.Ask, "ask-ask");
+            if (t.Warn != null) L(p, t.Warn, "ask-warn");
+            var no = ToolkitKit.Btn(p, art, Loc.T("camp.cancel"), BtnKind.Normal, "Esc", a.CancelAsk);
+            no.AddToClassList("ask-cancel");
+            KeepClearOfKey(no, "Esc");
+            var ok = ToolkitKit.Btn(p, art, t.Ok, BtnKind.Danger, "Enter", a.ConfirmAsk);
+            ok.AddToClassList("ask-ok");
+            KeepClearOfKey(ok, "Enter");
         }
 
         void RulesPopup(VisualElement root, BattleActions a)
