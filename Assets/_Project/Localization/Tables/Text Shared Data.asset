@@ -239,10 +239,6 @@ MonoBehaviour:
     m_Key: hint.select
     m_Metadata:
       m_Items: []
-  - m_Id: 3991484035129
-    m_Key: hint.execute
-    m_Metadata:
-      m_Items: []
   - m_Id: 3991484035130
     m_Key: hint.acted
     m_Metadata:
@@ -865,14 +861,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841274
     m_Key: unit.card.acted
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841275
-    m_Key: unit.card.cancelExec
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841276
-    m_Key: unit.card.exec
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841277
@@ -3393,6 +3381,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 12249451510689803
     m_Key: camp.resetOk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12280033435250688
+    m_Key: hint.attackMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12280033477193728
+    m_Key: hint.needAttack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12280033477193729
+    m_Key: hud.cancelAttack
     m_Metadata:
       m_Items: []
   m_Metadata:
