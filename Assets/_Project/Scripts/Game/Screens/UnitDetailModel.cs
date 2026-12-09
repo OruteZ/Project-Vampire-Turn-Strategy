@@ -157,6 +157,7 @@ namespace VampireSpawn.Game.Screens
                 case Ability.LampTwo: return new object[] { Battle.LampTwoHeld };
                 case Ability.Wick: return new object[] { Battle.WickRadius };
                 case Ability.Mound: return new object[] { Battle.MoundsHeld };
+                case Ability.Spite: return new object[] { Battle.SpiteDamage };
             }
             return new object[0];
         }

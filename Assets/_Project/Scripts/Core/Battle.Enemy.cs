@@ -117,7 +117,7 @@ namespace VampireSpawn.Core
         bool MarkPrey(Unit e)
         {
             if (e.Role != Role.Vampire || EatTarget.HasValue || Moon < Rules.MoonMax) return false;
-            var t = Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward)).ThenBy(u => Hex.Distance(e.Pos, u.Pos) * 100 - Pop(u)).FirstOrDefault();
+            var t = Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward)).ThenBy(u => Hex.Distance(e.Pos, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))).FirstOrDefault();
             if (t == null) return false;
             EatTarget = t.Id;
             Say(new Message("log.moonTarget", e.Name, t.Name), "k");
@@ -148,6 +148,7 @@ namespace VampireSpawn.Core
                     Emit(BattleEvent.HpChanged(v.Id, v.Hp));
                     Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
                 }
+                Spite(t, v);
             }
             Moon = 0;
             EatTarget = null;
@@ -269,13 +270,13 @@ namespace VampireSpawn.Core
             var trap = Board.PathTo(e.Pos, to, e.Side, OccupantAt).Where(h => h != e.Pos && UnitAt(h) == null).Select(TrapAt).FirstOrDefault(t => t != null);
             Walk(e, trap != null ? trap.Pos : to);
             if (trap != null) Spring(trap, e);
-            foreach (var a in Allies.ToList())
+            // docs/content/units.md "농민 증강 개편" 2-1: pike walls do not stack.
+            var pike = Allies.FirstOrDefault(a => a.Has(Ability.Pike) && Hex.Distance(a.Pos, e.Pos) == 1);
+            if (pike != null && units.Contains(e))
             {
-                if (!units.Contains(e)) break;
-                if (!a.Has(Ability.Pike) || Hex.Distance(a.Pos, e.Pos) != 1) continue;
                 Hurt(e, 1, null);
-                Say(new Message("log.pike", a.Name, e.Name), "h");
-                if (e.Hp <= 0) { Kill(e, a, DeathCause.Blow); break; }
+                Say(new Message("log.pike", pike.Name, e.Name), "h");
+                if (e.Hp <= 0) Kill(e, pike, DeathCause.Blow);
             }
             return trap != null;
         }

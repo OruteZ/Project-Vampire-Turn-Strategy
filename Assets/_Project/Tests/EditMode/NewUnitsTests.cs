@@ -64,16 +64,16 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(spear.Hp, b.Damage(At(b, 4, 2), spear), "an ally goes in one blow");
         }
 
+        // #181: docs/content/units.md "농민 증강 개편" 2-3.
         [Test]
-        public void PinnedEnemyStaysPut()
+        public void NeighborsArrowHitsSpawnHarderOnly()
         {
-            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 1) }, new[] { P("parcher", 3, 3) }, "parcher_ambush");
-            var s = b.Enemies.First(e => e.Kind == "skeleton");
-            Assert.IsTrue(b.Attack(At(b, 3, 3).Id, s.Id).Ok);
-            Assert.IsTrue(s.Pinned);
-            b.EndTurn();
-            Assert.AreEqual(new Hex(3, 1), s.Pos, "pinned for this enemy phase");
-            Assert.IsFalse(s.Pinned, "only one phase");
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P(EnemyType.Spawn, 3, 1), P("skeleton", 5, 1) }, new[] { P("parcher", 3, 3) }, "parcher_ambush");
+            var archer = At(b, 3, 3);
+            var parts = b.DamageParts(archer, b.Enemies.First(e => e.Role == Role.Spawn));
+            Assert.AreEqual(archer.Atk + 1, parts.damage);
+            Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.kin"));
+            Assert.AreEqual(archer.Atk, b.Damage(archer, b.Enemies.First(e => e.Kind == "skeleton")), "a minion takes the plain arrow");
         }
 
         [Test]

@@ -745,6 +745,7 @@ namespace VampireSpawn.Core
             var d = att.Atk;
             var tags = new List<Message>();
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags.Add(new Message("tag.bane")); }
+            if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags.Add(new Message("tag.kin")); }
             if (att.Has(Ability.Ambush) && att.MovedDist == 0) { d += 1; tags.Add(new Message("tag.ambush")); }
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags.Add(new Message("tag.charge")); }
             var armor = def.Def;
@@ -850,6 +851,17 @@ namespace VampireSpawn.Core
 
         enum DeathCause { Blow, Execute, Drain }
 
+        public const int SpiteDamage = 2;
+
+        // docs/content/units.md "농민 증강 개편" 2-4: an archer slain by the undead hurts its killer; after a bite, the heal comes first.
+        void Spite(Unit u, Unit killer)
+        {
+            if (!u.Has(Ability.Spite) || killer == null || !killer.IsUndead || !units.Contains(killer)) return;
+            Hurt(killer, SpiteDamage);
+            Say(new Message("log.spite", u.Name, killer.Name, SpiteDamage), "h");
+            if (killer.Hp <= 0) Kill(killer, u, DeathCause.Blow);
+        }
+
         void Kill(Unit u, Unit killer, DeathCause cause)
         {
             units.Remove(u);
@@ -878,6 +890,7 @@ namespace VampireSpawn.Core
                 return;
             }
             Stats.Lost++;
+            if (cause == DeathCause.Blow) Spite(u, killer);
             if (!killer.IsUndead) { Say(new Message("log.diedToMinion", u.Name), "sys"); return; }
             if (Board.Lit(u.Pos) && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
             var corpse = new Corpse
