@@ -180,7 +180,7 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 2,
+          "Pop": 4,
           "Silver": 0,
           "Hexes": [{"Col": 4, "Row": 6}, {"Col": 4, "Row": 5}, {"Col": 4, "Row": 7}, {"Col": 3, "Row": 5}, {"Col": 3, "Row": 6}, {"Col": 5, "Row": 5}, {"Col": 5, "Row": 6}]
         }
@@ -398,11 +398,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 3,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 11, "Row": 9}, {"Col": 10, "Row": 9}, {"Col": 12, "Row": 9}, {"Col": 11, "Row": 8}, {"Col": 11, "Row": 10}, {"Col": 10, "Row": 10}, {"Col": 12, "Row": 10}]
         },
-        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 11, "Row": 4}, {"Col": 10, "Row": 5}, {"Col": 11, "Row": 5}]}
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 11, "Row": 4}, {"Col": 10, "Row": 5}, {"Col": 11, "Row": 5}]}
       ]
     },
     {
@@ -477,11 +477,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 3,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 10}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 3, "Row": 8}, {"Col": 3, "Row": 9}]
         },
-        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 13, "Row": 9}, {"Col": 13, "Row": 10}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 6}]}
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 13, "Row": 9}, {"Col": 13, "Row": 10}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 6}]}
       ]
     },
     {
@@ -718,11 +718,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 4,
+          "Pop": 6,
           "Silver": 0,
           "Hexes": [{"Col": 5, "Row": 6}, {"Col": 5, "Row": 5}, {"Col": 5, "Row": 7}, {"Col": 4, "Row": 6}, {"Col": 4, "Row": 7}, {"Col": 6, "Row": 6}, {"Col": 6, "Row": 7}]
         },
-        {"Trigger": "camp0", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}]}
+        {"Trigger": "camp0", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}]}
       ]
     },
     {
@@ -795,11 +795,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 4,
+          "Pop": 6,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}, {"Col": 1, "Row": 6}, {"Col": 3, "Row": 5}, {"Col": 3, "Row": 6}]
         },
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}]}
+        {"Trigger": "camp2", "Pop": 6, "Silver": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}]}
       ]
     },
     {
@@ -879,11 +879,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 5,
+          "Pop": 7,
           "Silver": 0,
           "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
         },
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}]}
+        {"Trigger": "camp2", "Pop": 6, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}]}
       ]
     },
     {
@@ -1109,11 +1109,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 5,
+          "Pop": 11,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 3, "Row": 6}, {"Col": 3, "Row": 7}]
         },
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}]}
+        {"Trigger": "camp2", "Pop": 10, "Silver": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 15, "Row": 3}, {"Col": 15, "Row": 4}]}
       ]
     },
     {
@@ -1187,11 +1187,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 5,
+          "Pop": 7,
           "Silver": 0,
           "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}, {"Col": 0, "Row": 5}, {"Col": 0, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 6}]
         },
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}]}
+        {"Trigger": "camp2", "Pop": 6, "Silver": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}]}
       ]
     },
     {
@@ -1343,11 +1343,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 5,
+          "Pop": 7,
           "Silver": 0,
           "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
         },
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 4, "Row": 6}, {"Col": 5, "Row": 6}, {"Col": 6, "Row": 6}]}
+        {"Trigger": "camp2", "Pop": 6, "Silver": 0, "Hexes": [{"Col": 4, "Row": 6}, {"Col": 5, "Row": 6}, {"Col": 6, "Row": 6}, {"Col": 3, "Row": 6}, {"Col": 7, "Row": 6}]}
       ]
     },
     {
@@ -1425,11 +1425,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 6,
+          "Pop": 8,
           "Silver": 0,
           "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 3, "Row": 13}, {"Col": 2, "Row": 12}, {"Col": 2, "Row": 13}, {"Col": 4, "Row": 12}, {"Col": 4, "Row": 13}]
         },
-        {"Trigger": "camp2", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 14, "Row": 8}]}
+        {"Trigger": "camp2", "Pop": 7, "Silver": 0, "Hexes": [{"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 14, "Row": 8}, {"Col": 11, "Row": 8}, {"Col": 15, "Row": 8}]}
       ]
     },
     {
@@ -1663,11 +1663,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 7,
+          "Pop": 14,
           "Silver": 0,
           "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
         },
-        {"Trigger": "camp2", "Pop": 6, "Silver": 0, "Hexes": [{"Col": 14, "Row": 9}, {"Col": 15, "Row": 9}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 9}]}
+        {"Trigger": "camp2", "Pop": 13, "Silver": 0, "Hexes": [{"Col": 14, "Row": 9}, {"Col": 15, "Row": 9}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 9}, {"Col": 14, "Row": 10}, {"Col": 15, "Row": 10}, {"Col": 14, "Row": 8}, {"Col": 15, "Row": 8}]}
       ]
     },
     {
