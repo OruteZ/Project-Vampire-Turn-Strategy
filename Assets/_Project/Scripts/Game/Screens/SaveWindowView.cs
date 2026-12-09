@@ -55,7 +55,7 @@ namespace VampireSpawn.Game.Screens
         public static readonly Look InBattle = new Look { Veil = "veil", Box = "window", Title = "menu-title display" };
         public static readonly Look InMenu = new Look { Veil = "settings-veil", Box = "settings", Title = "settings-title display" };
 
-        public static void Build(VisualElement parent, ArtCatalog art, Label tip, Look look, SlotPicker p, int armed, Action<int> press, Action close)
+        public static void Build(VisualElement parent, ArtCatalog art, Label tip, Look look, SlotPicker p, int armed, Action<int> press, Action close, Action disarm = null)
         {
             var saving = p.Window == SlotWindow.Save;
             var veil = E(parent, look.Veil, true);
@@ -74,6 +74,8 @@ namespace VampireSpawn.Game.Screens
                 E(r, "btn-frame");
                 var on = armed == row.Slot;
                 Style(r, art, on ? BtnKind.Danger : BtnKind.Normal);
+                // The row is rebuilt on every render, so the replaced one (no panel) must not disarm the new one.
+                if (on && disarm != null) r.RegisterCallback<PointerLeaveEvent>(_ => { if (r.panel != null) disarm(); });
                 r.EnableInClassList("picked", p.Pick == row.Slot);
                 var mark = E(r, "save-mark");
                 if (quick)
