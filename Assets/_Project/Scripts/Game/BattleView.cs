@@ -239,6 +239,13 @@ namespace VampireSpawn.Game
                     if (board != null) board.HeapMound(e.At);
                     BattleFx.Earth(Ground(e.At));
                     break;
+                case BattleEventKind.PropUsed:
+                    if (board != null) board.UseProp(e.At);
+                    if (e.Value != (int)VampireSpawn.Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
+                    break;
+                case BattleEventKind.Rolled:
+                    if (board != null) yield return board.Roll(e.At, e.Path);
+                    break;
                 case BattleEventKind.Arrived:
                     var arrived = Battle.Find(e.UnitId);
                     if (arrived != null) { AddUnit(arrived, e.At); units[arrived.Id].Rise(Wait(RiseSeconds)); }

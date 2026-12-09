@@ -36,6 +36,8 @@ namespace VampireSpawn.Editor
             var grounded = new List<string>();
             foreach (var stage in GameData.Stages)
             {
+                // stage-dressing.md 6-7: a bare stage has no prefab, BoardView builds it from the data.
+                if (art.DressingTheme(stage.Id)?.bareFloor != null) continue;
                 var path = Folder + "/" + stage.Id + ".prefab";
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
                 {

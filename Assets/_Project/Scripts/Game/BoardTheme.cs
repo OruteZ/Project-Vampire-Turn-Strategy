@@ -22,6 +22,7 @@ namespace VampireSpawn.Game
         [Tooltip("보드 둘레의 높은 소품. 카메라 쪽(남쪽)에는 두지 않는다")] public GameObject[] border;
         [Tooltip("보드 둘레의 낮은 소품. 어디든 둔다")] public GameObject[] scatter;
         [Tooltip("비우지 않으면 맨바닥(블록아웃, docs/art/stage-dressing.md 6): 지형·소품 없이 이 재질의 납작한 판 하나")] public Material bareFloor;
+        [Tooltip("맨바닥 장의 육각 기둥 재질 (docs/art/stage-dressing.md 6-6): 벽 칸(#)의 높은 기둥, 틈 칸(_)의 낮은 기둥")] public Material pillar, lowPillar;
         [Tooltip("굽기 때 꾸미기 프리팹에 넣는 처음 안개·주변광. 구운 뒤엔 프리팹의 StageDressing 값이 쓰인다")] public Color fog = new Color(0.07f, 0.07f, 0.1f);
         public Color ambient = new Color(0.25f, 0.25f, 0.32f);
     }

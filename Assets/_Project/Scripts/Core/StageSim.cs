@@ -75,12 +75,19 @@ namespace VampireSpawn.Core
                 Step(b, u, dest);
                 return;
             }
-            if (TryHit(b, u)) return;
+            if (TryHit(b, u) || TryUse(b, u)) return;
             var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault()
                 ?? b.Enemies.OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
             if (foe == null) return;
             Step(b, u, foe.Pos);
-            if (b.Phase == Phase.Player && b.Units.Contains(u)) TryHit(b, u);
+            if (b.Phase == Phase.Player && b.Units.Contains(u) && !TryHit(b, u)) TryUse(b, u);
+        }
+
+        // Breaks whatever blocks the way (docs/systems/props.md), or a caged enemy would never be reached.
+        static bool TryUse(Battle b, Unit u)
+        {
+            var at = b.Board.Cells.Where(h => b.Board.At(h) >= Terrain.Boulder && b.CanUse(u, h)).Cast<Hex?>().FirstOrDefault();
+            return at is Hex h && b.Use(u.Id, h).Ok;
         }
 
         // On a defence stage the bot never strays more than this from the defended hexes.

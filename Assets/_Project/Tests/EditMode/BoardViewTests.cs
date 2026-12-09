@@ -28,13 +28,14 @@ namespace VampireSpawn.Tests
                 Assert.AreEqual(1, children.Count(c => c.name == "Dressing"), stage.Id + " baked dressing (stage-dressing.md 4-6)");
                 var bare = view.art.DressingTheme(stage.Id)?.bareFloor != null;
                 Assert.AreEqual(!bare, view.Ground != null, stage.Id + " terrain unless a bare blockout floor (battle-terrain.md 1-1, stage-dressing.md 6)");
-                var look = view.art.Dressing(stage.Id).GetComponent<StageDressing>();
+                var dressing = children.First(c => c.name == "Dressing");
+                var look = dressing.GetComponent<StageDressing>();
                 Assert.AreEqual(look.fog, RenderSettings.fogColor, stage.Id + " fog from the stage prefab (stage-dressing.md 4-10)");
                 Assert.AreEqual(BattleLight.Night(look.ambient), RenderSettings.ambientLight, stage.Id + " night ambient from the stage prefab (battle-terrain.md 6)");
                 var board = new Board(stage.Map);
                 bool Wet(Hex h) => board.At(h) == Terrain.Gap && BoardView.Look(stage, view.art.DressingTheme(stage.Id), h) == GapLook.Water;
                 var every = Enumerable.Range(0, board.Rows).SelectMany(r => Enumerable.Range(0, board.Cols).Select(c => new Hex(c, r)));
-                Assert.AreEqual(!bare && every.Any(Wet), view.art.Dressing(stage.Id).transform.Find("Water") != null, stage.Id + " water plane only where the stage has water (battle-terrain.md 2-2)");
+                Assert.AreEqual(!bare && every.Any(Wet), dressing.Find("Water") != null, stage.Id + " water plane only where the stage has water (battle-terrain.md 2-2)");
                 var tiles = children.Where(c => c.name.StartsWith("Tile ")).ToList();
                 var theme = view.art.Theme(stage.Id);
                 CollectionAssert.Contains(theme.stages, stage.Id, stage.Id + " has its own theme (stage-dressing.md 2)");
@@ -46,7 +47,8 @@ namespace VampireSpawn.Tests
                     var terrain = board.At(h);
                     Assert.AreEqual(terrain.ToString(), parts[2], stage.Id + " " + t.name);
                     if (!Wet(h)) Assert.AreEqual(view.Stand(h).y, t.position.y, 0.001f, stage.Id + " " + t.name + " stands on the terrain");
-                    Assert.AreEqual(terrain == Terrain.Torch, t.Cast<Transform>().Any(c => c.name == view.art.brazier.name), stage.Id + " brazier on " + t.name + " only on torch");
+                    Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Brazier, t.Cast<Transform>().Any(c => c.name == view.art.brazier.name), stage.Id + " brazier on " + t.name + " only on torch and unlit brazier");
+                    if (terrain >= Terrain.Tower && terrain != Terrain.Brazier) Assert.IsNotNull(t.GetComponentInChildren<MeshRenderer>(), stage.Id + " prototype shape on " + t.name + " (props.md 7-1)");
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Sun, t.GetComponentInChildren<Light>() != null, stage.Id + " light on " + t.name);
                 }
                 // battle-terrain.md 3: 6 edges per walkable cell, an edge shared by two walkable cells drawn once, 4 quad pieces per edge.

@@ -19,18 +19,34 @@ namespace VampireSpawn.Tests
         {
             var stage = GameData.Stages[i];
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var s = art.hexSize;
+            if (art.DressingTheme(stage.Id)?.bareFloor != null)
+            {
+                // stage-dressing.md 6-6, 6-7: a bare stage is built from its data; its only props are the pillars, one on every wall or gap cell beside the road and one ring outside the board.
+                var built = BoardView.BuildDressing(art, stage);
+                try
+                {
+                    Assert.IsNotNull(built.transform.Find("Floor"), stage.Id + " bare floor (stage-dressing.md 6)");
+                    var pillars = built.transform.Find("Props");
+                    var bare = new Board(stage.Map);
+                    bool Open(Hex h) => bare.At(h) != Terrain.Rock && bare.At(h) != Terrain.Gap;
+                    foreach (var h in bare.Cells)
+                    {
+                        var at = BoardView.Local(h, s);
+                        var on = pillars.Cast<Transform>().FirstOrDefault(p => (new Vector2(p.localPosition.x, p.localPosition.z) - new Vector2(at.x, at.z)).magnitude < 0.5f * s);
+                        var blocked = !Open(h) && !stage.Doors.Any(d => d.Hexes.Contains(h)) && bare.Neighbors(h).Any(Open);
+                        Assert.AreEqual(blocked, on != null, stage.Id + " pillar on " + h);
+                        if (on != null) Assert.AreEqual((bare.At(h) == Terrain.Rock ? BoardView.WallHeight : BoardView.GapHeight) * s, on.localScale.y, 0.001f, stage.Id + " pillar height " + h);
+                    }
+                }
+                finally { Object.DestroyImmediate(built); }
+                return;
+            }
             var prefab = art.Dressing(stage.Id);
             Assert.IsNotNull(prefab, stage.Id + " in ArtCatalog.stageDressings");
             Assert.AreEqual(stage.Id, prefab.GetComponent<StageDressing>()?.stageId, stage.Id + " StageDressing.stageId");
             var props = prefab.transform.Find("Props");
             Assert.IsNotNull(props, stage.Id + " Props");
-            var s = art.hexSize;
-            if (art.DressingTheme(stage.Id)?.bareFloor != null)
-            {
-                Assert.IsNotNull(prefab.transform.Find("Floor"), stage.Id + " bare floor (stage-dressing.md 6)");
-                Assert.AreEqual(0, props.childCount, stage.Id + " bare stage has no props");
-                return;
-            }
             var ground = prefab.GetComponentInChildren<UnityEngine.Terrain>();
             Assert.IsNotNull(ground, stage.Id + " Terrain (battle-terrain.md 5)");
             Assert.AreEqual(ground.terrainData, ground.GetComponent<TerrainCollider>()?.terrainData, stage.Id + " TerrainCollider uses the same data");

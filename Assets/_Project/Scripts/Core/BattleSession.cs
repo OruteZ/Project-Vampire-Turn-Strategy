@@ -105,6 +105,7 @@ namespace VampireSpawn.Core
                 }
                 if (co != null && Battle.CanBury(sel, co)) return After(Battle.Bury(sel.Id, co.Id));
                 if (u != null && u.Side == Side.Enemy && !u.Asleep && Battle.InRange(sel, sel.Pos, u.Pos)) return After(Battle.Attack(sel.Id, u.Id));
+                if (Battle.CanUse(sel, h)) return After(Battle.Use(sel.Id, h));
                 if (Battle.CanSwap(sel, u)) return After(Battle.Swap(sel.Id, u.Id));
                 if (!sel.Moved && u == null && co == null && Battle.Reach(sel).ContainsKey(h)) return After(Battle.Move(sel.Id, h));
             }
@@ -240,6 +241,7 @@ namespace VampireSpawn.Core
                     {
                         o.AddRange(b.Enemies.Where(e => !e.Asleep && b.InRange(sel, sel.Pos, e.Pos)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
                         o.AddRange(b.Corpses.Where(c => b.CanBury(sel, c)).Select(c => new MarkedHex(Mark.Bury, c.Pos)));
+                        o.AddRange(b.Board.Cells.Where(h => b.CanUse(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
                     }
                 }
                 o.Add(new MarkedHex(Mark.Sel, sel.Pos));

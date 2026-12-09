@@ -109,9 +109,12 @@ namespace VampireSpawn.Game
         // The stage's baked prefab is its look (stage-dressing.md 4-6); the rules below only build its first shape.
         void Dress(string stageId)
         {
-            var prefab = art.Dressing(stageId);
-            if (prefab == null) { Debug.LogWarning("꾸미기 프리팹 없음: " + stageId + " (도구 모음 > 전투 보드 > 꾸미기 프리팹 굽기)"); return; }
-            var dressing = Instantiate(prefab, transform, false);
+            // stage-dressing.md 6-7: a bare stage is built from its data each time, so its look never lags behind the map.
+            var bare = art.DressingTheme(stageId)?.bareFloor != null;
+            var prefab = bare ? null : art.Dressing(stageId);
+            if (!bare && prefab == null) { Debug.LogWarning("꾸미기 프리팹 없음: " + stageId + " (도구 모음 > 전투 보드 > 꾸미기 프리팹 굽기)"); return; }
+            var dressing = bare ? BuildDressing(art, Stage) : Instantiate(prefab, transform, false);
+            if (bare) dressing.transform.SetParent(transform, false);
             dressing.name = "Dressing";
             Ground = dressing.GetComponentInChildren<UnityEngine.Terrain>();
             Light(dressing.GetComponent<StageDressing>());
@@ -146,7 +149,7 @@ namespace VampireSpawn.Game
             {
                 var c = Local(h, art.hexSize);
                 if (Board.At(h) == Terrain.Rock) lines.Fill(c, r, Screens.Ui.Alpha(Screens.Ui.Ink, 0.5f));
-                else if (Look(Stage, theme, h) != GapLook.Water)
+                else if (Board.At(h) == Terrain.Gap && Look(Stage, theme, h) != GapLook.Water)
                     lines.Outline(c, r * 0.96f, 0.025f * art.hexSize, Screens.Ui.Alpha(Screens.Ui.Dim, 0.3f), 0.12f * art.hexSize, 0.1f * art.hexSize);
             }
             var mesh = new Mesh { name = "Grid" };
@@ -161,15 +164,53 @@ namespace VampireSpawn.Game
         static bool IsDoor(Stage stage, Hex h) => stage.Doors.Any(d => d.Hexes.Contains(h));
 
         readonly Dictionary<Hex, GameObject> doors = new Dictionary<Hex, GameObject>();
+        readonly Dictionary<Hex, GameObject> used = new Dictionary<Hex, GameObject>();
+
+        void Regrid()
+        {
+            var grid = transform.Find("Grid");
+            if (grid != null) Kill(grid.gameObject);
+            BuildGrid();
+        }
+
+        // docs/systems/props.md 7: a lit brazier becomes a torch tile; a boulder stays until Roll carries it off; a keg or a fence is gone.
+        public void UseProp(Hex h)
+        {
+            var kind = Board.At(h);
+            var tile = transform.Find($"Tile {h} {kind}");
+            if (kind == Terrain.Brazier)
+            {
+                Board.Kindle(h);
+                if (tile != null) Kill(tile.gameObject);
+                BuildTile(h);
+                var outline = transform.Find("TorchRange");
+                if (outline != null) Kill(outline.gameObject);
+                if (art.overlay != null) RegionOutline.Create(this, "TorchRange", TorchRange());
+                return;
+            }
+            Board.Open(h);
+            if (tile != null) { if (kind == Terrain.Boulder) used[h] = tile.gameObject; else Kill(tile.gameObject); }
+            Regrid();
+        }
+
+        public IEnumerator Roll(Hex from, IReadOnlyList<Hex> path)
+        {
+            if (!used.TryGetValue(from, out var rock)) yield break;
+            used.Remove(from);
+            foreach (var h in path)
+            {
+                Vector3 a = rock.transform.position, b = Stand(h);
+                for (var t = 0f; t < 0.12f && rock != null; t += Time.deltaTime) { rock.transform.position = Vector3.Lerp(a, b, t / 0.12f); yield return null; }
+            }
+            if (rock != null) Kill(rock);
+        }
 
         // docs/systems/triggers.md 1-4: doors are live props, not baked, so they can open.
         public void OpenDoor(Hex h)
         {
             Board.Open(h);
             if (doors.TryGetValue(h, out var door)) { Kill(door); doors.Remove(h); }
-            var grid = transform.Find("Grid");
-            if (grid != null) Kill(grid.gameObject);
-            BuildGrid();
+            Regrid();
         }
 
         // docs/content/units.md "해금 템포와 새 병종" 5: a lamp looks like a small brazier; a mound like the low-wall gap.
@@ -250,6 +291,43 @@ namespace VampireSpawn.Game
             BuildGrid();
         }
 
+        // In cell radii; a unit stands 1.5 tall (stage-dressing.md 5-1), so a wall tops its head and a gap sits between knee and waist.
+        public const float PillarWidth = 0.96f, WallHeight = 1.8f, GapHeight = 0.6f;
+
+        static Mesh pillarMesh;
+
+        // A flat-top hexagonal prism of radius 1 and height 1 standing on y = 0, flat shaded, no bottom.
+        public static Mesh HexPillar()
+        {
+            if (pillarMesh != null) return pillarMesh;
+            var v = new List<Vector3>();
+            var t = new List<int>();
+            for (var i = 0; i < 6; i++)
+            {
+                Vector3 a = HexLines.Corner(Vector3.zero, 1f, i), b = HexLines.Corner(Vector3.zero, 1f, i + 1);
+                var n = v.Count;
+                v.AddRange(new[] { a, b, b + Vector3.up, a + Vector3.up, Vector3.up, a + Vector3.up, b + Vector3.up });
+                t.AddRange(new[] { n, n + 2, n + 1, n, n + 3, n + 2, n + 4, n + 6, n + 5 });
+            }
+            pillarMesh = new Mesh { name = "HexPillar" };
+            pillarMesh.SetVertices(v);
+            pillarMesh.SetTriangles(t, 0);
+            pillarMesh.RecalculateNormals();
+            pillarMesh.RecalculateBounds();
+            return pillarMesh;
+        }
+
+        static GameObject Pillar(string name, Transform parent, Vector3 at, float width, float height, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = new Vector3(width, height, width);
+            go.AddComponent<MeshFilter>().sharedMesh = HexPillar();
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return go;
+        }
+
         public static GameObject BuildDressing(ArtCatalog art, Stage stage)
         {
             var board = new Board(stage.Map);
@@ -276,6 +354,21 @@ namespace VampireSpawn.Game
                 floor.transform.localPosition = new Vector3((first.x + last.x) * 0.5f, art.tileHeight - 0.25f, (first.z + last.z) * 0.5f);
                 floor.transform.localScale = new Vector3(160f, 0.5f, 140f);
                 floor.GetComponent<MeshRenderer>().sharedMaterial = theme.bareFloor;
+                // stage-dressing.md 6-6: a wall cell is a pillar taller than a unit, a gap cell one a unit sees and shoots over. Wall cells off the road stay bare; tile props are live (BuildTile).
+                foreach (var h in board.Cells.Where(h => (board.At(h) == Terrain.Rock || board.At(h) == Terrain.Gap) && !IsDoor(stage, h) && board.Neighbors(h).Any(n => board.At(n) != Terrain.Rock && board.At(n) != Terrain.Gap)))
+                {
+                    var wall = board.At(h) == Terrain.Rock;
+                    Pillar((wall ? "Wall " : "Gap ") + h.Col + "," + h.Row, props, Local(h, s) + Vector3.up * art.tileHeight, PillarWidth * s, (wall ? WallHeight : GapHeight) * s, wall ? theme.pillar : theme.lowPillar);
+                }
+                // Where the road runs along the board's west, east or north edge there is no cell to carry a wall: one more ring of pillars closes it. The south edge stays open toward the camera (stage-dressing.md 1-5).
+                var road = board.Cells.Where(h => board.At(h) != Terrain.Rock && board.At(h) != Terrain.Gap).ToList();
+                for (var r = -1; r < board.Rows; r++)
+                    for (var c = -1; c <= board.Cols; c++)
+                    {
+                        var h = new Hex(c, r);
+                        if (!board.InBounds(h) && road.Any(w => Hex.Distance(w, h) == 1))
+                            Pillar("Edge " + c + "," + r, props, Local(h, s) + Vector3.up * art.tileHeight, PillarWidth * s, WallHeight * s, theme.pillar);
+                    }
                 return root;
             }
 
@@ -338,6 +431,7 @@ namespace VampireSpawn.Game
             Board = null;
             Stage = null;
             doors.Clear();
+            used.Clear();
             traps.Clear();
             sprung.Clear();
             Ground = null;
@@ -361,6 +455,12 @@ namespace VampireSpawn.Game
             }
             switch (terrain)
             {
+                // props.md 7-1: prototype shapes, sizes in cell radii.
+                case Terrain.Tower: Shape(tile, PrimitiveType.Cylinder, new Vector3(1.5f, 0.05f, 1.5f), new Color(0.85f, 0.85f, 0.8f)); break;
+                case Terrain.Brazier: if (art.brazier != null) Prop(art.brazier, tile.transform, top, 0.9f, 0f); break;
+                case Terrain.Boulder: Shape(tile, PrimitiveType.Sphere, Vector3.one * 1.2f, new Color(0.5f, 0.5f, 0.52f)); break;
+                case Terrain.Keg: Shape(tile, PrimitiveType.Cylinder, new Vector3(0.75f, 0.45f, 0.75f), new Color(0.7f, 0.25f, 0.15f)); break;
+                case Terrain.Fence: Shape(tile, PrimitiveType.Cube, new Vector3(1.6f, 0.7f, 0.25f), new Color(0.55f, 0.4f, 0.22f)); break;
                 case Terrain.Torch:
                     if (art.brazier != null) Prop(art.brazier, tile.transform, top, 0.9f, 0f);
                     if (art.fire != null) Prop(art.fire, tile.transform, top + Vector3.up * art.hexSize * 0.55f, 0f, 0f);
@@ -380,6 +480,21 @@ namespace VampireSpawn.Game
                     SunBeam(tile.transform, top, sunHeight, sunDisc);
                     break;
             }
+        }
+
+        void Shape(GameObject tile, PrimitiveType type, Vector3 size, Color color)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            Kill(go.GetComponent<Collider>());
+            go.transform.SetParent(tile.transform, false);
+            go.transform.localScale = size * art.hexSize;
+            go.transform.localPosition = Vector3.up * go.GetComponent<MeshRenderer>().bounds.extents.y;
+            var mr = go.GetComponent<MeshRenderer>();
+            var pillar = art.DressingTheme(Stage.Id)?.pillar;
+            if (pillar != null) mr.sharedMaterial = pillar;
+            var tint = new MaterialPropertyBlock();
+            tint.SetColor("_BaseColor", color);
+            mr.SetPropertyBlock(tint);
         }
 
         // battle-terrain.md 3-1: a see-through cone along the spot, brightest a third of the way down, with dust drifting in it.
