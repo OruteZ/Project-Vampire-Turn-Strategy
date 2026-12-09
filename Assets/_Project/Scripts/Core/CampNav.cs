@@ -4,7 +4,7 @@ namespace VampireSpawn.Core
 {
     public enum CampLayer { Map, Info, Barracks }
 
-    public enum CampKey { Up, Down, Left, Right, Enter, Esc, Barracks, PickStage, EmptyMap, Close, Reset, Buy, Tab, Face, Tick }
+    public enum CampKey { Up, Down, Left, Right, Enter, Esc, Barracks, PickStage, EmptyMap, Close, Reset, Buy, Tab, Face }
 
     // stage-select.md 5-4: the map's two faces, the road (1~10) and the castle (11~20).
     public enum CampFace { Road, Castle }
@@ -31,21 +31,19 @@ namespace VampireSpawn.Core
     }
 
     // docs/ui/stage-select.md 5 and docs/ui/upgrade.md 4·6: the camp screen's layers as one value. Barracks sits over Map or Info,
-    // so closing it needs no memory of where it came from. Only one two-press confirm is armed at a time.
+    // so closing it needs no memory of where it came from. Only one confirm dialog is up at a time.
     public readonly struct CampNav
     {
-        public const float ConfirmSeconds = 2.5f;
         public const int CastleFrom = 10;
 
         public readonly int Stage, Tab;
         public readonly bool Info, Barracks;
         public readonly CampConfirm Armed;
         public readonly string ArmedId;
-        public readonly float ArmedUntil;
 
-        CampNav(int stage, bool info, bool barracks, int tab, CampConfirm armed = CampConfirm.None, string armedId = null, float armedUntil = 0f)
+        CampNav(int stage, bool info, bool barracks, int tab, CampConfirm armed = CampConfirm.None, string armedId = null)
         {
-            Stage = stage; Info = info; Barracks = barracks; Tab = tab; Armed = armed; ArmedId = armedId; ArmedUntil = armedUntil;
+            Stage = stage; Info = info; Barracks = barracks; Tab = tab; Armed = armed; ArmedId = armedId;
         }
 
         public CampFace Face => FaceOf(Stage);
@@ -119,42 +117,38 @@ namespace VampireSpawn.Core
         CampNav With(int? stage = null, bool? info = null, bool? barracks = null, int? tab = null) =>
             new CampNav(stage ?? Stage, info ?? Info, barracks ?? Barracks, tab ?? Tab);
 
-        // A buy confirm is a dialog (upgrade.md 6), so it waits for an answer instead of expiring.
-        CampNav Arm(CampConfirm kind, string id, float now) =>
-            new CampNav(Stage, Info, Barracks, Tab, kind, id, kind == CampConfirm.Buy ? float.PositiveInfinity : now + ConfirmSeconds);
+        CampNav Arm(CampConfirm kind, string id) => new CampNav(Stage, Info, Barracks, Tab, kind, id);
 
         public (CampNav next, CampDo act) Step(Campaign c, CampInput input)
         {
-            if (input.Key == CampKey.Tick)
-                return Armed != CampConfirm.None && input.Now > ArmedUntil ? (With(), CampDo.Redraw) : (this, CampDo.None);
-            // 5-1: any other input drops a pending confirm, except the second press that completes it.
             var calm = With();
-            // upgrade.md 6: while the buy dialog is up, Enter (or its Buy button) buys and every other input only closes the dialog.
+            // ui-style.md 6: while a confirm dialog is up, Enter or the same press again does it and every other input only closes the dialog.
+            if (ResetArmed)
+                return input.Key == CampKey.Enter || input.Key == CampKey.Reset ? (calm, CampDo.Reset) : (calm, CampDo.Redraw);
             if (BuyArmed != null)
                 return input.Key == CampKey.Enter || input.Key == CampKey.Buy && input.Id == BuyArmed ? (calm, CampDo.Buy) : (calm, CampDo.Redraw);
-            var wasArmed = Armed != CampConfirm.None;
             switch (input.Key)
             {
                 case CampKey.Up:
                 case CampKey.Down:
-                    if (Barracks) return Unchanged(calm, wasArmed);
+                    if (Barracks) return (calm, CampDo.None);
                     var to = System.Math.Max(0, System.Math.Min(Last, Stage + (input.Key == CampKey.Up ? 1 : -1)));
                     // Locked stages have no marker (#168) and no info (#48), so stepping stops before one.
-                    return to == Stage || !c.StageOpen(to) ? Unchanged(calm, wasArmed) : (calm.With(stage: to), CampDo.Redraw);
+                    return to == Stage || !c.StageOpen(to) ? (calm, CampDo.None) : (calm.With(stage: to), CampDo.Redraw);
                 case CampKey.Left:
                 case CampKey.Right:
-                    if (!Barracks) return Unchanged(calm, wasArmed);
-                    return calm.StepTab(c, input.Key == CampKey.Right ? 1 : -1, wasArmed);
+                    if (!Barracks) return (calm, CampDo.None);
+                    return calm.StepTab(c, input.Key == CampKey.Right ? 1 : -1);
                 case CampKey.Tab:
                     if (!Barracks || input.Index < 0 || input.Index >= GameData.Types.Length || TabOf(c, GameData.Types[input.Index].Key) == TabState.Hidden)
-                        return Unchanged(calm, wasArmed);
+                        return (calm, CampDo.None);
                     return (calm.With(tab: input.Index), CampDo.Redraw);
                 case CampKey.Face:
-                    if (Layer != CampLayer.Map || !c.StageOpen(CastleFrom)) return Unchanged(calm, wasArmed);
+                    if (Layer != CampLayer.Map || !c.StageOpen(CastleFrom)) return (calm, CampDo.None);
                     return (calm.With(stage: DefaultStage(c, Face == CampFace.Road ? CampFace.Castle : CampFace.Road)), CampDo.Redraw);
                 case CampKey.Enter:
-                    if (Barracks) return Unchanged(calm, wasArmed);
-                    if (!c.StageOpen(Stage)) return Unchanged(calm, wasArmed);
+                    if (Barracks) return (calm, CampDo.None);
+                    if (!c.StageOpen(Stage)) return (calm, CampDo.None);
                     return Info ? (calm, CampDo.March) : (calm.With(info: true), CampDo.Redraw);
                 case CampKey.Esc:
                     if (Barracks) return (calm.With(barracks: false), CampDo.Redraw);
@@ -163,32 +157,30 @@ namespace VampireSpawn.Core
                 case CampKey.Close:
                     if (Barracks) return (calm.With(barracks: false), CampDo.Redraw);
                     if (Info) return (calm.With(info: false), CampDo.Redraw);
-                    return Unchanged(calm, wasArmed);
+                    return (calm, CampDo.None);
                 case CampKey.Barracks:
                     return Barracks ? (calm.With(barracks: false), CampDo.Redraw) : (calm.With(barracks: true, tab: DefaultTab(c, Tab)), CampDo.Redraw);
                 case CampKey.PickStage:
-                    if (Barracks || input.Index < 0 || input.Index > Last || !c.StageOpen(input.Index)) return Unchanged(calm, wasArmed);
+                    if (Barracks || input.Index < 0 || input.Index > Last || !c.StageOpen(input.Index)) return (calm, CampDo.None);
                     return (calm.With(stage: input.Index, info: true), CampDo.Redraw);
                 case CampKey.EmptyMap:
-                    return Info && !Barracks ? (calm.With(info: false), CampDo.Redraw) : Unchanged(calm, wasArmed);
+                    return Info && !Barracks ? (calm.With(info: false), CampDo.Redraw) : (calm, CampDo.None);
                 case CampKey.Reset:
-                    if (Layer != CampLayer.Map) return Unchanged(calm, wasArmed);
-                    return ResetArmed ? (calm, CampDo.Reset) : (Arm(CampConfirm.Reset, null, input.Now), CampDo.Redraw);
+                    if (Layer != CampLayer.Map) return (calm, CampDo.None);
+                    return (Arm(CampConfirm.Reset, null), CampDo.Redraw);
                 case CampKey.Buy:
-                    if (!Barracks || input.Id == null) return Unchanged(calm, wasArmed);
-                    return (Arm(CampConfirm.Buy, input.Id, input.Now), CampDo.Redraw);
+                    if (!Barracks || input.Id == null) return (calm, CampDo.None);
+                    return (Arm(CampConfirm.Buy, input.Id), CampDo.Redraw);
             }
-            return Unchanged(calm, wasArmed);
+            return (calm, CampDo.None);
         }
 
-        static (CampNav, CampDo) Unchanged(CampNav calm, bool wasArmed) => (calm, wasArmed ? CampDo.Redraw : CampDo.None);
-
-        (CampNav, CampDo) StepTab(Campaign c, int dir, bool wasArmed)
+        (CampNav, CampDo) StepTab(Campaign c, int dir)
         {
             var n = GameData.Types.Length;
             for (var i = Tab + dir; i >= 0 && i < n; i += dir)
                 if (TabOf(c, GameData.Types[i].Key) != TabState.Hidden) return (With(tab: i), CampDo.Redraw);
-            return Unchanged(this, wasArmed);
+            return (this, CampDo.None);
         }
     }
 }

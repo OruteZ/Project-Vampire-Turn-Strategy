@@ -127,7 +127,7 @@ namespace VampireSpawn.Game.Screens
             heldX = x;
         }
 
-        // stage-select.md 5-2 keys, the 2.5 s confirm expiry, and a click on bare map (5-1) all go through CampNav.
+        // stage-select.md 5-2 keys and a click on bare map (5-1) all go through CampNav.
         void Update()
         {
             if (ui == null) return;
@@ -141,7 +141,6 @@ namespace VampireSpawn.Game.Screens
                 return;
             }
             if (info) ShowDetail(nav.Layer == CampLayer.Barracks ? GameData.Types[Mathf.Clamp(nav.Tab, 0, GameData.Types.Length - 1)].Key : PointerOverUi() ? ui.HoverKind : null);
-            if (nav.Armed != CampConfirm.None) Send(In(CampKey.Tick));
             var mouse = UnityEngine.InputSystem.Mouse.current;
             Turn(mouse);
             if (mouse != null && keys.Pressed("click", mouse.leftButton.isPressed) && !PointerOverUi()) Send(In(CampKey.EmptyMap));

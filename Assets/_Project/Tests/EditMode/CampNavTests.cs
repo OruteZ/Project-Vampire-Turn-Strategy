@@ -121,23 +121,23 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void ResetNeedsASecondPressWithinTheWindow()
+        public void ResetAsksInADialogThatWaitsForAnAnswer()
         {
             var c = ClearedUpTo(2);
             var s = CampNav.FromMenu(c, null);
             var (armed, a1) = s.Step(c, CampInput.Of(CampKey.Reset, 10f));
             Assert.IsTrue(armed.ResetArmed);
             Assert.AreEqual(CampDo.Redraw, a1);
-            Assert.AreEqual(CampDo.Reset, armed.Step(c, CampInput.Of(CampKey.Reset, 11f)).act);
+            Assert.AreEqual(CampDo.Reset, armed.Step(c, CampInput.Of(CampKey.Enter, 60f)).act, "Enter resets");
+            Assert.AreEqual(CampDo.Reset, armed.Step(c, CampInput.Of(CampKey.Reset, 60f)).act, "the dialog's Reset button resets");
 
-            var (expired, a2) = armed.Step(c, CampInput.Of(CampKey.Tick, 10f + CampNav.ConfirmSeconds + 0.1f));
-            Assert.IsFalse(expired.ResetArmed, "2.5 s passing disarms");
-            Assert.AreEqual(CampDo.Redraw, a2);
-            Assert.AreEqual(CampDo.None, armed.Step(c, CampInput.Of(CampKey.Tick, 11f)).act, "still armed inside the window");
-
-            var moved = Press(armed, c, CampKey.Up, 11f);
-            Assert.IsFalse(moved.ResetArmed, "any other input disarms");
-            Assert.AreNotEqual(CampDo.Reset, moved.Step(c, CampInput.Of(CampKey.Reset, 11.5f)).act);
+            foreach (var key in new[] { CampKey.Esc, CampKey.Close, CampKey.Up })
+            {
+                var (closed, act) = armed.Step(c, CampInput.Of(key, 11f));
+                Assert.AreEqual(CampDo.Redraw, act, key + " only closes the dialog");
+                Assert.IsFalse(closed.ResetArmed, key + " closes the dialog");
+                Assert.AreEqual(armed.Stage, closed.Stage, key + " does nothing else");
+            }
 
             var info = Press(s, c, CampKey.Enter);
             Assert.AreEqual(CampDo.None, info.Step(c, CampInput.Of(CampKey.Reset, 0f)).act, "reset lives on the map layer only");
@@ -151,7 +151,6 @@ namespace VampireSpawn.Tests
             var id = GameData.Upgrades[0].Id;
             var asking = s.Step(c, CampInput.Buy(id, 0f)).next;
             Assert.AreEqual(id, asking.BuyArmed);
-            Assert.AreEqual(CampDo.None, asking.Step(c, CampInput.Of(CampKey.Tick, 60f)).act, "the dialog does not time out");
             Assert.AreEqual(CampDo.Buy, asking.Step(c, CampInput.Of(CampKey.Enter, 1f)).act, "Enter buys");
             Assert.AreEqual(CampDo.Buy, asking.Step(c, CampInput.Buy(id, 1f)).act, "the dialog's Buy button buys");
             var cancelled = asking.Step(c, CampInput.Of(CampKey.Esc, 1f));

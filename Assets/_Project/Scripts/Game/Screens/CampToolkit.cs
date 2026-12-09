@@ -83,8 +83,7 @@ namespace VampireSpawn.Game.Screens
             root.Q<Label>("title").text = Loc.T("camp.expedition");
 
             var reset = root.Q("reset");
-            reset.Q<Label>(className: "btn-text").text = Loc.T(nav.ResetArmed ? "camp.resetConfirm" : "camp.reset");
-            ToolkitKit.Style(reset, art, nav.ResetArmed ? BtnKind.DangerOn : BtnKind.Ghost);
+            reset.Q<Label>(className: "btn-text").text = Loc.T("camp.reset");
 
             var barracks = root.Q("barracks");
             barracks.Q<Label>(className: "btn-text").text = Loc.T("camp.barracksName");
@@ -104,27 +103,39 @@ namespace VampireSpawn.Game.Screens
 
             if (nav.Layer == CampLayer.Info) Info(c, nav.Stage, input);
             if (nav.Layer == CampLayer.Barracks) Barracks(c, nav, input);
-            BuyDialog(nav.BuyArmed);
+            Dialog(nav);
         }
 
         string asking;
 
-        // upgrade.md 6-1: the upgrade's name, the question and its price; buttons and veil are wired once in Build.
-        void BuyDialog(string id)
+        // upgrade.md 6-1 and ui-style.md 6: one dialog asks for a buy or a reset; buttons and veil are wired once in Build.
+        void Dialog(CampNav nav)
         {
-            var up = id != null ? GameData.Upgrades.FirstOrDefault(u => u.Id == id) : null;
-            root.EnableInClassList("asking", up != null);
-            if (up != null && asking != id) Enter(root.Q("buy-box"));
-            asking = up?.Id;
-            if (up == null) return;
+            var up = nav.BuyArmed != null ? GameData.Upgrades.FirstOrDefault(u => u.Id == nav.BuyArmed) : null;
+            var id = nav.ResetArmed ? "reset" : up?.Id;
+            root.EnableInClassList("asking", id != null);
+            if (id != null && asking != id) Enter(root.Q("buy-box"));
+            asking = id;
+            if (id == null) return;
+            var price = root.Q("buy-price");
+            price.Clear();
+            price.style.display = up != null ? DisplayStyle.Flex : DisplayStyle.None;
+            root.Q("buy-cancel").Q<Label>(className: "btn-text").text = Loc.T("camp.cancel");
+            var ok = root.Q("buy-ok");
+            ToolkitKit.Style(ok, art, up != null ? BtnKind.Primary : BtnKind.Danger);
+            if (up == null)
+            {
+                root.Q<Label>("buy-name").text = Loc.T("camp.reset");
+                root.Q<Label>("buy-ask").text = Loc.T("camp.resetConfirm");
+                root.Q<Label>("buy-warn").text = Loc.T("camp.resetWarn");
+                ok.Q<Label>(className: "btn-text").text = Loc.T("camp.resetOk");
+                return;
+            }
             root.Q<Label>("buy-name").text = Loc.Text(up.Name);
             root.Q<Label>("buy-ask").text = Loc.T("camp.buyAsk");
             root.Q<Label>("buy-warn").text = Loc.T("camp.buyWarn", Loc.Text(GameData.Type(up.Unit).Name));
-            var price = root.Q("buy-price");
-            price.Clear();
             ToolkitKit.Value(price, art, Kit.Icon.Gold, up.Cost.ToString(), Ui.Candle, Ui.Candle);
-            root.Q("buy-cancel").Q<Label>(className: "btn-text").text = Loc.T("camp.cancel");
-            root.Q("buy-ok").Q<Label>(className: "btn-text").text = Loc.T("camp.buy");
+            ok.Q<Label>(className: "btn-text").text = Loc.T("camp.buy");
         }
 
         VisualElement PanelOf(CampLayer layer) => layer == CampLayer.Info ? root.Q("info") : layer == CampLayer.Barracks ? root.Q("barracks-panel") : null;
