@@ -3888,6 +3888,19 @@ MonoBehaviour:
     m_Localized: Vampire of the Crypt
     m_Metadata:
       m_Items: []
+  - m_Id: 12116046802382848
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12116046856908800
+    m_Localized: Saved automatically at the start of each of your turns. Last 10
+      turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12116046856908801
+    m_Localized: Autosave loaded
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

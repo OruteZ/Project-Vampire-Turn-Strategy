@@ -3335,6 +3335,18 @@ MonoBehaviour:
     m_Key: stage.s7.place
     m_Metadata:
       m_Items: []
+  - m_Id: 12116046802382848
+    m_Key: save.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12116046856908800
+    m_Key: save.autoTip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12116046856908801
+    m_Key: battle.autoLoaded
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
