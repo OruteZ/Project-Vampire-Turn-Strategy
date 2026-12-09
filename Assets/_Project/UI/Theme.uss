@@ -58,8 +58,6 @@ Label {
 .thin, .thin > .panel-frame { -unity-slice-scale: 0.0714px; }
 .btn-text { font-size: 15px; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
 .btn.has-key .btn-text { position: absolute; left: 0; top: 0; bottom: 0; }
-.btn.ghost .btn-text { color: var(--muted); }
-.btn.danger .btn-text { color: #c8304a; }
 .btn.primary .btn-text { color: var(--bone); -unity-font-style: bold; }
 .btn:hover { -unity-background-image-tint-color: rgba(38, 41, 54, 0.96); }
 .btn.primary:hover { -unity-background-image-tint-color: #5d7488; }
@@ -110,7 +108,6 @@ Label {
 .save-auto { margin: 0; padding: 0; color: var(--muted); }
 .save-stage { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; white-space: normal; color: var(--bone); -unity-font-style: bold; }
 .save-stage.faint { color: var(--dim); -unity-font-style: normal; }
-.btn.save-row.danger .save-stage { color: #c8304a; }
 .save-sub { flex-direction: row; flex-shrink: 0; align-items: center; }
 .save-step, .save-time { margin: 0; padding: 0; color: var(--muted); }
 .save-step, .save-time { flex-shrink: 0; white-space: nowrap; }

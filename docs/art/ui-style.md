@@ -100,8 +100,8 @@
 |---|---|---|---|---|
 | `btn.primary` | `Frame_Box_Medium_02_Background` 를 `ally.dim` 으로 채움 + `Frame_Box_Medium_02` 틀(원래 색, 5 처럼 `ally` 20%) | `body` Bold, `text.1` | 턴 종료, 출전, 사기 | `Primary` |
 | `btn.normal` | `Frame_Box_Medium_02` + `_Background`, `bg.panel` 채움 + 틀(원래 색 + `ally` 20%) | `body`, `text.1` | 보통 행동 | `Normal`, `Choice` |
-| `btn.ghost` | 틀 없음 | `body`, `text.2` | 나가기, 접기·펼치기, 취소 | `Ghost` |
-| `btn.danger` | `Frame_Box_Medium_02` + `_Background`, `bg.panel` 채움 + 틀(원래 색 + `enemy` 20%, 켜짐은 `enemy` 그대로) | `body`, `enemy` | 아군 직접 처치 | `Danger` |
+| `btn.ghost` | 틀 없음 | `body`, `text.1` | 나가기, 접기·펼치기, 취소 | `Ghost` |
+| `btn.danger` | `Frame_Box_Medium_02` + `_Background`, `bg.panel` 채움 + 틀(원래 색 + `enemy` 20%, 켜짐은 `enemy` 그대로) | `body`, `text.1` | 아군 직접 처치 | `Danger` |
 | `btn.slot` | `UI/Bar/slot.svg`(#153 기획안 HTML 의 팔각 칸: 단색 테두리 + 단색 안, 그러데이션은 빌드에서 깨져 쓰지 않음), 호버 `slot-hover.svg`, 켜진 모드 `slot-on.svg`. 아이콘은 `UI/Bar/<이름>.svg` 칸의 60% (battle-hud.md 3-4, #166) | 왼쪽 위 단축키 딱지, 이름은 호버 툴팁 | 행동 줄 | — |
 | `btn.roster` | `frame.ally` 축소판, 초상 + 이름 | `small` | 배치 화면 유닛 목록 | `Roster` |
 
@@ -115,6 +115,7 @@
 | 선택됨 (`DangerOn`, `RosterOn` 등) | 틀이 강조 색 + 바깥 2px 빛(같은 색 40%) |
 | 비활성 | 전체 불투명도 40%, 글자 `text.3`, 호버 반응 없음. 왜 비활성인지 호버 툴팁으로 (예: "인구가 모자랍니다") |
 
+- 누를 수 있는 버튼의 글은 종류와 상관없이 늘 `text.1`(흰색)이다. 종류는 바탕·틀 색으로만 가른다. 글이 흐려지는 것은 비활성(누를 수 없음)뿐이다 (#178).
 - 키보드 단축키가 있는 버튼은 버튼 오른쪽 아래에 18×18 `frame.tip` 칸을 두고 키를 `small` 로 쓴다 (ui.md 조작 환경: 키보드·마우스). 키트에 단축키 스프라이트는 없다.
 - 행동 줄 슬롯의 단축키는 왼쪽부터 숫자 `1`~`N`. 턴 종료는 `Space`.
 
