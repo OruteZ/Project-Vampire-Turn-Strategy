@@ -3395,6 +3395,38 @@ MonoBehaviour:
     m_Key: camp.resetOk
     m_Metadata:
       m_Items: []
+  - m_Id: 12283097122664448
+    m_Key: skill.offering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716352
+    m_Key: skill.kin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716353
+    m_Key: skill.spite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716354
+    m_Key: skill.offering.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716355
+    m_Key: skill.kin.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716356
+    m_Key: skill.spite.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716357
+    m_Key: tag.kin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716358
+    m_Key: log.spite
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

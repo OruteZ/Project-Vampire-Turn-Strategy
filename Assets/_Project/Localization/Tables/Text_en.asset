@@ -376,7 +376,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899907
-    m_Localized: HP +3
+    m_Localized: HP +2
     m_Metadata:
       m_Items: []
   - m_Id: 5832187899908
@@ -385,7 +385,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899909
-    m_Localized: Deals 1 damage to an enemy that steps into an adjacent hex
+    m_Localized: 1 damage to an enemy stopping next to it (does not stack)
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -417,12 +417,12 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899915
-    m_Localized: Pinning Shot
+    m_Localized: Neighbor's Arrow
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899916
-    m_Localized: Enemies it hits cannot move next enemy phase
+    m_Localized: +1 damage to spawn
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1672,19 +1672,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736837
-    m_Localized: Close Ranks
+    m_Localized: Offering
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736838
-    m_Localized: DEF +1 while next to another Peasant Spearman
+    m_Localized: Chosen first as the full moon's prey at equal distance
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736839
-    m_Localized: Long Hunting Bow
+    m_Localized: Spiteful Arrow
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736840
-    m_Localized: RNG +1
+    m_Localized: When slain by a vampire or spawn, deals 2 damage to it
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736841
@@ -2634,7 +2634,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301473701915
     m_Localized: When an enemy ends its move <b>next to</b> this unit, it takes <b>1</b>
-      damage (ignores DEF). Each unit with Pike Wall triggers separately.
+      damage (ignores DEF). Does not stack with other Pike Walls.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701916
@@ -3952,6 +3952,40 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 12249451510689803
     m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097122664448
+    m_Localized: Offering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716352
+    m_Localized: Neighbor's Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716353
+    m_Localized: Spiteful Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716354
+    m_Localized: Chosen as the full moon's prey <b>before other allies at the same
+      distance</b>. A closer ally is still chosen first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716355
+    m_Localized: <b>+1</b> damage against <b>spawn</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716356
+    m_Localized: When <b>slain by a vampire or spawn</b> (including the bite), deals
+      <b>{0}</b> damage to it (ignores DEF).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716357
+    m_Localized: Kin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12283097231716358
+    m_Localized: '{0}''s spiteful arrow strikes {1} for {2}.'
     m_Metadata:
       m_Items: []
   references:

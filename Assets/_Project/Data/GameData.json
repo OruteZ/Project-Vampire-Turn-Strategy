@@ -19,9 +19,9 @@
   "Upgrades": [
     {"Unit": "pspear", "Id": "pspear_hp", "Cost": 20, "Mod": {"Hp": 2, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "pspear", "Id": "pspear_pike", "Cost": 30, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Pike"},
-    {"Unit": "pspear", "Id": "pspear_formation", "Cost": 30, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Offering"},
+    {"Unit": "pspear", "Id": "pspear_formation", "Cost": 25, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Offering"},
     {"Unit": "parcher", "Id": "parcher_mov", "Cost": 20, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 1, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "parcher", "Id": "parcher_ambush", "Cost": 30, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Kin"},
+    {"Unit": "parcher", "Id": "parcher_ambush", "Cost": 25, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Kin"},
     {"Unit": "parcher", "Id": "parcher_rng", "Cost": 30, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Spite"},
     {"Unit": "sword", "Id": "sword_atk", "Cost": 80, "Mod": {"Hp": 0, "Atk": 1, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "sword", "Id": "sword_def", "Cost": 50, "Mod": {"Hp": 2, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
