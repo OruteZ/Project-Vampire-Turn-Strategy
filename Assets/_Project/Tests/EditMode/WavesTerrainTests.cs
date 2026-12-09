@@ -49,6 +49,29 @@ namespace VampireSpawn.Tests
             Assert.IsNull(b.Ending, "the defence goes on");
         }
 
+        // docs/systems/reinforce.md 3
+        [Test]
+        public void AReinforcementBringsItsOwnPopulationAndNoMoreForTheFallen()
+        {
+            var map = new[] { ".......", ".......", ".......", ".......", ".......", "ddddddd", "ddddddd" };
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 4, 0, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), map,
+                new[] { new Placement(EnemyType.Vampire, 6, 0) }, new Placement[0],
+                triggers: new[] { new Trigger("bell", TriggerKind.Reach, 0, new[] { new Hex(3, 4) }) },
+                reinforcements: new[] { new Reinforcement("bell", 3, 0, new[] { new Hex(0, 0), new Hex(1, 0), new Hex(2, 0) }) });
+            var b = new Battle(stage, null, new[] { new Placement("pspear", 3, 5), new Placement("sword", 4, 5), new Placement("parcher", 4, 6) });
+            b.Start();
+            var sword = b.Allies.Single(a => a.Type == "sword");
+            Assert.IsTrue(b.Execute(sword.Id, b.Allies.Single(a => a.Type == "parcher").Id).Ok);
+            Assert.AreEqual(2, b.Allies.Count(), "the archer is gone");
+            Assert.IsTrue(b.Move(b.Allies.Single(a => a.Type == "pspear").Id, new Hex(3, 4)).Ok);
+            b.EndTurn();
+            Assert.IsTrue(b.Reinforcing);
+            Assert.AreEqual(6, b.PopCap, "alive 3 + reinforcement 3");
+            Assert.IsTrue(b.Place("sword", new Hex(0, 0)).Ok);
+            Assert.IsTrue(b.Place("pspear", new Hex(1, 0)).Ok);
+            Assert.IsFalse(b.Place("pspear", new Hex(2, 0)).Ok, "the fallen archer's population does not come back");
+        }
+
         // docs/systems/reinforce.md
         [Test]
         public void ReachingTheGoalOpensAMidBattleDeployOnlyForNewcomers()

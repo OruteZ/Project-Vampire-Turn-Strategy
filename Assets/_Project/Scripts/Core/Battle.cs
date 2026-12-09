@@ -129,7 +129,7 @@ namespace VampireSpawn.Core
         public bool Fired(string trigger) => fired.Contains(trigger);
         public int MinionsKilled { get; private set; }
 
-        // docs/systems/reinforce.md: caps grow with each reinforcement; used population stays "allies alive now".
+        // docs/systems/reinforce.md 3: a reinforcement brings a fixed population on top of the allies alive, lost population never comes back.
         public int PopCap { get; private set; }
         public int SilverCap { get; private set; }
         public bool Reinforcing { get; private set; }
@@ -147,10 +147,10 @@ namespace VampireSpawn.Core
             foreach (var r in due)
             {
                 opened.Add(r);
-                PopCap += r.Pop;
                 SilverCap += r.Silver;
                 foreach (var h in r.Hexes) zone.Add(h);
             }
+            PopCap = Used(t => t.Pop) + due.Sum(r => r.Pop);
             newcomers.Clear();
             Reinforcing = true;
             Phase = Phase.Deploy;
