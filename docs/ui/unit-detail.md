@@ -70,21 +70,9 @@
 
 | 무엇 | 아군 병종 | 하수인·정예·중간보스 | 뱀파이어 | 스폰 |
 |---|---|---|---|---|
-| 역할 | `role.<key>` (아래 표) · `unit.card.ally` | `unit.card.minion` (정예·중간보스도 같다. 데이터에 등급 칸이 없다) | `unit.card.boss` | `unit.card.spawn` |
+| 역할 | `role.<key>` (아래) · `unit.card.ally` | `unit.card.minion` (정예·중간보스도 같다. 데이터에 등급 칸이 없다) | `unit.card.boss` | `unit.card.spawn` |
 
-역할 낱말 (새 키 `role.<key>`, units.md "역할 구분" 표를 따른다):
-
-| key | 한국어 | English |
-|---|---|---|
-| pspear | 소모품 | Fodder |
-| parcher | 싼 원거리 | Cheap Ranged |
-| sword | 공격 전문 | Striker |
-| archer | 원거리 | Ranged |
-| knight | 방어 전문 | Tank |
-| hunter | 뱀파이어 사냥 | Vampire Slayer |
-| gravedigger | 시신 차단 | Corpse Warden |
-| doctor | 치유 | Healer |
-| scout | 정찰·함정 | Scout |
+역할 낱말은 키 `role.<key>` (아군 병종 key 마다 하나). units.md 1절 표를 따른다.
 
 ### 6. 능력치
 
@@ -101,21 +89,22 @@
 2. 칩: 높이 28, 지름 8 점 + 이름 `small` Bold, 점·글자·1px 테두리가 그 상태의 색, 바탕 `bg.panelDeep`, 안쪽 여백 가로 10. 한 줄에 나란히 두고 넘치면 다음 줄로(간격 8).
 3. 칩을 호버하면 0.5초 뒤 툴팁(`frame.tip`, 폭 320): 첫 줄 이름 `body` Bold(그 상태의 색), 아래 설명 `small` `text.2`. 지금 쓰는 HoverTip 을 그대로 쓴다.
 4. 유닛 패널의 경고 줄(battle-hud.md 3-2)은 하나만 보이지만 여기서는 해당하는 상태를 모두 보인다. 순서는 표의 순서. 해당하는 상태가 없으면 구역을 숨긴다.
-5. 상태 표 (새 키 `state.<id>` 이름, `state.<id>.desc` 설명. 설명의 숫자는 규칙 값에서 채운다):
+5. 상태 표 (키 `state.<id>` 이름, `state.<id>.desc` 설명. 설명의 숫자는 규칙 값에서 채운다):
 
-| id | 이름 | English | 색 | 누구에게 | 설명 (호버) |
-|---|---|---|---|---|---|
-| target | 보름달 표적 | Moon's Prey | `enemy` | 흡혈 표적으로 찍힌 아군 | 다음 적 페이즈에 뱀파이어가 흡혈해 쓰러뜨린다. 어디에 있든 피할 수 없고, 빛 칸에서도 시신이 남는다. 그 전에 아군 공격으로 쓰러뜨리면 시신 없이 잠들고 흡혈은 실패한다. |
-| lit | 빛 속 | In the Light | `light` | 빛 칸에 선 아군 | 흡혈 표적으로 정해지지 않는다. 여기서 쓰러지면 시신이 남지 않아 스폰이 되지 않는다. |
-| risen | 방금 일어남 | Just Risen | `spawn` | 이번 적 페이즈에 일어난 스폰 | 이번 적 페이즈에 시신에서 일어난 스폰이다. |
-| coffin | 관 속 | In the Coffin | `light` | 잠든 뱀파이어 | 잠들어 있어 공격받지 않는다. 달이 {MoonWake} 인 채로 시작하는 적 페이즈에 깨어난다. |
-| guard | 경계 {n} | On Guard {n} | `light` | 경계 태세의 적 | `unit.card.stance.guard` 의 지금 문장 |
-| hold | 고정 | Holding | `text.2` | 고정 태세의 적 | `unit.card.stance.hold` 의 지금 문장 |
-| traps | 함정 {남은 수}/{최대} | Traps {n}/{max} | `ally` | 함정 기술이 있는 아군 | 이번 전투에 더 깔 수 있는 함정 수. 다시 채워지지 않는다. |
-| lamps | 등불 {남은 수}/{최대} | Lamps {n}/{max} | `light` | 등불 기술이 있는 아군 | 이번 전투에 더 놓을 수 있는 등불 수. 다시 채워지지 않는다. |
-| mounds | 흙더미 {남은 수}/{최대} | Mounds {n}/{max} | `ally` | 흙더미 기술이 있는 아군 | 이번 전투에 더 쌓을 수 있는 흙더미 수. 다시 채워지지 않는다. |
-| pinned | 발 묶임 | Pinned | `text.2` | 발 묶기 화살에 맞은 적 | 이번 적 페이즈에 움직이지 못한다. 그 자리에서 칠 수 있으면 친다. |
-| branded | 낙인 | Branded | `light` | 심문관에게 맞은 뱀파이어 | 다음 적 페이즈가 끝날 때까지 아군에게 맞을 때 피해 +{낙인}. |
+| id | 색 | 누구에게 | 인자·설명 키 |
+|---|---|---|---|
+| target | `enemy` | 흡혈 표적으로 찍힌 아군 | |
+| lit | `light` | 빛 칸에 선 아군 | |
+| risen | `spawn` | 이번 적 페이즈에 일어난 스폰 | |
+| coffin | `light` | 잠든 뱀파이어 | desc {0} `MoonWake` |
+| guard | `light` | 경계 태세의 적 | 이름 {0} 경계 거리. 설명은 `unit.card.stance.guard` |
+| hold | `text.2` | 고정 태세의 적 | 설명은 `unit.card.stance.hold` |
+| traps | `ally` | 함정 기술이 있는 아군 | 이름 {0} 남은 수 / {1} 최대 |
+| lamps | `light` | 등불 기술이 있는 아군 | 이름 {0}/{1} 같음 |
+| mounds | `ally` | 흙더미 기술이 있는 아군 | 이름 {0}/{1} 같음 |
+| pinned | `text.2` | 발 묶기 화살에 맞은 적 | |
+| branded | `light` | 심문관에게 맞은 뱀파이어 | |
+
 
 6. 새 상태가 생기면 이 표에 한 줄을 더한다(코드에서도 상태 목록 한 곳). "행동을 마침" 은 상태로 두지 않는다(보드에서 흐린 모습으로 이미 보인다).
 
@@ -135,42 +124,16 @@
 5. 기술이 없으면 `detail.noSkill` "기술 없음" `small` `text.3` 한 줄.
 6. 유닛 패널의 "기술: 이름들" 줄과 행동 바 칸 툴팁은 그대로 이름만 쓴다. 긴 설명은 이 창에만 있다.
 
-기술 설명 (새 키 `skill.<id>.desc`):
+기술 설명 키 `skill.<id>.desc`. 인자 {0}·{1} 은 데이터·규칙 값에서 채우고, 함정·등불 값은 그 유닛이 가진 강화를 반영한다:
 
-| 기술 | 종류 | 한국어 | English |
-|---|---|---|---|
-| 도발 taunt | 지속 | 이 유닛을 공격할 수 있는 적은 다른 아군 대신 **이 유닛만** 공격한다. 근접·원거리 모두 해당한다. 보름달 흡혈의 표적은 바꾸지 못한다. | Any enemy able to attack this unit attacks **only this unit**, melee or ranged. Does not change the full moon's prey. |
-| 창벽 pike | 지속 | 적이 이동을 마친 칸이 이 유닛의 **바로 옆**이면 그 적에게 **1** 피해를 준다(방어 무시). 창벽을 가진 아군이 여럿이어도 **한 번**만. | When an enemy ends its move **next to** this unit, it takes **1** damage (ignores DEF). Does not stack with other Pike Walls. |
-| 밀집 대형 formation | 지속 | 공격받을 때 **바로 옆에 다른 농민 창병**이 있으면 방어 **+1**. 여럿이어도 +1 이다. 보름달 흡혈은 막지 못한다. | DEF **+1** when attacked while **next to another Peasant Spearman**. Does not stack. No effect against the full moon's bite. |
-| 제물 offering | 지속 | 보름달 표적을 찍을 때 **같은 거리의 다른 아군보다 먼저** 찍힌다. 더 가까운 아군이 있으면 그쪽이 찍힌다. | Chosen as the full moon's prey **before other allies at the same distance**. A closer ally is still chosen first. |
-| 이웃의 화살 kin | 지속 | **스폰**을 칠 때 피해 **+1**. | **+1** damage against **spawn**. |
-| 원한의 화살 spite | 지속 | **뱀파이어나 스폰에게 쓰러지면**(흡혈 포함) 그 적에게 **{SpiteDamage}** 피해(방어 무시). | When **slain by a vampire or spawn** (including the bite), deals **{SpiteDamage}** damage to it (ignores DEF). |
-| 발 묶기 화살 pin | 지속 | 이 유닛에게 맞은 적은 **다음 적 페이즈에 움직이지 못한다**(그 자리에서 칠 수 있으면 친다). 뱀파이어에게는 듣지 않는다. | An enemy hit by this unit **cannot move during the next enemy phase** (it still attacks if it can). No effect on the vampire. |
-| 베어 넘기기 cleave | 지속 | 공격으로 적을 쓰러뜨리면 **한 번 더 행동**한다. 이동은 못 한다. 턴당 1회. | After killing an enemy with an attack, **act once more** (no movement). Once per turn. |
-| 돌격 charge | 지속 | 이번 턴에 **2칸 이상 이동**한 뒤 공격하면 피해 **+2**. | **+2** damage when attacking after moving **2 or more hexes** this turn. |
-| 성수 세례 ward | 지속 | **보름달 흡혈의 표적이 되지 않는다.** 그 밖의 공격은 평소대로 받는다. | **Never chosen as the full moon's prey.** Other attacks hit as usual. |
-| 수습 bury | 행동 | **{BuryRange}칸 안의 시신** 하나를 없앤다. 그 시신은 스폰으로 일어나지 않는다. 행동을 쓴다. | Remove one **body within {BuryRange} hexes**. It will not rise. Uses the action. |
-| 성스러운 매장 rite | 지속 | 수습할 때마다 달이 **1 내려간다**. 보름달이 풀리면 정해진 흡혈 표적도 풀린다. | Each burial **lowers the Moon by 1**. If that breaks the full moon, its prey is released. |
-| 밤샘 수습 twice | 지속 | 수습하거나 흙더미를 쌓은 뒤 **한 번 더 행동**(공격, 수습 또는 흙더미)한다. 이동은 못 한다. 턴당 1회. | After burying or heaping a mound, **act once more** (attack, bury or mound; no movement). Once per turn. |
-| 치료 mend | 행동 | **{MendRange}칸 안의 다친 다른 아군** 하나의 체력을 **{치료량}** 되돌린다. 자기 자신은 못 고친다. 행동을 쓴다. | Restore **{heal}** HP to one **other wounded ally within {MendRange} hexes**. Cannot target self. Uses the action. |
-| 비산 splash | 지속 | 공격이 맞으면 표적 **바로 옆의 다른 적 모두**에게 **1** 피해(방어 무시). 아군과 시신은 맞지 않는다. | On hit, **every other enemy next to the target** takes **1** damage (ignores DEF). Allies and bodies are not hit. |
-| 함정 trap | 행동 | **바로 옆 빈칸**에 함정을 깐다. 적이 밟으면 그 칸에 멈춰 **{함정 피해}** 피해를 입고 그 적 페이즈에 더 움직이거나 공격하지 못한다. 한 판에 **{함정 수}개**, 다시 채워지지 않는다. 적은 함정을 보지 못한다. 행동을 쓴다. | Lay a trap on an **adjacent empty hex**. An enemy stepping on it stops, takes **{trap damage}**, and cannot move or attack for that phase. **{trap count}** per battle, never refilled. Enemies cannot see traps. Uses the action. |
-| 톱니 덫 barbs | 지속 | 함정 피해 **+{BarbsDamage}**. | Trap damage **+{BarbsDamage}**. |
-| 덫 꾸러미 satchel | 지속 | 한 판에 함정을 **{SatchelHeld}개**까지 깐다. | Lay up to **{SatchelHeld}** traps per battle. |
-| 방패벽 shieldWall | 지속 | **바로 옆 다른 아군**이 원거리 공격을 받으면 피해 **−{방패}** (최소 1). 방패벽 유닛이 여럿이어도 한 번만. | **Adjacent allies** take **−{shield}** damage from ranged attacks (minimum 1). Does not stack. |
-| 큰 방패 bigShield | 지속 | 방패벽이 **−{BigShield}** 가 된다. | Shield Wall becomes **−{BigShield}**. |
-| 관통 pierce | 지속 | 공격할 때 표적의 **방어를 무시**한다(밀집 대형 포함). | Attacks **ignore the target's DEF** (including Close Ranks). |
-| 처형 behead | 지속 | 친 적(뱀파이어 제외)의 체력이 **최대의 절반 이하**면 한 번에 쓰러뜨린다. 아군 공격은 늘 한 번에 쓰러뜨린다. | Kills outright any foe (not the vampire) at **half HP or less**. Attacking an ally always kills outright. |
-| 낙인 brand | 지속 | 이 유닛에게 맞은 뱀파이어는 다음 적 페이즈가 끝날 때까지 **아군에게 맞을 때 피해 +1**. | A vampire hit by this unit **takes +1 damage from allies** until the end of the next enemy phase. |
-| 달군 낙인 searingBrand | 지속 | 낙인이 주는 추가 피해가 **+2** 가 된다. | Brand bonus damage becomes **+2**. |
-| 등불 lamp | 행동 | **바로 옆 칸**에 등불을 놓는다. 그 칸과 둘레 **{빛 거리}칸**이 빛 칸이 된다(시신이 남지 않고 흡혈 표적이 되지 않는다). 판 끝까지 남는다. 한 판에 **{등불 수}개**. 행동을 쓴다. | Set a lamp on an **adjacent hex**; it and hexes within **{radius}** become lit (no bodies, no feeding). Lasts the battle. **{count}** per battle. Uses the action. |
-| 등불 둘 lampTwo | 지속 | 한 판에 등불을 **2개**까지 놓는다. | Set up to **2** lamps per battle. |
-| 기름 먹인 심지 wick | 지속 | 등불의 빛이 둘레 **2칸**까지 닿는다. | Lamps light hexes within **2**. |
-| 흙더미 mound | 행동 | **바로 옆 빈칸**에 흙더미를 쌓는다. 아무도 들어가지 못하고 원거리 공격은 넘어간다. 지킬 칸·목적지·광원 칸에는 못 쌓는다. 한 판에 **{흙더미 수}개**. 행동을 쓴다. | Heap an earth mound on an **adjacent empty hex**. Nobody can enter it; shots pass over. Not on defended hexes, destinations or light sources. **{count}** per battle. Uses the action. |
+| 종류 | id (인자) |
+|---|---|
+| 행동 | bury ({0} `BuryRange`), mend ({0} `MendRange`, {1} 치료량 = 병종 값 + 산 강화), trap ({0} `TrapDamage` + 톱니 덫, {1} `TrapsHeld`), lamp ({0} 빛 거리, {1} 등불 수), mound ({0} 흙더미 수) |
+| 지속, 인자 없음 | taunt, pike, formation, offering, kin, pin, cleave, charge, ward, rite, twice, splash, pierce, behead, brand |
+| 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} 방패), bigShield ({0} `BigShield`), lampTwo ({0} 등불 수), wick ({0} 빛 거리) |
+| 문장 표에 없음 | searingBrand (달군 낙인) |
 
-- 값: `BuryRange` 2, `MendRange`(Rules) 3, 치료량 = 병종 값 + 산 강화, 함정 피해 `TrapDamage` 3 (+톱니 덫), 함정 수 `TrapsHeld` 3 (덫 꾸러미 4). 함정 설명의 피해·개수는 그 유닛이 가진 강화가 반영된 값을 쓴다.
-- 원한의 화살 피해 `SpiteDamage` 2. 밀집 대형·발 묶기 화살과 발 묶임 상태는 이제 어느 병종도 갖지 않지만(units.md "농민 증강 개편") 코드가 남아 있어 줄을 둔다.
-- 달의 피·포식·초승의 부름(웨어울프)은 병종이 빠졌지만 기술 코드는 남아 있어, 키가 비지 않게 한 줄짜리 설명만 둔다.
+- 밀집 대형·발 묶기 화살과 발 묶임 상태는 이제 어느 병종도 갖지 않지만(units.md 3-4) 코드가 남아 있어 키를 둔다. 달의 피·포식·초승의 부름(moonblood·feast·crescent, 웨어울프)도 같은 까닭으로 한 줄짜리 설명만 둔다.
 
 ### 10. 강화 (아군만)
 
@@ -183,14 +146,16 @@
 
 기술 줄과 같은 모양(아이콘 칸 + 이름 + 설명), 꼬리표 없음. 해당하는 것만:
 
-| 누구 | 이름 | 한국어 설명 | English |
-|---|---|---|---|
-| 하수인(정예·중간보스 포함) | 하수인 `detail.trait.minion` | 이 적에게 쓰러진 아군은 **스폰이 되지 않는다.** 은탄의 추가 피해를 받지 않는다. | Allies it kills **do not rise.** Takes no extra damage from silver. |
-| 뱀파이어·스폰 | 변이 `detail.trait.turn` | 이 적에게 쓰러진 아군은 시신을 남기고 **다음 적 페이즈에 스폰으로 일어난다.** 빛 칸에서 쓰러지면 일어나지 않는다. 은탄의 추가 피해를 받는다. | Allies it kills leave a body that **rises as spawn next enemy phase** — unless they fall on a lit hex. Takes extra damage from silver. |
-| 사거리 2 이상인 적·아군 | 원거리 `detail.trait.ranged` | **{사거리}칸** 안을 쏜다. 바로 옆 칸은 피해가 절반이다. 바위에 가린 대상은 쏘지 못한다. | Shoots within **{rng} hexes**. Half damage at point-blank. Cannot shoot past rocks. |
-| 뱀파이어 | 관 `detail.trait.coffin` | 달이 **{MoonWake}** 인 채로 시작하는 적 페이즈에 깨어난다. 다른 적이 모두 쓰러져도 깨어난다. 잠든 동안은 공격받지 않고, 깬 페이즈에는 행동하지 않는다. | Wakes on an enemy phase that begins with the Moon at **{MoonWake}**, or once no other enemy remains. Cannot be attacked while asleep; does not act on the phase it wakes. |
-| 뱀파이어 | 보름달 흡혈 `detail.trait.feed` | 달이 **{MoonMax}** 이면 자기 차례에 공격 대신 가장 가까운 빛 밖 아군 하나를 표적으로 찍고, 다음 적 페이즈에 **어디에 있든** 흡혈해 쓰러뜨린다. 체력을 **{흡혈 회복}** 되찾고, 넘친 만큼 최대 체력이 오른다. 표적이 먼저 죽으면 그 페이즈를 쉰다. | At Moon **{MoonMax}** it marks the nearest unlit ally in place of its attack, and next enemy phase drains it **wherever it stands**, restoring **{heal}** HP; any excess raises its max HP. If the prey dies first, it rests that phase. |
-| 스폰 | 물려받은 몸 `detail.trait.origin` | **{원본 이름}** 의 체력·공격·이동을 물려받았다. 방어는 0 이고 근접 공격만 한다. | Inherited HP, ATK and MOV from **{origin}**. DEF 0, melee only. |
+키 `detail.trait.<id>` (이름) / `.desc` (설명):
+
+| 누구 | id | 인자 |
+|---|---|---|
+| 하수인(정예·중간보스 포함) | minion | |
+| 뱀파이어·스폰 | turn | |
+| 사거리 2 이상인 적·아군 | ranged | {0} 사거리 |
+| 뱀파이어 | coffin | {0} `MoonWake` |
+| 뱀파이어 | feed | {0} `MoonMax`, {1} 흡혈 회복 |
+| 스폰 | origin | {0} 원본 병종 이름 |
 
 - 아군의 "원거리" 는 9절 기술 구역 맨 끝에 꼬리표 없이 둔다.
 - 위협 범위·행동 예고는 넣지 않는다(ui.md, combat.md). 숫자와 규칙만 말한다.
@@ -203,22 +168,20 @@
 
 ### 13. 문장 (Text 표 새 키)
 
-| 키 | 한국어 | English |
-|---|---|---|
-| `detail.open` | 자세히 (I) | Details (I) |
-| `detail.closeHint` | I · Esc 닫기 | I · Esc to close |
-| `detail.browse` | ← → 다른 병종 | ← → Other units |
-| `detail.sec.stats` / `.state` / `.spawn` / `.skills` / `.upgrades` / `.traits` | 능력치 / 지금 상태 / 스폰이 되면 / 기술 / 강화 / 특성 | Stats / Right Now / If It Rises / Skills / Upgrades / Traits |
-| `detail.base` | 기본 {0} | Base {0} |
-| `detail.bane` | 뱀파이어·스폰에게 | vs Vampires & Spawn |
-| `detail.ifSpawn` | 뱀파이어·스폰에게 쓰러지면 이 값의 적으로 일어난다. 기술은 잃는다. | Killed by a vampire or spawn, it rises with these stats. Skills are lost. |
-| `state.<id>` / `state.<id>.desc` | 7절 표 | 이름은 7절 표, 설명은 구현 때 옮긴다 |
-| `detail.noSkill` | 기술 없음 | No skills |
-| `detail.kind.action` / `.passive` | 행동 / 지속 | Action / Passive |
-| `detail.src.base` / `.upgrade` | 기본 / 강화 | Innate / Upgrade |
-| `role.<key>` | 5절 표 | |
-| `skill.<id>.desc` | 9절 표 | |
-| `detail.trait.*` (이름·`.desc`) | 11절 표 | |
+문장 값은 `Assets/_Project/Localization/Tables/Text_*.asset` 에 있다. 키와 자리:
+
+| 키 | 어디 |
+|---|---|
+| `detail.open` | 호버 패널·편성·병영의 정보 버튼 |
+| `detail.closeHint`, `detail.browse` | 바닥 줄 (4절) |
+| `detail.sec.stats` / `.state` / `.spawn` / `.skills` / `.upgrades` / `.traits` | 구역 제목 |
+| `detail.base` ({0} 기본값), `detail.bane` | 능력치 툴팁·은탄 줄 (6절) |
+| `detail.ifSpawn` | 스폰이 되면 툴팁 (8절) |
+| `detail.noSkill`, `detail.kind.action` / `.passive`, `detail.src.base` / `.upgrade` | 기술 구역 (9절) |
+| `role.<key>` | 5절 |
+| `state.<id>` / `.desc` | 7절 |
+| `skill.<id>.desc` | 9절 |
+| `detail.trait.<id>` / `.desc` | 11절 |
 
 ## 정한 세부 (docs/design 에 없는 것)
 

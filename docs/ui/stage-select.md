@@ -3,7 +3,7 @@
 > 출처: docs/design/campaign.md, docs/design/ui.md, docs/design/art.md, docs/design/overview.md (커밋 f7fc7f8). 요청 #43
 > 스타일: docs/art/ui-style.md (#43 판, 특히 14·15·16절). 색·글꼴·틀·버튼은 그 문서의 토큰 이름으로 쓴다
 > 함께 보는 기획서: docs/art/campaign-map.md (3D 지도), docs/ui/upgrade.md (병영 레이어), docs/ui/battle-hud.md (출정하면 가는 배치 화면)
-> 레퍼런스: docs/art/ui-references.md 2-1, 2-2 (Desperados III 임무 지도, Civilization VI 옆 칸, 파이어 엠블렘 인게이지 지도)
+> 레퍼런스: docs/art/ui-references.md (Desperados III, Civilization VI, 파이어 엠블렘 인게이지)
 > 목적: 캠페인 화면에서 장을 고르고, 장 정보를 보고, 출정하거나 병영으로 가는 흐름을 정한다.
 
 ## 1. 레이어
@@ -202,18 +202,15 @@
 
 ## 8. 문장
 
-새 `Text` 표 키:
+문장 값은 `Assets/_Project/Localization/Tables/Text_*.asset`. 이 화면이 새로 쓰는 키:
 
-| 키 | 한국어 | 영어 |
-|---|---|---|
-| `camp.barracksName` | 병영 | Barracks |
-| `camp.affordable` | 갈래를 고를 수 있는 병종 {0} (#99 바꿈) | Units ready to choose a path: {0} |
-| `camp.toMap` | 지도로 | Back to Map |
-| `camp.groupReward` | 보상 | Reward |
-| `camp.groupBattle` | 전투 | Battle |
-| `camp.groupFoes` | 나오는 적 | Enemies |
-| `camp.toCastle` | 성 안 | Castle |
-| `camp.toRoad` | 원정 길 | The Road |
+| 키 | 어디 |
+|---|---|
+| `camp.barracksName` | 병영 버튼 (2-2) |
+| `camp.affordable` | 병영 버튼 툴팁. {0} 병종 수 (#99 바꿈) |
+| `camp.toMap` | L2 칸 닫기 버튼 툴팁 |
+| `camp.groupReward` / `camp.groupBattle` / `camp.groupFoes` | 장 정보 칸 묶음 제목 (3-1) |
+| `camp.toCastle` / `camp.toRoad` | 지도 두 면 전환 버튼 (5-4) |
 
 계속 쓰는 키: `camp.expedition`, `camp.menu`, `camp.reset`, `camp.resetConfirm`, `camp.objective`, `camp.objectiveBoss`, `camp.bonusGoal`, `camp.got`, `camp.rewardClear`, `camp.rewardBonus`, `camp.new`, `camp.march`, `camp.marchAgain`, `camp.replayNote`, `camp.allClaimed`, `camp.lockedBy`, `battle.pop`, `battle.silver`, `battle.enemyList`, `stage.<id>.title`, `stage.<id>.brief`. 병영 칸의 키는 upgrade.md.
 

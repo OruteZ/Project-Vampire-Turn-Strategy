@@ -16,16 +16,16 @@
 
 창 안에 줄 여덟. 줄마다 왼쪽에 이름, 오른쪽에 고를 값 버튼(고른 값은 primary 버튼, 나머지는 보통 버튼, ui-style.md 3). 줄에 마우스를 올리면 설명(툴팁)이 나온다.
 
-| 줄 | 이름 | 값 | 처음 값 | 설명(툴팁) |
-|---|---|---|---|---|
-| 카메라 | 카메라 연출 | 켬 · 끔 | 켬 | 변이·보름달·처치 때 카메라가 다가가고 색이 바뀌는 연출 |
-| 흔들림 | 화면 흔들림 | 끔 · 약하게 · 보통 | 보통 | 큰 공격 때 화면이 흔들리는 세기 |
-| 배속 | 전투 배속 | ×1 · ×2 · ×4 | ×1 | 적 턴 재생 빠르기. 전투 중에는 F 로 바꾼다 |
-| HUD 크기 (#150 보고서 C2) | 전투 HUD 크기 | 작게 · 보통 · 크게 | 작게 | 전투 화면의 패널·버튼·글자 크기. 다음 전투부터 듣는다 |
-| 안내 (#164) | 안내 | 켬 · 끔 | 켬 | 전투 중 처음 겪는 일을 알려 주는 안내와 서장. 끄면 뜨지 않는다 |
-| 음악 (#105) | 음악 크기 | 끔 · 작게 · 보통 · 크게 | 크게 | 배경 음악 소리 크기 |
-| 효과음 (#105) | 효과음 크기 | 끔 · 작게 · 보통 · 크게 | 크게 | 버튼·전투·환경음 소리 크기 |
-| 다시 보기 (#164) | 안내 다시 보기 | 다시 보기 | | 본 안내·규칙 카드·서장을 다시 뜨게 한다. 진행·금화·강화는 그대로 |
+| 줄 | 키 (이름 / 툴팁) | 값 | 처음 값 |
+|---|---|---|---|
+| 카메라 | `settings.camera` / `.cameraTip` | 켬 · 끔 | 켬 |
+| 흔들림 | `settings.shake` / `.shakeTip` | 끔 · 약하게 · 보통 | 보통 |
+| 배속 | `settings.speed` / `.speedTip` | ×1 · ×2 · ×4 | ×1 |
+| HUD 크기 (#150 보고서 C2) | `settings.hud` / `.hudTip` | 작게 · 보통 · 크게 | 작게 |
+| 안내 (#164) | `settings.guide` / `.guideTip` | 켬 · 끔 | 켬 |
+| 음악 (#105) | `settings.music` / `.musicTip` | 끔 · 작게 · 보통 · 크게 | 크게 |
+| 효과음 (#105) | `settings.sfx` / `.sfxTip` | 끔 · 작게 · 보통 · 크게 | 크게 |
+| 다시 보기 (#164) | `settings.guideAgain` / `.guideAgainTip` | `settings.guideAgainDo` 버튼 하나 | |
 
 5. **카메라 연출 끔**: battle-camera.md 2~5, 7~10 절(당김·가까이·채도·비네트·전투 시작 훑기·마무리 느린 화면)과 6 절의 짧은 멈춤을 하지 않는다. 카메라는 늘 기본 시점(1-1)이다. 연출을 보이려고 더 기다리던 시간(흡혈·처치·마무리 대기)도 없앤다.
 6. **화면 흔들림**: 6 절 흔들림 세기에 곱한다. 끔 0, 약하게 0.5, 보통 1. 카메라 연출을 꺼도 흔들림은 이 줄대로 한다.
@@ -44,34 +44,10 @@
 
 ### 글 (Text 표)
 
-| 키 | 한국어 | English |
-|---|---|---|
-| settings.open | 설정 | Settings |
-| settings.title | 설정 | Settings |
-| settings.camera | 카메라 연출 | Camera effects |
-| settings.cameraTip | 변이·보름달·처치 때 카메라가 다가가고 색이 바뀌는 연출 | Camera moves in and tints on rises, full moon and kills |
-| settings.shake | 화면 흔들림 | Screen shake |
-| settings.shakeTip | 큰 공격 때 화면이 흔들리는 세기 | How hard the screen shakes on big hits |
-| settings.speed | 전투 배속 | Battle speed |
-| settings.speedTip | 적 턴 재생 빠르기. 전투 중에는 F 로 바꾼다 | Enemy turn playback speed. Press F in battle |
-| settings.on | 켬 | On |
-| settings.off | 끔 | Off |
-| settings.weak | 약하게 | Low |
-| settings.normal | 보통 | Normal |
-| settings.hud | 전투 HUD 크기 | Battle HUD size |
-| settings.hudTip | 전투 화면의 패널·버튼·글자 크기. 다음 전투부터 듣는다 | Size of battle panels, buttons and text. Applies from the next battle |
-| settings.hudSmall | 작게 | Small |
-| settings.hudLarge | 크게 | Large |
-| settings.close | 닫기 | Close |
-| settings.music | 음악 크기 | Music volume |
-| settings.musicTip | 배경 음악 소리 크기 | How loud the background music plays |
-| settings.sfx | 효과음 크기 | Effects volume |
-| settings.sfxTip | 버튼·전투·환경음 소리 크기 | How loud buttons, battle sounds and ambience play |
-| settings.guide | 안내 | Guides |
-| settings.guideTip | 전투 중 처음 겪는 일을 알려 주는 안내와 서장. 끄면 뜨지 않는다 | First-time guides in battle and the prologue. Off hides both |
-| settings.guideAgain | 안내 다시 보기 | Show guides again |
-| settings.guideAgainTip | 본 안내·규칙 카드·서장을 다시 뜨게 한다. 진행·금화·강화는 그대로 | Guides, rule cards and the prologue show again. Progress, gold and upgrades stay |
-| settings.guideAgainDo | 다시 보기 | Reset |
+문장 값은 `Assets/_Project/Localization/Tables/Text_*.asset`. 줄 키는 위 항목 표, 나머지:
+
+- `settings.open` (여는 버튼), `settings.title` (창 제목), `settings.close` (닫기)
+- 값 버튼: `settings.on`, `settings.off`, `settings.weak`, `settings.normal`, `settings.hudSmall`, `settings.hudLarge` (×1·×2·×4 는 글자 그대로)
 
 ## 정한 세부 (docs/design 에 없는 것)
 
