@@ -1,6 +1,6 @@
 # 트리거와 적 성향
 
-> 출처: docs/design/map.md, docs/design/combat.md, docs/design/ui.md, docs/design/overview.md (커밋 f7fc7f8). 이슈 #113 (대형 스테이지 계획 M1·M2·M3, 사용자 승인 2026-11-10 "추천안대로 진행")
+> 출처: docs/design/map.md, docs/design/combat.md, docs/design/ui.md, docs/design/overview.md (커밋 f7fc7f8). 이슈 #113 (대형 스테이지 계획 M1·M2·M3, 사용자 승인 2026-11-10)
 > 목적: 대형 스테이지의 국면을 바꾸는 트리거(조건 → 증원·문 열림)와, 하수인마다 다른 움직임(돌격·경계·고정)을 정한다. 턴으로만 나타나는 증원은 docs/systems/waves.md, 적의 기본 행동은 docs/systems/ai.md.
 
 ## 요구사항
@@ -40,7 +40,7 @@
    | 고정 (`Hold`) | | 움직이지 않는다. 지금 칸에서 닿는 아군이 있으면 ai.md 3-5 대로 공격한다 |
 
 2. 증원으로 나타난 하수인도 제 성향을 따른다. 스폰은 늘 돌격.
-   - **뱀파이어도 경계를 가질 수 있다(굴을 지키는 보스).** 달 3 에 깨는 것은 그대로이고, 깬 뒤에도 아군이 경계 거리 안에 들거나 맞기 전에는 움직이지 않는다. 보름달 흡혈(거리 2)은 그 자리에서 그대로 한다. 쳐들어가는 장(보스 처치)에서 쓴다. 근거: 9장 직접 플레이(#113)에서 보스가 입구까지 걸어와, 갱도에 들어갈 이유가 없고 4턴 동안 할 일이 없었다.
+   - **뱀파이어도 경계를 가질 수 있다(굴을 지키는 보스).** 달 4(`moonWake`)에 깨는 것은 그대로이고, 깬 뒤에도 아군이 경계 거리 안에 들거나 맞기 전에는 움직이지 않는다. 보름달 찍기는 제자리에서 하고, 물기는 거리와 상관없다(ai.md 5, full-moon.md 6). 쳐들어가는 장(보스 처치)에서 쓴다. 근거: 9장 직접 플레이(#113)에서 보스가 입구까지 걸어와, 갱도에 들어갈 이유가 없고 4턴 동안 할 일이 없었다.
    - **고정 적은 제 사거리 밖에서 맞으면 돌격으로 바뀐다 (2026-11-17, #113).** 바로 옆에서 맞는 동안은 그대로 자리를 지킨다. 근거: 움직이지 않는 적을 멀리서 손실 없이 쏴 잡는 것이 궁수 쌓기 편성의 승리 공식이었다. 코드 `Battle.Provoke`.
    - **경계 거리의 기준 (2026-12-01, #165).** 경계 거리 = 그 적의 이동 + 사거리 + 1 을 기본으로 한다(이동 2 근접 하수인 4, 이동 3 하수인과 보스 5). 그 거리에 딱 서면 깨우되 그 적 페이즈에는 맞지 않는다. 이보다 짧으면 "깨우는 것 = 바로 맞는 것" 이 되어, 아군이 한 턴에 두 칸을 걷는 지금은 깨는 거리를 재며 다가갈 수 없다.
 3. 방어전의 "지킬 칸 먼저"(goals.md 4-1·4-2)는 돌격과 깬 경계에만 걸린다. 고정은 움직이지 않으므로 상관없다.
@@ -69,6 +69,6 @@
 
 ## 구현
 
-- 이슈 #113. 규칙 `Battle.Fire`·`Battle.Arrive`(`Battle.Enemy.cs`)·`MeleeAct` 의 성향, 데이터 `StageData.triggers`·`doors`·`EnemySpot.wave/stance/alert`, 문 모습 `BoardView.OpenDoor`(굽지 않고 바위 소품 하나), 시험 `WavesTerrainTests`. 위 요구사항과 구현이 다르면 구현을 고친다.
-- 경계 묶음(2-5)은 `Battle.Wake`(`Battle.cs`, 피해 `Provoke` 와 거리 `MeleeAct` 둘 다 이리로), 데이터 `EnemySpot.group`, 시험 `WavesTerrainTests` 의 Group 셋.
+- 이슈 #113. 규칙 `Battle.Fire`·`Battle.Arrive`(`Battle.Enemy.cs`)·`MeleeAct` 의 성향, 데이터 `Stage.Triggers`·`Doors`·`Placement.Wave/Stance/Alert`(GameData.json `Stages[]`), 문 모습 `BoardView.OpenDoor`(굽지 않고 바위 소품 하나), 시험 `WavesTerrainTests`. 위 요구사항과 구현이 다르면 구현을 고친다.
+- 경계 묶음(2-5)은 `Battle.Wake`(`Battle.cs`, 피해 `Provoke` 와 거리 `MeleeAct` 둘 다 이리로), 데이터 `Placement.Group`, 시험 `WavesTerrainTests` 의 Group 셋.
 - 아직 안 함: 장마다 트리거 문장 키(`stage.<id>.trigger.<id>`, 지금은 늘 `trigger.fired`), 문 전용 모습.

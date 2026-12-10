@@ -1,4 +1,4 @@
-# Prints the stage table for docs/content/stages.md 8 from GameData.json and a matrix result (scratch/<tag>.tsv).
+# Prints a per-stage table (values and bot results) from GameData.json and a matrix result (scratch/<tag>.tsv).
 #   py -3 tools/stage/doc.py final > table.md
 import json, os, re, sys, collections
 T = os.path.dirname(os.path.abspath(__file__))
