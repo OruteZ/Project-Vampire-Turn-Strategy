@@ -39,7 +39,7 @@ namespace VampireSpawn.Game
     {
         [Tooltip("두 곡은 같은 BPM·같은 샘플 길이의 정수 마디 루프여야 한다. 다르면 calm 만 돈다")] public Cue calm;
         public Cue tense;
-        [Min(1f)] public float bpm = 72f;
+        [Min(1f)] public float bpm = 70f;
         [Min(1)] public int beatsPerBar = 4;
         [Tooltip("분위기가 바뀔 때 마디선부터 몇 박에 걸쳐 섞는지. 플레이 중에 바꿔 들어 볼 수 있다")] [Range(0f, 4f)] public float fadeBeats = 0.5f;
     }
