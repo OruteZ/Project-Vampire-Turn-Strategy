@@ -61,7 +61,31 @@ namespace VampireSpawn.Game
         }
 
         // Pass null to fade the music out. The same clip keeps playing across scenes.
-        public static void Music(Func<SoundCatalog, Cue> pick) => Swap(Get().music, pick);
+        public static void Music(Func<SoundCatalog, Cue> pick)
+        {
+            Get().LeaveBars();
+            Swap(host.music, pick);
+        }
+
+        // docs/audio/sounds.md 2: starts in `mood` with no wait; the same pair already playing keeps its place and just takes the mood.
+        public static void Music(Func<SoundCatalog, BarMusic> pick, MusicMood mood)
+        {
+            var bars = bank != null ? pick(bank) : null;
+            if (bars?.calm?.clip == null) { Music((Func<SoundCatalog, Cue>)null); return; }
+            Get().PlayBars(bars, mood);
+        }
+
+        public static void Mood(MusicMood mood)
+        {
+            if (host != null) host.Mood(mood);
+        }
+
+        // The loops are whole bars long, so bar lines run on from the start however many times they looped.
+        public static double NextBar(double startDsp, double nowDsp, double barSeconds)
+        {
+            var next = startDsp + (Math.Floor((nowDsp - startDsp) / barSeconds) + 1) * barSeconds;
+            return next > nowDsp ? next : next + barSeconds;
+        }
 
         public static void Ambience(Func<SoundCatalog, Cue> pick) => Swap(Get().ambience, pick);
 
@@ -120,17 +144,26 @@ namespace VampireSpawn.Game
             host.lowpass = effects.AddComponent<AudioLowPassFilter>();
             host.music = go.AddComponent<AudioSource>();
             host.ambience = go.AddComponent<AudioSource>();
-            host.music.loop = host.ambience.loop = true;
+            host.calm = go.AddComponent<AudioSource>();
+            host.tense = go.AddComponent<AudioSource>();
+            host.music.loop = host.ambience.loop = host.calm.loop = host.tense.loop = true;
             host.Route();
             return host;
         }
 
         sealed class Host : MonoBehaviour
         {
-            public AudioSource ui, battle, units, music, ambience;
+            public AudioSource ui, battle, units, music, ambience, calm, tense;
             public AudioLowPassFilter lowpass;
             readonly Dictionary<AudioSource, Coroutine> fading = new Dictionary<AudioSource, Coroutine>();
             readonly Dictionary<AudioSource, float> cueVolume = new Dictionary<AudioSource, float>();
+
+            // Bar music: both loops start on one DSP time; volumes are worked out from DSP time so a frame hitch does not move the fade.
+            BarMusic bars;
+            bool paired, logged = true;
+            double start, leaving = -1, fadeAt, fadeEnd;
+            float fromMix, toMix;
+            int fadeBar;
 
             // SetFloat on a mixer that has not run a frame yet is dropped, so set the levels again once the host starts.
             void Start() => Relevel();
@@ -139,6 +172,7 @@ namespace VampireSpawn.Game
             void Update()
             {
                 if (bank != null) lowpass.cutoffFrequency = bank.effectsCutoffHz;
+                if (bars != null) Mix(AudioSettings.dspTime);
             }
 
             public void Route()
@@ -147,9 +181,94 @@ namespace VampireSpawn.Game
                 ui.outputAudioMixerGroup = g?.ui;
                 battle.outputAudioMixerGroup = g?.battle;
                 units.outputAudioMixerGroup = g?.units;
-                music.outputAudioMixerGroup = g?.music;
+                music.outputAudioMixerGroup = calm.outputAudioMixerGroup = tense.outputAudioMixerGroup = g?.music;
                 ambience.outputAudioMixerGroup = g?.ambience;
                 Relevel();
+            }
+
+            public void PlayBars(BarMusic m, MusicMood mood)
+            {
+                var mix = mood == MusicMood.Tense ? 1f : 0f;
+                if (m == bars && leaving < 0)
+                {
+                    fromMix = toMix = paired ? mix : 0f;
+                    fadeAt = fadeEnd = 0;
+                    logged = true;
+                    if (paired) Log(mood, (int)Math.Round((AudioSettings.dspTime - start) * m.bpm / 60.0 / m.beatsPerBar), AudioSettings.dspTime, 0);
+                    return;
+                }
+                Swap(music, null, 0f);
+                calm.Stop();
+                tense.Stop();
+                bars = m;
+                paired = m.tense?.clip != null && m.tense.clip.samples == m.calm.clip.samples;
+                if (!paired) Debug.LogWarning("[Music] 급한 곡이 비었거나 잔잔한 곡과 샘플 길이가 달라 잔잔한 곡만 돈다 (docs/audio/sounds.md 2)");
+                // Lead time lets both sources load and meet on one DSP sample; it matches the outgoing fade.
+                start = AudioSettings.dspTime + FadeSeconds;
+                leaving = -1;
+                fromMix = toMix = paired ? mix : 0f;
+                fadeAt = fadeEnd = 0;
+                logged = true;
+                calm.clip = m.calm.clip;
+                tense.clip = paired ? m.tense.clip : null;
+                calm.volume = tense.volume = 0f;
+                calm.PlayScheduled(start);
+                if (paired) { tense.PlayScheduled(start); Log(mood, 0, start, 0); }
+            }
+
+            public void LeaveBars()
+            {
+                if (bars != null && leaving < 0) leaving = AudioSettings.dspTime;
+            }
+
+            public void Mood(MusicMood mood)
+            {
+                if (bars == null || leaving >= 0 || !paired) return;
+                var want = mood == MusicMood.Tense ? 1f : 0f;
+                var now = AudioSettings.dspTime;
+                if (now < fadeAt)
+                {
+                    // Back to the mood still heard before the bar line: drop the booking.
+                    if (want != toMix) { toMix = fromMix; fadeAt = fadeEnd = 0; logged = true; }
+                    return;
+                }
+                if (want == toMix) return;
+                var beat = 60.0 / bars.bpm;
+                var bar = beat * bars.beatsPerBar;
+                fadeAt = NextBar(start, now, bar);
+                fadeEnd = fadeAt + beat * Mathf.Min(bars.fadeBeats, bars.beatsPerBar);
+                fadeBar = (int)Math.Round((fadeAt - start) / bar);
+                // ponytail: a flip inside a running fade snaps that fade to its end; carry the live mix over if it is audible.
+                fromMix = toMix;
+                toMix = want;
+                logged = false;
+            }
+
+            void Mix(double now)
+            {
+                if (leaving >= 0 && now - leaving >= FadeSeconds)
+                {
+                    calm.Stop();
+                    tense.Stop();
+                    bars = null;
+                    return;
+                }
+                var level = Mathf.Clamp01((float)((now - start) / FadeSeconds));
+                if (leaving >= 0) level = Mathf.Min(level, 1f - (float)((now - leaving) / FadeSeconds));
+                var t = now < fadeAt ? 0f : now >= fadeEnd ? 1f : (float)((now - fadeAt) / (fadeEnd - fadeAt));
+                var angle = Mathf.Lerp(fromMix, toMix, t) * Mathf.PI * 0.5f;
+                calm.volume = level * bars.calm.volume * Mathf.Cos(angle);
+                tense.volume = paired ? level * bars.tense.volume * Mathf.Sin(angle) : 0f;
+                if (!logged && now >= fadeAt)
+                {
+                    logged = true;
+                    Log(toMix > 0.5f ? MusicMood.Tense : MusicMood.Calm, fadeBar, fadeAt, now - fadeAt);
+                }
+            }
+
+            static void Log(MusicMood mood, int bar, double at, double late)
+            {
+                if (Debug.isDebugBuild) Debug.Log(FormattableString.Invariant($"[Music] mood {mood} bar={bar} at={at:F3} late_ms={late * 1000.0:F1}"));
             }
 
             float Target(AudioSource src) => src.clip != null && cueVolume.TryGetValue(src, out var v) ? v : 0f;
@@ -167,6 +286,8 @@ namespace VampireSpawn.Game
                     src.volume = v;
                     yield return null;
                 }
+                // One music at a time: the next track waits for the battle loops to fade out.
+                while (src == music && bars != null && leaving >= 0) yield return null;
                 src.Stop();
                 src.clip = clip;
                 cueVolume[src] = cue;

@@ -29,5 +29,9 @@ namespace VampireSpawn.Game
             BattleEventKind.Rose => s.rise,
             _ => null,
         };
+
+        // docs/audio/sounds.md 2: tense from one moon before the coffin opens, and while the vampire is up.
+        public static MusicMood Mood(int moon, int moonWake, bool vampireAwake) =>
+            vampireAwake || moon >= moonWake - 1 ? MusicMood.Tense : MusicMood.Calm;
     }
 }

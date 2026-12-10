@@ -31,6 +31,19 @@ namespace VampireSpawn.Game
         [Tooltip("punch 꼭대기가 클립 안 약 113 ms 라 40 ms 를 더하면 파열음 뒤 약 70 ms 에 몸 소리가 온다")] [Range(0f, 300f)] public float hurtMs = 40f;
     }
 
+    public enum MusicMood { Calm, Tense }
+
+    // docs/audio/sounds.md 2: two loops of the same bars that always play together; the mood picks which one is heard.
+    [Serializable]
+    public sealed class BarMusic
+    {
+        [Tooltip("두 곡은 같은 BPM·같은 샘플 길이의 정수 마디 루프여야 한다. 다르면 calm 만 돈다")] public Cue calm;
+        public Cue tense;
+        [Min(1f)] public float bpm = 70f;
+        [Min(1)] public int beatsPerBar = 4;
+        [Tooltip("분위기가 바뀔 때 마디선부터 몇 박에 걸쳐 섞는지. 플레이 중에 바꿔 들어 볼 수 있다")] [Range(0f, 4f)] public float fadeBeats = 0.5f;
+    }
+
     // Where each AudioSource goes in SoundCatalog.mixer: Master › Music · Ambience · SFX › UI · Battle · Units.
     [Serializable]
     public sealed class MixerGroups
@@ -48,7 +61,8 @@ namespace VampireSpawn.Game
         [Range(1000f, 22000f)] public float effectsCutoffHz = 4000f;
 
         [Header("음악 (2)")] public Cue menuMusic;
-        public Cue campMusic, battleMusic;
+        public Cue campMusic;
+        [Tooltip("전투 · 잔잔·급함. 분위기 규칙은 BattleSounds.Mood")] public BarMusic battle = new BarMusic();
 
         [Header("환경음 (3)")] public Cue battleAmbience;
         public Cue campAmbience;
