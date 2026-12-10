@@ -78,6 +78,19 @@ namespace VampireSpawn.Tests
             Assert.IsNull(typeof(Cue).GetField("clips"), "no variants to take turns");
         }
 
+        // docs/audio/sounds.md 2: the two battle loops share one length of whole bars, or the switch falls back to calm only.
+        [Test]
+        public void BattleMusicPairIsBarLoop()
+        {
+            var b = UnityEditor.AssetDatabase.LoadAssetAtPath<SoundCatalog>("Assets/_Project/Audio/SoundCatalog.asset").battle;
+            Assert.IsNotNull(b.calm.clip);
+            Assert.IsNotNull(b.tense.clip);
+            Assert.AreEqual(b.calm.clip.samples, b.tense.clip.samples);
+            var bar = b.calm.clip.frequency * 60.0 / b.bpm * b.beatsPerBar;
+            var bars = b.calm.clip.samples / bar;
+            Assert.AreEqual(System.Math.Round(bars), bars, 1.0 / bar, "whole bars at " + b.bpm + " BPM");
+        }
+
         // docs/audio/sounds.md 2: tense from one moon before the coffin opens (wake 4), and while the vampire is up.
         [Test]
         public void BattleMoodTurnsTenseAtMoonThreeOrAnAwakeVampire()
