@@ -16,6 +16,7 @@
 - 카탈로그 위치: `Assets/_Project/Audio/SoundCatalog.asset`, `ArtCatalog.sound` 에 걸려 있다. 각 화면 Flow 가 `Sound.Use(art.sound)` 를 부른다 (씬에 새 참조를 걸지 않는다).
 - 유닛 소리: `UnitLook.sounds` (모습마다). 빈 칸은 `SoundCatalog.unitDefault`. 스폰은 `SoundCatalog.spawn`. BattleView 가 애니메이션 트리거 바로 옆에서 부른다 (소리 = 동작 시점).
 - 층: 맞을 때(`BattleEventKind.Hit`) 공격·파열음(`impact`)·맞음 세 칸을 유닛 소스로 PlayOneShot 하되, 칸마다 `SoundCatalog.hitLayback` 의 ms 만큼 늦춘다(`Sound.Play(own, pick, delayMs)`, 소리 호스트의 코루틴·실제 시간이라 배속과 무관, 한 프레임만큼 어긋날 수 있다). 값은 재생 때마다 카탈로그에서 읽어 플레이 중에 바꿔 들어 볼 수 있다. 칸마다 따로 기본 줄로 물러나서, 모습이 맞음만 갖고 파열음을 비우면 기본 파열음이 깔린다.
+- 전투 음악(`SoundCatalog.battle`, `BarMusic`)은 `Sound` 호스트의 소스 둘(믹서 Music)에 잔잔·급함을 걸어 `PlayScheduled` 로 같은 DSP 시각에 함께 루프한다. `Sound.Mood` 는 `Sound.NextBar` 마디선에 `fadeBeats` 박 등전력 크로스페이드를 예약하고, 볼륨은 매 프레임 DSP 시각으로 계산한다. 분위기 규칙은 `BattleSounds.Mood` 한 곳, `BattleFlow` 가 재생된 이벤트(죽음 +1 은 `BattleLight.Played` 를 같이 씀, `Woke`)와 재생이 끝난 뒤 모델로 부른다. 전환마다 `[Music] mood … bar= at= late_ms=` 한 줄(개발 빌드·에디터만). `Sound.Music(…)` 다른 곡이나 null 이면 두 소스도 함께 줄어든다.
 - 카탈로그가 없거나 칸이 비면 소리 없이 지나간다.
 - 음량 설정(settings.md 7-3)은 믹서의 노출 볼륨 `MusicVolume`·`AmbienceVolume`·`SfxVolume` 을 `Sound.Relevel` 이 dB(`20·log10`, 끔 -80)로 바꾼다. 효과음 줄이 AmbienceVolume·SfxVolume 둘을 맡는다. `Cue.volume` 은 소스에 그대로, 설정은 믹서에서만 곱해진다. 노출 볼륨만 이름(문자열)으로 부른다 (`AudioMixer.SetFloat` 이 이름만 받는다, `SoundTests` 가 이름을 지킨다).
 - 효과음 소스 셋(UI·전투·유닛)은 `Sound/Effects` 자식 오브젝트에 있고 거기 `AudioLowPassFilter` 가 붙는다 (필터는 같은 오브젝트의 소스 전부를 거르므로 음악·환경음과 오브젝트를 나눴다). 차단 주파수는 `SoundCatalog.effectsCutoffHz` 를 매 프레임 읽는다.
@@ -32,5 +33,5 @@
 
 ## 검증
 
-- `SoundTests` (EditMode): 이벤트 → 칸 매핑, 배너·팝업 style 이 enum 도입 전과 같음, 칸은 클립 하나만 갖고 늘 그 소리를 낸다, 카탈로그 믹서가 그룹 다섯·노출 볼륨 셋을 갖고 dB 바꾸기가 맞다.
+- `SoundTests` (EditMode): 이벤트 → 칸 매핑, 배너·팝업 style 이 enum 도입 전과 같음, 칸은 클립 하나만 갖고 늘 그 소리를 낸다, 카탈로그 믹서가 그룹 다섯·노출 볼륨 셋을 갖고 dB 바꾸기가 맞다, 전투 분위기 표(달 0~4 × 깸), 다음 마디선 계산.
 - 소리는 사람이 듣고 확인한다 (이슈 #105 `## 확인`).
