@@ -1,6 +1,6 @@
 /* docs/ui/battle-hud.md in the docs/art/ui-style.md tokens. 1920x1080 reference px, fixed sizes, one-point anchors (ui-style.md 15).
    BattleHud builds the elements and sets only what the battle state decides (colours, pictures, numbers); sizes and places are here.
-   Font sizes are the ui-style.md tokens x 0.9 (TextCore draws about 10% larger, docs/dev/ui-toolkit-trial.md 4). */
+   Font sizes are the ui-style.md tokens x 0.9 (TextCore draws about 10% larger, docs/areas/ui.md). */
 .battle { flex-grow: 1; }
 
 /* ui-style.md 1-3: the HUD keeps off a 360/150/360/190 px margin around the board (BattleFlow frames the board into it). */

@@ -1,7 +1,6 @@
-# 화면별 씬 분리와 원정 지도 굽기 (#46)
+# 화면별 씬과 원정 지도 굽기 (#46)
 
-> 사용자: "1번과 2번 전부 적용하자" — 1번: 화면을 씬으로 나눈다. 2번: 원정 지도를 사람이 Unity 에서 옮길 수 있게 굽는다.
-> 구현 기록이다. 화면 요구사항은 각 기획서(docs/ui/*, docs/art/campaign-map.md)에 있다.
+화면마다 씬 하나, 원정 지도는 Unity 에서 손으로 옮길 수 있게 굽는다. 화면 요구사항은 각 기획서(docs/ui/*, docs/art/campaign-map.md), 전환 흐름은 docs/dev/architecture.md 2절.
 
 ## 1. 씬
 
@@ -11,15 +10,12 @@
 | `Assets/_Project/Scenes/Camp.unity` | 1 | Main Camera, Campaign Map View (구운 지도 층 `World Map`), Camp. 실행 중 `World.unity`(풍경)를 겹쳐 부른다 | `CampFlow` |
 | `Assets/_Project/Scenes/Battle.unity` | 2 | Main Camera, Directional Light, Board, Game (BattleView·BoardInput), Overlay | `BattleFlow` |
 
-- `Battle.unity` 는 옛 `Main.unity` 를 옮긴 것이다(GUID 그대로).
 - 어느 씬에서 Play 를 눌러도 돈다. `Battle` 에서 바로 누르면 데모 1장으로 시작한다. `Camp` 는 지금 저장된 캠페인으로 L1 을 연다.
 
 ## 2. 씬을 넘는 것 (`Game/Screens/App.cs`)
 
-- 캠페인 저장(`App.Campaign`), 메뉴에서 고른 카드, 장 선택의 마지막 상태(`App.Nav`)와 다음에 열 상태(`App.CampStart`), 시작할 전투(`BattleStage`·`Demo`·`Formation`·`StartNow`).
-- 화면 전환은 `App.GoMenu()`, `App.GoCamp(nav)`, `App.GoBattle(stage, demo)` 이다. 씬이 바뀌면 앞 화면의 카메라·안개·보드·UI 가 같이 사라진다. 그래서 옛 `GameFlow.ClearScreen` 이 하던 손 정리가 없다.
-- 데이터(`GameDataAsset`)는 처음 열린 씬의 컨트롤러가 `App.Ensure(data)` 로 한 번 싣는다.
-- 공용: UI 문서 `ToolkitKit.Document` (패널 `Assets/_Project/UI/Panel.asset`, Expand, ui-style.md 15-1), 키 눌림 `KeyEdges`.
+- 캠페인 저장(`App.Campaign`), 장 선택의 마지막 상태(`App.Nav`)와 다음에 열 상태(`App.CampStart`), 시작할 전투(`BattleStage`·`Demo`·`Formation`·`StartNow`).
+- 씬이 바뀌면 앞 화면의 카메라·안개·보드·UI 가 같이 사라지므로 손 정리가 없다.
 
 ## 3. 원정 지도
 
@@ -30,7 +26,3 @@
 - 성 안 면(11~20장)에서는 `CampaignMapView` 가 세계 씬 `Cathedral` 의 렌더러 가운데 높이 5 위의 것을 끈다 (campaign-map.md 3).
 - 실행 중에 짓는 것: 클리어한 장의 화로(`World Map/Progress`), 고른 장 스폿광, 병영의 유닛 스튜디오와 그 병종(`CampaignMapView.BuildStudio`: 지도에서 멀리 떨어진 바닥·받침·뒷막·스폿 둘과 시점 `Shot Studio`. 병영에 있는 동안 세계 씬의 방향광·안개·주변광을 스튜디오 값으로 바꿨다가 나갈 때 되돌린다. docs/ui/upgrade.md 9, #153).
 
-## 4. 검사
-
-- `tools/ui-audit/sweep.sh` 는 장면마다 `App.Go*` 로 그 씬을 연다.
-- 인터랙션 확인은 검증 태스크 #60 (CLAUDE.md "검증 위임").
