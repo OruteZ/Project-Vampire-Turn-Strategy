@@ -5,7 +5,7 @@ using VampireSpawn.Game;
 
 namespace VampireSpawn.Tests
 {
-    // docs/audio/sounds.md 1, 5.
+    // docs/audio/sounds.md 1, 2, 5.
     public class SoundTests
     {
         static SoundCatalog Catalog()
@@ -76,6 +76,30 @@ namespace VampireSpawn.Tests
             Assert.AreSame(a, cue.clip);
             Assert.IsTrue(new Cue().Empty);
             Assert.IsNull(typeof(Cue).GetField("clips"), "no variants to take turns");
+        }
+
+        // docs/audio/sounds.md 2: tense from one moon before the coffin opens (wake 4), and while the vampire is up.
+        [Test]
+        public void BattleMoodTurnsTenseAtMoonThreeOrAnAwakeVampire()
+        {
+            var asleep = new[] { MusicMood.Calm, MusicMood.Calm, MusicMood.Calm, MusicMood.Tense, MusicMood.Tense };
+            for (var moon = 0; moon <= 4; moon++)
+            {
+                Assert.AreEqual(asleep[moon], BattleSounds.Mood(moon, 4, false), "asleep, moon " + moon);
+                Assert.AreEqual(MusicMood.Tense, BattleSounds.Mood(moon, 4, true), "awake, moon " + moon);
+            }
+        }
+
+        // docs/audio/sounds.md 2: a switch waits for the first bar line after now, counted from the loops' shared start.
+        [Test]
+        public void NextBarIsTheFirstBarLineAfterNow()
+        {
+            const double start = 100.0, bar = 240.0 / 72.0;
+            Assert.AreEqual(start, Sound.NextBar(start, start - 0.01, bar), 1e-9, "before the loops start");
+            Assert.AreEqual(start + 5 * bar, Sound.NextBar(start, start + 5 * bar - 0.001, bar), 1e-9, "just before a bar line");
+            Assert.AreEqual(start + 6 * bar, Sound.NextBar(start, start + 5 * bar, bar), 1e-9, "on a bar line");
+            Assert.AreEqual(start + 6 * bar, Sound.NextBar(start, start + 5 * bar + 0.001, bar), 1e-9, "just after a bar line");
+            Assert.AreEqual(start + 1201 * bar, Sound.NextBar(start, start + 1200 * bar + 0.5, bar), 1e-6, "after many loops");
         }
     }
 }

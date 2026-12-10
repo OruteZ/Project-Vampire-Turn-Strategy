@@ -45,6 +45,9 @@ namespace VampireSpawn.Game.Screens
         int cardAt;
         // The turn whose start is already in auto1, so a load or a repaint does not write it twice (battle-hud.md 6-5 1-1).
         int autoTurn;
+        // The moon and vampire as played so far; the model runs ahead during playback (docs/audio/sounds.md 2).
+        int playedMoon;
+        bool playedAwake;
 
         public bool CardOpen => cardAt < cards.Count;
 
@@ -136,7 +139,8 @@ namespace VampireSpawn.Game.Screens
             intro = !demo && stage.Id == Guide.Intro;
             guide = null;
             View.speed = GameSettings.Speed;
-            Sound.Music(x => x.battleMusic);
+            HearModel(battle);
+            Sound.Music(x => x.battle, PlayedMood);
             Sound.Ambience(x => x.battleAmbience);
             finished = enemyPlaying = rulesOpen = logOpen = menuOpen = false;
             slots.Show(SlotWindow.Closed);
@@ -428,14 +432,28 @@ namespace VampireSpawn.Game.Screens
                 enemyPlaying = false;
                 if (fullMoon) { fullMoon = false; moonFading = true; }
                 AutoSave();
+                // Feeding resets the moon without an event, so catch up with the model once playback is done.
+                HearModel(Session.Battle);
+                Sound.Mood(PlayedMood);
             }
             RenderBattle();
             moonFading = false;
             if (!finished && Session.Battle.Phase == Phase.Over && !View.IsBusy) Finish();
         }
 
+        void HearModel(Battle b)
+        {
+            playedMoon = b.Moon;
+            playedAwake = b.Vampire != null && !b.Vampire.Asleep;
+        }
+
+        MusicMood PlayedMood => BattleSounds.Mood(playedMoon, Rules.MoonWake, playedAwake);
+
         void OnPlayed(BattleEvent e)
         {
+            playedMoon = BattleLight.Played((playedMoon, false), e, Rules.MoonMax).Moon;
+            if (e.Kind == BattleEventKind.Woke) playedAwake = true;
+            Sound.Mood(PlayedMood);
             if (e.Kind != BattleEventKind.Banner || banner == null) return;
             // The model has already left the full-moon turn while it plays back, so the banner is the only cue (ui-style.md 7-2).
             if (e.BannerKind == BannerKind.FullMoon) { fullMoon = true; RenderBattle(); }
