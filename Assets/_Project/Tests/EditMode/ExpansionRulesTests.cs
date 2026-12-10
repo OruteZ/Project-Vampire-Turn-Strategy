@@ -5,7 +5,7 @@ using VampireSpawn.Game;
 
 namespace VampireSpawn.Tests
 {
-    // #99 rules: docs/content/units.md 4, docs/systems/ai.md 2 and 5, docs/systems/progression.md 5-17.
+    // #99 rules: docs/content/units.md 3, docs/systems/ai.md 2 and 5, docs/systems/progression.md 5-17.
     public class ExpansionRulesTests
     {
         [TearDown] public void BackToShipped() => GameData.Use(null);
@@ -37,7 +37,7 @@ namespace VampireSpawn.Tests
             return (near, beyond);
         }
 
-        // #181: docs/content/units.md "농민 증강 개편" 2.
+        // #181: docs/content/units.md 3-3 창벽.
         [Test]
         public void PikeWallsDoNotStack()
         {
@@ -344,7 +344,7 @@ namespace VampireSpawn.Tests
             Assert.IsNotNull(alone.Escort);
         }
 
-        // docs/content/units.md "판타지 직업 개편" B.
+        // docs/content/units.md 3-1 비산.
         [Test]
         public void AlchemistFlaskSplashesTheOtherEnemiesNextToTheTarget()
         {
@@ -362,7 +362,7 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Log.Any(l => Loc.Text(l.Text).Contains(Loc.T("tag.splash"))));
         }
 
-        // docs/content/units.md "역할 구분"
+        // docs/content/units.md 3-3 도발.
         [Test]
         public void AnEnemyThatCanReachAKnightStrikesOnlyTheKnight()
         {
@@ -389,7 +389,7 @@ namespace VampireSpawn.Tests
             }
         }
 
-        // docs/content/units.md scout
+        // docs/content/units.md 3-2 함정.
         [Test]
         public void ATrapHurtsAndStopsTheEnemyThatStepsOnIt()
         {

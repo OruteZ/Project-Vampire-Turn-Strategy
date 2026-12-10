@@ -46,7 +46,7 @@ namespace VampireSpawn.Core
         public void Open(Hex h) => terrain[h.Col, h.Row] = Terrain.Plain;
         public void Kindle(Hex h) => terrain[h.Col, h.Row] = Terrain.Torch;
 
-        // docs/content/units.md "해금 템포와 새 병종" 2: a lamplighter's lamp lights hexes within its radius; a mound is a gap.
+        // docs/content/units.md 3-2: a lamplighter's lamp lights hexes within its radius; a mound is a gap.
         readonly Dictionary<Hex, int> lamps = new Dictionary<Hex, int>();
         public IReadOnlyDictionary<Hex, int> Lamps => lamps;
         public void SetLamp(Hex h, int radius) => lamps[h] = radius;

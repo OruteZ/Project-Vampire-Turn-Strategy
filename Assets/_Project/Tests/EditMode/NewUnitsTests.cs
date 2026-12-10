@@ -4,7 +4,7 @@ using VampireSpawn.Core;
 
 namespace VampireSpawn.Tests
 {
-    // #159: docs/content/units.md "해금 템포와 새 병종" 2.
+    // #159: docs/content/units.md 3.
     public class NewUnitsTests
     {
         [TearDown] public void BackToShipped() => GameData.Use(null);
@@ -64,7 +64,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(spear.Hp, b.Damage(At(b, 4, 2), spear), "an ally goes in one blow");
         }
 
-        // #181: docs/content/units.md "농민 증강 개편" 2-3.
+        // #181: docs/content/units.md 3-1 이웃의 화살.
         [Test]
         public void NeighborsArrowHitsSpawnHarderOnly()
         {

@@ -35,7 +35,7 @@ namespace VampireSpawn.Editor
             var found = new List<string>();
             foreach (var doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) Toolkit(doc, found);
             var board = Object.FindFirstObjectByType<VampireSpawn.Game.BoardView>();
-            // A long board is scrolled by the player (stages.md 12-2 3), so only a board shown whole is checked for cropping.
+            // A long board is scrolled by the player (stages.md 2-1), so only a board shown whole is checked for cropping.
             if (board != null && board.Board != null && board.Board.Rows <= VampireSpawn.Game.BoardView.WholeRows && board.viewCamera != null && board.viewCamera.targetTexture == null)
             {
                 var b = board.Board;

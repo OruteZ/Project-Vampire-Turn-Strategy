@@ -168,7 +168,7 @@ namespace VampireSpawn.Core
 
         Unit PickTarget(Unit att, List<Unit> list)
         {
-            // docs/content/units.md: an enemy that can reach a taunting unit strikes it and nothing else.
+            // docs/content/units.md 3-3 도발: an enemy that can reach a taunting unit strikes it and nothing else.
             var wall = list.Where(t => t.Has(Ability.Taunt)).ToList();
             if (wall.Count > 0) list = wall;
             var best = list[0];
@@ -270,7 +270,7 @@ namespace VampireSpawn.Core
             var trap = Board.PathTo(e.Pos, to, e.Side, OccupantAt).Where(h => h != e.Pos && UnitAt(h) == null).Select(TrapAt).FirstOrDefault(t => t != null);
             Walk(e, trap != null ? trap.Pos : to);
             if (trap != null) Spring(trap, e);
-            // docs/content/units.md "농민 증강 개편" 2-1: pike walls do not stack.
+            // docs/content/units.md 3-3 창벽: pike walls do not stack.
             var pike = Allies.FirstOrDefault(a => a.Has(Ability.Pike) && Hex.Distance(a.Pos, e.Pos) == 1);
             if (pike != null && units.Contains(e))
             {
