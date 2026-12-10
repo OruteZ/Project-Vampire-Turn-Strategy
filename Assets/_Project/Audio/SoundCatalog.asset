@@ -26,9 +26,16 @@ MonoBehaviour:
   campMusic:
     clip: {fileID: 0}
     volume: 1
-  battleMusic:
-    clip: {fileID: 0}
-    volume: 1
+  battle:
+    calm:
+      clip: {fileID: 8300000, guid: f0ff51269086f92499afdfd3ec9871be, type: 3}
+      volume: 1
+    tense:
+      clip: {fileID: 8300000, guid: 0319c84b9607ded4597f92376a0e5bbd, type: 3}
+      volume: 1
+    bpm: 70
+    beatsPerBar: 4
+    fadeBeats: 0.5
   battleAmbience:
     clip: {fileID: 8300000, guid: e48f0dac27a9434439557f1b6fedeeb1, type: 3}
     volume: 0.35
@@ -114,6 +121,10 @@ MonoBehaviour:
     impact:
       clip: {fileID: 8300000, guid: b065b6b7d884fee40a1268e5873983a8, type: 3}
       volume: 0.8
+  hitLayback:
+    attackMs: 0
+    impactMs: 80
+    hurtMs: 40
   spawn:
     attack:
       clip: {fileID: 8300000, guid: ac0f74a56fa188e488fb7c9a1de44e0a, type: 3}
