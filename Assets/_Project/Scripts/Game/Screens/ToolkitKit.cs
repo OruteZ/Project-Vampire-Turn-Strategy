@@ -9,7 +9,7 @@ namespace VampireSpawn.Game.Screens
 {
     public enum BtnKind { Primary, Normal, Danger, DangerOn, Ghost }
 
-    // Shared UI Toolkit pieces (docs/dev/ui-toolkit-trial.md 4, 6). Shared classes live in Assets/_Project/UI/Theme.uss; colours are the Ui tokens.
+    // Shared UI Toolkit pieces (docs/areas/ui.md). Shared classes live in Assets/_Project/UI/Theme.uss; colours are the Ui tokens.
     public static class ToolkitKit
     {
         public const string FrameBox = "SPR_DarkFantasyMenus_Frame_Box_Medium_02", FrameBack = "SPR_DarkFantasyMenus_Frame_Box_Medium_02_Background",

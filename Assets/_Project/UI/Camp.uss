@@ -1,6 +1,6 @@
 /* docs/ui/stage-select.md 2-2, 3-1 and docs/ui/upgrade.md 3, 5. 1920x1080 reference px, fixed sizes, one-point anchors.
    Rows inside a panel use the spec tables' x/y from the panel's top-left, hence absolute positions.
-   Font sizes are the ui-style.md tokens x 0.9 (TextCore draws about 10% larger, docs/dev/ui-toolkit-trial.md 4). */
+   Font sizes are the ui-style.md tokens x 0.9 (TextCore draws about 10% larger, docs/areas/ui.md). */
 .camp { flex-grow: 1; }
 
 /* Layers: the root carries l-map / l-info / l-barracks (CampNav.Layer). */

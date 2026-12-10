@@ -1,5 +1,5 @@
 // Unity eval script: writes the data in use (GameData.Current) to Assets/_Project/Data/GameData.json in its canonical layout.
-// Works on branches from before #172 too (data still in .asset files), which is how they move their data changes (docs/dev/data-json.md).
+// Layout rules: docs/dev/data-json.md.
 // unity command --project-path <tree> script eval --file tools/data/dump.cs
 var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
 System.Func<object, string> str = s => "\"" + ((string)s).Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";

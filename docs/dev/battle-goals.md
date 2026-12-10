@@ -6,11 +6,11 @@
 
 | 자리 | 하는 일 |
 |---|---|
-| `Core/GameDataTypes.cs` `enum Goal` | 목표 종류. 에셋에 숫자로 저장되니 끝에만 더한다 |
-| `Stage.Goal`, `StageData.goal` | 스테이지마다 목표 하나. 칸이 없는 옛 에셋은 0 = `Boss` |
-| `Stage.Spots`·`Hold`·`Escort` (`StageData.spots`·`hold`·`escort*`) | 지킬 칸 또는 목적지 칸(좌표 목록), 버틸 턴, 목표 유닛 수치·시작 칸 |
+| `Core/GameDataTypes.cs` `enum Goal` | 목표 종류. JSON 에는 이름으로 쓴다(`"Goal": "Boss"`) |
+| `Stage.Goal` | 스테이지마다 목표 하나. JSON 에 칸이 없으면 `Boss` |
+| `Stage.Spots`·`Hold`·`Escort` (JSON `Spots`·`Hold`·`Escort`) | 지킬 칸 또는 목적지 칸(좌표 목록), 버틸 턴, 목표 유닛 수치·시작 칸 |
 | `Role.Escort`, `Battle.Escort` | 목표 유닛. `Side.Ally` 라 플레이어가 움직이고 적이 노린다. `Battle.Allies`(싸우는 아군, 인구·배치·전멸 판정)에는 없다. 적 AI 의 표적 목록은 `Targets` |
-| `Stage.Objective`, `Stage.AlsoWins`, `Kit.Objective` | 배치 화면 작전 요약·원정 지도 정보 창의 목표 문장과 "보스를 쓰러뜨려도 승리" 줄 |
+| `Stage.Objective` | 목표 문장. `BattleHud`(배치 작전 요약·전투 정보)·`CampToolkit`(원정 지도 정보 창)이 그린다 |
 | `Battle.Outcome()` | 끝난 까닭(`Ending`) 또는 진행 중 `null`. 승패를 정하는 곳은 여기 하나. `Battle.EndLine` 이 결과 창 문장 |
 | `Battle.CheckEnd()` | `Outcome()` 을 물어 끝내는 곳. 판정 시점은 아래 표. 적 턴 끝에만 `dawn` 으로 버티기 승리를 본다 |
 
@@ -25,10 +25,10 @@
 
 ## 새 목표를 더할 때
 
-1. `enum Goal` 끝에 값 하나
+1. `enum Goal` 에 값 하나
 2. `Battle.Outcome()` 에 그 목표의 승리·패배 줄, 끝난 까닭은 `Ending` 끝에 더하고 `EndLine` 에 결과 문장
 3. `Stage.Objective` 에 목표 문장(Text 표 key)
-4. 목표에 수치·칸이 더 필요하면 `Stage` 와 `StageData` 에 칸을 더한다. 지킬 칸·목적지 칸은 `Stage.Spots`(좌표 목록)를 같이 쓴다
+4. 목표에 수치·칸이 더 필요하면 `Stage` 에 칸을 더한다(JSON 칸 이름은 필드 이름 그대로). 지킬 칸·목적지 칸은 `Stage.Spots`(좌표 목록)를 같이 쓴다
 5. 목표 유닛이 필요하면 `Role.Escort` 를 쓴다. 다른 종류가 필요하면 `Unit.Side`·적 AI 의 `Targets`·배치(`Place`·`Recall`·`Relocate`)·인구 계산이 `Role` 을 어떻게 보는지부터 읽는다
 
 `ExpansionRulesTests.EveryGoalHasAnObjectiveAndIsJudged` 가 모든 `Goal` 값으로 전투를 돌린다. 2·3 을 빠뜨리면 `ArgumentOutOfRangeException` 으로 실패한다.

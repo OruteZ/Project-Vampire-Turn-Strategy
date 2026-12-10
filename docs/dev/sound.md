@@ -20,7 +20,7 @@
 - 음량 설정(settings.md 7-3)은 믹서의 노출 볼륨 `MusicVolume`·`AmbienceVolume`·`SfxVolume` 을 `Sound.Relevel` 이 dB(`20·log10`, 끔 -80)로 바꾼다. 효과음 줄이 AmbienceVolume·SfxVolume 둘을 맡는다. `Cue.volume` 은 소스에 그대로, 설정은 믹서에서만 곱해진다. 노출 볼륨만 이름(문자열)으로 부른다 (`AudioMixer.SetFloat` 이 이름만 받는다, `SoundTests` 가 이름을 지킨다).
 - 효과음 소스 셋(UI·전투·유닛)은 `Sound/Effects` 자식 오브젝트에 있고 거기 `AudioLowPassFilter` 가 붙는다 (필터는 같은 오브젝트의 소스 전부를 거르므로 음악·환경음과 오브젝트를 나눴다). 차단 주파수는 `SoundCatalog.effectsCutoffHz` 를 매 프레임 읽는다.
 - 함정: 믹서가 한 프레임 돌기 전의 `SetFloat` 은 버려진다. 그래서 `Sound` 의 호스트가 `Start` 에서 한 번 더 맞춘다.
-- 믹서 에셋은 공개 API 가 없어 에디터 내부 `AudioMixerController` 를 리플렉션으로 불러 만들었다 (verify-artifacts/_desk/105-3/make-mixer.cs). 그룹을 더하려면 Unity 의 Audio Mixer 창에서 고치고 `MixerGroups` 에 칸을 더한다.
+- 믹서 에셋은 공개 API 가 없어 에디터 내부 `AudioMixerController` 를 리플렉션으로 불러 만들었다. 그룹을 더하려면 Unity 의 Audio Mixer 창에서 고치고 `MixerGroups` 에 칸을 더한다.
 
 ## 새 사운드 더하기
 

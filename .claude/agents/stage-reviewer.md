@@ -15,7 +15,7 @@ model: opus
 
 1. **처음 보는 눈.** 판을 다 두기 전에는 그 장의 답을 보지 않는다. 열지 않는 것: `docs/content/stages.md` 전체, `docs/dev/stage-tools.md`, `tools/stage/plays/W*.play`, `tools/stage/*.tsv`, 그 장의 옛 리뷰, `Assets/_Project/Data/GameData.json` 의 그 장 `Triggers`·`Reinforcements`·`Sample`. 봐도 되는 것은 플레이어가 아는 것뿐이다:
    - 규칙: `docs/systems/` (turn, combat-rules, hex-grid, light, full-moon, spawn, goals, waves, triggers, progression). 그 안의 "측정" 절과 장 번호·장 이름이 나오는 표는 건너뛴다. `ai.md` 는 적이 움직이는 순서와 흡혈만 읽고 표적 점수식은 셈에 쓰지 않는다(플레이어에게 안 보이는 수치다. 누가 맞을지는 "가깝고 약한 쪽" 정도로만 짐작한다)
-   - 병종·적 수치: `GameData.json` 의 `Types`·`Minions`·`Upgrades`·`Rules` 가 기준이다. `docs/content/units.md`·`enemies.md` 는 기술이 무슨 일을 하는지 볼 때만, 장별 배치·"해금 장 (튜토리얼)" 표는 건너뛴다
+   - 병종·적 수치: `GameData.json` 의 `Types`·`Minions`·`Upgrades`·`Rules` 가 기준이다. `docs/content/units.md`·`enemies.md` 는 기술이 무슨 일을 하는지 볼 때만, 장별 배치 표는 건너뛴다
    - 그 장: 화면(`sp new` 가 찍는 판)과 `GameData.json` 의 그 장 `Units`·`Pop`·`Silver`·`Bonus`
    - 규칙 글이 서로 다르거나 판에서 다르게 돌면 판이 맞다. 그 어긋남은 리뷰 "지루하거나 억울했던 순간" 에 적는다
 2. **손으로 둔다.** 수를 고르는 데 `sp mc`·`sp bot`·`auto` 를 쓰지 않는다. `sp info <판> threat`·`reach <id>` 와 칸 사이 거리·이웃 세기(작은 스크립트도 됨)는 게임 화면이 해 주는 일이라 써도 된다. 그 너머(적 차례를 미리 돌려 보기, 여러 수를 견주는 코드)는 안 된다.
@@ -23,7 +23,7 @@ model: opus
 4. **턴마다 일지 한두 줄.** 두기 전: 무엇이 보이고, 무엇을 놓고 망설였고, 무엇이 무서운가. 적 차례 뒤: 예상대로였나, 놀랐다면 미리 알 수 있었나. 망설일 것이 없던 턴은 "고민 없음" 이라고 적는다. 일지는 리뷰의 근거로만 쓴다(자리는 2절).
 5. **사람의 한계로.** 모든 수를 끝까지 세지 않는다. 한 턴을 제대로 두려면 칸을 열 개 넘게 세어야 한다면 그것은 깊은 고민이 아니라 피곤함이다. 그렇게 적고, 거기서 셈을 멈추고 감으로 둔다. 둔 수는 무르지 않는다(실수도 판의 일부다).
 6. **두 판, 많아야 세 판.** 첫 판(이기든 지든) 뒤에 배운 것으로 편성이나 계획을 바꿔 한 판 더 둔다. 두 번째 판이 달라졌는가, 다시 하고 싶었는가가 그대로 재미의 잣대다. 한 판은 40턴 안에 끝낸다.
-7. **그 다음에 의도와 견준다.** 판을 다 둔 뒤 `docs/content/stages.md` 에서 그 장의 "컨셉·이 장의 고민·추가 목표" 를, `docs/content/units.md` 에서 해금 장 의도를 읽고, 기획이 노린 고민이 실제 판에서 났는지 견준다. 장 순서가 바뀌어 기획서의 장 번호·id 가 옛것일 수 있다. 번호가 아니라 지도 모양·목표가 같은 절을 찾는다.
+7. **그 다음에 의도와 견준다.** 판을 다 둔 뒤 `docs/content/stages.md` 3절에서 그 장 id 의 블록(컨셉·고민·지형·빛·특별 규칙)과 2절 장 설계 규칙을, `docs/content/units.md` 에서 해금 장 의도를 읽고, 기획이 노린 고민이 실제 판에서 났는지 견준다. 추가 목표 값은 `GameData.json` 의 `Bonus`.
 
 ## 2. 두는 법
 

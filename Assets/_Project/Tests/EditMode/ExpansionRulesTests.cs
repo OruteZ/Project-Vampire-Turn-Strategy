@@ -5,7 +5,7 @@ using VampireSpawn.Game;
 
 namespace VampireSpawn.Tests
 {
-    // #99 rules: docs/content/units.md 4, docs/systems/ai.md 2 and 5, docs/systems/progression.md 5-17.
+    // #99 rules: docs/content/units.md 3, docs/systems/ai.md 2 and 5, docs/systems/progression.md 5-17.
     public class ExpansionRulesTests
     {
         [TearDown] public void BackToShipped() => GameData.Use(null);
@@ -37,18 +37,52 @@ namespace VampireSpawn.Tests
             return (near, beyond);
         }
 
+        // #181: docs/content/units.md 3-3 창벽.
         [Test]
-        public void CloseRanksAddsOneDefenceOnlyNextToAnotherSpearman()
+        public void PikeWallsDoNotStack()
         {
-            var lone = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 2) }), new[] { "pspear_formation" }, new[] { P("pspear", 3, 3) });
-            var skeleton = lone.Enemies.First(e => e.Kind == "skeleton");
-            Assert.AreEqual(2, lone.Damage(skeleton, Ally(lone, 3, 3)), "alone: attack 2 against defence 0");
-            var (near, _) = Line(At(3, 3));
-            var pair = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 2) }), new[] { "pspear_formation" },
-                new[] { P("pspear", 3, 3), P("pspear", near.Col, near.Row) });
-            var parts = pair.DamageParts(pair.Enemies.First(e => e.Kind == "skeleton"), Ally(pair, 3, 3));
-            Assert.AreEqual(1, parts.damage, "next to another spearman: defence 1");
-            Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.formation"));
+            var map = Open.ToArray();
+            map[2] = "..#.#..";
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 1) }, map: map), new[] { "pspear_pike" },
+                new[] { P("pspear", 2, 3), P("pspear", 4, 3) });
+            var skeleton = b.Enemies.First(e => e.Kind == "skeleton");
+            b.Start();
+            b.EndTurn();
+            Assert.AreEqual(At(3, 2), skeleton.Pos, "the one open hex next to both spearmen");
+            Assert.AreEqual(skeleton.MaxHp - 1, skeleton.Hp, "two pike walls, one jab");
+        }
+
+        [Test]
+        public void AnOfferingIsMarkedBeforeAnAllyAtTheSameDistance()
+        {
+            Rules(moonMax: 0, moonWake: 0);
+            Battle Marked(params string[] up)
+            {
+                var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }), up, new[] { P("knight", 3, 2), P("pspear", 1, 1) });
+                b.Start();
+                b.EndTurn();
+                b.EndTurn();
+                return b;
+            }
+            var plain = Marked();
+            Assert.AreEqual(Ally(plain, 3, 2).Id, plain.EatTarget, "same distance: the bigger knight");
+            var offered = Marked("pspear_formation");
+            Assert.AreEqual(Ally(offered, 1, 1).Id, offered.EatTarget, "same distance: the offering");
+        }
+
+        [Test]
+        public void ASpitefulArcherHurtsTheVampireAfterItFeeds()
+        {
+            Rules(moonMax: 0, moonWake: 0);
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, heal: 8), new[] { "parcher_rng" }, new[] { P("parcher", 3, 6) });
+            b.Start();
+            b.EndTurn();
+            b.EndTurn();
+            var v = b.Vampire;
+            b.EndTurn();
+            Assert.AreEqual(1, b.Stats.Drained);
+            Assert.AreEqual(38, v.MaxHp, "the heal comes first");
+            Assert.AreEqual(38 - Battle.SpiteDamage, v.Hp);
         }
 
         [Test]
@@ -310,7 +344,7 @@ namespace VampireSpawn.Tests
             Assert.IsNotNull(alone.Escort);
         }
 
-        // docs/content/units.md "판타지 직업 개편" B.
+        // docs/content/units.md 3-1 비산.
         [Test]
         public void AlchemistFlaskSplashesTheOtherEnemiesNextToTheTarget()
         {
@@ -328,7 +362,7 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Log.Any(l => Loc.Text(l.Text).Contains(Loc.T("tag.splash"))));
         }
 
-        // docs/content/units.md "역할 구분"
+        // docs/content/units.md 3-3 도발.
         [Test]
         public void AnEnemyThatCanReachAKnightStrikesOnlyTheKnight()
         {
@@ -355,7 +389,7 @@ namespace VampireSpawn.Tests
             }
         }
 
-        // docs/content/units.md scout
+        // docs/content/units.md 3-2 함정.
         [Test]
         public void ATrapHurtsAndStopsTheEnemyThatStepsOnIt()
         {

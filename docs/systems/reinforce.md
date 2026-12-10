@@ -1,6 +1,6 @@
 # 아군 증원 배치
 
-> 출처: docs/design/combat.md, docs/design/units.md, docs/design/map.md (커밋 f7fc7f8). 이슈 #103 (사용자 원문 "스테이지 중간에 시작할때처럼 아군배치가 가능한 시스템"), 트리거는 docs/systems/triggers.md (#113). 증원 인구를 고정값으로 바꾼 것은 이슈 #175
+> 출처: docs/design/combat.md, docs/design/units.md, docs/design/map.md (커밋 f7fc7f8). 이슈 #103, 트리거는 docs/systems/triggers.md (#113). 증원 인구를 고정값으로 바꾼 것은 이슈 #175
 > 목적: 전투 중간 목표를 이루면 시작할 때처럼 배치 단계가 한 번 더 열려, 장이 정한 인구만큼 새 아군을 부른다. 잃은 아군의 자리는 돌아오지 않는다.
 
 ## 요구사항
@@ -27,21 +27,15 @@
 
 ### 4. 화면
 
-1. 아직 열리지 않은 증원 배치 칸은 전투 내내 아군 색 점선으로 칠한다(`Mark.Reinforce`). 칸 위에 올리면 카드: "아군 증원 · 인구 +{0}" 과 조건 문장(triggers.md 1-5 와 같은 문장).
-2. 증원 배치 단계가 열리면 배너 `banner.reinforce` "증원 도착", 기록 `log.reinforce` "증원이 도착했다. 인구 +{0}, 표시한 칸에 배치하라." 배치 구역 표시(파란 칸)는 증원 배치 칸만 칠한다.
-3. 화면은 배치 화면과 같다. 다른 점: 인구 칸이 3-4 의 값을 보이고, 예시 편성 버튼이 없고, 오른쪽 아래 버튼이 `battle.reinforceDone` "배치 완료".
+1. 아직 열리지 않은 증원 배치 칸은 전투 내내 아군 색 점선으로 칠한다(`Mark.Reinforce`). 칸 위에 올리면 카드 `unit.card.reinforce` 와 조건 문장(triggers.md 1-5 와 같은 문장).
+2. 증원 배치 단계가 열리면 배너 `banner.reinforce`, 기록 `log.reinforce`. 배치 구역 표시(파란 칸)는 증원 배치 칸만 칠한다.
+3. 화면은 배치 화면과 같다. 다른 점: 인구 칸이 3-4 의 값을 보이고, 예시 편성 버튼이 없고, 오른쪽 아래 버튼이 `battle.reinforceDone`.
 4. 새로 놓은 유닛의 이름은 같은 병종 번호를 이어서 매긴다(검사 3).
 5. 긴 판에서는 증원 배치 단계가 열릴 때 카메라가 증원 배치 칸으로 옮겨 간다(docs/art/battle-camera.md 11 6).
 
-### 5. 문장 (Text 표 새 키)
+### 5. 문장 (Text 표 키)
 
-| 키 | 한국어 | English |
-|---|---|---|
-| `banner.reinforce` | 증원 도착 | Reinforcements |
-| `log.reinforce` | 증원이 도착했다. 인구 +{0}, 표시한 칸에 배치하라. | Reinforcements arrive. +{0} population: deploy them on the marked hexes. |
-| `log.reinforced` | 증원 {0}명이 합류했다. | {0} reinforcements join. |
-| `battle.reinforceDone` | 배치 완료 | Done deploying |
-| `unit.card.reinforce` | 아군 증원 · 인구 +{0} | Reinforcements · +{0} population |
+배너 `banner.reinforce`, 기록 `log.reinforce`({0} 인구)·`log.reinforced`({0} 명), 완료 버튼 `battle.reinforceDone`, 칸 카드 `unit.card.reinforce`({0} 인구), 저장 줄 `save.reinforce`. 값은 `Assets/_Project/Localization/Tables/Text_*.asset`.
 
 ## 정한 세부
 
@@ -55,5 +49,5 @@
 
 ## 구현
 
-- 이슈 #103. 규칙 `Battle.OpenReinforcements`·`FinishReinforcing`(배치 단계를 `Phase.Deploy` + `Reinforcing` 으로 다시 쓴다), 데이터 `StageData.reinforcements`, 화면 `BattleHud.Deploy`(늘어난 한도, 예시 편성 숨김)·`ReinforcePanel`·`Mark.Reinforce`, 보기 `BattleView.SyncDeploy`(새 유닛만 맞춘다), 봇 `StageSim.Reinforce`, 시험 `WavesTerrainTests`. 위 요구사항과 구현이 다르면 구현을 고친다.
+- 이슈 #103. 규칙 `Battle.OpenReinforcements`·`FinishReinforcing`(배치 단계를 `Phase.Deploy` + `Reinforcing` 으로 다시 쓴다), 데이터 `Stage.Reinforcements`(GameData.json `Stages[]`), 화면 `BattleHud.Deploy`(늘어난 한도, 예시 편성 숨김)·`ReinforcePanel`·`Mark.Reinforce`, 보기 `BattleView.SyncDeploy`(새 유닛만 맞춘다), 봇 `StageSim.Reinforce`, 시험 `WavesTerrainTests`. 위 요구사항과 구현이 다르면 구현을 고친다.
 - 아직 안 함: #103 의 "위험한 자리의 소환 재화(은)" 를 칸 도달 + `silver` 로 쓴 장(데이터만 넣으면 된다).

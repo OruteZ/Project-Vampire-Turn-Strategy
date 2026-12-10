@@ -6,7 +6,7 @@ using VampireSpawn.Core;
 
 namespace VampireSpawn.Game.Screens
 {
-    // docs/ui/stage-select.md 2, 3 and docs/ui/upgrade.md 3-6 on UI Toolkit (stage-select.md 10). Layout is Assets/_Project/UI/Camp.uxml/.uss;
+    // docs/ui/stage-select.md 2, 3 and docs/ui/upgrade.md 3-6 on UI Toolkit. Layout is Assets/_Project/UI/Camp.uxml/.uss;
     // Build wires the fixed controls once, Fill redraws what the CampNav state shows. Every input goes out as a CampKey.
     public sealed class CampToolkit
     {

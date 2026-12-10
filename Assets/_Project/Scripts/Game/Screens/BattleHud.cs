@@ -1078,7 +1078,7 @@ namespace VampireSpawn.Game.Screens
             var box = E(veil, "window over-box col", true);
             var edge = o.Won ? Ui.Steel : Ui.Blood;
             Frame(box, art, edge);
-            // ui-style.md 14-4: a big emblem carries the result, like the reference's Mission Failed screen. Large_01 is the demon skull, so only defeat wears it.
+            // battle-hud.md 5-2: a big emblem carries the result, like the reference's Mission Failed screen. Large_01 is the demon skull, so only defeat wears it.
             var emblem = E(box, "emblem decor");
             var crest = art.UiPrefab(o.Won ? MenuToolkit.Crest : "Crest_DarkFantasyMenus_Large_01");
             if (crest != null) Prefab(emblem, crest, edge);

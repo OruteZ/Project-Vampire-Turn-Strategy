@@ -1,7 +1,7 @@
 # 증원
 
 > 출처: docs/design/map.md, docs/design/combat.md, docs/design/overview.md, docs/design/ui.md (커밋 f7fc7f8). 이슈 #113, 미리 보이기는 #153
-> 목적: 전투 중에 정해진 턴·칸에 적이 나타나는 규칙과 표시를 정한다. 장별 증원 목록은 docs/content/stages.md 3절.
+> 목적: 전투 중에 정해진 턴·칸에 적이 나타나는 규칙과 표시를 정한다. 장별 증원 목록은 `GameData.json` 의 `Stages[].Enemies`(`Arrive`·`Wave`).
 
 ## 요구사항
 
@@ -23,12 +23,12 @@
 
 - **나타난 턴엔 행동하지 않는다(2).** 근거: ui.md "플레이어가 위험한 타일을 스스로 계산" — 나타나자마자 치면 계산할 틈이 없다.
 - **처음부터 칸과 턴을 보인다(4).** 근거: overview.md "무작위 없음", 배치 단계에서 증원을 보고 편성·배치를 고르게(combat.md "배치 지점").
-- **패의 숫자는 증원 턴 번호가 아니라 남은 턴이다(4, #153).** 근거: 사용자 "몇턴후 증원인지는 아주 중요한 지표". 턴 번호로 쓰면 지금 턴과 빼야 읽힌다. "이번 턴 포함" 으로 세어 0 이 나오지 않고, 1 은 "턴 종료를 누르면 나온다" 한 가지 뜻이다.
+- **패의 숫자는 증원 턴 번호가 아니라 남은 턴이다(4, #153).** 근거: 사용자 결정: 몇 턴 뒤 증원인지가 아주 중요한 지표다. 턴 번호로 쓰면 지금 턴과 빼야 읽힌다. "이번 턴 포함" 으로 세어 0 이 나오지 않고, 1 은 "턴 종료를 누르면 나온다" 한 가지 뜻이다.
 - **패는 호버 없이 늘 보인다(4, #153).** 근거: 배치 화면에서 증원 칸이 모두 같은 해골이라 어느 쪽이 먼저 오는지 칸마다 올려 봐야 알았다. Into the Breach(칸 위 순서 숫자)처럼 그 일이 일어날 자리에 숫자를 붙인다. 낱말 없이 숫자·아이콘만이라 "보드 위에 글자 라벨을 두지 않는다" 와 어긋나지 않는다.
 - **스테이지 데이터의 적 항목에 숫자 하나만 더한다.** 근거: 새 적 목록·새 화면을 만들지 않고 지금 `enemies` 목록을 그대로 쓴다.
 
 ## 구현
 
-- 이슈 #113. 규칙 `Core/Battle.Enemy.cs` `Arrive`, 데이터 `EnemySpot.arrive`, 표시 `Mark.Arrive`·`BattleHud.ArrivalPanel`, 시험 `WavesTerrainTests`. 위 요구사항과 구현이 다르면 구현을 고친다.
+- 이슈 #113. 규칙 `Core/Battle.Enemy.cs` `Arrive`, 데이터 `Placement.Arrive`(GameData.json `Stages[].Enemies[]`), 표시 `Mark.Arrive`·`BattleHud.ArrivalPanel`, 시험 `WavesTerrainTests`. 위 요구사항과 구현이 다르면 구현을 고친다.
 - 증원 패(4)는 이슈 #153: `BattleScreen.Waves`(남은 턴·조건 계산), `BattleHud.WaveBadges`(칸을 따라가는 패), 작전 개요 증원 줄 `BattleHud.WaveRow`.
 - 아직 안 함: 증원 소리, 칸 표시를 하수인 종류 아이콘으로 바꾸기.

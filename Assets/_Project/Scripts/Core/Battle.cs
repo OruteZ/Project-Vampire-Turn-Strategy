@@ -40,7 +40,7 @@ namespace VampireSpawn.Core
         public int LampsSet { get; internal set; }
         public int MoundsHeaped { get; internal set; }
         public bool Swapped { get; internal set; }
-        // Until the end of the next enemy phase (docs/content/units.md "해금 템포와 새 병종" 2).
+        // Until the end of the next enemy phase (docs/content/units.md 3-1 낙인).
         public bool Branded { get; internal set; }
         public bool Pinned { get; internal set; }
         public bool JustWoke { get; internal set; }
@@ -58,7 +58,7 @@ namespace VampireSpawn.Core
         public bool Has(Ability a) => abil.Contains(a);
     }
 
-    // A scout's trap (docs/content/units.md "정찰병"). Enemies do not see it.
+    // A scout's trap (docs/content/units.md 3-2 함정). Enemies do not see it.
     public sealed class Trap
     {
         public int Id { get; internal set; }
@@ -271,7 +271,7 @@ namespace VampireSpawn.Core
             return u;
         }
 
-        // docs/content/units.md "판타지 직업 개편" C.
+        // docs/content/units.md 3-4: the old werewolf, held by no unit type now.
         const int WolfMoon = 4, WolfAtk = 2, WolfMov = 1, FeastHeal = 2;
 
         bool WolfNow(Unit u) => u.Has(Ability.Moonblood) && moon >= (u.Has(Ability.Crescent) ? WolfMoon - 1 : WolfMoon);
@@ -536,7 +536,7 @@ namespace VampireSpawn.Core
 
         public bool CanBury(Unit u, Corpse c) => u != null && c != null && u.Side == Side.Ally && !u.Acted && u.Has(Ability.Bury) && Hex.Distance(u.Pos, c.Pos) <= BuryRange;
 
-        // docs/content/units.md 4-3.
+        // docs/content/units.md 3-2.
         public CommandResult Bury(int id, int corpseId)
         {
             if (!Begin(Phase.Player, out var no)) return no;
@@ -745,6 +745,7 @@ namespace VampireSpawn.Core
             var d = att.Atk;
             var tags = new List<Message>();
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags.Add(new Message("tag.bane")); }
+            if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags.Add(new Message("tag.kin")); }
             if (att.Has(Ability.Ambush) && att.MovedDist == 0) { d += 1; tags.Add(new Message("tag.ambush")); }
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags.Add(new Message("tag.charge")); }
             var armor = def.Def;
@@ -844,11 +845,22 @@ namespace VampireSpawn.Core
             return true;
         }
 
-        // docs/content/units.md "판타지 직업 개편" B: the other enemies next to the target take 1.
+        // docs/content/units.md 3-1 비산: the other enemies next to the target take 1.
         public IEnumerable<Unit> Splashed(Unit att, Unit def) => !att.Has(Ability.Splash) ? Enumerable.Empty<Unit>()
             : units.Where(o => o != def && o.Side != att.Side && !o.Asleep && Hex.Distance(o.Pos, def.Pos) == 1);
 
         enum DeathCause { Blow, Execute, Drain }
+
+        public const int SpiteDamage = 2;
+
+        // docs/content/units.md 3-3 원한의 화살: an archer slain by the undead hurts its killer; after a bite, the heal comes first.
+        void Spite(Unit u, Unit killer)
+        {
+            if (!u.Has(Ability.Spite) || killer == null || !killer.IsUndead || !units.Contains(killer)) return;
+            Hurt(killer, SpiteDamage);
+            Say(new Message("log.spite", u.Name, killer.Name, SpiteDamage), "h");
+            if (killer.Hp <= 0) Kill(killer, u, DeathCause.Blow);
+        }
 
         void Kill(Unit u, Unit killer, DeathCause cause)
         {
@@ -878,6 +890,7 @@ namespace VampireSpawn.Core
                 return;
             }
             Stats.Lost++;
+            if (cause == DeathCause.Blow) Spite(u, killer);
             if (!killer.IsUndead) { Say(new Message("log.diedToMinion", u.Name), "sys"); return; }
             if (Board.Lit(u.Pos) && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
             var corpse = new Corpse

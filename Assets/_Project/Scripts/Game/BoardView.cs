@@ -213,7 +213,7 @@ namespace VampireSpawn.Game
             Regrid();
         }
 
-        // docs/content/units.md "해금 템포와 새 병종" 5: a lamp looks like a small brazier; a mound like the low-wall gap.
+        // docs/content/units.md 5: a lamp looks like a small brazier; a mound like the low-wall gap.
         readonly Dictionary<Hex, GameObject> traps = new Dictionary<Hex, GameObject>();
         readonly HashSet<Hex> sprung = new HashSet<Hex>();
 
