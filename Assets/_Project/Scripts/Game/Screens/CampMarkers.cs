@@ -88,7 +88,6 @@ namespace VampireSpawn.Game.Screens
         }
 
         // On the map only the hovered marker shows its name; the keyboard focus just lifts its badge. Info pins the picked stage's name.
-        // The spec's 4-2 also bands the focus; the user narrowed it (docs/areas/ui.md decisions, #47).
         void Restyle()
         {
             if (markers == null) return;
