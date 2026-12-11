@@ -58,8 +58,8 @@ namespace VampireSpawn.Tests
             s.Order(new Hex(3, 3));
             CollectionAssert.AreEqual(new[] { new Hex(3, 3), new Hex(3, 2) }, s.MovePath(new Hex(3, 2)), "from where it stands now");
             Assert.IsNull(s.MovePath(new Hex(3, 1)), "one step left");
-            s.Toggle(SelectMode.Attack);
-            Assert.IsNull(s.MovePath(new Hex(3, 2)), "attack mode");
+            s.Toggle(SelectMode.StrikeAlly);
+            Assert.IsNull(s.MovePath(new Hex(3, 2)), "strike-ally mode");
         }
 
         [Test]

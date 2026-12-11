@@ -69,6 +69,73 @@ namespace VampireSpawn.Game
             if (bats != null) Play(Bats, feet + Vector3.up * 0.5f, bats);
         }
 
+        // vfx.md 4: the bats' dark grey sheet with a little red (vampire = dark red).
+        static readonly Color BatTint = new Color(1f, 0.6f, 0.6f);
+        const int SwarmCount = 12;
+        const float SwarmRadius = 0.35f, SwarmSpin = 4f, FlapFps = 16f;
+
+        // vfx.md 4: a flock in its own space that the caller carries along the flight and destroys on landing.
+        public static Transform Swarm(Vector3 at, GameObject bats, Transform parent)
+        {
+            var go = bats != null ? Object.Instantiate(bats) : new GameObject("Bats");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(at, Quaternion.identity);
+            if (!go.TryGetComponent<ParticleSystem>(out var ps)) return go.transform;
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.loop = false;
+            main.prewarm = false;
+            main.duration = 0.1f;
+            main.startDelay = 0f;
+            main.startLifetime = 60f;
+            main.startSpeed = 0f;
+            main.startSize3D = false;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.45f);
+            main.startColor = BatTint;
+            main.gravityModifier = 0f;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            main.maxParticles = SwarmCount;
+            main.stopAction = ParticleSystemStopAction.None;
+            ps.useAutoRandomSeed = false;
+            ps.randomSeed = 7;
+
+            var emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.rateOverDistance = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)SwarmCount) });
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = SwarmRadius;
+            shape.position = Vector3.zero;
+            shape.rotation = Vector3.zero;
+            shape.scale = Vector3.one;
+
+            // The prefab flaps by cycles over its 20 s lifetime; a fixed rate keeps the flap speed whatever the lifetime.
+            var flap = ps.textureSheetAnimation;
+            flap.timeMode = ParticleSystemAnimationTimeMode.FPS;
+            flap.fps = FlapFps;
+
+            var velocity = ps.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.Local;
+            velocity.x = velocity.y = velocity.z = new ParticleSystem.MinMaxCurve(0f);
+            velocity.orbitalX = velocity.orbitalZ = new ParticleSystem.MinMaxCurve(0f);
+            velocity.orbitalY = new ParticleSystem.MinMaxCurve(SwarmSpin);
+            var fade = ps.colorOverLifetime;
+            fade.enabled = false;
+            var size = ps.sizeOverLifetime;
+            size.enabled = false;
+            var noise = ps.noise;
+            noise.enabled = false;
+            ps.Play(true);
+            return go.transform;
+        }
+
         static Material material;
         static Mesh chunk, puff;
 

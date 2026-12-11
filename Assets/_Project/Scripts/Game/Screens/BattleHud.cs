@@ -469,9 +469,9 @@ namespace VampireSpawn.Game.Screens
             roster.Add(list);
             var pop = b.Used(t => t.Pop);
             var sil = b.Used(t => t.Silver);
-            for (var i = 0; i < stg.Units.Length; i++)
+            for (var i = 0; i < b.Kinds.Length; i++)
             {
-                var k = stg.Units[i];
+                var k = b.Kinds[i];
                 var t = GameData.Type(k);
                 var can = pop + t.Pop <= b.PopCap && sil + t.Silver <= b.SilverCap;
                 var row = RosterRow(list, t, k, s.DeployType == k, can, st.Upgrades, () => a.Pick?.Invoke(k));
@@ -1119,7 +1119,7 @@ namespace VampireSpawn.Game.Screens
                         var news = E(box, "unlocked row", true);
                         Icon(news, Kit.Icon.Flag, Ui.Sun);
                         L(news, Loc.Text(next.Title));
-                        foreach (var u in next.Units.Where(u => GameData.Type(u).UnlockAt == nxt + 1))
+                        foreach (var u in GameData.Types.Where(t => t.UnlockAt == nxt + 1).Select(t => t.Key))
                             Tip(Icon(news, art.Icon(u), Ui.Candle, "icon new"), Loc.T("camp.new", GameData.Type(u).Name), 200);
                         Tip(news, Loc.T("over.nextOpen", next.Label, next.Title), 400);
                     }

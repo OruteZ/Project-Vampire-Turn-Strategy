@@ -79,10 +79,11 @@ namespace StagePlay
                         for (var i = 0; i < n; i++)
                         {
                             string force = Environment.GetEnvironmentVariable("SP_FORCE"), ban = Environment.GetEnvironmentVariable("SP_BAN");
-                            var kinds = s.Units.Where(k => k != ban && k != force).OrderBy(_ => rng.Next()).Take(Math.Min(s.Units.Length, 2 + rng.Next(3))).ToList();
+                            var roster = GameData.Current.Roster(s, 0);
+                            var kinds = roster.Where(k => k != ban && k != force).OrderBy(_ => rng.Next()).Take(Math.Min(roster.Length, 2 + rng.Next(3))).ToList();
                             if (!string.IsNullOrEmpty(force)) kinds.Insert(0, force);
                             var spec = string.Join(" ", kinds.Select((k, j) => j == 0 || rng.Next(3) == 0 ? k + ":" + (j == 0 && !string.IsNullOrEmpty(force) ? 2 : 1 + rng.Next(3)) : k + ":*"));
-                            if (!spec.Contains("*")) spec += " " + s.Units[rng.Next(Math.Min(2, s.Units.Length))] + ":*";
+                            if (!spec.Contains("*")) spec += " " + roster[rng.Next(Math.Min(2, roster.Length))] + ":*";
                             var f = Comp(s, spec);
                             var up = f.Select(p => p.Kind).Distinct().Where(k => GameData.Type(k).UnlockAt < num && rng.Next(2) == 0)
                                 .Select(k => { var br = GameData.Branches(k); return br.Length == 0 ? null : br[rng.Next(br.Length)].Id; }).Where(x => x != null).ToArray();
@@ -148,7 +149,7 @@ namespace StagePlay
             var picks = new List<UnitType>(); int pop = 0, silver = 0;
             bool Add(string k)
             {
-                if (!s.Units.Contains(k)) return false;
+                if (!GameData.Current.Roster(s, 0).Contains(k)) return false;
                 var t = GameData.Type(k);
                 if (pop + t.Pop > s.Pop || silver + t.Silver > s.Silver) return false;
                 picks.Add(t); pop += t.Pop; silver += t.Silver; return true;

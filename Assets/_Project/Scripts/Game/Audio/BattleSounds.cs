@@ -2,7 +2,7 @@ using VampireSpawn.Core;
 
 namespace VampireSpawn.Game
 {
-    // docs/audio/sounds.md 5: which slot a battle event plays. Unit sounds (6) are played by BattleView next to their animation.
+    // docs/audio/sounds.md 5: which slot a battle event plays. Unit sounds (6), the drain bite and its bats are played by BattleView with the motion.
     public static class BattleSounds
     {
         public static Cue Of(SoundCatalog s, BattleEvent e) => e.Kind switch
@@ -20,7 +20,6 @@ namespace VampireSpawn.Game
                 PopupKind.Heal => s.mend,
                 PopupKind.Execute => s.execute,
                 PopupKind.Bury => s.bury,
-                PopupKind.Drain => s.drain,
                 PopupKind.DrainFailed => s.drainFailed,
                 _ => null,
             },

@@ -230,7 +230,7 @@ namespace VampireSpawn.Game.Screens
             ToolkitKit.L(roster, Loc.T("camp.roster"), "sec-name");
             var unitGrid = ToolkitKit.E(roster, "unit-grid");
             HoverKind = null;
-            foreach (var k in s.Units)
+            foreach (var k in c.Roster(s))
             {
                 var t = GameData.Type(k);
                 var isNew = t.UnlockAt == i + 1;

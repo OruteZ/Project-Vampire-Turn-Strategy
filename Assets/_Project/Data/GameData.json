@@ -113,7 +113,6 @@
     },
     {
       "Id": "s1",
-      "Units": ["pspear", "parcher"],
       "Pop": 6,
       "Silver": 0,
       "Reward": 40,
@@ -188,7 +187,6 @@
     },
     {
       "Id": "s2",
-      "Units": ["pspear", "parcher"],
       "Pop": 6,
       "Silver": 0,
       "Reward": 40,
@@ -249,7 +247,6 @@
     },
     {
       "Id": "s3",
-      "Units": ["pspear", "parcher", "sword"],
       "Pop": 8,
       "Silver": 0,
       "Reward": 50,
@@ -327,7 +324,6 @@
     },
     {
       "Id": "s4",
-      "Units": ["pspear", "parcher", "sword", "archer"],
       "Pop": 9,
       "Silver": 0,
       "Reward": 50,
@@ -407,7 +403,6 @@
     },
     {
       "Id": "s5",
-      "Units": ["pspear", "parcher", "sword", "archer"],
       "Pop": 9,
       "Silver": 0,
       "Reward": 55,
@@ -486,7 +481,6 @@
     },
     {
       "Id": "s6",
-      "Units": ["pspear", "parcher", "sword", "archer", "gravedigger"],
       "Pop": 12,
       "Silver": 0,
       "Reward": 55,
@@ -561,7 +555,6 @@
     },
     {
       "Id": "s7",
-      "Units": ["pspear", "parcher", "sword", "archer", "gravedigger", "shield"],
       "Pop": 10,
       "Silver": 0,
       "Reward": 60,
@@ -644,7 +637,6 @@
     },
     {
       "Id": "s8",
-      "Units": ["pspear", "parcher", "sword", "archer", "gravedigger", "scout", "shield"],
       "Pop": 11,
       "Silver": 0,
       "Reward": 60,
@@ -727,7 +719,6 @@
     },
     {
       "Id": "s9",
-      "Units": ["pspear", "parcher", "sword", "archer", "gravedigger", "scout", "shield"],
       "Pop": 12,
       "Silver": 0,
       "Reward": 65,
@@ -804,7 +795,6 @@
     },
     {
       "Id": "s10",
-      "Units": ["pspear", "parcher", "sword", "archer", "gravedigger", "doctor", "scout", "shield"],
       "Pop": 14,
       "Silver": 0,
       "Reward": 75,
@@ -888,7 +878,6 @@
     },
     {
       "Id": "s11",
-      "Units": ["pspear", "parcher", "sword", "archer", "gravedigger", "doctor", "scout", "shield", "lamp"],
       "Pop": 14,
       "Silver": 0,
       "Reward": 70,
@@ -962,7 +951,6 @@
     },
     {
       "Id": "s12",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "gravedigger", "doctor", "scout", "shield", "lamp"],
       "Pop": 14,
       "Silver": 0,
       "Reward": 70,
@@ -1037,7 +1025,6 @@
     },
     {
       "Id": "s13",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow"],
       "Pop": 16,
       "Silver": 0,
       "Reward": 80,
@@ -1118,7 +1105,6 @@
     },
     {
       "Id": "s14",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow"],
       "Pop": 16,
       "Silver": 2,
       "Reward": 80,
@@ -1196,7 +1182,6 @@
     },
     {
       "Id": "s15",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow"],
       "Pop": 16,
       "Silver": 2,
       "Reward": 80,
@@ -1265,7 +1250,6 @@
     },
     {
       "Id": "s16",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow", "headsman"],
       "Pop": 17,
       "Silver": 2,
       "Reward": 85,
@@ -1352,7 +1336,6 @@
     },
     {
       "Id": "s17",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow", "headsman", "inquisitor"],
       "Pop": 16,
       "Silver": 2,
       "Reward": 85,
@@ -1434,7 +1417,6 @@
     },
     {
       "Id": "s18",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow", "headsman", "inquisitor"],
       "Pop": 18,
       "Silver": 2,
       "Reward": 90,
@@ -1522,7 +1504,6 @@
     },
     {
       "Id": "s19",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow", "headsman", "inquisitor"],
       "Pop": 17,
       "Silver": 2,
       "Reward": 90,
@@ -1586,7 +1567,6 @@
     },
     {
       "Id": "s20",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor", "scout", "shield", "lamp", "crossbow", "headsman", "inquisitor"],
       "Pop": 20,
       "Silver": 2,
       "Reward": 120,

@@ -17,8 +17,8 @@ namespace VampireSpawn.Game
         const float StepSeconds = 0.12f, StrikeSeconds = 0.38f, RiseSeconds = 0.6f, WakeSeconds = 0.7f, BannerSeconds = 0.5f;
         // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s) so CorpseLeft still finds it; a slow clip plays out in full.
         const float FallSeconds = 1.2f;
-        // The drain VFX covers the strike and the camera's drain hold (BattleCamera.HoldFor, 0.8 s).
-        const float DrainSeconds = 0.78f, FeedSeconds = 0.5f;
+        // docs/art/vfx.md 4, before pace: fly 0.8 s, bite 1.2 s, fly back 0.6 s at 1x.
+        const float FlySeconds = 0.4f, BiteSeconds = 0.6f, ReturnSeconds = 0.3f, FeedSeconds = 0.5f;
         // Model of every view, kept after death: a hit's effect needs the sides, range and kind of both units (docs/art/vfx.md 3).
         readonly Dictionary<int, Unit> models = new Dictionary<int, Unit>();
         // docs/art/battle-camera.md 1-2: every playback delay is twice the prototype's so the camera can be followed.
@@ -26,7 +26,7 @@ namespace VampireSpawn.Game
 
         public Battle Battle { get; private set; }
         public event Action<BattleEvent> Played;
-        public bool IsBusy => playing || pending.Count > 0;
+        public bool IsBusy => playing || pending.Count > 0 || swarm != null;
 
         readonly Dictionary<int, UnitView> units = new Dictionary<int, UnitView>();
         readonly Dictionary<int, UnitView> corpses = new Dictionary<int, UnitView>();
@@ -35,6 +35,8 @@ namespace VampireSpawn.Game
         Transform layer;
         bool playing;
         int? drained;
+        // The drain's bats while they fly; the vampire's view is hidden until they land back.
+        Transform swarm;
         // Last unit that swung, cleared by a walk: a hit with no attacker right after an alchemist is its splash, otherwise a trap.
         int striker;
         int riteBy;
@@ -155,6 +157,8 @@ namespace VampireSpawn.Game
 
         IEnumerator Play(BattleEvent e, bool steps = true)
         {
+            // vfx.md 4-5: the drained ally falls while the bats fly back; anything else waits for the vampire to reappear.
+            while (swarm != null && e.Kind != BattleEventKind.Died && e.Kind != BattleEventKind.CorpseLeft && e.Kind != BattleEventKind.HpChanged) yield return null;
             Played?.Invoke(e);
             Sound.Play(s => BattleSounds.Of(s, e));
             switch (e.Kind)
@@ -181,16 +185,22 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Hit:
                     units.TryGetValue(e.UnitId, out var target);
-                    if (units.TryGetValue(e.OtherId, out var attacker) && target != null && attacker != target)
+                    units.TryGetValue(e.OtherId, out var attacker);
+                    if (drained == e.UnitId && target != null && attacker != null)
+                    {
+                        drained = null;
+                        yield return Bite(e, attacker, target);
+                        break;
+                    }
+                    drained = null;
+                    if (attacker != null && target != null && attacker != target)
                     {
                         attacker.Face(target.transform.position);
                         attacker.Trigger("Attack");
                         Sound.Play(attacker.Sounds, s => s.attack, l => l.attackMs);
                     }
                     if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact, l => l.impactMs); Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs); }
-                    if (drained == e.UnitId && target != null && attacker != null) GroundFx.Drain(target.transform.position, attacker.transform.position, Wait(DrainSeconds));
-                    else if (target != null) HitFx(e, target);
-                    drained = null;
+                    if (target != null) HitFx(e, target);
                     yield return Delay(StrikeSeconds);
                     break;
                 case BattleEventKind.HpChanged:
@@ -277,6 +287,51 @@ namespace VampireSpawn.Game
                     break;
             }
             if (director != null) yield return Delay(director.HoldFor(e));
+        }
+
+        // docs/art/vfx.md 4: the vampire turns into bats, flies to its prey, bites, and flies back while the prey falls.
+        IEnumerator Bite(BattleEvent e, UnitView vampire, UnitView prey)
+        {
+            var cells = models.TryGetValue(e.OtherId, out var v) && models.TryGetValue(e.UnitId, out var p) ? Hex.Distance(v.Pos, p.Pos) : 0;
+            var arc = Mathf.Min(3f, 1f + 0.15f * cells);
+            var home = Body(vampire);
+            BattleFx.Shift(home);
+            vampire.gameObject.SetActive(false);
+            swarm = BattleFx.Swarm(home, Art.bats, layer);
+            if (director != null) director.Track(swarm);
+            Sound.Play(s => s.bats);
+            yield return Fly(home, Body(prey), arc, FlySeconds);
+            prey.Trigger("Hit");
+            Sound.Play(s => s.drain);
+            Sound.Play(prey.Sounds, s => s.impact, l => l.impactMs);
+            Sound.Play(prey.Sounds, s => s.hurt, l => l.hurtMs);
+            BattleFx.Wound(Body(prey), false);
+            GroundFx.Drain(prey.transform.position, Wait(BiteSeconds));
+            if (director != null) director.Bite();
+            yield return Delay(BiteSeconds);
+            StartCoroutine(FlyBack(vampire, Body(prey), arc));
+        }
+
+        IEnumerator FlyBack(UnitView vampire, Vector3 from, float arc)
+        {
+            Sound.Play(s => s.bats);
+            yield return Fly(from, Body(vampire), arc, ReturnSeconds);
+            if (swarm != null) Destroy(swarm.gameObject);
+            swarm = null;
+            if (vampire == null) yield break;
+            vampire.gameObject.SetActive(true);
+            BattleFx.Shift(Body(vampire));
+        }
+
+        IEnumerator Fly(Vector3 from, Vector3 to, float arc, float seconds)
+        {
+            var w = Wait(seconds);
+            for (float t = 0f; t < 1f && w > 0f && swarm != null; t += Time.deltaTime / w)
+            {
+                swarm.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)) + Vector3.up * (arc * Mathf.Sin(t * Mathf.PI));
+                yield return null;
+            }
+            if (swarm != null) swarm.position = to;
         }
 
         // docs/art/vfx.md 3 #4·#5·#7·#8·#9·#12·#19.

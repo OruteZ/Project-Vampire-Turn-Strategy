@@ -48,6 +48,7 @@ namespace VampireSpawn.Game
         Vector3 focus, at, atVelocity;
         int? followId, previewedTarget, moonTargetId, vampireId;
         List<int> group;
+        Transform tracked;
         readonly HashSet<int> allies = new HashSet<int>(), notable = new HashSet<int>();
         int rises;
         bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown;
@@ -119,6 +120,7 @@ namespace VampireSpawn.Game
             shot = default;
             followId = null;
             group = null;
+            tracked = null;
             rises = 0;
             moonOn = riseOn = drainOn = drainNext = false;
         }
@@ -136,7 +138,6 @@ namespace VampireSpawn.Game
             if (Battle == null || cam == null || Speed <= 0f || !GameSettings.CameraFx) return 0f;
             return e.Kind switch
             {
-                BattleEventKind.Hit when drainOn => 0.8f,
                 BattleEventKind.Died when finished => 1f,
                 BattleEventKind.Died when notable.Contains(e.UnitId) => 0.5f,
                 BattleEventKind.Popup when e.PopupKind == PopupKind.Execute => 0.5f,
@@ -217,17 +218,18 @@ namespace VampireSpawn.Game
 
         void OnHit(BattleEvent e)
         {
-            var big = drainNext || e.Value >= BigDamage;
-            if (big) StartShake();
             drainOn = drainNext;
             drainNext = false;
+            // A drain shakes when its bats land (Bite), not when they take off (battle-camera.md 5).
+            var big = !drainOn && e.Value >= BigDamage;
+            if (big) StartShake();
             if (IsFinalBlow(e.UnitId))
             {
                 finished = true;
                 followId = null;
                 focus = Where(e.UnitId);
                 shot = drainOn ? new Shot(Final.Pan, Final.Zoom, 0f, Drain.Vignette, Final.Orbit, Final.Low) : Final;
-                slowUntil = Now + SlowSeconds / Speed;
+                if (!drainOn) slowUntil = Now + SlowSeconds / Speed;
                 return;
             }
             if (big) Stop(BigStop);
@@ -236,6 +238,17 @@ namespace VampireSpawn.Game
             followId = null;
             focus = Between(e.OtherId, e.UnitId);
             shot = drainOn ? Drain : moonOn ? Moon : Follow;
+        }
+
+        // battle-camera.md 5-2: the drain shot follows the bat swarm until it lands back; a final blow stays on its target (9).
+        public void Track(Transform swarm) => tracked = swarm;
+
+        public void Bite()
+        {
+            if (Battle == null || cam == null || Speed <= 0f) return;
+            StartShake();
+            if (finished) slowUntil = Now + SlowSeconds / Speed;
+            else Stop(BigStop);
         }
 
         // The battle state is already final while playback runs, so a target missing from it dies within this command.
@@ -393,7 +406,8 @@ namespace VampireSpawn.Game
             var fx = GameSettings.CameraFx;
             Time.timeScale = !fx ? 1f : Now < stopUntil ? 0f : Now < slowUntil ? SlowScale : 1f;
             if (!view.IsBusy) Idle();
-            if (group != null) focus = Center(group);
+            if (tracked != null && !finished) focus = tracked.position;
+            else if (group != null) focus = Center(group);
             else if (followId.HasValue) focus = Where(followId);
             if (!fx) shot = default;
 

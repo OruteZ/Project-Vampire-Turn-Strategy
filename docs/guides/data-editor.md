@@ -30,7 +30,7 @@
 | 칸 | 내용 |
 |---|---|
 | `Id` | 저장이 클리어를 기억하는 id. 첫 장은 `demo` |
-| `Units` | 출전 병종 key. 배치 화면 목록 순서 |
+| `Units` | 데모·서장·시험 장만: 출전 병종 key, 배치 화면 목록 순서. 원정 장(1~20장)은 두지 않는다: 해금한 병종(`Types[].UnlockAt`)이 모두 출전한다 |
 | `Pop` `Silver` `Reward` | 인구, 은, 클리어 금화 |
 | `Goal` | `Boss` `Defense` `Escort` (docs/systems/goals.md). `Spots` 지킬 칸·목적지, `Hold` 버틸 턴, `Escort` 호위 유닛(`Hp` `Def` `Mov` `Start`) |
 | `Bonus` | 추가 목표 `Type`(`Turns` `NoEat` `AllMinions` `Losses`), `Value`, `Gold` 금화 |
@@ -57,7 +57,7 @@
 2. 수치·등급·인구·은·해금 장·기술·강화를 고친다. `Types` 순서가 병영 탭·편성 목록 순서다.
 3. 문장 표에 이름·글자·설명(강화 이름·설명, 장 제목·소개)을 쓴다.
 4. 모습: `Assets/_Project/Art/Units/` 의 UnitLook 하나를 복제해 `key` 를 같게, 모델·무기·`icon`(Synty UI 스프라이트 이름)을 고르고, `ArtCatalog.asset` 의 `allyLooks`(하수인은 `minionLooks`)에 넣는다. 아이콘 스프라이트는 `ArtCatalog.ui` 에도 있어야 한다. Synty 참조가 바뀌면 `node tools/assets/scan.mjs`.
-5. 장에서 쓰려면 그 장의 `Units` 에 key 를 넣고, 하수인은 `Enemies` 에 적는다.
+5. 병종은 `UnlockAt` 장부터 원정 장 모두에 저절로 나온다. 하수인은 장의 `Enemies` 에 적는다.
 6. 새 기술(`Ability`)이 필요하면 코드 작업이다(`Core/Battle*.cs`). JSON 은 기술을 이름으로 적으니 enum 순서는 상관없지만, 이름을 바꾸면 JSON 도 같이 고친다.
 
 ## 조심할 것

@@ -105,6 +105,9 @@ MonoBehaviour:
   defeat:
     clip: {fileID: 8300000, guid: d4918638f5c572f498ad66800962eaa3, type: 3}
     volume: 0.8
+  bats:
+    clip: {fileID: 8300000, guid: 694be3a4f08412a4080e8332d4dcdd02, type: 3}
+    volume: 0.8
   unitDefault:
     attack:
       clip: {fileID: 8300000, guid: 76b75a70a2b3818418974bc4078e575d, type: 3}
