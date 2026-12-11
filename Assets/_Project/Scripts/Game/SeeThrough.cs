@@ -108,7 +108,7 @@ namespace VampireSpawn.Game
             return new Vector4(x0 - pad, z0 - pad, x1 + pad, z1 + pad);
         }
 
-        // Synty props share a few POLYGON Generic_Basic materials; each gets one SeeThroughLit twin, the asset itself is never touched.
+        // Synty props (POLYGON Generic_Basic) and blockout pillars (URP Lit) each get one SeeThroughLit twin; the asset itself is never touched.
         public static void Swap(GameObject root)
         {
             if (shader == null) shader = Resources.Load<Shader>("Shaders/SeeThroughLit");
@@ -126,6 +126,9 @@ namespace VampireSpawn.Game
         static Material Twin(Material src)
         {
             if (swapped.TryGetValue(src, out var t)) return t;
+            // SeeThroughLit is a copy of URP Lit, so every property and keyword carries over.
+            if (src.shader.name == "Universal Render Pipeline/Lit")
+                return swapped[src] = new Material(src) { shader = shader, name = src.name + " (SeeThrough)" };
             if (!src.HasProperty("_Albedo_Map")) return null;
             t = new Material(shader) { name = src.name + " (SeeThrough)" };
             t.SetTexture("_BaseMap", src.GetTexture("_Albedo_Map"));
