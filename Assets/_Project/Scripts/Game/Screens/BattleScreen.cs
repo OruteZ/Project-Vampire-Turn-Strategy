@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Attack, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, StrikeAlly, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
@@ -120,7 +120,7 @@ namespace VampireSpawn.Game.Screens
             var list = new List<ActionSlot>();
             var u = s.SelectedUnit;
             if (u == null || u.Acted || s.Battle.Phase != Phase.Player) return list;
-            var attack = s.Mode == SelectMode.Attack;
+            var strike = s.Mode == SelectMode.StrikeAlly;
             var mend = s.Mode == SelectMode.Mend;
             var trap = s.Mode == SelectMode.Trap;
             var lamp = s.Mode == SelectMode.Lamp;
@@ -128,8 +128,8 @@ namespace VampireSpawn.Game.Screens
             void Add(int key, string icon, UnityEngine.Color c, string label, Action act, bool ready, bool on = false) =>
                 list.Add(new ActionSlot { Key = key, Icon = icon, Color = c, Label = label, Act = act, Ready = ready, On = on });
             Add(1, Kit.Icon.Mov, Ui.Steel, Loc.T("hud.act.move"), a.Aim, !u.Moved, s.Mode == SelectMode.Move);
-            Add(2, Kit.Icon.Atk, Ui.Steel, Loc.T(attack ? "hud.cancelAttack" : "hud.act.attack"), a.Attack,
-                attack || u.Role != Role.Escort && (s.Battle.Enemies.Any(e => !e.Asleep && s.Battle.InRange(u, u.Pos, e.Pos)) || s.Battle.Allies.Any(o => s.CanStrikeAlly(u, o))), attack);
+            Add(2, Kit.Icon.Dead, Ui.Blood, Loc.T(strike ? "hud.cancelAttack" : "hud.act.strikeAlly"), a.StrikeAlly,
+                strike || s.Battle.Allies.Any(o => s.CanStrikeAlly(u, o)), strike);
             Add(3, Kit.Icon.Wait, Ui.Steel, Loc.T("unit.card.wait"), a.Wait, true);
             if (u.Has(Ability.Mend)) Add(4, Kit.Icon.Heal, Ui.Steel, Loc.T(mend ? "hud.cancelMend" : "hud.mend"), a.Mend, true, mend);
             else if (u.Has(Ability.Trap))

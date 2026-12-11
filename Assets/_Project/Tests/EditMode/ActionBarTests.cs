@@ -29,10 +29,10 @@ namespace VampireSpawn.Tests
 
             s.Click(new Hex(1, 1));
             var doc = BattleScreen.Slots(s, a);
-            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, doc.Select(x => x.Key), "no ally attack cell, the attack cell strikes allies too (#180)");
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, doc.Select(x => x.Key), "the second cell is strike-ally mode; enemies are struck by a right click (#180)");
             Assert.IsTrue(doc[0].Ready, "can still move");
             Assert.IsTrue(doc[0].On, "a new pick starts in move mode");
-            Assert.IsFalse(doc[1].Ready, "no enemy or ally in range");
+            Assert.IsFalse(doc[1].Ready, "no ally in range");
             Assert.AreEqual(Loc.T("hud.mend"), doc[3].Label);
 
             s.Toggle(SelectMode.Mend);
@@ -73,7 +73,7 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void LeftPicksRightActsAndOnlyAttackModeStrikes()
+        public void LeftPicksRightActsAndOnlyStrikeAllyModeHitsAllies()
         {
             var s = Field(new Placement("knight", 1, 2));
             var knight = s.Battle.UnitAt(new Hex(1, 2));
@@ -82,9 +82,9 @@ namespace VampireSpawn.Tests
             s.Click(knight.Pos);
             Assert.AreEqual(knight.Id, s.Selected);
 
-            s.Toggle(SelectMode.Attack);
+            s.Toggle(SelectMode.StrikeAlly);
             s.Click(doctor.Pos);
-            Assert.AreEqual(doctor.Id, s.Selected, "a left click hands over, even in attack mode");
+            Assert.AreEqual(doctor.Id, s.Selected, "a left click hands over, even in strike-ally mode");
             Assert.AreEqual(SelectMode.Move, s.Mode, "a new pick starts in move mode");
 
             s.Click(knight.Pos);
@@ -93,16 +93,30 @@ namespace VampireSpawn.Tests
             Assert.AreEqual((d0, k0), (knight.Pos, doctor.Pos), "in move mode a right click on a fresh neighbour swaps");
 
             s.Order(s.Battle.Vampire.Pos);
-            Assert.AreEqual("hint.needAttack", s.Flash.Key, "move mode never strikes");
+            Assert.AreEqual("reason.cannotAttack", s.Flash.Key, "an enemy out of reach says why");
             Assert.IsFalse(knight.Acted);
 
-            s.Toggle(SelectMode.Attack);
+            s.Toggle(SelectMode.StrikeAlly);
             CollectionAssert.Contains(s.Overlay(), new MarkedHex(Mark.Exec, doctor.Pos));
             var hp = doctor.Hp;
             s.Order(doctor.Pos);
-            Assert.IsTrue(knight.Acted, "attack mode strikes an ally");
+            Assert.IsTrue(knight.Acted, "strike-ally mode strikes an ally");
             Assert.Less(doctor.Hp, hp);
             Assert.AreEqual(SelectMode.Move, s.Mode, "back to move mode after a blow");
+        }
+
+        [Test]
+        public void RightClickOnAnEnemyStrikesInMoveMode()
+        {
+            var s = Field(new Placement("knight", 5, 5));
+            var knight = s.Battle.UnitAt(new Hex(5, 5));
+            var vampire = s.Battle.Vampire;
+            Assume.That(s.Battle.InRange(knight, knight.Pos, vampire.Pos));
+            s.Click(knight.Pos);
+            var hp = vampire.Hp;
+            s.Order(vampire.Pos);
+            Assert.IsTrue(knight.Acted, "no mode to switch on first (#180)");
+            Assert.Less(vampire.Hp, hp);
         }
     }
 }
