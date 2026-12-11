@@ -28,15 +28,17 @@ function checkNewTree() {
 // Scripts that drive an open Editor. tools/build/build.sh is not here: the daily build takes the second slot in its own tree.
 const DRIVES_EDITOR = /vu\.sh|sweep\.sh|stage-review\/capture\.sh|sidekick-bake\.sh|assets\/setup\.sh|import-unitypackage\.sh|recompile-ms\.sh|(^|[\s;&|(`])unity(\.exe)?\s+(--?[\w-]+\s+)*command\b/;
 
-// verify-desk: while _desk/OWNER names a session, only that session drives an Editor; the rest file a request.
+// verify-desk: only the session in _desk/OWNER drives an Editor; with no OWNER nobody does until the user sets up a desk (사용자 결정 2026-12-11).
 function checkDesk(cmd, sid) {
   if (!DRIVES_EDITOR.test(cmd) || !sid || /^\s*(cd\s+("[^"]*"|\S+)\s*[;&]+\s*)?(grep|rg|cat|sed|head|tail|less|ls|wc|diff|git|bash\s+-n)\b/.test(cmd)) return;
   let desk;
   try { desk = resolve(dirname(execFileSync('git', ['-C', process.env.CLAUDE_PROJECT_DIR ?? '.', 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()), 'verify-artifacts/_desk'); } catch { return; }
   if (/^\s*bash\s+("[^"]*vu\.sh"|\S*vu\.sh)\s+desk-claim\s*$/.test(cmd)) { mkdirSync(desk, { recursive: true }); writeFileSync(resolve(desk, 'OWNER'), sid); return; }
+  if (/vu\.sh"?\s+(close|cleanup)\s*$/.test(cmd)) return;
   let owner = '';
-  try { owner = readFileSync(resolve(desk, 'OWNER'), 'utf8').trim(); } catch { return; }
-  if (owner && owner !== sid) return `Unity 에디터는 확인 담당 세션만 쓴다 (verify-desk 스킬). 컴파일·시험·스윕·스크린샷이 필요하면 커밋을 push 하고 ${desk.replace(/\\/g, '/')}/<주제>-<차수>/request.md 를 쓴 뒤 담당 세션에 "[확인 요청] <id> <경로>" 한 줄을 보낸다. 형식은 .claude/skills/verify-desk/SKILL.md. 담당 세션이 없거나 알림에 답이 없으면 기다리지 말고 사용자에게 "확인 담당 세션 응답 없음(_desk/OWNER)" 이라고 알리고 그 단계는 체크하지 않는다.`;
+  try { owner = readFileSync(resolve(desk, 'OWNER'), 'utf8').trim(); } catch {}
+  if (!owner) return `확인 담당 세션이 없다(${desk.replace(/\\/g, '/')}/OWNER 없음). 에디터를 직접 켜지 않고, desk-claim 으로 스스로 담당이 되지도 않는다(담당은 사용자가 정한 세션만). 커밋을 push 하고 request.md 를 써 둔 뒤(verify-desk 스킬) 사용자에게 "확인 담당 세션 없음(_desk/OWNER)" 이라고 알리고 그 단계는 체크하지 않는다.`;
+  if (owner !== sid) return `Unity 에디터는 확인 담당 세션만 쓴다 (verify-desk 스킬). 컴파일·시험·스윕·스크린샷이 필요하면 커밋을 push 하고 ${desk.replace(/\\/g, '/')}/<주제>-<차수>/request.md 를 쓴 뒤 담당 세션에 "[확인 요청] <id> <경로>" 한 줄을 보낸다. 형식은 .claude/skills/verify-desk/SKILL.md. 담당 세션이 없거나 알림에 답이 없으면 기다리지 말고 사용자에게 "확인 담당 세션 응답 없음(_desk/OWNER)" 이라고 알리고 그 단계는 체크하지 않는다.`;
 }
 
 function checkCommand(cmd, sid) {
