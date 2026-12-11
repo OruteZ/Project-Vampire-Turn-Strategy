@@ -5,8 +5,8 @@
 
 /* ui-style.md 1-3: the HUD keeps off a 360/150/360/190 px margin around the board (BattleFlow frames the board into it). */
 .board-area { position: absolute; left: 360px; top: 150px; right: 360px; bottom: 190px; }
-/* #150 C3: below the moon count and its state line, which end near 240 on the panel (the board area starts at 150). */
-.banner { position: absolute; left: 0; right: 0; top: 108px; height: 48px; font-size: 29px; -unity-font-style: bold; -unity-text-align: upper-center; -unity-text-outline-width: 2px; display: none; }
+/* #150 C3: below the moon count and its state line, which end near 350 on the panel (the board area starts at 150). */
+.banner { position: absolute; left: 0; right: 0; top: 220px; height: 48px; font-size: 29px; -unity-font-style: bold; -unity-text-align: upper-center; -unity-text-outline-width: 2px; display: none; }
 .banner.shown { display: flex; }
 
 .vignette { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -15,19 +15,19 @@
 .col { flex-direction: column; }
 
 /* ---------- moon (ui-style.md 7) ---------- */
-.moon { position: absolute; left: 50%; top: 24px; width: 112px; height: 112px; margin-left: -56px; }
-.moon-disk { position: absolute; left: 12px; top: 12px; right: 12px; bottom: 12px; }
-.moon-ring { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; }
-.moon-pin { position: absolute; left: 56px; top: 56px; width: 0; height: 0; }
-.moon-skull { position: absolute; left: -14px; top: -76px; width: 28px; height: 28px; }
-.moon-label { position: absolute; left: 50%; top: 142px; width: 300px; margin-left: -150px; align-items: center; }
+.moon { position: absolute; left: 50%; top: 24px; width: 224px; height: 224px; margin-left: -112px; }
+.moon-disk { position: absolute; left: 24px; top: 24px; right: 24px; bottom: 24px; }
+.moon-ring { position: absolute; left: -12px; top: -12px; right: -12px; bottom: -12px; }
+.moon-pin { position: absolute; left: 112px; top: 112px; width: 0; height: 0; }
+.moon-skull { position: absolute; left: -28px; top: -152px; width: 56px; height: 56px; }
+.moon-label { position: absolute; left: 50%; top: 262px; width: 300px; margin-left: -150px; align-items: center; }
 .moon-count { font-size: 26px; -unity-font-style: bold; color: var(--bone); }
 .moon-state { font-size: 26px; color: var(--muted); }
 .moon-state.hot { -unity-font-style: bold; }
 
 /* ---------- corners ---------- */
 /* battle-hud.md 3-4, 3-6 (#166 B): the #153 mock's plate, cells, ring and icons as SVG (UI/Bar). Fixed px, never a percentage:
-   that shrank the bar with the larger HUD sizes (#150 C2·C4). The plate (Synty Hotbar_03) sits 10 from the bottom so the tab over it ends at 374, inside the camera's free 380. */
+   that shrank the bar with the larger HUD sizes (#150 C2·C4). The plate (Synty Hotbar_03) sits 10 from the bottom of the unscaled layout. */
 /* Hotbar_03 (1024x512, slices 500 left/right) stretches vertically: its plate is rows 110..403, so a 477 box draws the 273 plate from 10 to 283 and the spikes to 319; its empty bottom runs off screen (.bleed). */
 .action-bar { position: absolute; left: 50%; width: 1931px; margin-left: -965px; bottom: -92px; height: 477px; }
 .action-bar, .bar-frame { -unity-slice-scale: 0.93px; }
@@ -47,7 +47,12 @@
 .end-badge > Label { font-size: 31px; -unity-font-style: bold; color: var(--steel); padding: 0; margin: 0; }
 .end-badge.small { left: 0; top: 0; width: 40px; height: 40px; border-radius: 20px; border-width: 2px; }
 .end-badge.small > Label { font-size: 26px; }
-.end-turn.disabled:hover { scale: 1 1; }
+/* #189: the whole bar draws at 0.6 around the screen's bottom centre, so the sizes above stay the mock's. The tab's height varies, so it scales about its own corner and its place is pre-multiplied. */
+.action-bar, .action-row, .end-turn, .bar-tab { scale: 0.6 0.6; }
+.action-bar { transform-origin: 965px 385px; }
+.action-row { transform-origin: 825px 248px; }
+.end-turn { transform-origin: -602px 268px; }
+.end-turn.deploy { scale: 1 1; }
 /* battle-hud.md 6-3 (#154): one menu button (about 121x40 on screen) instead of three 22 px icons. */
 .corner { position: absolute; left: 12px; bottom: 18px; height: 72px; flex-direction: row; align-items: flex-end; }
 .corner > .menu-btn { width: 220px; height: 72px; }
@@ -61,7 +66,7 @@
 .menu-close { flex-direction: row; justify-content: flex-end; margin-top: 4px; }
 .menu-close > .btn { width: 160px; height: 56px; }
 /* #150 C3: the hint sits on a bg.panelDeep pill so the grid lines do not strike through it. */
-.hint { position: absolute; left: 50%; bottom: 392px; max-width: 1400px; min-height: 34px; translate: -50% 0; padding: 10px 24px; border-radius: 27px; background-color: rgba(15, 16, 22, 0.75); font-size: 26px; color: var(--muted); -unity-text-align: middle-center; }
+.hint { position: absolute; left: 50%; bottom: 244px; max-width: 1400px; min-height: 34px; translate: -50% 0; padding: 10px 24px; border-radius: 27px; background-color: rgba(15, 16, 22, 0.75); font-size: 26px; color: var(--muted); -unity-text-align: middle-center; }
 
 /* ---------- rules window (battle-hud.md 6) ---------- */
 .veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.85); }
@@ -171,8 +176,8 @@
 /* ---------- unit panels (ui-style.md 8-2) ---------- */
 /* 400 leaves a name 350: every Korean name (widest 318) and every English minion name (widest 342) is one line, and no word of a name (widest 298) breaks inside. Longer names fold. */
 .unit { position: absolute; width: 400px; min-height: 190px; -unity-slice-scale: 0.111px; }
-.unit.ally-side { left: 24px; bottom: 392px; }
-.unit.other-side { right: 24px; bottom: 392px; }
+.unit.ally-side { left: 24px; bottom: 244px; }
+.unit.other-side { right: 24px; bottom: 244px; }
 .unit.deploy-side { right: 24px; bottom: 228px; }
 .unit-body { flex-grow: 1; padding: 16px 20px 14px 20px; }
 .unit-body > * { flex-shrink: 0; }
@@ -208,7 +213,7 @@
 .spike.right { right: -10px; }
 .corner-badge { position: absolute; left: -6px; top: -6px; width: 24px; height: 24px; }
 /* battle-hud.md 3-4 8 (#166 B): the picked ally on a tab joined to the plate's top edge; it grows up when a warning line is added. */
-.bar-tab { position: absolute; left: 50%; margin-left: -840px; bottom: 279px; max-width: 1681px; padding: 0 29px; background-color: rgba(22, 24, 34, 0.97); border-width: 4.5px 4.5px 0 4.5px; border-color: #6f6778; }
+.bar-tab { position: absolute; left: 50%; margin-left: -504px; bottom: 167px; transform-origin: 0 100%; max-width: 1681px; padding: 0 29px; background-color: rgba(22, 24, 34, 0.97); border-width: 4.5px 4.5px 0 4.5px; border-color: #6f6778; }
 .bar-tab-row { height: 95px; }
 .bar-tab-row > * { margin-right: 33px; flex-shrink: 0; }
 .bar-tab-row > *:last-child { margin-right: 0; }
