@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Attack, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Attack, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;

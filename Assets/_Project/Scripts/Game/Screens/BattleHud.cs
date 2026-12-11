@@ -23,7 +23,7 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 6-3, 6-5: the save and load window and whether any slot holds a save.
         public SlotPicker Slots;
         public bool AnySave;
-        public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, Demo, FullMoon, MoonFading;
+        public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, SettingsOpen, Demo, FullMoon, MoonFading;
         // docs/ui/rule-cards.md: the card on show and "n/total", or null.
         public BattleScreen.RuleCard Card;
         public string CardCount;
@@ -121,6 +121,7 @@ namespace VampireSpawn.Game.Screens
             if (BattleScreen.ShowsHint(s, st.EnemyPlaying)) L(root, BattleScreen.Hint(s, st.EnemyPlaying), st.Deploying(b) ? "hint deploy" : "hint");
             if (st.RulesOpen) RulesPopup(root, a);
             if (st.MenuOpen) MenuPopup(root, b, st, a);
+            if (st.SettingsOpen) SettingsToolkit.Build(root, art, tip, a.CloseSettings, a.SettingsChanged);
             if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, a.PressSlot, a.CloseSlots);
             if (st.Asking != Ask.None) AskPopup(root, b, st, a);
             if (st.Guide != null) GuideCard(root, st, a);
@@ -342,6 +343,7 @@ namespace VampireSpawn.Game.Screens
                 Row(Kit.Icon.Restart, Loc.T("battle.restart"), a.Restart, !st.EnemyPlaying);
                 Row(Kit.Icon.Pop, Loc.T("over.redeploy"), a.BackToDeploy, !st.EnemyPlaying);
             }
+            Row(Kit.Icon.Settings, Loc.T("settings.open"), a.OpenSettings);
             Row(Kit.Icon.Home, LeaveText(b, st), a.Leave, !st.EnemyPlaying);
             var close = ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, "Esc", a.ToggleMenu);
             KeepClearOfKey(close, "Esc");
