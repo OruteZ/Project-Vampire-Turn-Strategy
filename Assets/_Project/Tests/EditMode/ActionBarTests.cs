@@ -121,5 +121,36 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(knight.Acted, "no mode to switch on first (#180)");
             Assert.Less(skeleton.Hp, hp);
         }
+
+        [Test]
+        public void MeleeWalksUpAndStrikesRangedDoesNot()
+        {
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
+                new Boss(30, 1, 0, 0, 0), Open, new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 2) }, new Placement[0]);
+            var b = new Battle(stage, null, new[] { new Placement("knight", 3, 5), new Placement("archer", 0, 6) });
+            b.Start();
+            var s = new BattleSession(b);
+            var knight = b.UnitAt(new Hex(3, 5));
+            var archer = b.UnitAt(new Hex(0, 6));
+            var skeleton = b.UnitAt(new Hex(3, 2));
+
+            s.Click(knight.Pos);
+            Assume.That(b.InRange(knight, knight.Pos, skeleton.Pos), Is.False);
+            CollectionAssert.Contains(s.Overlay(), new MarkedHex(Mark.Atk, skeleton.Pos), "a foe it can walk up to is marked");
+            var path = s.MovePath(skeleton.Pos);
+            Assert.AreEqual(knight.Pos, path[0]);
+            Assert.AreEqual(1, Hex.Distance(path.Last(), skeleton.Pos), "hovering the foe shows the walk to the hex it strikes from");
+            var hp = skeleton.Hp;
+            s.Order(skeleton.Pos);
+            Assert.AreEqual(path.Last(), knight.Pos, "walks there");
+            Assert.IsTrue(knight.Acted, "and strikes in the same click");
+            Assert.Less(skeleton.Hp, hp);
+
+            s.Click(archer.Pos);
+            var at = archer.Pos;
+            s.Order(skeleton.Pos);
+            Assert.AreEqual(at, archer.Pos, "a ranged ally never steps in by itself");
+            Assert.AreEqual("reason.cannotAttack", s.Flash.Key);
+        }
     }
 }
