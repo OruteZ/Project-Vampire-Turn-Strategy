@@ -7,7 +7,8 @@
 - `Game/BattleFx.cs`: 몸 높이·먼지·연기 이펙트. 이벤트마다 정적 함수 하나(`MeleeHit`, `RangedHit`, `Wound`, `SilverHit`, `Splash`, `Execute`, `Earth`, `Rise`, `Shift`, `Rite`, `Trap`, `Heal`, `Repel`, `Wake`). 이펙트 = `Burst` 값(개수·퍼짐·속도·수명·크기·중력·색·메쉬) 몇 개. 코드로 `ParticleSystem` 을 만들어 한 번 터뜨리고(`stopAction = Destroy`) 시드를 고정한다(vfx.md 1 무작위 없음). 메쉬는 정이십면체(연기·먼지·섬광, 코드에서 만듦)와 내장 정육면체(파편·불티), 셰이더 `Resources/Shaders/FxUnlit`(입자색 × 고정 빛, 면이 보이게).
 - `Burst` 숫자만 고치면 모양이 바뀐다. 새 이펙트는 `Burst` 하나와 함수 한 줄.
 - Synty 프리팹을 빌릴 때는 `Play(burst, at, prefab)`: 프리팹을 띄우고 뿜는 법만 `Burst` 로 덮어쓴다(반복·prewarm·범위를 끔). 지금은 박쥐 `ArtCatalog.bats` = `FX_Bats_01` 하나.
-- `Game/GroundFx.cs`: 바닥에 눕힌 쿼드 셰이더. 흡혈 소용돌이(`DrainVortex`, 지름 2.6, 회복 3) + 피 줄기(`DrainStream`, 폭 0.6), 육각 고리(`GroundRing`, 치료 금빛 2.2, 흡혈 실패 은빛 2.8). 바닥에서 0.05 띄우고 앞뒤 0.15초 흐려진다. 고리는 `_Progress`(0→1)로 퍼진다.
+- 흡혈 박쥐 떼 `BattleFx.Swarm`: 같은 박쥐 프리팹을 로컬 공간·수명 60초로 12마리 한 번에 띄우고 Y 축 궤도 속도로 맴돌게 한다. 날갯짓은 프레임 속도(16 fps)로 고정(프리팹은 수명에 맞춘 반복이라 수명을 바꾸면 날갯짓이 느려진다). 옮기고 지우는 것은 `BattleView`.
+- `Game/GroundFx.cs`: 바닥에 눕힌 쿼드 셰이더. 흡혈 소용돌이(`DrainVortex`, 지름 2.6, 회복 3), 육각 고리(`GroundRing`, 치료 금빛 2.2, 흡혈 실패 은빛 2.8). 바닥에서 0.05 띄우고 앞뒤 0.15초 흐려진다. 고리는 `_Progress`(0→1)로 퍼진다.
 - 셰이더 큐는 모두 `Transparent+20`: 격자 오버레이(`Overlay.shader`, `Transparent+10`)보다 나중에 그려야 칸 채움에 덮이지 않는다.
 - glsl-studies 에서 옮긴 소용돌이 함수의 고지: `Resources/Shaders/THIRD_PARTY_NOTICES.md`.
 
@@ -15,7 +16,7 @@
 
 | 이벤트 | 이펙트 |
 |---|---|
-| `Popup Drain` 다음 같은 표적의 `Hit` | `GroundFx.Drain` (0.78 × Pace) |
+| `Popup Drain` 다음 같은 표적의 `Hit` | `BattleView.Bite`: 연기(`BattleFx.Shift`) + 뱀파이어 뷰 끄기 → `BattleFx.Swarm` 을 포물선으로 옮김(0.4 × Pace) → 표적에서 맞음·피 튐·`GroundFx.Drain`(0.6 × Pace) → `FlyBack`(0.3 × Pace, 다음 이벤트와 함께) → 뷰 켜기 + 연기 |
 | `Popup Feed` / `Heal` / `DrainFailed` | `GroundFx.Feed` / `BattleFx.Heal` / `BattleFx.Repel` (0.5 × Pace) |
 | `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
@@ -33,6 +34,7 @@
 - 디버그 창(도구 모음 > 디버그 창) "VFX" > 이펙트 고르고, 플레이 중 전투에서 "VFX 보기". 표적은 뱀파이어와 가장 가까운 아군.
 - 에이전트 스크린샷: 이펙트가 0.2~1.4초라 eval 한 번(약 1.7초)이면 끝난다. 게임이 `Time.timeScale` 을 1 로 되돌리므로 느리게 할 수 없다. 이펙트를 띄우는 eval 안에서 `WaitForSeconds(t)` 뒤 `EditorApplication.isPaused = true` 하는 코루틴을 걸고, 멈춘 뒤 `vu.sh shot`, 다시 `isPaused = false`.
 - 이벤트 재생 경로는 리플렉션으로 `BattleView.Play(BattleEvent, true)` 를 코루틴으로 부른다.
+- 흡혈 비행 중에는 박쥐 떼(`swarm`)가 있는 동안 `IsBusy` 가 참이고, 쓰러짐·시신·체력 말고 다음 이벤트는 떼가 내려앉을 때까지 기다린다. 카메라는 `BattleCamera.Track` 으로 떼를 따라가고 `Bite` 에서 흔들고 멈춘다.
 
 ## 함정
 
