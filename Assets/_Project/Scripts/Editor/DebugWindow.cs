@@ -84,7 +84,7 @@ namespace VampireSpawn.Editor
         // (target, vampire, art)
         static readonly (string name, System.Action<UnitView, UnitView, ArtCatalog> play)[] Previews =
         {
-            ("1·2 흡혈·흡혈 회복", (t, v, a) => { GroundFx.Drain(t.transform.position, v.transform.position, 1.56f); GroundFx.Feed(v.transform.position, 1f); }),
+            ("1·2 흡혈·흡혈 회복", (t, v, a) => { GroundFx.Drain(t.transform.position, 1.2f); GroundFx.Feed(v.transform.position, 1f); }),
             ("3 변이", (t, v, a) => BattleFx.Rise(t.transform.position)),
             ("4 근접 타격", (t, v, a) => BattleFx.MeleeHit(Body(t))),
             ("5 원거리 타격", (t, v, a) => BattleFx.RangedHit(Body(t))),

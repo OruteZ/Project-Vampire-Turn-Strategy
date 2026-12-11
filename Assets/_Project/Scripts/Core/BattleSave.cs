@@ -10,6 +10,7 @@ namespace VampireSpawn.Core
     {
         public string stage;
         public string[] upgrades;
+        public string[] kinds;
         public string[] formation;
         public string[] orders;
     }
@@ -56,6 +57,7 @@ namespace VampireSpawn.Core
         {
             stage = Stage.Id,
             upgrades = upgrades.ToArray(),
+            kinds = Kinds.ToArray(),
             formation = savedFormation.ToArray(),
             orders = orders.ToArray(),
         };
@@ -68,7 +70,7 @@ namespace VampireSpawn.Core
                 var stage = GameData.Stages.FirstOrDefault(x => x.Id == s.stage);
                 if (stage == null) return null;
                 var formation = s.formation.Select(l => l.Split(' ')).Select(a => new Placement(a[0], int.Parse(a[1]), int.Parse(a[2]))).ToArray();
-                var b = new Battle(stage, s.upgrades, formation);
+                var b = new Battle(stage, s.upgrades, formation, s.kinds?.Length > 0 ? s.kinds : null);
                 foreach (var a in s.orders.Select(l => l.Split(' ')))
                     if (!Replay.TryGetValue(a[0], out var run) || !run(b, a).Ok) return null;
                 return b;

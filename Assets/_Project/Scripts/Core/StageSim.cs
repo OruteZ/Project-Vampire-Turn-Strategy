@@ -59,7 +59,7 @@ namespace VampireSpawn.Core
             foreach (var h in b.Board.Cells.Where(b.InDeploy))
             {
                 if (b.UnitAt(h) != null) continue;
-                var kind = b.Stage.Units.Select(GameData.Type).OrderByDescending(t => t.Pop).Select(t => t.Key).FirstOrDefault(k => b.Place(k, h).Ok);
+                var kind = b.Kinds.Select(GameData.Type).OrderByDescending(t => t.Pop).Select(t => t.Key).FirstOrDefault(k => b.Place(k, h).Ok);
                 if (kind == null) break;
                 placed.Add(new Placement(kind, h.Col, h.Row));
             }

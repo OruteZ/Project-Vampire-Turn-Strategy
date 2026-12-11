@@ -100,7 +100,7 @@ namespace VampireSpawn.Game.Screens
             var owned = Campaign.Upgrades;
             if (nav.Layer == CampLayer.Info)
             {
-                var units = Campaign.Stages[nav.Stage].Units;
+                var units = Campaign.Roster(Campaign.Stages[nav.Stage]);
                 var at = System.Array.IndexOf(units, kind);
                 if (at >= 0) detail.Browse(units, at, k => DetailModel.OfType(k, owned));
             }

@@ -93,7 +93,7 @@ namespace VampireSpawn.Game.Screens
                 Pick = k => input.Act(s => s.Pick(k)),
                 Recall = id => input.Run(s => s.Recall(id)),
                 RecallKind = k => input.Run(s => s.ClearAllies(k)),
-                Attack = () => input.Act(s => s.Toggle(SelectMode.Attack)),
+                StrikeAlly = () => input.Act(s => s.Toggle(SelectMode.StrikeAlly)),
                 Mend = () => input.Act(s => s.Toggle(SelectMode.Mend)),
                 Trap = () => input.Act(s => s.Toggle(SelectMode.Trap)),
                 Lamp = () => input.Act(s => s.Toggle(SelectMode.Lamp)),
@@ -401,7 +401,7 @@ namespace VampireSpawn.Game.Screens
 
         public void ShowDetailOf(string kind)
         {
-            var kinds = Session.Battle.Stage.Units;
+            var kinds = Session.Battle.Kinds;
             var at = System.Array.IndexOf(kinds, kind);
             if (at >= 0 && DetailAllowed) detail.Browse(kinds, at, k => DetailModel.OfType(k, Upgrades));
         }
@@ -520,7 +520,7 @@ namespace VampireSpawn.Game.Screens
             }
             if (View.IsBusy || enemyPlaying || OverShown) return;
             var b = Session.Battle;
-            var kinds = b.Stage.Units;
+            var kinds = b.Kinds;
             if (digit > 0 && b.Phase == Phase.Deploy) { if (digit <= kinds.Length) actions.Pick(kinds[digit - 1]); }
             else if (digit > 0) BattleScreen.Slots(Session, actions).FirstOrDefault(x => x.Key == digit && x.Ready)?.Act?.Invoke();
             if (space && (b.Phase == Phase.Deploy ? b.Reinforcing || b.Allies.Any() : b.Phase == Phase.Player)) Primary();

@@ -28,6 +28,17 @@ namespace VampireSpawn.Core
             Rules = rules; Types = types; Upgrades = upgrades; Minions = minions; Stages = stages;
         }
 
+        // The demo and the prologue (docs/ui/tutorial.md 3) are battles outside the campaign.
+        // Temporary (#175): the trial stage of the new feeding rule, opened from the main menu only.
+        public Stage[] CampaignStages => Stages.Where(s => s.Id != "demo" && s.Id != Guide.Intro && s.Id != Campaign.Trial).ToArray();
+
+        // 1-based; 0 for a stage outside the campaign. UnlockAt counts the same way.
+        public int Number(Stage s) => Array.FindIndex(CampaignStages, x => x.Id == s.Id) + 1;
+
+        // docs/content/units.md 1-2 (#159): a campaign stage fields every type unlocked by the furthest stage reached; only the stages outside the campaign keep a list of their own.
+        public string[] Roster(Stage s, int reached) =>
+            s.Units.Length > 0 ? s.Units : Types.Where(t => t.UnlockAt >= 1 && t.UnlockAt <= Math.Max(reached, Number(s))).Select(t => t.Key).ToArray();
+
         public UnitType Type(string key) => Array.Find(Types, t => t.Key == key) ?? throw new ArgumentException("unknown unit type " + key);
         public EnemyType Minion(string key) => Array.Find(Minions, m => m.Key == key) ?? throw new ArgumentException("unknown minion " + key);
         // Branch order is list order (docs/systems/progression.md 7).
@@ -115,6 +126,8 @@ namespace VampireSpawn.Core
                     }
             char Tile(int c, int r) => r >= 0 && r < s.Map.Length && c >= 0 && c < s.Map[r].Length ? s.Map[r][c] : '\0';
             foreach (var k in s.Units) if (Types.All(t => t.Key != k)) p.Add($"{at}: 없는 병종 {k}");
+            if (s.Units.Length > 0 && Number(s) > 0) p.Add($"{at}: 원정 장은 출전 병종 목록(Units)을 두지 않는다 (해금 병종을 쓴다)");
+            var roster = Roster(s, 0);
             var vampires = s.Enemies.Count(e => e.Kind == EnemyType.Vampire);
             if (vampires > 1 || (s.Goal == Goal.Boss && vampires != 1)) p.Add(at + ": 뱀파이어는 보스 처치 장에 하나, 다른 목표의 장엔 없거나 하나");
             var taken = new HashSet<(int, int)>();
@@ -135,11 +148,11 @@ namespace VampireSpawn.Core
             {
                 if (Tile(a.Col, a.Row) != 'd') p.Add($"{at}: 예시 편성 {a.Kind} 이(가) 배치 구역 밖 {a.Col},{a.Row}");
                 if (!taken.Add((a.Col, a.Row))) p.Add($"{at}: {a.Col},{a.Row} 에 유닛이 겹친다");
-                if (!s.Units.Contains(a.Kind)) p.Add($"{at}: 예시 편성의 {a.Kind} 은(는) 이 장에서 쓸 수 없는 병종");
+                if (!roster.Contains(a.Kind)) p.Add($"{at}: 예시 편성의 {a.Kind} 은(는) 이 장에서 쓸 수 없는 병종");
             }
             // Board throws on an unknown tile; that tile is already reported above.
             if (s.Map.All(row => row.All(ch => Tiles.IndexOf(ch) >= 0))) ValidateLayout(s, p, Tile);
-            if (s.Units.Length == 0) p.Add(at + ": 쓸 수 있는 병종이 없다");
+            if (roster.Length == 0) p.Add(at + ": 쓸 수 있는 병종이 없다");
             if (s.Pop < 1) p.Add(at + ": 인구는 1 이상");
         }
     }

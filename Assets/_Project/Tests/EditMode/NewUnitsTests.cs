@@ -26,6 +26,25 @@ namespace VampireSpawn.Tests
         static Unit At(Battle b, int col, int row) => b.UnitAt(new Hex(col, row));
 
         [Test]
+        public void CampaignStagesFieldEveryTypeUnlockedSoFar()
+        {
+            string[] By(int n) => GameData.Types.Where(t => t.UnlockAt >= 1 && t.UnlockAt <= n).Select(t => t.Key).ToArray();
+            var c = new Campaign();
+            var s3 = Campaign.Stages[2];
+            CollectionAssert.AreEquivalent(By(3), c.Roster(s3), "first visit: the types stage 3 and the ones before it unlock");
+            CollectionAssert.AreEquivalent(By(3), new Battle(s3).Kinds, "tools and tests see the first-visit roster");
+
+            foreach (var s in Campaign.Stages.Take(10)) c.Finish(s, true, false);
+            CollectionAssert.AreEquivalent(By(11), c.Roster(s3), "back at stage 3 after reaching 11");
+            var b = c.NewBattle(s3, new Placement[0]);
+            Assert.IsTrue(b.Place("doctor", b.Board.Cells.First(b.InDeploy)).Ok, "a type unlocked at 10 fields at 3");
+            CollectionAssert.AreEquivalent(b.Kinds, Battle.Load(b.Save()).Kinds, "a save keeps the roster it was played with");
+
+            var intro = Campaign.IntroStage;
+            CollectionAssert.AreEqual(intro.Units, c.Roster(intro), "the prologue keeps its own list");
+        }
+
+        [Test]
         public void PierceIgnoresDefence()
         {
             var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonHeavy", 3, 1) }, new[] { P("crossbow", 3, 3), P("archer", 2, 3) });

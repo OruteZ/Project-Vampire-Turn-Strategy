@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace VampireSpawn.Core
 {
-    public enum SelectMode { Move, Attack, Mend, Trap, Lamp, Mound }
+    public enum SelectMode { Move, StrikeAlly, Mend, Trap, Lamp, Mound }
 
     public enum Mark { Deploy, Move, Atk, Exec, Sel, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
 
@@ -39,7 +39,7 @@ namespace VampireSpawn.Core
         public BattleSession(Battle battle)
         {
             Battle = battle;
-            DeployType = battle.Stage.Units[0];
+            DeployType = battle.Kinds[0];
         }
 
         public Unit SelectedUnit => Selected is int id ? Battle.Find(id) : null;
@@ -88,7 +88,7 @@ namespace VampireSpawn.Core
             return Nothing;
         }
 
-        // docs/ui/battle-hud.md 3-4 5 (#180): the right button does what the selected ally's mode says. Units are struck only in attack mode, so allies are not hit by mistake.
+        // docs/ui/battle-hud.md 3-4 5 (#180): the right button does what the clicked thing calls for. Allies are struck only in strike-ally mode, so they are not hit by mistake.
         public CommandResult Order(Hex h)
         {
             Flash = default;
@@ -100,11 +100,11 @@ namespace VampireSpawn.Core
             Mode = SelectMode.Move;
             switch (mode)
             {
-                case SelectMode.Attack:
-                    if (u != null && u.Side == Side.Enemy && !u.Asleep && Battle.InRange(sel, sel.Pos, u.Pos)) return After(Battle.Attack(sel.Id, u.Id));
+                case SelectMode.StrikeAlly:
                     if (CanStrikeAlly(sel, u)) return After(Battle.Execute(sel.Id, u.Id));
+                    if (u != null && u.Side == Side.Enemy) return Strike(sel, u);
                     if (Battle.CanUse(sel, h)) return After(Battle.Use(sel.Id, h));
-                    Mode = SelectMode.Attack;
+                    Mode = SelectMode.StrikeAlly;
                     return Nothing;
                 case SelectMode.Mend: return Battle.CanMend(sel, u) ? After(Battle.Mend(sel.Id, u.Id)) : Nothing;
                 case SelectMode.Trap: return Battle.CanTrap(sel, h) ? After(Battle.SetTrap(sel.Id, h)) : Nothing;
@@ -115,8 +115,15 @@ namespace VampireSpawn.Core
             if (Battle.CanUse(sel, h)) return After(Battle.Use(sel.Id, h));
             if (Battle.CanSwap(sel, u)) return After(Battle.Swap(sel.Id, u.Id));
             if (!sel.Moved && u == null && co == null && Battle.Reach(sel).ContainsKey(h)) return After(Battle.Move(sel.Id, h));
-            if (u != null && u.Side == Side.Enemy) Flash = new Message("hint.needAttack");
+            if (u != null && u.Side == Side.Enemy) return Strike(sel, u);
             return Nothing;
+        }
+
+        CommandResult Strike(Unit sel, Unit foe)
+        {
+            var r = Battle.Attack(sel.Id, foe.Id);
+            if (!r.Ok) Flash = r.Reason;
+            return After(r);
         }
 
         // docs/systems/spawn.md 2: an ally attack is the same blow as on an enemy. Not oneself, not the escort, never by the escort.
@@ -134,7 +141,7 @@ namespace VampireSpawn.Core
 
         public void Toggle(SelectMode mode)
         {
-            if (mode == SelectMode.Attack && SelectedUnit?.Role == Role.Escort) return;
+            if (mode == SelectMode.StrikeAlly && SelectedUnit?.Role == Role.Escort) return;
             Flash = default;
             Mode = Mode == mode ? SelectMode.Move : mode;
         }
@@ -207,7 +214,7 @@ namespace VampireSpawn.Core
             }
             var sel = SelectedUnit;
             if (sel == null) return new Message("hint.select");
-            if (Mode == SelectMode.Attack) return new Message("hint.attackMode");
+            if (Mode == SelectMode.StrikeAlly) return new Message("hint.attackMode");
             if (Mode == SelectMode.Mend) return new Message("hint.mend");
             if (Mode == SelectMode.Trap) return new Message("hint.trap");
             if (Mode == SelectMode.Lamp) return new Message("hint.lamp");
@@ -231,7 +238,7 @@ namespace VampireSpawn.Core
             {
                 if (!sel.Acted)
                 {
-                    if (Mode == SelectMode.Attack)
+                    if (Mode == SelectMode.StrikeAlly)
                     {
                         o.AddRange(b.Enemies.Where(e => !e.Asleep && b.InRange(sel, sel.Pos, e.Pos)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
                         o.AddRange(b.Allies.Where(a => CanStrikeAlly(sel, a)).Select(a => new MarkedHex(Mark.Exec, a.Pos)));
@@ -264,7 +271,7 @@ namespace VampireSpawn.Core
         public (Hex From, Hex To, AimBlock Why, Hex? Wall)? AimAt(Hex? hover)
         {
             var sel = SelectedUnit;
-            if (!(hover is Hex h) || sel == null || sel.Rng < 2 || sel.Acted || Mode != SelectMode.Attack || Battle.Phase != Phase.Player) return null;
+            if (!(hover is Hex h) || sel == null || sel.Rng < 2 || sel.Acted || (Mode != SelectMode.Move && Mode != SelectMode.StrikeAlly) || Battle.Phase != Phase.Player) return null;
             var t = Battle.UnitAt(h);
             if (t == null || t.Side != Side.Enemy) return null;
             if (t.Asleep) return (sel.Pos, h, AimBlock.Asleep, null);
@@ -288,7 +295,7 @@ namespace VampireSpawn.Core
         public IEnumerable<Hex> RangeCells()
         {
             var sel = SelectedUnit;
-            if (sel == null || sel.Rng < 2 || sel.Acted || (Mode != SelectMode.Move && Mode != SelectMode.Attack) || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
+            if (sel == null || sel.Rng < 2 || sel.Acted || (Mode != SelectMode.Move && Mode != SelectMode.StrikeAlly) || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
             return Battle.Board.Cells.Where(h => Hex.Distance(sel.Pos, h) <= Battle.Range(sel, sel.Pos));
         }
 

@@ -74,7 +74,7 @@ namespace VampireSpawn.Tests
             grouped["Group"] = "g";
             enemies.Add(grouped);
             L(s["Sample"]).Add(Spot("hunter", 0, 1));
-            L(s["Units"]).Add("dragoon");
+            s["Units"] = new List<object> { "dragoon" };
             var ups = L(t["Upgrades"]);
             D(ups[0])["Id"] = D(ups[1])["Id"];
             var problems = string.Join("\n", GameDataJson.Read(t).Validate());
@@ -84,6 +84,7 @@ namespace VampireSpawn.Tests
             StringAssert.Contains("없는 병종 dragoon", problems);
             StringAssert.Contains("배치 구역 밖", problems);
             StringAssert.Contains("쓸 수 없는 병종", problems);
+            StringAssert.Contains("원정 장은 출전 병종 목록(Units)을 두지 않는다", problems);
             StringAssert.Contains("강화 id", problems);
             StringAssert.Contains("묶음 g 의 skeleton 2,0 은(는) 경계가 아니다", problems);
         }

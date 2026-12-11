@@ -5,7 +5,9 @@ T = os.path.dirname(os.path.abspath(__file__))
 d = json.load(open(os.path.join(T, '..', '..', 'Assets', '_Project', 'Data', 'GameData.json'), encoding='utf8'))
 POP = {u['Key']: u['Pop'] for u in d['Types']}
 UPUNIT = {u['Id']: u['Unit'] for u in d['Upgrades']}
-STUNITS = {s['Id']: s['Units'] for s in d['Stages']}
+CAMP = [s['Id'] for s in d['Stages'] if s['Id'] not in ('demo', 'intro', 'trial')]
+# A campaign stage fields every type unlocked by its number (docs/content/units.md 1-2); the others keep their own list.
+STUNITS = {s['Id']: s.get('Units') or [u['Key'] for u in d['Types'] if 1 <= u['UnlockAt'] <= CAMP.index(s['Id']) + 1] for s in d['Stages']}
 rows = []
 for tag in sys.argv[1:]:
     for l in open(os.path.join(T, 'scratch', tag + '.tsv'), encoding='utf8'):

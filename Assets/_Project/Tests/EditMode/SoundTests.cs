@@ -27,7 +27,7 @@ namespace VampireSpawn.Tests
             Assert.AreSame(s.mend, BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Heal, default)));
             Assert.AreSame(s.execute, BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Execute, default)));
             Assert.AreSame(s.bury, BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Bury, default)));
-            Assert.AreSame(s.drain, BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Drain, default)));
+            Assert.IsNull(BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Drain, default)));
             Assert.AreSame(s.drainFailed, BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.DrainFailed, default)));
             Assert.IsNull(BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Damage, default)));
             Assert.IsNull(BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Feed, default)));

@@ -8,7 +8,7 @@ description: How Unity Editor checks are handed to the one 확인 담당 (verify
 사용자 결정 2026-12-02: Unity 에디터 확인은 "에디터 UI 스윕 확인" 세션 하나가 맡고, 다른 세션은 요청서를 넣고 결과와 증명 스크린샷을 받는다. 기획: `docs/_temp/verify-desk/index.html`.
 
 - 큐·증거 자리: 메인 트리 `verify-artifacts/_desk/` (git 밖). 모든 트리에서 같은 절대경로로 쓴다
-- `_desk/OWNER` 에 담당 세션 id 가 있으면 훅이 다른 세션의 에디터 명령(`vu.sh`, `sweep.sh`, `unity ... command`, 에디터를 쓰는 tools 스크립트)을 막는다. `OWNER` 를 지우면 예전 방식(각자 vu.sh)으로 돌아간다. 매일 빌드(`tools/build/build.sh`)는 막지 않는다
+- 훅이 `_desk/OWNER` 의 담당 세션 말고는 에디터 명령(`vu.sh`, `sweep.sh`, `unity ... command`, 에디터를 쓰는 tools 스크립트)을 막는다. `OWNER` 가 없으면 아무 세션도 못 쓴다: 직접 켜거나 스스로 `desk-claim` 하지 않고 요청서를 써 둔 채 사용자에게 알린다 (사용자 결정 2026-12-11). 내가 띄운 에디터를 끄는 `vu.sh close`·`cleanup` 과 매일 빌드(`tools/build/build.sh`)는 막지 않는다
 - 퀄리티 판단(보기 좋은가)은 여전히 사용자 몫이다. 담당은 "돌아가는가"의 증명까지 낸다 (topic-issue 4절)
 
 ## 요청 세션
@@ -16,7 +16,7 @@ description: How Unity Editor checks are handed to the one 확인 담당 (verify
 1. 확인할 커밋을 push 한다. 원격에 없는 커밋은 반려된다
 2. `_desk/<주제>-<차수>/request.md` 를 쓴다(아래 틀). 준비 스크립트(`.cs` 등)는 같은 폴더에 둔다. 차수는 그 주제에서 1부터
 3. 담당 세션에 한 줄: `[확인 요청] 174-2 <request.md 절대경로>`. 담당의 id 는 `ListAgents` 나 `list_sessions` 에서 "에디터 UI 스윕 확인"
-4. 기다리는 동안 에디터 없는 일을 한다. 주제 흐름엔 `구현: 검증 (확인 요청 174-2)`. 담당 세션이 목록에 없거나 알림이 전달되지 않거나 답이 없으면, 하염없이 기다리지 말고 사용자에게 "확인 담당 세션 응답 없음(_desk/OWNER)" 이라고 알린다. 사용자가 새 담당을 세우거나 OWNER 를 지운다
+4. 기다리는 동안 에디터 없는 일을 한다. 주제 흐름엔 `구현: 검증 (확인 요청 174-2)`. 담당 세션이 목록에 없거나 알림이 전달되지 않거나 답이 없으면, 하염없이 기다리지 말고 사용자에게 "확인 담당 세션 응답 없음(_desk/OWNER)" 이라고 알린다. 사용자가 새 담당을 세운다
 5. 회신 `[확인 결과] 174-2 …` 가 오면 `result.md` 를 읽고 단계를 체크한다. `changes.patch` 가 있으면 내 트리에 apply 해서 내가 커밋한다. 사용자 보고에 쓸 그림은 그 폴더에서 가져다 쓴다
 - 고친 커밋을 다시 확인받을 땐 같은 파일을 덮어쓰지 않고 새 차수(`174-3`, `supersedes: 174-2`)를 넣는다
 - 담당이 아직 `claim` 하지 않은 요청은 `withdrawn` 빈 파일로 취소한다
