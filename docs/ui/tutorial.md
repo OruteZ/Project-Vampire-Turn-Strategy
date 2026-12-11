@@ -1,77 +1,377 @@
-# 튜토리얼: 맥락 안내와 서장
+# 튜토리얼: 안내 창과 서장
 
-> 출처: docs/design/overview.md, combat.md, vampire.md, ui.md, campaign.md (커밋 40bcaae). 이슈 #164 (제안서 안 B + 짧은 서장)
-> 함께 보는 기획서: docs/ui/rule-cards.md (장별 규칙 카드), docs/ui/battle-hud.md (규칙 요약 창 6-1, 메뉴 6-3, 결과 창 5), docs/ui/settings.md, docs/content/stages.md (서장 지도)
-> 목적: 처음 하는 플레이어가 조작과 핵심 규칙을 실제로 그 일이 벌어지는 순간에 배운다. 수는 플레이어가 둔다 (combat.md "거의 모든 턴에 깊은 생각"). 입력을 잠그거나 대본대로 끌고 가지 않는다.
+> 출처: docs/design/overview.md, combat.md, vampire.md, ui.md, campaign.md (커밋 40bcaae8). 이슈 #192 (앞 판 #164: 왼쪽 안내 카드 + 서장)
+> 함께 보는 기획서: docs/ui/battle-hud.md (조작 3-4·6, 규칙 요약 6-1, 확인 창 6-6), docs/ui/rule-cards.md (장별 규칙 카드), docs/ui/settings.md, docs/content/stages.md (서장 지도), docs/systems/full-moon.md, docs/systems/props.md
+> 스타일: docs/art/ui-style.md (6 버튼, 11-5 구분선, 14-3 번호 배지, 15 고정 크기, 16 화면 배치)
+> 목적: 처음 하는 플레이어가 행동 하나하나를 그 일이 처음 벌어지는 순간에 배운다. 그 순간 화면 가운데에 실제 플레이 예시 영상과 번호 붙은 안내를 띄우고, 창을 닫은 뒤에도 그 일을 해낼 때까지 "지금 할 일" 을 HUD 에 남긴다. 수는 플레이어가 둔다. 대본으로 끌고 가거나 배울 행동만 누르게 잠그지 않는다.
 
 ## 요구사항
 
-### 1. 맥락 안내
+### 1. 언제 뜨는가
 
-1. 캠페인 전투(서장 포함)에서 아래 표의 **순간**이 처음 오면 안내 카드 하나를 띄운다. 데모 전투에는 없다.
-2. 한 번에 하나만 뜬다. 여러 순간이 겹치면 표의 위 줄이 먼저다.
-3. 뜬 안내는 바로 본 것으로 캠페인 저장(`seen`, id `guide:<이름>`)에 남는다. 다시 뜨지 않는다. 진행 초기화는 이 기록도 지운다.
-4. 안내는 게임을 막지 않는다. 떠 있는 동안에도 모든 조작이 그대로 된다.
-5. 사라지는 때: 그 순간이 끝났을 때(표의 조건이 거짓), 카드를 눌렀을 때. 사라지면 지금 조건이 맞는 다음 안내가 뜬다.
-6. 뜨지 않는 동안: 적 턴 재생 중, 규칙 카드·규칙 요약·메뉴·결과·유닛 상세 창이 열려 있을 때. 닫히면 다시 본다.
+1. 캠페인 전투(서장 포함)에서 설정의 안내(8절)가 켜져 있을 때만 본다. 데모 전투에는 없다.
+2. 2절 표의 **순간**이 처음 오면 그 순간의 **안내 창**(3절)을 띄운다. 창은 한 번에 하나다. 여러 순간이 함께 맞으면 표의 위 줄이 먼저다.
+3. **조용한 때에만 뜬다.** 아래가 모두 참일 때 본다. 하나라도 거짓이면 참이 될 때까지 기다린다.
+   - 배치 단계(첫 배치·증원 배치) 또는 아군 턴이다. 적 턴 재생 중이 아니다. 전투가 끝나지 않았다.
+   - 다른 창이 없다: 규칙 카드, 규칙 요약, 메뉴, 저장·불러오기, 설정, 확인 창, 유닛 상세, 결과.
+   - 연출이 없다: 유닛 이동·공격·쓰러짐 재생, 카메라 연출, 턴·증원 배너, 배치 끌기 중.
+4. **잇달아 뜨지 않는다.** 안내 창을 닫은 뒤 다음 안내 창은 아래 둘 중 하나가 있은 뒤에 뜬다.
+   - 플레이어의 **게임 행동** 하나. 배치 단계: 놓기·옮기기·회수. 아군 턴: 이동, 자리 교환, 공격, 아군 공격, 기술(치료·함정·수습·등불·흙더미), 타일 요소 쓰기, 대기, 턴 종료.
+   - 새 단계의 시작: 전투 개시, 아군 턴 시작, 증원 배치 시작.
+   - 고르기, 호버, 카메라, 창 열고 닫기는 게임 행동이 아니다.
+5. 배치 단계가 열릴 때 규칙 카드(rule-cards.md)가 있으면 카드가 먼저다. 마지막 카드를 닫으면 바로 안내 창을 본다(4 의 기다림 없음).
+6. 뜰 차례가 오기 전에 조건이 거짓이 되면 그 창은 뜨지 않고, 다음에 조건이 참이 될 때 다시 본다.
+7. **본 것으로 치는 때: 창을 닫았을 때**(3-3 의 닫는 입력). 캠페인 저장 `seen` 에 id `howto:<id>` 로 남고 다시 저절로 뜨지 않는다. 창이 떠 있는 채로 전투를 떠나면(게임 종료 등) 본 것이 아니다. 진행 초기화는 이 기록도 지운다.
+8. **규칙 카드와 겹치는 것.** 아래 안내 창을 닫으면 짝인 규칙 카드 id 도 `seen` 에 넣는다. 그래서 서장에서 배운 규칙은 1장 배치 때 카드로 다시 뜨지 않는다. 카드를 먼저 본 플레이어(서장을 건너뜀)에게는 안내 창이 그대로 뜬다(카드는 규칙, 창은 하는 법과 영상).
 
-| 순서 | id | 순간 (조건) | 가리키는 칸 | 글 |
+| 안내 창 | 같이 본 것으로 치는 규칙 카드 |
+|---|---|
+| `corpse` | `rule:turn` (변이) |
+| `light` | `rule:light` (빛) |
+| `moon` | `rule:moon` (달) |
+
+9. 옛 `guide:<id>` 기록(#164 의 왼쪽 카드)은 읽지 않는다. 옛 저장에서도 안내 창은 처음부터 뜬다. 서장 기록 `intro` 는 그대로 쓴다.
+
+### 2. 순간 표
+
+- "뜨는 조건" 이 참이고 아직 안 본 순간이 후보다. 2번부터는 아군 턴에만 본다(1·2번은 배치 단계).
+- "글이 끝나는 때" 는 늘 보이는 안내 글(4절)이 사라지는 때다. 적힌 일이 없어도 그 단계(배치 단계, 그 아군 턴)가 끝나면 사라진다.
+- "가리키는 칸" 이 있으면 글이 떠 있는 동안 그 칸에 맥박 고리(4-5).
+- 고른 아군 = 선택된 아군. 쓸 수 있다 = 행동 바의 그 칸이 흐리지 않다(battle-hud.md 3-4 3).
+
+| 순서 | id | 뜨는 조건 | 글이 끝나는 때 | 가리키는 칸 |
 |---|---|---|---|---|
-| 1 | `place` | 배치 단계 (증원 배치 제외) | | 새 글 |
-| 2 | `select` | 아군 턴, 고른 아군 없음, 행동 안 한 아군 있음 | | 새 글 |
-| 3 | `move` | 고른 아군이 아직 이동·행동 안 함 | | 새 글 |
-| 4 | `attack` | 고른 아군의 공격 범위에 적이 있음 | | 새 글 |
-| 5 | `end` | 행동한 아군이 있고, 고른 아군이 없거나 이미 행동함 | | 새 글 |
-| 6 | `corpse` | 시신이 있음 | 그 시신 | 규칙 요약 "시신" |
-| 7 | `spawn` | 스폰이 있음 | 그 스폰 | 규칙 요약 "스폰" |
-| 8 | `moon` | 뱀파이어가 있는 장에서 달이 1 이상 | | 규칙 요약 "달" |
-| 9 | `wake` | 뱀파이어가 관에서 나옴 | 뱀파이어 | 규칙 요약 "관" |
-| 10 | `target` | 보름달 표적이 있고 안전하지 않음 | 표적 | 규칙 요약 "보름달 표적" |
-| 11 | `light` | 보름달 표적이 있고 안전하지 않음 (`target` 다음) | | 규칙 요약 "빛" |
-| 12 | `exec` | 이 전투에서 흡혈을 한 번 당한 뒤, 보름달 표적이 있고 안전하지 않음 | 표적 | 규칙 요약 "아군 공격" |
+| 1 | `place` | 첫 배치 단계 (증원 배치 아님) | 전투 개시 | |
+| 2 | `reinforce` | 증원 배치 단계 (reinforce.md 2) | 배치 완료 | |
+| 3 | `move` | 아직 이동도 행동도 안 한 아군이 있다 | 아군 하나가 이동하거나 자리를 바꿈 | |
+| 4 | `shoot` | 고른 아군의 사거리가 2 이상이고 아직 행동하지 않았다 | 원거리 아군이 적을 공격함 | |
+| 5 | `attack` | 고른 아군이 행동하지 않았고, 지금 칠 수 있는 깨어 있는 적이 있다 | 아군이 적을 공격함 | |
+| 6 | `target` | 보름달 표적이 찍혀 있고 살아 있다 | 아군 턴이 끝남 | 표적 |
+| 7 | `exec` | 6 과 같다 (`target` 다음) | 아군 공격을 함 | 표적 |
+| 8 | `light` | 뱀파이어가 깨어 있고, 달이 가득 찼고, 표적이 없다 (달 아래 "다음 턴 표적 지정") | 아군 턴이 끝남 | |
+| 9 | `wake` | 뱀파이어가 관에서 나와 있다 | 뱀파이어가 피해를 입음 | 뱀파이어 |
+| 10 | `corpse` | 판에 시신이 있다 | 그 시신이 일어나거나 수습됨 | 그 시신 |
+| 11 | `spawn` | 판에 스폰이 있다 | 그 스폰이 쓰러짐 | 그 스폰 |
+| 12 | `moon` | 뱀파이어가 있는 장이고 달이 1 이상 | 아군 턴이 끝남 | |
+| 13 | `end` | 이번 턴에 이동하거나 행동한 아군이 있고, 고른 아군이 없거나 고른 아군이 할 일을 마쳤다 | 턴 종료 | |
+| 14 | `look` | 2턴 이상이고 깨어 있는 적이 있다 | Alt 를 누름 | |
+| 15 | `camera` | 긴 판이다 (세로 12줄 초과, battle-camera.md 1) | 휠·Q·E·휠 클릭 끌기·WASD·방향키·R 중 하나를 씀 | |
+| 16 | `brazier` | 고른 아군이 지금 불을 붙일 수 있는 화로가 있다 | 화로에 불이 붙음 | 그 화로 |
+| 17 | `tower` | 고른 아군의 사거리가 2 이상이고 그 아군의 이동 칸에 망루가 있다 | 원거리 아군이 망루에 섬 | 그 망루 |
+| 18 | `rock` | 고른 아군이 지금 밀 수 있는 바위가 있다 | 바위를 밈 | 그 바위 |
+| 19 | `fence` | 고른 아군이 지금 부술 수 있는 방책이 있다 | 방책을 부숨 | 그 방책 |
+| 20 | `barrel` | 고른 아군이 지금 칠 수 있는 기름통이 있다 | 기름통이 터짐 | 그 기름통 |
+| 21 | `bury` | 고른 아군의 수습 칸을 쓸 수 있다 | 수습함 | 그 시신 |
+| 22 | `mound` | 고른 아군의 흙더미 칸을 쓸 수 있다 | 흙더미를 쌓음 | |
+| 23 | `trap` | 고른 아군의 함정 칸을 쓸 수 있다 | 함정을 깖 | |
+| 24 | `mend` | 고른 아군의 치료 칸을 쓸 수 있고 다친 다른 아군이 있다 | 치료함 | |
+| 25 | `lamp` | 고른 아군의 등불 칸을 쓸 수 있다 | 등불을 놓음 | |
 
-- 2~12 는 아군 턴에만 본다.
-- 규칙 안내(6~12)는 규칙 요약 창의 그 용어 이름·아이콘·색·설명을 그대로 쓴다 (battle-hud.md 6-1). 규칙이 바뀌면 용어 글만 고치면 된다.
-- 배치 단계는 예시 편성이 놓인 채 시작한다(지금 동작). 그래서 배치 안내는 하나다.
-- 새 글: 키 `guide.<id>` (이름), `guide.<id>.desc` (한 문장). id 는 `place`, `select`, `move`, `attack`, `end`. 값은 `Assets/_Project/Localization/Tables/Text_*.asset`.
+- 뒤 장에서 처음 나오는 행동(16~25)은 장 목록이 아니라 이 조건으로 뜬다. 그 장에서 처음 쓸 수 있게 되는 때가 곧 그 순간이다. 다시 하는 장이든 처음 장이든 같다.
+- 저절로 듣는 기술(방패벽·도발·관통·비산·처형·낙인 등), 목표 종류(방어전·호위), 새 적은 규칙 카드가 맡는다(rule-cards.md 2). 문·밟는 칸·거친 땅·벽·틈은 칸 정보 카드가 맡는다(battle-hud.md 3-10).
 
-### 2. 안내 카드
+### 3. 안내 창
 
-1. 자리: 왼쪽, 전투 목표 칸 아래 (전투 HUD 좌표 left 24, top 340, 폭 640). 보드 위에는 글을 두지 않는다 (docs/areas/ui.md #24).
-2. 안: 규칙 요약 창의 용어 줄 꼴(아이콘 + 굵은 이름 + 한 문장), 칸 정보 카드와 같은 글 크기. 틀 `light` 색. 줄 오른쪽 끝에 작은 ✕.
-3. 카드 어디든 누르면 닫힌다. 단축키는 없다.
-4. 가리키는 칸이 있으면 그 칸에 `light` 색 고리가 맥박친다 (칸을 따라간다). 글자는 없다.
+#### 3-1. 모양과 자리
 
-### 3. 서장
+화면 px (1920×1080 기준). 전투 HUD 크기 설정을 따르지 않고 늘 이 크기다. 전투 스타일시트에서는 HUD 배율로 나눈 값으로 둔다(확인 창과 같다, ui-style.md 6 확인 창 1). 1080p 보다 큰 화면의 0.8 배(ui-style.md 15-1 2-1)는 그대로 듣는다.
+
+1. **막:** 화면 전체 `bg.night` 85% (전투 창들과 같다). HUD 와 보드가 그 뒤에 흐리게 보인다. 막 위에 틀 없이 아래 것들을 놓는다.
+2. **세로 묶음:** 폭 960, 화면 가운데 한 점 앵커, 높이는 내용대로이고 위아래 가운데. 위에서부터:
+
+| 요소 | 크기·모양 | 다음 요소까지 |
+|---|---|---|
+| 영상 칸 | 864×486 (16:9), 모서리 둥글기 16, 테두리 3 `ally.dim`, 안 `bg.night`. 영상(5절)이 칸을 채운다 | 28 |
+| 제목 | Hahmlet Bold 40px `text.1`, 가운데, 한 줄 | 12 |
+| 구분선 | `Component_DarkFantasyMenus_Section_Break` 600×24, 가운데 | 16 |
+| 번호 줄 1~3 | 폭 800 묶음, 가운데. 줄마다 왼쪽 번호 배지(`Frame_Ring_01` 지름 36, 숫자 22px Bold `text.1`, ui-style.md 14-3) + 사이 14 + 글. 글은 Hahmlet Medium 28px `text.1`, 줄 간격 1.35, 왼쪽 맞춤, 두 줄까지 접는다. 줄 사이 10 | 28 |
+| 확인 버튼 | `btn.primary` 300×72, 글 `howto.ok` 30px Bold `text.1`, 안쪽 오른쪽 아래 단축키 칸 "Space" | |
+
+3. 가장 큰 때(영상 + 두 줄로 접힌 번호 줄 셋) 높이 968 이라 1080 의 안전 여백 24 안에 든다. 6개 화면비 모두 캔버스 높이가 1080 이상(ui-style.md 15-1 3)이라 화면 밖으로 나가지 않는다.
+4. 영상이 없는 순간은 영상 칸과 그 아래 28 을 빼고 제목부터 위아래 가운데에 놓는다.
+5. 글 속의 강조와 키·마우스 그림은 6-1 의 표기대로 그린다.
+6. 이 창은 ui-style.md 16-2 의 "가운데 UI 는 특정한 순간만" 에 드는 순간 창이다(규칙 카드·결과 창과 같다). 그래서 16-1 2 의 30% 셈에서 빠진다. 문장을 쓰는 것도 규칙 요약 창처럼 14-1 1 의 예외다.
+
+#### 3-2. 떠 있는 동안
+
+1. 게임 입력을 모두 받지 않는다: 보드 클릭·호버, 숫자 키, Space(턴 종료·전투 개시), I, Alt, F, F5, F8, 카메라(휠·Q·E·휠 클릭·WASD·방향키·R), 메뉴 버튼. 규칙 카드 창과 같은 방식이다.
+2. 저절로 뜬 창은 처음 **1.0초** 동안 닫히지 않는다. 확인 버튼은 비활성 모양(ui-style.md 6 상태)이고 닫는 키도 듣지 않는다. 1.0초가 지나면 버튼이 기본 상태가 된다. 4절의 글을 눌러 다시 연 창에는 이 기다림이 없다.
+3. 창이 뜰 때 이미 눌려 있던 키는 누름이 아니다(`KeyEdges`, rule-cards.md 4).
+
+#### 3-3. 닫기
+
+| 입력 | 동작 |
+|---|---|
+| 확인 버튼 클릭, Space, Enter, Esc | 창을 닫는다. 본 것으로 친다(1-7). 4절의 글이 남는다 |
+| 막 클릭 | 아무 일도 없다 |
+
+- 창을 닫은 그 키 누름은 게임에 넘기지 않는다. 창을 닫은 Space 가 턴 종료나 전투 개시가 되지 않는다.
+
+### 4. 늘 보이는 안내 글
+
+판 px (전투 HUD 좌표, HUD 크기 설정을 따른다).
+
+1. 안내 창을 닫으면 그 순간의 `howto.<id>.now` 한 줄을 HUD 에 남긴다. 2절의 "글이 끝나는 때" 에 사라진다.
+2. 한 번에 하나다. 새 안내 창을 닫으면 그 글이 앞 글을 바꾼다. 앞 글은 돌아오지 않는다.
+3. **자리:** 왼쪽, 폭 640. 아군 턴에는 목표 칸(battle-hud.md 3-9) 아래 끝에서 16 아래, 배치 단계(첫 배치·증원 배치)에는 장 제목(battle-hud.md 2-1) 아래 끝에서 16 아래. 왼쪽은 화면 왼쪽 끝에서 24. 글이 떠 있는 동안 편성 패널은 이 글 아래 끝 + 16 까지만 자라고 넘치면 목록이 스크롤한다(지금은 위 96 까지).
+4. **모양:** 바탕 `bg.panelDeep` 85%, 테두리 2 `ally.dim`, 모서리 둥글기 8, 안쪽 여백 14·20. 왼쪽에 다시 보기 그림 44 `ally`(`UI/Guide/replay.svg`: 원 안 오른쪽 세모, 단색), 사이 16, 글 33px Hahmlet Medium `text.1`, 두 줄까지. 강조·키 그림은 6-1.
+5. **가리키는 칸:** 2절 표에 칸이 있으면 글이 떠 있는 동안 그 칸에 맥박 고리를 그린다(지름 150, 테두리 5 `#e3a84b`, 1.2초 주기, 칸을 따라간다. #164 의 고리 그대로). 글자는 없다.
+6. **누르면:** 그 순간의 안내 창을 다시 연다(3-2 2 의 1.0초 없음). 닫아도 `seen` 은 바뀌지 않고 글은 그대로 남는다. 호버하면 테두리 `ally`, 0.5초 뒤 툴팁 `howto.again`.
+7. 적 턴 재생 중, 결과가 난 뒤에는 없다. 설정에서 안내를 끄면 바로 사라진다. 다시 하기·불러오기 뒤에도 없다(창 상태는 저장하지 않는다).
+
+### 5. 예시 영상
+
+#### 5-1. 공통
+
+1. 순간 하나에 영상 하나. id 는 순간 id 와 같다. 소리 없음, 4~8초, 끝없이 되풀이. 마지막 장면을 0.6초 멈춘 뒤 0.2초에 첫 장면으로 넘어간다.
+2. 실제 게임 화면을 도구가 아래 콘티(5-2)의 대본대로 돌려 녹화한다. 1920×1080 화면을 HUD 째 찍고 16:9 로 줄인다. 카메라는 콘티의 칸들이 화면 가운데 절반에 들게 당긴다. 적 턴이 들어가는 영상은 배속 ×2 로 찍는다.
+3. 아트·규칙·조작이 바뀌면 다시 찍는다. 재생 방식(파일 영상인지 등)은 구현이 정한다. 이 절은 무엇이 보이는지만 정한다.
+4. **커서:** 흰 화살표 커서를 화면 높이의 5% 크기로 그린다.
+5. **클릭 표시:** 누른 자리에 `text.1` 고리가 0.3초 동안 지름 0 → 64 로 퍼진다. 왼쪽·오른쪽은 고리로 가르지 않고 마우스 그림으로 가른다.
+6. **마우스 그림:** 영상 오른쪽 아래(가장자리에서 4%)에 지름 = 영상 높이의 22% 인 원(`bg.night` 70%) 안에 마우스 그림. 누르는 동안(최소 0.4초) 그 버튼을 `moon` 으로 채운다. 휠은 휠 칸에 위아래 화살표, 휠 클릭 끌기는 휠 칸을 채우고 좌우 화살표. 마우스를 쓰지 않는 영상에는 없다.
+7. **키 표시:** 키를 누르는 동안(최소 0.5초) 마우스 그림 왼쪽에 키 그림(6-1 의 키 칸 모양, 높이 = 영상 높이의 11%). 마우스 그림이 없으면 그 자리에.
+
+#### 5-2. 콘티
+
+서장 지도(GameData `intro`, 7×7)의 칸은 (열, 행)이다: 배치 구역 행 5 의 열 1~5·행 6 의 열 2~4, 화톳불 (3,4), 관 속 뱀파이어 (3,0), 시신 (3,1), 스켈레톤 (3,2). 예시 편성은 창병 (2,5)·(4,5)·(3,6), 궁수 (1,5)·(5,5) 이고 인구가 가득 차 있다. 다른 장은 그 장의 지도에서 콘티에 맞는 자리를 도구가 고른다.
+
+| id | 판 | 일어나는 일 (초) | 입력 표시 |
+|---|---|---|---|
+| `place` | 서장 배치, 예시 편성 | 0~1.5 창병 (3,6)을 [RMB], 사라짐(회수). 1.5~3 편성의 궁수 줄 [LMB], (3,6) [LMB], 궁수가 섬. 3~5 창병 (2,5)를 (2,6)으로 끌어 옮김. 5~6.5 Space, 전투 개시 원이 눌림 | 마우스, 끌기는 왼쪽 버튼을 누른 채, 끝에 키 Space |
+| `reinforce` | 1장, 증원 배치 단계(`camp`) | 0~2 편성 줄 [LMB], 파란 증원 칸 [LMB], 아군이 섬. 2~4 한 번 더. 인구 숫자가 오름. 4~6 Space, 배치 완료 원이 눌리고 새 아군에 행동 남음 표시 | 마우스, 키 Space |
+| `move` | 서장 1턴 | 0~1.5 창병 (2,5) [LMB], 파란 칸이 보임. 1.5~3 (2,3)에 커서, 걸어갈 길 선. 3~4.5 [RMB], 걸어감. 4.5~7 창병 (3,6) [LMB], 곁의 아군 [RMB], 둘이 자리를 바꿈(docs/systems/turn.md 1) | 마우스 |
+| `shoot` | 서장 2턴, 궁수 (1,5), 스켈레톤 (1,3) | 0~1.5 궁수 [LMB], 붉은 점선 사거리. 1.5~3 스켈레톤에 커서, 조준 화살표와 피해 미리 보기. 3~5 [RMB], 화살이 날아가 맞음 | 마우스 |
+| `attack` | 서장 1턴, 창병 (3,3)이 스켈레톤 (3,2) 곁 | 0~1.5 창병 [LMB], 스켈레톤이 붉게. 1.5~3 커서를 올려 피해 미리 보기. 3~5 [RMB], 쳐서 쓰러뜨림, 달 게이지 0 → 1 | 마우스 |
+| `target` | 서장, 달 4, 뱀파이어 깨어 있음, 창병 (5,3)이 빛 밖, 나머지는 화톳불 둘레 | 0~3 적 차례: 뱀파이어가 움직이고 (5,3)에 붉은 점선 표적 선. 3~4 아군 턴 배너. 4~7 다음 적 차례: 뱀파이어가 표적을 물고, 시신이 남고, 게이지가 0 | 없음 |
+| `exec` | 서장, 표적 선이 창병 (5,3)에, 궁수 (5,5) | 0~1.5 궁수 [LMB]. 1.5~2.5 키 2, 2 칸이 켜지고 표적 칸이 `enemy` 점선. 2.5~4.5 표적 [RMB], 쓰러지고 시신 없음, 표적 선이 사라짐. 4.5~6.5 적 차례: 뱀파이어가 쉼(헛물기) | 마우스, 키 2 |
+| `light` | 서장, 달 4, 뱀파이어 깨어 있음, 표적 없음, 창병 (5,3)·(1,3)이 빛 밖 | 0~1.5 창병 (5,3) [LMB]. 1.5~3 화톳불 곁 (4,4) [RMB], 빛 칸으로 들어감. 3~6 적 차례: 표적 선이 빛 밖에 남은 (1,3)에 이어짐 | 마우스 |
+| `wake` | 서장, 달이 4 가 되는 적 차례 시작 | 0~2.5 관이 열리고 뱀파이어가 일어남. 2.5~3.5 아군 턴 배너. 3.5~6 뱀파이어에 커서, 오른쪽 아래 패널에 체력·이동 | 마우스(움직임만) |
+| `corpse` | 서장 1턴, 시신 (3,1) | 0~2 시신에 커서, 시신 패널(일어날 스폰의 수치). 2~3 턴 종료. 3~6 적 차례 시작: 시신이 스폰으로 일어남 | 마우스, 키 Space |
+| `spawn` | 서장 2턴, 스폰 (3,1)이 방금 일어남, 창병 (3,2) | 0~2 스폰에 커서, 패널의 방어 0. 2~3 창병 [LMB]. 3~5 스폰 [RMB], 쳐서 쓰러뜨림 | 마우스 |
+| `moon` | 서장, 달 0 | 0~2.5 창병이 스켈레톤을 쓰러뜨림, 게이지 0 → 1. 2.5~5.5 적 차례: 스켈레톤이 궁수를 쓰러뜨림, 게이지 1 → 2 | 마우스(공격 [RMB]) |
+| `end` | 서장 1턴, 모든 아군이 움직임 | 0~2 커서가 턴 종료 원으로, 배지 0. 2~3 [LMB]. 3~4.5 적 차례 배너. 4.5~6.5 키 F, 원 글자 "×2" | 마우스, 키 F |
+| `look` | 서장 2턴, 스켈레톤 셋 | 0~2 스켈레톤에 커서, 오른쪽 아래 패널. 2~4.5 Alt 를 누르는 동안 모든 적 머리 위에 이동력. 4.5~7 키 I, 유닛 상세 창이 열렸다 닫힘 | 마우스, 키 Alt·I |
+| `camera` | 1장 1턴 | 0~2 휠을 굴려 아군 쪽으로 당김. 2~3.5 Q 를 누른 채 돎. 3.5~5 휠 클릭 끌기로 돎. 5~6.5 W 를 누른 채 앞으로. 6.5~8 R, 아군 쪽 맞춤 시점 | 마우스, 키 Q·W·R |
+| `brazier` | 3장, 아군이 꺼진 화로 곁 | 0~1.5 아군 [LMB], 화로에 점선 테. 1.5~3.5 화로 [RMB], 불이 붙고 둘레에 빛 테두리 | 마우스 |
+| `tower` | 4장, 궁수, 이동 칸 안에 망루 | 0~1.5 궁수 [LMB], 붉은 점선 사거리. 1.5~3.5 망루 [RMB], 올라섬. 3.5~5.5 사거리 윤곽이 한 칸 넓어짐 | 마우스 |
+| `rock` | 5장, 아군이 바위 곁, 바위 앞 줄에 적 둘 | 0~1.5 아군 [LMB]. 1.5~5 바위 [RMB], 반대쪽으로 굴러 적 둘에 피해 4, 바위 칸이 길이 됨 | 마우스 |
+| `fence` | 6장, 아군이 방책에 닿는 자리 | 0~1.5 아군 [LMB]. 1.5~3.5 방책 [RMB], 부서져 길이 열림 | 마우스 |
+| `barrel` | 7장, 기름통 둘레에 적 셋, 궁수 | 0~1.5 궁수 [LMB]. 1.5~4.5 기름통 [RMB], 터져 둘레 적에게 피해 3 | 마우스 |
+| `bury` | 6장, 장의사 곁에 시신 | 0~1.5 장의사 [LMB], 4 칸이 밝음. 1.5~4 시신 [RMB], 시신이 묻혀 사라짐 | 마우스 |
+| `mound` | 6장, 장의사 곁에 빈 칸, 그 너머 적 | 0~1.5 장의사 [LMB]. 1.5~2.5 키 5. 2.5~4.5 빈 칸 [RMB], 흙더미가 섬, 딱지 3/3 → 2/3 | 마우스, 키 5 |
+| `trap` | 8장, 정찰병, 적이 오는 길 | 0~1.5 정찰병 [LMB]. 1.5~2.5 키 4. 2.5~4 곁의 빈 칸 [RMB], 함정. 4~7.5 적 차례: 적이 밟고 멈춰 피해 | 마우스, 키 4 |
+| `mend` | 10장, 성녀, 다친 아군 | 0~1.5 성녀 [LMB]. 1.5~2.5 키 4, 다친 아군에 `ally` 점선. 2.5~4 그 아군에 커서, 체력 줄에 "+{회복량}". 4~5.5 [RMB], 체력이 오름 | 마우스, 키 4 |
+| `lamp` | 11장, 등불지기, 어두운 길목 | 0~1.5 등불지기 [LMB]. 1.5~2.5 키 4. 2.5~5 곁의 칸 [RMB], 등불이 서고 둘레에 빛 테두리 | 마우스, 키 4 |
+
+### 6. 글
+
+#### 6-1. 표기
+
+1. **강조:** `<b>낱말</b>`. 지금 기술 설명 글(`skill.*.desc`)과 같은 표기다. 안내 창과 안내 글은 그 사이를 Bold + `ally` 로 그린다.
+2. **키·마우스 그림:** `[이름]`. 대괄호 안이 아래 넷이면 마우스 그림, 그 밖은 그 글자를 쓴 키 칸이다. 글 줄 안에 글자 높이에 맞춰 넣는다.
+
+| 표기 | 그림 |
+|---|---|
+| `[LMB]` | 마우스, 왼쪽 버튼 채움 (`UI/Guide/lmb.svg`) |
+| `[RMB]` | 마우스, 오른쪽 버튼 채움 (`UI/Guide/rmb.svg`) |
+| `[MMB]` | 마우스, 휠 채움 + 좌우 화살표 (`UI/Guide/mmb.svg`) |
+| `[WHEEL]` | 마우스, 휠 + 위아래 화살표 (`UI/Guide/wheel.svg`) |
+| 그 밖 (`[Space]`, `[2]`, `[Alt]`, `[WASD]` …) | 키 칸: 높이 = 글자 크기 × 1.2, 좌우 여백 8, 바탕 `bg.panelDeep`, 테두리 2 `line`, 둥글기 6, 글자 Bold `text.1` (글자 크기 × 0.72) |
+
+   - 마우스 그림은 흰 단색 SVG 에 채운 칸만 `ally` 로 물들인다(그러데이션 금지, docs/areas/ui.md SVG). 크기는 글자 높이 × 1.2.
+3. 숫자 자리 `{0}` 은 지금처럼 `string.Format` 이다. 대괄호와 겹치지 않는다.
+4. 한 줄(번호 줄 하나)은 창의 글 폭(750)에서 두 줄 안, 안내 글은 글 폭(540)에서 두 줄 안이어야 한다(9 검사).
+
+#### 6-2. 키
+
+- 순간마다 `howto.<id>.title`, `howto.<id>.1`, `.2`, `.3`, `.now`. 그 밖에 `howto.ok` (확인 버튼), `howto.again` (안내 글 툴팁).
+- 값은 `Assets/_Project/Localization/Tables/Text_*.asset`. 옛 키 `guide.<id>`·`guide.<id>.desc` (`place`·`select`·`move`·`attack`·`end`) 는 지운다.
+- `moon` 의 `{0}` = `Rules.MoonWake`.
+
+| 키 | 한국어 | English |
+|---|---|---|
+| `howto.ok` | 명심하겠다 | Understood |
+| `howto.again` | 누르면 다시 본다 | Click to watch again |
+| `howto.place.title` | 배치 | Deployment |
+| `howto.place.1` | 편성에서 <b>병종</b>을 고르고 빈 <b>배치 칸</b>을 [LMB] | Pick a <b>unit type</b> in the roster, then [LMB] an empty <b>deployment hex</b>. |
+| `howto.place.2` | 놓인 아군은 <b>끌어</b> 옮기고, [RMB]하면 <b>회수</b>한다 | <b>Drag</b> a placed ally to move it. [RMB] it to <b>recall</b> it. |
+| `howto.place.3` | 준비가 끝나면 <b>전투 개시</b> [Space] | When ready, <b>Begin Battle</b> [Space]. |
+| `howto.place.now` | 아군을 놓고 <b>전투 개시</b> [Space] | Deploy, then <b>Begin Battle</b> [Space] |
+| `howto.reinforce.title` | 증원 | Reinforcements |
+| `howto.reinforce.1` | <b>증원</b>이 왔다. 파란 칸에 새 아군을 놓는다 | <b>Reinforcements</b> have come. Place new allies on the blue hexes. |
+| `howto.reinforce.2` | 쓸 수 있는 <b>인구</b>는 이번 증원 몫뿐이다. 남기면 사라진다 | Only this wave's <b>population</b> can be spent. Whatever is left is lost. |
+| `howto.reinforce.3` | <b>배치 완료</b> [Space]. 새 아군도 이 턴에 바로 움직인다 | <b>Done deploying</b> [Space]. New allies act this very turn. |
+| `howto.reinforce.now` | 증원을 놓고 <b>배치 완료</b> [Space] | Place them, then <b>Done deploying</b> [Space] |
+| `howto.move.title` | 이동 | Moving |
+| `howto.move.1` | 아군을 [LMB]하면 갈 수 있는 <b>파란 칸</b>이 보인다 | [LMB] an ally to see the <b>blue hexes</b> it can reach. |
+| `howto.move.2` | 파란 칸을 [RMB]하면 간다. 곁의 아군을 [RMB]하면 <b>자리를 바꾼다</b> | [RMB] a blue hex to move there. [RMB] an adjacent ally to <b>swap places</b>. |
+| `howto.move.3` | 나눠 걸을 수 있지만 <b>무를 수 없다</b> | You may split a move, but it <b>cannot be undone</b>. |
+| `howto.move.now` | 아군 [LMB] 하고 파란 칸 [RMB] | [LMB] an ally, then [RMB] a blue hex |
+| `howto.shoot.title` | 원거리 공격 | Shooting |
+| `howto.shoot.1` | 붉은 <b>점선</b> 안이 사거리다. 그 안의 적을 [RMB]하면 쏜다 | The red <b>dotted line</b> marks the range. [RMB] an enemy inside to shoot. |
+| `howto.shoot.2` | <b>벽</b>은 화살을 막고, 낮은 <b>틈</b>은 넘겨 쏜다 | <b>Walls</b> block shots. Low <b>gaps</b> can be shot over. |
+| `howto.shoot.3` | <b>바로 옆</b> 적을 쏘면 피해가 절반이다 | Shooting an <b>adjacent</b> enemy deals half damage. |
+| `howto.shoot.now` | 사거리 안의 적을 [RMB] | [RMB] an enemy in range |
+| `howto.attack.title` | 공격 | Attacking |
+| `howto.attack.1` | 칠 수 있는 적은 <b>붉게</b> 보인다. [RMB]하면 친다 | Enemies you can hit show <b>red</b>. [RMB] one to attack. |
+| `howto.attack.2` | 적에 커서를 올리면 <b>피해</b>를 미리 본다. 무작위는 없다 | Hover an enemy to preview the <b>damage</b>. Nothing is random. |
+| `howto.attack.3` | 공격은 <b>이동한 뒤</b>에 한다. 치고 나면 더 걷지 못한다 | <b>Move first</b>, then attack. After attacking, the ally cannot move. |
+| `howto.attack.now` | 붉은 적을 [RMB] | [RMB] a red enemy |
+| `howto.target.title` | 보름달 표적 | Moon's Prey |
+| `howto.target.1` | 붉은 선이 이어진 아군이 <b>표적</b>이다. 표적은 바뀌지 않는다 | The ally at the end of the red line is the <b>prey</b>. The mark never moves. |
+| `howto.target.2` | 다음 적 차례에 표적은 <b>어디에 있든</b> 먹힌다. 빛 속에서도 시신이 남는다 | Next enemy turn the prey is devoured <b>wherever it stands</b>, leaving a body even in light. |
+| `howto.target.3` | 먹으면 뱀파이어는 <b>체력</b>을 되찾고 달은 0 이 된다 | The vampire then regains <b>HP</b> and the Moon drops to 0. |
+| `howto.target.now` | 다음 적 차례에 <b>표적</b>이 먹힌다 | Next enemy turn the <b>prey</b> is devoured |
+| `howto.exec.title` | 아군 공격 | Striking an Ally |
+| `howto.exec.1` | [2]로 <b>아군 공격</b>을 켜고 아군을 [RMB]하면 친다 | Press [2] for <b>Strike Ally</b>, then [RMB] an ally. |
+| `howto.exec.2` | 표적을 <b>제 손으로</b> 쓰러뜨리면 흡혈은 실패하고 뱀파이어는 그 차례를 쉰다 | Fell the prey <b>yourself</b> and the drain fails. The vampire rests that turn. |
+| `howto.exec.3` | 그렇게 쓰러진 아군은 <b>시신을 남기지 않는다</b> | An ally felled this way <b>leaves no body</b>. |
+| `howto.exec.now` | 표적을 [2] 하고 [RMB]로 칠지 정한다 | Strike the prey with [2] and [RMB]? |
+| `howto.light.title` | 빛 | Light |
+| `howto.light.1` | 다음 적 차례에 뱀파이어가 <b>표적</b>을 찍는다 | Next enemy turn the vampire marks its <b>prey</b>. |
+| `howto.light.2` | 빛 밖에서 뱀파이어와 <b>가장 가까운</b> 아군이 찍힌다 | It marks the <b>nearest</b> ally outside the light. |
+| `howto.light.3` | <b>빛</b> 속 아군은 가장 늦게 찍힌다. 누가 찍힐지 자리로 정한다 | Allies in the <b>light</b> are marked last. Choose the prey by where you stand. |
+| `howto.light.now` | 누가 찍힐지 <b>자리</b>로 정한다 | Choose the prey by <b>position</b> |
+| `howto.wake.title` | 뱀파이어가 깨어났다 | The Vampire Wakes |
+| `howto.wake.1` | 달이 차 <b>뱀파이어</b>가 관에서 나왔다. 이제 칠 수 있다 | The Moon has risen and the <b>vampire</b> has left its coffin. It can be struck now. |
+| `howto.wake.2` | 깬 차례에는 쉰다. 다음 차례부터 <b>싸우고 표적을 찍는다</b> | It rests the turn it wakes. From the next, it <b>fights and marks prey</b>. |
+| `howto.wake.3` | 커서를 올려 뱀파이어의 <b>체력·이동</b>을 본다 | Hover it to see its <b>HP and movement</b>. |
+| `howto.wake.now` | <b>뱀파이어</b>를 칠 수 있다 | The <b>vampire</b> can be struck |
+| `howto.corpse.title` | 시신 | Body |
+| `howto.corpse.1` | 뱀파이어·스폰에게 쓰러진 아군은 <b>시신</b>을 남긴다 | Allies felled by the vampire or spawn leave a <b>body</b>. |
+| `howto.corpse.2` | 시신은 다음 적 차례가 시작될 때 <b>스폰</b>으로 일어난다 | The body rises as <b>spawn</b> when the next enemy turn begins. |
+| `howto.corpse.3` | <b>빛</b> 속에서, 또는 하수인에게 쓰러진 아군은 일어나지 않는다 | Allies felled in the <b>light</b>, or by minions, never rise. |
+| `howto.corpse.now` | 시신이 다음 적 차례에 <b>스폰</b>으로 일어난다 | The body rises as <b>spawn</b> next enemy turn |
+| `howto.spawn.title` | 스폰 | Spawn |
+| `howto.spawn.1` | 스폰은 원본의 <b>체력·공격·이동</b>을 물려받는다 | Spawn keep the original's <b>HP, ATK and MOV</b>. |
+| `howto.spawn.2` | 방어는 <b>0</b>이고 근접 공격만 한다 | Their DEF is <b>0</b> and they fight only in melee. |
+| `howto.spawn.3` | 일어난 적 차례에는 <b>움직이지 않는다</b>. 먼저 칠지 정한다 | They <b>do not act</b> the turn they rise. Decide whether to strike first. |
+| `howto.spawn.now` | 스폰은 방어 <b>0</b>. 먼저 칠지 정한다 | Spawn have DEF <b>0</b>. Strike first? |
+| `howto.moon.title` | 달 | Moon |
+| `howto.moon.1` | 아군이든 적이든 쓰러질 때마다 <b>달</b>이 1 찬다 | Each time anyone falls, ally or enemy, the <b>Moon</b> fills by 1. |
+| `howto.moon.2` | 달이 {0}이 되면 <b>뱀파이어</b>가 관에서 깨어난다 | At {0} the <b>vampire</b> wakes from its coffin. |
+| `howto.moon.3` | 달이 가득 차면 뱀파이어가 <b>표적</b>을 찍는다. 누구를 언제 쓰러뜨릴지 정한다 | At full Moon it marks its <b>prey</b>. Choose who falls, and when. |
+| `howto.moon.now` | 쓰러질 때마다 <b>달</b>이 찬다 | Every death fills the <b>Moon</b> |
+| `howto.end.title` | 턴 종료 | Ending the Turn |
+| `howto.end.1` | 할 일을 마쳤으면 <b>턴 종료</b> [Space] | When you are done, <b>End Turn</b> [Space]. |
+| `howto.end.2` | 아직 행동할 아군 수가 원 위 <b>숫자</b>로 보인다. [3]은 한 아군을 쉬게 한다 | The <b>badge</b> counts allies yet to act. [3] makes one ally wait. |
+| `howto.end.3` | 적 차례는 [F]로 빠르게 본다 | Press [F] to speed up the enemy turn. |
+| `howto.end.now` | 할 일을 마쳤으면 <b>턴 종료</b> [Space] | Done? <b>End Turn</b> [Space] |
+| `howto.look.title` | 적 살피기 | Reading the Enemy |
+| `howto.look.1` | 적에 커서를 올리면 <b>체력·공격·이동</b>이 보인다 | Hover an enemy to see its <b>HP, ATK and MOV</b>. |
+| `howto.look.2` | [Alt]를 누르는 동안 모든 적의 <b>이동력</b>이 보인다 | Hold [Alt] to see every enemy's <b>movement</b>. |
+| `howto.look.3` | [I]로 자세히 본다. 적이 닿는 곳은 이 수치로 직접 센다 | Press [I] for <b>details</b>. Work out enemy reach from these numbers. |
+| `howto.look.now` | [Alt]: 모든 적의 이동력 | Hold [Alt] for enemy movement |
+| `howto.camera.title` | 시점 | Camera |
+| `howto.camera.1` | [WHEEL]로 당기고 밀고, [Q] [E]나 [MMB] 끌기로 돈다 | [WHEEL] to zoom. [Q] [E] or drag [MMB] to rotate. |
+| `howto.camera.2` | [WASD]나 방향키로 판을 따라 옮긴다 | [WASD] or the arrow keys to pan. |
+| `howto.camera.3` | [R]이면 아군이 모인 자리로 돌아온다 | [R] returns to your allies. |
+| `howto.camera.now` | [WHEEL] [Q] [E] [WASD]: 시점 | [WHEEL] [Q] [E] [WASD]: camera |
+| `howto.brazier.title` | 화로 | Brazier |
+| `howto.brazier.1` | 화로 곁에서 화로를 [RMB]하면 <b>불</b>을 붙인다. 행동을 쓴다 | [RMB] a brazier from beside it to <b>light</b> it. Uses the action. |
+| `howto.brazier.2` | 화로와 둘레 여섯 칸이 <b>빛</b>이 된다. 꺼지지 않는다 | It and its six neighbours become <b>light</b> for good. |
+| `howto.brazier.3` | 빛 속 아군은 쓰러져도 일어나지 않고 표적으로 <b>늦게</b> 찍힌다 | Allies in light never rise and are marked <b>last</b>. |
+| `howto.brazier.now` | 화로를 [RMB]: 불 붙이기 | [RMB] the brazier to light it |
+| `howto.tower.title` | 망루 | Watchtower |
+| `howto.tower.1` | 사거리 2 이상인 아군이 <b>망루</b>에 서면 사거리가 1 는다 | A ranged ally on a <b>watchtower</b> gains 1 range. |
+| `howto.tower.2` | 망루에 오르는 것은 보통 이동이다. 망루 칸을 [RMB] | Climbing is a normal move. [RMB] the tower hex. |
+| `howto.tower.3` | <b>적 궁수</b>도 망루에서 같은 덕을 본다 | <b>Enemy archers</b> gain the same. |
+| `howto.tower.now` | 원거리 아군을 <b>망루</b>에 세운다 | Put a ranged ally on the <b>watchtower</b> |
+| `howto.rock.title` | 바위 | Boulder |
+| `howto.rock.1` | 바위 곁에서 바위를 [RMB]하면 <b>민다</b>. 행동을 쓴다 | [RMB] a boulder from beside it to <b>push</b> it. Uses the action. |
+| `howto.rock.2` | 바위는 반대쪽으로 <b>3칸</b>까지 구르며 길 위의 모두에게 피해 4 | It rolls up to <b>3 hexes</b> away, dealing 4 damage to everyone in its path. |
+| `howto.rock.3` | <b>아군</b>도 맞는다. 바위가 있던 칸은 길이 된다 | <b>Allies</b> are hit too. Its hex becomes open ground. |
+| `howto.rock.now` | 바위를 [RMB]: 밀기 | [RMB] the boulder to push it |
+| `howto.fence.title` | 방책 | Barricade |
+| `howto.fence.1` | 방책은 적에게 <b>벽</b>이다. 원거리 공격만 넘어간다 | To enemies a barricade is a <b>wall</b>. Only shots pass over. |
+| `howto.fence.2` | 공격이 닿는 곳에서 방책을 [RMB]하면 <b>부순다</b>. 행동을 쓴다 | [RMB] it from within reach to <b>break</b> it. Uses the action. |
+| `howto.fence.3` | 부수면 지름길이 열리지만 <b>적</b>도 그 길로 온다 | Breaking it opens a shortcut, for the <b>enemy</b> too. |
+| `howto.fence.now` | 방책을 [RMB]: 부수기 | [RMB] the barricade to break it |
+| `howto.barrel.title` | 기름통 | Oil Barrel |
+| `howto.barrel.1` | 공격이 닿는 곳에서 기름통을 [RMB]하면 <b>터뜨린다</b>. 행동을 쓴다 | [RMB] an oil barrel from within reach to <b>blow it up</b>. Uses the action. |
+| `howto.barrel.2` | 둘레 여섯 칸의 모두에게 피해 3. <b>아군</b>도 맞는다 | Everyone on the six hexes around takes 3 damage, <b>allies</b> too. |
+| `howto.barrel.3` | 곁의 기름통도 함께 터진다. 막혀 있던 길이 열린다 | Nearby barrels go off with it, and the way it blocked opens. |
+| `howto.barrel.now` | 적이 모이면 기름통을 [RMB] | [RMB] the barrel when enemies gather |
+| `howto.bury.title` | 수습 | Bury |
+| `howto.bury.1` | 곁의 <b>시신</b>을 [RMB]하면 묻는다. 행동을 쓴다 | [RMB] a nearby <b>body</b> to bury it. Uses the action. |
+| `howto.bury.2` | 묻은 시신은 <b>스폰</b>으로 일어나지 않는다 | A buried body never rises as <b>spawn</b>. |
+| `howto.bury.3` | [4] 칸이 밝으면 묻을 수 있는 시신이 곁에 있다 | When slot [4] is lit, a body is within reach. |
+| `howto.bury.now` | 시신을 [RMB]: 수습 | [RMB] the body to bury it |
+| `howto.mound.title` | 흙더미 | Earth Mound |
+| `howto.mound.1` | [5]를 누르고 곁의 빈 칸을 [RMB]하면 <b>흙더미</b>를 쌓는다 | Press [5], then [RMB] an adjacent empty hex to heap an <b>earth mound</b>. |
+| `howto.mound.2` | 아무도 지나가지 못하고 원거리 공격은 <b>넘어간다</b> | No one can pass, but shots <b>fly over</b>. |
+| `howto.mound.3` | 한 판에 쓸 수 있는 수는 칸 아래 <b>숫자</b>다. 행동을 쓴다 | The <b>count</b> under the slot is all you get per battle. Uses the action. |
+| `howto.mound.now` | [5] 하고 빈 칸 [RMB]: 흙더미 | [5], then [RMB] a hex: mound |
+| `howto.trap.title` | 함정 | Trap |
+| `howto.trap.1` | [4]를 누르고 곁의 빈 칸을 [RMB]하면 <b>함정</b>을 깐다 | Press [4], then [RMB] an adjacent empty hex to lay a <b>trap</b>. |
+| `howto.trap.2` | 밟은 적은 멈춰 피해를 입고 그 차례에 <b>더 아무것도 못 한다</b> | An enemy that steps on it stops, takes damage and <b>can do nothing more</b> that turn. |
+| `howto.trap.3` | 적은 함정을 보지 못한다. 수는 칸 아래 <b>숫자</b>만큼이다 | Enemies cannot see traps. You have only the <b>count</b> under the slot. |
+| `howto.trap.now` | [4] 하고 빈 칸 [RMB]: 함정 | [4], then [RMB] a hex: trap |
+| `howto.mend.title` | 치료 | Treat |
+| `howto.mend.1` | [4]를 누르고 다친 아군을 [RMB]하면 <b>치료</b>한다 | Press [4], then [RMB] a wounded ally to <b>treat</b> it. |
+| `howto.mend.2` | 고칠 수 있는 아군은 <b>푸른 점선</b>으로 보인다. 자기 자신은 못 고친다 | Allies you can treat show a <b>blue dotted</b> outline. Never yourself. |
+| `howto.mend.3` | 커서를 올리면 되찾을 <b>체력</b>을 미리 본다. 행동을 쓴다 | Hover to preview the <b>HP</b> restored. Uses the action. |
+| `howto.mend.now` | [4] 하고 다친 아군 [RMB] | [4], then [RMB] a wounded ally |
+| `howto.lamp.title` | 등불 | Lamp |
+| `howto.lamp.1` | [4]를 누르고 곁의 칸을 [RMB]하면 <b>등불</b>을 놓는다 | Press [4], then [RMB] an adjacent hex to set a <b>lamp</b>. |
+| `howto.lamp.2` | 등불 둘레가 <b>빛</b>이 된다. 판이 끝날 때까지 남는다 | The hexes around it become <b>light</b> for the rest of the battle. |
+| `howto.lamp.3` | 빛 속 아군은 쓰러져도 일어나지 않고 표적으로 <b>늦게</b> 찍힌다 | Allies in light never rise and are marked <b>last</b>. |
+| `howto.lamp.now` | [4] 하고 칸 [RMB]: 등불 | [4], then [RMB] a hex: lamp |
+
+- 바위 3칸·피해 4, 기름통 피해 3 은 props.md 의 값이다. 데이터로 옮겨지면 `{0}` 자리로 바꾼다.
+
+### 7. 서장
 
 1. 캠페인 장 목록 밖의 전투 하나 (id `intro`, 제목 "서장", 번호 없음). 원정 지도에 표식이 없고 클리어·금화·해금에 들어가지 않는다.
 2. 뜨는 때: 메인 메뉴에서 캠페인으로 들어갈 때, 안내가 켜져 있고 서장을 본 기록(`seen` 의 `intro`)이 없으면 원정 지도 대신 서장 전투로 간다.
 3. 본 것으로 치는 때: 서장에서 이겼을 때, 서장을 건너뛰었을 때. 그 뒤로는 원정 지도로 간다.
-4. 서장은 대본이 없는 보통 전투다. 배치부터 직접 하고, 1절의 안내가 여기서 처음 뜬다. 규칙 카드는 뜨지 않는다 (1장에서 뜬다).
-5. 지도·적·수치는 docs/content/stages.md 3절 intro. 뜻: 스켈레톤 하나를 먼저 잡고(조작) → 쓰러져 있던 마을 사람이 스폰으로 일어나고(변이) → 증원 둘을 잡으면 달이 차 뱀파이어가 깨고(달·관) → 표적이 찍히면 가운데 화톳불 빛으로 피한다(표적·빛).
+4. 서장은 대본이 없는 보통 전투다. 배치부터 직접 하고, 안내 창이 여기서 처음 뜬다. 규칙 카드는 뜨지 않는다(1장에서 뜨되, 1-8 로 서장에서 배운 것은 빠진다).
+5. 지도·적·수치는 docs/content/stages.md 3절 intro. 뜻: 스켈레톤 하나를 먼저 잡고(배치·이동·공격·턴 종료) → 쓰러져 있던 마을 사람이 첫 적 차례에 스폰으로 일어나고(시신·스폰) → 증원 둘을 잡아 달이 차면 뱀파이어가 깨고(달·뱀파이어) → 표적이 찍힐 차례에 자리로 누가 찍힐지 정하고(빛) → 찍힌 표적을 물리게 둘지, 제 손으로 쓰러뜨릴지, 그 전에 뱀파이어를 쓰러뜨릴지 정한다(표적·아군 공격). 찍힌 표적은 피할 수 없다(full-moon.md 5).
 6. 메뉴 창의 나가기 줄은 서장에서 "서장 건너뛰기" 다 (아군 턴이면 확인 창, battle-hud.md 6-6). 누르면 원정 지도로 간다.
 7. 결과 창: 승리면 "원정 지도로"(주 버튼)·"같은 편성으로 다시"·"편성부터 다시". 패배면 "같은 편성으로 다시"(주 버튼)·"편성부터 다시"·"서장 건너뛰기". 보상 줄에는 추가 목표 표시만 있다.
 8. 서장의 추가 목표는 "흡혈 0회", 금화 0.
 
-### 4. 설정 (docs/ui/settings.md 에 줄 둘)
+### 8. 설정 (docs/ui/settings.md 의 줄 둘)
 
 | 줄 | 값 | 동작 |
 |---|---|---|
-| 안내 | 켬(기본) / 끔 | 끄면 맥락 안내와 서장이 뜨지 않는다. 규칙 카드는 그대로 뜬다 |
-| 안내 다시 보기 | 다시 보기 | 본 기록(`seen`)을 모두 지운다: 안내·규칙 카드가 다시 뜨고, 다음에 캠페인으로 들어갈 때 서장이 다시 뜬다. 진행·금화·강화는 그대로 |
+| 안내 | 켬(기본) / 끔 | 끄면 안내 창·안내 글·서장이 뜨지 않는다. 떠 있던 안내 글도 바로 사라진다. 규칙 카드는 그대로 뜬다 |
+| 안내 다시 보기 | 다시 보기 | 본 기록(`seen`)을 모두 지운다: 안내 창·규칙 카드가 다시 뜨고, 다음에 캠페인으로 들어갈 때 서장이 다시 뜬다. 전투 중에 누르면 지금 전투에서도 조건이 맞으면 다시 뜬다. 진행·금화·강화는 그대로 |
 
-### 5. 검사
+- 툴팁 글 `settings.guideTip` 을 바꾼다: "전투에서 처음 하는 일마다 뜨는 영상 안내와 서장. 끄면 뜨지 않는다" / "Video guides the first time you do something in battle, and the prologue. Off hides both".
 
-- EditMode `GuideTests`: 새 전투에서 안내가 뜨는 순서, 본 안내가 다시 안 뜸, 모든 안내 글, 서장이 캠페인 장 목록 밖, 다시 보기가 기록을 지움.
+### 9. 검사
+
+- EditMode `GuideTests`:
+  - 2절의 모든 순간에 조건이 참인 판과 거짓인 판 하나씩(서장·데모 지도로 만든 판).
+  - 여러 순간이 맞을 때 표의 순서. 창을 닫은 뒤 게임 행동이나 새 단계 없이는 다음 창이 뜨지 않음(1-4).
+  - 창이 뜨는 것만으로는 `seen` 이 바뀌지 않고, 닫을 때 `howto:<id>` 와 1-8 의 짝 카드 id 가 들어감. 옛 `guide:<id>` 기록이 있어도 창이 뜸.
+  - 모든 순간에 한국어·영어 `title`·`1`·`2`·`3`·`now` 가 있음. `<b>` 가 짝이 맞음. `[이름]` 이 6-1 표의 마우스 넷이거나 키 글자임.
+  - 서장이 캠페인 장 목록 밖. 다시 보기가 기록을 지움.
 - `WavesTerrainTests.EveryShippedStageEndsUnderTheBot` 가 서장도 돈다.
-- `tools/ui-audit/sweep.sh` 의 `8f-guide` 단계가 문장이 가장 긴 안내를 띄워 6개 화면비를 본다.
+- `tools/ui-audit/sweep.sh`:
+  - `8f-guide`: 안내 창을 영상 칸과 함께, 번호 줄이 가장 긴 순간(한국어·영어 각각)으로 띄워 6개 화면비에서 화면 밖·틀 밖·글자 넘침 0. 영상 칸 없는 꼴도 한 번.
+  - `8g-guide-now`: 아군 턴에 가장 긴 `.now` 글을 띄워 목표 칸과 겹치지 않음. 배치 단계에 병종이 가장 많은 편성(14종)으로 띄워 편성 패널과 겹치지 않음(out-of-slot).
+  - 전투를 여는 다른 단계는 규칙 카드처럼 안내 창을 먼저 닫는다.
+- 영상: 25개 id 마다 영상이 있는지 도구가 확인한다. 없으면 실패가 아니라 목록으로 알리고 그 창은 글만으로 뜬다(3-1 4).
 - 직접 둔 판: `tools/stage/plays/intro-1.play`.
 
 ## 정한 세부 (docs/design 에 없는 것)
 
-- **입력 잠금·대본 없음.** 근거: combat.md "거의 모든 턴에 깊은 생각", 그리고 규칙·수치가 아직 움직여(#158·#159·#160·#163) 대본은 금방 깨진다. 서장은 지도와 적 구성으로 순서를 만든다.
-- **뜨면 바로 본 것으로.** 근거: 안내가 게임을 막지 않으니 "읽었다" 를 따로 확인할 수 없다. 다시 보고 싶으면 규칙 요약 창과 설정의 다시 보기가 있다.
-- **규칙 안내는 규칙 요약 용어를 그대로.** 근거: 같은 규칙을 두 군데 글로 쓰면 어긋난다.
-- **옛 저장에도 서장이 한 번 뜬다.** 근거: 서장을 본 기록이 없기 때문이다. 건너뛸 수 있고 진행은 그대로다.
-- **서장은 보상이 없다.** 근거: 금화가 걸리면 건너뛰기가 손해가 된다.
-- **이번 범위 밖:** 병영(강화) 안내, 뒤 장의 새 기술(함정·수습·치료) 안내, 패배 화면 조언, HUD 버튼을 가리키는 표시. 같은 틀에 줄을 더하면 된다.
+- **순간은 25개, 행동 단위로.** 근거: 처음 하는 행동마다 알려 달라는 요청. 고르기와 이동은 한 흐름이라 `move` 하나로 합쳤다(고르자마자 창이 또 뜨지 않게). 대기·배속은 턴 종료 창의 줄로, 자리 교환은 이동 창의 줄로 넣었다. 뒤 장의 기술·타일 요소는 처음 쓸 수 있게 되는 순간에 뜬다. 같은 장의 규칙 카드가 "무엇" 을, 안내 창이 "어떻게" 를 맡는다. 저절로 듣는 기술·목표·적은 누를 것이 없어 카드에 둔다.
+- **잇달아 뜨지 않게 게임 행동 하나를 사이에 둔다(1-4).** 근거: 창이 입력을 막으니, 닫자마자 다음 창이 뜨면 플레이어는 아무것도 해 보지 못하고 읽기만 한다. 행동 하나 = 배운 것을 한 번 해 볼 틈이다. 서장 1턴은 이동 → (이동) 공격 → (공격) 시신 → … 처럼 행동마다 창 하나가 된다.
+- **순서는 급한 것이 먼저.** 근거: 표적·아군 공격·빛은 그 아군 턴 안에 정해야 의미가 있다. 깨어남·시신·스폰·달은 알면 좋지만 한 행동 늦어도 잃는 것이 없다. 살피기·시점·턴 종료는 언제 알아도 된다.
+- **아군 공격은 첫 표적 때 알린다(`exec`).** 근거: #175 이후 찍힌 표적은 피할 수 없고(full-moon.md 5), 남은 수는 물리게 두기·제 손으로 쓰러뜨리기·그 전에 뱀파이어 잡기뿐이다. 서장의 추가 목표 "흡혈 0회" 도 이 수를 알아야 이룰 수 있다. 앞 판(#164)은 흡혈을 한 번 당한 뒤에 알렸다.
+- **빛은 표적이 찍히기 전 차례에(`light`).** 근거: 빛은 이제 "피하는 곳" 이 아니라 "누가 찍힐지 고르는 자리" 다(ai.md 5-1). 찍힌 뒤에 알리면 쓸 데가 없다.
+- **본 것은 창을 닫을 때.** 근거: 창이 게임을 막으니 닫는 것이 곧 읽었다는 뜻이다. 앞 판의 "뜨면 바로 본 것" 은 막지 않는 카드였기 때문이다.
+- **처음 1.0초는 닫히지 않는다, 막 클릭도 닫지 않는다.** 근거: 창은 플레이어가 보드를 누르거나 Space 를 치는 도중에 뜬다. 그 누름으로 읽지도 않은 창이 닫히고 본 것으로 남으면 안 된다. 1.0초는 영상 첫 동작이 보이는 시간이다.
+- **닫는 키는 Space·Enter·Esc 모두.** 근거: 규칙 카드와 같은 손. Space 를 한 번 더 쳐서 턴을 넘기는 일은 "닫은 누름은 넘기지 않는다" 로 막는다.
+- **확인 버튼 글 "명심하겠다".** 근거: 토벌대의 말투. 확인 창의 "하는 일 동사" 규칙(ui-style.md 6)은 되돌릴 수 없는 일의 창 것이라 여기에는 쓰지 않는다.
+- **본 기록 id 를 `howto:` 로 바꾼다(1-9).** 근거: 앞 판의 카드를 본 저장에서도 새 창(영상·막음)을 한 번은 보게. 서장 기록은 그대로라 서장은 다시 뜨지 않는다.
+- **규칙 카드와 겹치는 것은 안내 창 쪽으로 친다(1-8).** 근거: 서장을 한 사람에게 1장 배치에서 같은 규칙을 글로 또 보이면 군말이다. 거꾸로 카드를 본 사람에게 창을 빼지는 않는다: 카드는 규칙 한 문장이고, 창은 그 순간의 하는 법과 영상이다. 규칙 카드 기획서는 바꾸지 않는다(이미 `seen` 에 있는 카드는 뜨지 않는다).
+- **안내 글은 왼쪽, 목표 칸 아래(아군 턴)·장 제목 아래(배치).** 근거: 앞 판 카드 자리라 보드 밖 왼쪽 띠다(ui-style.md 16-3: 왼쪽은 내 쪽 정보). 배치 단계에는 목표 칸이 없고 왼쪽에 편성 패널이 자라므로, 글이 있는 동안 편성 패널이 그 아래에서 멈춘다. 오른쪽은 작전 개요·전투 기록·적 패널 자리라 피했다.
+- **안내 글은 한 번에 하나, 새 것이 바꾼다.** 근거: 글이 쌓이면 왼쪽 띠가 HUD 가 된다. 지금 할 일은 하나다.
+- **창 크기 960×최대 968, 영상 864×486.** 근거: 영상이 화면 폭의 45% 라 HUD 째 줄인 화면에서도 칸·유닛이 읽히고, 번호 줄 셋이 두 줄씩 접혀도 1080 안에 든다. 16:9 보다 좁은 화면은 캔버스가 위아래로 늘어나 그대로 든다.
+- **강조는 `<b>`, 색은 `ally` 하나.** 근거: 지금 글에 이미 쓰는 표기라 구현이 하나만 읽으면 된다. `light` 는 광원·재화 색(ui-style.md 2-2 4), `enemy` 는 적 정보 색이라 글 강조에 쓰지 않는다.
+- **영상은 HUD 째 찍는다.** 근거: 턴 종료 원, 행동 바 칸, 달 게이지처럼 HUD 가 배울 것의 일부다. 작은 글은 읽히지 않아도 되고, 번호 줄이 낱말을 맡는다.
+- **이번 범위 밖:** 병영(강화) 안내, 패배 화면 조언, HUD 버튼을 화살표로 가리키는 표시(영상이 대신 보인다), 안내 목록을 모아 다시 보는 창.
