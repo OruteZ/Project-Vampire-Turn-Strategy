@@ -108,15 +108,18 @@ namespace VampireSpawn.Tests
         [Test]
         public void RightClickOnAnEnemyStrikesInMoveMode()
         {
-            var s = Field(new Placement("knight", 5, 5));
-            var knight = s.Battle.UnitAt(new Hex(5, 5));
-            var vampire = s.Battle.Vampire;
-            Assume.That(s.Battle.InRange(knight, knight.Pos, vampire.Pos));
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
+                new Boss(30, 1, 0, 0, 0), Open, new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 4) }, new Placement[0]);
+            var b = new Battle(stage, null, new[] { new Placement("knight", 3, 5) });
+            b.Start();
+            var s = new BattleSession(b);
+            var knight = b.UnitAt(new Hex(3, 5));
+            var skeleton = b.UnitAt(new Hex(3, 4));
             s.Click(knight.Pos);
-            var hp = vampire.Hp;
-            s.Order(vampire.Pos);
+            var hp = skeleton.Hp;
+            s.Order(skeleton.Pos);
             Assert.IsTrue(knight.Acted, "no mode to switch on first (#180)");
-            Assert.Less(vampire.Hp, hp);
+            Assert.Less(skeleton.Hp, hp);
         }
     }
 }
