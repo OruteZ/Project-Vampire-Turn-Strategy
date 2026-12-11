@@ -70,6 +70,15 @@ namespace VampireSpawn.Game.Screens
             return p;
         }
 
+        // settings.md 4-2: the battle HUD size picked mid-battle.
+        public static void Rezoom(PanelSettings copy, float zoom)
+        {
+            var i = fitted.FindIndex(f => f.copy == copy);
+            if (i < 0) return;
+            fitted[i] = (copy, fitted[i].reference, zoom);
+            Size(fitted[i]);
+        }
+
         static void Size((PanelSettings copy, Vector2 reference, float zoom) f)
         {
             var z = f.zoom * Fit();

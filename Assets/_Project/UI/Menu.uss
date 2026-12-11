@@ -168,6 +168,7 @@
 
 .settings-values {
     flex-direction: row;
+    align-items: center;
 }
 
 .settings-value {
@@ -176,6 +177,11 @@
     margin-left: 8px;
     padding: 0 12px;
 }
+
+.settings-slider { width: 300px; height: 24px; }
+.settings-slider .unity-base-slider__tracker { height: 6px; margin-top: -3px; border-radius: 3px; }
+.settings-slider .unity-base-slider__dragger { width: 20px; height: 20px; margin-top: -10px; border-radius: 10px; }
+.settings-num { width: 48px; margin-left: 12px; font-size: 17px; }
 
 .settings-close {
     align-self: center;

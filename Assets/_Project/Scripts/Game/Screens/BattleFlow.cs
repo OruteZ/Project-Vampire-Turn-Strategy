@@ -19,7 +19,7 @@ namespace VampireSpawn.Game.Screens
 
         public bool OverShown => overRoot != null && overRoot.ClassListContains("shown");
 
-        bool demo, intro, rulesOpen, logOpen, menuOpen, finished, enemyPlaying, fullMoon, moonFading, altDown;
+        bool demo, intro, rulesOpen, logOpen, menuOpen, settingsOpen, finished, enemyPlaying, fullMoon, moonFading, altDown;
         // docs/ui/tutorial.md 1: the guide on show.
         string guide;
         float bannerUntil;
@@ -103,6 +103,9 @@ namespace VampireSpawn.Game.Screens
                 ToggleRules = () => { rulesOpen = !rulesOpen; RenderBattle(); },
                 ToggleLog = () => { logOpen = !logOpen; RenderBattle(); },
                 ToggleMenu = () => { menuOpen = !menuOpen; RenderBattle(); },
+                OpenSettings = () => { menuOpen = false; settingsOpen = true; RenderBattle(); },
+                CloseSettings = () => { settingsOpen = false; RenderBattle(); },
+                SettingsChanged = SettingsChanged,
                 Retry = () => StartBattle(stage, Session.Battle.StartFormation, true),
                 Redeploy = () => StartBattle(stage, Session.Battle.StartFormation, false),
                 ToCamp = ToCamp,
@@ -142,7 +145,7 @@ namespace VampireSpawn.Game.Screens
             HearModel(battle);
             Sound.Music(x => x.battle, PlayedMood);
             Sound.Ambience(x => x.battleAmbience);
-            finished = enemyPlaying = rulesOpen = logOpen = menuOpen = false;
+            finished = enemyPlaying = rulesOpen = logOpen = menuOpen = settingsOpen = false;
             slots.Show(SlotWindow.Closed);
             asking = Ask.None;
             hoverId = hoverCorpse = null;
@@ -313,7 +316,7 @@ namespace VampireSpawn.Game.Screens
             CampaignStore.Save(Campaign);
         }
 
-        bool GuideQuiet => View.IsBusy || enemyPlaying || CardOpen || rulesOpen || menuOpen || slots.Open || OverShown || UnitDetail.IsOpen || Session.Battle.Phase == Phase.Over;
+        bool GuideQuiet => View.IsBusy || enemyPlaying || CardOpen || rulesOpen || menuOpen || settingsOpen || slots.Open || OverShown || UnitDetail.IsOpen || Session.Battle.Phase == Phase.Over;
 
         // docs/ui/tutorial.md 3-3: winning or skipping the prologue is what lets the map open from then on.
         void ToCamp()
@@ -329,6 +332,15 @@ namespace VampireSpawn.Game.Screens
         {
             var i = System.Array.FindIndex(Campaign.Stages, x => x.Id == stage?.Id);
             return CampNav.FromBattle(Campaign, Mathf.Max(0, i), over != null && over.Won && over.Result.FirstClear, App.Nav?.Tab ?? -1);
+        }
+
+        // settings.md 4-2: speed and HUD size picked in the settings window take hold in this battle.
+        void SettingsChanged()
+        {
+            View.speed = GameSettings.Speed;
+            ToolkitKit.Rezoom(doc.panelSettings, HudZoom);
+            FitCameraRect();
+            RenderBattle();
         }
 
         void FitCameraRect()
@@ -362,7 +374,7 @@ namespace VampireSpawn.Game.Screens
                 HoverTile = hoverTile,
                 HoverReinforce = hoverArrival is Hex rh && !b.Reinforcing ? b.Upcoming.FirstOrDefault(r => r.Hexes.Contains(rh)) : null,
                 Speed = View.speed,
-                Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, Demo = demo,
+                Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, SettingsOpen = settingsOpen, Demo = demo,
                 Slots = slots, AskSlot = askSlot,
                 AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
                 FullMoon = fullMoon, MoonFading = moonFading,
@@ -379,7 +391,7 @@ namespace VampireSpawn.Game.Screens
         IEnumerable<string> Upgrades => (demo ? App.DemoUpgrades : Campaign.Upgrades) ?? Enumerable.Empty<string>();
 
         // unit-detail.md 2-3: only while the player can act, and not over another window.
-        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !rulesOpen && !menuOpen && !slots.Open && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
+        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !rulesOpen && !menuOpen && !settingsOpen && !slots.Open && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
 
         public void ShowDetail(int unitId)
         {
@@ -411,9 +423,9 @@ namespace VampireSpawn.Game.Screens
             if (UnitDetail.IsOpen) { detail.Close(); return true; }
             if (CardOpen) { NextCard(true); return true; }
             if (slots.Open) { ShowSlots(SlotWindow.Closed); return true; }
-            if (rulesOpen || logOpen || menuOpen)
+            if (rulesOpen || logOpen || menuOpen || settingsOpen)
             {
-                rulesOpen = logOpen = menuOpen = false;
+                rulesOpen = logOpen = menuOpen = settingsOpen = false;
                 RenderBattle();
                 return true;
             }
@@ -484,6 +496,7 @@ namespace VampireSpawn.Game.Screens
                 return;
             }
             if (slots.Open) { SlotKeys(kb); return; }
+            if (settingsOpen) return;
             if (f5) QuickSaveNow();
             if (f8) { QuickLoad(); return; }
             if (CardOpen)

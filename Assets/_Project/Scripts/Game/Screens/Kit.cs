@@ -16,7 +16,7 @@ namespace VampireSpawn.Game.Screens
                 Turn = "ICON_DarkFantasy_Status_Time_01_Clean", Lock = "ICON_DarkFantasyMenus_Menu_Lock_Closed_01_Clean", Trophy = "ICON_DarkFantasyMenus_Menu_Trophy_01_Clean",
                 Rules = "ICON_DarkFantasy_Inventory_Notes_01_Clean",
                 Up = "ICON_DarkFantasy_Status_Up_01_Clean", Wait = "ICON_DarkFantasy_Status_Down_01_Clean", Flag = "ICON_DarkFantasy_Map_Flag_01_Clean", Home = "ICON_DarkFantasy_Map_Home_01_Clean", Sword = "ICON_SM_Wep_Sword_01_DarkFantasy",
-                Heal = "ICON_DarkFantasy_Status_Health_01_Clean", Restart = "ICON_DarkFantasyMenus_Menu_Refresh_01_Clean",
+                Heal = "ICON_DarkFantasy_Status_Health_01_Clean", Restart = "ICON_DarkFantasyMenus_Menu_Refresh_01_Clean", Settings = "ICON_DarkFantasyMenus_Menu_Settings_01_Clean",
                 Lamp = "ICON_DarkFantasy_Element_Fire_01_Clean", Trap = "ICON_Trap_Top", Mound = "ICON_DarkFantasy_Element_Earth_01_Clean",
                 Pinned = "ICON_DarkFantasy_Status_Entangled_01_Clean", Branded = "ICON_DarkFantasy_Status_Burninating_01_Clean";
         }
