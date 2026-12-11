@@ -19,10 +19,8 @@ namespace VampireSpawn.Core
     {
         public const string SaveKey = "pvs-campaign-v2";
 
-        // The demo and the prologue (docs/ui/tutorial.md 3) are battles outside the campaign.
-        // Temporary (#175): the trial stage of the new feeding rule, opened from the main menu only.
         public const string Trial = "trial";
-        public static Stage[] Stages => GameData.Stages.Where(s => s.Id != "demo" && s.Id != Guide.Intro && s.Id != Trial).ToArray();
+        public static Stage[] Stages => GameData.Current.CampaignStages;
         public static Stage IntroStage => GameData.Stages.FirstOrDefault(s => s.Id == Guide.Intro);
 
         public int Gold { get; private set; }
@@ -63,6 +61,8 @@ namespace VampireSpawn.Core
         public void ForgetSeen() => seen.Clear();
 
         public bool IsCleared(Stage s) => cleared.Contains(s.Id);
+
+        public string[] Roster(Stage s) => GameData.Current.Roster(s, Enumerable.Range(0, Stages.Length).Count(StageOpen));
         public bool StageOpen(int index) => index == 0 || cleared.Contains(Stages[index - 1].Id);
 
         public bool UpgradesOpen(string kind)
@@ -72,7 +72,7 @@ namespace VampireSpawn.Core
         }
 
         public Battle NewBattle(Stage stage, IEnumerable<Placement> formation = null) =>
-            new Battle(stage, stage.Id == "demo" ? null : upgrades, formation);
+            new Battle(stage, stage.Id == "demo" ? null : upgrades, formation, Roster(stage));
 
         public bool Owns(Upgrade up) => up != null && upgrades.Contains(up.Id);
 

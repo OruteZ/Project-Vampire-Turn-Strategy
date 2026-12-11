@@ -39,7 +39,7 @@ namespace VampireSpawn.Core
         public BattleSession(Battle battle)
         {
             Battle = battle;
-            DeployType = battle.Stage.Units[0];
+            DeployType = battle.Kinds[0];
         }
 
         public Unit SelectedUnit => Selected is int id ? Battle.Find(id) : null;

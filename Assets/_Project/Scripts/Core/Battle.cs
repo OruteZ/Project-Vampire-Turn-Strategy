@@ -100,6 +100,7 @@ namespace VampireSpawn.Core
         const int LogCap = 80;
 
         public readonly Stage Stage;
+        public readonly string[] Kinds;
         public readonly Board Board;
         public readonly BattleStats Stats = new BattleStats();
         public Phase Phase { get; private set; } = Phase.Deploy;
@@ -197,9 +198,11 @@ namespace VampireSpawn.Core
         // Ids are never shown; only their order matters (creation order is acting order).
         int nextId = 1;
 
-        public Battle(Stage stage, IEnumerable<string> ownedUpgrades = null, IEnumerable<Placement> formation = null)
+        // kinds: the types the player may field; null = the stage's own roster at first play (tools, tests).
+        public Battle(Stage stage, IEnumerable<string> ownedUpgrades = null, IEnumerable<Placement> formation = null, IEnumerable<string> kinds = null)
         {
             Stage = stage;
+            Kinds = (kinds ?? GameData.Current.Roster(stage, 0)).ToArray();
             Board = new Board(stage.Map);
             upgrades = new HashSet<string>(ownedUpgrades ?? Array.Empty<string>());
             foreach (var id in upgrades)
@@ -219,7 +222,7 @@ namespace VampireSpawn.Core
             formation = (formation ?? stage.Sample).ToArray();
             savedFormation = formation.Select(a => $"{a.Kind} {a.Col} {a.Row}").ToArray();
             foreach (var a in formation)
-                if (stage.Units.Contains(a.Kind) && UnitAt(new Hex(a.Col, a.Row)) == null) units.Add(MakeAlly(a.Kind, new Hex(a.Col, a.Row)));
+                if (Kinds.Contains(a.Kind) && UnitAt(new Hex(a.Col, a.Row)) == null) units.Add(MakeAlly(a.Kind, new Hex(a.Col, a.Row)));
             TrimToCaps();
         }
 
@@ -364,7 +367,7 @@ namespace VampireSpawn.Core
         public CommandResult Place(string kind, Hex at)
         {
             if (!Begin(Phase.Deploy, out var no)) return no;
-            if (!Stage.Units.Contains(kind)) return CommandResult.Rejected(new Message("reason.typeNotAllowed"));
+            if (!Kinds.Contains(kind)) return CommandResult.Rejected(new Message("reason.typeNotAllowed"));
             if (!InDeploy(at) || UnitAt(at) != null) return CommandResult.Rejected(new Message("reason.cannotPlace"));
             var t = GameData.Type(kind);
             if (Used(x => x.Pop) + t.Pop > PopCap) return CommandResult.Rejected(new Message("reason.noPop"));
@@ -411,7 +414,7 @@ namespace VampireSpawn.Core
             return Kept("ClearAllies", kind);
         }
 
-        // Unlike the constructor this does not filter by stage.Units: the sample is the stage's own, so it is trusted.
+        // Unlike the constructor this does not filter by Kinds: the sample is the stage's own, so it is trusted.
         public CommandResult UseSample()
         {
             if (!Begin(Phase.Deploy, out var no)) return no;
