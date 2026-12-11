@@ -24,7 +24,8 @@ namespace VampireSpawn.Game
         static readonly Shot Rise = new Shot(0.6f, 0.35f, -60f, 0f, 20f, 15f), RiseChain = new Shot(0.6f, 0.25f, -60f), Arrive = new Shot(0.6f, 0.35f),
             Follow = new Shot(0.3f, 0.1f), Moon = new Shot(0.5f, 0.25f, 0f, 0f, 0f, 8f), MoonPreview = new Shot(0.4f, 0.15f),
             Drain = new Shot(0.6f, 0.35f, 0f, 0.6f, -25f, 20f), Kill = new Shot(0.5f, 0.3f, 0f, 0f, 15f, 12f),
-            Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f);
+            Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f),
+            Wake = new Shot(1f, 0.45f, 0f, 0f, 20f, 18f);
 
         // Shake amplitude is a fraction of the base camera distance; shake, stops and slow motion run in real seconds over speed, so a stop never freezes its own timer (battle-camera.md 6).
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
@@ -139,9 +140,14 @@ namespace VampireSpawn.Game
                 BattleEventKind.Died when finished => 1f,
                 BattleEventKind.Died when notable.Contains(e.UnitId) => 0.5f,
                 BattleEventKind.Popup when e.PopupKind == PopupKind.Execute => 0.5f,
+                BattleEventKind.Woke => 1.3f,
                 _ => 0f,
             };
         }
+
+        // Playback seconds (before pace) the coffin waits for the camera to settle on it (battle-camera.md 15).
+        public float LeadFor(BattleEvent e) =>
+            Battle != null && cam != null && Speed > 0f && GameSettings.CameraFx && e.Kind == BattleEventKind.Woke ? 0.6f : 0f;
 
         void OnPlayed(BattleEvent e)
         {
@@ -156,6 +162,12 @@ namespace VampireSpawn.Game
                     notable.Add(e.UnitId);
                     focus = Board.HexToWorld(e.At);
                     shot = rises == 1 ? Rise : RiseChain;
+                    break;
+                case BattleEventKind.Woke:
+                    riseOn = moonOn = false;
+                    followId = null;
+                    focus = Where(e.UnitId);
+                    shot = Wake;
                     break;
                 case BattleEventKind.Arrived:
                     followId = null;
