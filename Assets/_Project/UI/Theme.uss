@@ -102,6 +102,14 @@ Label {
 /* docs/ui/battle-hud.md 6-5 6, 7 and main-menu.md 14: the save and load window rows (SaveWindowView); sizes are in Battle.uss and Menu.uss. */
 .btn.save-row { flex-direction: row; justify-content: flex-start; align-items: center; flex-shrink: 0; border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
 .btn.save-row.picked { border-left-color: var(--steel); }
+
+/* settings.md 10-1: the volume slider's look; each screen's USS sizes it. Unity's default theme draws a grey bar and a bordered handle. */
+.settings-slider { margin: 0; padding: 0; }
+.settings-slider .unity-base-slider__tracker { top: 50%; background-color: var(--line); border-width: 0; }
+.settings-slider .unity-base-slider__dragger { top: 50%; background-color: var(--steel); border-width: 0; }
+.settings-slider .unity-base-slider__dragger:hover, .settings-slider:focus .unity-base-slider__dragger { background-color: var(--bone); }
+.settings-slider .unity-base-slider__dragger-border { display: none; }
+.settings-num { margin: 0; padding: 0; color: var(--bone); -unity-text-align: middle-right; }
 .save-mark { position: absolute; left: 0; top: 0; bottom: 0; justify-content: center; align-items: center; }
 .save-mark > .key { position: relative; right: auto; bottom: auto; }
 .save-num { margin: 0; padding: 0; color: var(--muted); -unity-font-style: bold; }

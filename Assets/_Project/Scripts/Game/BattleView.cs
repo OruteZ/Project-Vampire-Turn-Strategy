@@ -275,6 +275,7 @@ namespace VampireSpawn.Game
                     yield return Delay(WakeSeconds);
                     break;
                 case BattleEventKind.Woke:
+                    if (director != null) yield return Delay(director.LeadFor(e));
                     if (units.TryGetValue(e.UnitId, out var woke)) { BattleFx.Wake(woke.transform.position, Art.bats); woke.StandUp(); }
                     yield return Delay(WakeSeconds);
                     break;

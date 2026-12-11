@@ -9,7 +9,6 @@ namespace VampireSpawn.Game
         public static readonly float[] Shakes = { 0f, 0.5f, 1f };
         // docs/ui/settings.md: small, medium, large; 0.64 keeps the tallest deploy roster (nine kinds) clear of the stage title at 1080. Read when a battle starts (BattleFlow.HudZoom).
         public static readonly float[] HudZooms = { 0.55f, 0.6f, 0.64f };
-        public static readonly float[] Volumes = { 0f, 0.4f, 0.7f, 1f };
 
         static bool? cameraFx, guide;
         static float? shake, music, sfx;
