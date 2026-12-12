@@ -390,6 +390,9 @@ namespace VampireSpawn.Editor
             Vector2 cursor, ringAt;
             Pose pose;
 
+            // 192-6: the left edge at mid height. The bottom right is where the game puts the hover panel and tooltips, the bottom left the roster, the top corners the objective.
+            const float Middle = 0.47f;
+
             public Overlay(PanelSettings like, bool mouse)
             {
                 mouseShown = mouse;
@@ -444,8 +447,8 @@ namespace VampireSpawn.Editor
                 key.style.paddingLeft = key.style.paddingRight = cap * 0.22f;
                 key.style.borderTopWidth = key.style.borderBottomWidth = key.style.borderLeftWidth = key.style.borderRightWidth = edge;
                 key.style.borderTopLeftRadius = key.style.borderTopRightRadius = key.style.borderBottomLeftRadius = key.style.borderBottomRightRadius = round;
-                key.style.right = 0.04f * h + (mouseShown ? d + 0.02f * h : 0f);
-                key.style.top = h - 0.04f * h - d / 2f - cap / 2f;
+                key.style.left = 0.04f * h + (mouseShown ? d + 0.02f * h : 0f);
+                key.style.top = Middle * h - cap / 2f;
             }
 
             void Draw(MeshGenerationContext mgc)
@@ -458,7 +461,7 @@ namespace VampireSpawn.Editor
                 if (mouseShown)
                 {
                     var d = 0.22f * h;
-                    var c = new Vector2(r.width - 0.04f * h - d / 2f, h - 0.04f * h - d / 2f);
+                    var c = new Vector2(0.04f * h + d / 2f, Middle * h);
                     p.fillColor = Ui.Alpha(Ui.Ink, 0.7f);
                     p.BeginPath();
                     p.Arc(c, d / 2f, 0f, 360f);

@@ -28,7 +28,7 @@ bash tools/guide/record.sh <출력 폴더> move end camera
 
 - 임시로 바꾸고 끝나면(실패해도) 되돌리는 것: 캠페인 저장 문자열, 저장 폴더(출력 폴더의 `saves-tmp`), `Time.captureFramerate`, `Application.targetFrameRate`, 언어(ko), `HowtoWindow.HasClip`(안내 창이 안 뜨게), 배속·HUD 크기(작게)·카메라 연출·흔들림 설정, 진짜 마우스·키보드(끄고 가상 장치). 전투에서 메뉴로 나간 뒤 되돌린다
 - 프레임 n 의 끝(`WaitForEndOfFrame`)에서 화면을 잡고(`ScreenCapture.CaptureScreenshotAsTexture`), GPU 에서 864x486 으로 줄여 원본 바이트를 파일에 붙인 뒤, n+1 의 입력과 덮개를 넣는다
-- 덮개(5-1 4~7): 흰 화살표 커서, 클릭 고리, 오른쪽 아래 마우스 그림(누른 버튼 `moon`), 키 그림. 녹화 동안만 있는 UI Toolkit 문서라 화면 캡처에 함께 찍힌다. 마우스 그림은 `UI/Guide/*.svg` 모양을 Painter2D 로 다시 그린다(SVG 는 채움 색이 박혀 있고 아무것도 안 누른 모양이 없다)
+- 덮개(5-1 4~7): 흰 화살표 커서, 클릭 고리, 왼쪽 가운데 마우스 그림(누른 버튼 `moon`)과 그 오른쪽 키 그림(오른쪽 아래는 게임의 유닛 정보 패널·툴팁 자리). 녹화 동안만 있는 UI Toolkit 문서라 화면 캡처에 함께 찍힌다. 마우스 그림은 `UI/Guide/*.svg` 모양을 Painter2D 로 다시 그린다(SVG 는 채움 색이 박혀 있고 아무것도 안 누른 모양이 없다)
 - 보고: 프레임 수, 행 방향과 첫 프레임 대조, `udt`·`realMs`·`captureMs` 평균·최소·최대, 박자가 걸린 프레임과 픽셀, 명령, 배속, 카메라 값, `restored:` 줄
 
 ## 잰 값과 정한 것
