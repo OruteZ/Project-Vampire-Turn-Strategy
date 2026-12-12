@@ -1,0 +1,24 @@
+/* docs/ui/tutorial.md 3-1: screen px on its own zoom-1 panel, so the battle HUD size never changes it. */
+.howto { flex-grow: 1; }
+.howto-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.85); display: none; justify-content: center; align-items: center; }
+.howto.open .howto-veil { display: flex; }
+.howto-window { width: 960px; align-items: center; }
+
+.howto-video { width: 864px; height: 486px; border-width: 3px; border-color: var(--steel-dim); border-radius: 16px; background-color: var(--ink); overflow: hidden; margin-bottom: 28px; }
+.howto-title { width: 864px; font-size: 40px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; white-space: nowrap; padding: 0; margin: 0 0 12px 0; }
+.howto-break { width: 600px; height: 24px; margin-bottom: 16px; }
+
+.howto-lines { width: 800px; margin-bottom: 28px; }
+.howto-row { flex-direction: row; align-items: flex-start; }
+.howto-row > .ring-badge { margin-right: 14px; margin-top: 1px; }
+/* Two lines of 28px at 1.35 spacing; a third line spills out of this card and the sweep reports it (tutorial.md 6-1 4). */
+.howto-text { width: 750px; max-height: 76px; overflow: hidden; }
+.howto-text .rich-word { height: 38px; margin-right: 7px; }
+.howto-text .rich-text { font-size: 28px; }
+.howto-text .rich-key { height: 34px; font-size: 20px; }
+.howto-text .rich-mouse { width: 34px; height: 34px; }
+
+.howto-ok { width: 300px; height: 72px; }
+.howto-ok > .btn { position: absolute; left: 0; top: 0; width: 300px; height: 72px; }
+.howto-ok .btn-text { font-size: 30px; -unity-font-style: bold; }
+.howto-ok .key { height: 26px; font-size: 18px; padding: 0 6px; }
