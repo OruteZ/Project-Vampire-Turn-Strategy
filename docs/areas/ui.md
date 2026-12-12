@@ -7,6 +7,7 @@
 - 저장 자리(#177): `Game/CampaignStore.cs` 의 `SaveSlots`(자리 0 = F5 `quicksave.json`, 1~8 = `save<n>.json`, 9~18 = `auto1.json`(가장 최근)~`auto10.json`, `WriteAuto` 가 밀어 씀, 쓰는 때는 `BattleFlow.OnBattleChanged` 의 재생이 끝난 아군 턴)와 `SlotFile`(줄 값 + 판). 창 줄은 `Screens/SaveRows.cs` 순수 함수(시험 `SaveRowsTests`), 창은 `Screens/SaveWindowView.cs`(`SlotPicker`). 다른 장 저장은 `App.GoBattle(Battle, Message)` → `BattleFlow.Start` 가 `App.TakeResume`
 - UI 스프라이트: `ArtCatalog.ui`, 장식 프리팹: `ArtCatalog.uiPrefabs` (이름으로 찾는다). 새 스프라이트는 이 배열에 더하고 `node tools/assets/scan.mjs`
 - 아트: Assets/Synty/InterfaceDarkFantasyMenus, Assets/Synty/InterfaceDarkFantasyHUD, Assets/Synty/InterfaceCore (분류는 art-assets.md)
+- 튜토리얼 예시 영상 녹화: `tools/guide/record.sh`, `Scripts/Editor/Storyboard.cs`·`HowtoRecorder.cs`, 기록 docs/dev/howto-clips.md
 - 화면 검사: `tools/ui-audit/sweep.sh`, `Scripts/Editor/UiAudit.cs`, 기록 docs/dev/ui-audit.md. 화면 밝기는 `tools/ui-audit/luma.py`(평균·p90·R·G·B, `--box` 로 영역)
 
 ## SVG 그림
@@ -83,6 +84,7 @@
 | 사거리 2 이상인 아군을 고르면 사거리 칸 묶음을 붉은 흐르는 점선 윤곽으로. 근접 아군·적에는 없다 (ui-style.md 8-6 6) | 시험 중 | 2026-12-01 | #156 |
 | 병영(L3) 바탕은 유닛 스튜디오(뒷막·받침·두 빛, 끌어 돌려 봄) (upgrade.md 9) | 시험 중 | 2026-11-27 | #153 |
 | 튜토리얼은 처음 겪는 순간마다 가운데 영상 안내 창(입력을 막고 처음 1.0초는 안 닫힘, 닫으면 본 것) + 닫은 뒤 왼쪽에 늘 보이는 안내 글 한 줄 + 짧은 서장(캠페인 밖 전투 `intro`). #164 의 왼쪽 카드를 바꿈 (tutorial.md) | 시험 중 | 2026-12-12 | #192 |
+| 튜토리얼 예시 영상은 녹화 도구가 콘티 표(`Editor/Storyboard.cs`)대로 진짜 전투 화면을 가상 마우스·키보드로 돌려 찍는다. VP8 864x486 30 fps 1.2M, 소리 없음, 되풀이 끝(0.6초 멈춤 + 0.2초 섞기)은 인코딩에서. 한국어로만 찍는다 (docs/dev/howto-clips.md) | 시험 중 | 2026-12-12 | #192 |
 | 1080p 보다 큰 화면에서 모든 화면 UI 를 최대 0.8 배(`ToolkitKit.Fit`), 전투 HUD 크기에도 곱한다. 아군 이동력은 "남은/최대" (ui-style.md 15-1, battle-hud.md 3) | 시험 중 | 2026-12-02 | #171 |
 | 전투 중 F5 빠른 저장·F8 빠른 불러오기(확인 없이, 판만) (battle-hud.md 6-4) | 시험 중 | 2026-12-08 | #177 |
 | 저장 자리 목록: 빠른 저장 1 + 번호 8 + 자동 10, 전투 메뉴·메인 메뉴에서. 진행 초기화가 저장도 지움 (battle-hud.md 6-5, main-menu.md 14) | 시험 중 | 2026-12-09 | #177 |
@@ -135,3 +137,4 @@
 - 함정: UIDocument 는 OnEnable 에서 트리를 만든다. 꺼진 오브젝트에 붙이고 에셋을 넣은 뒤 켠다
 - 함정: 런타임 UI Toolkit 에는 tooltip 이 없다. `ToolkitKit.Tip` 으로 만든다
 - 함정: Synty INTERFACE uGUI 프리팹(Crest, Section_Break 등)은 그대로 못 넣는다. `ToolkitKit.Prefab` 이 그 Image 묶음(스프라이트·색·크기·위치·반전)을 읽어 VisualElement 로 다시 쌓는다
+- 함정: `Time.captureFramerate` 로 프레임 시계를 묶어도 `Time.unscaledDeltaTime` 은 실제 시간을 따른다(192-1 측정). 전투 카메라·배너·Fx 가 이 시계라서 예시 영상 녹화는 프레임마다 실제 33 ms 안에 끝내고 `targetFrameRate` 도 30 으로 둔다. 프레임 안에서 PNG 를 만들면(21 ms 넘게) 영상 속 카메라가 빨라진다 (docs/dev/howto-clips.md, #192)
