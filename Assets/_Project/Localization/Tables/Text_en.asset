@@ -3703,7 +3703,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9153710005219341
-    m_Localized: First-time guides in battle and the prologue. Off hides both
+    m_Localized: Video guides the first time you do something in battle, and the
+      prologue. Off hides both
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -3980,6 +3981,494 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 12801766760181760
     m_Localized: Strike Ally
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972936531968
+    m_Localized: Got it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057920
+    m_Localized: Click to watch again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057921
+    m_Localized: Deployment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057922
+    m_Localized: Pick a <b>unit type</b> in the roster, then [LMB] an empty <b>deployment
+      hex</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057923
+    m_Localized: <b>Drag</b> a placed ally to move it. [RMB] it to <b>recall</b>
+      it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057924
+    m_Localized: When ready, <b>Begin Battle</b> [Space].
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057925
+    m_Localized: 'Deploy, then <b>Begin Battle</b> [Space]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057926
+    m_Localized: Reinforcements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057927
+    m_Localized: <b>Reinforcements</b> have come. Place new allies on the blue hexes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057928
+    m_Localized: Only this wave's <b>population</b> can be spent. Whatever is left
+      is lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057929
+    m_Localized: <b>Done deploying</b> [Space]. New allies act this very turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057930
+    m_Localized: 'Place them, then <b>Done deploying</b> [Space]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057931
+    m_Localized: Moving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057932
+    m_Localized: '[LMB] an ally to see the <b>blue hexes</b> it can reach.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057933
+    m_Localized: '[RMB] a blue hex to move there. [RMB] an adjacent ally to <b>swap
+      places</b>.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057934
+    m_Localized: You may split a move, but it <b>cannot be undone</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057935
+    m_Localized: '[LMB] an ally, then [RMB] a blue hex'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057936
+    m_Localized: Shooting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057937
+    m_Localized: The red <b>dotted line</b> marks the range. [RMB] an enemy inside
+      to shoot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057938
+    m_Localized: <b>Walls</b> block shots. Low <b>gaps</b> can be shot over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057939
+    m_Localized: Shooting an <b>adjacent</b> enemy deals half damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057940
+    m_Localized: '[RMB] an enemy in range'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057941
+    m_Localized: Attacking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057942
+    m_Localized: Enemies you can hit show <b>red</b>. [RMB] one to attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057943
+    m_Localized: Hover an enemy to preview the <b>damage</b>. Nothing is random.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057944
+    m_Localized: After attacking, an ally cannot move. Do any walking <b>first</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057945
+    m_Localized: '[RMB] a red enemy'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057946
+    m_Localized: Moon's Prey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057947
+    m_Localized: The ally at the end of the red line is the <b>prey</b>. Next enemy
+      turn it is bitten <b>wherever it stands</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057948
+    m_Localized: 'Press [2] and [RMB] the prey to fell it <b>yourself</b>: the drain
+      fails and the vampire rests.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057949
+    m_Localized: An ally felled this way <b>leaves no body</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057950
+    m_Localized: Let the <b>prey</b> be bitten, or strike it with [2]?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057951
+    m_Localized: The Vampire Wakes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057952
+    m_Localized: The <b>vampire</b> has left its coffin. It can be struck now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057953
+    m_Localized: While the Moon is full, next enemy turn it marks the nearest ally
+      outside the light as <b>prey</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057954
+    m_Localized: Allies in the <b>light</b> are marked only when no one is outside
+      it. Position picks the prey.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057955
+    m_Localized: Strike the <b>vampire</b>. Choose the prey by <b>position</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057956
+    m_Localized: Body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057957
+    m_Localized: Allies felled by the vampire or spawn leave a <b>body</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057958
+    m_Localized: The body rises as <b>spawn</b> when the next enemy turn begins,
+      and acts at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057959
+    m_Localized: Allies struck down in the <b>light</b>, or by minions, never rise.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057960
+    m_Localized: The body rises as <b>spawn</b> next enemy turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057961
+    m_Localized: Spawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057962
+    m_Localized: Spawn keep the original's <b>HP, ATK and MOV</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057963
+    m_Localized: Their DEF is <b>0</b> and they fight only in melee.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057964
+    m_Localized: They move and strike <b>the very turn</b> they rise.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057965
+    m_Localized: Spawn have DEF <b>0</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057966
+    m_Localized: Moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057967
+    m_Localized: Each time anyone falls, ally or enemy, the <b>Moon</b> fills by
+      1.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057968
+    m_Localized: At {0}, the <b>vampire</b> wakes on the next enemy turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057969
+    m_Localized: At full Moon it marks its <b>prey</b>. Choose who falls, and when.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057970
+    m_Localized: Every death fills the <b>Moon</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057971
+    m_Localized: Ending the Turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057972
+    m_Localized: When you are done, <b>End Turn</b> [Space].
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057973
+    m_Localized: The <b>badge</b> counts allies yet to act. [3] makes one ally wait.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057974
+    m_Localized: Press [F] to speed up the enemy turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057975
+    m_Localized: 'Done? <b>End Turn</b> [Space]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057976
+    m_Localized: Reading the Enemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057977
+    m_Localized: Hover an enemy to see its <b>HP, ATK and MOV</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057978
+    m_Localized: Hold [Alt] to see every enemy's <b>movement</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057979
+    m_Localized: Press [I] for <b>details</b>. Work out enemy reach from these numbers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057980
+    m_Localized: Hold [Alt] for enemy movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252224
+    m_Localized: Camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252225
+    m_Localized: '[WHEEL] to zoom. [Q] [E] or drag [MMB] to rotate.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252226
+    m_Localized: '[WASD] or the arrow keys to pan.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252227
+    m_Localized: '[R] returns to your allies.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252228
+    m_Localized: '[WHEEL] [Q] [E] [WASD]: camera'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252229
+    m_Localized: Brazier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252230
+    m_Localized: '[RMB] a brazier from beside it to <b>light</b> it. Uses the action.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252231
+    m_Localized: It and its six neighbours become <b>light</b> for good.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252232
+    m_Localized: Allies struck down in light never rise, and allies in light are
+      marked <b>last</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252233
+    m_Localized: '[RMB] the brazier to light it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252234
+    m_Localized: Watchtower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252235
+    m_Localized: A ranged ally on a <b>watchtower</b> gains 1 range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252236
+    m_Localized: Climbing is a normal move. [RMB] the tower hex.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252237
+    m_Localized: <b>Enemy archers</b> gain the same.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252238
+    m_Localized: Put a ranged ally on the <b>watchtower</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252239
+    m_Localized: Boulder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252240
+    m_Localized: '[RMB] a boulder from beside it to <b>push</b> it. Uses the action.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252241
+    m_Localized: It rolls up to <b>3 hexes</b> away, dealing 4 damage to everyone
+      in its path.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252242
+    m_Localized: <b>Allies</b> are hit too. Its hex becomes open ground.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252243
+    m_Localized: '[RMB] the boulder to push it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252244
+    m_Localized: Barricade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252245
+    m_Localized: To enemies a barricade is a <b>wall</b>. Only shots pass over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252246
+    m_Localized: '[RMB] it from within reach to <b>break</b> it. Uses the action.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252247
+    m_Localized: Breaking it opens a shortcut, for the <b>enemy</b> too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252248
+    m_Localized: '[RMB] the barricade to break it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252249
+    m_Localized: Oil Barrel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252250
+    m_Localized: '[RMB] an oil barrel from within reach to <b>blow it up</b>. Uses
+      the action.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252251
+    m_Localized: Everyone on the six hexes around takes 3 damage, <b>allies</b> too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252252
+    m_Localized: Nearby barrels go off with it, and the way it blocked opens.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252253
+    m_Localized: '[RMB] the barrel when enemies gather'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252254
+    m_Localized: Bury
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252255
+    m_Localized: '[RMB] a <b>body</b> within <b>2 hexes</b> to bury it. Uses the
+      action.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252256
+    m_Localized: A buried body never rises as <b>spawn</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252257
+    m_Localized: When slot [4] is lit, a body is within 2 hexes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252258
+    m_Localized: '[RMB] the body to bury it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252259
+    m_Localized: Earth Mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252260
+    m_Localized: Press [5], then [RMB] an adjacent empty hex to heap an <b>earth
+      mound</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252261
+    m_Localized: No one can pass, but shots <b>fly over</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252262
+    m_Localized: The <b>count</b> under the slot is all you get per battle. Uses
+      the action.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252263
+    m_Localized: '[5], then [RMB] a hex: mound'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252264
+    m_Localized: Trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252265
+    m_Localized: Press [4], then [RMB] an adjacent empty hex to lay a <b>trap</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252266
+    m_Localized: An enemy that steps on it stops, takes damage and <b>can do nothing
+      more</b> that turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252267
+    m_Localized: Enemies cannot see traps. You have only the <b>count</b> under the
+      slot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252268
+    m_Localized: '[4], then [RMB] a hex: trap'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252269
+    m_Localized: Treat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252270
+    m_Localized: Press [4], then [RMB] a wounded ally to <b>treat</b> it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252271
+    m_Localized: Allies you can treat show a <b>blue dotted</b> outline. Never yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252272
+    m_Localized: Hover to preview the <b>HP</b> restored. Uses the action.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252273
+    m_Localized: '[4], then [RMB] a wounded ally'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252274
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252275
+    m_Localized: Press [4], then [RMB] an adjacent hex to set a <b>lamp</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252276
+    m_Localized: The hexes around it become <b>light</b> for the rest of the battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252277
+    m_Localized: Allies struck down in light never rise, and allies in light are
+      marked <b>last</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252278
+    m_Localized: '[4], then [RMB] a hex: lamp'
     m_Metadata:
       m_Items: []
   references:

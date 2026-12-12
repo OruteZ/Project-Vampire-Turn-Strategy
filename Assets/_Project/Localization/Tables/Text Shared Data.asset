@@ -3087,46 +3087,6 @@ MonoBehaviour:
     m_Key: reason.cannotSwap
     m_Metadata:
       m_Items: []
-  - m_Id: 9153709959081984
-    m_Key: guide.place
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219328
-    m_Key: guide.place.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219331
-    m_Key: guide.select
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219332
-    m_Key: guide.select.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219333
-    m_Key: guide.move
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219334
-    m_Key: guide.move.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219335
-    m_Key: guide.attack
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219336
-    m_Key: guide.attack.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219337
-    m_Key: guide.end
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9153710005219338
-    m_Key: guide.end.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9153710005219339
     m_Key: battle.skipIntro
     m_Metadata:
@@ -3421,6 +3381,474 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 12801766760181760
     m_Key: hud.act.strikeAlly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972936531968
+    m_Key: howto.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057920
+    m_Key: howto.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057921
+    m_Key: howto.place.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057922
+    m_Key: howto.place.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057923
+    m_Key: howto.place.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057924
+    m_Key: howto.place.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057925
+    m_Key: howto.place.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057926
+    m_Key: howto.reinforce.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057927
+    m_Key: howto.reinforce.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057928
+    m_Key: howto.reinforce.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057929
+    m_Key: howto.reinforce.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057930
+    m_Key: howto.reinforce.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057931
+    m_Key: howto.move.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057932
+    m_Key: howto.move.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057933
+    m_Key: howto.move.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057934
+    m_Key: howto.move.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057935
+    m_Key: howto.move.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057936
+    m_Key: howto.shoot.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057937
+    m_Key: howto.shoot.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057938
+    m_Key: howto.shoot.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057939
+    m_Key: howto.shoot.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057940
+    m_Key: howto.shoot.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057941
+    m_Key: howto.attack.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057942
+    m_Key: howto.attack.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057943
+    m_Key: howto.attack.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057944
+    m_Key: howto.attack.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057945
+    m_Key: howto.attack.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057946
+    m_Key: howto.target.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057947
+    m_Key: howto.target.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057948
+    m_Key: howto.target.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057949
+    m_Key: howto.target.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057950
+    m_Key: howto.target.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057951
+    m_Key: howto.wake.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057952
+    m_Key: howto.wake.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057953
+    m_Key: howto.wake.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057954
+    m_Key: howto.wake.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057955
+    m_Key: howto.wake.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057956
+    m_Key: howto.corpse.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057957
+    m_Key: howto.corpse.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057958
+    m_Key: howto.corpse.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057959
+    m_Key: howto.corpse.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057960
+    m_Key: howto.corpse.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057961
+    m_Key: howto.spawn.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057962
+    m_Key: howto.spawn.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057963
+    m_Key: howto.spawn.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057964
+    m_Key: howto.spawn.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057965
+    m_Key: howto.spawn.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057966
+    m_Key: howto.moon.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057967
+    m_Key: howto.moon.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057968
+    m_Key: howto.moon.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057969
+    m_Key: howto.moon.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057970
+    m_Key: howto.moon.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057971
+    m_Key: howto.end.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057972
+    m_Key: howto.end.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057973
+    m_Key: howto.end.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057974
+    m_Key: howto.end.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057975
+    m_Key: howto.end.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057976
+    m_Key: howto.look.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057977
+    m_Key: howto.look.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057978
+    m_Key: howto.look.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057979
+    m_Key: howto.look.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972991057980
+    m_Key: howto.look.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252224
+    m_Key: howto.camera.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252225
+    m_Key: howto.camera.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252226
+    m_Key: howto.camera.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252227
+    m_Key: howto.camera.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252228
+    m_Key: howto.camera.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252229
+    m_Key: howto.brazier.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252230
+    m_Key: howto.brazier.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252231
+    m_Key: howto.brazier.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252232
+    m_Key: howto.brazier.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252233
+    m_Key: howto.brazier.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252234
+    m_Key: howto.tower.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252235
+    m_Key: howto.tower.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252236
+    m_Key: howto.tower.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252237
+    m_Key: howto.tower.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252238
+    m_Key: howto.tower.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252239
+    m_Key: howto.rock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252240
+    m_Key: howto.rock.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252241
+    m_Key: howto.rock.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252242
+    m_Key: howto.rock.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252243
+    m_Key: howto.rock.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252244
+    m_Key: howto.fence.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252245
+    m_Key: howto.fence.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252246
+    m_Key: howto.fence.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252247
+    m_Key: howto.fence.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252248
+    m_Key: howto.fence.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252249
+    m_Key: howto.barrel.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252250
+    m_Key: howto.barrel.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252251
+    m_Key: howto.barrel.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252252
+    m_Key: howto.barrel.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252253
+    m_Key: howto.barrel.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252254
+    m_Key: howto.bury.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252255
+    m_Key: howto.bury.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252256
+    m_Key: howto.bury.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252257
+    m_Key: howto.bury.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252258
+    m_Key: howto.bury.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252259
+    m_Key: howto.mound.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252260
+    m_Key: howto.mound.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252261
+    m_Key: howto.mound.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252262
+    m_Key: howto.mound.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252263
+    m_Key: howto.mound.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252264
+    m_Key: howto.trap.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252265
+    m_Key: howto.trap.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252266
+    m_Key: howto.trap.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252267
+    m_Key: howto.trap.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252268
+    m_Key: howto.trap.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252269
+    m_Key: howto.mend.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252270
+    m_Key: howto.mend.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252271
+    m_Key: howto.mend.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252272
+    m_Key: howto.mend.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252273
+    m_Key: howto.mend.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252274
+    m_Key: howto.lamp.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252275
+    m_Key: howto.lamp.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252276
+    m_Key: howto.lamp.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252277
+    m_Key: howto.lamp.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13082972995252278
+    m_Key: howto.lamp.now
     m_Metadata:
       m_Items: []
   m_Metadata:

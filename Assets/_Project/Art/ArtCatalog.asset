@@ -161,3 +161,4 @@ MonoBehaviour:
   campDocument: {fileID: 9197481963319205126, guid: d3a9163a77c4a264288e1098ae44e471, type: 3}
   battleDocument: {fileID: 9197481963319205126, guid: c45eb353b19d79241a02c707de870971, type: 3}
   detailDocument: {fileID: 9197481963319205126, guid: 12d461af0a30a3e42b8d686f08902e45, type: 3}
+  howtoDocument: {fileID: 9197481963319205126, guid: e4c4233d8adb966469f2a21afc8493a5, type: 3}
