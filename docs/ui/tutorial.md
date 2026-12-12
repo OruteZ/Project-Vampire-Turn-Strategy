@@ -386,7 +386,7 @@
   - 3-2 경고 ③ "방금 일어남 · 이번 적 페이즈에 행동하지 않는다": 스폰은 일어난 적 차례에 바로 움직인다(spawn.md 8, #131).
   - 3-4 표 수습 칸의 "거리 1" → 2 (spawn.md 6, `Battle.BuryRange`).
 - docs/ui/rule-cards.md: 머리의 목적 줄(안내 카드 → 안내 창)과 1절에 "안내 창을 닫으면 짝인 카드도 본 것" (1-8, `corpse`·`wake`·`moon`).
-- docs/art/ui-style.md: 16-2 표에 안내 창 줄(가운데 960 폭, 막 `bg.night` 85%), 14-1 1 의 문장 예외에 안내 창·안내 글.
+- docs/art/ui-style.md: 16-2 표에 안내 창 줄(가운데 960 폭, 막 `bg.night` 92%), 14-1 1 의 문장 예외에 안내 창·안내 글.
 - docs/ui/settings.md: 4-2 의 "지금 전투에 카드가 다시 뜨지는 않는다" 를 8절대로(지금 전투에서도 조건이 맞으면 다시 뜬다), `settings.guideTip` 글(8절).
 - docs/content/stages.md: 3절 intro "고민" 줄(깨어남·빛, 표적은 못 겪을 수 있음, 7-5), 2절 2와 intro 컨셉 줄의 "tutorial.md 3" → 7.
 - docs/areas/ui.md: 결정 표 #164 줄(왼쪽 카드 → 가운데 영상 안내 창 + 안내 글, #192), 함정 줄의 "안내를 본 기록"(`howto:<id>`).
