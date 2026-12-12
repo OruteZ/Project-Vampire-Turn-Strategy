@@ -105,7 +105,7 @@ namespace VampireSpawn.Game
             return Vector3.zero;
         }
 
-        // Where the hand closes, in the weapon's own space: its pivot, or a share up the shaft for poles.
+        // Where the hand closes, in the weapon's own space: its pivot, or a share up the shaft for poles and spears.
         static Vector3 GripPoint(Transform weapon, Hold hold)
         {
             if (hold != Hold.Pole && hold != Hold.Spear) return Vector3.zero;
@@ -122,7 +122,7 @@ namespace VampireSpawn.Game
                     max = Mathf.Max(max, y);
                 }
             }
-            return min > max ? Vector3.zero : Vector3.up * Mathf.Lerp(min, max, UnitLook.PoleGrip);
+            return min > max ? Vector3.zero : Vector3.up * Mathf.Lerp(min, max, hold == Hold.Spear ? UnitLook.SpearGrip : UnitLook.PoleGrip);
         }
 
         static GameObject Coffin(ArtCatalog art, Transform parent)

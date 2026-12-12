@@ -102,7 +102,7 @@ namespace VampireSpawn.Core
             {
                 case SelectMode.StrikeAlly:
                     if (CanStrikeAlly(sel, u)) return After(Battle.Execute(sel.Id, u.Id));
-                    if (u != null && u.Side == Side.Enemy) return Strike(sel, u);
+                    if (u != null && u.Side == Side.Enemy) return Engage(sel, u);
                     if (Battle.CanUse(sel, h)) return After(Battle.Use(sel.Id, h));
                     Mode = SelectMode.StrikeAlly;
                     return Nothing;
@@ -115,8 +115,26 @@ namespace VampireSpawn.Core
             if (Battle.CanUse(sel, h)) return After(Battle.Use(sel.Id, h));
             if (Battle.CanSwap(sel, u)) return After(Battle.Swap(sel.Id, u.Id));
             if (!sel.Moved && u == null && co == null && Battle.Reach(sel).ContainsKey(h)) return After(Battle.Move(sel.Id, h));
-            if (u != null && u.Side == Side.Enemy) return Strike(sel, u);
+            if (u != null && u.Side == Side.Enemy) return Engage(sel, u);
             return Nothing;
+        }
+
+        // docs/ui/battle-hud.md 3-4 5: the nearest hex a melee ally can still walk to and strike the foe from. Ranged allies never step in by themselves.
+        public Hex? Approach(Unit sel, Unit foe)
+        {
+            if (sel == null || foe == null || foe.Side != Side.Enemy || foe.Asleep || sel.Rng > 1 || sel.Moved || sel.Acted || Battle.InRange(sel, sel.Pos, foe.Pos)) return null;
+            return Battle.Reach(sel).Where(r => r.Key != sel.Pos && Battle.OccupantAt(r.Key) == Occupant.Empty && Battle.InRange(sel, r.Key, foe.Pos))
+                .OrderBy(r => r.Value).Select(r => (Hex?)r.Key).FirstOrDefault();
+        }
+
+        CommandResult Engage(Unit sel, Unit foe)
+        {
+            if (!(Approach(sel, foe) is Hex step)) return Strike(sel, foe);
+            var moved = Battle.Move(sel.Id, step);
+            if (!moved.Ok || Battle.Phase != Phase.Player || Battle.Find(sel.Id) == null) return After(moved);
+            var hit = Battle.Attack(sel.Id, foe.Id);
+            if (!hit.Ok) Flash = hit.Reason;
+            return After(CommandResult.Done(moved.Events.Concat(hit.Events).ToList()));
         }
 
         CommandResult Strike(Unit sel, Unit foe)
@@ -256,7 +274,7 @@ namespace VampireSpawn.Core
                     {
                         if (!sel.Moved) o.AddRange(b.Reach(sel).Keys.Where(h => h != sel.Pos).Select(h => new MarkedHex(Mark.Move, h)));
                         o.AddRange(b.Allies.Where(a => b.CanSwap(sel, a)).Select(a => new MarkedHex(Mark.Move, a.Pos)));
-                        o.AddRange(b.Enemies.Where(e => !e.Asleep && b.InRange(sel, sel.Pos, e.Pos)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
+                        o.AddRange(b.Enemies.Where(e => !e.Asleep && (b.InRange(sel, sel.Pos, e.Pos) || Approach(sel, e) != null)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
                         o.AddRange(b.Corpses.Where(c => b.CanBury(sel, c)).Select(c => new MarkedHex(Mark.Bury, c.Pos)));
                         o.AddRange(b.Board.Cells.Where(h => b.CanUse(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
                     }
@@ -285,7 +303,8 @@ namespace VampireSpawn.Core
         {
             var sel = SelectedUnit;
             if (!(hover is Hex h) || sel == null || sel.Moved || Mode != SelectMode.Move || Battle.Phase != Phase.Player) return null;
-            if (h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
+            if (Approach(sel, Battle.UnitAt(h)) is Hex step) h = step;
+            else if (h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
             var path = Battle.Board.PathTo(sel.Pos, h, sel.Side, Battle.OccupantAt);
             path.Insert(0, sel.Pos);
             return path;
