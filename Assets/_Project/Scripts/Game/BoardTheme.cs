@@ -19,6 +19,7 @@ namespace VampireSpawn.Game
         public float blockerWidth = 1.6f;
         [Tooltip("모습 칸을 비운 틈(_) 칸의 모습 (docs/art/stage-dressing.md 8)")] public GapLook gap;
         [Tooltip("낮은 담 모습의 틈 칸에 세우는 것. 비우면 ArtCatalog.lowWallProps")] public GameObject[] lowWalls;
+        [Tooltip("부술 수 있는 울타리(=). 비워 두면 기본 도형을 쓴다")] public GameObject fence;
         [Tooltip("보드 둘레의 높은 소품. 카메라 쪽(남쪽)에는 두지 않는다")] public GameObject[] border;
         [Tooltip("보드 둘레의 낮은 소품. 어디든 둔다")] public GameObject[] scatter;
         [Tooltip("비우지 않으면 맨바닥(블록아웃, docs/art/stage-dressing.md 6): 지형·소품 없이 이 재질의 납작한 판 하나")] public Material bareFloor;

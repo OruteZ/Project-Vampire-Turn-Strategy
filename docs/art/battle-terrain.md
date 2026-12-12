@@ -61,6 +61,8 @@
 | Pass | Dirt | Stone | 0.4 |
 | Wall, Gate, Castle | Stone | Dirt | 0.25 |
 
+6장 `s6 Terrain.asset`은 `Grass` 위에 `VillageEarth`(`Mud_03`)로 흙길과 마당을 칠했다. 장터와 성문 앞은 넓게, 주택 현관과 납골당으로 이어지는 샛길은 좁게 칠했다. `s6.prefab`의 `Roads` 아래에는 길마다 `SM_Prop_Path_Brick_Group` 프리팹을 놓아 돌 사이로 흙이 보인다. 포장석은 지형 위로 약 0.04 올라오며 콜라이더가 없다. 길을 옮길 때는 흙길의 모양과 돌 높이를 함께 맞춘다.
+
 층 색 보정(`diffuseRemapMax`)은 0.55 회색에서 시작해 스크린샷을 보며 맞춘다. 밤 장면이 밝은 낮 풀밭처럼 보이지 않게 한다.
 
 ## 3. 홀로그램 격자

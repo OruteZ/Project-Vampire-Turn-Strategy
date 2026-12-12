@@ -226,8 +226,7 @@ namespace VampireSpawn.Game
             {
                 var spot = OnHologram(HexToWorld(h), 0.02f);
                 var trap = traps[h] = Prop(art.trap, transform, spot, 1f, 0f);
-                // Dark Fortress floor traps pivot on a corner, not the plate centre.
-                if (Drawn(trap.transform, out var b)) trap.transform.position += new Vector3(spot.x - b.center.x, 0f, spot.z - b.center.z);
+                CenterOnTile(trap.transform, spot);
                 var spikes = Spikes(trap);
                 if (spikes != null) spikes.position -= Vector3.up * Height(spikes);
             }
@@ -460,7 +459,15 @@ namespace VampireSpawn.Game
                 case Terrain.Brazier: if (art.brazier != null) Prop(art.brazier, tile.transform, top, 0.9f, 0f); break;
                 case Terrain.Boulder: Shape(tile, PrimitiveType.Sphere, Vector3.one * 1.2f, new Color(0.5f, 0.5f, 0.52f)); break;
                 case Terrain.Keg: Shape(tile, PrimitiveType.Cylinder, new Vector3(0.75f, 0.45f, 0.75f), new Color(0.7f, 0.25f, 0.15f)); break;
-                case Terrain.Fence: Shape(tile, PrimitiveType.Cube, new Vector3(1.6f, 0.7f, 0.25f), new Color(0.55f, 0.4f, 0.22f)); break;
+                case Terrain.Fence:
+                    var fence = art.DressingTheme(Stage.Id)?.fence;
+                    if (fence == null) Shape(tile, PrimitiveType.Cube, new Vector3(1.6f, 0.7f, 0.25f), new Color(0.55f, 0.4f, 0.22f));
+                    else
+                    {
+                        var barricade = Prop(fence, tile.transform, top, 1.6f, -30f, 1f);
+                        CenterOnTile(barricade.transform, top);
+                    }
+                    break;
                 case Terrain.Torch:
                     if (art.brazier != null) Prop(art.brazier, tile.transform, top, 0.9f, 0f);
                     if (art.fire != null) Prop(art.fire, tile.transform, top + Vector3.up * art.hexSize * 0.55f, 0f, 0f);
@@ -574,6 +581,12 @@ namespace VampireSpawn.Game
             var k = Mathf.Min(byWidth, byHeight);
             go.transform.localScale = Vector3.Scale(go.transform.localScale, stretch && b.size.x > 0.001f ? new Vector3(fitWidth / b.size.x, k, k) : Vector3.one * k);
             return go;
+        }
+
+        // Dark Fortress traps and barricades pivot on an edge. Keep the prefab's authored ground height.
+        static void CenterOnTile(Transform prop, Vector3 at)
+        {
+            if (Drawn(prop, out var b)) prop.position += new Vector3(at.x - b.center.x, 0f, at.z - b.center.z);
         }
 
         // World bounds of every renderer under root; false when it draws nothing.

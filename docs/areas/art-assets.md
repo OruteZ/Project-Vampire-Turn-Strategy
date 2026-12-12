@@ -23,7 +23,7 @@
 | 메인 메뉴 바탕 | Assets/Synty/PolygonDarkFantasy/Scenes/Demo_Cathedral_01.unity | POLYGON_Dark_Fantasy | 백작성·큰 달 데모 씬. Build Settings 에 있고 `MenuFlow` 가 겹쳐 불러 그 씬 카메라로 그린다 (#116). |
 | UI 공용 스프라이트·셰이더 | Assets/Synty/InterfaceCore | INTERFACE 둘 다 | |
 | 행동 바 그림(판·칸·원·아이콘) | Assets/_Project/UI/Bar | 자작 SVG (#153 기획안 HTML 의 그림을 옮김, #166) | `slot`(`-hover`·`-on`)·`ring`(`-hot`), 24 격자 흰 아이콘 13 (`mov` `atk` `wait` `skull` `hp` `def` `rng` `up` 은 HTML 그대로, `heal` `trap` `lamp` `mound` `bury` 는 새로 그림) |
-| 블록아웃 (회색 블록·격자) | Assets/Synty/PolygonPrototype | POLYGON_Prototype | 1~20장 전투 맵 블록아웃 바닥 재질 `PolygonPrototype_Grid_06`, 테마 `Themes/Prototype` (#138·#175, docs/art/stage-dressing.md 6) |
+| 블록아웃 (회색 블록·격자) | Assets/Synty/PolygonPrototype | POLYGON_Prototype | 블록아웃 전장의 바닥 재질 `PolygonPrototype_Grid_06`, 테마 `Themes/Prototype` (#138·#175, docs/art/stage-dressing.md 6) |
 | 다크 판타지 장원 맵 | (임포트 안 함) | POLYGON_Maps_Dark_Fantasy_Manor | `UPackage/` 에 받아만 둠. 자기 파일은 `PolygonMapsDarkFantasyManor` 183개, 나머지 `PolygonGeneric`·`SyntyPackageHelper` 1326개는 이미 있는 것과 같은 GUID 라 Prototype 처럼 자기 폴더만 남겨 임포트한다 |
 
 ## 결정
@@ -31,7 +31,7 @@
 |---|---|---|---|
 | 보드 둘레를 장별 Synty 소품으로 꾸미고, 카메라가 화면 전체를 그린다 | 확정 후보 | 2026-11-07 | #34 |
 | 전투 보드 꾸미기는 장별 프리팹(`Assets/_Project/Art/Stages/<장 id>.prefab`)으로 굽고, 구운 뒤엔 프리팹이 기준(사람·에이전트가 직접 고침). 장별 조명도 프리팹 안에 두고, 베이크 조명이 필요한 장만 나중에 씬으로 | 확정 후보 | 2026-11-09 | #101 |
-| 1~20장을 다시 짜는 동안 전투 맵은 그레이박스(회색 판 + 육각 기둥, 타일 요소는 프로토타입 도형)로 둔다. 프리팹을 굽지 않고 전투에 들어갈 때 장 데이터에서 짓는다. 1~20장 옛 프리팹·지형 에셋은 지웠다 (docs/art/stage-dressing.md 6, `ArtCatalog.blockout` = `Prototype`) | 시험 중 | 2026-12-09 | #175 |
+| 6장 성 아래 마을은 `Stages/s6.prefab`과 `s6 Terrain.asset`을 쓴다. 통로 옆 벽은 유닛보다 높게, 틈은 무너진 돌담으로 낮게 둔다. 1~5장과 7~20장은 전투에 들어갈 때 장 데이터로 회색 판과 육각 기둥을 짓는다 (docs/art/stage-dressing.md 6) | 시험 중 | 2026-12-12 | #175 |
 | 전투 VFX 의 판 모양(소용돌이·고리·줄기)은 유닛 앞에 세우지 않고 바닥에 깐다. 몸 높이엔 작은 입자만 (docs/art/vfx.md 1) | 시험 중 | 2026-12-01 | #161 |
 | glsl-studies 는 플립북으로 굽지 않고 함수만 실시간 셰이더로 옮긴다(D). 흡혈 소용돌이도 D (docs/art/vfx.md 2) | 시험 중 | 2026-12-01 | #161 |
 | 보름달 흡혈은 뱀파이어가 박쥐 떼(Synty `FX_Bats_01` 2D 날갯짓 플립북)로 변해 표적까지 날아가 물고 돌아온다. 3D 박쥐 모델은 들이지 않는다. 시간은 거리와 상관없이 0.8 + 1.2 + 0.6초, 날갯짓 소리는 whoosh_2 로 대신 (docs/art/vfx.md 4) | 시험 중 | 2026-12-11 | #188 |

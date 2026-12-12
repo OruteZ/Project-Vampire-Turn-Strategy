@@ -29,6 +29,11 @@ MonoBehaviour:
   - {fileID: 1769688849498418357, guid: 3310386cb928bea448b7f49e474c7343, type: 3}
   alignBlockers: 0
   blockerWidth: 1.4
+  gap: 2
+  lowWalls:
+  - {fileID: 1068210145854016, guid: 86daca1bdd0349e45b86e593c9c6c4d3, type: 3}
+  - {fileID: 1421067982400138, guid: 56f5a6de40a6f8f4d9078f2e524efd73, type: 3}
+  fence: {fileID: 6142386582889514884, guid: 4877f722767ee4247a8c804ac42ceb97, type: 3}
   border:
   - {fileID: 7968566025839116654, guid: 20f5b4f7bdeeac441a49ee0cf061278f, type: 3}
   - {fileID: 7508795999823985769, guid: 0e01aaa36b804a14fa7690d3d185f80c, type: 3}
@@ -51,5 +56,8 @@ MonoBehaviour:
   - {fileID: 4868929504715483026, guid: 661772e08dd28f04098b3402501a8901, type: 3}
   - {fileID: 8918684442425528394, guid: 22036d00393bb6746ac5e41d671e6289, type: 3}
   - {fileID: 4793119948349038809, guid: f23eb5d5e8ed26040af442ae0970e8b6, type: 3}
+  bareFloor: {fileID: 0}
+  pillar: {fileID: 0}
+  lowPillar: {fileID: 0}
   fog: {r: 0.05882353, g: 0.05490196, b: 0.07058824, a: 1}
   ambient: {r: 0.22745098, g: 0.21960784, b: 0.2509804, a: 1}

@@ -100,6 +100,70 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void VillagePavingSitsBetweenTheGroundAndTheGrid()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var village = art.Dressing("s6");
+            var ground = village.GetComponentInChildren<UnityEngine.Terrain>();
+            var data = ground.terrainData;
+            CollectionAssert.AreEquivalent(new[] { "Grass", "VillageEarth" }, data.terrainLayers.Select(l => l.name));
+            Assert.IsTrue(data.terrainLayers.All(l => l.diffuseTexture != null));
+            var roads = village.transform.Find("Roads");
+            Assert.IsNotNull(roads);
+            Assert.IsEmpty(roads.GetComponentsInChildren<Collider>(true));
+            var paving = roads.GetComponentsInChildren<MeshRenderer>();
+            Assert.IsNotEmpty(paving);
+            foreach (var stone in paving)
+            {
+                var local = ground.transform.InverseTransformPoint(stone.bounds.center);
+                var y = ground.transform.position.y + data.GetInterpolatedHeight(local.x / data.size.x, local.z / data.size.z);
+                Assert.Greater(stone.bounds.max.y, y, stone.name);
+                Assert.Less(stone.bounds.max.y, BoardView.HologramRise, stone.name);
+            }
+        }
+
+        [Test]
+        public void VillageWallsStandAboveUnitsAndGapsStayLow()
+        {
+            var stage = GameData.Stages.Single(s => s.Id == "s6");
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var theme = art.DressingTheme(stage.Id);
+            var go = new GameObject("VillageTest");
+            try
+            {
+                var view = go.AddComponent<BoardView>();
+                view.art = art;
+                view.Show(stage);
+                Assert.IsNotNull(view.Ground);
+                var props = go.transform.Find("Dressing/Props").Cast<Transform>().ToArray();
+                var board = view.Board;
+                bool Street(Hex h) => board.At(h) != Terrain.Rock && board.At(h) != Terrain.Gap;
+                foreach (var h in board.Cells.Where(h => !Street(h) && board.Neighbors(h).Any(Street)))
+                {
+                    var at = view.Stand(h);
+                    var prop = props.FirstOrDefault(p => Vector3.ProjectOnPlane(p.position - at, Vector3.up).magnitude < 0.5f * art.hexSize);
+                    Assert.IsNotNull(prop, "Missing obstacle at " + h);
+                    var height = (prop.GetComponentsInChildren<MeshRenderer>().Max(r => r.bounds.max.y) - at.y) / art.hexSize;
+                    if (board.At(h) == Terrain.Rock) Assert.Greater(height, art.unitHeight, "Wall " + h);
+                    else
+                    {
+                        Assert.AreEqual(GapLook.LowWall, BoardView.Look(stage, theme, h));
+                        Assert.That(height, Is.InRange(0.1f, BoardView.GapHeight), "Gap " + h);
+                    }
+                }
+
+                foreach (var h in board.Cells.Where(h => board.At(h) == Terrain.Fence).ToList())
+                {
+                    var fence = go.transform.Find($"Tile {h} Fence").Find(theme.fence.name);
+                    Assert.IsNotNull(fence);
+                    view.UseProp(h);
+                    Assert.IsTrue(fence == null && board.Walkable(h), "Broken fence " + h);
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void AngleShotKeepsTargetCentered()
         {
             var eye = new Vector3(2f, 10f, -5f);
