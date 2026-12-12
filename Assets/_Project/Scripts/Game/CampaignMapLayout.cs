@@ -39,7 +39,7 @@ namespace VampireSpawn.Game
             new MapSpot("s9", 47f, 8.1f, 3f),
             new MapSpot("s10", 86f, 15.84f, 47f),
             new MapSpot("s11", 0f, 0f, -35f),
-            new MapSpot("s12", -42f, 9f, -16f),
+            new MapSpot("s12", -42f, 17f, -16f),
             new MapSpot("s13", 12f, 0f, 12f),
             new MapSpot("s14", 0f, -2f, -6f),
             new MapSpot("s15", 70f, 0.06f, -53f),
@@ -95,7 +95,7 @@ namespace VampireSpawn.Game
         {
             "s10" => new Vector3(0f, 24f, 31f),
             "s8" => new Vector3(4f, 6f, 5f),
-            "s3" => new Vector3(0f, 3f, 5f),
+            "s3" => new Vector3(-3.6f, 4.5f, 9f),
             "s1" or "s9" => new Vector3(0f, 2f, 3f),
             "s11" or "s14" or "s19" => new Vector3(0f, 2f, 4f),
             "s13" => new Vector3(0f, 9f, 26f),
