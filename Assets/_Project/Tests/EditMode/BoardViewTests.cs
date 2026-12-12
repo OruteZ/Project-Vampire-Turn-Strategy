@@ -48,7 +48,21 @@ namespace VampireSpawn.Tests
                     Assert.AreEqual(terrain.ToString(), parts[2], stage.Id + " " + t.name);
                     if (!Wet(h)) Assert.AreEqual(view.Stand(h).y, t.position.y, 0.001f, stage.Id + " " + t.name + " stands on the terrain");
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Brazier, t.Cast<Transform>().Any(c => c.name == view.art.brazier.name), stage.Id + " brazier on " + t.name + " only on torch and unlit brazier");
-                    if (terrain >= Terrain.Tower && terrain != Terrain.Brazier) Assert.IsNotNull(t.GetComponentInChildren<MeshRenderer>(), stage.Id + " prototype shape on " + t.name + " (props.md 7-1)");
+                    if (terrain >= Terrain.Tower && terrain != Terrain.Brazier) Assert.IsNotNull(t.GetComponentInChildren<MeshRenderer>(), stage.Id + " prop on " + t.name + " (props.md 7-1)");
+                    if (!bare && ((stage.Id == "s4" && terrain == Terrain.Tower) || (stage.Id == "s5" && terrain == Terrain.Boulder)))
+                    {
+                        var prefab = terrain == Terrain.Tower ? theme.tower : theme.boulder;
+                        Assert.IsNotNull(prefab, stage.Id + " theme prop for " + t.name);
+                        var model = t.Find(prefab.name);
+                        Assert.IsNotNull(model, stage.Id + " expected prefab on " + t.name);
+                        Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true), t.name);
+                        var bounds = model.GetComponentInChildren<MeshRenderer>().bounds;
+                        Assert.AreEqual(t.position.x, bounds.center.x, 0.001f, t.name);
+                        Assert.AreEqual(t.position.z, bounds.center.z, 0.001f, t.name);
+                        var rise = (bounds.max.y - t.position.y) / view.art.hexSize;
+                        if (terrain == Terrain.Tower) Assert.That(rise, Is.InRange(0.05f, 0.101f), t.name);
+                        else Assert.That(rise, Is.InRange(0.6f, 1.21f), t.name);
+                    }
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Sun, t.GetComponentInChildren<Light>() != null, stage.Id + " light on " + t.name);
                 }
                 // battle-terrain.md 3: 6 edges per walkable cell, an edge shared by two walkable cells drawn once, 4 quad pieces per edge.

@@ -34,6 +34,7 @@ MonoBehaviour:
   - {fileID: 6177059734564178103, guid: 19fbe54e8722dca48a33cf0fa56d3c50, type: 3}
   alignBlockers: 1
   blockerWidth: 2
+  gap: 2
   border:
   - {fileID: 7508795999823985769, guid: 0e01aaa36b804a14fa7690d3d185f80c, type: 3}
   - {fileID: 8309067255694332687, guid: a1571e2ab714f754ea3d975e25e50e7c, type: 3}

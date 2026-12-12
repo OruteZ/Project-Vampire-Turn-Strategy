@@ -27,7 +27,7 @@ MonoBehaviour:
   - {fileID: 5588130474426147851, guid: 98595a6531503c84eb939b1ff05c12da, type: 3}
   alignBlockers: 0
   blockerWidth: 1.4
-  gap: 0
+  gap: 2
   lowWalls: []
   border:
   - {fileID: 472023531885247532, guid: 23d1a7dd3d1c2dd4888ad8183a624ebb, type: 3}

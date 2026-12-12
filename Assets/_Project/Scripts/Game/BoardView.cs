@@ -454,10 +454,18 @@ namespace VampireSpawn.Game
             }
             switch (terrain)
             {
-                // props.md 7-1: prototype shapes, sizes in cell radii.
-                case Terrain.Tower: Shape(tile, PrimitiveType.Cylinder, new Vector3(1.5f, 0.05f, 1.5f), new Color(0.85f, 0.85f, 0.8f)); break;
+                // props.md 7-1: theme props or fallback shapes, sizes in cell radii.
+                case Terrain.Tower:
+                    var tower = art.DressingTheme(Stage.Id)?.tower;
+                    if (tower == null) Shape(tile, PrimitiveType.Cylinder, new Vector3(1.5f, 0.05f, 1.5f), new Color(0.85f, 0.85f, 0.8f));
+                    else TileProp(tower, tile.transform, 1.25f, 0.1f);
+                    break;
                 case Terrain.Brazier: if (art.brazier != null) Prop(art.brazier, tile.transform, top, 0.9f, 0f); break;
-                case Terrain.Boulder: Shape(tile, PrimitiveType.Sphere, Vector3.one * 1.2f, new Color(0.5f, 0.5f, 0.52f)); break;
+                case Terrain.Boulder:
+                    var boulder = art.DressingTheme(Stage.Id)?.boulder;
+                    if (boulder == null) Shape(tile, PrimitiveType.Sphere, Vector3.one * 1.2f, new Color(0.5f, 0.5f, 0.52f));
+                    else TileProp(boulder, tile.transform, 1.2f);
+                    break;
                 case Terrain.Keg: Shape(tile, PrimitiveType.Cylinder, new Vector3(0.75f, 0.45f, 0.75f), new Color(0.7f, 0.25f, 0.15f)); break;
                 case Terrain.Fence:
                     var fence = art.DressingTheme(Stage.Id)?.fence;
@@ -486,6 +494,22 @@ namespace VampireSpawn.Game
                     sun.shadows = LightShadows.Soft;
                     SunBeam(tile.transform, top, sunHeight, sunDisc);
                     break;
+            }
+        }
+
+        // Keep the tile itself at Stand(h) for movement and Roll. Sink thick decks below the unit's feet.
+        void TileProp(GameObject prefab, Transform tile, float width, float maxRise = float.PositiveInfinity)
+        {
+            var model = Prop(prefab, tile, tile.position, width, 0f);
+            if (Drawn(model.transform, out var b))
+            {
+                var baseY = Mathf.Max(b.min.y, b.max.y - maxRise * art.hexSize);
+                model.transform.position += tile.position - new Vector3(b.center.x, baseY, b.center.z);
+            }
+            foreach (var collider in model.GetComponentsInChildren<Collider>(true))
+            {
+                collider.enabled = false;
+                Kill(collider);
             }
         }
 

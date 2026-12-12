@@ -99,19 +99,31 @@ namespace VampireSpawn.Tests
             return max.x - min.x < 0.6f || max.y - min.y < 0.6f ? Rect.zero : Rect.MinMaxRect(min.x + 0.3f, min.y + 0.3f, max.x - 0.3f, max.y - 0.3f);
         }
 
-        [Test]
-        public void VillagePavingSitsBetweenTheGroundAndTheGrid()
+        [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
+        public void GroundKeepsGrassAndEarthAndPavingSitsBelowTheGrid(string id)
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
-            var village = art.Dressing("s6");
-            var ground = village.GetComponentInChildren<UnityEngine.Terrain>();
+            var dressing = art.Dressing(id);
+            var ground = dressing.GetComponentInChildren<UnityEngine.Terrain>();
             var data = ground.terrainData;
             CollectionAssert.AreEquivalent(new[] { "Grass", "VillageEarth" }, data.terrainLayers.Select(l => l.name));
             Assert.IsTrue(data.terrainLayers.All(l => l.diffuseTexture != null));
-            var roads = village.transform.Find("Roads");
+            var weights = data.GetAlphamaps(0, 0, data.alphamapWidth, data.alphamapHeight);
+            for (int layer = 0; layer < data.alphamapLayers; layer++)
+            {
+                bool painted = false;
+                for (int z = 0; !painted && z < data.alphamapHeight; z += 4)
+                    for (int x = 0; !painted && x < data.alphamapWidth; x += 4)
+                        painted = weights[z, x, layer] > 0.5f;
+                Assert.IsTrue(painted, id + " missing paint for " + data.terrainLayers[layer].name);
+            }
+            if (id == "s4") return; // The mountain trail is unpaved.
+            var roads = dressing.transform.Find("Roads");
             Assert.IsNotNull(roads);
             Assert.IsEmpty(roads.GetComponentsInChildren<Collider>(true));
-            var paving = roads.GetComponentsInChildren<MeshRenderer>();
+            // The river also has elevated bridge rails and a jetty in this group.
+            var paving = roads.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => id != "s2" || r.name.StartsWith("SM_Prop_Path_Brick_Group")).ToArray();
             Assert.IsNotEmpty(paving);
             foreach (var stone in paving)
             {
@@ -122,13 +134,13 @@ namespace VampireSpawn.Tests
             }
         }
 
-        [Test]
-        public void VillageWallsStandAboveUnitsAndGapsStayLow()
+        [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
+        public void WallsStandAboveUnitsAndGapsStayLow(string id)
         {
-            var stage = GameData.Stages.Single(s => s.Id == "s6");
+            var stage = GameData.Stages.Single(s => s.Id == id);
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
             var theme = art.DressingTheme(stage.Id);
-            var go = new GameObject("VillageTest");
+            var go = new GameObject("ObstacleTest");
             try
             {
                 var view = go.AddComponent<BoardView>();
@@ -141,6 +153,13 @@ namespace VampireSpawn.Tests
                 foreach (var h in board.Cells.Where(h => !Street(h) && board.Neighbors(h).Any(Street)))
                 {
                     var at = view.Stand(h);
+                    if (board.At(h) == Terrain.Gap && BoardView.Look(stage, theme, h) == GapLook.Water)
+                    {
+                        var water = go.transform.Find("Dressing/Water");
+                        Assert.IsNotNull(water);
+                        Assert.Less(at.y, water.position.y, "Riverbed above water " + h);
+                        continue;
+                    }
                     var prop = props.FirstOrDefault(p => Vector3.ProjectOnPlane(p.position - at, Vector3.up).magnitude < 0.5f * art.hexSize);
                     Assert.IsNotNull(prop, "Missing obstacle at " + h);
                     var height = (prop.GetComponentsInChildren<MeshRenderer>().Max(r => r.bounds.max.y) - at.y) / art.hexSize;
