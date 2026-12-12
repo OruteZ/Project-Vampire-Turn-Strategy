@@ -15,7 +15,7 @@ namespace VampireSpawn.Game
     {
         public GameObject prefab;
         public Hand hand;
-        [Tooltip("칼날: 칼끝이 앞 아래. 창: 칼날처럼 겨누고 자루 35% 를 쥔다. 자루: 세워 들고 자루 35% 를 쥔다. 그대로: 그 뼈대용 Synty 무기 (활·석궁·방패)")] public Hold hold;
+        [Tooltip("칼날: 칼끝이 앞 아래. 창: 칼날처럼 겨누고 자루 가운데를 쥔다. 자루: 세워 들고 자루 35% 를 쥔다. 그대로: 그 뼈대용 Synty 무기 (활·석궁·방패)")] public Hold hold;
         [Tooltip("쥐는 법 위에 더하는 미세 조정 (뼈 공간)")] public Vector3 position;
         public Vector3 rotation;
     }
@@ -56,6 +56,7 @@ namespace VampireSpawn.Game
             : hand == Hand.Right ? "Hand_R" : "Hand_L";
 
         public const float PoleGrip = 0.35f;
+        public const float SpearGrip = 0.5f;
 
         // Weapon frame (blade +Y, edge +X) into the hand bone. Measured on the Sidekick prop bones: -X runs along the forearm
         // in a thrust and down the leg at rest, -Y points forward at rest. Blades tilt 55 deg from -X toward -Y so a long

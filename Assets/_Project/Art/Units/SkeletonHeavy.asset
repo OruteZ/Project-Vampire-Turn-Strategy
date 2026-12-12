@@ -28,7 +28,7 @@ MonoBehaviour:
     hand: 1
     hold: 0
     position: {x: 0, y: 0, z: 0}
-    rotation: {x: 0, y: 0, z: 0}
+    rotation: {x: 270, y: 0, z: 0}
   animator: {fileID: 22100000, guid: df70526b63d281b4b8a562ec70988bd3, type: 2}
   sounds:
     attack:
@@ -41,5 +41,8 @@ MonoBehaviour:
       clip: {fileID: 8300000, guid: 9ffbb0b0ad9044f6bb7b478d199f6382, type: 3}
       volume: 0.85
     step:
+      clip: {fileID: 0}
+      volume: 1
+    impact:
       clip: {fileID: 0}
       volume: 1

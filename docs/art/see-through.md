@@ -32,5 +32,6 @@
 ## 3. 구현 메모
 - 셰이더 `VampireSpawn/SeeThroughLit` = URP Lit 복사본에 구멍 판정(`SeeThrough.hlsl`)만 더함. ForwardLit·GBuffer·DepthOnly·DepthNormals 에서 자르고, ShadowCaster 는 안 자른다
 - Synty POLYGON 재질(`_Albedo_Map` 가 있는 것)은 장을 열 때 같은 값의 SeeThroughLit 쌍둥이로 바뀐다. Synty 원본 재질은 고치지 않는다
+- 블록아웃 기둥 같은 URP Lit 재질도 쌍둥이로 바뀐다(속성·키워드 그대로)
 - 코드: `Assets/_Project/Scripts/Game/SeeThrough.cs`, `BoardView.Dress` 가 `Props` 에 붙인다
 - 한계: 쌍둥이 재질은 실행 중에 만들어서, 빌드에서는 `_NORMALMAP`·`_EMISSION`·`_ALPHATEST_ON` 셰이더 변형이 빠질 수 있다. 빌드에서 소품이 밋밋하거나 분홍이면 이 변형을 쓰는 재질 하나를 에셋으로 두거나 ShaderVariantCollection 에 넣는다
