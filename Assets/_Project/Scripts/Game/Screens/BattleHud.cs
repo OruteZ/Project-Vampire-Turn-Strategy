@@ -445,8 +445,14 @@ namespace VampireSpawn.Game.Screens
             if (b.SilverCap > 0) Value(res, Kit.Icon.Silver, b.Used(t => t.Silver) + "/" + b.SilverCap, Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
             Value(res, Kit.Icon.Flag, b.Allies.Count().ToString(), Ui.Steel, Ui.Bone, Loc.T("battle.deployed"));
 
-            // battle-hud.md 2-2 2: the panel keeps its content height from the bottom; only the list scrolls once it reaches the title.
-            var roster = E(E(root, "roster-room col"), "box roster col", true);
+            // battle-hud.md 2-2 2: the panel keeps its content height from the bottom; only the list scrolls once it reaches the title, or the guide line (tutorial.md 4-3).
+            var room = E(root, st.Line != null ? "roster-room col lined" : "roster-room col");
+            if (st.Line != null)
+            {
+                HowtoLine(room, st, a);
+                E(room, "roster-gap");
+            }
+            var roster = E(room, "box roster col", true);
             Frame(roster, art, Ui.Steel);
             L(roster, Loc.T("battle.formation"), "box-title display");
             var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
@@ -611,6 +617,17 @@ namespace VampireSpawn.Game.Screens
             return row;
         }
 
+        // docs/ui/tutorial.md 4: the closed window's one line; a click opens that window again.
+        void HowtoLine(VisualElement parent, HudState st, BattleActions a)
+        {
+            var line = E(parent, "howto-line card row", true);
+            line.name = "Line " + st.Line.Id;
+            E(line, "howto-replay");
+            Rich(line, HowtoWindow.Text(st.Line, "now"), "howto-now card");
+            Click(line, a.ReopenHowto);
+            Tip(line, Loc.T("howto.again"), 500);
+        }
+
         // battle-hud.md 3-9 (#154). AllMinions can only be judged at the end, so it never shows as missed.
         void GoalBox(VisualElement root, Battle b)
         {
@@ -641,7 +658,9 @@ namespace VampireSpawn.Game.Screens
             L(alt, "Alt", st.Alt ? "alt-key on" : "alt-key");
             Icon(alt, Kit.Icon.Mov, st.Alt ? Ui.Blood : Ui.Muted, "icon alt-icon");
             Tip(alt, Loc.T("hud.altTip"), 200);
-            GoalBox(root, b);
+            var goal = E(root, "goal-col col");
+            GoalBox(goal, b);
+            if (st.Line != null) HowtoLine(goal, st, a);
             Log(root, b, st, a);
         }
 

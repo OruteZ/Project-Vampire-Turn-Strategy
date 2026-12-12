@@ -83,6 +83,19 @@
 .unit.tile { width: 640px; }
 .tile-term { min-height: 150px; }
 .tile-term:last-child { margin-bottom: 0; }
+/* docs/ui/tutorial.md 4 (board px): the guide line, 16 under the goal box or the stage title; the roster stops 16 under it. */
+.howto-line { width: 640px; flex-shrink: 0; margin-top: 16px; padding: 14px 20px; align-items: flex-start; background-color: rgba(15, 16, 22, 0.85); border-width: 2px; border-color: var(--steel-dim); border-radius: 8px; }
+.howto-line:hover { border-color: var(--steel); }
+.howto-replay { width: 44px; height: 44px; flex-shrink: 0; margin-right: 16px; background-image: url("Guide/replay.svg"); -unity-background-image-tint-color: var(--steel); -unity-background-scale-mode: scale-to-fit; }
+/* Two lines of 33px at 1.35 spacing; a third spills out of this card and the sweep reports it (tutorial.md 6-1 4). Width is what the border leaves of 540. */
+.howto-now { width: 540px; flex-shrink: 1; max-height: 88px; overflow: hidden; }
+.howto-now .rich-word { height: 44px; margin-right: 8px; }
+.howto-now .rich-text { font-size: 33px; }
+.howto-now .rich-key { height: 40px; font-size: 26px; }
+.howto-now .rich-mouse { width: 40px; height: 40px; }
+.roster-room.lined { top: 88px; width: 640px; }
+.roster-room > .howto-line { margin-top: 0; margin-bottom: 16px; }
+.roster-gap { flex-grow: 1; }
 /* docs/ui/tutorial.md 4-5: the guide line's pulse ring on its cell. */
 .guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
 /* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
@@ -145,8 +158,9 @@
 .def.goal .def-text { font-size: 60px; -unity-font-style: bold; color: var(--bone); }
 .def.bonus .def-icon { width: 44px; height: 44px; }
 .def.bonus .def-text { font-size: 44px; color: var(--bone); }
-/* battle-hud.md 3-9 (#154) */
-.goal-box { left: 24px; top: 96px; width: 640px; padding: 20px 24px; }
+/* battle-hud.md 3-9 (#154); the guide line flows under it (tutorial.md 4-3). */
+.goal-col { position: absolute; left: 24px; top: 96px; width: 640px; }
+.goal-box { position: relative; width: 640px; padding: 20px 24px; }
 .goal-box .def.goal .def-icon { width: 48px; height: 48px; }
 .goal-box .def.goal .def-text { font-size: 44px; }
 .goal-box .def.bonus { margin-top: 12px; }
