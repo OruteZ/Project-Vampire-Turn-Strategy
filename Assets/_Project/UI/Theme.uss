@@ -86,7 +86,8 @@ Label {
 /* docs/ui/tutorial.md 6-1 (ToolkitKit.Rich): the guide window's numbered lines and the battle HUD's guide line. Each screen sizes the words, keys and mice. */
 .rich { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
 .rich-word { flex-direction: row; align-items: center; flex-shrink: 0; }
-.rich-text { padding: 0; margin: 0; white-space: nowrap; color: var(--bone); }
+/* The label takes the word's height: its natural line box is taller and spilled 2~3px out of the row at scaled resolutions (#192). */
+.rich-text { height: 100%; padding: 0; margin: 0; white-space: nowrap; color: var(--bone); -unity-text-align: middle-left; }
 .rich-bold { -unity-font-style: bold; color: var(--steel); }
 .rich-key { margin: 0 2px; padding: 0 8px; white-space: nowrap; -unity-font-style: bold; color: var(--bone); background-color: rgba(15, 16, 22, 0.92); border-width: 2px; border-color: var(--line); border-radius: 6px; -unity-text-align: middle-center; }
 .rich-mouse { margin: 0 2px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
