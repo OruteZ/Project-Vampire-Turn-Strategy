@@ -124,8 +124,9 @@ namespace VampireSpawn.Editor
                 var battle = StageConsole.B;
                 App.GoBattle(battle, default(Message));
                 await Until(() => (bf = Object.FindFirstObjectByType<BattleFlow>()) != null && bf.input.Session != null && bf.input.Session.Battle == battle, 60, "battle open");
-                var opened = Time.frameCount;
-                await Until(() => Time.frameCount > opened + 60 && !bf.input.battle.IsBusy && !bf.input.battle.Staging, 60, "battle settled");
+                // 192-4: after the opening sweep ends the camera still eases back (SmoothSeconds 0.6), and frame 0 caught it mid-way. Three quiet seconds first.
+                var quiet = Now;
+                await Until(() => { if (bf.input.battle.IsBusy || bf.input.battle.Staging) quiet = Now; return Now - quiet > 3; }, 60, "battle settled");
                 log.Append("screen ").Append(Screen.width).Append('x').Append(Screen.height).Append('\n');
                 if (Math.Abs(Screen.width * 9 - Screen.height * 16) > 16) throw new Exception("game view " + Screen.width + "x" + Screen.height + " is not 16:9");
 
@@ -197,7 +198,14 @@ namespace VampireSpawn.Editor
         {
             var eof = new WaitForEndOfFrame();
             Exception error = null;
-            try { Apply(0); } catch (Exception e) { error = e; }
+            // 192-4: the first clip of a play session stalled 8.6 s on an early frame (192-1 saw the same); these frames take the stall before frame 0.
+            for (var i = 0; i < 5 && error == null; i++)
+            {
+                yield return eof;
+                lastTick = Now;
+                try { Capture(false); } catch (Exception e) { error = e; }
+            }
+            if (error == null) try { Apply(0); } catch (Exception e) { error = e; }
             var last = Now;
             while (error == null)
             {
@@ -279,7 +287,7 @@ namespace VampireSpawn.Editor
         }
 
         // 192-1: CaptureScreenshotAsTexture costs 2.3 ms at 1280x720; the GPU shrinks it and only 864x486 comes back.
-        void Capture()
+        void Capture(bool keep = true)
         {
             var t0 = Now;
             var shot = ScreenCapture.CaptureScreenshotAsTexture();
@@ -298,11 +306,14 @@ namespace VampireSpawn.Editor
                 small.ReadPixels(new Rect(0, 0, Width, Height), 0, 0, false);
                 RenderTexture.active = prev;
                 small.GetRawTextureData<byte>().CopyTo(buf);
-                raw.Write(buf, 0, buf.Length);
-                if (frame == 0) Orient(shot);
+                if (keep)
+                {
+                    raw.Write(buf, 0, buf.Length);
+                    if (frame == 0) Orient(shot);
+                }
             }
             finally { Object.Destroy(shot); }
-            capMs.Add((Now - t0) * 1000);
+            if (keep) capMs.Add((Now - t0) * 1000);
         }
 
         // Which way the raw rows run, and whether the shrunk frame still matches the screen (orientation, colour space).
@@ -347,6 +358,8 @@ namespace VampireSpawn.Editor
         void Check(string[] orders)
         {
             log.Append("udt ").Append(Stats(udt)).Append('\n').Append("realMs ").Append(Stats(realMs)).Append('\n').Append("captureMs ").Append(Stats(capMs)).Append('\n');
+            // The camera, banners and Fx run on the real clock, so a stalled frame shows as a jump in the clip.
+            if (realMs.Count > 0 && realMs.Max() > 250) fails.Add("a frame took " + F(realMs.Max()) + " ms of real time (record again)");
             log.Append("orders: ").Append(string.Join(" | ", orders)).Append('\n');
             if (s.Orders != null && !orders.SequenceEqual(s.Orders)) fails.Add("orders were [" + string.Join(" | ", orders) + "], expected [" + string.Join(" | ", s.Orders) + "]");
             var speed = bf.input.battle.speed;
