@@ -83,6 +83,18 @@ Label {
 .ring { left: -2px; top: -2px; right: -2px; bottom: -2px; }
 .ring-text { font-size: 18px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; -unity-text-align: middle-center; }
 
+/* docs/ui/tutorial.md 6-1 (ToolkitKit.Rich): the guide window's numbered lines and the battle HUD's guide line. Each screen sizes the words, keys and mice. */
+.rich { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.rich-word { flex-direction: row; align-items: center; flex-shrink: 0; }
+.rich-text { padding: 0; margin: 0; white-space: nowrap; color: var(--bone); }
+.rich-bold { -unity-font-style: bold; color: var(--steel); }
+.rich-key { margin: 0 2px; padding: 0 8px; white-space: nowrap; -unity-font-style: bold; color: var(--bone); background-color: rgba(15, 16, 22, 0.92); border-width: 2px; border-color: var(--line); border-radius: 6px; -unity-text-align: middle-center; }
+.rich-mouse { margin: 0 2px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.mouse-lmb { background-image: url("Guide/lmb.svg"); }
+.mouse-rmb { background-image: url("Guide/rmb.svg"); }
+.mouse-mmb { background-image: url("Guide/mmb.svg"); }
+.mouse-wheel { background-image: url("Guide/wheel.svg"); }
+
 /* stage-dressing.md 1-6 edge shade and ui-style.md 12 fades. */
 .shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }

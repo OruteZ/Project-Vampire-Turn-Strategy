@@ -196,6 +196,25 @@ namespace VampireSpawn.Game.Screens
             return b;
         }
 
+        // docs/ui/tutorial.md 6-1: one element per word so the row wraps between words; bold runs, key caps and mouse pictures sit inline. Sizes are each screen's USS.
+        public static VisualElement Rich(VisualElement parent, string line, string classes)
+        {
+            var row = E(parent, "rich " + classes);
+            foreach (var word in VampireSpawn.Core.HowtoText.Words(line))
+            {
+                var w = E(row, "rich-word");
+                foreach (var run in word)
+                    switch (run.Kind)
+                    {
+                        case VampireSpawn.Core.HowtoText.Kind.Text: L(w, run.Text, "rich-text"); break;
+                        case VampireSpawn.Core.HowtoText.Kind.Bold: L(w, run.Text, "rich-text rich-bold"); break;
+                        case VampireSpawn.Core.HowtoText.Kind.Key: L(w, run.Text, "rich-key"); break;
+                        default: E(w, "rich-mouse mouse-" + run.Text.ToLowerInvariant()); break;
+                    }
+            }
+            return row;
+        }
+
         public static VisualElement Btn(VisualElement parent, ArtCatalog art, string text, BtnKind kind, string key = null, Action click = null, bool enabled = true)
         {
             var b = E(parent, "btn", true);
