@@ -90,7 +90,7 @@ namespace VampireSpawn.Game.Screens
             }
             var prev = RenderTexture.active;
             RenderTexture.active = frame;
-            GL.Clear(false, true, Ui.Ink);
+            GL.Clear(false, true, Ui.Ink.linear);
             RenderTexture.active = prev;
             var clip = Resources.Load<VideoClip>(Folder + m.Id);
             if (clip == null) return;

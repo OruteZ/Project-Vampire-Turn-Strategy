@@ -1,6 +1,6 @@
 /* docs/ui/tutorial.md 3-1: screen px on its own zoom-1 panel, so the battle HUD size never changes it. */
 .howto { flex-grow: 1; }
-.howto-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.85); display: none; justify-content: center; align-items: center; }
+.howto-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.92); display: none; justify-content: center; align-items: center; }
 .howto.open .howto-veil { display: flex; }
 .howto-window { width: 960px; align-items: center; }
 
