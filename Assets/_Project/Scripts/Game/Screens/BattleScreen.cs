@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, StrikeAlly, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, CloseGuide, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, StrikeAlly, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, CloseHowto, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
@@ -285,21 +285,6 @@ namespace VampireSpawn.Game.Screens
                     return new RuleCard { Icon = key, Color = Ui.Blood, Name = Loc.Text(GameData.Minion(key).Name), Line = Loc.T("card.foe." + key) };
             }
             return new RuleCard { Icon = Kit.Icon.Flag, Color = Ui.Steel, Name = Loc.T("card.goal." + key + ".name"), Line = Loc.T("card.goal." + key) };
-        }
-
-        static readonly Dictionary<string, string> GuideTerm = new Dictionary<string, string>
-            { { "corpse", "corpse" }, { "spawn", "spawn" }, { "moon", "moon" }, { "wake", "coffin" }, { "target", "target" }, { "light", "light" }, { "exec", "exec" } };
-        static readonly Dictionary<string, string> GuideIcon = new Dictionary<string, string>
-            { { "place", Kit.Icon.Pop }, { "select", Kit.Icon.Up }, { "move", Kit.Icon.Mov }, { "attack", Kit.Icon.Atk }, { "end", Kit.Icon.Turn } };
-
-        // docs/ui/tutorial.md 1: a rule moment reads as its term in the rules window, so the two never drift apart.
-        public static DetailModel.State GuideCard(string id)
-        {
-            if (!GuideTerm.TryGetValue(id, out var term))
-                return new DetailModel.State { Id = id, Icon = GuideIcon[id], Color = Ui.Steel, Name = Loc.T("guide." + id), Desc = Loc.T("guide." + id + ".desc") };
-            var t = RuleTerms.First(x => x.Id == term);
-            t.Id = id;
-            return t;
         }
 
         public static DetailModel.State Term(string id, string icon, UnityEngine.Color c, params object[] args) =>

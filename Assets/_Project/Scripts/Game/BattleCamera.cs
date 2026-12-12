@@ -59,6 +59,8 @@ namespace VampireSpawn.Game
         BoardView Board => view.board;
         float Speed => view.speed;
         float Now => Time.unscaledTime;
+        // docs/ui/tutorial.md 1-3: the opening sweep and the moon-prey preview are staging, so no guide window opens over them.
+        public bool Staging => Now < openingUntil || Now < previewUntil;
 
         public void Attach(BattleView battleView)
         {
@@ -337,10 +339,12 @@ namespace VampireSpawn.Game
                 if (n > 0 && Board.FarDistance > 1f) { viewPan = sum / n - Board.BaseLook; viewPan.y = 0f; }
             }
             var kb = Keyboard.current;
-            if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.SlotsOpen)
+            var steered = false;
+            if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.SlotsOpen && !Screens.BattleFlow.Frozen)
             {
                 if (kb.rKey.isPressed)
                 {
+                    steered = true;
                     viewDistance = 1f;
                     viewYaw = 0f;
                     viewPan = Party();
@@ -348,14 +352,16 @@ namespace VampireSpawn.Game
                 viewYaw += (Held(kb.eKey) - Held(kb.qKey)) * TurnDegrees * dt;
                 var x = Held(kb.dKey, kb.rightArrowKey) - Held(kb.aKey, kb.leftArrowKey);
                 var y = Held(kb.wKey, kb.upArrowKey) - Held(kb.sKey, kb.downArrowKey);
+                steered |= x != 0f || y != 0f || kb.qKey.isPressed || kb.eKey.isPressed;
                 var turn = Quaternion.Euler(0f, viewYaw, 0f);
                 var rate = PanRate * (Board.BaseLook - Board.BasePosition).magnitude * viewDistance * dt;
                 viewPan += turn * new Vector3(x, 0f, y) * rate;
             }
             var m = Mouse.current;
             if (m != null && m.middleButton.wasPressedThisFrame) turning = !(input != null && input.PointerBlocked());
-            if (m == null || !m.middleButton.isPressed) turning = false;
+            if (m == null || !m.middleButton.isPressed || Screens.BattleFlow.Frozen) turning = false;
             if (turning) viewYaw += m.delta.ReadValue().x * DragDegrees;
+            steered |= turning;
             var wheel = m != null ? m.scroll.ReadValue().y : 0f;
             if (wheel != 0f && !(input != null && input.PointerBlocked()))
             {
@@ -368,7 +374,9 @@ namespace VampireSpawn.Game
                     viewPan = p + (Board.BaseLook + viewPan - p) * (next / viewDistance) - Board.BaseLook;
                 }
                 viewDistance = next;
+                steered = true;
             }
+            if (steered) Screens.BattleFlow.Raise(Sign.Camera);
             var a = Board.HexToWorld(new Hex(0, 0));
             var b = Board.HexToWorld(new Hex(Board.Board.Cols - 1, Board.Board.Rows - 1));
             var look = Board.BaseLook + viewPan;

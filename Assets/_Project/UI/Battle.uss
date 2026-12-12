@@ -83,10 +83,7 @@
 .unit.tile { width: 640px; }
 .tile-term { min-height: 150px; }
 .tile-term:last-child { margin-bottom: 0; }
-/* docs/ui/tutorial.md 2: under the goal box, the same column. */
-.box.guide { left: 24px; top: 340px; width: 640px; padding: 20px 24px; }
-.guide:hover { scale: 1.02 1.02; }
-.guide-x { flex-shrink: 0; align-self: flex-start; font-size: 26px; color: var(--dim); padding: 0; margin: 0 0 0 12px; }
+/* docs/ui/tutorial.md 4-5: the guide line's pulse ring on its cell. */
 .guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
 /* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
 .rule-card { width: 640px; height: 496px; padding: 0; }

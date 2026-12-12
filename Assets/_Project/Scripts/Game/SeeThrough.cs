@@ -44,7 +44,7 @@ namespace VampireSpawn.Game
 
         void Update()
         {
-            if (Keyboard.current == null || !keys.Pressed("t", Keyboard.current.tKey.isPressed)) return;
+            if (Keyboard.current == null || !keys.Pressed("t", Keyboard.current.tKey.isPressed) || Screens.BattleFlow.Frozen) return;
             Current = (Mode)(((int)Current + 1) % Names.Length);
             labelUntil = Time.unscaledTime + LabelSeconds;
         }

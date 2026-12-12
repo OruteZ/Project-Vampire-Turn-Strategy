@@ -27,6 +27,7 @@ namespace VampireSpawn.Game
         public Battle Battle { get; private set; }
         public event Action<BattleEvent> Played;
         public bool IsBusy => playing || pending.Count > 0 || swarm != null;
+        public bool Staging => director != null && director.Staging;
 
         readonly Dictionary<int, UnitView> units = new Dictionary<int, UnitView>();
         readonly Dictionary<int, UnitView> corpses = new Dictionary<int, UnitView>();

@@ -19,9 +19,13 @@ namespace VampireSpawn.Game.Screens
 
         public bool OverShown => overRoot != null && overRoot.ClassListContains("shown");
 
-        bool demo, intro, rulesOpen, logOpen, menuOpen, settingsOpen, finished, enemyPlaying, fullMoon, moonFading, altDown;
-        // docs/ui/tutorial.md 1: the guide on show.
-        string guide;
+        bool demo, intro, rulesOpen, logOpen, menuOpen, settingsOpen, finished, enemyPlaying, fullMoon, moonFading, altDown, wasQuiet;
+        // docs/ui/tutorial.md: this battle's guide windows and line; none in the demo.
+        Tutorial tutorial;
+        HowtoWindow howto;
+        // Sweep steps 8f-guide, 8g-guide-now: a named window or line shown without touching seen.
+        bool swept;
+        Moment sweptWindow, sweptLine;
         float bannerUntil;
         Ask asking;
         int askSlot;
@@ -73,6 +77,7 @@ namespace VampireSpawn.Game.Screens
             overRoot = root.Q("over");
             hud = new BattleHud(View.board.art, root.Q<Label>("tip"));
             detail = new UnitDetail(transform, View.board.art);
+            howto = new HowtoWindow(transform, View.board.art, CloseHowto, () => { tutorial?.Clear(); RenderBattle(); });
             if (viewCamera != null)
             {
                 viewCamera.clearFlags = CameraClearFlags.SolidColor;
@@ -80,7 +85,8 @@ namespace VampireSpawn.Game.Screens
             }
             input.Changed += OnBattleChanged;
             View.Played += OnPlayed;
-            input.PointerBlocked = () => UnitDetail.IsOpen || ToolkitKit.PointerOverUi(doc);
+            // The guide window is its own document, which PointerOverUi(doc) cannot see.
+            input.PointerBlocked = () => Frozen || UnitDetail.IsOpen || ToolkitKit.PointerOverUi(doc);
             input.EscapeFirst = CloseBattlePopup;
             actions = new BattleActions
             {
@@ -102,7 +108,7 @@ namespace VampireSpawn.Game.Screens
                 Aim = () => input.Act(s => s.ClearMode()),
                 ToggleRules = () => { rulesOpen = !rulesOpen; RenderBattle(); },
                 ToggleLog = () => { logOpen = !logOpen; RenderBattle(); },
-                ToggleMenu = () => { menuOpen = !menuOpen; RenderBattle(); },
+                ToggleMenu = () => { if (Frozen) return; menuOpen = !menuOpen; RenderBattle(); },
                 OpenSettings = () => { menuOpen = false; settingsOpen = true; RenderBattle(); },
                 CloseSettings = () => { settingsOpen = false; RenderBattle(); },
                 SettingsChanged = SettingsChanged,
@@ -113,7 +119,8 @@ namespace VampireSpawn.Game.Screens
                 Detail = ShowDetail,
                 DetailKind = ShowDetailOf,
                 NextCard = () => NextCard(),
-                CloseGuide = () => { guide = null; RenderBattle(); },
+                CloseHowto = CloseHowto,
+                ReopenHowto = ReopenHowto,
                 OpenSave = () => ShowSlots(SlotWindow.Save),
                 OpenLoad = () => ShowSlots(SlotWindow.Load),
                 CloseSlots = () => ShowSlots(SlotWindow.Closed),
@@ -140,7 +147,10 @@ namespace VampireSpawn.Game.Screens
             stage = battle.Stage;
             autoTurn = battle.Phase == Phase.Player ? battle.Turn : -1;
             intro = !demo && stage.Id == Guide.Intro;
-            guide = null;
+            // Made in ShowCards, which always follows, so this battle's rule cards come first (tutorial.md 1-5).
+            tutorial = null;
+            swept = false;
+            wasQuiet = false;
             View.speed = GameSettings.Speed;
             HearModel(battle);
             Sound.Music(x => x.battle, PlayedMood);
@@ -266,21 +276,21 @@ namespace VampireSpawn.Game.Screens
             else App.GoBattle(loaded, SlotPicker.Said(slot));
         }
 
-        void SlotKeys(UnityEngine.InputSystem.Keyboard kb)
+        void SlotKeys(int dir, bool enter)
         {
-            var dir = (keys.Pressed("down", kb.downArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("up", kb.upArrowKey.isPressed) ? 1 : 0);
             if (dir != 0)
             {
                 slots.Step(dir);
                 RenderBattle();
             }
-            if (keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) PressSlot(slots.Pick);
+            if (enter) PressSlot(slots.Pick);
         }
 
         public void ShowCards(IEnumerable<string> ids)
         {
             cards = ids.ToList();
             cardAt = 0;
+            if (!demo && tutorial == null) tutorial = new Tutorial(Campaign, id => HowtoWindow.HasClip(id));
             RenderBattle();
         }
 
@@ -297,26 +307,59 @@ namespace VampireSpawn.Game.Screens
             RenderBattle();
         }
 
-        // sweep step 8f-guide: a named guide, shown without being remembered.
-        public void ShowGuide(string id)
+        Moment Window => swept ? sweptWindow : tutorial?.Window;
+        Moment Line => swept ? sweptLine : tutorial?.Line;
+
+        // docs/ui/tutorial.md 3-2: while the guide window is up no game input acts. Every Keyboard or Mouse reader in Game checks this (InputGateTests).
+        public static bool Frozen => live != null && live.Window != null;
+
+        public void ShowHowto(string window, string line)
         {
-            guide = id;
-            hud.Build(hudRoot, Session, HudNow(), actions);
+            swept = window != null || line != null;
+            sweptWindow = window == null ? null : Guide.Of(window);
+            sweptLine = line == null ? null : Guide.Of(line);
+            RenderBattle();
         }
 
-        // docs/ui/tutorial.md 1-5, 1-6: a guide leaves when its moment is over; the next waits while a window or the enemy turn has the screen.
-        void PickGuide()
+        // tutorial.md 1-3: the screen is the player's and nothing plays.
+        bool Quiet => !View.IsBusy && !View.Staging && !enemyPlaying && !finished && !OverShown && !CardOpen && !rulesOpen && !menuOpen && !settingsOpen
+            && !slots.Open && asking == Ask.None && !UnitDetail.IsOpen && !banner.ClassListContains("shown") && !input.Dragging
+            && Session.Battle.Phase is Phase.Deploy or Phase.Player;
+
+        void StepTutorial()
         {
-            if (demo || !GameSettings.Guide) { guide = null; return; }
-            if (guide != null && !Guide.On(guide, Session)) guide = null;
-            if (guide != null || GuideQuiet) return;
-            guide = Guide.Next(Session, Campaign.Saw);
-            if (guide == null) return;
-            Campaign.SeeRule(Guide.Seen + guide);
-            CampaignStore.Save(Campaign);
+            if (tutorial != null && GameSettings.Guide) tutorial.Step(Session, Quiet, Time.unscaledTime);
         }
 
-        bool GuideQuiet => View.IsBusy || enemyPlaying || CardOpen || rulesOpen || menuOpen || settingsOpen || slots.Open || OverShown || UnitDetail.IsOpen || Session.Battle.Phase == Phase.Over;
+        void SyncHowto() => howto.Show(Window, !swept && tutorial != null && Window != null && !tutorial.CanClose(Time.unscaledTime));
+
+        // tutorial.md 3-3: the button, Space, Enter and Esc; nothing during the first second of a window that opened by itself.
+        void CloseHowto()
+        {
+            if (swept) { swept = false; RenderBattle(); return; }
+            if (tutorial == null || !tutorial.CanClose(Time.unscaledTime)) return;
+            if (tutorial.Close(Session, Time.unscaledTime)) CampaignStore.Save(Campaign);
+            RenderBattle();
+        }
+
+        // tutorial.md 4-6: the line reopens its window, with no lock and nothing remembered on close.
+        void ReopenHowto()
+        {
+            if (Frozen || tutorial == null) return;
+            tutorial.Reopen(Time.unscaledTime);
+            RenderBattle();
+        }
+
+        // tutorial.md 2 look, camera: line endings only the Game layer sees. Rebuilds only when the line or window changed, since steering raises this every frame.
+        public static void Raise(Sign what)
+        {
+            var t = live != null ? live.tutorial : null;
+            if (t?.Line == null || live.swept) return;
+            var line = t.Line;
+            t.Raise(what);
+            live.StepTutorial();
+            if (t.Line != line || t.Window != null) live.RenderBattle();
+        }
 
         // docs/ui/tutorial.md 3-3: winning or skipping the prologue is what lets the map open from then on.
         void ToCamp()
@@ -338,6 +381,7 @@ namespace VampireSpawn.Game.Screens
         void SettingsChanged()
         {
             View.speed = GameSettings.Speed;
+            if (!GameSettings.Guide) tutorial?.Clear();
             ToolkitKit.Rezoom(doc.panelSettings, HudZoom);
             FitCameraRect();
             RenderBattle();
@@ -358,8 +402,9 @@ namespace VampireSpawn.Game.Screens
         void RenderBattle()
         {
             if (Session == null) return;
-            PickGuide();
+            StepTutorial();
             hud.Build(hudRoot, Session, HudNow(), actions);
+            SyncHowto();
         }
 
         HudState HudNow()
@@ -383,8 +428,8 @@ namespace VampireSpawn.Game.Screens
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,
                 CardCount = cards.Count > 1 ? (cardAt + 1) + "/" + cards.Count : "",
                 CardLast = cardAt == cards.Count - 1,
-                Guide = guide == null || GuideQuiet ? null : BattleScreen.GuideCard(guide),
-                GuideAt = guide == null || GuideQuiet ? null : Guide.At(guide, Session),
+                Line = enemyPlaying || b.Phase == Phase.Over ? null : Line,
+                Ring = enemyPlaying || b.Phase == Phase.Over || swept ? null : tutorial?.Ring(b),
             };
         }
 
@@ -419,6 +464,7 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 6: Esc closes a window, then leaves execute or mend mode, and only then drops the selection.
         bool CloseBattlePopup()
         {
+            if (Window != null) { CloseHowto(); return true; }
             if (asking != Ask.None) { asking = Ask.None; RenderBattle(); return true; }
             if (UnitDetail.IsOpen) { detail.Close(); return true; }
             if (CardOpen) { NextCard(true); return true; }
@@ -480,6 +526,11 @@ namespace VampireSpawn.Game.Screens
             if (Session == null) return;
             if (banner != null && banner.ClassListContains("shown") && Time.unscaledTime > bannerUntil) banner.RemoveFromClassList("shown");
             if (Screen.width != fittedSize.x || Screen.height != fittedSize.y) FitCameraRect();
+            var quiet = Quiet;
+            // Banners and camera staging end on a timer, not on a battle change.
+            if (quiet && !wasQuiet) RenderBattle();
+            wasQuiet = quiet;
+            if (Window != null) SyncHowto();
             TrackHover();
             Hotkeys();
         }
@@ -488,31 +539,33 @@ namespace VampireSpawn.Game.Screens
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
+            // Every key is read every frame, so one held while a window opened or closed never counts as a press there (KeyEdges).
             var f5 = keys.Pressed("f5", kb.f5Key.isPressed);
             var f8 = keys.Pressed("f8", kb.f8Key.isPressed);
-            if (asking != Ask.None)
-            {
-                if (keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) ConfirmAsk();
-                return;
-            }
-            if (slots.Open) { SlotKeys(kb); return; }
+            var enter = keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed);
+            var space = keys.Pressed("space", kb.spaceKey.isPressed);
+            var info = keys.Pressed("i", kb.iKey.isPressed);
+            var fast = keys.Pressed("f", kb.fKey.isPressed);
+            var step = (keys.Pressed("right", kb.rightArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("left", kb.leftArrowKey.isPressed) ? 1 : 0);
+            var rowStep = (keys.Pressed("down", kb.downArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("up", kb.upArrowKey.isPressed) ? 1 : 0);
+            var digits = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key, kb.digit6Key, kb.digit7Key, kb.digit8Key, kb.digit9Key };
+            var digit = 0;
+            for (var i = 0; i < digits.Length; i++) if (keys.Pressed((i + 1).ToString(), digits[i].isPressed)) digit = i + 1;
+            if (Window != null) { if (space || enter) CloseHowto(); return; }
+            if (asking != Ask.None) { if (enter) ConfirmAsk(); return; }
+            if (slots.Open) { SlotKeys(rowStep, enter); return; }
             if (settingsOpen) return;
             if (f5) QuickSaveNow();
             if (f8) { QuickLoad(); return; }
             if (CardOpen)
             {
-                if (keys.Pressed("space", kb.spaceKey.isPressed) | keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed)) NextCard();
+                if (space || enter) NextCard();
                 return;
             }
-            if (keys.Pressed("i", kb.iKey.isPressed)) { if (UnitDetail.IsOpen) detail.Close(); else DetailAtPointer(); }
-            var step = (keys.Pressed("right", kb.rightArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("left", kb.leftArrowKey.isPressed) ? 1 : 0);
+            if (info) { if (UnitDetail.IsOpen) detail.Close(); else DetailAtPointer(); }
             if (UnitDetail.IsOpen) { detail.Step(step); return; }
-            var digits = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key, kb.digit6Key, kb.digit7Key, kb.digit8Key, kb.digit9Key };
-            var digit = 0;
-            for (var i = 0; i < digits.Length; i++) if (keys.Pressed((i + 1).ToString(), digits[i].isPressed)) digit = i + 1;
-            var space = keys.Pressed("space", kb.spaceKey.isPressed);
             // docs/ui/battle-hud.md 4-5: F cycles enemy playback 1x, 2x, 4x and is remembered.
-            if (keys.Pressed("f", kb.fKey.isPressed))
+            if (fast)
             {
                 View.speed = View.speed >= 4f ? 1f : View.speed * 2f;
                 GameSettings.Speed = View.speed;
@@ -529,7 +582,8 @@ namespace VampireSpawn.Game.Screens
         void TrackHover()
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            var alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
+            var alt = !Frozen && kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
+            if (alt && !altDown) Raise(Sign.Alt);
             var m = UnityEngine.InputSystem.Mouse.current;
             var at = m != null && !input.PointerBlocked() ? input.HexAt(m.position.ReadValue()) : null;
             var over = at is Hex h ? Session.Battle.UnitAt(h)?.Id : null;

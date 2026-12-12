@@ -127,11 +127,6 @@ namespace VampireSpawn.Core
             M("mend", s => Sel(s) is Unit u && u.Has(Ability.Mend) && s.Battle.Allies.Any(a => a != u && a.Hp < a.MaxHp), done: x => x.Did("Mend")),
             M("lamp", s => Sel(s) is Unit u && u.Has(Ability.Lamp) && s.Battle.LampsLeft(u) > 0, done: x => x.Did("SetLamp")),
         };
-
-        public static IEnumerable<string> Ids => all.Select(m => m.Id);
-        public static string Next(BattleSession s, Func<string, bool> seen) => all.FirstOrDefault(m => !seen(m.SeenId) && On(m.Id, s))?.Id;
-        public static bool On(string id, BattleSession s) => Of(id) is Moment m && m.In == s.Battle.Phase && m.When(s);
-        public static Hex? At(string id, BattleSession s) => Of(id).Point(s).Now(s.Battle);
     }
 
     // One battle's tutorial (tutorial.md 1, 3-2, 4). A new battle, retry or load makes a new one, so nothing carries over (4-7).

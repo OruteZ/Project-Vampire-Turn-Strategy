@@ -24,6 +24,10 @@ namespace VampireSpawn.Game
         Drag drag;
         float flashUntil;
         bool wasBusy, wasDown, wasRight, escDown;
+        // docs/ui/tutorial.md 3-2: a press made while the guide window was up never lands on the board, even if the window closed before the release.
+        bool pressFrozen;
+
+        public bool Dragging => drag != null;
 
         BoardView Board => battle.board;
 
@@ -81,7 +85,7 @@ namespace VampireSpawn.Game
             var pos = m.position.ReadValue();
             // Edges come from isPressed: in the background-ticked Editor, wasPressedThisFrame can belong to an Editor input update.
             var down = m.leftButton.isPressed;
-            if (down && !wasDown) Press(pos);
+            if (down && !wasDown) { pressFrozen = Screens.BattleFlow.Frozen; Press(pos); }
             else if (down && drag != null) DragTo(pos);
             if (!down && wasDown) Release(pos);
             wasDown = down;
@@ -122,7 +126,7 @@ namespace VampireSpawn.Game
                 battle.SyncDeploy();
                 return;
             }
-            if (battle.IsBusy || PointerBlocked()) return;
+            if (pressFrozen || battle.IsBusy || PointerBlocked()) return;
             if (HexAt(pos) is Hex h) Run(s => s.Click(h));
         }
 

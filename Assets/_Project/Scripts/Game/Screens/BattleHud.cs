@@ -28,9 +28,9 @@ namespace VampireSpawn.Game.Screens
         public BattleScreen.RuleCard Card;
         public string CardCount;
         public bool CardLast;
-        // docs/ui/tutorial.md 2: the guide on show and the cell it rings, or null.
-        public DetailModel.State Guide;
-        public Hex? GuideAt;
+        // docs/ui/tutorial.md 4: the guide line on show and the cell it rings, or null.
+        public Moment Line;
+        public Hex? Ring;
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
         public int? EatTarget;
@@ -124,7 +124,6 @@ namespace VampireSpawn.Game.Screens
             if (st.SettingsOpen) SettingsToolkit.Build(root, art, tip, a.CloseSettings, a.SettingsChanged);
             if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, a.PressSlot, a.CloseSlots);
             if (st.Asking != Ask.None) AskPopup(root, b, st, a);
-            if (st.Guide != null) GuideCard(root, st, a);
             if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);
         }
@@ -153,7 +152,7 @@ namespace VampireSpawn.Game.Screens
             tiles.Clear();
             waveMarks.Clear();
             WaveBadges(headLayer, s.Battle, st);
-            if (st.GuideAt is Hex ring)
+            if (st.Ring is Hex ring)
             {
                 var e = E(headLayer, "guide-ring");
                 e.schedule.Execute(() => e.style.scale = new Scale(Vector3.one * (2f - Fx.PulseK()))).Every(16);
@@ -426,22 +425,6 @@ namespace VampireSpawn.Game.Screens
             L(p, c.Line, "card-line");
             var next = ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal, "Space");
             KeepClearOfKey(next, "Space");
-        }
-
-        // docs/ui/tutorial.md 2: one term row beside the board; it never blocks play and any click on it closes it.
-        void GuideCard(VisualElement root, HudState st, BattleActions a)
-        {
-            var g = st.Guide;
-            var p = E(root, "box guide", true);
-            p.name = "Guide " + g.Id;
-            Frame(p, art, Ui.Candle);
-            var row = E(p, "rules-term tile-term row");
-            Icon(row, g.Icon, g.Color, "icon rules-term-icon");
-            var text = E(row, "rules-term-text");
-            L(text, g.Name, "rules-term-name", g.Color);
-            L(text, g.Desc, "rules-term-desc");
-            L(row, "\u2715", "guide-x");
-            Click(p, a.CloseGuide);
         }
 
         // ---------- deploy (battle-hud.md 2) ----------
