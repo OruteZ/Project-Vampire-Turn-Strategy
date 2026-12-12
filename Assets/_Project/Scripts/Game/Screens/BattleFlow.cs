@@ -528,7 +528,11 @@ namespace VampireSpawn.Game.Screens
             if (Screen.width != fittedSize.x || Screen.height != fittedSize.y) FitCameraRect();
             var quiet = Quiet;
             // Banners and camera staging end on a timer, not on a battle change.
-            if (quiet && !wasQuiet) RenderBattle();
+            if (quiet && !wasQuiet)
+            {
+                StepTutorial();
+                if (Window != null) RenderBattle();
+            }
             wasQuiet = quiet;
             if (Window != null) SyncHowto();
             TrackHover();
