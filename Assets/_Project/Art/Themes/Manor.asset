@@ -29,6 +29,9 @@ MonoBehaviour:
   - {fileID: 8161556528816478426, guid: e546bd7510885e24da62cf0ca6b03bbe, type: 3}
   alignBlockers: 0
   blockerWidth: 1.7
+  gap: 2
+  keg: {fileID: 4771631263015314025, guid: 9cdba1fe601d05347b200605d9aebf2b, type: 3}
+  fence: {fileID: 6142386582889514884, guid: 4877f722767ee4247a8c804ac42ceb97, type: 3}
   border:
   - {fileID: 8954384771802947857, guid: 13b44c153cf85eb47998e4379b49e512, type: 3}
   - {fileID: 2069400881656398713, guid: bd7702b2232285943b914c03251d727e, type: 3}

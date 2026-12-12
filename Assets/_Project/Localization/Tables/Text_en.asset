@@ -3982,6 +3982,22 @@ MonoBehaviour:
     m_Localized: Strike Ally
     m_Metadata:
       m_Items: []
+  - m_Id: 13115842892374016
+    m_Localized: "Boulder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374017
+    m_Localized: "Right-click from beside it to roll it up to {0} hexes. All units in its path take {1} damage, ignoring defense."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374018
+    m_Localized: "Oil Keg"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374019
+    m_Localized: "Right-click within attack range to detonate. All adjacent units take {0} damage, ignoring defense."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

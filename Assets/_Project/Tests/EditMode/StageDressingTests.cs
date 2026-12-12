@@ -100,13 +100,14 @@ namespace VampireSpawn.Tests
         }
 
         [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
-        public void GroundKeepsGrassAndEarthAndPavingSitsBelowTheGrid(string id)
+        [TestCase("s7"), TestCase("s8"), TestCase("s9"), TestCase("s10")]
+        public void GroundKeepsBothLayersAndPavingSitsBelowTheGrid(string id)
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
             var dressing = art.Dressing(id);
             var ground = dressing.GetComponentInChildren<UnityEngine.Terrain>();
             var data = ground.terrainData;
-            CollectionAssert.AreEquivalent(new[] { "Grass", "VillageEarth" }, data.terrainLayers.Select(l => l.name));
+            CollectionAssert.AreEquivalent(new[] { id == "s9" ? "Stone" : "Grass", "VillageEarth" }, data.terrainLayers.Select(l => l.name));
             Assert.IsTrue(data.terrainLayers.All(l => l.diffuseTexture != null));
             var weights = data.GetAlphamaps(0, 0, data.alphamapWidth, data.alphamapHeight);
             for (int layer = 0; layer < data.alphamapLayers; layer++)
@@ -121,9 +122,9 @@ namespace VampireSpawn.Tests
             var roads = dressing.transform.Find("Roads");
             Assert.IsNotNull(roads);
             Assert.IsEmpty(roads.GetComponentsInChildren<Collider>(true));
-            // The river also has elevated bridge rails and a jetty in this group.
+            // River and moat crossings include raised bridge rails.
             var paving = roads.GetComponentsInChildren<MeshRenderer>()
-                .Where(r => id != "s2" || r.name.StartsWith("SM_Prop_Path_Brick_Group")).ToArray();
+                .Where(r => (id != "s2" && id != "s10") || r.name.StartsWith("SM_Prop_Path_Brick_Group")).ToArray();
             Assert.IsNotEmpty(paving);
             foreach (var stone in paving)
             {
@@ -135,6 +136,7 @@ namespace VampireSpawn.Tests
         }
 
         [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
+        [TestCase("s7"), TestCase("s8"), TestCase("s9"), TestCase("s10")]
         public void WallsStandAboveUnitsAndGapsStayLow(string id)
         {
             var stage = GameData.Stages.Single(s => s.Id == id);

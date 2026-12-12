@@ -466,7 +466,12 @@ namespace VampireSpawn.Game
                     if (boulder == null) Shape(tile, PrimitiveType.Sphere, Vector3.one * 1.2f, new Color(0.5f, 0.5f, 0.52f));
                     else TileProp(boulder, tile.transform, 1.2f);
                     break;
-                case Terrain.Keg: Shape(tile, PrimitiveType.Cylinder, new Vector3(0.75f, 0.45f, 0.75f), new Color(0.7f, 0.25f, 0.15f)); break;
+                case Terrain.Keg:
+                    var keg = art.DressingTheme(Stage.Id)?.keg;
+                    if (keg == null) Shape(tile, PrimitiveType.Cylinder, new Vector3(0.75f, 0.45f, 0.75f), new Color(0.7f, 0.25f, 0.15f));
+                    // Red stain distinguishes interactive kegs from the dark wood of scenery barrels.
+                    else TileProp(keg, tile.transform, 0.75f, tint: new Color(1.95f, 0.58f, 0.5f));
+                    break;
                 case Terrain.Fence:
                     var fence = art.DressingTheme(Stage.Id)?.fence;
                     if (fence == null) Shape(tile, PrimitiveType.Cube, new Vector3(1.6f, 0.7f, 0.25f), new Color(0.55f, 0.4f, 0.22f));
@@ -498,9 +503,15 @@ namespace VampireSpawn.Game
         }
 
         // Keep the tile itself at Stand(h) for movement and Roll. Sink thick decks below the unit's feet.
-        void TileProp(GameObject prefab, Transform tile, float width, float maxRise = float.PositiveInfinity)
+        void TileProp(GameObject prefab, Transform tile, float width, float maxRise = float.PositiveInfinity, Color? tint = null)
         {
             var model = Prop(prefab, tile, tile.position, width, 0f);
+            if (tint.HasValue)
+            {
+                var block = new MaterialPropertyBlock();
+                block.SetColor("_BaseColor", tint.Value);
+                foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>()) renderer.SetPropertyBlock(block);
+            }
             if (Drawn(model.transform, out var b))
             {
                 var baseY = Mathf.Max(b.min.y, b.max.y - maxRise * art.hexSize);

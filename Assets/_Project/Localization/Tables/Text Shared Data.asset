@@ -3423,6 +3423,22 @@ MonoBehaviour:
     m_Key: hud.act.strikeAlly
     m_Metadata:
       m_Items: []
+  - m_Id: 13115842892374016
+    m_Key: tile.boulder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374017
+    m_Key: tile.boulder.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374018
+    m_Key: tile.keg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374019
+    m_Key: tile.keg.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

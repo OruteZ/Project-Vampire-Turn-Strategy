@@ -32,6 +32,9 @@ MonoBehaviour:
   - {fileID: 1379612375260685552, guid: c1befbe432836644c9fc9406852bd3f5, type: 3}
   alignBlockers: 1
   blockerWidth: 2
+  gap: 2
+  tower: {fileID: 1024698259132394, guid: 69b44126a11b643488d608b81e3217bb, type: 3}
+  boulder: {fileID: 1994991332406298, guid: ce1037df140fe4d4682d34086fc6dbf9, type: 3}
   border:
   - {fileID: 2288179126220749721, guid: 1d9dcf87351b2894c92c0dfd35da126d, type: 3}
   - {fileID: 8043750649845193696, guid: e996804aa979f5d4b99498d54c8083da, type: 3}

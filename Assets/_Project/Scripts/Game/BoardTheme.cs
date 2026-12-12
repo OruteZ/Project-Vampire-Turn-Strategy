@@ -21,6 +21,7 @@ namespace VampireSpawn.Game
         [Tooltip("낮은 담 모습의 틈 칸에 세우는 것. 비우면 ArtCatalog.lowWallProps")] public GameObject[] lowWalls;
         [Tooltip("유닛이 올라서는 망루 발판(W). 비워 두면 기본 도형을 쓴다")] public GameObject tower;
         [Tooltip("굴릴 수 있는 바위(O). 비워 두면 기본 도형을 쓴다")] public GameObject boulder;
+        [Tooltip("터뜨릴 수 있는 기름통(P). 비워 두면 기본 도형을 쓴다")] public GameObject keg;
         [Tooltip("부술 수 있는 울타리(=). 비워 두면 기본 도형을 쓴다")] public GameObject fence;
         [Tooltip("보드 둘레의 높은 소품. 카메라 쪽(남쪽)에는 두지 않는다")] public GameObject[] border;
         [Tooltip("보드 둘레의 낮은 소품. 어디든 둔다")] public GameObject[] scatter;

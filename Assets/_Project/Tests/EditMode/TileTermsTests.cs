@@ -25,6 +25,35 @@ namespace VampireSpawn.Tests
         static string[] Ids(Battle b, int col, int row) => BattleScreen.TileTerms(b, new Hex(col, row)).Select(t => t.Id).ToArray();
 
         [Test]
+        public void PropCardsShowTheCurrentEffectAndDisappearAfterUse()
+        {
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 9, 0, 0, Goal.Boss,
+                new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0),
+                new[] { "dO.....", ".......", "d.P...." }, new[] { new Placement(EnemyType.Vampire, 6, 0) }, new Placement[0]);
+            var b = new Battle(stage);
+            var rock = new Hex(1, 0);
+            var barrel = new Hex(2, 2);
+            var push = BattleScreen.TileTerms(b, rock).Single();
+            Assert.AreEqual("boulder", push.Id);
+            StringAssert.Contains(Battle.BoulderRoll.ToString(), push.Desc);
+            StringAssert.Contains(Battle.BoulderDamage.ToString(), push.Desc);
+            Assert.IsTrue(b.Place("pspear", new Hex(0, 0)).Ok);
+            Assert.IsTrue(b.Place("archer", new Hex(0, 2)).Ok);
+            Assert.IsTrue(b.Start().Ok);
+            var burst = BattleScreen.TileTerms(b, barrel).Single();
+            Assert.AreEqual("keg", burst.Id);
+            StringAssert.Contains(Battle.KegDamage.ToString(), burst.Desc);
+
+            var session = new BattleSession(b);
+            session.Click(new Hex(0, 0));
+            Assert.IsTrue(session.Order(rock).Ok);
+            CollectionAssert.IsEmpty(BattleScreen.TileTerms(b, rock));
+            session.Click(new Hex(0, 2));
+            Assert.IsTrue(session.Order(barrel).Ok);
+            CollectionAssert.IsEmpty(BattleScreen.TileTerms(b, barrel));
+        }
+
+        [Test]
         public void EachSpecialCellExplainsItself()
         {
             var b = Field();

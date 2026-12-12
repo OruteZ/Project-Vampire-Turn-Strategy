@@ -234,6 +234,8 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | 7 | 거친 땅 | 지형 `,` | `Stat_Speed_01` · `text.2` | `terrain.rough` | `terrain.rough.note` |
 | 8 | 벽 | 지형 `#` (닫힌 문 칸 빼고) | `Status_Defense_01`(막는다) · `text.2` | `tile.wall` | `tile.wall.desc` |
 | 9 | 틈 | 지형 `_` | `Stat_Accuracy_01`(사거리, 넘겨 쏜다) · `text.2` | `tile.gap` | `tile.gap.desc` |
+| 10 | 바위 | 지형 `O` | `Element_Earth_01` · `ally` | `tile.boulder` | `tile.boulder.desc` (최대 이동 칸 수, 피해) |
+| 11 | 기름통 | 지형 `P` | `Element_Fire_01` · `light` | `tile.keg` | `tile.keg.desc` (피해) |
 
 4. 카드는 호버 층(`Hover`)에 있어 커서가 떠나면 사라진다. 적 턴에도 뜬다. 커서 옆 카드는 커서에 닿지 않으므로 그 안의 툴팁은 볼 수 없다(필요한 것은 카드 글에 이미 있다).
 
@@ -478,6 +480,8 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `tile.torch` / `tile.sun` / `tile.lit` | 화톳불 / 햇빛 / 빛 속 (#156, "Bonfire" / "Sunlight" / "In the light") |
 | `tile.wall` / `.desc` | 벽 / 지나갈 수 없고 원거리 공격도 막는다 (#156, "Wall" / "Blocks movement and ranged attacks.") |
 | `tile.gap` / `.desc` | 틈 / 지나갈 수 없지만 원거리 공격은 넘어간다 (#156, "Gap" / "Blocks movement, but ranged attacks pass over it.") |
+| `tile.boulder` / `.desc` | 바위 / 옆 칸에서 우클릭해 최대 {0}칸 굴린다. 경로의 적과 아군에게 방어 무시 피해 {1}를 준다. |
+| `tile.keg` / `.desc` | 기름통 / 사거리 안에서 우클릭해 터뜨린다. 주변 6칸의 적과 아군에게 방어 무시 피해 {0}을 준다. |
 | `save.save` | 저장 (#177, English "Save Game"). 메뉴 줄과 저장 창 제목 |
 | `save.load` | 불러오기 (#177, English "Load Game"). 메뉴 줄, 불러오기 창 제목, 메인 메뉴 줄 |
 | `save.quick` | 빠른 저장 (#177, English "Quick save"). "F5" 자리 표 툴팁 |

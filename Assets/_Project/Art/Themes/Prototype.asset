@@ -13,10 +13,6 @@ MonoBehaviour:
   m_Name: Prototype
   m_EditorClassIdentifier: VampireSpawn.Game::VampireSpawn.Game.BoardTheme
   stages:
-  - s7
-  - s8
-  - s9
-  - s10
   - s11
   - s12
   - s13
