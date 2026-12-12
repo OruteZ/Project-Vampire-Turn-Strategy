@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace VampireSpawn.Editor
+{
+    [Flags] public enum Buttons { None = 0, Left = 1, Right = 2, Middle = 4 }
+
+    // Where the cursor goes. The recorder turns it into screen pixels at the frame it is needed.
+    public readonly struct Target
+    {
+        public enum Kind { Screen, Cell, Unit, Ui }
+
+        public readonly Kind Of;
+        public readonly float X, Y;
+        public readonly int Id;
+        public readonly string Name;
+
+        Target(Kind of, float x, float y, int id, string name) { Of = of; X = x; Y = y; Id = id; Name = name; }
+
+        // Fractions of the screen from its top-left corner.
+        public static Target Screen(float x, float y) => new Target(Kind.Screen, x, y, 0, null);
+        public static Target Cell(int col, int row) => new Target(Kind.Cell, col, row, 0, null);
+        public static Target Unit(int id) => new Target(Kind.Unit, 0, 0, id, null);
+        // A battle HUD element by name, else by class.
+        public static Target Ui(string name) => new Target(Kind.Ui, 0, 0, 0, name);
+
+        public int Col => (int)X;
+        public int Row => (int)Y;
+
+        public override string ToString() => Of switch
+        {
+            Kind.Screen => "screen " + X + "," + Y,
+            Kind.Cell => "cell " + Col + "," + Row,
+            Kind.Unit => "unit " + Id,
+            _ => "ui " + Name,
+        };
+    }
+
+    public readonly struct Beat
+    {
+        public enum Kind { Go, Press, Key, Wheel }
+
+        // docs/ui/tutorial.md 5-1 6, 7: a mouse press shows at least 0.4 s, a key 0.5 s.
+        public const float MouseHold = 0.4f, KeyHold = 0.5f, WheelGap = 0.15f;
+
+        public readonly Kind Of;
+        public readonly float At, For;
+        public readonly Target To;
+        public readonly Buttons Button;
+        // An Input System Key name (Space, F, Digit2, LeftAlt).
+        public readonly string Key;
+        public readonly int Ticks;
+
+        Beat(Kind of, float at, float @for, Target to = default, Buttons button = Buttons.None, string key = null, int ticks = 0)
+        {
+            Of = of; At = at; For = @for; To = to; Button = button; Key = key; Ticks = ticks;
+        }
+
+        public float End => At + For;
+
+        public static Beat Go(float at, float seconds, Target to) => new Beat(Kind.Go, at, seconds, to);
+        public static Beat Press(float at, Buttons button, float hold = MouseHold) => new Beat(Kind.Press, at, Math.Max(hold, MouseHold), button: button);
+        public static Beat Hold(float at, string key, float hold = KeyHold) => new Beat(Kind.Key, at, Math.Max(hold, KeyHold), key: key);
+        // Positive ticks roll toward the board (zoom in). The picture stays up MouseHold after the last tick.
+        public static Beat Wheel(float at, int ticks) => new Beat(Kind.Wheel, at, (Math.Abs(ticks) - 1) * WheelGap + MouseHold, ticks: ticks);
+
+        // What the key picture says (tutorial.md 6-2 names).
+        public string Caption => Key == null ? null : Key.StartsWith("Digit") ? Key.Substring(5) : Key == "LeftAlt" ? "Alt" : Key;
+
+        public override string ToString() => Of switch
+        {
+            Kind.Go => "go " + To,
+            Kind.Press => "press " + Button,
+            Kind.Key => "key " + Key,
+            _ => "wheel " + Ticks,
+        };
+    }
+
+    // What the virtual mouse, keyboard and overlay are at one frame.
+    public readonly struct Pose
+    {
+        // The latest glide that has begun (-1 before any) and how far along it is (1 when done).
+        public readonly int Glide;
+        public readonly Target To;
+        public readonly float Mix;
+        public readonly Buttons Held;
+        public readonly string Key;
+        // Wheel ticks that land in this frame; WheelShown is the sign of the wheel picture.
+        public readonly int Wheel, WheelShown;
+        // Seconds since the latest press began while its click ring shows, else -1.
+        public readonly float Ring;
+
+        public Pose(int glide, Target to, float mix, Buttons held, string key, int wheel, int wheelShown, float ring)
+        {
+            Glide = glide; To = to; Mix = mix; Held = held; Key = key; Wheel = wheel; WheelShown = wheelShown; Ring = ring;
+        }
+    }
+
+    // docs/ui/tutorial.md 5-2: one example clip. The battle is set up from Core commands, then the beats play on the real battle screen.
+    public sealed class Storyboard
+    {
+        public const int Fps = 30;
+        // tutorial.md 5-1 5.
+        public const float RingSeconds = 0.3f;
+
+        public readonly string Id, Stage, Formation, Setup;
+        public readonly float Seconds, Speed;
+        public readonly Target Rest;
+        public readonly Beat[] Beats;
+
+        // What must be true when the clip ends, or the recording failed: the orders the clip adds, the playback speed, the camera back home.
+        public readonly string[] Orders;
+        public readonly float SpeedAfter;
+        public readonly bool CameraHome;
+
+        public Storyboard(string id, string stage, string setup, float seconds, Target rest, Beat[] beats,
+            string[] orders, string formation = null, float speed = 1f, float speedAfter = 0f, bool cameraHome = false)
+        {
+            Id = id; Stage = stage; Setup = setup; Seconds = seconds; Rest = rest; Beats = beats;
+            Orders = orders; Formation = formation; Speed = speed; SpeedAfter = speedAfter; CameraHome = cameraHome;
+        }
+
+        public int Frames => (int)Math.Round(Seconds * Fps);
+        public bool UsesMouse => Beats.Any(b => b.Of != Beat.Kind.Key);
+
+        public static int FrameOf(float seconds) => (int)Math.Round(seconds * Fps);
+
+        static float Ease(float f) => f * f * (3f - 2f * f);
+
+        public Pose At(int frame)
+        {
+            var t = frame / (float)Fps;
+            int glide = -1;
+            var to = Rest;
+            var mix = 1f;
+            for (var i = 0; i < Beats.Length; i++)
+            {
+                var b = Beats[i];
+                if (b.Of != Beat.Kind.Go || FrameOf(b.At) > frame) continue;
+                if (glide >= 0 && Beats[glide].At > b.At) continue;
+                glide = i;
+                to = b.To;
+                mix = Ease(Math.Max(0f, Math.Min(1f, (t - b.At) / b.For)));
+            }
+            var held = Buttons.None;
+            string key = null;
+            int wheel = 0, shown = 0;
+            var ring = -1f;
+            foreach (var b in Beats)
+            {
+                var on = FrameOf(b.At) <= frame && frame < FrameOf(b.End);
+                switch (b.Of)
+                {
+                    case Beat.Kind.Press:
+                        if (on) held |= b.Button;
+                        var since = frame - FrameOf(b.At);
+                        if (since >= 0 && since < FrameOf(RingSeconds) && (ring < 0f || since < ring * Fps)) ring = since / (float)Fps;
+                        break;
+                    case Beat.Kind.Key:
+                        if (on) key = b.Key;
+                        break;
+                    case Beat.Kind.Wheel:
+                        if (on) shown = Math.Sign(b.Ticks);
+                        for (var k = 0; k < Math.Abs(b.Ticks); k++)
+                            if (FrameOf(b.At + k * Beat.WheelGap) == frame) wheel += Math.Sign(b.Ticks);
+                        break;
+                }
+            }
+            return new Pose(glide, to, mix, held, key, wheel, shown, ring);
+        }
+
+        public IEnumerable<Beat> Starting(int frame) => Beats.Where(b => FrameOf(b.At) == frame);
+
+        public static IReadOnlyList<Storyboard> All => all;
+        public static Storyboard Of(string id) => all.FirstOrDefault(s => s.Id == id) ?? throw new ArgumentException("no storyboard: " + id);
+
+        static Beat Go(float at, float seconds, Target to) => Beat.Go(at, seconds, to);
+        static Beat Left(float at) => Beat.Press(at, Buttons.Left);
+        static Beat Right(float at) => Beat.Press(at, Buttons.Right);
+        static Target Cell(int col, int row) => Target.Cell(col, row);
+
+        // The prologue's example line-up (tutorial.md 5-2): spears 4 (2,5), 5 (4,5), 8 (3,6), archers 6 (1,5), 7 (5,5).
+        const string Intro = "intro", AllActed = "go; m 4 2,4; w 4; m 5 4,4; w 5; m 6 1,4; w 6; m 7 5,4; w 7; m 8 3,5; w 8";
+
+        static readonly Storyboard[] all =
+        {
+            // The swap is (4,5) with the archer at (5,5): nothing stands next to (3,6) in the example line-up.
+            new Storyboard("move", Intro, "go", 7f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Go(0.1f, 0.8f, Cell(2, 5)), Left(1.0f),
+                Go(1.6f, 0.7f, Cell(2, 3)), Right(3.0f),
+                Go(4.3f, 0.6f, Cell(4, 5)), Left(5.0f),
+                Go(5.5f, 0.5f, Cell(5, 5)), Right(6.1f),
+            }, new[] { "Move 4 2 3", "Swap 5 7" }),
+            new Storyboard("end", Intro, AllActed, 6.5f, Target.Screen(0.5f, 0.45f), new[]
+            {
+                Go(0.3f, 1.4f, Target.Ui("end-turn")), Left(2.0f),
+                Beat.Hold(4.6f, "F", 0.6f),
+            }, new[] { "EndTurn" }, speedAfter: 2f),
+            new Storyboard("camera", "s1", "go", 8f, Target.Screen(0.5f, 0.45f), new[]
+            {
+                Go(0.1f, 0.6f, Cell(4, 16)), Beat.Wheel(0.9f, 3),
+                Beat.Hold(2.0f, "Q", 1.0f),
+                Go(3.2f, 0.3f, Target.Screen(0.4f, 0.5f)), Beat.Press(3.6f, Buttons.Middle, 1.2f), Go(3.7f, 1.0f, Target.Screen(0.62f, 0.5f)),
+                Beat.Hold(5.1f, "W", 1.0f),
+                Beat.Hold(6.5f, "R", 0.5f),
+            }, new string[0], cameraHome: true),
+        };
+    }
+}
