@@ -17,9 +17,14 @@ ev() { unity --no-banner command --project-path "$VU_PROJECT" script eval --time
 
 bash "$V" play || exit 1
 for id in "$@"; do
-  rm -f "$OUT/$id.txt" "$OUT/$id.rgb"
-  ev "return await VampireSpawn.Editor.HowtoRecorder.Record(\"$id\", \"$OUT\");" > "$OUT/$id.eval.txt"
-  [ -f "$OUT/$id.txt" ] || { cp "$OUT/$id.eval.txt" "$OUT/$id.txt"; echo "FAIL no report from the recorder" >> "$OUT/$id.txt"; }
+  for try in 1 2; do
+    rm -f "$OUT/$id.txt" "$OUT/$id.rgb"
+    ev "return await VampireSpawn.Editor.HowtoRecorder.Record(\"$id\", \"$OUT\");" > "$OUT/$id.eval.txt"
+    [ -f "$OUT/$id.txt" ] || { cp "$OUT/$id.eval.txt" "$OUT/$id.txt"; echo "FAIL no report from the recorder" >> "$OUT/$id.txt"; }
+    # 192-4, 192-5: the first clip of a play session stalls about 8.5 s on one frame; recorded again in the same session it is clean.
+    [ "$(grep -c '^FAIL' "$OUT/$id.txt")" = 1 ] && grep -q '^FAIL a frame took' "$OUT/$id.txt" || break
+    [ $try = 1 ] && cp "$OUT/$id.txt" "$OUT/$id.first-try.txt"
+  done
 done
 bash "$V" stop >/dev/null
 

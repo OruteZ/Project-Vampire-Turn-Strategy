@@ -271,12 +271,12 @@ namespace VampireSpawn.Editor
             return p;
         }
 
-        // A battle HUD element by name, else by class, while it is drawn.
+        // A battle HUD element by name, else by class, while it is drawn. Any match counts: the first `head-mov` sits under the sleeping vampire's hidden head and has no layout (192-5).
         VisualElement OnHud(string name)
         {
             var root = bf.transform.Find("Battle (UI Toolkit)")?.GetComponent<UIDocument>()?.rootVisualElement ?? throw new Exception("no battle HUD document");
-            var e = root.Q(name) ?? root.Q(className: name);
-            return e == null || e.resolvedStyle.display == DisplayStyle.None || !(e.worldBound.width > 0f) ? null : e;
+            return root.Query<VisualElement>(name).ToList().Concat(root.Query<VisualElement>(className: name).ToList())
+                .FirstOrDefault(e => e.resolvedStyle.display != DisplayStyle.None && e.worldBound.width > 0f);
         }
 
         Vector2 OnScreen(Vector3 world, Target t)
@@ -359,7 +359,7 @@ namespace VampireSpawn.Editor
         {
             log.Append("udt ").Append(Stats(udt)).Append('\n').Append("realMs ").Append(Stats(realMs)).Append('\n').Append("captureMs ").Append(Stats(capMs)).Append('\n');
             // The camera, banners and Fx run on the real clock, so a stalled frame shows as a jump in the clip.
-            if (realMs.Count > 0 && realMs.Max() > 250) fails.Add("a frame took " + F(realMs.Max()) + " ms of real time (record again)");
+            if (realMs.Count > 0 && realMs.Max() > 250) fails.Add("a frame took " + F(realMs.Max()) + " ms of real time at frame " + (realMs.IndexOf(realMs.Max()) + 1) + " (record again)");
             log.Append("orders: ").Append(string.Join(" | ", orders)).Append('\n');
             if (s.Orders != null && !orders.SequenceEqual(s.Orders)) fails.Add("orders were [" + string.Join(" | ", orders) + "], expected [" + string.Join(" | ", s.Orders) + "]");
             var speed = bf.input.battle.speed;
