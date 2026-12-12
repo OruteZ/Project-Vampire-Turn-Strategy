@@ -6,20 +6,22 @@
 VU_RUN=<id> bash tools/ui-audit/sweep.sh
 ```
 
-- 에디터가 열려 있어야 한다 (`.claude/skills/verify-unity`). 재생을 켜고 모든 화면 × 화면비 6개(1920x1080, 1280x720, 1920x1200, 1440x1080, 1280x1024, 2560x1080)를 돈다. 단계 목록과 단계별 준비·순서(규칙 카드, 저장 창 임시 폴더, 안내 카드)는 `tools/ui-audit/sweep.sh` 주석
+- 에디터가 열려 있어야 한다 (`.claude/skills/verify-unity`). 재생을 켜고 모든 화면 × 화면비 6개(1920x1080, 1280x720, 1920x1200, 1440x1080, 1280x1024, 2560x1080)를 돈다. 단계 목록과 단계별 준비·순서(규칙 카드, 저장 창 임시 폴더, 튜토리얼 안내 창)는 `tools/ui-audit/sweep.sh` 주석
 - 결과: `verify-artifacts/<id>/audit.txt` 와 화면마다 스크린샷. 문제가 하나라도 있으면 exit 1
 - 화면비는 `UiAudit.Resize` (`PlayModeWindow.SetCustomRenderingResolution`) 로 바꾼다. `capture game_view` 의 크기 인자는 그림을 늘일 뿐 다시 배치하지 않는다
 - 검사 (`Assets/_Project/Scripts/Editor/UiAudit.cs`)
   - off-screen: 그려진 영역이 화면 밖
   - text>box: 한 줄 글이 자기 라벨 폭보다 넓다(R), 줄바꿈된 글이 줄이 늘어 라벨 높이를 넘는다(B)
   - text-hidden: "…" 로 자르는 라벨이 글자 두 개 폭도 안 남았다 (긴 꼬리표가 이름을 밀어낸 경우, #129)
-  - no-card: 호버 단계(8b 증원, 8c 적, 8e 칸 정보)나 상세 창 단계(2e2, 4b, 8d), 규칙 카드 단계(2z)가 카드·창을 띄우지 못했다
+  - no-card: 호버 단계(8b 증원, 8c 적, 8e 칸 정보)나 상세 창 단계(2e2, 4b, 8d), 규칙 카드 단계(2z), 튜토리얼 단계(8f 안내 창, 8g 안내 글)가 카드·창을 띄우지 못했다
   - out-of-frame: "Frame" 이미지를 가진 가장 가까운 조상(패널·버튼) 밖
   - out-of-slot: 흐름(flow) 요소가 가장 가까운 `position: absolute` 조상 칸(장 정보 칸의 `.roster`·`.foes` 같은) 밖. 틀 안이라 out-of-frame 은 못 보고, 다음 칸 아래로 깔린다. 스스로 absolute 인 요소(번호 고리 −2px, 단축키 칸 `.key`)는 일부러 내민 것이라 뺀다. ScrollView 안, 크기 0 인 칸도 뺀다
   - in-padding: 글이 틀(card·panel·unit·box·window)의 안쪽 여백까지 들어왔다 (docs/art/ui-style.md 5-5, #129)
   - 여유: 그림 2px, 글자는 옆 4px·위아래 글자 크기의 40% (OS 글꼴 정점이 줄 상자보다 크다. 영어 g·p·y 꼬리가 가장 길다. 눈에 보이는 튀어나감은 옆 넘침이라 옆은 엄격하게 둔다)
 
 영어는 `LOCALE=en` 으로 돈다.
+
+튜토리얼(docs/ui/tutorial.md 9): 스윕 내내 `HowtoWindow.HasClip` 을 꺼서 어느 단계에서도 안내 창이 저절로 뜨지 않는다. `8f-guide` 는 그 언어에서 번호 줄이 가장 긴 순간의 안내 창(영상 칸 포함), `8g-guide-now` 는 아군 턴에 가장 긴 안내 글(목표 칸 아래), `8g-guide-now-deploy` 는 병종 14종 편성의 배치 단계에 같은 글(편성 패널이 글 아래에서 멈춘다)을 띄운다. 번호 줄과 안내 글의 글 칸은 두 줄 높이로 막혀 있어(`card` 틀) 세 줄로 접히면 out-of-frame 으로 잡힌다.
 
 못 하는 것: 툴팁(`.tip`, 호버 지연 뒤 생긴다). 호버 카드는 8b·8c·8e 가 포인터를 옮겨 본다. 8e 는 8a 장에서 유닛·증원이 없는 칸 가운데 칸 정보 카드 글이 가장 긴 칸을 고른다 (#156).
 
