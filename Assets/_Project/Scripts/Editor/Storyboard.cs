@@ -109,16 +109,19 @@ namespace VampireSpawn.Editor
         public readonly Target Rest;
         public readonly Beat[] Beats;
 
-        // What must be true when the clip ends, or the recording failed: the orders the clip adds, the playback speed, the camera back home.
-        public readonly string[] Orders;
+        // What must be true when the clip ends, or the recording failed: the orders the clip adds, the playback speed, the camera back home,
+        // HUD elements (name, else class) that showed at some frame, the unit detail window opened and closed again, playback over at the last frame.
+        public readonly string[] Orders, Shown;
         public readonly float SpeedAfter;
-        public readonly bool CameraHome;
+        public readonly bool CameraHome, Detail, Idle;
 
         public Storyboard(string id, string stage, string setup, float seconds, Target rest, Beat[] beats,
-            string[] orders, string formation = null, float speed = 1f, float speedAfter = 0f, bool cameraHome = false)
+            string[] orders, string formation = null, float speed = 1f, float speedAfter = 0f, bool cameraHome = false,
+            string[] shown = null, bool detail = false, bool idle = false)
         {
             Id = id; Stage = stage; Setup = setup; Seconds = seconds; Rest = rest; Beats = beats;
             Orders = orders; Formation = formation; Speed = speed; SpeedAfter = speedAfter; CameraHome = cameraHome;
+            Shown = shown; Detail = detail; Idle = idle;
         }
 
         public int Frames => (int)Math.Round(Seconds * Fps);
@@ -182,9 +185,32 @@ namespace VampireSpawn.Editor
 
         // The prologue's example line-up (tutorial.md 5-2): spears 4 (2,5), 5 (4,5), 8 (3,6), archers 6 (1,5), 7 (5,5).
         const string Intro = "intro", AllActed = "go; m 4 2,4; w 4; m 5 4,4; w 5; m 6 1,4; w 6; m 7 5,4; w 7; m 8 3,5; w 8";
+        // Turn 1: spear 5 next to the skeleton (3,2) that spear 4 has hit down to 2. Killed: spear 5 has felled it, the corpse (3,1) still lies.
+        const string Attack = "go; m 4 2,3; a 4 2; m 5 3,3", Killed = Attack + "; a 5 2";
+        // Turn 4 played to moon 4 with the vampire still asleep: spears 4 (1,3, hp 2) and 5 (5,3) outside the light, the rest lit. Prey: turn 6, spear 4 marked.
+        const string Wake = Killed + "; end; a 4 9; m 5 3,2; a 5 9; m 6 1,3; a 6 9; end; m 6 2,5; a 4 10; m 5 5,3; m 7 4,4; end; m 4 1,3; a 4 10; m 7 3,3; a 7 11; a 5 11; m 8 3,5",
+            Prey = Wake + "; end; m 5 4,4; end";
+        // The lookahead bot's s1 game (tools/stage sp mc s1, 8 seeds, 200 samples) up to the camp reinforcement opening on turn 8.
+        const string Camp = "go; m 11 4,14; a 11 9; m 15 5,14; a 15 9; m 16 2,15; a 16 8; m 12 4,16; m 14 3,14; a 14 8; end; m 12 5,15; m 15 6,13; a 15 10; m 13 5,14; a 13 10; m 11 4,13; a 11 10; m 16 3,13; m 14 5,13; end; m 13 5,12; m 11 4,11; a 11 7; m 16 4,12; a 16 7; m 12 4,14; m 15 4,13; m 14 3,12; end; m 16 6,12; m 11 5,9; a 11 6; m 14 4,11; a 14 6; m 12 4,12; m 13 3,12; m 15 2,13; end; m 15 4,13; m 14 3,10; x 14 11; end; m 12 5,10; a 12 6; m 15 4,11; m 14 3,8; m 13 4,13; m 16 4,12; end; m 13 2,13; m 16 4,10; m 15 6,10; m 12 6,9; m 14 4,7; a 14 5; end";
 
         static readonly Storyboard[] all =
         {
+            new Storyboard("place", Intro, "", 7.5f, Target.Screen(0.55f, 0.4f), new[]
+            {
+                Go(0.1f, 0.7f, Cell(3, 6)), Right(1.0f),
+                Go(1.6f, 0.7f, Target.Ui("Roster parcher")), Left(2.4f),
+                Go(2.9f, 0.5f, Cell(3, 6)), Left(3.5f),
+                Go(4.0f, 0.4f, Cell(2, 5)), Beat.Press(4.5f, Buttons.Left, 1.3f), Go(4.8f, 0.6f, Cell(2, 6)),
+                Beat.Hold(6.3f, "Space", 0.6f),
+            }, new[] { "Recall 8", "Place parcher 3 6", "Relocate 4 2 6", "Start" }),
+            new Storyboard("reinforce", "s1", Camp, 6.5f, Target.Screen(0.5f, 0.45f), new[]
+            {
+                Go(0.1f, 0.7f, Target.Ui("Roster pspear")), Left(0.9f),
+                Go(1.4f, 0.5f, Cell(4, 5)), Left(2.0f),
+                Go(2.5f, 0.6f, Target.Ui("Roster parcher")), Left(3.2f),
+                Go(3.7f, 0.5f, Cell(4, 7)), Left(4.3f),
+                Beat.Hold(5.0f, "Space", 0.6f),
+            }, new[] { "Place pspear 4 5", "Place parcher 4 7", "Start" }),
             // The swap is (4,5) with the archer at (5,5): nothing stands next to (3,6) in the example line-up.
             new Storyboard("move", Intro, "go", 7f, Target.Screen(0.6f, 0.35f), new[]
             {
@@ -193,11 +219,66 @@ namespace VampireSpawn.Editor
                 Go(4.3f, 0.6f, Cell(4, 5)), Left(5.0f),
                 Go(5.5f, 0.5f, Cell(5, 5)), Right(6.1f),
             }, new[] { "Move 4 2 3", "Swap 5 7" }),
+            // Turn 1 lures the skeleton to (1,3), two hexes from the archer.
+            new Storyboard("shoot", Intro, "go; m 4 1,4; m 5 4,6; m 8 3,5; end", 5f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Go(0.1f, 0.7f, Cell(1, 5)), Left(0.9f),
+                Go(1.5f, 0.6f, Cell(1, 3)),
+                Right(3.0f),
+            }, new[] { "Attack 6 2" }),
+            new Storyboard("attack", Intro, Attack, 5f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Go(0.1f, 0.7f, Cell(3, 3)), Left(0.9f),
+                Go(1.5f, 0.6f, Cell(3, 2)),
+                Right(3.0f),
+            }, new[] { "Attack 5 2" }),
+            // Enemy turns at x2 from BattleView's delays (speed 2 = 1x seconds): the drain fails in about 1.5 s (three banners of 0.5).
+            new Storyboard("target", Intro, Prey, 7.2f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Go(0.1f, 0.7f, Cell(2, 5)), Left(0.9f),
+                Beat.Hold(1.6f, "Digit2", 0.6f),
+                Go(2.4f, 0.6f, Cell(1, 3)), Right(3.2f),
+                Beat.Hold(4.6f, "Space", 0.5f),
+            }, new[] { "Execute 6 4", "EndTurn" }, speed: 2f, idle: true),
+            // Waking takes about 4.1 s (banners 3 x 0.5, coffin lead 0.6 + 0.7 + hold 1.3), the marking turn about 1.5 s.
+            new Storyboard("wake", Intro, Wake, 8f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Beat.Hold(0.1f, "Space", 0.5f),
+                Go(3.8f, 0.6f, Cell(5, 3)), Left(4.5f),
+                Go(5.0f, 0.3f, Cell(4, 4)), Right(5.4f),
+                Beat.Hold(5.9f, "Space", 0.5f),
+            }, new[] { "EndTurn", "Move 5 4 4", "EndTurn" }, speed: 2f, idle: true),
+            new Storyboard("corpse", Intro, Killed, 6f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Go(0.1f, 0.7f, Cell(3, 1)),
+                Beat.Hold(2.3f, "Space", 0.5f),
+            }, new[] { "EndTurn" }, speed: 2f, shown: new[] { "Corpse 3" }, idle: true),
+            new Storyboard("spawn", Intro, Killed, 7.5f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Beat.Hold(0.2f, "Space", 0.5f),
+                Go(2.9f, 0.6f, Cell(2, 2)),
+                Go(4.6f, 0.5f, Cell(2, 3)), Left(5.2f),
+                Go(5.7f, 0.4f, Cell(2, 2)), Right(6.2f),
+            }, new[] { "EndTurn", "Attack 4 9" }, speed: 2f, shown: new[] { "Panel 9" }, idle: true),
+            // The archer that falls in the enemy turn is felled by the spawn: no skeleton can reach it then.
+            new Storyboard("moon", Intro, "go; m 6 1,4; end; m 6 3,3; m 4 2,3; a 4 2; m 5 2,4", 6.5f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Go(0.1f, 0.7f, Cell(2, 4)), Left(0.9f),
+                Go(1.5f, 0.5f, Cell(1, 3)), Right(2.3f),
+                Beat.Hold(3.4f, "Space", 0.5f),
+            }, new[] { "Attack 5 2", "EndTurn" }, speed: 2f, idle: true),
             new Storyboard("end", Intro, AllActed, 6.5f, Target.Screen(0.5f, 0.45f), new[]
             {
                 Go(0.3f, 1.4f, Target.Ui("end-turn")), Left(2.0f),
                 Beat.Hold(4.6f, "F", 0.6f),
             }, new[] { "EndTurn" }, speedAfter: 2f),
+            new Storyboard("look", Intro, "go; end; end", 7f, Target.Screen(0.6f, 0.35f), new[]
+            {
+                Go(0.1f, 0.7f, Cell(1, 2)),
+                Beat.Hold(2.0f, "LeftAlt", 2.3f),
+                Beat.Hold(4.6f, "I", 0.5f),
+                Beat.Hold(6.0f, "I", 0.5f),
+            }, new string[0], shown: new[] { "Panel 10", "head-mov" }, detail: true),
             new Storyboard("camera", "s1", "go", 8f, Target.Screen(0.5f, 0.45f), new[]
             {
                 Go(0.1f, 0.6f, Cell(4, 16)), Beat.Wheel(0.9f, 3),

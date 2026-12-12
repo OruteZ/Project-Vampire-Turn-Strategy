@@ -64,6 +64,8 @@ namespace VampireSpawn.Editor
         Buttons lastHeld;
         readonly List<double> udt = new List<double>(), realMs = new List<double>(), capMs = new List<double>();
         float d0, y0, maxDist, maxYaw, maxPan;
+        readonly HashSet<string> seen = new HashSet<string>();
+        bool detailSeen, busy;
         Vector3 p0;
 
         HowtoRecorder(string id, string dir) { this.id = id; this.dir = dir; }
@@ -252,15 +254,21 @@ namespace VampireSpawn.Editor
                 case Target.Kind.Cell: p = OnScreen(bf.input.battle.board.HexToWorld(new Hex(t.Col, t.Row)), t); break;
                 case Target.Kind.Unit: p = OnScreen((bf.input.battle.ViewOf(t.Id) ?? throw new Exception(t + " has no view")).transform.position, t); break;
                 default:
-                    var root = bf.transform.Find("Battle (UI Toolkit)")?.GetComponent<UIDocument>()?.rootVisualElement ?? throw new Exception("no battle HUD document");
-                    var e = root.Q(t.Name) ?? root.Q(className: t.Name);
-                    if (e == null || e.resolvedStyle.display == DisplayStyle.None || !(e.worldBound.width > 0f)) throw new Exception(t + " is not on the HUD");
-                    var full = root.panel.visualTree.worldBound;
+                    var e = OnHud(t.Name) ?? throw new Exception(t + " is not on the HUD");
+                    var full = e.panel.visualTree.worldBound;
                     p = new Vector2(e.worldBound.center.x / full.width * Screen.width, Screen.height - e.worldBound.center.y / full.height * Screen.height);
                     break;
             }
             if (!(p.x >= 0f && p.y >= 0f && p.x < Screen.width && p.y < Screen.height)) throw new Exception(t + " is off screen at " + p);
             return p;
+        }
+
+        // A battle HUD element by name, else by class, while it is drawn.
+        VisualElement OnHud(string name)
+        {
+            var root = bf.transform.Find("Battle (UI Toolkit)")?.GetComponent<UIDocument>()?.rootVisualElement ?? throw new Exception("no battle HUD document");
+            var e = root.Q(name) ?? root.Q(className: name);
+            return e == null || e.resolvedStyle.display == DisplayStyle.None || !(e.worldBound.width > 0f) ? null : e;
         }
 
         Vector2 OnScreen(Vector3 world, Target t)
@@ -325,6 +333,9 @@ namespace VampireSpawn.Editor
 
         void Watch()
         {
+            if (s.Shown != null) foreach (var n in s.Shown) if (OnHud(n) != null) seen.Add(n);
+            detailSeen |= UnitDetail.IsOpen;
+            busy = bf.input.battle.IsBusy || bf.input.Session.Battle.Phase != Phase.Player;
             if (!s.CameraHome) return;
             maxDist = Mathf.Max(maxDist, Mathf.Abs(Field<float>("distanceNow") - d0));
             maxYaw = Mathf.Max(maxYaw, Mathf.Abs(Mathf.DeltaAngle(Field<float>("yawNow"), y0)));
@@ -341,6 +352,10 @@ namespace VampireSpawn.Editor
             var speed = bf.input.battle.speed;
             log.Append("speed ").Append(speed).Append('\n');
             if (s.SpeedAfter > 0f && !Mathf.Approximately(speed, s.SpeedAfter)) fails.Add("speed " + speed + ", expected " + s.SpeedAfter);
+            log.Append("shown ").Append(string.Join(" | ", seen)).Append(" detail ").Append(detailSeen).Append(" busyAtEnd ").Append(busy).Append('\n');
+            if (s.Shown != null) foreach (var n in s.Shown.Except(seen)) fails.Add(n + " never showed on the HUD");
+            if (s.Detail && !(detailSeen && !UnitDetail.IsOpen)) fails.Add("the unit detail window did not open and close");
+            if (s.Idle && busy) fails.Add("enemy playback was still running at the last frame");
             if (!s.CameraHome) return;
             float vd = Field<float>("viewDistance"), vy = Field<float>("viewYaw"), dn = Field<float>("distanceNow"), yn = Field<float>("yawNow");
             var pan = (Field<Vector3>("panNow") - Field<Vector3>("viewPan")).magnitude;

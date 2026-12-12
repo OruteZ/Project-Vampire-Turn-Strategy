@@ -583,6 +583,7 @@ namespace VampireSpawn.Game.Screens
         VisualElement RosterRow(VisualElement parent, UnitType t, string k, bool on, bool can, IEnumerable<string> upgrades, Action pick)
         {
             var row = E(parent, "roster-row row", true);
+            row.name = "Roster " + k;
             Frame(row, art, on ? Ui.Steel : Ui.Line);
             row.Q(className: "panel-frame").AddToClassList("thin");
             Icon(row, art.Icon(k), on ? Ui.Steel : Ui.Muted, "icon roster-icon");

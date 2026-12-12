@@ -111,7 +111,17 @@ namespace VampireSpawn.Tests
                 Assert.AreEqual(s.Beats.Where(b => b.Of == Beat.Kind.Wheel).Sum(b => b.Ticks), Enumerable.Range(0, s.Frames).Sum(n => s.At(n).Wheel), s.Id);
         }
 
-        // The recorder checks the same orders on the real screen; here Core plays the board clicks (left picks, right orders) and the end-turn circle.
+        [Test]
+        public void TheFirstWaveHasAClipForEachOfItsMoments()
+        {
+            CollectionAssert.AreEquivalent(Guide.All.Take(13).Select(m => m.Id), Ids);
+        }
+
+        // Keys that change nothing in Core: camera, playback speed, Alt, the detail window.
+        static readonly string[] ViewKeys = { "F", "Q", "E", "W", "A", "S", "D", "R", "LeftAlt", "I" };
+
+        // The recorder checks the same orders on the real screen; here Core plays what BoardInput and BattleFlow would make of each press:
+        // left picks (a left drag in deploy moves the unit), right orders (recalls in deploy), the round button and Space start or end, a roster row picks, 2 toggles ally attack.
         [TestCaseSource(nameof(Ids))]
         public void TheSetupIsLegalAndTheClicksGiveTheClipsOrders(string id)
         {
@@ -120,15 +130,28 @@ namespace VampireSpawn.Tests
             var log = StageConsole.Do(s.Setup);
             Assert.IsFalse(log.Contains(" -> NO") || log.Contains("? "), log);
             var b = StageConsole.B;
-            Assert.AreEqual(Phase.Player, b.Phase, log);
+            Assert.That(b.Phase, Is.EqualTo(Phase.Player).Or.EqualTo(Phase.Deploy), log);
             var before = b.Orders.Count;
             var session = new BattleSession(b);
-            foreach (var beat in s.Beats.Where(x => x.Of == Beat.Kind.Press && x.Button != Buttons.Middle))
+            void Primary() { if (b.Phase == Phase.Deploy) session.Start(); else session.EndTurn(); }
+            foreach (var beat in s.Beats.Where(x => (x.Of == Beat.Kind.Press && x.Button != Buttons.Middle) || x.Of == Beat.Kind.Key).OrderBy(x => x.At))
             {
+                if (beat.Of == Beat.Kind.Key)
+                {
+                    if (beat.Key == "Space") Primary();
+                    else if (beat.Key == "Digit2") session.Toggle(SelectMode.StrikeAlly);
+                    else if (!ViewKeys.Contains(beat.Key)) Assert.Fail(id + ": no Core stand-in for " + beat);
+                    continue;
+                }
                 var to = s.At(Storyboard.FrameOf(beat.At)).To;
-                if (to.Of == Target.Kind.Cell && beat.Button == Buttons.Left) session.Click(new Hex(to.Col, to.Row));
-                else if (to.Of == Target.Kind.Cell) session.Order(new Hex(to.Col, to.Row));
-                else if (to.Of == Target.Kind.Ui && to.Name == "end-turn" && beat.Button == Buttons.Left) session.EndTurn();
+                var drop = s.At(Storyboard.FrameOf(beat.End)).To;
+                var h = new Hex(to.Col, to.Row);
+                if (to.Of == Target.Kind.Cell && beat.Button == Buttons.Left && !drop.Equals(to) && b.Phase == Phase.Deploy) session.Drop(b.UnitAt(h).Id, new Hex(drop.Col, drop.Row));
+                else if (to.Of == Target.Kind.Cell && beat.Button == Buttons.Left) session.Click(h);
+                else if (to.Of == Target.Kind.Cell && b.Phase == Phase.Deploy) session.Recall(b.UnitAt(h).Id);
+                else if (to.Of == Target.Kind.Cell) session.Order(h);
+                else if (to.Of == Target.Kind.Ui && to.Name == "end-turn" && beat.Button == Buttons.Left) Primary();
+                else if (to.Of == Target.Kind.Ui && to.Name.StartsWith("Roster ") && beat.Button == Buttons.Left) session.Pick(to.Name.Substring(7));
                 else Assert.Fail(id + ": no Core stand-in for " + beat + " on " + to);
             }
             CollectionAssert.AreEqual(s.Orders, b.Orders.Skip(before).ToArray(), id);
