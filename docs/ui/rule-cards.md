@@ -3,7 +3,7 @@
 > 출처: docs/design/ui.md, docs/design/campaign.md (커밋 aa2a1aa). 이슈 #150 보고서 B2
 > 스타일: docs/art/ui-style.md (16-2 "특정한 순간", 14-1 글 예산). 함께 보는 기획서: docs/ui/battle-hud.md (규칙 요약 창 6-1), docs/content/stages.md (장마다 새것), docs/ui/unit-detail.md (용어 칩)
 > 레퍼런스: Into the Breach 의 "UI 로 설명 못 하는 기믹은 뺀다", 한 줄 툴팁 (#150 보고서 B2)
-> 목적: 장의 배치 단계가 시작될 때 그 장에서 처음 만나는 것을 카드 한 장씩으로 알린다. 전투 중 그 일이 벌어지는 순간의 안내와 서장은 docs/ui/tutorial.md (#164).
+> 목적: 장의 배치 단계가 시작될 때 그 장에서 처음 만나는 것을 카드 한 장씩으로 알린다. 전투 중 그 일이 벌어지는 순간의 안내 창과 서장은 docs/ui/tutorial.md (#192).
 
 ## 요구사항
 
@@ -13,6 +13,7 @@
 2. 그 장의 카드 가운데 **아직 본 적 없는 것만** 뜬다. 하나도 없으면 아무것도 뜨지 않는다.
 3. 본 카드 id 는 캠페인 저장(`seen`)에 남는다. 그래서 재도전·다른 장에서 같은 것이 다시 뜨지 않는다. 진행 초기화는 이 기록도 지운다.
 4. 카드를 넘길 때마다 그 카드를 본 것으로 저장한다. 중간에 나가면 남은 카드는 다음에 뜬다.
+5. 튜토리얼 안내 창 `corpse`·`wake`·`moon` 을 닫으면 짝인 카드 `rule:turn`·`rule:light`·`rule:moon` 도 본 것으로 친다(docs/ui/tutorial.md 1-8). 그래서 서장에서 배운 규칙은 1장 배치 때 카드로 다시 뜨지 않는다.
 
 ### 2. 카드가 되는 것 (`Campaign.NewRules`)
 
