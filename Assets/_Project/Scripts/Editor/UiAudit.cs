@@ -61,7 +61,7 @@ namespace VampireSpawn.Editor
             var screen = root.worldBound;
             foreach (var e in root.Query<VisualElement>().ToList())
             {
-                if (Hidden(e) || e.worldBound.width <= 0f) continue;
+                if (Hidden(e) || e.worldBound.width <= 0f || ScrolledAway(e)) continue;
                 var label = e as Label;
                 var drawn = e.resolvedStyle.backgroundImage.sprite != null || e.resolvedStyle.backgroundImage.texture != null || (label != null && !string.IsNullOrWhiteSpace(label.text));
                 if (!drawn) continue;
@@ -112,6 +112,14 @@ namespace VampireSpawn.Editor
         {
             for (var p = e; p != null; p = p.parent)
                 if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden || p.resolvedStyle.opacity < 0.02f) return true;
+            return false;
+        }
+
+        // A row past its scroll view's viewport along the scroll axis is cut by the scroll, not by the layout.
+        static bool ScrolledAway(VisualElement e)
+        {
+            for (var p = e.parent; p != null; p = p.parent)
+                if (p is ScrollView v && Spill(v.contentViewport.worldBound, e.worldBound).IndexOfAny(v.mode == ScrollViewMode.Horizontal ? new[] { 'L', 'R' } : new[] { 'T', 'B' }) >= 0) return true;
             return false;
         }
 
