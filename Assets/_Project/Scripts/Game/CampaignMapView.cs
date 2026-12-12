@@ -4,6 +4,8 @@ using System.Linq;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using VampireSpawn.Core;
 
 // The map baker (Editor) builds with BoardView.Place and friends.
@@ -22,8 +24,8 @@ namespace VampireSpawn.Game
         [Tooltip("지도 레이어 WASD 이동 범위: 전경 시점에서 좌우(x)·앞뒤(y)로 갈 수 있는 거리")] public Vector2 panRange = new Vector2(25f, 25f);
 
         [Header("안개 (campaign-map.md 6-1)")]
-        [Tooltip("잠긴 장·성당 안개 색. 밝기는 RGB, 짙기는 알파. 플레이 중에 바꾸면 바로 다시 피어난다. 지도 층 굽기를 누르면 씬 안개에도 저장된다")]
-        public Color fogColor = new Color(0.396f, 0.23f, 0.23f, 0.7f);
+        [Tooltip("잠긴 장·성채 안개 색. 밝기는 RGB, 짙기는 알파. 플레이 중에 바꾸면 바로 다시 피어난다. 지도 층 굽기를 누르면 씬 안개에도 저장된다")]
+        public Color fogColor = new Color(0.33f, 0.19f, 0.21f, 0.22f);
         [Tooltip("장을 깨고 지도로 돌아온 뒤 안개가 걷히기 시작할 때까지 (초)")] public float fogLiftDelay = 0.6f;
         [Tooltip("걷힐 때 알갱이 시간 배속. 클수록 빨리 걷힌다")] public float fogLiftSpeed = 8f;
 
@@ -56,8 +58,7 @@ namespace VampireSpawn.Game
             worldMap.gameObject.SetActive(true);
             pan = Vector2.zero;
             var world = SceneManager.GetSceneByPath(CampaignMapLayout.WorldScene);
-            // After a progress reset the world is already set up; collecting again would miss the renderers the cut has off.
-            if (world.isLoaded) { if (cut == null) UseWorld(world); }
+            if (world.isLoaded) UseWorld(world);
             else
             {
                 SceneManager.sceneLoaded -= OnLoaded;
@@ -73,11 +74,19 @@ namespace VampireSpawn.Game
             {
                 var r = RegionOf(i);
                 if (r == null || !campaign.IsCleared(Campaign.Stages[i])) continue;
+                var name = CampNav.FloorOf(i).ToString();
+                var fires = progress.Find(name);
+                if (fires == null)
+                {
+                    fires = new GameObject(name).transform;
+                    fires.SetParent(progress, false);
+                }
                 var at = PointOr(r, "Brazier", r.position);
-                if (art.brazier != null) BoardView.Place(art.brazier, progress, at, 0.9f, 0f);
-                if (art.fire != null) BoardView.Place(art.fire, progress, at + Vector3.up * 0.55f, 0f, 0f);
-                BoardView.AddLight(progress, at + Vector3.up * 3f, LightType.Point, art.torchLight, 60f, 20f);
+                if (art.brazier != null) BoardView.Place(art.brazier, fires, at, 0.9f, 0f);
+                if (art.fire != null) BoardView.Place(art.fire, fires, at + Vector3.up * 0.55f, 0f, 0f);
+                BoardView.AddLight(fires, at + Vector3.up * 3f, LightType.Point, art.torchLight, 60f, 20f);
             }
+            ApplyFloor();
             Fog();
         }
 
@@ -96,7 +105,7 @@ namespace VampireSpawn.Game
                 var lift = fogged != null && fogged.Contains(id);
                 var r = RegionOf(i);
                 SetFog(r != null ? r.Find("Fog") : null, on, lift);
-                if (i == CampaignMapLayout.CathedralFogStage) SetFog(worldMap.Find("Castle Fog"), on, lift);
+                if (i == CampaignMapLayout.KeepFogStage) SetFog(worldMap.Find("Castle Fog"), on, lift);
             }
             fogged = now;
         }
@@ -131,6 +140,42 @@ namespace VampireSpawn.Game
             foreach (var ps in systems) { var m = ps.main; m.simulationSpeed = 1f; }
         }
 
+        UniversalRenderPipelineAsset pipeline;
+        float shadowDistance;
+
+        void OnEnable()
+        {
+            RenderPipelineManager.beginCameraRendering += BeginMapCamera;
+            RenderPipelineManager.endCameraRendering += EndMapCamera;
+        }
+
+        void OnDisable()
+        {
+            RenderPipelineManager.beginCameraRendering -= BeginMapCamera;
+            RenderPipelineManager.endCameraRendering -= EndMapCamera;
+            RestoreShadows();
+        }
+
+        // The normal 50 m cutoff leaves even the nearest buildings without shadows in the wide shots.
+        void BeginMapCamera(ScriptableRenderContext _, Camera cam)
+        {
+            if (cam != viewCamera || inStudio || !Showing || UniversalRenderPipeline.asset == null) return;
+            pipeline = UniversalRenderPipeline.asset;
+            shadowDistance = pipeline.shadowDistance;
+            pipeline.shadowDistance = Mathf.Max(shadowDistance, cam.transform.position.y * 2f + 20f);
+        }
+
+        void EndMapCamera(ScriptableRenderContext _, Camera cam)
+        {
+            if (cam == viewCamera) RestoreShadows();
+        }
+
+        void RestoreShadows()
+        {
+            if (pipeline != null) pipeline.shadowDistance = shadowDistance;
+            pipeline = null;
+        }
+
         void OnDestroy() => SceneManager.sceneLoaded -= OnLoaded;
 
         void OnLoaded(Scene s, LoadSceneMode _)
@@ -140,24 +185,16 @@ namespace VampireSpawn.Game
             UseWorld(s);
         }
 
-        // Sky, fog and ambient light come from the active scene only; the Camp camera draws, so the world's own camera and listener go.
+        GameObject road, castle;
+        CampFloor floor;
+
         void UseWorld(Scene s)
         {
             SceneManager.SetActiveScene(s);
-            RenderSettings.fogEndDistance = CampaignMapLayout.FogEnd;
             var roots = s.GetRootGameObjects();
-            foreach (var cam in roots.SelectMany(r => r.GetComponentsInChildren<Camera>())) cam.enabled = false;
-            foreach (var ear in roots.SelectMany(r => r.GetComponentsInChildren<AudioListener>())) ear.enabled = false;
-            cut = new List<Renderer>();
-            var cathedral = roots.FirstOrDefault(r => r.name == "Cathedral");
-            if (cathedral != null)
-                foreach (Transform group in cathedral.transform)
-                {
-                    var byLowest = CampaignMapLayout.CutByLowestPoint.Contains(group.name);
-                    cut.AddRange(group.GetComponentsInChildren<Renderer>().Where(r => r.enabled && (byLowest ? r.bounds.min.y : r.bounds.center.y) > CampaignMapLayout.CutHeight));
-                }
-            cutApplied = null;
-            ApplyCut();
+            road = roots.FirstOrDefault(r => r.name == CampaignMapLayout.RoadRoot);
+            castle = roots.FirstOrDefault(r => r.name == CampaignMapLayout.CastleRoot);
+            ApplyFloor();
             // The barracks can open before this scene is in: its air is the one to put back, and its sun lights the ones to turn off.
             if (inStudio) { inStudio = false; Studio(true); }
         }
@@ -272,16 +309,21 @@ namespace VampireSpawn.Game
             RenderSettings.ambientLight = StudioAmbient;
         }
 
-        List<Renderer> cut;
-        bool cutWanted;
-        bool? cutApplied;
-
-        // campaign-map.md 3: the castle face shows the cathedral's ground floor; renderers go off at once, so their shadows go too.
-        void ApplyCut()
+        // The four independent sets occupy the same space. Select their contents before enabling the parent.
+        void ApplyFloor()
         {
-            if (cut == null || cutApplied == cutWanted) return;
-            cutApplied = cutWanted;
-            foreach (var r in cut) if (r != null) r.enabled = !cutWanted;
+            var onRoad = floor == CampFloor.Road;
+            if (road != null) road.SetActive(onRoad);
+            var selected = floor.ToString();
+            if (castle != null)
+            {
+                foreach (Transform level in castle.transform) level.gameObject.SetActive(level.name == selected);
+                castle.SetActive(!onRoad);
+            }
+            if (worldMap == null) return;
+            worldMap.Find("Camp")?.gameObject.SetActive(onRoad);
+            if (progress != null)
+                foreach (Transform fires in progress) fires.gameObject.SetActive(fires.name == selected);
         }
 
         public static CinemachineBrain UseBrain(Camera cam)
@@ -299,17 +341,23 @@ namespace VampireSpawn.Game
         public void Look(CampLayer layer, int stage, Rect empty, Vector2 margin, bool snap = false)
         {
             var r = RegionOf(stage);
-            var face = CampNav.FaceOf(stage);
             var barracks = layer == CampLayer.Barracks;
-            cutWanted = !barracks && face == CampFace.Castle;
-            ApplyCut();
+            // The cathedral colour grade belongs to the landscape. Keep the unit studio neutral.
+            if (viewCamera != null) viewCamera.GetUniversalAdditionalCameraData().renderPostProcessing = !barracks;
+            floor = CampNav.FloorOf(stage);
+            ApplyFloor();
             var chosen = barracks ? studioShot : layer == CampLayer.Info && r != null ? Shot("Shot " + Campaign.Stages[stage].Id)
-                : Shot(face == CampFace.Castle ? "Shot Castle" : "Shot Road");
+                : Shot("Shot " + floor);
             foreach (var cam in Shots()) cam.enabled = cam == chosen;
             if (studioShot != null) studioShot.enabled = barracks;
             Studio(barracks);
             this.empty = empty;
-            if (layer == CampLayer.Map && chosen != mapShot) { pan = Vector2.zero; mapShot = chosen; }
+            if (layer == CampLayer.Map && chosen != mapShot)
+            {
+                pan = Vector2.zero;
+                mapShot = chosen;
+                if (chosen != null && chosen.TryGetComponent<CinemachineCameraOffset>(out var offset)) offset.Offset = Vector3.zero;
+            }
             panning = layer == CampLayer.Map ? chosen : null;
             if (chosen != null)
             {
@@ -331,6 +379,7 @@ namespace VampireSpawn.Game
         }
 
         Rect empty = new Rect(0f, 0f, 1f, 1f);
+        readonly Dictionary<CinemachineCamera, float> authoredFovs = new Dictionary<CinemachineCamera, float>();
 
         // Sensor at the screen's aspect with a vertical gate, so the vertical FOV holds and a shift of 1 is one screen width.
         void Shift(CinemachineCamera cam)
@@ -338,6 +387,16 @@ namespace VampireSpawn.Game
             var aspect = viewCamera != null ? viewCamera.aspect : 16f / 9f;
             cam.Lens.PhysicalProperties.SensorSize = new Vector2(24f * aspect, 24f);
             cam.Lens.PhysicalProperties.LensShift = new Vector2(0.5f - empty.center.x, 0.5f - empty.center.y);
+            var gate = cam.name == "Shot s10";
+            if (gate || (cam == panning && floor != CampFloor.Road))
+            {
+                // The keep fits a square beside the info panel. Floor overviews use the full 16:9 frame.
+                var width = gate ? aspect * Mathf.Max(0.01f, empty.width) : aspect;
+                var minimum = gate ? 1f : 16f / 9f;
+                if (!authoredFovs.TryGetValue(cam, out var fov)) authoredFovs[cam] = fov = cam.Lens.FieldOfView;
+                var half = fov * Mathf.Deg2Rad * 0.5f;
+                cam.Lens.FieldOfView = 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(half) * Mathf.Max(1f, minimum / width));
+            }
         }
 
         public Vector3? MarkerPoint(int stageIndex)

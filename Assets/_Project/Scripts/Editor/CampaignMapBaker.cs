@@ -16,9 +16,8 @@ namespace VampireSpawn.Editor
 
         public static string Bake()
         {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CampaignMapLayout.WorldScene) == null
-                && !AssetDatabase.CopyAsset(CampaignMapLayout.WorldSource, CampaignMapLayout.WorldScene))
-                return "세계 씬 복사 실패: " + CampaignMapLayout.WorldSource;
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CampaignMapLayout.WorldScene) == null)
+                return "원정 지도 씬 없음: " + CampaignMapLayout.WorldScene;
             if (EditorBuildSettings.scenes.All(s => s.path != CampaignMapLayout.WorldScene))
                 EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(CampaignMapLayout.WorldScene, true)).ToArray();
 
@@ -48,7 +47,7 @@ namespace VampireSpawn.Editor
             }
             map.worldMap = root;
             var cams = Point(root, "Cameras", Vector3.zero);
-            foreach (var old in new[] { "Shot Road Early", "Early Regions" }.Select(n => cams.Find(n)).Where(t => t != null))
+            foreach (var old in new[] { "Shot Road Early", "Early Regions", "Shot Castle", "Castle Regions" }.Select(n => cams.Find(n)).Where(t => t != null))
             {
                 Object.DestroyImmediate(old.gameObject);
                 removed++;
@@ -62,18 +61,18 @@ namespace VampireSpawn.Editor
                 var region = Point(root, "Region " + spots[i].Stage, spots[i].At);
                 Point(region, "Marker", CampaignMapLayout.MarkerLift);
                 Point(region, "Brazier", Vector3.zero);
-                var view = Point(region, "View", CampaignMapLayout.ViewLift);
-                if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(CampNav.FaceOf(i)));
+                var view = Point(region, "View", CampaignMapLayout.ViewOffset(spots[i].Stage));
+                if (cams.Find("Shot " + spots[i].Stage) == null) NewShot(cams, "Shot " + spots[i].Stage, view, CampaignMapLayout.Stage(i));
             }
             FogCells(fog, root, spots);
-            Wide(root, cams, "Shot Road", "Road Regions", CampaignMapLayout.Road, i => CampNav.FaceOf(i) == CampFace.Road);
-            Wide(root, cams, "Shot Castle", "Castle Regions", CampaignMapLayout.Castle, i => CampNav.FaceOf(i) == CampFace.Castle);
+            RoadView(root, cams);
+            CastleViews(cams);
 
             if (root.Find("Castle Fog") == null)
             {
-                var castleFog = Point(root, "Castle Fog", CampaignMapLayout.CathedralFogAt);
-                for (var k = 0; k < CampaignMapLayout.CathedralFogLayers.Length; k++)
-                    Fog(fog, castleFog, "Fog " + (k + 1), new Vector3(0f, CampaignMapLayout.CathedralFogLayers[k], 0f), CampaignMapLayout.CathedralFogScale);
+                var castleFog = Point(root, "Castle Fog", CampaignMapLayout.KeepFogAt);
+                for (var k = 0; k < CampaignMapLayout.KeepFogLayers.Length; k++)
+                    Fog(fog, castleFog, "Fog " + (k + 1), new Vector3(0f, CampaignMapLayout.KeepFogLayers[k], 0f), CampaignMapLayout.KeepFogScale);
             }
 
             var camp = root.Find("Camp");
@@ -125,16 +124,31 @@ namespace VampireSpawn.Editor
                 + ", 장 안개 " + spots.Count(s => root.Find("Region " + s.Stage + "/Fog") != null);
         }
 
-        // 5-2: a wide shot frames its regions as a group, adjusting only distance.
-        static void Wide(Transform root, Transform cams, string name, string groupName, MapShot shot, System.Func<int, bool> member)
+        internal static void CastleViews(Transform cams)
         {
-            if (cams.Find(name) != null) return;
-            var group = new GameObject(groupName).AddComponent<CinemachineTargetGroup>();
+            foreach (var floor in CampNav.CastleFloors)
+            {
+                var name = "Shot " + floor;
+                if (cams.Find(name) != null) continue;
+                var (center, shot) = CampaignMapLayout.CastleView(floor);
+                NewShot(cams, name, Point(cams, floor + " Center", center), shot);
+            }
+        }
+
+        static void RoadView(Transform root, Transform cams)
+        {
+            if (cams.Find("Shot Road") != null) return;
+            var group = new GameObject("Road Regions").AddComponent<CinemachineTargetGroup>();
             group.transform.SetParent(cams, false);
-            for (var i = 0; i < CampaignMapLayout.Spots.Length; i++)
-                if (member(i)) group.AddMember(root.Find("Region " + CampaignMapLayout.Spots[i].Stage), 1f, 3f);
-            var wide = NewShot(cams, name, group.transform, shot);
+            for (var i = 0; i < CampNav.CastleFrom; i++)
+            {
+                var region = root.Find("Region " + CampaignMapLayout.Spots[i].Stage);
+                // The bridge marker sits well in front of the keep. Frame the keep around its view point.
+                group.AddMember(i == CampaignMapLayout.KeepFogStage ? region.Find("View") : region, 1f, CampaignMapLayout.Radius(i));
+            }
+            var wide = NewShot(cams, "Shot Road", group.transform, CampaignMapLayout.Road);
             var framing = wide.gameObject.AddComponent<CinemachineGroupFraming>();
+            framing.Damping = 0f;
             framing.SizeAdjustment = CinemachineGroupFraming.SizeAdjustmentModes.DollyOnly;
             framing.FramingMode = CinemachineGroupFraming.FramingModes.HorizontalAndVertical;
         }

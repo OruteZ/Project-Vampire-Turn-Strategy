@@ -248,5 +248,107 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(CampDo.None, castle.Step(c, CampInput.Pick(CampNav.CastleFrom + 2, 0f)).act);
             Assert.AreEqual(CampNav.CastleFrom + 1, Press(castle, c, CampKey.Up).Stage);
         }
+
+        [Test]
+        public void CastleStagesUseTheFloorOfTheirLocation()
+        {
+            Assert.AreEqual(CampFloor.Road, CampNav.FloorOf(9));
+            var floors = Enumerable.Range(CampNav.CastleFrom, 10).Select(CampNav.FloorOf).ToArray();
+            CollectionAssert.AreEqual(new[]
+            {
+                CampFloor.Exterior, CampFloor.Exterior, CampFloor.Exterior, CampFloor.Basement,
+                CampFloor.First, CampFloor.First, CampFloor.Second, CampFloor.First, CampFloor.Second, CampFloor.Second
+            }, floors);
+            CollectionAssert.AreEqual(CampNav.CastleFloors, floors.Distinct());
+        }
+
+        [Test]
+        public void FloorSelectionOnlyWorksOnTheCastleMap()
+        {
+            var c = ClearedUpTo(15);
+            var castle = CampNav.FromMenu(c, null);
+            var outside = CampInput.Floor(CampFloor.Exterior, 0f);
+            foreach (var layer in new[] { CampKey.Face, CampKey.Enter, CampKey.Barracks })
+                Assert.AreEqual(CampDo.None, Press(castle, c, layer).Step(c, outside).act);
+            Assert.AreEqual(CampDo.None, castle.Step(c, CampInput.Floor(CampFloor.Road, 0f)).act);
+            Assert.AreEqual(CampDo.None, castle.Step(c, CampInput.Floor((CampFloor)99, 0f)).act);
+            Assert.AreEqual(CampDo.None, castle.Step(ClearedUpTo(9), outside).act);
+        }
+
+        [Test]
+        public void PreviewingAClosedFloorDoesNotUnlockItsBattles()
+        {
+            var c = ClearedUpTo(10);
+            var castle = CampNav.FromMenu(c, null);
+            foreach (var floor in new[] { CampFloor.Basement, CampFloor.First, CampFloor.Second })
+            {
+                var preview = castle.Step(c, CampInput.Floor(floor, 0f)).next;
+                Assert.AreEqual(floor, preview.Floor);
+                Assert.IsFalse(c.StageOpen(preview.Stage));
+                Assert.AreEqual(CampDo.None, preview.Step(c, CampInput.Of(CampKey.Enter, 0f)).act);
+                Assert.AreEqual(CampDo.None, preview.Step(c, CampInput.Pick(preview.Stage, 0f)).act);
+                var road = Press(preview, c, CampKey.Face);
+                Assert.AreEqual(CampFloor.Road, road.Floor);
+                Assert.AreEqual(10, Press(road, c, CampKey.Face).Stage);
+            }
+        }
+
+        [Test]
+        public void FloorKeysStopAtTheEndsAndFocusTheNextOrLastOpenStage()
+        {
+            var c = ClearedUpTo(16);
+            var outside = CampNav.FromMenu(c, null).Step(c, CampInput.Floor(CampFloor.Exterior, 0f)).next;
+            Assert.AreEqual(12, outside.Stage);
+            Assert.AreEqual(CampDo.None, outside.Step(c, CampInput.Of(CampKey.Left, 0f)).act);
+            var basement = Press(outside, c, CampKey.Right);
+            Assert.AreEqual(13, basement.Stage);
+            var first = Press(basement, c, CampKey.Right);
+            Assert.AreEqual(15, first.Stage);
+            var second = Press(first, c, CampKey.Right);
+            Assert.AreEqual(CampFloor.Second, second.Floor);
+            Assert.AreEqual(16, second.Stage);
+            Assert.AreEqual(CampDo.None, second.Step(c, CampInput.Of(CampKey.Right, 0f)).act);
+            Assert.AreEqual(first.Stage, Press(second, c, CampKey.Left).Stage);
+        }
+
+        [Test]
+        public void CrossingFloorsFollowsTheSelectedStageAndBattleResult()
+        {
+            foreach (var next in new[] { 13, 14, 16, 17, 18 })
+            {
+                var c = ClearedUpTo(next - 1);
+                var result = c.Finish(Stages[next - 1], true, false);
+                var after = CampNav.FromBattle(c, next - 1, result.FirstClear, tab: -1);
+                Assert.AreEqual(CampLayer.Map, after.Layer);
+                Assert.AreEqual(next, after.Stage);
+                Assert.AreEqual(CampNav.FloorOf(next), after.Floor);
+                Assert.AreEqual(next, CampNav.FromMenu(c, null).Stage);
+                var info = Press(after, c, CampKey.Enter);
+                var previous = Press(info, c, CampKey.Down);
+                Assert.AreEqual(CampLayer.Info, previous.Layer);
+                Assert.AreEqual(next - 1, previous.Stage);
+                Assert.AreEqual(CampNav.FloorOf(next - 1), previous.Floor);
+                Assert.AreEqual(next, Press(previous, c, CampKey.Up).Stage);
+            }
+        }
+
+        [TestCase(15, 16, 17, false)]
+        [TestCase(16, 16, 17, true)]
+        [TestCase(17, 18, 17, true)]
+        [TestCase(18, 18, 19, true)]
+        [TestCase(19, 18, 20, true)]
+        [TestCase(20, 18, 20, true)]
+        public void FloorButtonsFollowProgressAcrossTheBellTower(int cleared, int firstStage, int secondStage, bool secondOpen)
+        {
+            var c = ClearedUpTo(cleared);
+            var outside = CampNav.FromMenu(c, null).Step(c, CampInput.Floor(CampFloor.Exterior, 0f)).next;
+            var first = outside.Step(c, CampInput.Floor(CampFloor.First, 0f)).next;
+            var second = first.Step(c, CampInput.Floor(CampFloor.Second, 0f)).next;
+            Assert.AreEqual(firstStage, first.Stage + 1);
+            Assert.AreEqual(secondStage, second.Stage + 1);
+            Assert.AreEqual(secondOpen, c.StageOpen(second.Stage));
+            Assert.AreEqual(secondOpen ? CampLayer.Info : CampLayer.Map, Press(second, c, CampKey.Enter).Layer);
+            Assert.AreEqual(first.Stage, second.Step(c, CampInput.Floor(CampFloor.First, 0f)).next.Stage);
+        }
     }
 }

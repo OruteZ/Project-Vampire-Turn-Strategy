@@ -3983,27 +3983,50 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13115842892374016
-    m_Localized: "Boulder"
+    m_Localized: Boulder
     m_Metadata:
       m_Items: []
   - m_Id: 13115842892374017
-    m_Localized: "Right-click from beside it to roll it up to {0} hexes. All units in its path take {1} damage, ignoring defense."
+    m_Localized: Right-click from beside it to roll it up to {0} hexes. All units
+      in its path take {1} damage, ignoring defense.
     m_Metadata:
       m_Items: []
   - m_Id: 13115842892374018
-    m_Localized: "Oil Keg"
+    m_Localized: Oil Keg
     m_Metadata:
       m_Items: []
   - m_Id: 13115842892374019
-    m_Localized: "Right-click within attack range to detonate. All adjacent units take {0} damage, ignoring defense."
+    m_Localized: Right-click within attack range to detonate. All adjacent units
+      take {0} damage, ignoring defense.
     m_Metadata:
       m_Items: []
   - m_Id: 13115842892374020
-    m_Localized: "Fence"
+    m_Localized: Fence
     m_Metadata:
       m_Items: []
   - m_Id: 13115842892374021
-    m_Localized: "Blocks movement but lets shots through. Right-click within attack range to break it in one action."
+    m_Localized: Blocks movement but lets shots through. Right-click within attack
+      range to break it in one action.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926835236864
+    m_Localized: Exterior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568512
+    m_Localized: Basement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568513
+    m_Localized: 1st Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568514
+    m_Localized: 2nd Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568515
+    m_Localized: You can explore this area before its battles unlock.
     m_Metadata:
       m_Items: []
   references:

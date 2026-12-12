@@ -21,6 +21,23 @@
 
 .reset { right: 24px; top: 24px; width: 220px; height: 44px; }
 
+.floors {
+    position: absolute; top: 24px; left: 50%; translate: -50% 0; height: 60px;
+    flex-direction: row; padding: 6px; align-items: stretch;
+}
+.floor {
+    width: 132px; flex-direction: row; align-items: center; justify-content: center;
+    border-bottom-width: 3px; border-bottom-color: transparent; padding-top: 3px;
+    transition-property: background-color, border-bottom-color; transition-duration: 0.12s;
+}
+.floor:hover { background-color: rgba(143, 176, 204, 0.16); }
+.floor-name { font-size: 18px; margin: 0; padding: 0; color: var(--bone); white-space: nowrap; }
+.floor-lock { display: none; width: 17px; height: 17px; margin-right: 7px; }
+.floor.locked .floor-lock { display: flex; }
+.floor.locked .floor-name { color: var(--muted); }
+.floor.on { background-color: rgba(122, 31, 48, 0.77); border-bottom-color: var(--candle); }
+.floor.on .floor-name { color: var(--bone); -unity-font-style: bold; }
+
 .barracks-btn, .face-btn { bottom: 24px; height: 56px; flex-direction: row; justify-content: flex-start; padding-left: 16px; }
 .barracks-btn { left: 24px; width: 240px; }
 /* stage-select.md 5-4: the face switch sits right of the barracks button, map layer only. */

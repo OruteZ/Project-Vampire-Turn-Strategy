@@ -47,6 +47,16 @@ namespace VampireSpawn.Game.Screens
             ui.Wire(r.Q("barracks"), BtnKind.Normal, () => send(input(CampKey.Barracks)));
             ToolkitKit.Picture(r.Q("barracks").Q(className: "icon"), art.Ui(Kit.Icon.Up));
             ui.Wire(r.Q("face"), BtnKind.Normal, () => send(input(CampKey.Face)));
+            var floors = r.Q("floors");
+            ToolkitKit.Frame(floors, art, Ui.Steel);
+            foreach (var floor in CampNav.CastleFloors)
+            {
+                var button = ToolkitKit.E(floors, "floor", true);
+                button.name = "floor-" + floor;
+                ToolkitKit.Pic(button, art, Kit.Icon.Lock, Ui.Muted, "floor-lock");
+                ToolkitKit.L(button, Loc.T("camp.floor" + floor), "floor-name");
+                ToolkitKit.Click(button, () => send(CampInput.Floor(floor, Time.unscaledTime)));
+            }
             foreach (var close in new[] { r.Q("info-close"), r.Q("bk-close") })
             {
                 ui.Wire(close, BtnKind.Ghost, () => send(input(CampKey.Close)));
@@ -100,6 +110,21 @@ namespace VampireSpawn.Game.Screens
             var toCastle = nav.Face == CampFace.Road;
             face.Q<Label>(className: "btn-text").text = Loc.T(toCastle ? "camp.toCastle" : "camp.toRoad");
             ToolkitKit.Picture(face.Q(className: "icon"), art.Ui(toCastle ? Kit.Icon.Boss : Kit.Icon.Flag));
+            var floors = root.Q("floors");
+            var showFloors = nav.Layer == CampLayer.Map && nav.Face == CampFace.Castle;
+            floors.style.display = showFloors ? DisplayStyle.Flex : DisplayStyle.None;
+            if (showFloors)
+            {
+                foreach (var floor in CampNav.CastleFloors)
+                {
+                    var button = floors.Q("floor-" + floor);
+                    var stage = CampNav.DefaultStage(c, CampFace.Castle, floor);
+                    var locked = stage < 0 || !c.StageOpen(stage);
+                    button.EnableInClassList("on", floor == nav.Floor);
+                    button.EnableInClassList("locked", locked);
+                    SetTip(button, locked ? Loc.T("camp.floorPreview") : null);
+                }
+            }
 
             if (nav.Layer == CampLayer.Info) Info(c, nav.Stage, input);
             if (nav.Layer == CampLayer.Barracks) Barracks(c, nav, input);

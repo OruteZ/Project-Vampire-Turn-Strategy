@@ -3447,6 +3447,26 @@ MonoBehaviour:
     m_Key: tile.fence.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 13181926835236864
+    m_Key: camp.floorExterior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568512
+    m_Key: camp.floorBasement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568513
+    m_Key: camp.floorFirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568514
+    m_Key: camp.floorSecond
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13181926885568515
+    m_Key: camp.floorPreview
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
