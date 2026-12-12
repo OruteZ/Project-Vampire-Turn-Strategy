@@ -3439,6 +3439,14 @@ MonoBehaviour:
     m_Key: tile.keg.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 13115842892374020
+    m_Key: tile.fence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374021
+    m_Key: tile.fence.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

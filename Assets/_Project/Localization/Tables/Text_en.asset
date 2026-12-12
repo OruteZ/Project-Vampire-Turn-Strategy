@@ -3998,6 +3998,14 @@ MonoBehaviour:
     m_Localized: "Right-click within attack range to detonate. All adjacent units take {0} damage, ignoring defense."
     m_Metadata:
       m_Items: []
+  - m_Id: 13115842892374020
+    m_Localized: "Fence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115842892374021
+    m_Localized: "Blocks movement but lets shots through. Right-click within attack range to break it in one action."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

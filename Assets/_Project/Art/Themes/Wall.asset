@@ -35,6 +35,7 @@ MonoBehaviour:
   gap: 2
   tower: {fileID: 1024698259132394, guid: 69b44126a11b643488d608b81e3217bb, type: 3}
   boulder: {fileID: 1994991332406298, guid: ce1037df140fe4d4682d34086fc6dbf9, type: 3}
+  fence: {fileID: 6142386582889514884, guid: 4877f722767ee4247a8c804ac42ceb97, type: 3}
   border:
   - {fileID: 2288179126220749721, guid: 1d9dcf87351b2894c92c0dfd35da126d, type: 3}
   - {fileID: 8043750649845193696, guid: e996804aa979f5d4b99498d54c8083da, type: 3}
