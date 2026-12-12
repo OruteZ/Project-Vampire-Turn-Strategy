@@ -12,12 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f552e373fc84df64c9214c5fd2592bde, type: 3}
   m_Name: Prototype
   m_EditorClassIdentifier: VampireSpawn.Game::VampireSpawn.Game.BoardTheme
-  stages:
-  - s16
-  - s17
-  - s18
-  - s19
-  - s20
+  stages: []
   ground: {r: 0.17, g: 0.16, b: 0.19, a: 1}
   floor: {fileID: 0}
   patches: {fileID: 0}

@@ -102,13 +102,14 @@ namespace VampireSpawn.Tests
         [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
         [TestCase("s7"), TestCase("s8"), TestCase("s9"), TestCase("s10")]
         [TestCase("s11"), TestCase("s12"), TestCase("s13"), TestCase("s14"), TestCase("s15")]
+        [TestCase("s16"), TestCase("s17"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
         public void GroundKeepsBothLayersAndPavingSitsBelowTheGrid(string id)
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
             var dressing = art.Dressing(id);
             var ground = dressing.GetComponentInChildren<UnityEngine.Terrain>();
             var data = ground.terrainData;
-            var stoneFloor = id == "s9" || id == "s14" || id == "s15";
+            var stoneFloor = id is "s9" or "s14" or "s15" or "s16" or "s17" or "s18" or "s19" or "s20";
             CollectionAssert.AreEquivalent(new[] { stoneFloor ? "Stone" : "Grass", "VillageEarth" }, data.terrainLayers.Select(l => l.name));
             Assert.IsTrue(data.terrainLayers.All(l => l.diffuseTexture != null));
             var weights = data.GetAlphamaps(0, 0, data.alphamapWidth, data.alphamapHeight);
@@ -135,7 +136,7 @@ namespace VampireSpawn.Tests
                 Assert.Greater(stone.bounds.max.y, y, stone.name);
                 Assert.Less(stone.bounds.max.y, BoardView.HologramRise, stone.name);
                 // The side marker sits closer to the terrain than the hex overlay.
-                if (id is "s11" or "s12" or "s13" or "s14" or "s15")
+                if (int.Parse(id.Substring(1)) >= 11)
                     Assert.Less(stone.bounds.max.y - y, UnitView.RingLift, id + " covers a unit ring: " + stone.name);
             }
         }
@@ -143,6 +144,7 @@ namespace VampireSpawn.Tests
         [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
         [TestCase("s7"), TestCase("s8"), TestCase("s9"), TestCase("s10")]
         [TestCase("s11"), TestCase("s12"), TestCase("s13"), TestCase("s14"), TestCase("s15")]
+        [TestCase("s16"), TestCase("s17"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
         public void WallsStandAboveUnitsAndGapsStayLow(string id)
         {
             var stage = GameData.Stages.Single(s => s.Id == id);
