@@ -81,7 +81,7 @@
 - `tools/ui-audit`: 모든 화면·비율 검사(`sweep.sh`), 밝기(`luma.py`)
 - `tools/assets`: 유료 에셋 GUID 검사·가져오기(`check.mjs` `scan.mjs` `setup.sh`), Sidekick 굽기(`SidekickBaker.cs` 는 Assets/Synty 로 복사돼 컴파일)
 - `tools/audio`: 사운드 측정표(`scan.py` → `sounds.tsv` `tags.tsv`, `sound-catalog` 스킬)
-- `tools/build`: 빌드(`build.sh`), `tools/data`: `dump.cs`, `tools/board`: 주제 보드(`board.mjs`), `tools/perf`: 재컴파일 시간, `tools/import-unitypackage.sh`
+- `tools/build`: 빌드(`build.sh`), 에디터 없이 컴파일만 확인(`offcompile.mjs`: 작업 트리 Library 의 csc 응답 파일 재사용, 0 통과·1 오류·2 판정 불가), `tools/data`: `dump.cs`, `tools/board`: 주제 보드(`board.mjs`), `tools/perf`: 재컴파일 시간, `tools/import-unitypackage.sh`
 
 ## 6. 함정
 
