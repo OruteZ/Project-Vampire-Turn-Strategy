@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -31,6 +32,8 @@ namespace VampireSpawn.Game
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
         // A big hit (battle-camera.md 6-2): ordinary damage in the data is 1-3.
         public const int BigDamage = 4;
+        // battle-camera.md 5-2 bite shot: looking down 25° from 4 hex radii, half way between the camera's side and its heading.
+        const float BitePitch = 25f, BiteDistance = 4f, BiteSide = 0.5f;
         // Player view, battle-camera.md 11: distance is a fraction of the fitted distance.
         const float ViewSeconds = 0.12f, WheelStep = 0.85f, NearDistance = 0.3f, TurnDegrees = 90f, PanRate = 0.8f, DragDegrees = 0.3f;
 
@@ -40,6 +43,9 @@ namespace VampireSpawn.Game
         ColorAdjustments color;
         Vignette vignette;
         BoardInput input;
+        // battle-camera.md 5-2: this script's view is the brain's base shot; the bite shot is blended over it.
+        CinemachineBrain brain;
+        CinemachineCamera baseShot, biteShot;
 
         float viewDistance = 1f, viewYaw, distanceNow = 1f, yawNow, distanceVelocity, yawVelocity;
         Vector3 viewPan, panNow, panVelocity;
@@ -48,7 +54,6 @@ namespace VampireSpawn.Game
         Vector3 focus, at, atVelocity;
         int? followId, previewedTarget, moonTargetId, vampireId;
         List<int> group;
-        Transform tracked;
         readonly HashSet<int> allies = new HashSet<int>(), notable = new HashSet<int>();
         int rises;
         bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown;
@@ -79,6 +84,13 @@ namespace VampireSpawn.Game
             vignette.intensity.Override(0f);
             vignette.smoothness.Override(0.7f);
             input = FindAnyObjectByType<BoardInput>();
+            brain = cam.gameObject.AddComponent<CinemachineBrain>();
+            brain.UpdateMethod = CinemachineBrain.UpdateMethods.ManualUpdate;
+            // Blends run in real time like every shot here, so a hit stop or slow motion never freezes one.
+            brain.IgnoreTimeScale = true;
+            baseShot = NewShot("Base Shot", 0);
+            biteShot = NewShot("Bite Shot", 1);
+            biteShot.enabled = false;
             view.Played += OnPlayed;
             Snap();
         }
@@ -93,9 +105,19 @@ namespace VampireSpawn.Game
             Settle();
         }
 
+        CinemachineCamera NewShot(string name, int priority)
+        {
+            var shot = new GameObject(name).AddComponent<CinemachineCamera>();
+            shot.transform.SetParent(transform, false);
+            shot.Priority = priority;
+            shot.Lens = LensSettings.FromCamera(cam);
+            return shot;
+        }
+
         void Settle()
         {
             Rest();
+            if (biteShot != null) biteShot.enabled = false;
             finished = false;
             previewedTarget = null;
             moonTargetId = null;
@@ -122,7 +144,6 @@ namespace VampireSpawn.Game
             shot = default;
             followId = null;
             group = null;
-            tracked = null;
             rises = 0;
             moonOn = riseOn = drainOn = drainNext = false;
         }
@@ -222,7 +243,7 @@ namespace VampireSpawn.Game
         {
             drainOn = drainNext;
             drainNext = false;
-            // A drain shakes when its bats land (Bite), not when they take off (battle-camera.md 5).
+            // A drain shakes when its blow lands (Bite), not when the vampire blinks away (battle-camera.md 5).
             var big = !drainOn && e.Value >= BigDamage;
             if (big) StartShake();
             if (IsFinalBlow(e.UnitId))
@@ -242,8 +263,34 @@ namespace VampireSpawn.Game
             shot = drainOn ? Drain : moonOn ? Moon : Follow;
         }
 
-        // battle-camera.md 5-2: the drain shot follows the bat swarm until it lands back; a final blow stays on its target (9).
-        public void Track(Transform swarm) => tracked = swarm;
+        // battle-camera.md 5-2: a still shot from beside the line between where the vampire lands and its prey, blended in over the blink.
+        public void BiteShot(Vector3 spot, Vector3 prey, float bodyHeight, float seconds)
+        {
+            if (Battle == null || brain == null || Speed <= 0f || !GameSettings.CameraFx) return;
+            var aim = (spot + prey) * 0.5f + Vector3.up * bodyHeight;
+            var line = spot - prey;
+            line.y = 0f;
+            var heading = cam.transform.position - aim;
+            heading.y = 0f;
+            heading.Normalize();
+            var side = Vector3.Cross(Vector3.up, line).normalized;
+            if (Vector3.Dot(side, heading) < 0f) side = -side;
+            var dir = Vector3.Slerp(heading, side, BiteSide).normalized;
+            var p = BitePitch * Mathf.Deg2Rad;
+            var arm = (dir * Mathf.Cos(p) + Vector3.up * Mathf.Sin(p)) * (BiteDistance * Board.art.hexSize);
+            biteShot.transform.SetPositionAndRotation(aim + arm, Quaternion.LookRotation(-arm));
+            Blend(seconds);
+            biteShot.enabled = true;
+        }
+
+        public void EndBiteShot(float seconds)
+        {
+            if (biteShot == null || !biteShot.enabled) return;
+            Blend(seconds);
+            biteShot.enabled = false;
+        }
+
+        void Blend(float seconds) => brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, seconds);
 
         public void Bite()
         {
@@ -414,8 +461,7 @@ namespace VampireSpawn.Game
             var fx = GameSettings.CameraFx;
             Time.timeScale = !fx ? 1f : Now < stopUntil ? 0f : Now < slowUntil ? SlowScale : 1f;
             if (!view.IsBusy) Idle();
-            if (tracked != null && !finished) focus = tracked.position;
-            else if (group != null) focus = Center(group);
+            if (group != null) focus = Center(group);
             else if (followId.HasValue) focus = Where(followId);
             if (!fx) shot = default;
 
@@ -472,7 +518,9 @@ namespace VampireSpawn.Game
         void Apply(Vector3 shake)
         {
             var (eye, turn) = Angled(Eye + at, (Look - Eye).normalized, Look.y, orbit, low);
-            cam.transform.SetPositionAndRotation(eye + shake, turn);
+            baseShot.transform.SetPositionAndRotation(eye, turn);
+            brain.ManualUpdate();
+            cam.transform.position += shake;
             color.saturation.Override(saturation);
             vignette.intensity.Override(vignetteAmount);
         }
