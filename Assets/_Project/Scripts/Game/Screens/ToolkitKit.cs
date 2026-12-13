@@ -215,22 +215,14 @@ namespace VampireSpawn.Game.Screens
             return row;
         }
 
-        public static VisualElement Btn(VisualElement parent, ArtCatalog art, string text, BtnKind kind, string key = null, Action click = null, bool enabled = true)
+        public static VisualElement Btn(VisualElement parent, ArtCatalog art, string text, BtnKind kind, Action click = null, bool enabled = true)
         {
             var b = E(parent, "btn", true);
             E(b, "btn-frame");
             L(b, text, "btn-text");
-            if (key != null) L(b, key, "key");
             Style(b, art, kind);
             Click(b, click, enabled);
             return b;
-        }
-
-        // ui-style.md 14-3: the key sits inside the button's bottom-right corner; the label keeps clear of it.
-        public static void KeepClearOfKey(VisualElement b, string key)
-        {
-            b.AddToClassList("has-key");
-            b.Q<Label>(className: "btn-text").style.right = (key.Length > 1 ? 8f + key.Length * 8f : 18f) + 10f;
         }
 
         public static VisualElement IconBtn(VisualElement parent, ArtCatalog art, string icon, Action click, bool enabled = true)

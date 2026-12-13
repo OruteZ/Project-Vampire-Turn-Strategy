@@ -246,7 +246,7 @@ namespace VampireSpawn.Game.Screens
 
             var march = panel.Q("info-march");
             march.Clear();
-            var btn = ToolkitKit.Btn(march, art, Loc.T(clear ? "camp.marchAgain" : "camp.march"), clear ? BtnKind.Normal : BtnKind.Primary, "Enter", () => send(input(CampKey.Enter)));
+            var btn = ToolkitKit.Btn(march, art, Loc.T(clear ? "camp.marchAgain" : "camp.march"), clear ? BtnKind.Normal : BtnKind.Primary, () => send(input(CampKey.Enter)));
             if (clear) SetTip(btn, Loc.T(bonusGot ? "camp.allClaimed" : "camp.replayNote"));
         }
 
@@ -328,7 +328,7 @@ namespace VampireSpawn.Game.Screens
                 SetTip(ToolkitKit.Value(ToolkitKit.E(row, "up-price"), art, Kit.Icon.Gold, up.Cost.ToString(), Ui.Candle, can ? Ui.Candle : Ui.Blood),
                     can ? null : Loc.T("camp.needGold", c.Gold, up.Cost));
                 var id = up.Id;
-                var b = ToolkitKit.Btn(act, art, Loc.T("camp.upgrade"), can ? BtnKind.Primary : BtnKind.Normal, null, () => send(CampInput.Buy(id, Time.unscaledTime)), can);
+                var b = ToolkitKit.Btn(act, art, Loc.T("camp.upgrade"), can ? BtnKind.Primary : BtnKind.Normal, () => send(CampInput.Buy(id, Time.unscaledTime)), can);
                 if (!can) SetTip(b, Loc.T("camp.needGold", c.Gold, up.Cost));
                 var next = Battle.Preview(kind, c.Upgrades.Append(up.Id));
                 row.RegisterCallback<PointerEnterEvent>(_ => Stats(stats, now, next));

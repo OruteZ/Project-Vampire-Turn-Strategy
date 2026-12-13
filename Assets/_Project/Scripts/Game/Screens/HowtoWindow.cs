@@ -45,8 +45,7 @@ namespace VampireSpawn.Game.Screens
             title = root.Q<Label>("title");
             lines = root.Q("lines");
             Prefab(root.Q("break"), art.UiPrefab(Break), Ui.Line);
-            ok = Btn(root.Q("ok"), art, Loc.T("howto.ok"), BtnKind.Primary, "Space", close);
-            KeepClearOfKey(ok, "Space");
+            ok = Btn(root.Q("ok"), art, Loc.T("howto.ok"), BtnKind.Primary, close);
 
             frame = new RenderTexture(VideoW, VideoH, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             frame.Create();

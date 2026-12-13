@@ -57,7 +57,6 @@ Label {
 .btn-frame, .panel-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-scale: 0.111px; }
 .thin, .thin > .panel-frame { -unity-slice-scale: 0.0714px; }
 .btn-text { font-size: 15px; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
-.btn.has-key .btn-text { position: absolute; left: 0; top: 0; bottom: 0; }
 .btn.primary .btn-text { color: var(--bone); -unity-font-style: bold; }
 .btn:hover { -unity-background-image-tint-color: rgba(38, 41, 54, 0.96); }
 .btn.primary:hover { -unity-background-image-tint-color: #5d7488; }

@@ -84,7 +84,7 @@ namespace VampireSpawn.Game.Screens
 
         VisualElement Btn(VisualElement parent, string label, Action click, BtnKind kind, bool enabled = true, string tipText = null, string classes = null)
         {
-            var b = ToolkitKit.Btn(parent, art, label, kind, null, click, enabled);
+            var b = ToolkitKit.Btn(parent, art, label, kind, click, enabled);
             if (classes != null) foreach (var c in classes.Split(' ')) b.AddToClassList(c);
             if (tipText != null) Tip(b, tipText, 0);
             return b;
@@ -307,10 +307,9 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 6-3 (#154): one menu button in the corner; rules, restart and leave sit in its window.
         void Corner(VisualElement root, Battle b, HudState st, BattleActions a)
         {
-            var menu = ToolkitKit.Btn(E(root, "corner"), art, Loc.T("battle.menu"), BtnKind.Normal, "Esc", a.ToggleMenu);
+            var menu = ToolkitKit.Btn(E(root, "corner"), art, Loc.T("battle.menu"), BtnKind.Normal, a.ToggleMenu);
             menu.AddToClassList("menu-btn");
             menu.EnableInClassList("on", st.MenuOpen);
-            KeepClearOfKey(menu, "Esc");
         }
 
         void MenuPopup(VisualElement root, Battle b, HudState st, BattleActions a)
@@ -344,8 +343,7 @@ namespace VampireSpawn.Game.Screens
             }
             Row(Kit.Icon.Settings, Loc.T("settings.open"), a.OpenSettings);
             Row(Kit.Icon.Home, LeaveText(b, st), a.Leave, !st.EnemyPlaying);
-            var close = ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, "Esc", a.ToggleMenu);
-            KeepClearOfKey(close, "Esc");
+            ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, a.ToggleMenu);
         }
 
         static bool Intro(Battle b, HudState st) => !st.Demo && b.Stage.Id == Guide.Intro;
@@ -381,12 +379,10 @@ namespace VampireSpawn.Game.Screens
             L(p, t.Title, "ask-name display");
             L(p, t.Ask, "ask-ask");
             if (t.Warn != null) L(p, t.Warn, "ask-warn");
-            var no = ToolkitKit.Btn(p, art, Loc.T("camp.cancel"), BtnKind.Normal, "Esc", a.CancelAsk);
+            var no = ToolkitKit.Btn(p, art, Loc.T("camp.cancel"), BtnKind.Normal, a.CancelAsk);
             no.AddToClassList("ask-cancel");
-            KeepClearOfKey(no, "Esc");
-            var ok = ToolkitKit.Btn(p, art, t.Ok, BtnKind.Danger, "Enter", a.ConfirmAsk);
+            var ok = ToolkitKit.Btn(p, art, t.Ok, BtnKind.Danger, a.ConfirmAsk);
             ok.AddToClassList("ask-ok");
-            KeepClearOfKey(ok, "Enter");
         }
 
         void RulesPopup(VisualElement root, BattleActions a)
@@ -423,8 +419,7 @@ namespace VampireSpawn.Game.Screens
             Icon(E(p, "card-icon"), string.IsNullOrEmpty(look) || art.Ui(look) == null ? Kit.Icon.Skulls : look, c.Color);
             L(p, c.Name, "card-name display");
             L(p, c.Line, "card-line");
-            var next = ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal, "Space");
-            KeepClearOfKey(next, "Space");
+            ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal);
         }
 
         // ---------- deploy (battle-hud.md 2) ----------

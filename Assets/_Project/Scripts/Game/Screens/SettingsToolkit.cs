@@ -32,9 +32,8 @@ namespace VampireSpawn.Game.Screens
             Row(box, art, tip, "settings.guideAgain", new[] { Loc.T("settings.guideAgainDo") },
                 App.Campaign.SeenRules.Count == 0 ? 0 : -1, _ => { App.Campaign.ForgetSeen(); CampaignStore.Save(App.Campaign); }, changed);
 
-            var done = ToolkitKit.Btn(box, art, Loc.T("settings.close"), BtnKind.Normal, "Esc", close);
+            var done = ToolkitKit.Btn(box, art, Loc.T("settings.close"), BtnKind.Normal, close);
             done.AddToClassList("settings-close");
-            ToolkitKit.KeepClearOfKey(done, "Esc");
             ToolkitKit.UseFonts(screen);
         }
 
@@ -69,7 +68,7 @@ namespace VampireSpawn.Game.Screens
             for (var i = 0; i < values.Length; i++)
             {
                 var n = i;
-                ToolkitKit.Btn(chips, art, values[i], i == on ? BtnKind.Primary : BtnKind.Normal, null, () => { pick(n); changed(); })
+                ToolkitKit.Btn(chips, art, values[i], i == on ? BtnKind.Primary : BtnKind.Normal, () => { pick(n); changed(); })
                     .AddToClassList("settings-value");
             }
         }
