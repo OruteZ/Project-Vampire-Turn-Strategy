@@ -31,7 +31,7 @@
 |---|---|---|---|
 | 보드 둘레를 장별 Synty 소품으로 꾸미고, 카메라가 화면 전체를 그린다 | 확정 후보 | 2026-11-07 | #34 |
 | 전투 보드 꾸미기는 장별 프리팹(`Assets/_Project/Art/Stages/<장 id>.prefab`)으로 굽고, 구운 뒤엔 프리팹이 기준(사람·에이전트가 직접 고침). 장별 조명도 프리팹 안에 두고, 베이크 조명이 필요한 장만 나중에 씬으로 | 확정 후보 | 2026-11-09 | #101 |
-| 1~6장은 `Stages/<장 id>.prefab`과 `<장 id> Terrain.asset`을 쓴다. 벽은 유닛보다 높게, 틈은 낮은 소품이나 물길로 구분한다. 7~20장은 전투 시작 시 회색 판과 육각 기둥을 짓는다 (docs/art/stage-dressing.md 6) | 시험 중 | 2026-12-12 | #175 |
+| 1~20장은 `Stages/<장 id>.prefab`과 `<장 id> Terrain.asset`을 쓴다. 벽은 유닛보다 높게, 틈은 낮은 소품이나 물길로 구분한다. 블록아웃 테마는 새 장을 시험할 때 쓴다 (docs/art/stage-dressing.md 6) | 시험 중 | 2026-12-12 | #175 |
 | 전투 VFX 의 판 모양(소용돌이·고리·줄기)은 유닛 앞에 세우지 않고 바닥에 깐다. 몸 높이엔 작은 입자만 (docs/art/vfx.md 1) | 시험 중 | 2026-12-01 | #161 |
 | glsl-studies 는 플립북으로 굽지 않고 함수만 실시간 셰이더로 옮긴다(D). 흡혈 소용돌이도 D (docs/art/vfx.md 2) | 시험 중 | 2026-12-01 | #161 |
 | 보름달 흡혈은 뱀파이어가 박쥐 떼(Synty `FX_Bats_01` 2D 날갯짓 플립북)로 변해 표적까지 날아가 물고 돌아온다. 3D 박쥐 모델은 들이지 않는다. 시간은 거리와 상관없이 0.8 + 1.2 + 0.6초, 날갯짓 소리는 whoosh_2 로 대신 (docs/art/vfx.md 4) | 시험 중 | 2026-12-11 | #188 |
@@ -43,7 +43,7 @@
 | 배치 때 아군은 북쪽, 적은 남쪽을 본다. 잠든 뱀파이어는 관만 보인다 | 확정 후보 | 2026-11-07 | #42 |
 | 검사·기사·궁수·농민은 그대로, 특수 직업만 판타지로: 역병 의사 → 성녀, 사냥꾼 → 연금술사(약병 투척), 웨어울프는 새 병종. key 는 그대로 | 확정 후보 | 2026-11-11 | #111 |
 | 관은 석관 `SM_Prop_Tomb_01`, 색칠 없이 | 확정 후보 | 2026-11-08 | #82 |
-| 원정 지도 풍경 `Assets/_Project/Scenes/World.unity` (Synty 데모 씬 `Demo_Cathedral_01` 복사본, 배치와 Synty 프리팹 참조만 담김)는 git 에 올린다. 원본 씬은 메인 메뉴가 그대로 쓴다 | 시험 중 | 2026-11-27 | #152 |
+| 원정 지도 풍경 `Assets/_Project/Scenes/World.unity` 와 원정 길·성 안의 지형 데이터는 git 에 올린다. 지도에는 각 장의 Synty 프리팹을 배치하고 메인 메뉴는 원본 `Demo_Cathedral_01` 을 그대로 쓴다 | 시험 중 | 2026-12-12 | #152 |
 
 ## 맡길 때
 - 유료 에셋(`Assets/Synty/`, `UPackage/`)은 git 에 올리지 않는다(공개 저장소, 라이선스, .gitignore). 새 클론은 docs/guides/asset-setup.md 대로 `bash tools/assets/setup.sh`. 팀원의 패키지 받기는 NestResources(회사 드라이브)가 맡고 `setup.sh` 가 부른다. 이 프로젝트에선 nestresources 스킬의 기본 폴더(`Assets/Synty`)가 아니라 `UPackage/` 로 받는다(`.unitypackage` 는 Assets 밖에). Synty 참조를 더하거나 빼면 `node tools/assets/scan.mjs` 로 목록을 다시 뽑아 같이 커밋한다

@@ -13,6 +13,7 @@
             </ui:VisualElement>
             <ui:Label name="title" class="title display" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="floors" class="floors thin" picking-mode="Ignore" />
         <ui:VisualElement name="reset" class="btn ghost reset map-only">
             <ui:VisualElement class="btn-frame" picking-mode="Ignore" />
             <ui:Label class="btn-text" picking-mode="Ignore" />

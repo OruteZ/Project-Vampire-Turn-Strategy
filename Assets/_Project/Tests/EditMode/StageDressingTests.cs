@@ -100,13 +100,17 @@ namespace VampireSpawn.Tests
         }
 
         [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
-        public void GroundKeepsGrassAndEarthAndPavingSitsBelowTheGrid(string id)
+        [TestCase("s7"), TestCase("s8"), TestCase("s9"), TestCase("s10")]
+        [TestCase("s11"), TestCase("s12"), TestCase("s13"), TestCase("s14"), TestCase("s15")]
+        [TestCase("s16"), TestCase("s17"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
+        public void GroundKeepsBothLayersAndPavingSitsBelowTheGrid(string id)
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
             var dressing = art.Dressing(id);
             var ground = dressing.GetComponentInChildren<UnityEngine.Terrain>();
             var data = ground.terrainData;
-            CollectionAssert.AreEquivalent(new[] { "Grass", "VillageEarth" }, data.terrainLayers.Select(l => l.name));
+            var stoneFloor = id is "s9" or "s14" or "s15" or "s16" or "s17" or "s18" or "s19" or "s20";
+            CollectionAssert.AreEquivalent(new[] { stoneFloor ? "Stone" : "Grass", "VillageEarth" }, data.terrainLayers.Select(l => l.name));
             Assert.IsTrue(data.terrainLayers.All(l => l.diffuseTexture != null));
             var weights = data.GetAlphamaps(0, 0, data.alphamapWidth, data.alphamapHeight);
             for (int layer = 0; layer < data.alphamapLayers; layer++)
@@ -121,9 +125,9 @@ namespace VampireSpawn.Tests
             var roads = dressing.transform.Find("Roads");
             Assert.IsNotNull(roads);
             Assert.IsEmpty(roads.GetComponentsInChildren<Collider>(true));
-            // The river also has elevated bridge rails and a jetty in this group.
+            // River and moat crossings include raised bridge rails.
             var paving = roads.GetComponentsInChildren<MeshRenderer>()
-                .Where(r => id != "s2" || r.name.StartsWith("SM_Prop_Path_Brick_Group")).ToArray();
+                .Where(r => (id != "s2" && id != "s10") || r.name.StartsWith("SM_Prop_Path_Brick_Group")).ToArray();
             Assert.IsNotEmpty(paving);
             foreach (var stone in paving)
             {
@@ -131,10 +135,16 @@ namespace VampireSpawn.Tests
                 var y = ground.transform.position.y + data.GetInterpolatedHeight(local.x / data.size.x, local.z / data.size.z);
                 Assert.Greater(stone.bounds.max.y, y, stone.name);
                 Assert.Less(stone.bounds.max.y, BoardView.HologramRise, stone.name);
+                // The side marker sits closer to the terrain than the hex overlay.
+                if (int.Parse(id.Substring(1)) >= 11)
+                    Assert.Less(stone.bounds.max.y - y, UnitView.RingLift, id + " covers a unit ring: " + stone.name);
             }
         }
 
         [TestCase("s1"), TestCase("s2"), TestCase("s3"), TestCase("s4"), TestCase("s5"), TestCase("s6")]
+        [TestCase("s7"), TestCase("s8"), TestCase("s9"), TestCase("s10")]
+        [TestCase("s11"), TestCase("s12"), TestCase("s13"), TestCase("s14"), TestCase("s15")]
+        [TestCase("s16"), TestCase("s17"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
         public void WallsStandAboveUnitsAndGapsStayLow(string id)
         {
             var stage = GameData.Stages.Single(s => s.Id == id);
@@ -180,6 +190,27 @@ namespace VampireSpawn.Tests
                 }
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void ChapelPewsStopMovementButLeaveShotsOpen()
+        {
+            var board = new Board(GameData.Stages.Single(s => s.Id == "s15").Map);
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var props = art.Dressing("s15").transform.Find("Props");
+            foreach (var col in new[] { 1, 3, 7, 9 })
+            for (var row = 2; row <= 16; row += 2)
+            {
+                var seat = new Hex(col, row);
+                Assert.AreEqual(Terrain.Gap, board.At(seat), seat.ToString());
+                Assert.IsFalse(board.Walkable(seat));
+                // On odd columns these two opposite neighbors look across the seat.
+                var inward = col < board.Cols / 2 ? 1 : -1;
+                Assert.IsTrue(board.Sees(new Hex(col - inward, row), new Hex(col + inward, row + 1)), seat.ToString());
+                var gap = props.Find($"Gap {col},{row}");
+                Assert.IsNotNull(gap, seat.ToString());
+                Assert.IsTrue(gap.GetComponentsInChildren<MeshRenderer>().Any(r => r.name.Contains("Pew")), seat.ToString());
+            }
         }
 
         [Test]

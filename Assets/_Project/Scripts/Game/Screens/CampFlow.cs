@@ -67,13 +67,16 @@ namespace VampireSpawn.Game.Screens
         }
 
         CampLayer? drawn;
+        CampFloor drawnFloor;
 
         void Redraw(bool snap)
         {
             // upgrade.md 9-5: the barracks is another place, so the camera cuts and a black cover clears in 0.2 s.
             var studio = drawn.HasValue && drawn != nav.Layer && (drawn == CampLayer.Barracks || nav.Layer == CampLayer.Barracks);
+            var floorChange = drawn.HasValue && drawnFloor != nav.Floor;
             drawn = nav.Layer;
-            if (studio) { snap = true; Fx.FadeIn(ui.Root, 0.2f); }
+            drawnFloor = nav.Floor;
+            if (studio || floorChange) { snap = true; Fx.FadeIn(ui.Root, studio ? 0.2f : 0.15f); }
             var empty = EmptyArea(nav.Layer);
             var size = ToolkitKit.PanelSize();
             ui.Fill(Campaign, nav, In);

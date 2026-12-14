@@ -11,6 +11,42 @@ namespace VampireSpawn.Tests
     public class CampaignMapSceneTests
     {
         [Test]
+        public void EachStageHasSceneryOnItsOwnLandscapeAtTheCampRegion()
+        {
+            var camp = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Camp.unity", OpenSceneMode.Additive);
+            var world = EditorSceneManager.OpenScene(CampaignMapLayout.WorldScene, OpenSceneMode.Additive);
+            try
+            {
+                var map = camp.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<CampaignMapView>(true)).Single();
+                var roots = world.GetRootGameObjects();
+                var road = roots.Single(r => r.name == CampaignMapLayout.RoadRoot);
+                var castle = roots.Single(r => r.name == CampaignMapLayout.CastleRoot);
+                Assert.That(castle.transform.Cast<Transform>().Select(t => t.name),
+                    Is.EquivalentTo(CampNav.CastleFloors.Select(f => f.ToString())));
+                foreach (var face in new[] { road, castle.transform.Find(nameof(CampFloor.Exterior)).gameObject })
+                {
+                    var terrain = face.GetComponentsInChildren<UnityEngine.Terrain>(true).Single();
+                    Assert.That(terrain.terrainData, Is.Not.Null, face.name);
+                }
+
+                foreach (var (stage, i) in Campaign.Stages.Select((s, i) => (s, i)))
+                {
+                    var floor = CampNav.FloorOf(i);
+                    var level = floor == CampFloor.Road ? road.transform : castle.transform.Find(floor.ToString());
+                    var landmark = level.Cast<Transform>().Single(t => t.name.StartsWith(stage.Id + " - "));
+                    Assert.That(landmark.GetComponentInChildren<MeshRenderer>(true), Is.Not.Null, stage.Id);
+                    var region = map.worldMap.Find("Region " + stage.Id);
+                    Assert.That(Vector3.Distance(landmark.position, region.position), Is.LessThan(0.1f), stage.Id);
+                }
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(world, true);
+                EditorSceneManager.CloseScene(camp, true);
+            }
+        }
+
+        [Test]
         public void TheCampSceneHoldsEveryPointTheMapReads()
         {
             var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Camp.unity", OpenSceneMode.Additive);
@@ -32,9 +68,11 @@ namespace VampireSpawn.Tests
                     if (CampNav.FaceOf(i) == CampFace.Road) Assert.That(fog, Is.Not.Null, s.Id + " Fog");
                     else Assert.That(fog, Is.Null, s.Id + " castle-face stages have no fog");
                 }
-                foreach (var wide in new[] { "Shot Road", "Shot Castle", "Shot Camp" }) Assert.AreEqual(1, shots.Count(n => n == wide), wide);
+                foreach (var wide in new[] { "Shot Road", "Shot Camp" }.Concat(CampNav.CastleFloors.Select(f => "Shot " + f)))
+                    Assert.AreEqual(1, shots.Count(n => n == wide), wide);
+                Assert.That(shots, Does.Not.Contain("Shot Castle"));
                 Assert.AreEqual(0, shots.Count(n => n == "Shot Road Early" || n == "Early Regions"), "old early shot removed");
-                Assert.That(root.Find("Castle Fog")?.GetComponentsInChildren<ParticleSystem>(true).Length ?? 0, Is.EqualTo(CampaignMapLayout.CathedralFogLayers.Length), "Castle Fog");
+                Assert.That(root.Find("Castle Fog")?.GetComponentsInChildren<ParticleSystem>(true).Length ?? 0, Is.EqualTo(CampaignMapLayout.KeepFogLayers.Length), "Castle Fog");
                 Assert.That(root.Find("Camp/Unit"), Is.Not.Null, "Camp/Unit");
                 Assert.That(root.Find("Fill Light")?.GetComponent<Light>(), Is.Not.Null, "Fill Light");
                 var directional = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Light>(true)).Where(l => l.type == LightType.Directional);

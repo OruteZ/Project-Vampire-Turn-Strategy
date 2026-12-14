@@ -35,6 +35,8 @@ MonoBehaviour:
   alignBlockers: 1
   blockerWidth: 2
   gap: 2
+  keg: {fileID: 4771631263015314025, guid: 9cdba1fe601d05347b200605d9aebf2b, type: 3}
+  fence: {fileID: 6142386582889514884, guid: 4877f722767ee4247a8c804ac42ceb97, type: 3}
   border:
   - {fileID: 7508795999823985769, guid: 0e01aaa36b804a14fa7690d3d185f80c, type: 3}
   - {fileID: 8309067255694332687, guid: a1571e2ab714f754ea3d975e25e50e7c, type: 3}

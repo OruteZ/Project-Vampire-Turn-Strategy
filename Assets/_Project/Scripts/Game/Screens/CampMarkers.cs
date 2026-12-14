@@ -30,7 +30,7 @@ namespace VampireSpawn.Game.Screens
         Rect empty;
         CampLayer shownLayer;
         int focus;
-        CampFace face;
+        CampFloor floor;
 
         public static CampMarkers Build(Transform host, VisualElement layer, ArtCatalog art, CampaignMapView map, Action<int> pick)
         {
@@ -66,7 +66,7 @@ namespace VampireSpawn.Game.Screens
             shownLayer = nav.Layer;
             focus = nav.Stage;
             this.empty = empty;
-            face = nav.Face;
+            floor = nav.Floor;
             open = Enumerable.Range(0, markers.Length).Select(i => c.StageOpen(i)).ToArray();
             for (var i = 0; i < markers.Length; i++)
             {
@@ -109,8 +109,8 @@ namespace VampireSpawn.Game.Screens
             for (var i = 0; i < markers.Length; i++)
             {
                 var m = markers[i];
-                var p = shownLayer == CampLayer.Barracks ? null : map.ScreenPoint(i);
-                var show = open[i] && p.HasValue && empty.Contains(p.Value) && CampNav.FaceOf(i) == face;
+                var p = shownLayer == CampLayer.Barracks || CampNav.FloorOf(i) != floor ? null : map.ScreenPoint(i);
+                var show = open[i] && p.HasValue && empty.Contains(p.Value);
                 m.Root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
                 if (show)
                 {

@@ -4,10 +4,11 @@ namespace VampireSpawn.Core
 {
     public enum CampLayer { Map, Info, Barracks }
 
-    public enum CampKey { Up, Down, Left, Right, Enter, Esc, Barracks, PickStage, EmptyMap, Close, Reset, Buy, Tab, Face }
+    public enum CampKey { Up, Down, Left, Right, Enter, Esc, Barracks, PickStage, EmptyMap, Close, Reset, Buy, Tab, Face, Floor }
 
     // stage-select.md 5-4: the map's two faces, the road (1~10) and the castle (11~20).
     public enum CampFace { Road, Castle }
+    public enum CampFloor { Road, Exterior, Basement, First, Second }
 
     public enum CampDo { None, Redraw, Buy, Reset, March, Menu }
 
@@ -27,6 +28,7 @@ namespace VampireSpawn.Core
         public static CampInput Of(CampKey key, float now) => new CampInput(key, now: now);
         public static CampInput Pick(int stage, float now) => new CampInput(CampKey.PickStage, stage, now: now);
         public static CampInput Tab(int tab, float now) => new CampInput(CampKey.Tab, tab, now: now);
+        public static CampInput Floor(CampFloor floor, float now) => new CampInput(CampKey.Floor, (int)floor, now: now);
         public static CampInput Buy(string upgrade, float now) => new CampInput(CampKey.Buy, id: upgrade, now: now);
     }
 
@@ -35,6 +37,7 @@ namespace VampireSpawn.Core
     public readonly struct CampNav
     {
         public const int CastleFrom = 10;
+        public static readonly CampFloor[] CastleFloors = { CampFloor.Exterior, CampFloor.Basement, CampFloor.First, CampFloor.Second };
 
         public readonly int Stage, Tab;
         public readonly bool Info, Barracks;
@@ -47,8 +50,18 @@ namespace VampireSpawn.Core
         }
 
         public CampFace Face => FaceOf(Stage);
+        public CampFloor Floor => FloorOf(Stage);
 
         public static CampFace FaceOf(int stage) => stage >= CastleFrom ? CampFace.Castle : CampFace.Road;
+
+        public static CampFloor FloorOf(int stage) => stage switch
+        {
+            < CastleFrom => CampFloor.Road,
+            < 13 => CampFloor.Exterior,
+            13 => CampFloor.Basement,
+            14 or 15 or 17 => CampFloor.First,
+            _ => CampFloor.Second
+        };
 
         public CampLayer Layer => Barracks ? CampLayer.Barracks : Info ? CampLayer.Info : CampLayer.Map;
         public bool ResetArmed => Armed == CampConfirm.Reset;
@@ -78,19 +91,22 @@ namespace VampireSpawn.Core
             return Last;
         }
 
-        // 5-4: switching faces lands on that face's next stage, else its last open one, else its first.
-        public static int DefaultStage(Campaign c, CampFace face)
+        // An unopened floor can be previewed. Its first stage anchors the camera while Enter and Pick stay locked.
+        public static int DefaultStage(Campaign c, CampFace face, CampFloor? floor = null)
         {
             var from = face == CampFace.Castle ? CastleFrom : 0;
             var to = face == CampFace.Castle ? Last : CastleFrom - 1;
+            var first = -1;
             var open = -1;
             for (var i = from; i <= to; i++)
             {
+                if (floor.HasValue && FloorOf(i) != floor.Value) continue;
+                if (first < 0) first = i;
                 if (!c.StageOpen(i)) continue;
                 if (!c.IsCleared(Campaign.Stages[i])) return i;
                 open = i;
             }
-            return open >= 0 ? open : from;
+            return open >= 0 ? open : first;
         }
 
         public static TabState TabOf(Campaign c, string kind)
@@ -137,8 +153,10 @@ namespace VampireSpawn.Core
                     return to == Stage || !c.StageOpen(to) ? (calm, CampDo.None) : (calm.With(stage: to), CampDo.Redraw);
                 case CampKey.Left:
                 case CampKey.Right:
-                    if (!Barracks) return (calm, CampDo.None);
-                    return calm.StepTab(c, input.Key == CampKey.Right ? 1 : -1);
+                    var dir = input.Key == CampKey.Right ? 1 : -1;
+                    return Barracks ? calm.StepTab(c, dir) : calm.StepFloor(c, Floor + dir);
+                case CampKey.Floor:
+                    return calm.StepFloor(c, (CampFloor)input.Index);
                 case CampKey.Tab:
                     if (!Barracks || input.Index < 0 || input.Index >= GameData.Types.Length || TabOf(c, GameData.Types[input.Index].Key) == TabState.Hidden)
                         return (calm, CampDo.None);
@@ -173,6 +191,14 @@ namespace VampireSpawn.Core
                     return (Arm(CampConfirm.Buy, input.Id), CampDo.Redraw);
             }
             return (calm, CampDo.None);
+        }
+
+        (CampNav, CampDo) StepFloor(Campaign c, CampFloor floor)
+        {
+            if (Layer != CampLayer.Map || Face != CampFace.Castle || !c.StageOpen(CastleFrom) || floor == Floor)
+                return (this, CampDo.None);
+            var stage = DefaultStage(c, CampFace.Castle, floor);
+            return stage < 0 ? (this, CampDo.None) : (With(stage: stage), CampDo.Redraw);
         }
 
         (CampNav, CampDo) StepTab(Campaign c, int dir)
