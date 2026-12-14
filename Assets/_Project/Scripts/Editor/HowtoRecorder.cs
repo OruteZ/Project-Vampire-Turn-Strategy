@@ -138,7 +138,7 @@ namespace VampireSpawn.Editor
                     if (cam == null) throw new Exception("no BattleCamera");
                     (d0, y0, p0) = (Field<float>("distanceNow"), Field<float>("yawNow"), Field<Vector3>("panNow"));
                 }
-                overlay = new Overlay(bf.input.battle.board.art.panel, s.UsesMouse);
+                overlay = new Overlay(bf.input.battle.board.art, s.UsesMouse);
                 foreach (var d in InputSystem.devices.ToList())
                     if ((d is UnityEngine.InputSystem.Pointer || d is Keyboard) && d.enabled) { InputSystem.DisableDevice(d); disabled.Add(d); }
                 mouse = InputSystem.AddDevice<Mouse>("HowtoRecorderMouse");
@@ -386,6 +386,9 @@ namespace VampireSpawn.Editor
             readonly PanelSettings panel;
             readonly VisualElement paint;
             readonly Label key;
+            readonly Image arrow;
+            readonly Texture2D arrowTex;
+            readonly Vector2Int hot;
             readonly bool mouseShown;
             Vector2 cursor, ringAt;
             Pose pose;
@@ -393,8 +396,9 @@ namespace VampireSpawn.Editor
             // 192-6: the left edge at mid height. The bottom right is where the game puts the hover panel and tooltips, the bottom left the roster, the top corners the objective.
             const float Middle = 0.47f;
 
-            public Overlay(PanelSettings like, bool mouse)
+            public Overlay(ArtCatalog art, bool mouse)
             {
+                var like = art.panel;
                 mouseShown = mouse;
                 panel = ScriptableObject.CreateInstance<PanelSettings>();
                 panel.themeStyleSheet = like.themeStyleSheet;
@@ -423,12 +427,17 @@ namespace VampireSpawn.Editor
                 key.style.unityTextAlign = TextAnchor.MiddleCenter;
                 key.style.whiteSpace = WhiteSpace.NoWrap;
                 root.Add(key);
+                (arrowTex, hot) = GameCursor.Make(art, Mathf.RoundToInt(0.05f * Screen.height));
+                arrow = new Image { image = arrowTex, pickingMode = PickingMode.Ignore };
+                arrow.style.position = Position.Absolute;
+                root.Add(arrow);
             }
 
             public void Dispose()
             {
                 Object.Destroy(go);
                 Object.Destroy(panel);
+                Object.Destroy(arrowTex);
             }
 
             public void Show(Vector2 at, Pose p, Vector2 ring, string caption)
@@ -438,6 +447,13 @@ namespace VampireSpawn.Editor
                 pose = p;
                 paint.MarkDirtyRepaint();
                 var size = paint.contentRect.size;
+                if (size.y > 0f && arrowTex != null)
+                {
+                    float k = size.y / Screen.height;
+                    arrow.style.width = arrow.style.height = arrowTex.width * k;
+                    arrow.style.left = at.x * size.x / Screen.width - hot.x * k;
+                    arrow.style.top = size.y - at.y * k - hot.y * k;
+                }
                 if (caption == null || !(size.y > 0f)) { key.style.display = DisplayStyle.None; return; }
                 float h = size.y, cap = 0.11f * h, d = 0.22f * h, edge = Mathf.Max(2f, 0.03f * cap), round = 0.15f * cap;
                 key.text = caption;
@@ -476,23 +492,8 @@ namespace VampireSpawn.Editor
                     p.Arc(At(ringAt), Mathf.Max(0.5f, 32f * h / 1080f * pose.Ring / Storyboard.RingSeconds), 0f, 360f);
                     p.Stroke();
                 }
-                Arrow(p, At(cursor), 0.05f * h);
             }
 
-            static void Arrow(Painter2D p, Vector2 tip, float size)
-            {
-                var pts = new[] { new Vector2(0f, 0f), new Vector2(0f, 0.8f), new Vector2(0.22f, 0.62f), new Vector2(0.36f, 0.95f), new Vector2(0.48f, 0.9f), new Vector2(0.34f, 0.58f), new Vector2(0.6f, 0.58f) };
-                p.BeginPath();
-                p.MoveTo(tip);
-                foreach (var q in pts.Skip(1)) p.LineTo(tip + q * size);
-                p.ClosePath();
-                p.fillColor = Color.white;
-                p.Fill();
-                p.strokeColor = Ui.Ink;
-                p.lineWidth = Mathf.Max(1f, size * 0.05f);
-                p.lineJoin = LineJoin.Round;
-                p.Stroke();
-            }
 
             // UI/Guide/*.svg drawn by hand in their 24-unit box: those files bake the fill colour, and the picture needs an idle state and a `moon` fill.
             void MouseGlyph(Painter2D p, Vector2 c, float m)
