@@ -25,7 +25,8 @@ namespace VampireSpawn.Game.Screens
         HowtoWindow howto;
         // Sweep steps 8f-guide, 8g-guide-now: a named window or line shown without touching seen.
         bool swept;
-        Moment sweptWindow, sweptLine;
+        Pages sweptWindow;
+        Moment sweptLine;
         float bannerUntil;
         Ask asking;
         int askSlot;
@@ -77,7 +78,7 @@ namespace VampireSpawn.Game.Screens
             overRoot = root.Q("over");
             hud = new BattleHud(View.board.art, root.Q<Label>("tip"));
             detail = new UnitDetail(transform, View.board.art);
-            howto = new HowtoWindow(transform, View.board.art, CloseHowto, () => { tutorial?.Clear(); RenderBattle(); });
+            howto = new HowtoWindow(transform, View.board.art, () => TurnHowto(false), () => { tutorial?.Clear(); RenderBattle(); });
             if (viewCamera != null)
             {
                 viewCamera.clearFlags = CameraClearFlags.SolidColor;
@@ -119,7 +120,6 @@ namespace VampireSpawn.Game.Screens
                 Detail = ShowDetail,
                 DetailKind = ShowDetailOf,
                 NextCard = () => NextCard(),
-                CloseHowto = CloseHowto,
                 ReopenHowto = ReopenHowto,
                 OpenSave = () => ShowSlots(SlotWindow.Save),
                 OpenLoad = () => ShowSlots(SlotWindow.Load),
@@ -307,16 +307,17 @@ namespace VampireSpawn.Game.Screens
             RenderBattle();
         }
 
-        Moment Window => swept ? sweptWindow : tutorial?.Window;
+        Pages Window => swept ? sweptWindow : tutorial?.Window;
         Moment Line => swept ? sweptLine : tutorial?.Line;
 
         // docs/ui/tutorial.md 3-2: while the guide window is up no game input acts. Every Keyboard or Mouse reader in Game checks this (InputGateTests).
         public static bool Frozen => live != null && live.Window != null;
 
-        public void ShowHowto(string window, string line)
+        // window: the bundle's moments, first page on show (two or more show the next button and the page count).
+        public void ShowHowto(string[] window, string line)
         {
             swept = window != null || line != null;
-            sweptWindow = window == null ? null : Guide.Of(window);
+            sweptWindow = window == null ? null : new Pages(window.Select(id => new Page(Guide.Of(id), Pin.None)).ToArray());
             sweptLine = line == null ? null : Guide.Of(line);
             RenderBattle();
         }
@@ -326,19 +327,20 @@ namespace VampireSpawn.Game.Screens
             && !slots.Open && asking == Ask.None && !UnitDetail.IsOpen && !banner.ClassListContains("shown") && !input.Dragging
             && Session.Battle.Phase is Phase.Deploy or Phase.Player;
 
+        // Runs with the guide off too, so an ended turn still marks the end guide seen (tutorial.md 2).
         void StepTutorial()
         {
-            if (tutorial != null && GameSettings.Guide) tutorial.Step(Session, Quiet, Time.unscaledTime);
+            if (tutorial != null && tutorial.Step(Session, GameSettings.Guide && Quiet, Time.unscaledTime)) CampaignStore.Save(Campaign);
         }
 
-        void SyncHowto() => howto.Show(Window, !swept && tutorial != null && Window != null && !tutorial.CanClose(Time.unscaledTime));
+        void SyncHowto() => howto.Show(Window, !swept && tutorial != null && Window != null && !tutorial.CanTurn(Time.unscaledTime));
 
-        // tutorial.md 3-3: the button, Space, Enter and Esc; nothing during the first second of a window that opened by itself.
-        void CloseHowto()
+        // tutorial.md 3-3: the button, Space and Enter turn the page; Esc (skip) closes. Nothing during the first second of a page that opened by itself.
+        void TurnHowto(bool skip)
         {
             if (swept) { swept = false; RenderBattle(); return; }
-            if (tutorial == null || !tutorial.CanClose(Time.unscaledTime)) return;
-            if (tutorial.Close(Session, Time.unscaledTime)) CampaignStore.Save(Campaign);
+            if (tutorial == null || !tutorial.CanTurn(Time.unscaledTime)) return;
+            if (tutorial.Turn(Session, Time.unscaledTime, skip)) CampaignStore.Save(Campaign);
             RenderBattle();
         }
 
@@ -464,7 +466,7 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 6: Esc closes a window, then leaves execute or mend mode, and only then drops the selection.
         bool CloseBattlePopup()
         {
-            if (Window != null) { CloseHowto(); return true; }
+            if (Window != null) { TurnHowto(true); return true; }
             if (asking != Ask.None) { asking = Ask.None; RenderBattle(); return true; }
             if (UnitDetail.IsOpen) { detail.Close(); return true; }
             if (CardOpen) { NextCard(true); return true; }
@@ -555,7 +557,7 @@ namespace VampireSpawn.Game.Screens
             var digits = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key, kb.digit6Key, kb.digit7Key, kb.digit8Key, kb.digit9Key };
             var digit = 0;
             for (var i = 0; i < digits.Length; i++) if (keys.Pressed((i + 1).ToString(), digits[i].isPressed)) digit = i + 1;
-            if (Window != null) { if (space || enter) CloseHowto(); return; }
+            if (Window != null) { if (space || enter) TurnHowto(false); return; }
             if (asking != Ask.None) { if (enter) ConfirmAsk(); return; }
             if (slots.Open) { SlotKeys(rowStep, enter); return; }
             if (settingsOpen) return;

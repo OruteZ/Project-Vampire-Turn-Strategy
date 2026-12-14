@@ -96,7 +96,7 @@ namespace VampireSpawn.Tests
             return s;
         }
 
-        // tutorial.md 2: a board where the moment's condition holds and one where it does not.
+        // tutorial.md 2: a board where the moment's condition holds and one where it does not. Conditions read the whole board, so nothing is picked.
         static (BattleSession yes, BattleSession no) Boards(string id)
         {
             switch (id)
@@ -109,10 +109,8 @@ namespace VampireSpawn.Tests
                     no.Battle.Wait(At(no, 3, 3).Id);
                     return (Fight(Ally("pspear", 3, 3)), no);
                 }
-                case "shoot": return (Picked(Fight(Ally("parcher", 3, 3)), 3, 3), Picked(Fight(Ally("pspear", 3, 3)), 3, 3));
-                case "attack":
-                    return (Picked(Fight(null, new[] { Vampire, Foe("skeleton", 3, 2) }, Ally("pspear", 3, 3)), 3, 3),
-                        Picked(Fight(null, new[] { Vampire, Foe("skeleton", 0, 0) }, Ally("pspear", 3, 3)), 3, 3));
+                case "shoot": return (Fight(Ally("parcher", 3, 3)), Fight(Ally("pspear", 3, 3)));
+                case "attack": return (Fight(null, new[] { Vampire, Foe("skeleton", 0, 0) }, Ally("pspear", 3, 3)), Fight(Ally("pspear", 3, 3)));
                 case "target":
                 {
                     var no = Fight(null, new[] { Foe(EnemyType.Vampire, 3, 0) }, Ally("pspear", 3, 3));
@@ -131,8 +129,11 @@ namespace VampireSpawn.Tests
                 case "end":
                 {
                     var yes = Fight(Ally("pspear", 3, 3), Ally("pspear", 0, 0));
-                    Picked(yes, 3, 3).Wait();
-                    return (yes, Fight(Ally("pspear", 3, 3), Ally("pspear", 0, 0)));
+                    yes.Battle.Wait(At(yes, 3, 3).Id);
+                    yes.Battle.Wait(At(yes, 0, 0).Id);
+                    var no = Fight(Ally("pspear", 3, 3), Ally("pspear", 0, 0));
+                    no.Battle.Wait(At(no, 3, 3).Id);
+                    return (yes, no);
                 }
                 case "look":
                 {
@@ -140,31 +141,33 @@ namespace VampireSpawn.Tests
                     yes.EndTurn();
                     return (yes, Fight(null, new[] { Vampire, Foe("skeleton", 0, 0) }, Ally("pspear", 3, 6)));
                 }
-                case "camera": return (Fight(Enumerable.Repeat(".......", 13).ToArray(), new[] { Vampire }, Ally("pspear", 3, 3)), Fight(Ally("pspear", 3, 3)));
+                case "camera": return (Fight(Long, new[] { Vampire }, Ally("pspear", 3, 3)), Fight(Ally("pspear", 3, 3)));
                 case "brazier": return PropBoards("B......", "pspear");
-                case "tower": return (Picked(Fight(Row0("W......"), new[] { Vampire }, Ally("parcher", 0, 2)), 0, 2), Picked(Fight(Row0("W......"), new[] { Vampire }, Ally("pspear", 0, 2)), 0, 2));
+                case "tower": return (Fight(Row0("W......"), new[] { Vampire }, Ally("parcher", 0, 2)), Fight(Row0("W......"), new[] { Vampire }, Ally("pspear", 0, 2)));
                 case "rock": return PropBoards("O......", "pspear");
                 case "fence": return PropBoards("=......", "pspear");
                 case "barrel": return PropBoards("P......", "pspear");
                 case "bury":
-                    return (Picked(Fight(null, new[] { Vampire, Foe(EnemyType.Corpse, 3, 5) }, Ally("gravedigger", 3, 3)), 3, 3),
-                        Picked(Fight(null, new[] { Vampire, Foe(EnemyType.Corpse, 0, 0) }, Ally("gravedigger", 3, 3)), 3, 3));
-                case "mound": return (Picked(Fight(Ally("gravedigger", 3, 3)), 3, 3), Picked(Fight(Ally("pspear", 3, 3)), 3, 3));
-                case "trap": return (Picked(Fight(Ally("scout", 3, 3)), 3, 3), Picked(Fight(Ally("pspear", 3, 3)), 3, 3));
+                    return (Fight(null, new[] { Vampire, Foe(EnemyType.Corpse, 3, 5) }, Ally("gravedigger", 3, 3)),
+                        Fight(null, new[] { Vampire, Foe(EnemyType.Corpse, 0, 0) }, Ally("gravedigger", 3, 3)));
+                case "mound": return (Fight(Ally("gravedigger", 3, 3)), Fight(Ally("pspear", 3, 3)));
+                case "trap": return (Fight(Ally("scout", 3, 3)), Fight(Ally("pspear", 3, 3)));
                 case "mend":
                 {
                     var yes = Fight(Ally("doctor", 3, 3), Ally("pspear", 3, 4), Ally("sword", 3, 5));
                     Assert.IsTrue(yes.Battle.Execute(At(yes, 3, 5).Id, At(yes, 3, 4).Id).Ok);
                     Assert.IsNotNull(At(yes, 3, 4), "wounded, not felled");
-                    return (Picked(yes, 3, 3), Picked(Fight(Ally("doctor", 3, 3), Ally("pspear", 3, 4), Ally("sword", 3, 5)), 3, 3));
+                    return (yes, Fight(Ally("doctor", 3, 3), Ally("pspear", 3, 4), Ally("sword", 3, 5)));
                 }
-                case "lamp": return (Picked(Fight(Ally("lamp", 3, 3)), 3, 3), Picked(Fight(Ally("pspear", 3, 3)), 3, 3));
+                case "lamp": return (Fight(Ally("lamp", 3, 3)), Fight(Ally("pspear", 3, 3)));
             }
             throw new ArgumentException("no boards for " + id);
         }
 
+        static readonly string[] Long = Enumerable.Repeat(".......", 13).ToArray();
+
         static (BattleSession, BattleSession) PropBoards(string row0, string kind) =>
-            (Picked(Fight(Row0(row0), new[] { Vampire }, Ally(kind, 0, 1)), 0, 1), Picked(Fight(Row0(row0), new[] { Vampire }, Ally(kind, 0, 4)), 0, 4));
+            (Fight(Row0(row0), new[] { Vampire }, Ally(kind, 0, 1)), Fight(Row0(row0), new[] { Vampire }, Ally(kind, 0, 4)));
 
         static Campaign SawAllBut(params string[] ids)
         {
@@ -175,18 +178,33 @@ namespace VampireSpawn.Tests
 
         static Tutorial For(Campaign c) => new Tutorial(c, _ => true);
 
-        static string Opened(Tutorial t, BattleSession s, float now = 0)
+        // The pages of the window up after this step, or null.
+        static string[] Opened(Tutorial t, BattleSession s, float now = 0)
         {
             t.Step(s, true, now);
-            return t.Window?.Id;
+            return t.Window?.All.Select(p => p.Moment.Id).ToArray();
         }
 
-        // Opens the moment, closes it after the lock, and leaves its line up.
+        static string[] Of(params string[] ids) => ids;
+
+        // Turns every page once its lock is over; returns the clock after the last.
+        static float ReadAll(Tutorial t, BattleSession s, float now)
+        {
+            while (t.Window != null)
+            {
+                now += Tutorial.LockSeconds;
+                var page = t.Window.Moment.Id;
+                Assert.IsTrue(t.Turn(s, now, false), "page " + page);
+            }
+            return now;
+        }
+
+        // Opens the moment as a one-page window, closes it after the lock, and leaves its line up.
         static Tutorial Lined(string id, BattleSession s)
         {
             var t = For(SawAllBut(id));
-            Assert.AreEqual(id, Opened(t, s));
-            Assert.IsTrue(t.Close(s, Tutorial.LockSeconds));
+            Assert.AreEqual(Of(id), Opened(t, s));
+            ReadAll(t, s, 0);
             Assert.AreEqual(id, t.Line?.Id);
             return t;
         }
@@ -213,26 +231,143 @@ namespace VampireSpawn.Tests
         public void EveryMomentOpensOnItsTrueBoardAndNotOnItsFalseBoard(string id)
         {
             var (yes, no) = Boards(id);
-            Assert.AreEqual(id, Opened(For(SawAllBut(id)), yes), "true board");
+            Assert.AreEqual(Of(id), Opened(For(SawAllBut(id)), yes), "true board");
             Assert.IsNull(Opened(For(SawAllBut(id)), no), "false board");
         }
 
         [Test]
-        public void TheTableOrderDecidesAndTheNextWindowWaitsForAGameActionOrANewPhase()
+        public void APhaseStartGathersItsMomentsInTableOrderUpToThreePages()
         {
             var s = Prologue();
             var t = For(new Campaign());
-            Assert.AreEqual("place", Opened(t, s));
-            Assert.IsTrue(t.Close(s, 1));
-            Assert.IsNull(Opened(t, s, 2), "no game action since the close");
+            Assert.AreEqual(Of("place"), Opened(t, s));
+            var now = ReadAll(t, s, 0);
+            Assert.IsNull(Opened(t, s, now), "one bundle per phase");
             s.Start();
-            Assert.AreEqual("move", Opened(t, s, 3), "the battle began; move is above the body that also lies there");
-            Assert.IsTrue(t.Close(s, 4));
+            Assert.AreEqual(Of("move", "shoot", "attack"), Opened(t, s, now), "the body lies there too, but a bundle holds three");
+        }
+
+        [Test]
+        public void MomentsLeftOutOfAFullBundleComeAtTheNextPhaseStart()
+        {
+            var s = Fight(Long, new[] { Vampire, Foe("skeleton", 0, 0) }, Ally("parcher", 3, 12));
+            var t = For(new Campaign());
+            Assert.AreEqual(Of("move", "shoot", "attack"), Opened(t, s));
+            var now = ReadAll(t, s, 0);
+            s.EndTurn();
+            Assert.AreEqual(Of("look", "camera"), Opened(t, s, now));
+        }
+
+        [Test]
+        public void NothingMoreOpensInAPhaseOnceItsBundleClosed()
+        {
+            var s = Prologue();
+            s.Start();
+            var c = new Campaign();
+            c.SeeRule("howto:place");
+            var t = For(c);
+            Assert.AreEqual(Of("move", "shoot", "attack"), Opened(t, s));
+            var now = ReadAll(t, s, 0);
             var archer = s.Battle.Allies.First(u => u.Rng >= 2);
-            s.Click(archer.Pos);
-            Assert.IsNull(Opened(t, s, 5), "picking an ally is not a game action");
-            s.Order(s.Battle.Reach(archer).Keys.First(h => h != archer.Pos && s.Battle.OccupantAt(h) == Occupant.Empty));
-            Assert.AreEqual("shoot", Opened(t, s, 6), "it walked; shoot is above the body");
+            Picked(s, archer.Pos.Col, archer.Pos.Row);
+            Assert.IsTrue(s.Order(s.Battle.Reach(archer).Keys.First(h => h != archer.Pos && s.Battle.OccupantAt(h) == Occupant.Empty)).Ok);
+            Assert.IsNull(Opened(t, s, now + 5), "the body is still unseen, and a walk is no new phase");
+        }
+
+        [Test]
+        public void AMomentThatTurnsTrueMidTurnWaitsForTheNextAllyTurn()
+        {
+            var s = Fight(null, new[] { Vampire, Foe("skeleton", 3, 3) }, Ally("pspear", 3, 2), Ally("pspear", 3, 4));
+            var t = For(SawAllBut("moon"));
+            Assert.IsNull(Opened(t, s));
+            KillTheSkeleton(s);
+            Assert.IsNull(Opened(t, s), "the moon filled during the turn");
+            s.EndTurn();
+            Assert.AreEqual(Of("moon"), Opened(t, s));
+        }
+
+        [Test]
+        public void EachTurnedPageIsSeenAloneWithItsOwnLockAndEscLeavesTheRestUnseen()
+        {
+            var s = Prologue();
+            s.Start();
+            var c = new Campaign();
+            c.SeeRule("howto:place");
+            var t = For(c);
+            Assert.AreEqual(Of("move", "shoot", "attack"), Opened(t, s, 0));
+            Assert.IsFalse(t.CanTurn(0.99f));
+            Assert.IsFalse(t.Turn(s, 0.99f, false));
+            Assert.AreEqual("move", t.Window.Moment.Id, "the first second holds");
+            Assert.IsTrue(t.Turn(s, 1, false));
+            Assert.AreEqual("shoot", t.Window.Moment.Id);
+            Assert.IsTrue(c.Saw("howto:move"));
+            Assert.IsFalse(c.Saw("howto:shoot"), "not turned yet");
+            Assert.IsFalse(t.Turn(s, 1.5f, true), "each page has its own second");
+            Assert.AreEqual("shoot", t.Window.Moment.Id);
+            Assert.IsTrue(t.Turn(s, 2, true));
+            Assert.IsNull(t.Window, "Esc closes");
+            Assert.IsTrue(c.Saw("howto:shoot"), "the page Esc closed on is seen");
+            Assert.IsFalse(c.Saw("howto:attack"), "skipped");
+            Assert.AreEqual("move", t.Line?.Id, "the seen pages' lines");
+            s.EndTurn();
+            Assert.AreEqual("attack", Opened(t, s, 3)?[0], "the skipped page comes at the next phase start");
+        }
+
+        [Test]
+        public void TheEndWindowOpensAloneOnceEveryAllyHasActedEvenAfterABundle()
+        {
+            var s = Fight(Ally("pspear", 3, 3), Ally("pspear", 0, 0));
+            var t = For(SawAllBut("move", "end"));
+            Assert.AreEqual(Of("move"), Opened(t, s));
+            var now = ReadAll(t, s, 0);
+            Assert.IsTrue(s.Battle.Wait(At(s, 0, 0).Id).Ok);
+            Assert.IsNull(Opened(t, s, now), "one ally still to act");
+            Assert.IsTrue(s.Battle.Wait(At(s, 3, 3).Id).Ok);
+            Assert.AreEqual(Of("end"), Opened(t, s, now));
+        }
+
+        [Test]
+        public void EndingATurnMarksTheEndWindowSeenEvenWithTheGuideOff()
+        {
+            var s = Fight(Ally("pspear", 3, 3));
+            var c = SawAllBut("end");
+            var t = For(c);
+            s.EndTurn();
+            Assert.IsTrue(t.Step(s, false, 0), "save the campaign");
+            Assert.IsTrue(c.Saw("howto:end"));
+            Assert.IsFalse(t.Step(s, false, 0), "only once");
+            Assert.IsTrue(s.Battle.Wait(At(s, 3, 3).Id).Ok);
+            Assert.IsNull(Opened(t, s), "every ally acted, but this player ends turns already");
+            c.ForgetSeen();
+            Assert.AreEqual(Of("end"), Opened(t, s), "forgetting brings it back; the old order does not count again");
+        }
+
+        [Test]
+        public void ClosedPagesLeaveTheirLinesInTurnAndAnUnshownLineDropsWhenDone()
+        {
+            BattleSession Board() => Fight(null, new[] { Vampire, Foe("skeleton", 3, 1) }, Ally("parcher", 3, 3), Ally("pspear", 0, 6));
+            Tutorial Read(BattleSession s)
+            {
+                var t = For(new Campaign());
+                Assert.AreEqual(Of("move", "shoot", "attack"), Opened(t, s));
+                ReadAll(t, s, 0);
+                Assert.AreEqual("move", t.Line?.Id, "only the first line shows");
+                return t;
+            }
+
+            var walk = Board();
+            var a = Read(walk);
+            Picked(walk, 0, 6);
+            Assert.IsTrue(walk.Order(new Hex(0, 5)).Ok);
+            Assert.AreEqual("shoot", LineAfterStep(a, walk), "the next line takes its place");
+
+            var shot = Board();
+            var b = Read(shot);
+            Assert.IsTrue(shot.Battle.Attack(At(shot, 3, 3).Id, At(shot, 3, 1).Id).Ok);
+            Assert.AreEqual("move", LineAfterStep(b, shot), "the shown line is not done");
+            Picked(shot, 0, 6);
+            Assert.IsTrue(shot.Order(new Hex(0, 5)).Ok);
+            Assert.IsNull(LineAfterStep(b, shot), "the shoot and attack lines ended unshown");
         }
 
         [Test]
@@ -244,24 +379,10 @@ namespace VampireSpawn.Tests
             t.Step(s, false, 0);
             Assert.IsNull(t.Window);
             var before = c.ToJson();
-            Assert.AreEqual("place", Opened(t, s));
-            Assert.AreEqual("place", Opened(t, s, 0.5f), "stepping again keeps the same window");
-            Assert.AreEqual(before, c.ToJson(), "seen is written on close only");
-        }
-
-        [Test]
-        public void TheFirstSecondCannotCloseAndClosingMarksItSeen()
-        {
-            var s = Prologue();
-            var c = new Campaign();
-            var t = For(c);
-            Assert.AreEqual("place", Opened(t, s, 5));
-            Assert.IsFalse(t.CanClose(5.99f));
-            Assert.IsFalse(t.Close(s, 5.99f));
-            Assert.AreEqual("place", t.Window?.Id, "still up");
-            Assert.IsFalse(c.Saw("howto:place"));
-            Assert.IsTrue(t.Close(s, 6));
-            Assert.IsNull(t.Window);
+            Assert.AreEqual(Of("place"), Opened(t, s));
+            Assert.AreEqual(Of("place"), Opened(t, s, 0.5f), "stepping again keeps the same window");
+            Assert.AreEqual(before, c.ToJson(), "seen is written on turning only");
+            Assert.IsTrue(t.Turn(s, 1, false));
             Assert.IsTrue(c.Saw("howto:place"));
             Assert.AreEqual("place", t.Line?.Id);
 
@@ -274,14 +395,14 @@ namespace VampireSpawn.Tests
         [TestCase("corpse", "rule:turn")]
         [TestCase("wake", "rule:light")]
         [TestCase("moon", "rule:moon")]
-        public void ClosingAlsoMarksThePairedRuleCard(string id, string card)
+        public void TurningThePageAlsoMarksThePairedRuleCard(string id, string card)
         {
             var c = SawAllBut(id);
             var t = For(c);
             var s = Boards(id).yes;
-            Assert.AreEqual(id, Opened(t, s));
+            Assert.AreEqual(Of(id), Opened(t, s));
             Assert.IsFalse(c.Saw(card));
-            Assert.IsTrue(t.Close(s, 1));
+            Assert.IsTrue(t.Turn(s, 1, false));
             Assert.IsTrue(c.Saw("howto:" + id));
             Assert.IsTrue(c.Saw(card));
         }
@@ -291,20 +412,22 @@ namespace VampireSpawn.Tests
         {
             var c = new Campaign();
             c.SeeRule("guide:place");
-            Assert.AreEqual("place", Opened(For(c), Prologue()));
+            Assert.AreEqual(Of("place"), Opened(For(c), Prologue()));
         }
 
         [Test]
-        public void ForgettingSeenBringsTheWindowsBackInThisBattle()
+        public void ForgettingSeenBringsTheWindowsBackAtTheNextPhaseStart()
         {
             var s = Prologue();
+            s.Start();
             var c = new Campaign();
             var t = For(c);
-            Opened(t, s);
-            t.Close(s, 1);
+            Assert.AreEqual(Of("move", "shoot", "attack"), Opened(t, s));
+            var now = ReadAll(t, s, 0);
             c.ForgetSeen();
-            Assert.IsTrue(s.Recall(s.Battle.Allies.First().Id).Ok);
-            Assert.AreEqual("place", Opened(t, s, 2));
+            Assert.IsNull(Opened(t, s, now), "not in this phase");
+            s.EndTurn();
+            Assert.AreEqual("move", Opened(t, s, now)?[0]);
         }
 
         [Test]
@@ -313,69 +436,47 @@ namespace VampireSpawn.Tests
             var s = Prologue();
             s.Start();
             var c = new Campaign();
-            Assert.AreEqual("corpse", Opened(new Tutorial(c, id => id != "move"), s), "move has no clip yet");
+            Assert.AreEqual(Of("shoot", "attack", "corpse"), Opened(new Tutorial(c, id => id != "move"), s), "move has no clip yet");
             Assert.IsFalse(c.Saw("howto:move"));
-            Assert.AreEqual("move", Opened(For(c), s), "once its clip is in, it comes");
+            Assert.AreEqual("move", Opened(For(c), s)?[0], "once its clip is in, it comes");
         }
 
         [Test]
-        public void TheMoonWaitsForTheNextAllyTurnToStart()
+        public void ReopeningShowsTheShownLineAloneAndLeavesSeenTheLineAndTheLockAlone()
         {
-            var s = Fight(null, new[] { Vampire, Foe("skeleton", 3, 3) }, Ally("pspear", 3, 2), Ally("pspear", 3, 4));
-            var t = For(SawAllBut("moon"));
-            Assert.IsNull(Opened(t, s));
-            KillTheSkeleton(s);
-            Assert.IsNull(Opened(t, s), "the moon filled during the turn");
-            s.EndTurn();
-            Assert.AreEqual("moon", Opened(t, s));
-        }
-
-        [Test]
-        public void AMomentThatHeldAtTurnStartStillComesLaterThatTurn()
-        {
-            var s = MoonBoard(true);
-            var t = For(SawAllBut("wake", "moon"));
-            Assert.AreEqual("wake", Opened(t, s), "wake is above moon");
-            t.Close(s, 1);
-            Assert.IsTrue(s.Battle.Wait(At(s, 3, 2).Id).Ok);
-            Assert.AreEqual("moon", Opened(t, s, 2));
-        }
-
-        [Test]
-        public void ReopeningLeavesSeenTheLineAndTheLockAlone()
-        {
-            var s = Prologue();
+            var s = Fight(null, new[] { Vampire, Foe("skeleton", 3, 1) }, Ally("parcher", 3, 3));
             var c = new Campaign();
             var t = For(c);
-            Opened(t, s);
-            t.Close(s, 1);
+            Assert.AreEqual(Of("move", "shoot", "attack"), Opened(t, s));
+            ReadAll(t, s, 0);
             var seen = c.ToJson();
             t.Reopen(5);
-            Assert.AreEqual("place", t.Window?.Id);
-            Assert.IsTrue(t.Again);
-            Assert.IsTrue(t.CanClose(5), "no lock when reopened");
-            Assert.IsFalse(t.Close(s, 5), "nothing to save");
+            Assert.AreEqual(Of("move"), t.Window?.All.Select(p => p.Moment.Id).ToArray());
+            Assert.IsTrue(t.Window.Again);
+            Assert.IsTrue(t.CanTurn(5), "no lock when reopened");
+            Assert.IsFalse(t.Turn(s, 5, false), "nothing to save");
             Assert.IsNull(t.Window);
-            Assert.AreEqual("place", t.Line?.Id);
+            Assert.AreEqual("move", t.Line?.Id);
             Assert.AreEqual(seen, c.ToJson());
             t.Clear();
             Assert.IsNull(t.Line);
         }
 
         [Test]
-        public void TheNewestLineReplacesTheOldOneForGood()
+        public void TheNewestWindowsLinesReplaceTheOldOnesAndThePhaseEndClearsThem()
         {
-            var s = Prologue();
-            s.Start();
-            var t = For(SawAllBut("corpse", "end"));
-            Assert.AreEqual("corpse", Opened(t, s));
-            t.Close(s, 1);
-            Picked(s, 2, 5).Wait();
-            Assert.AreEqual("end", Opened(t, s, 2));
-            t.Close(s, 3);
+            var s = Fight(Ally("pspear", 3, 3), Ally("pspear", 0, 0));
+            var t = For(SawAllBut("move", "end"));
+            Assert.AreEqual(Of("move"), Opened(t, s));
+            var now = ReadAll(t, s, 0);
+            Assert.IsTrue(s.Battle.Wait(At(s, 0, 0).Id).Ok);
+            Assert.IsTrue(s.Battle.Wait(At(s, 3, 3).Id).Ok);
+            Assert.AreEqual("move", LineAfterStep(t, s), "waiting is not walking");
+            Assert.AreEqual(Of("end"), t.Window?.All.Select(p => p.Moment.Id).ToArray());
+            ReadAll(t, s, 10);
             Assert.AreEqual("end", t.Line?.Id);
             s.EndTurn();
-            Assert.IsNull(LineAfterStep(t, s), "the turn ended and the body line does not come back");
+            Assert.IsNull(LineAfterStep(t, s), "the turn ended and the move line does not come back");
         }
 
         [Test]

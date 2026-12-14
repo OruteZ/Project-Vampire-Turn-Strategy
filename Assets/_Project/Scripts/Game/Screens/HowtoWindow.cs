@@ -27,11 +27,13 @@ namespace VampireSpawn.Game.Screens
 
         readonly ArtCatalog art;
         readonly VisualElement root, window, video, lines;
-        readonly Label title;
+        readonly Label title, okText, count;
         readonly VisualElement ok;
         readonly VideoPlayer player;
         readonly RenderTexture frame;
-        Moment shown;
+        Pages shown;
+        int shownAt;
+        Moment Showing => shown?.Moment;
 
         public HowtoWindow(Transform host, ArtCatalog art, Action close, Action failed)
         {
@@ -46,6 +48,8 @@ namespace VampireSpawn.Game.Screens
             lines = root.Q("lines");
             Prefab(root.Q("break"), art.UiPrefab(Break), Ui.Line);
             ok = Btn(root.Q("ok"), art, Loc.T("howto.ok"), BtnKind.Primary, close);
+            okText = ok.Q<Label>(className: "btn-text");
+            count = root.Q<Label>("count");
 
             frame = new RenderTexture(VideoW, VideoH, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             frame.Create();
@@ -59,8 +63,8 @@ namespace VampireSpawn.Game.Screens
             player.audioOutputMode = VideoAudioOutputMode.None;
             player.errorReceived += (_, message) =>
             {
-                if (shown != null) broken.Add(shown.Id);
-                if (!logged) Debug.LogError("tutorial clip failed: " + shown?.Id + " " + message);
+                if (Showing != null) broken.Add(Showing.Id);
+                if (!logged) Debug.LogError("tutorial clip failed: " + Showing?.Id + " " + message);
                 logged = true;
                 failed?.Invoke();
             };
@@ -69,15 +73,20 @@ namespace VampireSpawn.Game.Screens
             root.RegisterCallback<DetachFromPanelEvent>(_ => { frame.Release(); UnityEngine.Object.Destroy(frame); });
         }
 
-        public void Show(Moment m, bool locked)
+        public void Show(Pages pages, bool locked)
         {
             ok.EnableInClassList("disabled", locked);
-            if (m == shown) return;
-            shown = m;
-            root.EnableInClassList("open", m != null);
+            if (pages == shown && (pages == null || pages.At == shownAt)) return;
+            shown = pages;
+            root.EnableInClassList("open", pages != null);
             player.Stop();
-            if (m == null) return;
+            if (pages == null) return;
+            shownAt = pages.At;
+            var m = pages.Moment;
             window.name = "Howto " + m.Id;
+            okText.text = Loc.T(pages.Last ? "howto.ok" : "card.next");
+            count.text = (pages.At + 1) + "/" + pages.All.Count;
+            count.style.display = pages.All.Count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
             title.text = Text(m, "title");
             lines.Clear();
             for (var i = 1; i <= 3; i++)

@@ -63,11 +63,12 @@ namespace VampireSpawn.Core
         // Ends the line early; every line also ends with its phase.
         public readonly Func<Since, bool> Done;
         public readonly string Card;
-        public readonly bool TurnStart;
+        // Opens alone during the phase instead of in the phase's bundle (tutorial.md 2, 도중).
+        public readonly bool Midway;
 
-        internal Moment(string id, Phase @in, Func<BattleSession, bool> when, Func<BattleSession, Pin> point, Func<Since, bool> done, string card, bool turnStart)
+        internal Moment(string id, Phase @in, Func<BattleSession, bool> when, Func<BattleSession, Pin> point, Func<Since, bool> done, string card, bool midway)
         {
-            Id = id; In = @in; When = when; Point = point ?? (_ => Pin.None); Done = done ?? (_ => false); Card = card; TurnStart = turnStart;
+            Id = id; In = @in; When = when; Point = point ?? (_ => Pin.None); Done = done ?? (_ => false); Card = card; Midway = midway;
         }
 
         public string SeenId => Guide.Seen + Id;
@@ -86,130 +87,182 @@ namespace VampireSpawn.Core
         public static Moment Of(string id) => all.First(m => m.Id == id);
 
         static Moment M(string id, Func<BattleSession, bool> when, Func<BattleSession, Pin> point = null, Func<Since, bool> done = null,
-            string card = null, Phase @in = Phase.Player, bool turnStart = false) => new Moment(id, @in, when, point, done, card, turnStart);
+            string card = null, Phase @in = Phase.Player, bool midway = false) => new Moment(id, @in, when, point, done, card, midway);
 
-        // The selected ally while its action bar is up (BattleScreen.Slots).
-        static Unit Sel(BattleSession s) => s.SelectedUnit is Unit u && !u.Acted ? u : null;
+        // tutorial.md 2: an ally that has not acted (행동 전 아군). Conditions read the whole board, since nothing is selected when a phase starts.
+        static IEnumerable<Unit> Ready(Battle b) => b.Allies.Where(u => !u.Acted);
+        static bool Can(Battle b, Ability a, Func<Unit, bool> left) => Ready(b).Any(u => u.Has(a) && left(u));
         static Unit Prey(Battle b) => b.EatTarget is int id ? b.Find(id) : null;
 
-        static Hex? Prop(BattleSession s, Terrain t) => Sel(s) is Unit u ? s.Battle.Board.Cells.Where(h => s.Battle.Board.At(h) == t && s.Battle.CanUse(u, h)).Cast<Hex?>().FirstOrDefault() : null;
+        static Hex? Prop(Battle b, Terrain t) => b.Board.Cells.Where(h => b.Board.At(h) == t && b.Allies.Any(u => b.CanUse(u, h))).Cast<Hex?>().FirstOrDefault();
         static int Props(Battle b, Terrain t) => b.Board.Cells.Count(h => b.Board.At(h) == t);
         static Moment PropRow(string id, Terrain t) =>
-            M(id, s => Prop(s, t) != null, s => Pin.At(Prop(s, t), Props(s.Battle, t)), x => Props(x.B, t) < x.Pin.Count);
+            M(id, s => Prop(s.Battle, t) != null, s => Pin.At(Prop(s.Battle, t), Props(s.Battle, t)), x => Props(x.B, t) < x.Pin.Count);
 
-        static Hex? Tower(BattleSession s) => Sel(s) is Unit u && u.Rng >= 2 && !u.Moved
-            ? s.Battle.Reach(u).Keys.Where(h => s.Battle.Board.At(h) == Terrain.Tower && s.Battle.OccupantAt(h) == Occupant.Empty).Cast<Hex?>().FirstOrDefault()
-            : null;
+        static Hex? Tower(Battle b) => Ready(b).Where(u => u.Rng >= 2 && !u.Moved).SelectMany(u => b.Reach(u).Keys)
+            .Where(h => b.Board.At(h) == Terrain.Tower && b.OccupantAt(h) == Occupant.Empty).Cast<Hex?>().FirstOrDefault();
+        static Corpse Buriable(Battle b) => b.Corpses.FirstOrDefault(c => b.Allies.Any(u => b.CanBury(u, c)));
 
         static readonly Moment[] all =
         {
             M("place", s => !s.Battle.Reinforcing, @in: Phase.Deploy),
             M("reinforce", s => s.Battle.Reinforcing, @in: Phase.Deploy),
             M("move", s => s.Battle.Allies.Any(u => u.MovedDist == 0 && !u.Moved && !u.Acted), done: x => x.Did("Move", "Swap")),
-            M("shoot", s => Sel(s)?.Rng >= 2, done: x => x.Did("Attack", u => u?.Rng >= 2)),
-            M("attack", s => Sel(s) is Unit u && s.Battle.Enemies.Any(e => !e.Asleep && s.Battle.InRange(u, u.Pos, e.Pos)), done: x => x.Did("Attack")),
+            M("shoot", s => Ready(s.Battle).Any(u => u.Rng >= 2), done: x => x.Did("Attack", u => u?.Rng >= 2)),
+            M("attack", s => Ready(s.Battle).Any() && s.Battle.Enemies.Any(e => !e.Asleep), done: x => x.Did("Attack")),
             M("target", s => Prey(s.Battle) != null, s => Pin.Of(Prey(s.Battle)), x => x.Did("Execute")),
             M("wake", s => s.Battle.Vampire is Unit v && !v.Asleep && Prey(s.Battle) == null, s => Pin.Of(s.Battle.Vampire), card: "rule:light"),
             M("corpse", s => s.Battle.Corpses.Count > 0, s => Pin.Of(s.Battle.Corpses[0]), x => x.CorpseGone, "rule:turn"),
             M("spawn", s => s.Battle.Units.Any(u => u.Role == Role.Spawn), s => Pin.Of(s.Battle.Units.First(u => u.Role == Role.Spawn)), x => x.Unit == null),
-            M("moon", s => s.Battle.Stage.HasBoss && s.Battle.Moon >= 1, card: "rule:moon", turnStart: true),
-            M("end", s => Sel(s) == null && s.Battle.Allies.Any(u => u.MovedDist > 0 || u.Moved || u.Acted)),
+            M("moon", s => s.Battle.Stage.HasBoss && s.Battle.Moon >= 1, card: "rule:moon"),
+            M("end", s => s.Battle.Allies.Any() && s.Battle.AlliesToAct == 0, midway: true),
             M("look", s => s.Battle.Turn >= 2 && s.Battle.Enemies.Any(e => !e.Asleep), done: x => x.Signed(Sign.Alt)),
             M("camera", s => s.Battle.Board.Rows > LongRows, done: x => x.Signed(Sign.Camera)),
             PropRow("brazier", Terrain.Brazier),
-            M("tower", s => Tower(s) != null, s => Pin.At(Tower(s)), x => x.Did("Move", u => u != null && u.Rng >= 2 && x.B.Board.At(u.Pos) == Terrain.Tower)),
+            M("tower", s => Tower(s.Battle) != null, s => Pin.At(Tower(s.Battle)), x => x.Did("Move", u => u != null && u.Rng >= 2 && x.B.Board.At(u.Pos) == Terrain.Tower)),
             PropRow("rock", Terrain.Boulder),
             PropRow("fence", Terrain.Fence),
             PropRow("barrel", Terrain.Keg),
-            M("bury", s => Sel(s) is Unit u && s.Battle.Corpses.Any(c => s.Battle.CanBury(u, c)), s => Pin.Of(s.Battle.Corpses.First(c => s.Battle.CanBury(Sel(s), c))), x => x.Did("Bury")),
-            M("mound", s => Sel(s) is Unit u && u.Has(Ability.Mound) && s.Battle.MoundsLeft(u) > 0, done: x => x.Did("HeapMound")),
-            M("trap", s => Sel(s) is Unit u && u.Has(Ability.Trap) && s.Battle.TrapsLeft(u) > 0, done: x => x.Did("SetTrap")),
-            M("mend", s => Sel(s) is Unit u && u.Has(Ability.Mend) && s.Battle.Allies.Any(a => a != u && a.Hp < a.MaxHp), done: x => x.Did("Mend")),
-            M("lamp", s => Sel(s) is Unit u && u.Has(Ability.Lamp) && s.Battle.LampsLeft(u) > 0, done: x => x.Did("SetLamp")),
+            M("bury", s => Buriable(s.Battle) != null, s => Pin.Of(Buriable(s.Battle)), x => x.Did("Bury")),
+            M("mound", s => Can(s.Battle, Ability.Mound, u => s.Battle.MoundsLeft(u) > 0), done: x => x.Did("HeapMound")),
+            M("trap", s => Can(s.Battle, Ability.Trap, u => s.Battle.TrapsLeft(u) > 0), done: x => x.Did("SetTrap")),
+            M("mend", s => Can(s.Battle, Ability.Mend, u => s.Battle.Allies.Any(a => a != u && a.Hp < a.MaxHp)), done: x => x.Did("Mend")),
+            M("lamp", s => Can(s.Battle, Ability.Lamp, u => s.Battle.LampsLeft(u) > 0), done: x => x.Did("SetLamp")),
         };
     }
 
-    // One battle's tutorial (tutorial.md 1, 3-2, 4). A new battle, retry or load makes a new one, so nothing carries over (4-7).
+    // A moment as one page of a guide window, with the cell its line rings, both taken when the window opened.
+    public readonly struct Page
+    {
+        public readonly Moment Moment;
+        public readonly Pin Pin;
+        public Page(Moment moment, Pin pin) { Moment = moment; Pin = pin; }
+    }
+
+    // One guide window (tutorial.md 3-3, 3-4): a phase's bundle, a midway moment, or the shown line's page reopened (Again).
+    public sealed class Pages
+    {
+        public readonly IReadOnlyList<Page> All;
+        // Reopened from the line: no lock, and closing it changes nothing (4-6).
+        public readonly bool Again;
+        public int At { get; internal set; }
+
+        public Pages(IReadOnlyList<Page> all, bool again = false) { All = all; Again = again; }
+
+        public Moment Moment => All[At].Moment;
+        public bool Last => At == All.Count - 1;
+    }
+
+    // One battle's tutorial (tutorial.md 1, 3, 4). A new battle, retry or load makes a new one, so nothing carries over (4-7).
     public sealed class Tutorial
     {
         public const float LockSeconds = 1f;
+        public const int MostPages = 3;
+
+        static readonly Moment End = Guide.Of("end");
 
         readonly Campaign campaign;
         readonly Func<string, bool> hasClip;
-        Pin windowPin, pin;
-        float openedAt;
-        Sign signs;
-        // Orders.Count when the last self-opened window closed; -1 lets the first window open with no action before it.
-        int closedAt = -1;
+        // The phase whose bundle was gathered, empty or not (1-4).
+        (int, Phase, bool) bundled = (-1, Phase.Deploy, false);
+        int ordersRead;
+        float shownAt;
+        // The closed window's seen pages in table order; the first is the line on show (4-1).
+        readonly List<Page> lines = new List<Page>();
         (int, Phase, bool) linePhase;
-        int startTurn = -1;
-        Moment[] heldAtStart = Array.Empty<Moment>();
+        int lineFrom;
+        Sign signs;
 
         public Tutorial(Campaign campaign, Func<string, bool> hasClip) { this.campaign = campaign; this.hasClip = hasClip; }
 
-        public Moment Window { get; private set; }
-        // The window was reopened from the line: no lock, and closing it changes nothing (4-6).
-        public bool Again { get; private set; }
-        public Moment Line { get; private set; }
-        public Hex? Ring(Battle b) => Line == null ? null : pin.Now(b);
+        public Pages Window { get; private set; }
+        public Moment Line => lines.Count > 0 ? lines[0].Moment : null;
+        public Hex? Ring(Battle b) => lines.Count > 0 ? lines[0].Pin.Now(b) : null;
 
         static (int, Phase, bool) PhaseOf(Battle b) => (b.Turn, b.Phase, b.Reinforcing);
 
-        // Call whenever the battle or the screen changed. quiet: tutorial.md 1-3's windows and playback lines; the phase line is checked here.
-        public void Step(BattleSession s, bool quiet, float now)
+        IEnumerable<Moment> Offered(BattleSession s, bool midway) =>
+            Guide.All.Where(m => m.Midway == midway && m.In == s.Battle.Phase && hasClip(m.Id) && !campaign.Saw(m.SeenId) && m.When(s));
+
+        // Call whenever the battle or the screen changed. quiet: tutorial.md 1-3 and the guide setting. Returns true when the campaign changed and must be saved.
+        public bool Step(BattleSession s, bool quiet, float now)
         {
             var b = s.Battle;
-            var last = b.Orders.Count > 0 ? b.Orders[b.Orders.Count - 1] : null;
-            if (b.Phase == Phase.Player && (last == "Start" || last == "EndTurn") && startTurn != b.Turn)
+            var changed = SawEndTurn(b);
+            var phase = PhaseOf(b);
+            lines.RemoveAll(p => phase != linePhase || p.Moment.Done(new Since(s, p.Pin, lineFrom, signs)));
+            if (Window != null || !quiet) return changed;
+            if (bundled != phase)
             {
-                startTurn = b.Turn;
-                heldAtStart = Guide.All.Where(m => m.TurnStart && m.When(s)).ToArray();
+                bundled = phase;
+                var bundle = Offered(s, false).Take(MostPages).ToArray();
+                if (bundle.Length > 0) { Open(s, bundle, now); return changed; }
             }
-            if (Line != null && (PhaseOf(b) != linePhase || Line.Done(new Since(s, pin, closedAt, signs)))) Line = null;
-            if (Window != null || !quiet || b.Orders.Count == closedAt) return;
-            var next = Guide.All.FirstOrDefault(m => m.In == b.Phase && hasClip(m.Id) && !campaign.Saw(m.SeenId)
-                && (!m.TurnStart || (startTurn == b.Turn && heldAtStart.Contains(m))) && m.When(s));
-            if (next == null) return;
-            Window = next;
-            Again = false;
-            openedAt = now;
-            windowPin = next.Point(s);
+            var midway = Offered(s, true).FirstOrDefault();
+            if (midway != null) Open(s, new[] { midway }, now);
+            return changed;
         }
 
-        public bool CanClose(float now) => Window != null && (Again || now - openedAt >= LockSeconds);
-
-        // Every close input (button, Space, Enter, Esc). Returns true when the campaign changed and must be saved.
-        public bool Close(BattleSession s, float now)
+        // tutorial.md 2 end: a player who has ended a turn never needs that window, whatever the guide setting.
+        bool SawEndTurn(Battle b)
         {
-            if (!CanClose(now)) return false;
-            var m = Window;
+            var ended = b.Orders.Skip(ordersRead).Contains("EndTurn");
+            ordersRead = b.Orders.Count;
+            if (!ended || campaign.Saw(End.SeenId)) return false;
+            campaign.SeeRule(End.SeenId);
+            return true;
+        }
+
+        void Open(BattleSession s, IEnumerable<Moment> moments, float now)
+        {
+            Window = new Pages(moments.Select(m => new Page(m, m.Point(s))).ToArray());
+            shownAt = now;
+        }
+
+        public bool CanTurn(float now) => Window != null && (Window.Again || now - shownAt >= LockSeconds);
+
+        // tutorial.md 3-3: the button, Space and Enter turn the page or close on the last; Esc (skip) closes and leaves the rest unseen.
+        // Returns true when the campaign changed and must be saved.
+        public bool Turn(BattleSession s, float now, bool skip)
+        {
+            if (!CanTurn(now)) return false;
+            var w = Window;
+            if (w.Again) { Window = null; return false; }
+            campaign.SeeRule(w.Moment.SeenId);
+            if (w.Moment.Card != null) campaign.SeeRule(w.Moment.Card);
+            if (!skip && !w.Last)
+            {
+                w.At++;
+                shownAt = now;
+                return true;
+            }
             Window = null;
-            if (Again) { Again = false; return false; }
-            campaign.SeeRule(m.SeenId);
-            if (m.Card != null) campaign.SeeRule(m.Card);
-            Line = m;
-            pin = windowPin;
-            signs = Sign.None;
-            closedAt = s.Battle.Orders.Count;
+            lines.Clear();
+            lines.AddRange(w.All.Take(w.At + 1));
+            lineFrom = s.Battle.Orders.Count;
             linePhase = PhaseOf(s.Battle);
+            signs = Sign.None;
             return true;
         }
 
         public void Reopen(float now)
         {
-            if (Line == null || Window != null) return;
-            Window = Line;
-            Again = true;
-            openedAt = now;
+            if (lines.Count == 0 || Window != null) return;
+            Window = new Pages(new[] { lines[0] }, true);
+            shownAt = now;
         }
 
         public void Raise(Sign what)
         {
-            if (Line != null) signs |= what;
+            if (lines.Count > 0) signs |= what;
         }
 
         // tutorial.md 8: the setting went off.
-        public void Clear() { Window = null; Line = null; Again = false; }
+        public void Clear()
+        {
+            Window = null;
+            lines.Clear();
+        }
     }
 
     // tutorial.md 6-1: <b>bold</b> and [key] or [mouse] pictures, split into words for wrapping.
