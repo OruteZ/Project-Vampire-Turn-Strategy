@@ -27,7 +27,7 @@ namespace VampireSpawn.Game.Screens
 
         readonly ArtCatalog art;
         readonly VisualElement root, window, video, lines;
-        readonly Label title, okText, count;
+        readonly Label title, okText;
         readonly VisualElement ok;
         readonly VideoPlayer player;
         readonly RenderTexture frame;
@@ -49,7 +49,6 @@ namespace VampireSpawn.Game.Screens
             Prefab(root.Q("break"), art.UiPrefab(Break), Ui.Line);
             ok = Btn(root.Q("ok"), art, Loc.T("howto.ok"), BtnKind.Primary, close);
             okText = ok.Q<Label>(className: "btn-text");
-            count = root.Q<Label>("count");
 
             frame = new RenderTexture(VideoW, VideoH, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             frame.Create();
@@ -84,9 +83,7 @@ namespace VampireSpawn.Game.Screens
             shownAt = pages.At;
             var m = pages.Moment;
             window.name = "Howto " + m.Id;
-            okText.text = Loc.T(pages.Last ? "howto.ok" : "card.next");
-            count.text = (pages.At + 1) + "/" + pages.All.Count;
-            count.style.display = pages.All.Count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            okText.text = pages.Last ? Loc.T("howto.ok") : Loc.T("card.next") + " (" + (pages.At + 1) + "/" + pages.All.Count + ")";
             title.text = Text(m, "title");
             lines.Clear();
             for (var i = 1; i <= 3; i++)

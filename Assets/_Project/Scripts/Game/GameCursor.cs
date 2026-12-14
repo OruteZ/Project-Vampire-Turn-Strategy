@@ -6,7 +6,6 @@ namespace VampireSpawn.Game
     // docs/art/ui-style.md 17: one hardware cursor everywhere, also drawn by the howto recorder.
     public static class GameCursor
     {
-        public const string Sprite = "SPR_DarkFantasyMenus_Cursor_Pointer_01";
         const float BasePx = 40f, OutlinePx = 2f, BaseHeight = 1080f;
 
         public static int Size(int screenHeight) => Mathf.Clamp(Mathf.RoundToInt(BasePx * screenHeight / BaseHeight), 32, 64);
@@ -14,14 +13,12 @@ namespace VampireSpawn.Game
         // Texture of size × size; hotspot from the top-left, as Cursor.SetCursor wants it.
         public static (Texture2D tex, Vector2Int hot) Make(ArtCatalog art, int size)
         {
-            var src = art.Ui(Sprite);
-            if (src == null) return (null, Vector2Int.zero);
+            var t = art.cursor;
+            if (t == null) return (null, Vector2Int.zero);
             int r = Mathf.Max(1, Mathf.RoundToInt(OutlinePx * size / BasePx)), n = size - 2 * r;
-            var t = src.texture;
-            var uv = src.textureRect;
             var rt = RenderTexture.GetTemporary(n, n, 0, RenderTextureFormat.ARGB32);
-            // The Synty texture is not readable; a blit + ReadPixels gets its alpha at the wanted size.
-            Graphics.Blit(t, rt, new Vector2(uv.width / t.width, uv.height / t.height), new Vector2(uv.x / t.width, uv.y / t.height));
+            // A blit + ReadPixels gets the alpha at the wanted size, readable source or not.
+            Graphics.Blit(t, rt);
             var read = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var was = RenderTexture.active;
             RenderTexture.active = rt;

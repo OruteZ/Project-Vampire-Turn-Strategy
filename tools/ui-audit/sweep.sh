@@ -69,7 +69,7 @@ declare -A SCREENS=(
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
 # A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([1b-menu-load]="Slots " [2h-camp-reset]="buy-box" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto "[8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
+declare -A EXPECT=([1b-menu-load]="Slots " [2h-camp-reset]="buy-box" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
