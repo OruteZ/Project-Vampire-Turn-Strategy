@@ -101,12 +101,10 @@
                 <ui:VisualElement name="buy-cancel" class="btn normal dialog-cancel">
                     <ui:VisualElement class="btn-frame" picking-mode="Ignore" />
                     <ui:Label class="btn-text" picking-mode="Ignore" />
-                    <ui:Label class="key" text="Esc" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement name="buy-ok" class="btn primary dialog-ok">
                     <ui:VisualElement class="btn-frame" picking-mode="Ignore" />
                     <ui:Label class="btn-text" picking-mode="Ignore" />
-                    <ui:Label class="key" text="Enter" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

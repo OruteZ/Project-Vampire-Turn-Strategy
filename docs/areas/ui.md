@@ -7,6 +7,7 @@
 - 저장 자리(#177): `Game/CampaignStore.cs` 의 `SaveSlots`(자리 0 = F5 `quicksave.json`, 1~8 = `save<n>.json`, 9~18 = `auto1.json`(가장 최근)~`auto10.json`, `WriteAuto` 가 밀어 씀, 쓰는 때는 `BattleFlow.OnBattleChanged` 의 재생이 끝난 아군 턴)와 `SlotFile`(줄 값 + 판). 창 줄은 `Screens/SaveRows.cs` 순수 함수(시험 `SaveRowsTests`), 창은 `Screens/SaveWindowView.cs`(`SlotPicker`). 다른 장 저장은 `App.GoBattle(Battle, Message)` → `BattleFlow.Start` 가 `App.TakeResume`
 - UI 스프라이트: `ArtCatalog.ui`, 장식 프리팹: `ArtCatalog.uiPrefabs` (이름으로 찾는다). 새 스프라이트는 이 배열에 더하고 `node tools/assets/scan.mjs`
 - 아트: Assets/Synty/InterfaceDarkFantasyMenus, Assets/Synty/InterfaceDarkFantasyHUD, Assets/Synty/InterfaceCore (분류는 art-assets.md)
+- 튜토리얼 예시 영상 녹화: `tools/guide/record.sh`, `Scripts/Editor/Storyboard.cs`·`HowtoRecorder.cs`, 기록 docs/dev/howto-clips.md
 - 화면 검사: `tools/ui-audit/sweep.sh`, `Scripts/Editor/UiAudit.cs`, 기록 docs/dev/ui-audit.md. 화면 밝기는 `tools/ui-audit/luma.py`(평균·p90·R·G·B, `--box` 로 영역)
 
 ## SVG 그림
@@ -83,12 +84,14 @@
 | 고른 아군의 이동 칸에 커서를 올리면 걸어갈 길을 `ally` 실선으로 (ui-style.md 8-2, battle-hud.md 3-7 10) | 시험 중 | 2026-12-01 | #163 |
 | 사거리 2 이상인 아군을 고르면 사거리 칸 묶음을 붉은 흐르는 점선 윤곽으로. 근접 아군·적에는 없다 (ui-style.md 8-6 6) | 시험 중 | 2026-12-01 | #156 |
 | 병영(L3) 바탕은 유닛 스튜디오(뒷막·받침·두 빛, 끌어 돌려 봄) (upgrade.md 9) | 시험 중 | 2026-11-27 | #153 |
-| 튜토리얼은 맥락 안내(왼쪽 카드, 막지 않음) + 짧은 서장(캠페인 밖 전투 `intro`) (tutorial.md) | 시험 중 | 2026-12-01 | #164 |
+| 튜토리얼은 처음 겪는 순간마다 가운데 영상 안내 창(입력을 막고 처음 1.0초는 안 닫힘, 닫으면 본 것) + 닫은 뒤 왼쪽에 늘 보이는 안내 글 한 줄 + 짧은 서장(캠페인 밖 전투 `intro`). #164 의 왼쪽 카드를 바꿈 (tutorial.md) | 시험 중 | 2026-12-12 | #192 |
+| 튜토리얼 예시 영상은 녹화 도구가 콘티 표(`Editor/Storyboard.cs`)대로 진짜 전투 화면을 가상 마우스·키보드로 돌려 찍는다. VP8 864x486 30 fps 1.2M, 소리 없음, 되풀이 끝(0.6초 멈춤 + 0.2초 섞기)은 인코딩에서. 한국어로만 찍는다 (docs/dev/howto-clips.md) | 시험 중 | 2026-12-12 | #192 |
 | 1080p 보다 큰 화면에서 모든 화면 UI 를 최대 0.8 배(`ToolkitKit.Fit`), 전투 HUD 크기에도 곱한다. 아군 이동력은 "남은/최대" (ui-style.md 15-1, battle-hud.md 3) | 시험 중 | 2026-12-02 | #171 |
 | 전투 중 F5 빠른 저장·F8 빠른 불러오기(확인 없이, 판만) (battle-hud.md 6-4) | 시험 중 | 2026-12-08 | #177 |
 | 저장 자리 목록: 빠른 저장 1 + 번호 8 + 자동 10, 전투 메뉴·메인 메뉴에서. 진행 초기화가 저장도 지움 (battle-hud.md 6-5, main-menu.md 14) | 시험 중 | 2026-12-09 | #177 |
 | 보름달 게이지는 지름 224(전의 2배), 전투 행동 바 전체는 0.6 배 (battle-hud.md 2-1·3-4) | 시험 중 | 2026-12-11 | #189 |
 | 소리 크기는 0~100 슬라이더(5 단위), 설정 창은 전투 메뉴에서도 연다 (settings.md 4·7-3) | 시험 중 | 2026-12-11 | #187 |
+| 글만 있는 버튼(확인·취소·닫기·다음·출정·알겠다·전투 메뉴)에는 단축키 칸을 그리지 않고 글을 한가운데 둔다. 키는 그대로 듣는다. 아이콘 버튼의 칸은 남긴다 (ui-style.md 14-3 3, `ToolkitKit.Btn` 에 키 인자 없음) | 확정 후보 | 2026-12-13 | #192 |
 
 ## 맡길 때
 - 모델: 테마·스타일·화면 기획서와 방향 검토는 opus, 목업·화면 구현은 sonnet
@@ -118,8 +121,10 @@
 - 함정: 줄바꿈하는 Label 은 한 낱말이 칸보다 넓으면 낱말 안에서 끊는다("Reinforcement / s"). 이름이 들어가는 칸은 그 이름들의 가장 긴 낱말보다 넓게 잡는다. `flex-wrap: wrap` 줄 안에서 아이콘 옆 글이 접히게 하려면 둘을 줄바꿈 없는 묶음에 넣는다(`unit-title`): 그냥 두면 긴 글이 통째로 아이콘 아래 줄로 내려간다. 말줄임(`text-overflow: ellipsis`)은 스윕이 통과시키므로 잘려도 드러나지 않는다 (#153)
 - 함정: 고정 칸 안 목록(장 정보 칸 출전 병종처럼 개수가 장마다 다른 것)은 자리 수를 가장 많은 장에 맞춘다. 넘친 줄은 패널 틀 안이라 out-of-frame 에 안 걸리고 다음 칸(출정 버튼) 아래 깔린다. sweep 의 out-of-slot 이 칸 밖으로 넘친 것을 잡는다. 서로 다른 두 칸이 각자 제 자리 안에서 겹치는 것(#150 편성 패널 ↔ 장 제목)은 아직 못 잡는다 (#174, docs/dev/ui-audit.md)
 - 함정: `flex-wrap` 줄의 칸 폭 합이 부모 폭과 꼭 같으면(330+10 둘 = 680) 화면을 1 보다 작게 줄일 때(1280x720 등) 반올림으로 마지막 칸이 다음 줄로 밀린다. 1920 에서는 멀쩡해 눈에 안 띈다. 그리드 폭에 여유를 둔다(`.foe-grid`·`.unit-grid` 700, #174)
-- 함정: 전투를 여는 스윕 단계는 규칙 카드의 막이 보드 호버를 막으니 카드를 먼저 닫는다 (docs/dev/ui-audit.md, #150)
-- 함정: 에디터의 PlayerPrefs 는 같은 컴퓨터의 모든 작업 트리 에디터가 함께 쓴다. 전투를 열면 안내를 본 기록이 캠페인 저장에 남으니, 검증으로 캠페인 전투를 돌린 뒤에는 저장 문자열(`Campaign.SaveKey`)을 돌려놓는다 (#164)
+- 함정: 전투를 여는 스윕 단계는 규칙 카드의 막이 보드 호버를 막으니 카드를 먼저 닫는다. 튜토리얼 안내 창도 같은 막이라 스윕은 처음에 `HowtoWindow.HasClip` 을 꺼서 아예 뜨지 않게 한다 (docs/dev/ui-audit.md, #150, #192)
+- 함정: 에디터의 PlayerPrefs 는 같은 컴퓨터의 모든 작업 트리 에디터가 함께 쓴다. 전투에서 안내 창을 닫으면 본 기록(`howto:<id>`)이 캠페인 저장에 남으니, 검증으로 캠페인 전투를 돌린 뒤에는 저장 문자열(`Campaign.SaveKey`)을 돌려놓는다 (#164)
+- 함정: 튜토리얼 안내 창은 따로 둔 문서(`HowtoWindow`, 줌 1)라 전투 문서를 보는 `ToolkitKit.PointerOverUi(doc)` 가 창을 못 본다. 그래서 창이 떠 있는 동안의 입력 막기는 `BattleFlow.Frozen` 하나가 맡고, Game 의 `Keyboard.current`·`Mouse.current` 를 읽는 파일은 모두 이것을 본다(`InputGateTests` 가 지킨다). 창이 떠 있을 때 시작한 누름은 창이 먼저 닫혀도 보드 클릭이 되지 않는다(`BoardInput`) (#192)
+- 함정: 튜토리얼 영상은 `Assets/_Project/Resources/Howto/<순간 id>` 에 둔다(`Resources.Load<VideoClip>`). 없는 순간은 창이 뜨지 않고 본 기록도 남지 않는다. 디코딩 오류가 난 영상도 그 실행 동안 없는 것으로 친다 (tutorial.md 3-1 4, #192)
 - 함정: 단축키는 `KeyEdges.Pressed` 로 읽는다. 화면이 바뀔 때 이미 눌려 있던 키를 새 입력으로 치면, 원정 지도에서 Enter 로 출정한 그 누름이 전투 화면의 규칙 카드를 보이기도 전에 넘기고 본 카드로 저장한다. 처음 읽을 때 눌려 있던 키는 누름이 아니다 (#150)
 - 원정 지도는 Dark Fantasy 성당 데모의 노을빛과 붉은 거리 안개를 살린다. `World.unity` 의 `Dusk` 와 Camp 씬의 `World Map/Fill Light` 에서 조명을 조정한다. `Cathedral colour` 는 데모와 후처리 프로필을 공유한다. `CampaignMapView` 는 지도 카메라를 그릴 때만 그림자 거리를 늘리고 병영에서는 후처리를 끈다 (campaign-map.md 7).
 - `Expedition` 과 `Stronghold` 는 같은 좌표 공간을 쓴다. `CampaignMapView.ApplyFace` 가 선택한 면의 풍경과 클리어 화로만 켠다. 잠금 안개는 Camp 씬에 있고 색과 걷히는 속도는 `CampaignMapView` 에서 조정한다 (campaign-map.md 3·6-1).
@@ -134,3 +139,4 @@
 - 함정: UIDocument 는 OnEnable 에서 트리를 만든다. 꺼진 오브젝트에 붙이고 에셋을 넣은 뒤 켠다
 - 함정: 런타임 UI Toolkit 에는 tooltip 이 없다. `ToolkitKit.Tip` 으로 만든다
 - 함정: Synty INTERFACE uGUI 프리팹(Crest, Section_Break 등)은 그대로 못 넣는다. `ToolkitKit.Prefab` 이 그 Image 묶음(스프라이트·색·크기·위치·반전)을 읽어 VisualElement 로 다시 쌓는다
+- 함정: `Time.captureFramerate` 로 프레임 시계를 묶어도 `Time.unscaledDeltaTime` 은 실제 시간을 따른다(192-1 측정). 전투 카메라·배너·Fx 가 이 시계라서 예시 영상 녹화는 프레임마다 실제 33 ms 안에 끝내고 `targetFrameRate` 도 30 으로 둔다. 프레임 안에서 PNG 를 만들면(21 ms 넘게) 영상 속 카메라가 빨라진다 (docs/dev/howto-clips.md, #192)

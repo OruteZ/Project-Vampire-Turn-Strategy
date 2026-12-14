@@ -79,6 +79,7 @@
 - 함정: MonoBehaviour 에 `Reset()` 이름의 메서드를 만들지 않는다. 에디터에서 `AddComponent` 때 Unity 가 불러 필드가 비어 있는 채 실행된다 (`BattleCamera.Snap`).
 - 함정: 승패는 `Battle.Outcome()` 한 곳에서만 정한다. `Vampire == null` 을 "전투가 끝났다" 로 쓰지 않는다(목표가 보스가 아닐 수 있다). 새 목표는 docs/dev/battle-goals.md 순서대로
 - 함정: 전투 카메라의 멈춤·느린 화면은 `Time.timeScale` 을 쓴다(`BattleCamera`). 재생 대기를 새로 만들 때 `WaitForSeconds`(게임 시간)를 써야 멈춤에 같이 멈춘다. 카메라 쪽 타이머는 실제 시간(`unscaledTime`)이다.
+- 함정: 전투 카메라 자리는 `BattleCamera` 가 Cinemachine 바탕 샷(`Base Shot`)에 쓰고, 카메라에 붙인 `CinemachineBrain`(ManualUpdate)이 그 샷과 흡혈 샷을 섞어 카메라에 옮긴다. 카메라 transform 을 직접 옮기는 새 코드는 다음 프레임에 덮인다. 흔들림만 브레인 뒤에 카메라에 더한다 (#188)
 - 함정: `BattleLight` 는 재생 중일 때만 씬 조명을 잡는다. 편집 모드 시험에서 `BattleView.Begin` 이 열린 씬의 방향광을 바꾸면 안 된다 (#150)
 - 함정: `SidekickRecipeTests` 의 "not baked" 둘은 굽기 결과물(`Assets/_Generated`, gitignore)이 없으면 실패한다. 새 작업 트리에서는 굽기 전까지 늘 실패한다 (2026-11-27 dev 메인 트리에도 없었다)
 - 함정: 흡혈 표적(`Battle.EatTarget`)은 적 페이즈의 뱀파이어 차례에 찍힌다(`MarkPrey`). 아군 턴에 표적을 고르던 코드는 없다. `MoonNext()` 는 "다음 적 턴에 뱀파이어가 찍거나 문다" 이고, 표적이 찍힌 뒤에는 달이 내려가도 참이다(#175).

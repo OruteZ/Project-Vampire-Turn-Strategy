@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="Howto.uss" />
+    <ui:VisualElement name="howto" class="howto" picking-mode="Ignore">
+        <ui:VisualElement name="veil" class="howto-veil">
+            <ui:VisualElement name="window" class="window howto-window" picking-mode="Ignore">
+                <ui:VisualElement name="video" class="howto-video" picking-mode="Ignore" />
+                <ui:Label name="title" class="howto-title display" picking-mode="Ignore" />
+                <ui:VisualElement name="break" class="howto-break" picking-mode="Ignore" />
+                <ui:VisualElement name="lines" class="howto-lines" picking-mode="Ignore" />
+                <ui:VisualElement name="ok" class="howto-ok" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

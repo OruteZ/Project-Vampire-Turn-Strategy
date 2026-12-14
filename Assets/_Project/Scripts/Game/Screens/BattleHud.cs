@@ -28,9 +28,9 @@ namespace VampireSpawn.Game.Screens
         public BattleScreen.RuleCard Card;
         public string CardCount;
         public bool CardLast;
-        // docs/ui/tutorial.md 2: the guide on show and the cell it rings, or null.
-        public DetailModel.State Guide;
-        public Hex? GuideAt;
+        // docs/ui/tutorial.md 4: the guide line on show and the cell it rings, or null.
+        public Moment Line;
+        public Hex? Ring;
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
         public int? EatTarget;
@@ -84,7 +84,7 @@ namespace VampireSpawn.Game.Screens
 
         VisualElement Btn(VisualElement parent, string label, Action click, BtnKind kind, bool enabled = true, string tipText = null, string classes = null)
         {
-            var b = ToolkitKit.Btn(parent, art, label, kind, null, click, enabled);
+            var b = ToolkitKit.Btn(parent, art, label, kind, click, enabled);
             if (classes != null) foreach (var c in classes.Split(' ')) b.AddToClassList(c);
             if (tipText != null) Tip(b, tipText, 0);
             return b;
@@ -124,7 +124,6 @@ namespace VampireSpawn.Game.Screens
             if (st.SettingsOpen) SettingsToolkit.Build(root, art, tip, a.CloseSettings, a.SettingsChanged);
             if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, a.PressSlot, a.CloseSlots);
             if (st.Asking != Ask.None) AskPopup(root, b, st, a);
-            if (st.Guide != null) GuideCard(root, st, a);
             if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);
         }
@@ -153,7 +152,7 @@ namespace VampireSpawn.Game.Screens
             tiles.Clear();
             waveMarks.Clear();
             WaveBadges(headLayer, s.Battle, st);
-            if (st.GuideAt is Hex ring)
+            if (st.Ring is Hex ring)
             {
                 var e = E(headLayer, "guide-ring");
                 e.schedule.Execute(() => e.style.scale = new Scale(Vector3.one * (2f - Fx.PulseK()))).Every(16);
@@ -308,10 +307,9 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 6-3 (#154): one menu button in the corner; rules, restart and leave sit in its window.
         void Corner(VisualElement root, Battle b, HudState st, BattleActions a)
         {
-            var menu = ToolkitKit.Btn(E(root, "corner"), art, Loc.T("battle.menu"), BtnKind.Normal, "Esc", a.ToggleMenu);
+            var menu = ToolkitKit.Btn(E(root, "corner"), art, Loc.T("battle.menu"), BtnKind.Normal, a.ToggleMenu);
             menu.AddToClassList("menu-btn");
             menu.EnableInClassList("on", st.MenuOpen);
-            KeepClearOfKey(menu, "Esc");
         }
 
         void MenuPopup(VisualElement root, Battle b, HudState st, BattleActions a)
@@ -345,8 +343,7 @@ namespace VampireSpawn.Game.Screens
             }
             Row(Kit.Icon.Settings, Loc.T("settings.open"), a.OpenSettings);
             Row(Kit.Icon.Home, LeaveText(b, st), a.Leave, !st.EnemyPlaying);
-            var close = ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, "Esc", a.ToggleMenu);
-            KeepClearOfKey(close, "Esc");
+            ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, a.ToggleMenu);
         }
 
         static bool Intro(Battle b, HudState st) => !st.Demo && b.Stage.Id == Guide.Intro;
@@ -382,12 +379,10 @@ namespace VampireSpawn.Game.Screens
             L(p, t.Title, "ask-name display");
             L(p, t.Ask, "ask-ask");
             if (t.Warn != null) L(p, t.Warn, "ask-warn");
-            var no = ToolkitKit.Btn(p, art, Loc.T("camp.cancel"), BtnKind.Normal, "Esc", a.CancelAsk);
+            var no = ToolkitKit.Btn(p, art, Loc.T("camp.cancel"), BtnKind.Normal, a.CancelAsk);
             no.AddToClassList("ask-cancel");
-            KeepClearOfKey(no, "Esc");
-            var ok = ToolkitKit.Btn(p, art, t.Ok, BtnKind.Danger, "Enter", a.ConfirmAsk);
+            var ok = ToolkitKit.Btn(p, art, t.Ok, BtnKind.Danger, a.ConfirmAsk);
             ok.AddToClassList("ask-ok");
-            KeepClearOfKey(ok, "Enter");
         }
 
         void RulesPopup(VisualElement root, BattleActions a)
@@ -424,24 +419,7 @@ namespace VampireSpawn.Game.Screens
             Icon(E(p, "card-icon"), string.IsNullOrEmpty(look) || art.Ui(look) == null ? Kit.Icon.Skulls : look, c.Color);
             L(p, c.Name, "card-name display");
             L(p, c.Line, "card-line");
-            var next = ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal, "Space");
-            KeepClearOfKey(next, "Space");
-        }
-
-        // docs/ui/tutorial.md 2: one term row beside the board; it never blocks play and any click on it closes it.
-        void GuideCard(VisualElement root, HudState st, BattleActions a)
-        {
-            var g = st.Guide;
-            var p = E(root, "box guide", true);
-            p.name = "Guide " + g.Id;
-            Frame(p, art, Ui.Candle);
-            var row = E(p, "rules-term tile-term row");
-            Icon(row, g.Icon, g.Color, "icon rules-term-icon");
-            var text = E(row, "rules-term-text");
-            L(text, g.Name, "rules-term-name", g.Color);
-            L(text, g.Desc, "rules-term-desc");
-            L(row, "\u2715", "guide-x");
-            Click(p, a.CloseGuide);
+            ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal);
         }
 
         // ---------- deploy (battle-hud.md 2) ----------
@@ -462,8 +440,14 @@ namespace VampireSpawn.Game.Screens
             if (b.SilverCap > 0) Value(res, Kit.Icon.Silver, b.Used(t => t.Silver) + "/" + b.SilverCap, Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
             Value(res, Kit.Icon.Flag, b.Allies.Count().ToString(), Ui.Steel, Ui.Bone, Loc.T("battle.deployed"));
 
-            // battle-hud.md 2-2 2: the panel keeps its content height from the bottom; only the list scrolls once it reaches the title.
-            var roster = E(E(root, "roster-room col"), "box roster col", true);
+            // battle-hud.md 2-2 2: the panel keeps its content height from the bottom; only the list scrolls once it reaches the title, or the guide line (tutorial.md 4-3).
+            var room = E(root, st.Line != null ? "roster-room col lined" : "roster-room col");
+            if (st.Line != null)
+            {
+                HowtoLine(room, st, a);
+                E(room, "roster-gap");
+            }
+            var roster = E(room, "box roster col", true);
             Frame(roster, art, Ui.Steel);
             L(roster, Loc.T("battle.formation"), "box-title display");
             var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
@@ -594,6 +578,7 @@ namespace VampireSpawn.Game.Screens
         VisualElement RosterRow(VisualElement parent, UnitType t, string k, bool on, bool can, IEnumerable<string> upgrades, Action pick)
         {
             var row = E(parent, "roster-row row", true);
+            row.name = "Roster " + k;
             Frame(row, art, on ? Ui.Steel : Ui.Line);
             row.Q(className: "panel-frame").AddToClassList("thin");
             Icon(row, art.Icon(k), on ? Ui.Steel : Ui.Muted, "icon roster-icon");
@@ -628,6 +613,17 @@ namespace VampireSpawn.Game.Screens
             return row;
         }
 
+        // docs/ui/tutorial.md 4: the closed window's one line; a click opens that window again.
+        void HowtoLine(VisualElement parent, HudState st, BattleActions a)
+        {
+            var line = E(parent, "howto-line card row", true);
+            line.name = "Line " + st.Line.Id;
+            E(line, "howto-replay");
+            Rich(line, HowtoWindow.Text(st.Line, "now"), "howto-now card");
+            Click(line, a.ReopenHowto);
+            Tip(line, Loc.T("howto.again"), 500);
+        }
+
         // battle-hud.md 3-9 (#154). AllMinions can only be judged at the end, so it never shows as missed.
         void GoalBox(VisualElement root, Battle b)
         {
@@ -658,7 +654,9 @@ namespace VampireSpawn.Game.Screens
             L(alt, "Alt", st.Alt ? "alt-key on" : "alt-key");
             Icon(alt, Kit.Icon.Mov, st.Alt ? Ui.Blood : Ui.Muted, "icon alt-icon");
             Tip(alt, Loc.T("hud.altTip"), 200);
-            GoalBox(root, b);
+            var goal = E(root, "goal-col col");
+            GoalBox(goal, b);
+            if (st.Line != null) HowtoLine(goal, st, a);
             Log(root, b, st, a);
         }
 

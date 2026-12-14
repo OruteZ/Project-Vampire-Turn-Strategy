@@ -13,11 +13,12 @@ namespace VampireSpawn.Game
             public readonly Spread Spread;
             public readonly float Radius, Speed, Life, Size, Gravity, EndSize;
             public readonly Color Color;
-            public readonly bool Puff;
+            public readonly bool Puff, Gather;
 
-            public Burst(int count, Spread spread, float radius, float speed, float life, float size, float gravity, Color color, bool puff, float endSize = -1f)
+            // gather: every particle starts on the sphere's surface with exactly this speed and life (a negative speed flies inward).
+            public Burst(int count, Spread spread, float radius, float speed, float life, float size, float gravity, Color color, bool puff, float endSize = -1f, bool gather = false)
             {
-                Count = count; Spread = spread; Radius = radius; Speed = speed; Life = life; Size = size; Gravity = gravity; Color = color; Puff = puff;
+                Count = count; Spread = spread; Radius = radius; Speed = speed; Life = life; Size = size; Gravity = gravity; Color = color; Puff = puff; Gather = gather;
                 EndSize = endSize >= 0f ? endSize : puff ? 1.5f : 0f;
             }
         }
@@ -69,71 +70,22 @@ namespace VampireSpawn.Game
             if (bats != null) Play(Bats, feet + Vector3.up * 0.5f, bats);
         }
 
-        // vfx.md 4: the bats' dark grey sheet with a little red (vampire = dark red).
+        // vfx.md 4: the bats' dark grey sheet with a little red (vampire = dark red); the prefab flaps by cycles over its 20 s lifetime, so a short burst needs a fixed rate.
         static readonly Color BatTint = new Color(1f, 0.6f, 0.6f);
-        const int SwarmCount = 12;
-        const float SwarmRadius = 0.35f, SwarmSpin = 4f, FlapFps = 16f;
+        const float FlapFps = 16f, GatherRadius = 1.2f, BatSize = 0.45f;
+        static readonly Burst Scatter = new Burst(10, Spread.Up, 0.3f, 2.5f, 1.4f, BatSize, -0.2f, BatTint, false, 1f);
 
-        // vfx.md 4: a flock in its own space that the caller carries along the flight and destroys on landing.
-        public static Transform Swarm(Vector3 at, GameObject bats, Transform parent)
+        // vfx.md 4 사라짐: smoke and bats scattering upward from the body.
+        public static void BatsOut(Vector3 body, GameObject bats)
         {
-            var go = bats != null ? Object.Instantiate(bats) : new GameObject("Bats");
-            go.transform.SetParent(parent, false);
-            go.transform.SetPositionAndRotation(at, Quaternion.identity);
-            if (!go.TryGetComponent<ParticleSystem>(out var ps)) return go.transform;
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            Play(Smoke, body);
+            if (bats != null) Play(Scatter, body, bats);
+        }
 
-            var main = ps.main;
-            main.loop = false;
-            main.prewarm = false;
-            main.duration = 0.1f;
-            main.startDelay = 0f;
-            main.startLifetime = 60f;
-            main.startSpeed = 0f;
-            main.startSize3D = false;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.45f);
-            main.startColor = BatTint;
-            main.gravityModifier = 0f;
-            main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-            main.maxParticles = SwarmCount;
-            main.stopAction = ParticleSystemStopAction.None;
-            ps.useAutoRandomSeed = false;
-            ps.randomSeed = 7;
-
-            var emission = ps.emission;
-            emission.enabled = true;
-            emission.rateOverTime = 0f;
-            emission.rateOverDistance = 0f;
-            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)SwarmCount) });
-
-            var shape = ps.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = SwarmRadius;
-            shape.position = Vector3.zero;
-            shape.rotation = Vector3.zero;
-            shape.scale = Vector3.one;
-
-            // The prefab flaps by cycles over its 20 s lifetime; a fixed rate keeps the flap speed whatever the lifetime.
-            var flap = ps.textureSheetAnimation;
-            flap.timeMode = ParticleSystemAnimationTimeMode.FPS;
-            flap.fps = FlapFps;
-
-            var velocity = ps.velocityOverLifetime;
-            velocity.enabled = true;
-            velocity.space = ParticleSystemSimulationSpace.Local;
-            velocity.x = velocity.y = velocity.z = new ParticleSystem.MinMaxCurve(0f);
-            velocity.orbitalX = velocity.orbitalZ = new ParticleSystem.MinMaxCurve(0f);
-            velocity.orbitalY = new ParticleSystem.MinMaxCurve(SwarmSpin);
-            var fade = ps.colorOverLifetime;
-            fade.enabled = false;
-            var size = ps.sizeOverLifetime;
-            size.enabled = false;
-            var noise = ps.noise;
-            noise.enabled = false;
-            ps.Play(true);
-            return go.transform;
+        // vfx.md 4 나타남: bats from a ball around the body that all reach its centre in seconds.
+        public static void BatsIn(Vector3 body, GameObject bats, float seconds)
+        {
+            if (bats != null && seconds > 0f) Play(new Burst(10, Spread.Ball, GatherRadius, -GatherRadius / seconds, seconds, BatSize, 0f, BatTint, false, 0f, true), body, bats);
         }
 
         static Material material;
@@ -152,8 +104,8 @@ namespace VampireSpawn.Game
             main.prewarm = false;
             main.duration = 0.1f;
             main.startDelay = 0f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(b.Life * 0.7f, b.Life);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(b.Speed * 0.5f, b.Speed);
+            main.startLifetime = b.Gather ? new ParticleSystem.MinMaxCurve(b.Life) : new ParticleSystem.MinMaxCurve(b.Life * 0.7f, b.Life);
+            main.startSpeed = b.Gather ? new ParticleSystem.MinMaxCurve(b.Speed) : new ParticleSystem.MinMaxCurve(b.Speed * 0.5f, b.Speed);
             main.startSize3D = false;
             main.startSize = new ParticleSystem.MinMaxCurve(b.Size * 0.7f, b.Size);
             main.startColor = b.Color;
@@ -182,6 +134,13 @@ namespace VampireSpawn.Game
                 case Spread.Up: shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 30f; shape.rotation = new Vector3(-90f, 0f, 0f); break;
                 default: shape.shapeType = ParticleSystemShapeType.Circle; shape.rotation = new Vector3(90f, 0f, 0f); break;
             }
+            if (b.Gather)
+            {
+                shape.radiusThickness = shape.randomDirectionAmount = shape.sphericalDirectionAmount = 0f;
+                // The bat prefab collides with the world, which would stop some short of the centre.
+                var hit = ps.collision;
+                hit.enabled = false;
+            }
 
             var fade = ps.colorOverLifetime;
             fade.enabled = true;
@@ -196,7 +155,13 @@ namespace VampireSpawn.Game
             var noise = ps.noise;
             noise.enabled = false;
 
-            if (prefab == null)
+            if (prefab != null)
+            {
+                var flap = ps.textureSheetAnimation;
+                flap.timeMode = ParticleSystemAnimationTimeMode.FPS;
+                flap.fps = FlapFps;
+            }
+            else
             {
                 main.startRotation3D = true;
                 main.startRotationX = main.startRotationY = main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);

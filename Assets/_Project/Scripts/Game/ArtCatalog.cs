@@ -73,6 +73,7 @@ namespace VampireSpawn.Game
         [Tooltip("장 선택 (docs/ui/stage-select.md)")] public UnityEngine.UIElements.VisualTreeAsset campDocument;
         [Tooltip("전투 화면 (docs/ui/battle-hud.md)")] public UnityEngine.UIElements.VisualTreeAsset battleDocument;
         [Tooltip("유닛 상세 창 (docs/ui/unit-detail.md)")] public UnityEngine.UIElements.VisualTreeAsset detailDocument;
+        [Tooltip("튜토리얼 안내 창 (docs/ui/tutorial.md 3)")] public UnityEngine.UIElements.VisualTreeAsset howtoDocument;
 
         public Sprite Ui(string name) => System.Array.Find(ui ?? System.Array.Empty<Sprite>(), s => s != null && s.name == name);
 

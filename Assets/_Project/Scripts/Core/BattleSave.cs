@@ -19,6 +19,7 @@ namespace VampireSpawn.Core
     {
         string[] savedFormation;
         readonly List<string> orders = new List<string>();
+        public IReadOnlyList<string> Orders => orders;
 
         CommandResult Kept(params object[] parts)
         {

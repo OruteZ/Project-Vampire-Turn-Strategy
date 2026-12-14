@@ -98,8 +98,8 @@ y 는 칸 위 끝에서, x 는 칸 왼쪽 끝에서 잰 px. 안쪽 여백 40 (#1
 | 묻는 말 | y 72, 가운데 | 416×24 | `camp.buyAsk` "구매하시겠습니까?" `body` `text.2` |
 | **경고** | y 104, 가운데 | 416×40 | `camp.buyWarn` (병종 이름) `small` `enemy`, 두 줄까지 줄바꿈 |
 | 가격 | y 152, 가운데 | 높이 32 | 금화 아이콘 + 가격 `num.2` `light` (아이콘 수치) |
-| 취소 | x 48, y 196 | 180×44 | `btn.normal` `camp.cancel` "취소", 단축키 칸 "Esc" |
-| 구매 | x 252, y 196 | 180×44 | `btn.primary` `camp.buy` "구매", 단축키 칸 "Enter" |
+| 취소 | x 48, y 196 | 180×44 | `btn.normal` `camp.cancel` "취소", 키 Esc (단축키 칸 없음) |
+| 구매 | x 252, y 196 | 180×44 | `btn.primary` `camp.buy` "구매", 키 Enter (단축키 칸 없음) |
 
 ### 7. 진행 초기화
 

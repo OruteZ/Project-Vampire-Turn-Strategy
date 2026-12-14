@@ -99,8 +99,7 @@ namespace VampireSpawn.Game.Screens
             }
             var foot = E(box, "save-foot");
             L(foot, p.Note ?? "", "save-note");
-            var done = Btn(foot, art, Loc.T("settings.close"), BtnKind.Ghost, "Esc", close);
-            KeepClearOfKey(done, "Esc");
+            Btn(foot, art, Loc.T("settings.close"), BtnKind.Ghost, close);
             UseFonts(veil);
         }
     }
