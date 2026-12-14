@@ -8,6 +8,7 @@ description: How Unity Editor checks are handed to the one 확인 담당 (verify
 사용자 결정 2026-12-02: Unity 에디터 확인은 "에디터 UI 스윕 확인" 세션 하나가 맡고, 다른 세션은 요청서를 넣고 결과와 증명 스크린샷을 받는다. 기획: `docs/_temp/verify-desk/index.html`.
 
 - 큐·증거 자리: 메인 트리 `verify-artifacts/_desk/` (git 밖). 모든 트리에서 같은 절대경로로 쓴다
+- 이 규칙은 메인 트리에 `verify-artifacts/_desk/` 폴더가 있는 컴퓨터에만 있다. 없으면(팀원 컴퓨터) 요청서 없이 각 세션이 verify-unity 로 직접 돌리고, vu.sh 슬롯(최대 2)만 지킨다 (사용자 결정 2026-12-14)
 - 훅이 `_desk/OWNER` 의 담당 세션 말고는 에디터 명령(`vu.sh`, `sweep.sh`, `unity ... command`, 에디터를 쓰는 tools 스크립트)을 막는다. `OWNER` 가 없으면 아무 세션도 못 쓴다: 직접 켜거나 스스로 `desk-claim` 하지 않고 요청서를 써 둔 채 사용자에게 알린다 (사용자 결정 2026-12-11). 내가 띄운 에디터를 끄는 `vu.sh close`·`cleanup` 과 매일 빌드(`tools/build/build.sh`)는 막지 않는다
 - 퀄리티 판단(보기 좋은가)은 여전히 사용자 몫이다. 담당은 "돌아가는가"의 증명까지 낸다 (topic-issue 4절)
 

@@ -3,7 +3,7 @@
 사용자에게 하는 답변·보고·질문은 모두 한국어로 쓴다 (사용자가 다른 언어로 물어도).
 
 ## 규칙이 있는 곳
-- 강제 규칙은 훅(`.claude/hooks/guard.mjs`)이 막는다. 막히면 안내를 따르고 우회하지 않는다. 미리 알 것: 에디터·batchmode 는 vu.sh 슬롯(최대 2)으로만, 에디터 명령은 확인 담당 세션만(verify-desk), Unity MCP 금지, 씬·에셋 YAML·`docs/design/` 은 직접 쓰지 않는다
+- 강제 규칙은 훅(`.claude/hooks/guard.mjs`)이 막는다. 막히면 안내를 따르고 우회하지 않는다. 미리 알 것: 에디터·batchmode 는 vu.sh 슬롯(최대 2)으로만, 에디터 명령은 확인 담당 세션만(verify-desk, `verify-artifacts/_desk/` 가 있는 컴퓨터만), Unity MCP 금지, 씬·에셋 YAML·`docs/design/` 은 직접 쓰지 않는다
 - 세션 시작 점검은 SessionStart 훅이 넣어 준다. 사용자 대기 주제는 첫 보고에 알린다
 - 절차는 스킬. 일을 시작할 때 맞는 스킬을 먼저 읽는다 (모든 작업 topic-issue, 게임 기능 design-flow)
 - 코드 구조는 `docs/dev/architecture.md`, 분야 지식·결정·함정은 `docs/areas/<분야>.md`
