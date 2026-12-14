@@ -296,7 +296,7 @@ namespace VampireSpawn.Game.Screens
             L(btn, "Space", "end-key");
             Click(btn, a.Primary, enabled);
             if (st.Deploying(b) && !enabled) Tip(btn, Loc.T("hud.needAlly"), 0);
-            var left = b.Phase == Phase.Player && !st.EnemyPlaying ? b.Allies.Count(u => !u.Acted) : 0;
+            var left = b.Phase == Phase.Player && !st.EnemyPlaying ? b.AlliesToAct : 0;
             if (left <= 0) return;
             var deploying = st.Deploying(b);
             var badge = E(btn, deploying ? "end-badge small" : "end-badge", true);

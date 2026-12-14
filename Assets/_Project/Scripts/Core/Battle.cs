@@ -228,6 +228,8 @@ namespace VampireSpawn.Core
 
         // The allies the player placed; the escort is not one of them (docs/systems/goals.md 1-2).
         public IEnumerable<Unit> Allies => units.Where(u => u.Role == Role.Ally);
+        // The end-turn ring's number (battle-hud.md 3-6) and the end guide's cue (tutorial.md 2).
+        public int AlliesToAct => Allies.Count(u => !u.Acted);
         public Unit Escort => units.FirstOrDefault(u => u.Role == Role.Escort);
         public IEnumerable<Unit> Enemies => units.Where(u => u.Side == Side.Enemy);
         public Unit Vampire => units.FirstOrDefault(u => u.Role == Role.Vampire);
