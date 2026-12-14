@@ -74,7 +74,7 @@ namespace VampireSpawn.Game
             if (found.Length == 0) return;
             art = found[0];
             applied = 0;
-            var go = new GameObject("Game Cursor") { hideFlags = HideFlags.HideAndDontSave };
+            var go = new GameObject("Game Cursor");
             Object.DontDestroyOnLoad(go);
             go.AddComponent<Watch>();
         }
