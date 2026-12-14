@@ -19,7 +19,7 @@ WAVE='System.Func<VampireSpawn.Core.Stage, VampireSpawn.Core.Placement, int> W =
 # Rule cards (docs/ui/rule-cards.md): 2z shows them longest line first on stage 1's deploy, and 3-deploy closes them without marking them seen.
 CARDS='var LONGEST = System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.SelectMany(System.Linq.Enumerable.Range(0, VampireSpawn.Core.Campaign.Stages.Length), VampireSpawn.Core.Campaign.NewRules), id => VampireSpawn.Game.Screens.BattleScreen.Card(id).Line.Length);'
 # Tutorial (docs/ui/tutorial.md 9): no window opens by itself in the sweep (HowtoWindow.HasClip is off for the whole run); 8f shows the window whose longest numbered line
-# is longest in the sweep's language, 8g the longest guide line under the goal box, then on a deploy with all 14 unit types so the roster runs up to the line.
+# is longest in the sweep's language (8f2: as the first of two pages, with the next button and the page count), 8g the longest guide line under the goal box, then on a deploy with all 14 unit types so the roster runs up to the line.
 HOWTO='System.Func<VampireSpawn.Core.Moment, string, int> HL = (m, part) => VampireSpawn.Game.Screens.HowtoWindow.Text(m, part).Length; var LONGWIN = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.All, m => System.Math.Max(HL(m, "1"), System.Math.Max(HL(m, "2"), HL(m, "3"))))).Id; var LONGNOW = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.All, m => HL(m, "now"))).Id;'
 # Save windows (battle-hud.md 6-5, main-menu.md 14): every slot holds the stage with the longest "label · title" in the sweep's language,
 # written to a scratch folder so the player's own saves stay untouched; the folder goes back before the sweep stops.
@@ -57,7 +57,8 @@ declare -A SCREENS=(
   [8c-enemy]="$BF var u = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Where(bf.input.Session.Battle.Units, x => x.Side == VampireSpawn.Core.Side.Enemy), x => x.Stance == VampireSpawn.Core.Stance.Guard ? 1 : 0)); return VampireSpawn.Editor.UiAudit.HexOnScreen(u.Pos.Col, u.Pos.Row);"
   [8d-detail-enemy]="$BF var b = bf.input.Session.Battle; bf.ShowDetail((b.Vampire ?? System.Linq.Enumerable.First(b.Enemies)).Id); return 1;"
   [8e-tile]="$BF ((VampireSpawn.Game.Screens.UnitDetail)T.GetField(\"detail\",F).GetValue(bf)).Close(); var b = bf.input.Session.Battle; var L = System.Linq.Enumerable.Where(b.Board.Cells, c => b.UnitAt(c) == null && b.CorpseAt(c) == null && !System.Linq.Enumerable.Any(b.Pending, p => p.Col == c.Col && p.Row == c.Row) && !System.Linq.Enumerable.Any(b.Upcoming, r => System.Linq.Enumerable.Contains(r.Hexes, c))); var h = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(L, c => System.Linq.Enumerable.Sum(VampireSpawn.Game.Screens.BattleScreen.TileTerms(b, c), t => t.Name.Length + t.Desc.Length))); return VampireSpawn.Editor.UiAudit.HexOnScreen(h.Col, h.Row);"
-  [8f-guide]="$BF $HOWTO bf.ShowHowto(LONGWIN, null); return 1;"
+  [8f-guide]="$BF $HOWTO bf.ShowHowto(new[] { LONGWIN }, null); return 1;"
+  [8f2-guide-pages]="$BF $HOWTO bf.ShowHowto(new[] { LONGWIN, LONGNOW }, null); return 1;"
   [8g-guide-now]="$BF $HOWTO bf.ShowHowto(null, LONGNOW); return 1;"
   [8g-guide-now-deploy]="$BF $HOWTO var all = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(VampireSpawn.Core.GameData.Types, t => t.Key)); var b = bf == null ? null : bf.input.Session.Battle; if (b == null || b.Phase != VampireSpawn.Core.Phase.Deploy || b.Kinds.Length != all.Length) { VampireSpawn.Game.Screens.App.GoBattle(new VampireSpawn.Core.Battle(VampireSpawn.Core.Campaign.Stages[0], null, null, all), default(VampireSpawn.Core.Message)); return 1; } bf.ShowHowto(null, LONGNOW); return 1;"
   [7-over]="$BF T.GetField(\"logOpen\",F).SetValue(bf,false); T.GetMethod(\"Finish\",F).Invoke(bf,null); return 1;"
@@ -68,7 +69,7 @@ declare -A SCREENS=(
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
 # A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([1b-menu-load]="Slots " [2h-camp-reset]="buy-box" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
+declare -A EXPECT=([1b-menu-load]="Slots " [2h-camp-reset]="buy-box" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto "[8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
