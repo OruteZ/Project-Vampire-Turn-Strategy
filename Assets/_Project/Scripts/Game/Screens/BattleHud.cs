@@ -1169,7 +1169,7 @@ namespace VampireSpawn.Game.Screens
                 {
                     var k = Mathf.Clamp01((Time.unscaledTime - t0 - LineAt / 1000f) / (countMs / 1000f));
                     gold.text = Mathf.RoundToInt(total * (1f - Mathf.Pow(1f - k, 3f))).ToString();
-                }).StartingIn(LineAt).Every(16).ForDuration(countMs));
+                }).StartingIn(LineAt).Every(16).ForDuration(LineAt + countMs)); // ForDuration counts from scheduling, not from the first run
                 At(LineAt + countMs, () => { gold.text = total.ToString(); Fx.Flash(gold); Sound.Play(x => x.purchase); });
             }
             At(LineAt + countMs + 300, () => { tail.RemoveFromClassList("enter"); playing = false; });

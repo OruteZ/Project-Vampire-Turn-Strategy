@@ -339,7 +339,7 @@
 .over-title { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 140px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; transition-property: scale, opacity; transition-duration: 0.25s; transition-timing-function: ease-out-back; }
 .over-title.enter { scale: 1.4 1.4; opacity: 0; }
 .over-title.up { top: 14%; scale: 0.52 0.52; transition-property: top, scale; transition-duration: 0.4s; transition-timing-function: ease-in-out-cubic; }
-.over-box { top: 57%; width: 1040px; padding: 36px 48px; transition-property: opacity, scale; transition-duration: 0.25s; transition-timing-function: ease-out-cubic; }
+.over-box { top: 57%; width: 1040px; padding: 36px 48px 52px 48px; transition-property: opacity, scale; transition-duration: 0.25s; transition-timing-function: ease-out-cubic; }
 .over-box.enter { opacity: 0; scale: 0.96 0.96; }
 .over-line { height: 68px; margin: 3px 0; padding: 0 16px; transition-property: scale; transition-duration: 0.15s; }
 .over-line.hidden { visibility: hidden; }
