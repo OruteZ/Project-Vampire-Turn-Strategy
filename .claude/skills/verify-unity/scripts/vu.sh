@@ -31,6 +31,8 @@ background_mode() {
   uj editor.playmode set_run_in_background --enabled true >/dev/null
   # "Play Focused" and "Play Maximized" both raise the Editor over the user's work on play enter/exit; only Play Unfocused doesn't (GameView.enterPlayModeBehavior is internal).
   uj script eval --code 'var gv=System.Type.GetType("UnityEditor.GameView,UnityEditor"); var p=gv.GetProperty("enterPlayModeBehavior",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance); foreach (var w in UnityEngine.Resources.FindObjectsOfTypeAll(gv)) p.SetValue(w, System.Enum.Parse(p.PropertyType, "PlayUnfocused")); 1' >/dev/null
+  # An open Synty "Sidekick Character Tool" window stalls a frame for 8-10 s in play (HostView.SendUpdate, #197).
+  uj script eval --code 'foreach (var w in UnityEngine.Resources.FindObjectsOfTypeAll<UnityEditor.EditorWindow>()) if (w.GetType().Name == "ModularCharacterWindow") w.Close(); 1' >/dev/null
 }
 
 # Machine-wide editor slots shared by every session, worktree and project set up from this one (max 2 editors). A slot is a file naming a project.
