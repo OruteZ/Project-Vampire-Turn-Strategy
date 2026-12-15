@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace VampireSpawn.Core
 {
-    public enum SelectMode { Move, StrikeAlly, Mend, Trap, Lamp, Mound }
+    public enum SelectMode { None, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound }
 
     public enum Mark { Deploy, Move, Atk, Exec, Sel, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
 
@@ -51,7 +51,7 @@ namespace VampireSpawn.Core
 
         void Inspect(Unit u) { InspectUnit = u?.Id; InspectCorpse = null; }
 
-        void Deselect() { Selected = null; Inspect(null); Mode = SelectMode.Move; }
+        void Deselect() { Selected = null; Inspect(null); Mode = SelectMode.None; }
 
         CommandResult After(CommandResult r)
         {
@@ -60,7 +60,7 @@ namespace VampireSpawn.Core
             return r;
         }
 
-        // docs/ui/battle-hud.md 3-4 5 (#180): the left button picks and inspects, it never acts.
+        // docs/ui/battle-hud.md 3-4 5 (#180): with no slot on the left button picks and inspects; with one on it acts on that mode's target.
         public CommandResult Click(Hex h)
         {
             Flash = default;
@@ -76,10 +76,16 @@ namespace VampireSpawn.Core
                 Inspect(Battle.UnitAt(h));
                 return placed;
             }
+            var sel = SelectedUnit;
+            if (Mode != SelectMode.None && sel != null && !sel.Acted)
+            {
+                if (Aimed(sel, h, u, co) is CommandResult r) { if (r.Ok) Mode = SelectMode.None; return r; }
+                if (u == null && co == null) return Nothing;
+            }
             if (u != null && u.Side == Side.Ally)
             {
-                if (u.Acted) { Selected = null; Mode = SelectMode.Move; }
-                else if (Selected != u.Id) { Selected = u.Id; Mode = SelectMode.Move; }
+                if (u.Acted) { Selected = null; Mode = SelectMode.None; }
+                else if (Selected != u.Id) { Selected = u.Id; Mode = SelectMode.None; }
                 Inspect(u);
             }
             else if (u != null) Inspect(u);
@@ -88,29 +94,37 @@ namespace VampireSpawn.Core
             return Nothing;
         }
 
-        // docs/ui/battle-hud.md 3-4 5 (#180): the right button does what the clicked thing calls for. Allies are struck only in strike-ally mode, so they are not hit by mistake.
+        // The slot mode's target under the left button, or null when the hex is not one (then it is an ordinary pick).
+        CommandResult? Aimed(Unit sel, Hex h, Unit u, Corpse co)
+        {
+            switch (Mode)
+            {
+                case SelectMode.Move:
+                    if (Battle.CanSwap(sel, u)) return After(Battle.Swap(sel.Id, u.Id));
+                    return !sel.Moved && u == null && co == null && Battle.Reach(sel).ContainsKey(h) ? After(Battle.Move(sel.Id, h)) : null;
+                case SelectMode.Attack:
+                    if (u == null || u.Side != Side.Enemy) return null;
+                    Inspect(u);
+                    return Engage(sel, u);
+                case SelectMode.StrikeAlly: return CanStrikeAlly(sel, u) ? After(Battle.Execute(sel.Id, u.Id)) : null;
+                case SelectMode.Bury: return co != null && Battle.CanBury(sel, co) ? After(Battle.Bury(sel.Id, co.Id)) : null;
+                case SelectMode.Mend: return Battle.CanMend(sel, u) ? After(Battle.Mend(sel.Id, u.Id)) : null;
+                case SelectMode.Trap: return Battle.CanTrap(sel, h) ? After(Battle.SetTrap(sel.Id, h)) : null;
+                case SelectMode.Lamp: return Battle.CanLamp(sel, h) ? After(Battle.SetLamp(sel.Id, h)) : null;
+                case SelectMode.Mound: return Battle.CanMound(sel, h) ? After(Battle.HeapMound(sel.Id, h)) : null;
+            }
+            return null;
+        }
+
+        // docs/ui/battle-hud.md 3-4 5 (#180): with no slot on, the right button does what the clicked thing calls for; with one on, it only turns it off.
         public CommandResult Order(Hex h)
         {
             Flash = default;
             var sel = SelectedUnit;
             if (Battle.Phase != Phase.Player || sel == null || sel.Acted) return Nothing;
+            if (Mode != SelectMode.None) { Mode = SelectMode.None; return Nothing; }
             var u = Battle.UnitAt(h);
             var co = Battle.CorpseAt(h);
-            var mode = Mode;
-            Mode = SelectMode.Move;
-            switch (mode)
-            {
-                case SelectMode.StrikeAlly:
-                    if (CanStrikeAlly(sel, u)) return After(Battle.Execute(sel.Id, u.Id));
-                    if (u != null && u.Side == Side.Enemy) return Engage(sel, u);
-                    if (Battle.CanUse(sel, h)) return After(Battle.Use(sel.Id, h));
-                    Mode = SelectMode.StrikeAlly;
-                    return Nothing;
-                case SelectMode.Mend: return Battle.CanMend(sel, u) ? After(Battle.Mend(sel.Id, u.Id)) : Nothing;
-                case SelectMode.Trap: return Battle.CanTrap(sel, h) ? After(Battle.SetTrap(sel.Id, h)) : Nothing;
-                case SelectMode.Lamp: return Battle.CanLamp(sel, h) ? After(Battle.SetLamp(sel.Id, h)) : Nothing;
-                case SelectMode.Mound: return Battle.CanMound(sel, h) ? After(Battle.HeapMound(sel.Id, h)) : Nothing;
-            }
             if (co != null && Battle.CanBury(sel, co)) return After(Battle.Bury(sel.Id, co.Id));
             if (Battle.CanUse(sel, h)) return After(Battle.Use(sel.Id, h));
             if (Battle.CanSwap(sel, u)) return After(Battle.Swap(sel.Id, u.Id));
@@ -144,6 +158,8 @@ namespace VampireSpawn.Core
             return After(r);
         }
 
+        public bool CanEngage(Unit sel, Unit foe) => foe != null && foe.Side == Side.Enemy && !foe.Asleep && (Battle.InRange(sel, sel.Pos, foe.Pos) || Approach(sel, foe) != null);
+
         // docs/systems/spawn.md 2: an ally attack is the same blow as on an enemy. Not oneself, not the escort, never by the escort.
         public bool CanStrikeAlly(Unit sel, Unit t) =>
             sel != null && t != null && sel.Role != Role.Escort && t.Role == Role.Ally && t != sel && Battle.InRange(sel, sel.Pos, t.Pos);
@@ -161,10 +177,10 @@ namespace VampireSpawn.Core
         {
             if (mode == SelectMode.StrikeAlly && SelectedUnit?.Role == Role.Escort) return;
             Flash = default;
-            Mode = Mode == mode ? SelectMode.Move : mode;
+            Mode = Mode == mode ? SelectMode.None : mode;
         }
 
-        public void ClearMode() { Flash = default; Mode = SelectMode.Move; }
+        public void ClearMode() { Flash = default; Mode = SelectMode.None; }
 
         public CommandResult Wait()
         {
@@ -173,7 +189,7 @@ namespace VampireSpawn.Core
             if (s == null) return Nothing;
             var r = Battle.Wait(s.Id);
             Selected = null;
-            Mode = SelectMode.Move;
+            Mode = SelectMode.None;
             return r;
         }
 
@@ -232,7 +248,10 @@ namespace VampireSpawn.Core
             }
             var sel = SelectedUnit;
             if (sel == null) return new Message("hint.select");
-            if (Mode == SelectMode.StrikeAlly) return new Message("hint.attackMode");
+            if (Mode == SelectMode.Move) return new Message("hint.moveMode");
+            if (Mode == SelectMode.Attack) return new Message("hint.attackMode");
+            if (Mode == SelectMode.StrikeAlly) return new Message("hint.strikeMode");
+            if (Mode == SelectMode.Bury) return new Message("hint.buryMode");
             if (Mode == SelectMode.Mend) return new Message("hint.mend");
             if (Mode == SelectMode.Trap) return new Message("hint.trap");
             if (Mode == SelectMode.Lamp) return new Message("hint.lamp");
@@ -256,12 +275,17 @@ namespace VampireSpawn.Core
             {
                 if (!sel.Acted)
                 {
-                    if (Mode == SelectMode.StrikeAlly)
+                    var none = Mode == SelectMode.None;
+                    if (none || Mode == SelectMode.Move)
                     {
-                        o.AddRange(b.Enemies.Where(e => !e.Asleep && b.InRange(sel, sel.Pos, e.Pos)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
-                        o.AddRange(b.Allies.Where(a => CanStrikeAlly(sel, a)).Select(a => new MarkedHex(Mark.Exec, a.Pos)));
-                        o.AddRange(b.Board.Cells.Where(h => b.CanUse(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
+                        if (!sel.Moved) o.AddRange(b.Reach(sel).Keys.Where(h => h != sel.Pos).Select(h => new MarkedHex(Mark.Move, h)));
+                        o.AddRange(b.Allies.Where(a => b.CanSwap(sel, a)).Select(a => new MarkedHex(Mark.Move, a.Pos)));
                     }
+                    if (none || Mode == SelectMode.Attack) o.AddRange(b.Enemies.Where(e => CanEngage(sel, e)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
+                    if (none || Mode == SelectMode.Bury) o.AddRange(b.Corpses.Where(c => b.CanBury(sel, c)).Select(c => new MarkedHex(Mark.Bury, c.Pos)));
+                    if (none) o.AddRange(b.Board.Cells.Where(h => b.CanUse(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
+                    if (Mode == SelectMode.StrikeAlly)
+                        o.AddRange(b.Allies.Where(a => CanStrikeAlly(sel, a)).Select(a => new MarkedHex(Mark.Exec, a.Pos)));
                     else if (Mode == SelectMode.Trap)
                         o.AddRange(b.Board.Neighbors(sel.Pos).Where(h => b.CanTrap(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
                     else if (Mode == SelectMode.Lamp)
@@ -270,14 +294,6 @@ namespace VampireSpawn.Core
                         o.AddRange(b.Board.Neighbors(sel.Pos).Where(h => b.CanMound(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
                     else if (Mode == SelectMode.Mend)
                         o.AddRange(b.Units.Where(a => b.CanMend(sel, a)).Select(a => new MarkedHex(Mark.Mend, a.Pos)));
-                    else
-                    {
-                        if (!sel.Moved) o.AddRange(b.Reach(sel).Keys.Where(h => h != sel.Pos).Select(h => new MarkedHex(Mark.Move, h)));
-                        o.AddRange(b.Allies.Where(a => b.CanSwap(sel, a)).Select(a => new MarkedHex(Mark.Move, a.Pos)));
-                        o.AddRange(b.Enemies.Where(e => !e.Asleep && (b.InRange(sel, sel.Pos, e.Pos) || Approach(sel, e) != null)).Select(e => new MarkedHex(Mark.Atk, e.Pos)));
-                        o.AddRange(b.Corpses.Where(c => b.CanBury(sel, c)).Select(c => new MarkedHex(Mark.Bury, c.Pos)));
-                        o.AddRange(b.Board.Cells.Where(h => b.CanUse(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
-                    }
                 }
                 o.Add(new MarkedHex(Mark.Sel, sel.Pos));
             }
@@ -285,11 +301,13 @@ namespace VampireSpawn.Core
             return o;
         }
 
+        bool Aiming => Mode == SelectMode.None || Mode == SelectMode.Attack;
+
         // docs/art/ui-style.md 8-6: Why says why the shot cannot be taken from where the unit stands; Wall is the wall that stops it.
         public (Hex From, Hex To, AimBlock Why, Hex? Wall)? AimAt(Hex? hover)
         {
             var sel = SelectedUnit;
-            if (!(hover is Hex h) || sel == null || sel.Rng < 2 || sel.Acted || (Mode != SelectMode.Move && Mode != SelectMode.StrikeAlly) || Battle.Phase != Phase.Player) return null;
+            if (!(hover is Hex h) || sel == null || sel.Rng < 2 || sel.Acted || !Aiming || Battle.Phase != Phase.Player) return null;
             var t = Battle.UnitAt(h);
             if (t == null || t.Side != Side.Enemy) return null;
             if (t.Asleep) return (sel.Pos, h, AimBlock.Asleep, null);
@@ -302,9 +320,9 @@ namespace VampireSpawn.Core
         public List<Hex> MovePath(Hex? hover)
         {
             var sel = SelectedUnit;
-            if (!(hover is Hex h) || sel == null || sel.Moved || Mode != SelectMode.Move || Battle.Phase != Phase.Player) return null;
-            if (Approach(sel, Battle.UnitAt(h)) is Hex step) h = step;
-            else if (h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
+            if (!(hover is Hex h) || sel == null || sel.Moved || !(Aiming || Mode == SelectMode.Move) || Battle.Phase != Phase.Player) return null;
+            if (Mode != SelectMode.Move && Approach(sel, Battle.UnitAt(h)) is Hex step) h = step;
+            else if (Mode == SelectMode.Attack || h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
             var path = Battle.Board.PathTo(sel.Pos, h, sel.Side, Battle.OccupantAt);
             path.Insert(0, sel.Pos);
             return path;
@@ -314,7 +332,7 @@ namespace VampireSpawn.Core
         public IEnumerable<Hex> RangeCells()
         {
             var sel = SelectedUnit;
-            if (sel == null || sel.Rng < 2 || sel.Acted || (Mode != SelectMode.Move && Mode != SelectMode.StrikeAlly) || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
+            if (sel == null || sel.Rng < 2 || sel.Acted || !Aiming || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
             return Battle.Board.Cells.Where(h => Hex.Distance(sel.Pos, h) <= Battle.Range(sel, sel.Pos));
         }
 

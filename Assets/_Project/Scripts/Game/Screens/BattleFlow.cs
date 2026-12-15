@@ -100,13 +100,15 @@ namespace VampireSpawn.Game.Screens
                 Pick = k => input.Act(s => s.Pick(k)),
                 Recall = id => input.Run(s => s.Recall(id)),
                 RecallKind = k => input.Run(s => s.ClearAllies(k)),
+                Move = () => input.Act(s => s.Toggle(SelectMode.Move)),
+                Attack = () => input.Act(s => s.Toggle(SelectMode.Attack)),
                 StrikeAlly = () => input.Act(s => s.Toggle(SelectMode.StrikeAlly)),
+                Bury = () => input.Act(s => s.Toggle(SelectMode.Bury)),
                 Mend = () => input.Act(s => s.Toggle(SelectMode.Mend)),
                 Trap = () => input.Act(s => s.Toggle(SelectMode.Trap)),
                 Lamp = () => input.Act(s => s.Toggle(SelectMode.Lamp)),
                 Mound = () => input.Act(s => s.Toggle(SelectMode.Mound)),
                 Wait = () => input.Run(s => s.Wait()),
-                Aim = () => input.Act(s => s.ClearMode()),
                 ToggleRules = () => { rulesOpen = !rulesOpen; RenderBattle(); },
                 ToggleLog = () => { logOpen = !logOpen; RenderBattle(); },
                 ToggleMenu = () => { if (Frozen) return; menuOpen = !menuOpen; RenderBattle(); },
@@ -463,7 +465,7 @@ namespace VampireSpawn.Game.Screens
             else if (deploying && Session.DeployType != null) ShowDetailOf(Session.DeployType);
         }
 
-        // battle-hud.md 6: Esc closes a window, then leaves execute or mend mode, and only then drops the selection.
+        // battle-hud.md 6: Esc closes a window, then turns the slot mode off, and only then drops the selection.
         bool CloseBattlePopup()
         {
             if (Window != null) { TurnHowto(true); return true; }
@@ -478,8 +480,8 @@ namespace VampireSpawn.Game.Screens
                 return true;
             }
             // battle-hud.md 6 Esc: with nothing left to close, cancel or deselect, Esc opens the menu.
-            if (Session.Mode == SelectMode.Move && (Session.Selected != null || Session.Battle.Phase == Phase.Over)) return false;
-            if (Session.Mode == SelectMode.Move) { menuOpen = true; RenderBattle(); return true; }
+            if (Session.Mode == SelectMode.None && (Session.Selected != null || Session.Battle.Phase == Phase.Over)) return false;
+            if (Session.Mode == SelectMode.None) { menuOpen = true; RenderBattle(); return true; }
             input.Act(x => x.ClearMode());
             return true;
         }

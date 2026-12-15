@@ -121,7 +121,7 @@ namespace VampireSpawn.Tests
         static readonly string[] ViewKeys = { "F", "Q", "E", "W", "A", "S", "D", "R", "LeftAlt", "I" };
 
         // The recorder checks the same orders on the real screen; here Core plays what BoardInput and BattleFlow would make of each press:
-        // left picks (a left drag in deploy moves the unit), right orders (recalls in deploy), the round button and Space start or end, a roster row picks, 2 toggles ally attack.
+        // left picks (a left drag in deploy moves the unit), right orders (recalls in deploy), the round button and Space start or end, a roster row picks, 3 toggles ally attack.
         [TestCaseSource(nameof(Ids))]
         public void TheSetupIsLegalAndTheClicksGiveTheClipsOrders(string id)
         {
@@ -139,7 +139,7 @@ namespace VampireSpawn.Tests
                 if (beat.Of == Beat.Kind.Key)
                 {
                     if (beat.Key == "Space") Primary();
-                    else if (beat.Key == "Digit2") session.Toggle(SelectMode.StrikeAlly);
+                    else if (beat.Key == "Digit3") session.Toggle(SelectMode.StrikeAlly);
                     else if (!ViewKeys.Contains(beat.Key)) Assert.Fail(id + ": no Core stand-in for " + beat);
                     continue;
                 }
