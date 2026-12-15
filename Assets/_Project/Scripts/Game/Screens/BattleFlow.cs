@@ -424,7 +424,7 @@ namespace VampireSpawn.Game.Screens
                 Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, SettingsOpen = settingsOpen, Demo = demo,
                 Slots = slots, AskSlot = askSlot,
                 AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
-                FullMoon = fullMoon, MoonFading = moonFading,
+                FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
                 EatTarget = enemyPlaying ? eatBefore : b.EatTarget,
                 Upgrades = Upgrades,
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,

@@ -24,6 +24,8 @@ namespace VampireSpawn.Game.Screens
         public SlotPicker Slots;
         public bool AnySave;
         public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, SettingsOpen, Demo, FullMoon, MoonFading;
+        // The moon as played back so far; the model runs ahead during the enemy turn.
+        public int Moon;
         // docs/ui/rule-cards.md: the card on show and "n/total", or null.
         public BattleScreen.RuleCard Card;
         public string CardCount;
@@ -57,8 +59,13 @@ namespace VampireSpawn.Game.Screens
         readonly List<(VisualElement Root, Hex At)> tiles = new List<(VisualElement, Hex)>();
         readonly Dictionary<string, List<VisualElement>> waveMarks = new Dictionary<string, List<VisualElement>>();
         readonly HashSet<VisualElement> blink = new HashSet<VisualElement>();
-        VisualElement headLayer, hoverLayer, moonDisk;
-        bool moonPulse, infoOn;
+        VisualElement headLayer, hoverLayer;
+        bool infoOn;
+        // ui-style.md 7: the gauge is rebuilt with the HUD, so its motion lives here and is driven from Tick.
+        VisualElement moonBody, moonImg, moonShade, moonGlow;
+        readonly List<VisualElement> smoke = new List<VisualElement>();
+        float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, shadeF = -1f, lastTick;
+        bool moonFull, moonHot;
         BattleActions acts;
 
         // The roster row under the pointer, for the I key (unit-detail.md 2).
@@ -105,7 +112,7 @@ namespace VampireSpawn.Game.Screens
             }
             else if (hot != null) Vignette(root, 0.08f);
             headLayer = E(root, "layer world");
-            Moon(root, b, hot, st.FullMoon, st.MoonFading);
+            Moon(root, b, hot, st.Moon, st.FullMoon);
             if (st.Deploying(b)) Deploy(root, s, st, a);
             else Fight(root, s, st, a);
             if (!st.Deploying(b))
@@ -166,7 +173,7 @@ namespace VampireSpawn.Game.Screens
 
         public void Tick(Camera cam, BattleView view)
         {
-            if (moonPulse && moonDisk != null) moonDisk.MarkDirtyRepaint();
+            MoonTick();
             var on = Time.unscaledTime % 0.5f < 0.25f;
             foreach (var c in blink) c.style.opacity = on ? 1f : 0.15f;
             if (cam == null || art == null || headLayer?.panel == null) return;
@@ -225,65 +232,164 @@ namespace VampireSpawn.Game.Screens
             return t;
         }
 
-        // full: the full-moon enemy turn is playing (7-2); fading: it just ended, so the blood drains away over 0.4 s.
-        void Moon(VisualElement root, Battle b, MoonMark mark, bool full, bool fading)
+        static Texture2D moonTex, glowTex;
+        static Texture2D[] puffTex;
+        const int Puffs = 14;
+        static readonly Color MoonPale = new Color(1f, 0.98f, 0.93f), MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
+
+        // ui-style.md 7: a photo-like moon (Resources/Textures/Moon, tools/art/moon.py) with the night side painted over it; no frame.
+        // full: the full-moon enemy turn is playing, so once filled it turns blood red with smoke behind it.
+        void Moon(VisualElement root, Battle b, MoonMark mark, int played, bool full)
         {
-            moonDisk = null;
+            moonBody = null;
+            smoke.Clear();
             if (!b.Stage.HasBoss) return;
-            var hot = mark != null;
-            var box = E(root, "moon");
-            Tip(box, Loc.T("battle.moon") + " · " + Loc.T("battle.rule.moon", Rules.MoonMax), 400);
-            Picture(E(box, "fill"), S(RingBack), Ui.Deep);
             var max = Rules.MoonMax;
-            var moon = full ? max : b.Moon;
-            var lit = hot || full ? Ui.MoonBlood : Ui.Sun;
+            var moon = full ? max : Mathf.Clamp(played, 0, max);
             var f = (float)moon / max;
-            moonPulse = hot;
-            moonDisk = E(box, "moon-disk");
-            moonDisk.generateVisualContent += ctx => MoonPhase(ctx, f, moonPulse ? Fx.Bright(Ui.MoonBlood, Fx.PulseK()) : lit);
-            if (fading)
+            var now = Time.unscaledTime;
+            if (moonTo < 0f) moonFrom = moonTo = f;
+            else if (!Mathf.Approximately(f, moonTo))
             {
-                var drain = E(box, "moon-disk");
-                drain.generateVisualContent += ctx => MoonPhase(ctx, 1f, Ui.MoonBlood);
-                Fx.FadeOut(drain, 0.4f);
+                moonFrom = MoonNow(now);
+                moonTo = f;
+                moonT0 = now;
+                if (f > moonFrom) popT0 = now;
             }
-            Picture(E(box, "moon-ring"), S(Ring), hot || full ? Ui.MoonBlood : Color.white);
-            if (full)
-                for (var k = 0; k < 4; k++)
-                {
-                    var pin = E(box, "moon-pin");
-                    pin.style.rotate = new Rotate(-(45f + 90f * k));
-                    Icon(pin, "SPR_DarkFantasyMenus_Greeble_DemonSkull_01", Ui.MoonBlood, "icon moon-skull");
-                }
+            moonFull = full;
+            moonHot = mark != null;
+
+            var box = E(root, "moon");
+            Tip(box, Loc.T("battle.moon") + " · " + Loc.T("battle.rule.moon", max), 400);
+            moonGlow = E(box, "moon-glow");
+            moonGlow.style.backgroundImage = new StyleBackground(glowTex ??= FadeTexture(128, (u, v) =>
+            {
+                var d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
+                return Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d);
+            }));
+            var layer = E(box, "moon-smoke");
+            puffTex ??= new[] { Puff(3.1f), Puff(7.7f), Puff(12.3f) };
+            for (var i = 0; i < Puffs; i++)
+            {
+                var p = E(layer, "moon-puff");
+                p.style.backgroundImage = new StyleBackground(puffTex[i % puffTex.Length]);
+                p.style.opacity = 0f;
+                smoke.Add(p);
+            }
+            moonBody = E(box, "moon-body");
+            moonImg = E(moonBody, "moon-disk");
+            moonImg.style.backgroundImage = new StyleBackground(moonTex ??= Resources.Load<Texture2D>("Textures/Moon"));
+            moonShade = E(moonBody, "moon-disk");
+            moonShade.generateVisualContent += ctx => MoonShade(ctx, shadeF);
+            shadeF = -1f;
+            lastTick = now;
+            MoonTick();
+
             var label = E(root, "moon-label col");
             Watch(L(label, moon + "/" + max, "moon-count"), "moon");
-            if (hot) L(label, Loc.Text(mark.VampireLabel), "moon-state hot", Ui.MoonBlood);
+            if (moonHot) L(label, Loc.Text(mark.VampireLabel), "moon-state hot", Ui.MoonBlood);
         }
 
-        // ui-style.md 7: a waxing moon, lit from the right; the terminator is a half ellipse whose width runs r -> 0 -> -r as f goes 0 -> 0.5 -> 1.
-        static void MoonPhase(MeshGenerationContext ctx, float f, Color lit)
+        // Waxing eases in and out over 1.1 s; after a full moon it wanes back faster.
+        float MoonNow(float now)
         {
-            var r = ctx.visualElement.contentRect;
-            var c = r.center;
-            var radius = Mathf.Min(r.width, r.height) * 0.5f;
-            var p = ctx.painter2D;
-            p.fillColor = Ui.Panel2;
-            p.BeginPath();
-            p.Arc(c, radius, 0f, 360f);
-            p.Fill();
-            if (f <= 0f) return;
-            p.fillColor = lit;
-            p.BeginPath();
-            p.MoveTo(c + new Vector2(0f, -radius));
-            p.Arc(c, radius, -90f, 90f);
-            var rx = radius * (1f - 2f * Mathf.Min(f, 1f));
-            for (var i = 1; i <= 32; i++)
+            var t = Mathf.Clamp01((now - moonT0) / (moonTo > moonFrom ? 1.1f : 0.7f));
+            t = t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) / 2f;
+            return Mathf.Lerp(moonFrom, moonTo, t);
+        }
+
+        void MoonTick()
+        {
+            if (moonBody == null) return;
+            var now = Time.unscaledTime;
+            var dt = Mathf.Clamp(now - lastTick, 0f, 0.1f);
+            lastTick = now;
+            var f = MoonNow(now);
+            if (!Mathf.Approximately(f, shadeF))
             {
-                var a = Mathf.PI * (0.5f - i / 32f);
-                p.LineTo(c + new Vector2(rx * Mathf.Cos(a), radius * Mathf.Sin(a)));
+                shadeF = f;
+                moonShade.MarkDirtyRepaint();
             }
-            p.ClosePath();
-            p.Fill();
+
+            // Blood only after the fill has landed: 1.2 s in, 0.6 s out.
+            var redTo = moonFull && f > 0.999f ? 1f : 0f;
+            red = Mathf.MoveTowards(red, redTo, dt / (redTo > red ? 1.2f : 0.6f));
+            var r = Mathf.SmoothStep(0f, 1f, red);
+            moonImg.style.unityBackgroundImageTintColor = Color.Lerp(MoonPale, Fx.Bright(MoonCopper, 0.85f + 0.15f * Fx.PulseK(2.4f)), r);
+
+            // A fill lands with a short swell of light and a 5% pop.
+            var k = now - popT0;
+            var pop = k < 0f ? 0f : k < 0.3f ? k / 0.3f : Mathf.Exp(-(k - 0.3f) * 3f);
+            moonBody.style.scale = new Scale(Vector3.one * (1f + 0.05f * pop * Mathf.Clamp01(1.4f - k)));
+            var pale = Ui.Alpha(Ui.Sun, 0.12f + 0.22f * f + 0.45f * pop);
+            var blood = Ui.Alpha(Ui.MoonBlood, moonHot ? 0.35f * (Fx.PulseK() - 0.85f) / 0.25f + 0.2f : 0.85f);
+            var bloodShare = Mathf.Max(r, moonHot ? 0.8f : 0f);
+            moonGlow.style.unityBackgroundImageTintColor = Color.Lerp(pale, blood, bloodShare);
+            moonGlow.style.scale = new Scale(Vector3.one * (1f + 0.12f * r + 0.08f * pop));
+
+            for (var i = 0; i < smoke.Count; i++) Puff(smoke[i], i, now, r);
+        }
+
+        // ui-style.md 7-2: dark-red smoke curling up and out behind the blood moon. Each puff loops on its own clock,
+        // so a HUD rebuild picks the motion up where it was.
+        static void Puff(VisualElement e, int i, float now, float amount)
+        {
+            if (amount <= 0.001f)
+            {
+                e.style.opacity = 0f;
+                return;
+            }
+            const float life = 3.4f;
+            var clock = now / life + (float)i / Puffs;
+            var age = clock - Mathf.Floor(clock);
+            var seed = Mathf.Floor(clock) * 13.7f + i * 7.3f;
+            float H(float s) => Mathf.Repeat(Mathf.Sin(seed * 12.9898f + s * 78.233f) * 43758.547f, 1f);
+            var ang = (-90f + (H(1f) * 2f - 1f) * 120f) * Mathf.Deg2Rad;
+            var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            var dist = 70f + 70f * age + 25f * H(2f);
+            var pos = dir * dist + new Vector2(14f * Mathf.Sin(age * 5f + H(3f) * 6f), -45f * age * age);
+            var size = 0.55f + 1.0f * age + 0.3f * H(4f);
+            e.style.translate = new Translate(pos.x, pos.y);
+            e.style.scale = new Scale(Vector3.one * size);
+            e.style.rotate = new Rotate(H(5f) * 360f + (H(6f) - 0.5f) * 90f * age);
+            e.style.opacity = amount * 0.6f * Mathf.Pow(Mathf.Sin(Mathf.PI * age), 1.5f);
+            e.style.unityBackgroundImageTintColor = Color.Lerp(new Color(0.42f, 0.05f, 0.07f), new Color(0.08f, 0.02f, 0.03f), H(7f) * 0.7f + age * 0.3f);
+        }
+
+        static Texture2D Puff(float seed) => FadeTexture(64, (u, v) =>
+        {
+            var d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
+            var n = Mathf.PerlinNoise(u * 3.5f + seed, v * 3.5f - seed) * 0.65f + Mathf.PerlinNoise(u * 9f - seed, v * 9f + seed) * 0.35f;
+            return Mathf.Clamp01(1f - d) * Mathf.Clamp01(n * 1.6f - 0.25f);
+        });
+
+        // The night side over the moon picture: a half disc on the left closed by a half-ellipse terminator whose
+        // width runs r -> 0 -> -r as f goes 0 -> 0.5 -> 1. Layered with shifted terminators for a soft edge; 90% so earthshine shows.
+        static void MoonShade(MeshGenerationContext ctx, float f)
+        {
+            if (f >= 0.999f || f < 0f) return;
+            var rect = ctx.visualElement.contentRect;
+            var c = rect.center;
+            var radius = Mathf.Min(rect.width, rect.height) * 0.5f + 0.5f;
+            var p = ctx.painter2D;
+            const int layers = 6;
+            var each = 1f - Mathf.Pow(1f - 0.9f, 1f / layers);
+            var soft = radius * 0.16f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 5f);
+            p.fillColor = new Color(NightSide.r, NightSide.g, NightSide.b, each);
+            for (var k = 0; k < layers; k++)
+            {
+                var rx = Mathf.Clamp(radius * (1f - 2f * f) + soft * (2f * k / (layers - 1) - 1f), -radius, radius);
+                p.BeginPath();
+                p.MoveTo(c + new Vector2(0f, -radius));
+                p.Arc(c, radius, -90f, 90f, ArcDirection.CounterClockwise);
+                for (var i = 1; i <= 32; i++)
+                {
+                    var a = Mathf.PI * (0.5f - i / 32f);
+                    p.LineTo(c + new Vector2(rx * Mathf.Cos(a), radius * Mathf.Sin(a)));
+                }
+                p.ClosePath();
+                p.Fill();
+            }
         }
 
         // battle-hud.md 3-6: one round button for start, done deploying, end turn and results.
