@@ -1147,7 +1147,7 @@ namespace VampireSpawn.Game.Screens
             void At(long ms, Action act) => steps.Add(veil.schedule.Execute(act).StartingIn(ms));
             const long LineAt = 1700, Gap = 450;
             Fx.Later(veil, () => { veil.AddToClassList("lit"); title.RemoveFromClassList("enter"); });
-            steps.Add(veil.schedule.Execute(burst.MarkDirtyRepaint).Every(16).ForDuration(1600));
+            steps.Add(veil.schedule.Execute(burst.MarkDirtyRepaint).Every(16).ForDuration(2200));
             void Shake(float dx, float dy) { foreach (var e in new[] { title, burst }) { e.style.marginLeft = dx; e.style.marginTop = dy; } }
             steps.Add(veil.schedule.Execute(() =>
             {
@@ -1210,6 +1210,7 @@ namespace VampireSpawn.Game.Screens
             var c = r.center;
             var W = r.width * 0.82f;
             const float H = 200f;
+            if (!won) Smoke(p, c, W, t - 0.12f);
             var wipe = Mathf.Clamp01((t - 0.06f) / 0.18f);
             if (wipe > 0f)
             {
@@ -1250,14 +1251,14 @@ namespace VampireSpawn.Game.Screens
                 }
             }
             var te = t - 0.12f;
-            if (te <= 0f || te >= 0.9f) return;
+            if (!won || te <= 0f || te >= 0.9f) return;
             for (var i = 0; i < 36; i++)
             {
                 var ang = i * 2.39996f;
                 var speed = 380f + (i * 73 % 5) * 90f;
                 var at = new Vector2(c.x + ((i * 37 % 100) / 100f - 0.5f) * 600f + Mathf.Cos(ang) * speed * te, c.y + Mathf.Sin(ang) * speed * te + 700f * te * te);
                 var size = 8f + i % 5 * 2f;
-                p.fillColor = Ui.Alpha(i % 2 == 0 ? (won ? Ui.Candle : Ui.Blood) : (won ? Ui.Sun : Ui.Candle), 1f - te / 0.9f);
+                p.fillColor = Ui.Alpha(i % 2 == 0 ? Ui.Candle : Ui.Sun, 1f - te / 0.9f);
                 p.BeginPath();
                 p.MoveTo(at + new Vector2(0f, -size));
                 p.LineTo(at + new Vector2(size * 0.6f, 0f));
@@ -1265,6 +1266,27 @@ namespace VampireSpawn.Game.Screens
                 p.LineTo(at + new Vector2(-size * 0.6f, 0f));
                 p.ClosePath();
                 p.Fill();
+            }
+        }
+
+        // battle-hud.md 5-1: a defeat leaves smoke instead of sparks, puffs of three overlapping discs that rise, swell and thin out.
+        static void Smoke(Painter2D p, Vector2 c, float w, float t)
+        {
+            for (var i = 0; i < 16; i++)
+            {
+                var life = (t - i * 0.03f) / 1.6f;
+                if (life <= 0f || life >= 1f) continue;
+                var grow = 1f - (1f - life) * (1f - life);
+                var at = new Vector2(c.x + ((i * 7 % 16) / 15f - 0.5f) * w * 0.8f + (i % 2 == 0 ? 40f : -40f) * grow, c.y + 40f - (120f + i % 3 * 40f) * grow);
+                var size = (30f + i % 4 * 10f) + (110f + i % 3 * 40f) * grow;
+                p.fillColor = Ui.Alpha(i % 2 == 0 ? Ui.Rgb(0x2a2630) : Ui.Rgb(0x4a4450), 0.55f * (1f - life));
+                for (var k = 0; k < 3; k++)
+                {
+                    var ang = i + k * 2.1f;
+                    p.BeginPath();
+                    p.Arc(at + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * size * 0.35f, size * (0.55f + k * 0.1f), 0f, 360f);
+                    p.Fill();
+                }
             }
         }
     }
