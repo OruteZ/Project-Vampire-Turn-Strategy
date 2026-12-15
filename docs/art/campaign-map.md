@@ -1,6 +1,6 @@
 # 원정 지도 — 장 선택 화면의 3D 지도
 
-> docs/design/campaign.md, docs/design/art.md, docs/design/ui.md (커밋 f7fc7f8), #152·#167, 2026-12-12 사용자 요청
+> docs/design/campaign.md, docs/design/art.md, docs/design/ui.md (커밋 f7fc7f8), #152·#167·#199, 2026-12-12 사용자 요청
 > 레이어·표식·조작은 docs/ui/stage-select.md, 배치 기준은 docs/art/ui-style.md 15·16을 따른다.
 
 ## 1. 원칙
@@ -138,8 +138,8 @@ Camp 씬이 `World.unity` 를 겹쳐 불러 활성 씬으로 두고 Camp 카메�
 
 ### 6-1. 잠금 안개 (#167)
 
-1. Camp 씬에 Synty `FX_Fog_01` 과 곱하기 색 모드의 `Assets/_Project/Art/Materials/Map_Fog.mat` 을 쓴다. `CampaignMapView.fogColor` 의 기본값은 (0.33, 0.19, 0.21, 0.22)다. 플레이 중에 색을 바꾸면 안개가 새 색으로 다시 피어나고, 지도 층을 구우면 씬에 색이 저장된다.
-2. `Region sN/Fog` 는 원정 길에만 둔다. 장 자리와 주변의 17m 간격 격자점에 안개를 놓는다. 격자점은 가장 가까운 장에서 18m 이내이면서 앞 번호 장에서 22m 이상 떨어진 곳만 쓴다. 한 칸의 크기는 (0.66, 0.4, 0.66)이다.
+1. Camp 씬에 Synty `FX_Fog_01` 과 곱하기 색 모드의 `Assets/_Project/Art/Materials/Map_Fog.mat` 을 쓴다. `CampaignMapView.fogColor` 의 기본값은 (0.33, 0.19, 0.21, 0.5)다. 플레이 중에 색을 바꾸면 안개가 새 색으로 다시 피어나고, 지도 층을 구우면 씬에 색이 저장된다.
+2. `Region sN/Fog` 는 원정 길에만 둔다. 장 자리와 주변의 17m 간격 격자점에 안개를 놓는다. 격자점은 가장 가까운 장에서 18m 이내이면서 앞 번호 장에서 22m 이상 떨어진 곳만 쓴다. 한 칸의 크기는 (0.66, 0.4, 0.66)이다. 격자점마다 바닥 위 0.5m 를 기준으로 0·8·16m 높이에 세 겹을 쌓는다. 안개 알갱이는 건물보다 카메라 쪽에 있어야 건물을 가리므로, 가장 높은 3장 예배당 지붕(장 자리 위 약 20m)까지 덮는 높이로 정했다 (#199).
 3. `Castle Fog` 는 10장이 잠긴 동안 원정 길의 성채를 첨탑까지 덮는다. (83, 15.5, 81)을 기준으로 높이 4·20·36·52m에 크기 (3.05, 0.6, 2.15)의 안개를 네 겹 놓는다. 10장 안개와 함께 걷힌다.
 4. 지도로 돌아왔을 때 지난번에 잠겨 있던 장이 열렸으면 0.6초(`fogLiftDelay`) 뒤 입자 방출을 멈추고 8배속(`fogLiftSpeed`)으로 흘려 보낸다. 입자는 2~4초에 걸쳐 흩어진다. 게임을 켠 뒤 처음 보는 지도에는 현재 진행 상태를 바로 반영한다.
 5. 성 안에서는 미개방 장의 표식만 숨긴다 (stage-select.md 4-2).
@@ -153,7 +153,7 @@ Camp 씬이 `World.unity` 를 겹쳐 불러 활성 씬으로 두고 Camp 카메�
 
 ## 8. 굽기·코드·시험
 
-1. 처음 굽는 값은 `Assets/_Project/Scripts/Game/CampaignMapLayout.cs` 에 둔다. 도구 모음 > 지도 > **지도 층 굽기** (`CampaignMapBaker.Bake`)가 Camp 씬의 `World Map` 에 빠진 점과 시점을 더한다. 손으로 옮긴 점과 시점은 유지한다. 처음부터 다시 지으려면 `World Map` 을 지우고 굽는다.
+1. 처음 굽는 값은 `Assets/_Project/Scripts/Game/CampaignMapLayout.cs` 에 둔다. 도구 모음 > 지도 > **지도 층 굽기** (`CampaignMapBaker.Bake`)가 Camp 씬의 `World Map` 에 빠진 점과 시점을 더한다. 손으로 옮긴 점과 시점은 유지한다. 장 안개와 `Castle Fog` 는 굽기마다 지우고 이 파일의 값으로 다시 짓는다. 처음부터 다시 지으려면 `World Map` 을 지우고 굽는다.
 2. 풍경은 `World.unity` 에서 직접 편집한다. 굽기는 이 씬을 Build Settings 에 등록하며, 씬이 없으면 오류를 알린다.
 3. `CampaignMapView` 가 세계 씬을 불러 진행을 반영하고(`Show`) 구역과 시점을 선택한다(`Look`). 표식 투영은 `ScreenPoint`, 병영은 `BuildStudio`·`Studio`·`ShowUnit` 이 맡는다 (docs/ui/upgrade.md 9).
 4. `CampaignMapSceneTests` 가 성채의 네 구역, 원정 길과 외부의 지형, 구역별 시점을 확인하고 장별 풍경의 기준점과 Camp 씬의 장 자리를 대조한다. 각 장의 표식·화로·시점, 원정 길의 안개, 야영지와 보조광도 확인한다. `CampaignMapLayoutTests` 가 모든 캠페인 장이 순서대로 한 번씩 있는지 확인한다.
