@@ -235,7 +235,7 @@ namespace VampireSpawn.Game.Screens
         static Texture2D moonTex, glowTex;
         static Texture2D[] puffTex;
         const int Puffs = 14;
-        static readonly Color MoonPale = new Color(1f, 0.98f, 0.93f), MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
+        static readonly Color MoonPale = new Color(1f, 0.95f, 0.82f), MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
 
         // ui-style.md 7: a photo-like moon (Resources/Textures/Moon, tools/art/moon.py) with the night side painted over it; no frame.
         // full: the full-moon enemy turn is playing, so once filled it turns blood red with smoke behind it.
@@ -262,11 +262,9 @@ namespace VampireSpawn.Game.Screens
             var box = E(root, "moon");
             Tip(box, Loc.T("battle.moon") + " · " + Loc.T("battle.rule.moon", max), 400);
             moonGlow = E(box, "moon-glow");
+            // The disc covers the inner 60%, so the halo starts at the rim; FadeTexture squares alpha, hence the root.
             moonGlow.style.backgroundImage = new StyleBackground(glowTex ??= FadeTexture(128, (u, v) =>
-            {
-                var d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
-                return Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d);
-            }));
+                Mathf.Sqrt(Mathf.Pow(Mathf.Clamp01((1f - Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f) / 0.42f), 1.6f))));
             var layer = E(box, "moon-smoke");
             puffTex ??= new[] { Puff(3.1f), Puff(7.7f), Puff(12.3f) };
             for (var i = 0; i < Puffs; i++)
@@ -322,7 +320,7 @@ namespace VampireSpawn.Game.Screens
             var pop = k < 0f ? 0f : k < 0.3f ? k / 0.3f : Mathf.Exp(-(k - 0.3f) * 3f);
             moonBody.style.scale = new Scale(Vector3.one * (1f + 0.05f * pop * Mathf.Clamp01(1.4f - k)));
             var pale = Ui.Alpha(Ui.Sun, 0.12f + 0.22f * f + 0.45f * pop);
-            var blood = Ui.Alpha(Ui.MoonBlood, moonHot ? 0.35f * (Fx.PulseK() - 0.85f) / 0.25f + 0.2f : 0.85f);
+            var blood = new Color(1f, 0.16f, 0.12f, moonHot ? 0.35f + 0.5f * (Fx.PulseK() - 0.9f) / 0.2f : 0.9f);
             var bloodShare = Mathf.Max(r, moonHot ? 0.8f : 0f);
             moonGlow.style.unityBackgroundImageTintColor = Color.Lerp(pale, blood, bloodShare);
             moonGlow.style.scale = new Scale(Vector3.one * (1f + 0.12f * r + 0.08f * pop));
@@ -346,34 +344,35 @@ namespace VampireSpawn.Game.Screens
             float H(float s) => Mathf.Repeat(Mathf.Sin(seed * 12.9898f + s * 78.233f) * 43758.547f, 1f);
             var ang = (-90f + (H(1f) * 2f - 1f) * 120f) * Mathf.Deg2Rad;
             var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
-            var dist = 70f + 70f * age + 25f * H(2f);
+            var dist = 84f + 90f * age + 25f * H(2f);
             var pos = dir * dist + new Vector2(14f * Mathf.Sin(age * 5f + H(3f) * 6f), -45f * age * age);
             var size = 0.55f + 1.0f * age + 0.3f * H(4f);
             e.style.translate = new Translate(pos.x, pos.y);
             e.style.scale = new Scale(Vector3.one * size);
             e.style.rotate = new Rotate(H(5f) * 360f + (H(6f) - 0.5f) * 90f * age);
-            e.style.opacity = amount * 0.6f * Mathf.Pow(Mathf.Sin(Mathf.PI * age), 1.5f);
-            e.style.unityBackgroundImageTintColor = Color.Lerp(new Color(0.42f, 0.05f, 0.07f), new Color(0.08f, 0.02f, 0.03f), H(7f) * 0.7f + age * 0.3f);
+            e.style.opacity = amount * 0.9f * Mathf.Pow(Mathf.Sin(Mathf.PI * age), 1.2f);
+            // The board is blood-lit by then, so the smoke reads by being darker than it, not redder.
+            e.style.unityBackgroundImageTintColor = Color.Lerp(new Color(0.3f, 0.03f, 0.05f), new Color(0.03f, 0.01f, 0.015f), 0.55f + 0.45f * Mathf.Max(H(7f), age));
         }
 
         static Texture2D Puff(float seed) => FadeTexture(64, (u, v) =>
         {
             var d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
             var n = Mathf.PerlinNoise(u * 3.5f + seed, v * 3.5f - seed) * 0.65f + Mathf.PerlinNoise(u * 9f - seed, v * 9f + seed) * 0.35f;
-            return Mathf.Clamp01(1f - d) * Mathf.Clamp01(n * 1.6f - 0.25f);
+            return Mathf.Sqrt(Mathf.Clamp01((1f - d) * 1.4f) * Mathf.Clamp01(n * 1.8f - 0.3f));
         });
 
         // The night side over the moon picture: a half disc on the left closed by a half-ellipse terminator whose
-        // width runs r -> 0 -> -r as f goes 0 -> 0.5 -> 1. Layered with shifted terminators for a soft edge; 90% so earthshine shows.
+        // width runs r -> 0 -> -r as f goes 0 -> 0.5 -> 1. Layered with shifted terminators for a soft edge; 93% so earthshine shows.
         static void MoonShade(MeshGenerationContext ctx, float f)
         {
             if (f >= 0.999f || f < 0f) return;
             var rect = ctx.visualElement.contentRect;
             var c = rect.center;
-            var radius = Mathf.Min(rect.width, rect.height) * 0.5f + 0.5f;
+            var radius = Mathf.Min(rect.width, rect.height) * 0.5f - 0.5f;
             var p = ctx.painter2D;
             const int layers = 6;
-            var each = 1f - Mathf.Pow(1f - 0.9f, 1f / layers);
+            var each = 1f - Mathf.Pow(1f - 0.93f, 1f / layers);
             var soft = radius * 0.16f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 5f);
             p.fillColor = new Color(NightSide.r, NightSide.g, NightSide.b, each);
             for (var k = 0; k < layers; k++)
@@ -382,9 +381,9 @@ namespace VampireSpawn.Game.Screens
                 p.BeginPath();
                 p.MoveTo(c + new Vector2(0f, -radius));
                 p.Arc(c, radius, -90f, 90f, ArcDirection.CounterClockwise);
-                for (var i = 1; i <= 32; i++)
+                for (var i = 1; i <= 64; i++)
                 {
-                    var a = Mathf.PI * (0.5f - i / 32f);
+                    var a = Mathf.PI * (0.5f - i / 64f);
                     p.LineTo(c + new Vector2(rx * Mathf.Cos(a), radius * Mathf.Sin(a)));
                 }
                 p.ClosePath();
