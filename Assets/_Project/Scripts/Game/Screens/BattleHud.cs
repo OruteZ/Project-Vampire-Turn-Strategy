@@ -1078,7 +1078,7 @@ namespace VampireSpawn.Game.Screens
             var stg = o.Stage;
             var t0 = Time.unscaledTime;
             var burst = E(veil, "over-burst");
-            burst.generateVisualContent += ctx => Burst(ctx, hue, Time.unscaledTime - t0);
+            burst.generateVisualContent += ctx => Stamp(ctx, o.Won, Time.unscaledTime - t0);
             var title = L(veil, Loc.T(o.Won ? "over.won" : "over.lost"), "over-title display enter", hue);
             var titleTip = Loc.Text(o.Line);
 
@@ -1148,6 +1148,13 @@ namespace VampireSpawn.Game.Screens
             const long LineAt = 1700, Gap = 450;
             Fx.Later(veil, () => { veil.AddToClassList("lit"); title.RemoveFromClassList("enter"); });
             steps.Add(veil.schedule.Execute(burst.MarkDirtyRepaint).Every(16).ForDuration(1600));
+            void Shake(float dx, float dy) { foreach (var e in new[] { title, burst }) { e.style.marginLeft = dx; e.style.marginTop = dy; } }
+            steps.Add(veil.schedule.Execute(() =>
+            {
+                var k = (Time.unscaledTime - t0 - 0.12f) / 0.3f;
+                var amp = k <= 0f || k >= 1f ? 0f : 14f * (1f - k);
+                Shake(amp * Mathf.Sin(k * 60f), amp * Mathf.Cos(k * 47f));
+            }).StartingIn(120).Every(16).ForDuration(500));
             At(1200, () => { title.AddToClassList("up"); burst.AddToClassList("gone"); box.RemoveFromClassList("enter"); });
             for (var i = 0; i < lines.Count; i++)
             {
@@ -1185,6 +1192,7 @@ namespace VampireSpawn.Game.Screens
                     title.RemoveFromClassList("enter");
                     title.AddToClassList("up");
                     burst.AddToClassList("gone");
+                    Shake(0f, 0f);
                     box.RemoveFromClassList("enter");
                     tail.RemoveFromClassList("enter");
                     foreach (var row in lines) row.RemoveFromClassList("hidden");
@@ -1194,31 +1202,68 @@ namespace VampireSpawn.Game.Screens
             });
         }
 
-        // battle-hud.md 5-1: sixteen turning rays and a white ring that grows and fades, in flat colours (no gradients, ui.md).
-        static void Burst(MeshGenerationContext ctx, Color hue, float t)
+        // battle-hud.md 5-1: a brush stroke wiped in behind the title and embers thrown off as it lands, flat colours only (no gradients, ui.md).
+        static void Stamp(MeshGenerationContext ctx, bool won, float t)
         {
             var p = ctx.painter2D;
-            var r = ctx.visualElement.contentRect;
-            var c = r.center;
-            var len = r.width * 900f / 1100f / 2f;
-            var spin = t * 20f * Mathf.Deg2Rad;
-            p.fillColor = Ui.Alpha(hue, 0.35f);
-            for (var i = 0; i < 16; i++)
+            var c = ctx.visualElement.contentRect.center;
+            const float W = 1500f, H = 200f;
+            var wipe = Mathf.Clamp01((t - 0.06f) / 0.18f);
+            if (wipe > 0f)
             {
-                var ang = spin + i * Mathf.PI / 8f;
+                wipe = 1f - (1f - wipe) * (1f - wipe);
+                float X(float u) => c.x - W / 2f + W * u;
+                float Mid(float u) => c.y + (0.5f - u) * 30f;
+                float Half(float u) => H / 2f * Mathf.Pow(Mathf.Sin(Mathf.PI * u), 0.35f);
+                const int N = 60;
+                p.fillColor = won ? Ui.BloodDim : Ui.Alpha(Ui.Ink, 0.92f);
                 p.BeginPath();
-                p.MoveTo(c);
-                p.LineTo(c + len * new Vector2(Mathf.Cos(ang - 0.06f), Mathf.Sin(ang - 0.06f)));
-                p.LineTo(c + len * new Vector2(Mathf.Cos(ang + 0.06f), Mathf.Sin(ang + 0.06f)));
+                for (var i = 0; i <= N; i++)
+                {
+                    var u = wipe * i / N;
+                    var top = new Vector2(X(u), Mid(u) - Half(u) + 14f * Mathf.Sin(u * 37f) + 9f * Mathf.Sin(u * 91f + 1.3f));
+                    if (i == 0) p.MoveTo(top); else p.LineTo(top);
+                }
+                for (var i = N; i >= 0; i--)
+                {
+                    var u = wipe * i / N;
+                    p.LineTo(new Vector2(X(u), Mid(u) + Half(u) + 12f * Mathf.Sin(u * 43f + 0.7f) + 8f * Mathf.Sin(u * 107f)));
+                }
+                p.ClosePath();
+                p.Fill();
+                p.fillColor = Ui.Alpha(Ui.Ink, 0.35f);
+                for (var k = 0; k < 6; k++)
+                {
+                    var from = 0.04f + 0.07f * ((k * 3) % 5);
+                    var to = Mathf.Min(wipe, 0.62f + 0.06f * ((k * 2) % 6));
+                    if (to <= from) continue;
+                    var dy = (k - 2.5f) * H * 0.13f;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(X(from), Mid(from) + dy));
+                    p.LineTo(new Vector2(X(to), Mid(to) + dy));
+                    p.LineTo(new Vector2(X(to), Mid(to) + dy + 3f));
+                    p.LineTo(new Vector2(X(from), Mid(from) + dy + 3f));
+                    p.ClosePath();
+                    p.Fill();
+                }
+            }
+            var te = t - 0.12f;
+            if (te <= 0f || te >= 0.9f) return;
+            for (var i = 0; i < 28; i++)
+            {
+                var ang = i * 2.39996f;
+                var speed = 380f + (i * 73 % 5) * 90f;
+                var at = new Vector2(c.x + ((i * 37 % 100) / 100f - 0.5f) * 600f + Mathf.Cos(ang) * speed * te, c.y + Mathf.Sin(ang) * speed * te + 700f * te * te);
+                var size = 6f + i % 4 * 2f;
+                p.fillColor = Ui.Alpha(i % 2 == 0 ? (won ? Ui.Candle : Ui.Blood) : (won ? Ui.Sun : Ui.Candle), 1f - te / 0.9f);
+                p.BeginPath();
+                p.MoveTo(at + new Vector2(0f, -size));
+                p.LineTo(at + new Vector2(size * 0.6f, 0f));
+                p.LineTo(at + new Vector2(0f, size));
+                p.LineTo(at + new Vector2(-size * 0.6f, 0f));
                 p.ClosePath();
                 p.Fill();
             }
-            var k = t / 0.45f;
-            if (k >= 1f) return;
-            p.fillColor = new Color(1f, 1f, 1f, 0.9f * (1f - k));
-            p.BeginPath();
-            p.Arc(c, Mathf.Lerp(100f, r.width / 2f, 1f - (1f - k) * (1f - k)), 0f, 360f);
-            p.Fill();
         }
     }
 }
