@@ -52,7 +52,7 @@ namespace VampireSpawn.Game.Screens
             {
                 case CampDo.Redraw: Redraw(false); break;
                 case CampDo.Buy:
-                    if (asked != null && Campaign.Buy(asked)) { CampaignStore.Save(Campaign); Sound.Play(s => s.purchase); }
+                    if (asked != null && Campaign.Buy(asked)) { CampaignStore.Save(Campaign); Sound.Play(s => s.purchase); map.CheerUnit(); }
                     Redraw(false);
                     break;
                 case CampDo.Reset:

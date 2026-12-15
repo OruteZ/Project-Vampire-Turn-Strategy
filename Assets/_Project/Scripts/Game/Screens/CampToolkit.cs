@@ -86,6 +86,7 @@ namespace VampireSpawn.Game.Screens
         {
             if (shown.HasValue && shown != nav.Layer) { Leave(PanelOf(shown.Value)); Enter(PanelOf(nav.Layer)); }
             shown = nav.Layer;
+            if (nav.Layer != CampLayer.Barracks) shownGold = -1f;
             root.EnableInClassList("l-map", nav.Layer == CampLayer.Map);
             root.EnableInClassList("l-info", nav.Layer == CampLayer.Info);
             root.EnableInClassList("l-barracks", nav.Layer == CampLayer.Barracks);
@@ -284,7 +285,7 @@ namespace VampireSpawn.Game.Screens
             SetTip(name, Loc.T(anyOpen ? "camp.barracksHelp" : "camp.noUpgrades") + "\n" + Loc.T("camp.branchRule"));
             var gold = panel.Q("bk-gold");
             gold.Clear();
-            ToolkitKit.Value(gold, art, Kit.Icon.Gold, c.Gold.ToString(), Ui.Candle, Ui.Candle, Loc.T("camp.gold"), tip);
+            RollGold(ToolkitKit.Value(gold, art, Kit.Icon.Gold, "", Ui.Candle, Ui.Candle, Loc.T("camp.gold"), tip).Q<Label>(className: "value-text"), c.Gold);
 
             var tabs = panel.Q("bk-tabs");
             tabs.Clear();
@@ -361,6 +362,25 @@ namespace VampireSpawn.Game.Screens
             }
             // USS has no :last-child; the gap belongs only between rows, or three rows overflow the 480 viewport by 12.
             if (ups.contentContainer.childCount > 0) ups.contentContainer[ups.contentContainer.childCount - 1].style.marginBottom = 0;
+        }
+
+        const float GoldRollSeconds = 0.8f;
+        float shownGold = -1f;
+
+        // upgrade.md 6-3: spent gold counts down to the new total; a gain or the first look shows at once. Fill may rebuild the label mid-roll.
+        void RollGold(Label l, int to)
+        {
+            if (shownGold < 0f || shownGold <= to) shownGold = to;
+            l.text = Mathf.RoundToInt(shownGold).ToString();
+            if (shownGold == to) return;
+            var from = shownGold;
+            var start = Time.unscaledTime;
+            l.schedule.Execute(() =>
+            {
+                var t = Mathf.Clamp01((Time.unscaledTime - start) / GoldRollSeconds);
+                shownGold = Mathf.Lerp(from, to, 1f - (1f - t) * (1f - t));
+                l.text = Mathf.RoundToInt(shownGold).ToString();
+            }).Every(16).Until(() => shownGold <= to);
         }
 
         // upgrade.md 5-2: a stat upgrade reads as before → after; a skill upgrade (null here) keeps its sentence.

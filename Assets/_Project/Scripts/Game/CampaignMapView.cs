@@ -482,6 +482,11 @@ namespace VampireSpawn.Game
             campUnit = UnitView.Create(art, art.Look(GameData.Types[type].Key), studio, -1, studio.position + Vector3.up * StandHeight * art.hexSize, UnitYaw, true);
         }
 
+        public void CheerUnit()
+        {
+            if (campUnit != null) BattleFx.Upgrade(campUnit.transform.position);
+        }
+
         // upgrade.md 9-6: dragging turns the unit where it stands; a new unit starts from UnitYaw again.
         public void TurnUnit(float degrees)
         {
