@@ -278,7 +278,7 @@ namespace VampireSpawn.Game.Screens
             moonImg = E(moonBody, "moon-disk");
             moonImg.style.backgroundImage = new StyleBackground(moonTex ??= Resources.Load<Texture2D>("Textures/Moon"));
             moonShade = E(moonBody, "moon-disk");
-            moonShade.generateVisualContent += ctx => MoonShade(ctx, shadeF);
+            moonShade.style.backgroundImage = new StyleBackground(shadeTex ??= new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp });
             shadeF = -1f;
             lastTick = now;
             MoonTick();
@@ -306,6 +306,7 @@ namespace VampireSpawn.Game.Screens
             if (!Mathf.Approximately(f, shadeF))
             {
                 shadeF = f;
+                PaintShade(f);
                 moonShade.MarkDirtyRepaint();
             }
 
@@ -362,33 +363,34 @@ namespace VampireSpawn.Game.Screens
             return Mathf.Sqrt(Mathf.Clamp01((1f - d) * 1.4f) * Mathf.Clamp01(n * 1.8f - 0.3f));
         });
 
-        // The night side over the moon picture: a half disc on the left closed by a half-ellipse terminator whose
-        // width runs r -> 0 -> -r as f goes 0 -> 0.5 -> 1. Layered with shifted terminators for a soft edge; 93% so earthshine shows.
-        static void MoonShade(MeshGenerationContext ctx, float f)
+        const int ShadeN = 160;
+        static Texture2D shadeTex;
+        static Color32[] shadePx;
+
+        // The night side over the moon picture, per pixel: on each row the terminator sits at x = (1 - 2f) * half-width,
+        // a half ellipse running r -> 0 -> -r as f goes 0 -> 0.5 -> 1. A fixed soft band also melts the horns at the poles,
+        // where a drawn path left hairline slivers (#196). 93% so earthshine shows.
+        static void PaintShade(float f)
         {
-            if (f >= 0.999f || f < 0f) return;
-            var rect = ctx.visualElement.contentRect;
-            var c = rect.center;
-            var radius = Mathf.Min(rect.width, rect.height) * 0.5f - 0.5f;
-            var p = ctx.painter2D;
-            const int layers = 6;
-            var each = 1f - Mathf.Pow(1f - 0.93f, 1f / layers);
-            var soft = radius * 0.16f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 5f);
-            p.fillColor = new Color(NightSide.r, NightSide.g, NightSide.b, each);
-            for (var k = 0; k < layers; k++)
+            shadePx ??= new Color32[ShadeN * ShadeN];
+            var soft = 0.07f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 6f);
+            var night = (Color32)NightSide;
+            for (var py = 0; py < ShadeN; py++)
             {
-                var rx = Mathf.Clamp(radius * (1f - 2f * f) + soft * (2f * k / (layers - 1) - 1f), -radius, radius);
-                p.BeginPath();
-                p.MoveTo(c + new Vector2(0f, -radius));
-                p.Arc(c, radius, -90f, 90f, ArcDirection.CounterClockwise);
-                for (var i = 1; i <= 64; i++)
+                var y = (py + 0.5f) / ShadeN * 2f - 1f;
+                var half = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
+                var edge = half * (1f - 2f * f);
+                for (var px = 0; px < ShadeN; px++)
                 {
-                    var a = Mathf.PI * (0.5f - i / 64f);
-                    p.LineTo(c + new Vector2(rx * Mathf.Cos(a), radius * Mathf.Sin(a)));
+                    var x = (px + 0.5f) / ShadeN * 2f - 1f;
+                    var rim = Mathf.Clamp01((1f - Mathf.Sqrt(x * x + y * y)) * ShadeN * 0.5f + 0.5f);
+                    var dark = soft > 0f ? 1f - Mathf.SmoothStep(0f, 1f, (x - edge + soft) / (2f * soft)) : x > edge ? 0f : 1f;
+                    night.a = (byte)(255f * 0.93f * dark * rim);
+                    shadePx[py * ShadeN + px] = night;
                 }
-                p.ClosePath();
-                p.Fill();
             }
+            shadeTex.SetPixels32(shadePx);
+            shadeTex.Apply(false);
         }
 
         // battle-hud.md 3-6: one round button for start, done deploying, end turn and results.
