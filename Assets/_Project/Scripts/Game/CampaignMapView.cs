@@ -25,7 +25,7 @@ namespace VampireSpawn.Game
 
         [Header("안개 (campaign-map.md 6-1)")]
         [Tooltip("잠긴 장·성채 안개 색. 밝기는 RGB, 짙기는 알파. 플레이 중에 바꾸면 바로 다시 피어난다. 지도 층 굽기를 누르면 씬 안개에도 저장된다")]
-        public Color fogColor = new Color(0.33f, 0.19f, 0.21f, 0.5f);
+        public Color fogColor = new Color(0.52f, 0.36f, 0.44f, 0.7f);
         [Tooltip("장을 깨고 지도로 돌아온 뒤 안개가 걷히기 시작할 때까지 (초)")] public float fogLiftDelay = 0.6f;
         [Tooltip("걷힐 때 알갱이 시간 배속. 클수록 빨리 걷힌다")] public float fogLiftSpeed = 8f;
 

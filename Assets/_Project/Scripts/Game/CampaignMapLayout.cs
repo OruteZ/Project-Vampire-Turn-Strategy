@@ -70,7 +70,7 @@ namespace VampireSpawn.Game
         // Fog billboards are depth tested, so a roof shows through unless fog sits at its height. The tallest road roof (s3 chapel) is about 20m above its stage.
         public static readonly float[] RoadFogLayers = { 0f, 8f, 16f };
         // Grid cells spread a locked stage's fog over the ground nearest it; none within FogClear of an earlier stage, which may be open.
-        public const float FogCellStep = 17f, FogReach = 18f, FogClear = 22f;
+        public const float FogCellStep = 17f, FogReach = 30f, FogClear = 22f;
         // Stage 10's index: the keep stays fogged while stage 10 is locked.
         public const int KeepFogStage = 9;
 
