@@ -331,22 +331,35 @@
 /* ---------- result window (battle-hud.md 5) ---------- */
 .over { display: none; }
 .over.shown { display: flex; }
-.over > .veil { background-color: rgba(18, 19, 26, 0.7); }
-.over-box { width: 1040px; padding: 36px; align-items: center; }
-.over-box > * { margin-bottom: 16px; }
-/* uGUI fitted the crest to 150 px wide; Prefab fits the whole box, so the box is 150 wide. */
-.emblem { width: 150px; height: 170px; }
-.emblem > .icon { position: absolute; left: 12px; top: 22px; right: 12px; bottom: 22px; }
-.over-title { font-size: 58px; -unity-font-style: bold; -unity-text-align: upper-center; }
-.tally, .reward, .unlocked, .over-acts { justify-content: center; }
-.reward > .value { margin: 0 18px; }
-/* battle-hud.md 5-2 (#150 C1): icon and count, the name under them. */
-.tally-cell { width: 220px; margin: 0 6px; align-items: center; }
-.tally-name { width: 220px; margin-top: 4px; font-size: 26px; -unity-text-align: upper-center; }
-.tally .value-icon { width: 30px; height: 30px; }
-.tally .value-text { font-size: 26px; }
-.reward .value-icon { width: 34px; height: 34px; }
-.reward .value-text { font-size: 26px; }
+/* battle-hud.md 5 (#195): the result reveal. Each step adds or removes a class; .instant ends every transition at once for the skip. */
+.over > .veil { background-color: rgba(18, 19, 26, 0); transition-property: background-color; transition-duration: 0.3s; }
+.over > .veil.lit { background-color: rgba(18, 19, 26, 0.7); }
+.over > .veil.instant * { transition-duration: 0s; }
+.over-burst { position: absolute; left: 0; right: 0; top: 50%; height: 900px; translate: 0 -50%; transition-property: opacity; transition-duration: 0.4s; }
+.over-burst.gone { opacity: 0; }
+.over-title { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 140px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; transition-property: scale, opacity; transition-duration: 0.12s; transition-timing-function: ease-in-cubic; }
+.over-title.enter { scale: 2.2 2.2; opacity: 0; }
+.over-title.up { top: 14%; scale: 0.52 0.52; transition-property: top, scale; transition-duration: 0.4s; transition-timing-function: ease-in-out-cubic; }
+.over-box { top: 57%; width: 1040px; padding: 36px 48px 52px 48px; transition-property: opacity, scale; transition-duration: 0.25s; transition-timing-function: ease-out-cubic; }
+.over-box.enter { opacity: 0; scale: 0.96 0.96; }
+.over-line { height: 68px; margin: 3px 0; padding: 0 16px; transition-property: scale; transition-duration: 0.15s; }
+.over-line.hidden { visibility: hidden; }
+.over-line.enter { scale: 1.15 1.15; }
+.over-line > .icon { width: 34px; height: 34px; margin-right: 14px; }
+.over-line-name { width: 300px; font-size: 29px; }
+.over-line-text { flex-grow: 1; flex-shrink: 1; font-size: 29px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.over-line-value { min-width: 90px; font-size: 40px; -unity-font-style: bold; -unity-text-align: middle-right; }
+.over-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: white; opacity: 0; transition-property: opacity; transition-duration: 0.35s; }
+.over-flash.on { opacity: 0.6; transition-duration: 0s; }
+.over-rule { height: 2px; margin: 14px 40px; background-color: rgba(235, 227, 210, 0.2); }
+.over-reward { justify-content: center; }
+.over-reward > .icon { width: 52px; height: 52px; margin: 0 10px 0 18px; }
+.over-reward-name { font-size: 33px; }
+.over-gold { min-width: 150px; font-size: 56px; -unity-font-style: bold; }
+.over-tail { align-items: center; margin-top: 18px; transition-property: opacity; transition-duration: 0.15s; }
+.over-tail.enter { opacity: 0; }
+.over-tail > * { margin-top: 14px; }
+.unlocked, .over-acts { justify-content: center; }
 .unlocked > * { margin: 0 5px; }
 .unlocked > .icon { width: 28px; height: 28px; }
 .unlocked > .new { width: 32px; height: 32px; }
