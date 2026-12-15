@@ -105,7 +105,7 @@ namespace VampireSpawn.Tests
 
             s.Toggle(SelectMode.StrikeAlly);
             s.Click(new Hex(0, 6));
-            Assert.AreEqual((knight.Id, SelectMode.StrikeAlly), (s.Selected, s.Mode), "a stray left click on an empty hex keeps the pick and the mode");
+            Assert.AreEqual(((int?)knight.Id, SelectMode.StrikeAlly), (s.Selected, s.Mode), "a stray left click on an empty hex keeps the pick and the mode");
             CollectionAssert.Contains(s.Overlay(), new MarkedHex(Mark.Exec, doctor.Pos));
             s.Click(doctor.Pos);
             Assert.IsTrue(knight.Acted, "the strike-ally slot takes the ally under the left click");

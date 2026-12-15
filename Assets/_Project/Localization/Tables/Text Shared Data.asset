@@ -3425,6 +3425,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13181926885568515
     m_Key: camp.floorPreview
+    m_Metadata:
+      m_Items: []
   - m_Id: 13082972936531968
     m_Key: howto.ok
     m_Metadata:
@@ -3891,6 +3893,34 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13082972995252278
     m_Key: howto.lamp.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228391309312
+    m_Key: hint.moveMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252352
+    m_Key: hint.strikeMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252353
+    m_Key: hint.buryMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252354
+    m_Key: hud.act.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252355
+    m_Key: hud.cancelMove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252356
+    m_Key: hud.cancelBury
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252357
+    m_Key: hud.cancelStrike
     m_Metadata:
       m_Items: []
   m_Metadata:
