@@ -27,13 +27,14 @@ namespace VampireSpawn.Game.Screens
             var intro = !demo && b.Stage.Id == Guide.Intro;
             var camp = !demo && !intro;
             var result = won && camp ? c.Finish(b.Stage, true, ok) : default;
-            return new OverInfo { Won = won, Camp = camp, Intro = intro, Stage = b.Stage, Line = b.EndLine, Stats = b.Stats, BonusOk = ok, Result = result };
+            return new OverInfo { Won = won, Camp = camp, Intro = intro, Stage = b.Stage, Line = b.EndLine, Stats = b.Stats, Kills = b.MinionsKilled, BonusOk = ok, Result = result };
         }
 
         public bool Won, Camp, Intro;
         public Stage Stage;
         public Message Line;
         public BattleStats Stats;
+        public int Kills;
         public bool BonusOk;
         public StageResult Result;
     }

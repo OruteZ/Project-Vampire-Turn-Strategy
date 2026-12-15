@@ -1074,63 +1074,65 @@ namespace VampireSpawn.Game.Screens
         {
             root.Clear();
             var veil = E(root, "veil", true);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.CloseOver?.Invoke(); });
-            var box = E(veil, "window over-box col", true);
-            var edge = o.Won ? Ui.Steel : Ui.Blood;
-            Frame(box, art, edge);
-            // battle-hud.md 5-2: a big emblem carries the result, like the reference's Mission Failed screen. Large_01 is the demon skull, so only defeat wears it.
-            var emblem = E(box, "emblem decor");
-            var crest = art.UiPrefab(o.Won ? MenuToolkit.Crest : "Crest_DarkFantasyMenus_Large_01");
-            if (crest != null) Prefab(emblem, crest, edge);
-            else Icon(emblem, o.Won ? Kit.Icon.Trophy : Kit.Icon.Dead, edge);
-            var st = o.Stats;
+            var hue = o.Won ? Ui.Sun : Ui.Blood;
             var stg = o.Stage;
-            var title = L(box, Loc.T(o.Won ? "over.won" : "over.lost"), "over-title display", o.Won ? Ui.Sun : Ui.Blood);
+            var t0 = Time.unscaledTime;
+            var burst = E(veil, "over-burst");
+            burst.generateVisualContent += ctx => Burst(ctx, hue, Time.unscaledTime - t0);
+            var title = L(veil, Loc.T(o.Won ? "over.won" : "over.lost"), "over-title display enter", hue);
             var titleTip = Loc.Text(o.Line);
 
-            // battle-hud.md 5-2: a result is read once, so each count carries its name under it.
-            var tally = E(box, "tally row");
-            void Count(string icon, int n, Color c, string name)
+            var box = E(veil, "window over-box col enter", true);
+            Frame(box, art, o.Won ? Ui.Steel : Ui.Blood);
+            var lines = new List<VisualElement>();
+            void Line(string icon, Color iconColor, string name, string text, string value, Color valueColor)
             {
-                var cell = E(tally, "tally-cell col");
-                Value(cell, icon, n.ToString(), c, Ui.Bone);
-                L(cell, name, "tally-name", Ui.Muted);
+                var row = E(box, "over-line row hidden");
+                E(row, "over-flash");
+                Icon(row, icon, iconColor);
+                L(row, name, "over-line-name", Ui.Muted);
+                L(row, text, "over-line-text", Ui.Bone);
+                L(row, value, "over-line-value", valueColor);
+                lines.Add(row);
             }
-            Count(Kit.Icon.Dead, st.Lost, Ui.Muted, Loc.T("over.fallen"));
-            Count(Kit.Icon.Skulls, st.Executed, Ui.Blood, Loc.T("over.execs"));
-            Count(Kit.Icon.Fang, st.Risen, Ui.Spawn, Loc.T("over.risen"));
-            Count(Kit.Icon.Target, st.Drained, Ui.MoonBlood, Loc.T("over.drained"));
-
             var ok = o.Won && o.BonusOk;
-            if (o.Won)
+            Line(Kit.Icon.Boss, Ui.Blood, Loc.T("battle.objective"), Loc.Text(stg.Objective), o.Won ? "✓" : "✕", o.Won ? Ui.Candle : Ui.Dim);
+            Line(Kit.Icon.Star, Ui.Candle, Loc.T("battle.bonus"), Loc.Text(stg.Bonus.Text), ok ? "✓" : "✕", ok ? Ui.Candle : Ui.Dim);
+            Line(Kit.Icon.Skulls, Ui.Muted, Loc.T("skeleton.name"), "", o.Kills.ToString(), Ui.Bone);
+            Line(Kit.Icon.Dead, Ui.Blood, Loc.T("over.execs"), "", o.Stats.Executed.ToString(), o.Stats.Executed > 0 ? Ui.Blood : Ui.Dim);
+
+            Label gold = null;
+            var total = 0;
+            var tail = E(box, "over-tail col enter");
+            if (o.Won && o.Camp)
             {
-                var rew = E(box, "reward row");
-                var bonusTip = Loc.T("over.bonus", Loc.Text(stg.Bonus.Text)) + " · " + (ok ? Loc.T("over.done") : Loc.T("over.failed"));
-                if (o.Camp)
+                var r = o.Result;
+                total = r.ClearGold + r.BonusGold;
+                E(box, "over-rule");
+                var rew = E(box, "over-reward row", true);
+                L(rew, Loc.T("camp.reward"), "over-reward-name", Ui.Muted);
+                Icon(rew, Kit.Icon.Gold, Ui.Candle);
+                gold = L(rew, "0", "over-gold", Ui.Candle);
+                Tip(rew, (r.FirstClear ? Loc.T("over.firstClear") : Loc.T("over.replayClear")) + "\n"
+                    + Loc.T("over.bonus", Loc.Text(stg.Bonus.Text)) + " · " + (ok ? Loc.T("over.done") : Loc.T("over.failed")), 300);
+                box.Add(tail);
+                var nxt = Array.IndexOf(Campaign.Stages, stg) + 1;
+                var next = nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null;
+                if (r.FirstClear && next != null)
                 {
-                    var r = o.Result;
-                    Value(rew, Kit.Icon.Gold, r.ClearGold > 0 ? "+" + r.ClearGold : "0", Ui.Candle, r.ClearGold > 0 ? Ui.Candle : Ui.Dim,
-                        r.FirstClear ? Loc.T("over.firstClear") : Loc.T("over.replayClear"));
-                    Value(rew, Kit.Icon.Star, !ok ? "✕" : r.BonusGold > 0 ? "+" + r.BonusGold : "✓", ok ? Ui.Candle : Ui.Dim, ok ? Ui.Candle : Ui.Dim, bonusTip);
-                    var nxt = Array.IndexOf(Campaign.Stages, stg) + 1;
-                    var next = nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null;
-                    if (r.FirstClear && next != null)
-                    {
-                        var news = E(box, "unlocked row", true);
-                        Icon(news, Kit.Icon.Flag, Ui.Sun);
-                        L(news, Loc.Text(next.Title));
-                        foreach (var u in GameData.Types.Where(t => t.UnlockAt == nxt + 1).Select(t => t.Key))
-                            Tip(Icon(news, art.Icon(u), Ui.Candle, "icon new"), Loc.T("camp.new", GameData.Type(u).Name), 200);
-                        Tip(news, Loc.T("over.nextOpen", next.Label, next.Title), 400);
-                    }
-                    if (r.FirstClear && next == null) titleTip += "\n" + Loc.T("over.campaignDone");
+                    var news = E(tail, "unlocked row", true);
+                    Icon(news, Kit.Icon.Flag, Ui.Sun);
+                    L(news, Loc.Text(next.Title));
+                    foreach (var u in GameData.Types.Where(t => t.UnlockAt == nxt + 1).Select(t => t.Key))
+                        Tip(Icon(news, art.Icon(u), Ui.Candle, "icon new"), Loc.T("camp.new", GameData.Type(u).Name), 200);
+                    Tip(news, Loc.T("over.nextOpen", next.Label, next.Title), 400);
                 }
-                else Value(rew, Kit.Icon.Star, ok ? "✓" : "✕", ok ? Ui.Candle : Ui.Dim, ok ? Ui.Candle : Ui.Dim, bonusTip);
+                if (r.FirstClear && next == null) titleTip += "\n" + Loc.T("over.campaignDone");
             }
             Tip(title, titleTip, 300);
 
             // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last.
-            var acts = E(box, "over-acts row");
+            var acts = E(tail, "over-acts row");
             var onward = o.Camp || o.Intro;
             var w = onward ? 320f : 400f;
             var first = o.Camp || (o.Intro && o.Won);
@@ -1139,6 +1141,84 @@ namespace VampireSpawn.Game.Screens
             Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Normal).style.width = w;
             if (onward && !first) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Normal).style.width = w;
             UseFonts(root);
+
+            var steps = new List<IVisualElementScheduledItem>();
+            var playing = true;
+            void At(long ms, Action act) => steps.Add(veil.schedule.Execute(act).StartingIn(ms));
+            const long LineAt = 1700, Gap = 450;
+            Fx.Later(veil, () => { veil.AddToClassList("lit"); title.RemoveFromClassList("enter"); });
+            steps.Add(veil.schedule.Execute(burst.MarkDirtyRepaint).Every(16).ForDuration(1600));
+            At(1200, () => { title.AddToClassList("up"); burst.AddToClassList("gone"); box.RemoveFromClassList("enter"); });
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var row = lines[i];
+                var flash = row.Q(className: "over-flash");
+                At(LineAt + Gap * i, () =>
+                {
+                    row.RemoveFromClassList("hidden");
+                    row.AddToClassList("enter");
+                    flash.AddToClassList("on");
+                    Fx.Later(row, () => { row.RemoveFromClassList("enter"); flash.RemoveFromClassList("on"); });
+                    Sound.Play(x => x.playerTurn);
+                });
+            }
+            var countMs = Gap * (lines.Count - 1);
+            if (gold != null && total > 0)
+            {
+                steps.Add(veil.schedule.Execute(() =>
+                {
+                    var k = Mathf.Clamp01((Time.unscaledTime - t0 - LineAt / 1000f) / (countMs / 1000f));
+                    gold.text = Mathf.RoundToInt(total * (1f - Mathf.Pow(1f - k, 3f))).ToString();
+                }).StartingIn(LineAt).Every(16).ForDuration(countMs));
+                At(LineAt + countMs, () => { gold.text = total.ToString(); Fx.Flash(gold); Sound.Play(x => x.purchase); });
+            }
+            At(LineAt + countMs + 300, () => { tail.RemoveFromClassList("enter"); playing = false; });
+
+            veil.RegisterCallback<ClickEvent>(e =>
+            {
+                if (playing)
+                {
+                    playing = false;
+                    foreach (var s in steps) s.Pause();
+                    veil.AddToClassList("instant");
+                    veil.AddToClassList("lit");
+                    title.RemoveFromClassList("enter");
+                    title.AddToClassList("up");
+                    burst.AddToClassList("gone");
+                    box.RemoveFromClassList("enter");
+                    tail.RemoveFromClassList("enter");
+                    foreach (var row in lines) row.RemoveFromClassList("hidden");
+                    if (gold != null) gold.text = total.ToString();
+                }
+                else if (e.target == veil) a.CloseOver?.Invoke();
+            });
+        }
+
+        // battle-hud.md 5-1: sixteen turning rays and a white ring that grows and fades, in flat colours (no gradients, ui.md).
+        static void Burst(MeshGenerationContext ctx, Color hue, float t)
+        {
+            var p = ctx.painter2D;
+            var r = ctx.visualElement.contentRect;
+            var c = r.center;
+            var len = r.width * 900f / 1100f / 2f;
+            var spin = t * 20f * Mathf.Deg2Rad;
+            p.fillColor = Ui.Alpha(hue, 0.35f);
+            for (var i = 0; i < 16; i++)
+            {
+                var ang = spin + i * Mathf.PI / 8f;
+                p.BeginPath();
+                p.MoveTo(c);
+                p.LineTo(c + len * new Vector2(Mathf.Cos(ang - 0.06f), Mathf.Sin(ang - 0.06f)));
+                p.LineTo(c + len * new Vector2(Mathf.Cos(ang + 0.06f), Mathf.Sin(ang + 0.06f)));
+                p.ClosePath();
+                p.Fill();
+            }
+            var k = t / 0.45f;
+            if (k >= 1f) return;
+            p.fillColor = new Color(1f, 1f, 1f, 0.9f * (1f - k));
+            p.BeginPath();
+            p.Arc(c, Mathf.Lerp(100f, r.width / 2f, 1f - (1f - k) * (1f - k)), 0f, 360f);
+            p.Fill();
         }
     }
 }
