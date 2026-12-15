@@ -93,6 +93,7 @@
 | 전투 중 F5 빠른 저장·F8 빠른 불러오기(확인 없이, 판만) (battle-hud.md 6-4) | 시험 중 | 2026-12-08 | #177 |
 | 저장 자리 목록: 빠른 저장 1 + 번호 8 + 자동 10, 전투 메뉴·메인 메뉴에서. 진행 초기화가 저장도 지움 (battle-hud.md 6-5, main-menu.md 14) | 시험 중 | 2026-12-09 | #177 |
 | 보름달 게이지는 지름 224(전의 2배), 전투 행동 바 전체는 0.6 배 (battle-hud.md 2-1·3-4) | 시험 중 | 2026-12-11 | #189 |
+| 보름달 게이지는 틀 없는 실사풍 달 그림. 차오를 때 부드럽게 차고, 보름달 턴엔 핏빛으로 물들며 뒤로 연기 (ui-style.md 7) | 시험 중 | 2026-12-15 | #196 |
 | 소리 크기는 0~100 슬라이더(5 단위), 설정 창은 전투 메뉴에서도 연다 (settings.md 4·7-3) | 시험 중 | 2026-12-11 | #187 |
 | 전투 결과 창은 연출로 채운다: 가운데 큰 제목이 붓 띠·불티·흔들림과 함께 내려찍힘(다키스트 던전 화풍) → 제목이 위로, 창이 뜸 → 목표·추가 목표·스켈레톤·직접 처치한 아군 줄이 번쩍임·쇳소리와 차례로 → 보상 금화가 0 부터 올라감. 누르면 건너뜀. 전사·스폰·흡혈 집계는 뺌 (battle-hud.md 5, ui-style.md 12 예외) | 시험 중 | 2026-12-15 | #195 |
 | 글만 있는 버튼(확인·취소·닫기·다음·출정·알겠다·전투 메뉴)에는 단축키 칸을 그리지 않고 글을 한가운데 둔다. 키는 그대로 듣는다. 아이콘 버튼의 칸은 남긴다 (ui-style.md 14-3 3, `ToolkitKit.Btn` 에 키 인자 없음) | 확정 후보 | 2026-12-13 | #192 |
@@ -112,7 +113,7 @@
 - 함정: 지도·보드 클릭을 막는 판단(`PointerBlocked`, `CampFlow.PointerOverUi`)은 `ToolkitKit.PointerOverUi` 하나로 본다. 화면 전체를 덮는 뿌리·층(`.layer`)은 picking-mode Ignore 여야 한다
 - 함정: Input System 만 켠 이 프로젝트에서 UI Toolkit 런타임 패널은 EventSystem(+`InputSystemUIInputModule`)이 있어야 포인터를 받는다. 없으면 클릭·호버가 전혀 안 온다. `ToolkitKit.Document` 가 없으면 만든다
 - 함정: USS 는 선택자 구체성으로 이긴다. `.battle Label { margin: 0 }` 같은 넓은 규칙이 `.hint { margin-left }` 를 덮어 가운데 정렬이 깨졌다. 공용 초기화 규칙은 클래스 하나짜리보다 구체적이면 안 된다
-- 함정: UI Toolkit 은 둥근 채움(Image.fillMethod Radial)이 없다. 보름달 위상은 `generateVisualContent` + Painter2D 로 그린다(`BattleHud.MoonPhase`: 오른쪽 반원 + 반타원 명암 경계)
+- 함정: UI Toolkit 은 둥근 채움(Image.fillMethod Radial)이 없다. 보름달 위상은 달 그림 위에 밤 면 텍스처(160px)를 픽셀마다 계산해 덮는다(`BattleHud.PaintShade`: 줄마다 반타원 명암 경계, 고정 폭으로 부드럽게). Painter2D 도형으로 그리면 극 쪽 뿔 끝에 머리카락 같은 어두운 선이 남았다. 게이지는 HUD 와 같이 다시 지어지므로 움직임 상태는 `BattleHud` 필드에 두고 `Tick` 에서 돌린다
 - 함정: 다른 씬을 겹쳐(additive) 불러도 하늘·안개·주변광은 활성 씬 것만 쓴다. 메인 메뉴는 데모 씬을 `SetActiveScene` 한다. UI Toolkit 화면 뿌리에 `background-color` 가 있으면 뒤의 3D 가 전부 가려진다(USS 를 바꾼 뒤 에디터가 다시 읽지 않으면 `AssetDatabase.Refresh`)
 - 함정: `BoardView.LateUpdate` 는 `Board` 가 남아 있으면 카메라를 보드에 다시 맞춘다(`Clear()` 뒤에도 남는다). 원정 지도가 카메라를 쓰는 동안 막아야 한다 (campaign-map.md 구현 메모)
 - 함정: UI Toolkit 기본 테마는 Label 을 한 줄(nowrap)로 그린다. 상자 폭보다 긴 글은 줄을 바꾸지 않고 상자 밖으로 나가고, 상자(라벨) 자체는 틀 안에 있어 "틀 밖" 검사에 안 걸린다. 그래서 `white-space: normal` 을 깜빡한 라벨마다 새 문구(조건·설명·경고)가 들어올 때 다시 깨졌다(#129, 정예 증원 카드). `Theme.uss` 의 `Label { white-space: normal }` 이 기본을 줄바꿈으로 바꾼다. "…" 로 자르는 라벨만 `white-space: nowrap` 을 같이 쓴다. 한 줄(row)에 이름과 꼬리표를 같이 두면 긴 꼬리표가 이름을 0 폭까지 밀어낸다. 그런 줄은 `flex-wrap: wrap` (`.unit-head`)

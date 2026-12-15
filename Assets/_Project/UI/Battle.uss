@@ -16,10 +16,11 @@
 
 /* ---------- moon (ui-style.md 7) ---------- */
 .moon { position: absolute; left: 50%; top: 24px; width: 224px; height: 224px; margin-left: -112px; }
-.moon-disk { position: absolute; left: 24px; top: 24px; right: 24px; bottom: 24px; }
-.moon-ring { position: absolute; left: -12px; top: -12px; right: -12px; bottom: -12px; }
-.moon-pin { position: absolute; left: 112px; top: 112px; width: 0; height: 0; }
-.moon-skull { position: absolute; left: -28px; top: -152px; width: 56px; height: 56px; }
+.moon-glow { position: absolute; left: -48px; top: -48px; right: -48px; bottom: -48px; }
+.moon-smoke { position: absolute; left: 112px; top: 112px; width: 0; height: 0; }
+.moon-puff { position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; }
+.moon-body { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; }
+.moon-disk { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .moon-label { position: absolute; left: 50%; top: 262px; width: 300px; margin-left: -150px; align-items: center; }
 .moon-count { font-size: 26px; -unity-font-style: bold; color: var(--bone); }
 .moon-state { font-size: 26px; color: var(--muted); }
