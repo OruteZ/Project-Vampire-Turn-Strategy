@@ -1278,10 +1278,10 @@ namespace VampireSpawn.Game.Screens
                 if (life <= 0f || life >= 1f) continue;
                 var grow = 1f - (1f - life) * (1f - life);
                 var below = i % 3 == 0;
-                var x = c.x + ((i * 7 % 22) / 21f - 0.5f) * w * 0.9f + (i % 2 == 0 ? 50f : -50f) * grow;
+                var x = c.x + ((i * 13 % 22) / 21f - 0.5f) * w * 0.9f + (i % 2 == 0 ? 50f : -50f) * grow;
                 var y = below ? c.y + 90f + 50f * grow : c.y - 90f - (150f + i % 3 * 50f) * grow;
-                var size = 40f + i % 4 * 12f + (90f + i % 3 * 30f) * grow;
-                var alpha = 0.5f * Mathf.Min(1f, life / 0.12f) * Mathf.Pow(1f - life, 1.5f);
+                var size = 60f + i % 4 * 12f + (90f + i % 3 * 30f) * grow;
+                var alpha = 0.5f * Mathf.Min(1f, life / 0.12f) * Mathf.Pow(1f - life, 2.5f);
                 var tone = i % 2 == 0 ? Ui.Rgb(0x6b6274) : Ui.Rgb(0x8a8090);
                 for (var k = 0; k < 3; k++)
                 {
