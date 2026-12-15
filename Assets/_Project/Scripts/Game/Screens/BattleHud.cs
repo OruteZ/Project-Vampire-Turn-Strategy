@@ -1206,15 +1206,17 @@ namespace VampireSpawn.Game.Screens
         static void Stamp(MeshGenerationContext ctx, bool won, float t)
         {
             var p = ctx.painter2D;
-            var c = ctx.visualElement.contentRect.center;
-            const float W = 1500f, H = 200f;
+            var r = ctx.visualElement.contentRect;
+            var c = r.center;
+            var W = r.width * 0.82f;
+            const float H = 200f;
             var wipe = Mathf.Clamp01((t - 0.06f) / 0.18f);
             if (wipe > 0f)
             {
                 wipe = 1f - (1f - wipe) * (1f - wipe);
                 float X(float u) => c.x - W / 2f + W * u;
                 float Mid(float u) => c.y + (0.5f - u) * 30f;
-                float Half(float u) => H / 2f * Mathf.Pow(Mathf.Sin(Mathf.PI * u), 0.35f);
+                float Half(float u) => H / 2f * Mathf.Pow(Mathf.Sin(Mathf.PI * u), 0.7f);
                 const int N = 60;
                 p.fillColor = won ? Ui.BloodDim : Ui.Alpha(Ui.Ink, 0.92f);
                 p.BeginPath();
@@ -1249,12 +1251,12 @@ namespace VampireSpawn.Game.Screens
             }
             var te = t - 0.12f;
             if (te <= 0f || te >= 0.9f) return;
-            for (var i = 0; i < 28; i++)
+            for (var i = 0; i < 36; i++)
             {
                 var ang = i * 2.39996f;
                 var speed = 380f + (i * 73 % 5) * 90f;
                 var at = new Vector2(c.x + ((i * 37 % 100) / 100f - 0.5f) * 600f + Mathf.Cos(ang) * speed * te, c.y + Mathf.Sin(ang) * speed * te + 700f * te * te);
-                var size = 6f + i % 4 * 2f;
+                var size = 8f + i % 5 * 2f;
                 p.fillColor = Ui.Alpha(i % 2 == 0 ? (won ? Ui.Candle : Ui.Blood) : (won ? Ui.Sun : Ui.Candle), 1f - te / 0.9f);
                 p.BeginPath();
                 p.MoveTo(at + new Vector2(0f, -size));
