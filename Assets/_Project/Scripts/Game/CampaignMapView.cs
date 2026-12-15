@@ -95,6 +95,8 @@ namespace VampireSpawn.Game
 
         void Fog()
         {
+            // The editor calls OnValidate when the scene loads; a second Fog() from that would cut the lift that just started.
+            restyle = false;
             StopAllCoroutines();
             var now = new HashSet<string>();
             for (var i = 0; i < Campaign.Stages.Length; i++)
