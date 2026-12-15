@@ -135,7 +135,7 @@
 - 함정: 튜토리얼 영상은 `Assets/_Project/Resources/Howto/<순간 id>` 에 둔다(`Resources.Load<VideoClip>`). 없는 순간은 창이 뜨지 않고 본 기록도 남지 않는다. 디코딩 오류가 난 영상도 그 실행 동안 없는 것으로 친다 (tutorial.md 3-1 4, #192)
 - 함정: 단축키는 `KeyEdges.Pressed` 로 읽는다. 화면이 바뀔 때 이미 눌려 있던 키를 새 입력으로 치면, 원정 지도에서 Enter 로 출정한 그 누름이 전투 화면의 규칙 카드를 보이기도 전에 넘기고 본 카드로 저장한다. 처음 읽을 때 눌려 있던 키는 누름이 아니다 (#150)
 - 원정 지도는 Dark Fantasy 성당 데모의 노을빛과 붉은 거리 안개를 살린다. `World.unity` 의 `Dusk` 와 Camp 씬의 `World Map/Fill Light` 에서 조명을 조정한다. `Cathedral colour` 는 데모와 후처리 프로필을 공유한다. `CampaignMapView` 는 지도 카메라를 그릴 때만 그림자 거리를 늘리고 병영에서는 후처리를 끈다 (campaign-map.md 7).
-- `Expedition` 과 `Stronghold` 는 같은 좌표 공간을 쓴다. `CampaignMapView.ApplyFace` 가 선택한 면의 풍경과 클리어 화로만 켠다. 잠금 안개는 Camp 씬에 있고 색과 걷히는 속도는 `CampaignMapView` 에서 조정한다 (campaign-map.md 3·6-1).
+- `Expedition` 과 `Stronghold` 는 같은 좌표 공간을 쓴다. `CampaignMapView.ApplyFace` 가 선택한 면의 풍경과 클리어 화로만 켠다. 잠금 안개는 Camp 씬에 있고 색과 걷히는 속도는 `CampaignMapView` 에서 조정한다 (campaign-map.md 3·6-1). 안개 알갱이는 깊이 검사를 받아 건물보다 뒤에 있으면 가리지 못하니, 안개 높이는 덮을 건물 지붕까지 쌓는다(`RoadFogLayers`). 굽기는 안개를 매번 다시 지으므로 안개 값은 코드를 고치고 굽는다 (#199).
 - 장 자리의 y 는 화로가 놓이는 바닥 높이에 맞춘다. 다리와 계단에서는 지형 위에 깐 발판 높이까지 포함한다 (campaign-map.md 4).
 - 함정: 저장 창 줄은 판을 되살리지 않고 파일의 줄 값만 그린다. 망가진 저장은 누를 때(`SlotPicker.Load`) 알게 되고 그 자리를 지운다. 저장을 새로 넣거나 F5·F8 을 바꿀 때 파일을 따로 쓰지 말고 `SaveSlots` 하나로 쓴다
 - 함정: 저장 창이 열린 동안 ↑/↓ 는 창 것이다. `BattleCamera` 는 `BattleFlow.SlotsOpen` 이면 키 이동을 멈춘다(`UnitDetail.IsOpen` 과 같은 자리)

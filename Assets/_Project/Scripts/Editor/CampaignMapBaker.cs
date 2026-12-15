@@ -68,12 +68,9 @@ namespace VampireSpawn.Editor
             RoadView(root, cams);
             CastleViews(cams);
 
-            if (root.Find("Castle Fog") == null)
-            {
-                var castleFog = Point(root, "Castle Fog", CampaignMapLayout.KeepFogAt);
-                for (var k = 0; k < CampaignMapLayout.KeepFogLayers.Length; k++)
-                    Fog(fog, castleFog, "Fog " + (k + 1), new Vector3(0f, CampaignMapLayout.KeepFogLayers[k], 0f), CampaignMapLayout.KeepFogScale);
-            }
+            var castleFog = Rebuild(root, "Castle Fog", CampaignMapLayout.KeepFogAt);
+            for (var k = 0; k < CampaignMapLayout.KeepFogLayers.Length; k++)
+                Fog(fog, castleFog, "Fog " + (k + 1), new Vector3(0f, CampaignMapLayout.KeepFogLayers[k], 0f), CampaignMapLayout.KeepFogScale);
 
             var camp = root.Find("Camp");
             if (camp == null)
@@ -177,13 +174,14 @@ namespace VampireSpawn.Editor
         static void FogCells(GameObject prefab, Transform root, MapSpot[] spots)
         {
             var road = Enumerable.Range(0, spots.Length).Where(i => CampNav.FaceOf(i) == CampFace.Road).ToArray();
-            if (road.Any(i => root.Find("Region " + spots[i].Stage + "/Fog") != null)) return;
+            var holders = road.ToDictionary(i => i, i => Rebuild(root.Find("Region " + spots[i].Stage), "Fog", CampaignMapLayout.FogAbove));
             float Flat(float x, float z, int i) => new Vector2(x - spots[i].At.x, z - spots[i].At.z).magnitude;
             void Cell(int i, float x, float z)
             {
-                var cells = Point(root.Find("Region " + spots[i].Stage), "Fog", CampaignMapLayout.FogAbove);
+                var cells = holders[i];
                 var at = cells.InverseTransformPoint(new Vector3(x, cells.position.y, z));
-                Fog(prefab, cells, "Cell " + cells.childCount, at, CampaignMapLayout.RoadFog);
+                foreach (var y in CampaignMapLayout.RoadFogLayers)
+                    Fog(prefab, cells, "Cell " + cells.childCount, at + Vector3.up * y, CampaignMapLayout.RoadFog);
             }
             foreach (var i in road) Cell(i, spots[i].At.x, spots[i].At.z);
             float step = CampaignMapLayout.FogCellStep, reach = CampaignMapLayout.FogReach;
@@ -214,6 +212,14 @@ namespace VampireSpawn.Editor
             t.localPosition = local;
             t.localRotation = Quaternion.identity;
             t.localScale = scale;
+        }
+
+        // Fog is generated from CampaignMapLayout, so every bake replaces it and changed fog values take effect.
+        static Transform Rebuild(Transform parent, string name, Vector3 local)
+        {
+            var old = parent.Find(name);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            return Point(parent, name, local);
         }
 
         static Transform Point(Transform parent, string name, Vector3 local)

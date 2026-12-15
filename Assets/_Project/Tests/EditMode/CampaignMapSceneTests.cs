@@ -65,7 +65,11 @@ namespace VampireSpawn.Tests
                         Assert.That(region.Find(point), Is.Not.Null, s.Id + " " + point);
                     Assert.AreEqual(1, shots.Count(n => n == "Shot " + s.Id), "Shot " + s.Id);
                     var fog = region.Find("Fog")?.GetComponentInChildren<ParticleSystem>(true);
-                    if (CampNav.FaceOf(i) == CampFace.Road) Assert.That(fog, Is.Not.Null, s.Id + " Fog");
+                    if (CampNav.FaceOf(i) == CampFace.Road)
+                    {
+                        Assert.That(fog, Is.Not.Null, s.Id + " Fog");
+                        Assert.That(region.Find("Fog").Cast<Transform>().Max(c => c.localPosition.y), Is.EqualTo(CampaignMapLayout.RoadFogLayers.Last()).Within(0.01f), s.Id + " fog up to roof height");
+                    }
                     else Assert.That(fog, Is.Null, s.Id + " castle-face stages have no fog");
                 }
                 foreach (var wide in new[] { "Shot Road", "Shot Camp" }.Concat(CampNav.CastleFloors.Select(f => "Shot " + f)))
