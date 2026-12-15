@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, StrikeAlly, Mend, Trap, Lamp, Mound, Wait, Aim, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
@@ -27,13 +27,14 @@ namespace VampireSpawn.Game.Screens
             var intro = !demo && b.Stage.Id == Guide.Intro;
             var camp = !demo && !intro;
             var result = won && camp ? c.Finish(b.Stage, true, ok) : default;
-            return new OverInfo { Won = won, Camp = camp, Intro = intro, Stage = b.Stage, Line = b.EndLine, Stats = b.Stats, BonusOk = ok, Result = result };
+            return new OverInfo { Won = won, Camp = camp, Intro = intro, Stage = b.Stage, Line = b.EndLine, Stats = b.Stats, Kills = b.MinionsKilled, BonusOk = ok, Result = result };
         }
 
         public bool Won, Camp, Intro;
         public Stage Stage;
         public Message Line;
         public BattleStats Stats;
+        public int Kills;
         public bool BonusOk;
         public StageResult Result;
     }
@@ -120,35 +121,40 @@ namespace VampireSpawn.Game.Screens
             var list = new List<ActionSlot>();
             var u = s.SelectedUnit;
             if (u == null || u.Acted || s.Battle.Phase != Phase.Player) return list;
+            var move = s.Mode == SelectMode.Move;
+            var attack = s.Mode == SelectMode.Attack;
             var strike = s.Mode == SelectMode.StrikeAlly;
+            var bury = s.Mode == SelectMode.Bury;
             var mend = s.Mode == SelectMode.Mend;
             var trap = s.Mode == SelectMode.Trap;
             var lamp = s.Mode == SelectMode.Lamp;
             var mound = s.Mode == SelectMode.Mound;
             void Add(int key, string icon, UnityEngine.Color c, string label, Action act, bool ready, bool on = false) =>
                 list.Add(new ActionSlot { Key = key, Icon = icon, Color = c, Label = label, Act = act, Ready = ready, On = on });
-            Add(1, Kit.Icon.Mov, Ui.Steel, Loc.T("hud.act.move"), a.Aim, !u.Moved, s.Mode == SelectMode.Move);
-            Add(2, Kit.Icon.Dead, Ui.Blood, Loc.T(strike ? "hud.cancelAttack" : "hud.act.strikeAlly"), a.StrikeAlly,
+            Add(1, Kit.Icon.Mov, Ui.Steel, Loc.T(move ? "hud.cancelMove" : "hud.act.move"), a.Move, !u.Moved, move);
+            Add(2, Kit.Icon.Atk, Ui.Steel, Loc.T(attack ? "hud.cancelAttack" : "hud.act.attack"), a.Attack,
+                attack || s.Battle.Enemies.Any(e => s.CanEngage(u, e)), attack);
+            Add(3, Kit.Icon.Dead, Ui.Blood, Loc.T(strike ? "hud.cancelStrike" : "hud.act.strikeAlly"), a.StrikeAlly,
                 strike || s.Battle.Allies.Any(o => s.CanStrikeAlly(u, o)), strike);
-            Add(3, Kit.Icon.Wait, Ui.Steel, Loc.T("unit.card.wait"), a.Wait, true);
-            if (u.Has(Ability.Mend)) Add(4, Kit.Icon.Heal, Ui.Steel, Loc.T(mend ? "hud.cancelMend" : "hud.mend"), a.Mend, true, mend);
+            Add(4, Kit.Icon.Wait, Ui.Steel, Loc.T("unit.card.wait"), a.Wait, true);
+            if (u.Has(Ability.Mend)) Add(5, Kit.Icon.Heal, Ui.Steel, Loc.T(mend ? "hud.cancelMend" : "hud.mend"), a.Mend, true, mend);
             else if (u.Has(Ability.Trap))
             {
                 var left = s.Battle.TrapsLeft(u);
-                Add(4, Kit.Icon.Trap, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
+                Add(5, Kit.Icon.Trap, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
                 list[list.Count - 1].Count = left + "/" + Battle.TrapsCarried(u);
             }
             else if (u.Has(Ability.Lamp))
             {
                 var left = s.Battle.LampsLeft(u);
-                Add(4, Kit.Icon.Lamp, Ui.Candle, Loc.T(lamp ? "hud.cancelLamp" : "hud.lamp"), a.Lamp, left > 0, lamp);
+                Add(5, Kit.Icon.Lamp, Ui.Candle, Loc.T(lamp ? "hud.cancelLamp" : "hud.lamp"), a.Lamp, left > 0, lamp);
                 list[list.Count - 1].Count = left + "/" + Battle.LampsCarried(u);
             }
-            else if (u.Has(Ability.Bury)) Add(4, Kit.Icon.Fang, Ui.Spawn, SkillName(Ability.Bury), a.Aim, s.Battle.Corpses.Any(c => s.Battle.CanBury(u, c)));
+            else if (u.Has(Ability.Bury)) Add(5, Kit.Icon.Fang, Ui.Spawn, bury ? Loc.T("hud.cancelBury") : SkillName(Ability.Bury), a.Bury, bury || s.Battle.Corpses.Any(c => s.Battle.CanBury(u, c)), bury);
             if (u.Has(Ability.Mound))
             {
                 var left = s.Battle.MoundsLeft(u);
-                Add(5, Kit.Icon.Mound, Ui.Steel, Loc.T(mound ? "hud.cancelMound" : "hud.mound"), a.Mound, left > 0, mound);
+                Add(6, Kit.Icon.Mound, Ui.Steel, Loc.T(mound ? "hud.cancelMound" : "hud.mound"), a.Mound, left > 0, mound);
                 list[list.Count - 1].Count = left + "/" + Battle.MoundsHeld;
             }
             return list;
@@ -232,7 +238,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         // ui-style.md 14-1-6: the guide line stays only where it is the sole feedback for a mode (placing units, execute).
-        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.Move || !s.Flash.IsEmpty);
+        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.None || !s.Flash.IsEmpty);
 
         public static string Hint(BattleSession s, bool enemyPlaying) => Loc.Text(enemyPlaying ? new Message("hint.enemyActing") : s.Hint);
 

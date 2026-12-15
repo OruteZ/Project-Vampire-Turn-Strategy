@@ -311,12 +311,12 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 3991484035131
     m_Localized: Right-click a hex to move, an enemy to attack, an ally to swap.
-      Press 2 to strike an ally.
+      Press 3 to strike an ally.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 3991484035132
-    m_Localized: Right-click an enemy to attack. Press 2 to strike an ally.
+    m_Localized: Right-click an enemy to attack. Press 3 to strike an ally.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1813,7 +1813,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185491931136
-    m_Localized: Right-click an ally to treat. Right-click elsewhere to cancel.
+    m_Localized: Left-click an ally to treat. Right-click to cancel.
     m_Metadata:
       m_Items: []
   - m_Id: 1147185491931137
@@ -2458,8 +2458,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3562236937039883
-    m_Localized: Right-click an empty hex next to the scout for the trap. Right-click
-      elsewhere to cancel.
+    m_Localized: Left-click an empty hex next to the scout for the trap. Right-click
+      to cancel.
     m_Metadata:
       m_Items: []
   - m_Id: 3562236937039884
@@ -2927,7 +2927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366220
-    m_Localized: Press 2 for ally strike, then right-click an ally. An ally you fell
+    m_Localized: Press 3 for ally strike, then left-click an ally. An ally you fell
       yourself rests without a body. If it was the prey, the drain fails and the
       vampire rests that turn.
     m_Metadata:
@@ -3544,13 +3544,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258255
-    m_Localized: Right-click a hex next to the lamplighter for the lamp. Right-click
-      elsewhere to cancel.
+    m_Localized: Left-click a hex next to the lamplighter for the lamp. Right-click
+      to cancel.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258256
-    m_Localized: Right-click an empty hex next to the gravedigger for the mound.
-      Right-click elsewhere to cancel.
+    m_Localized: Left-click an empty hex next to the gravedigger for the mound. Right-click
+      to cancel.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258257
@@ -3972,11 +3972,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12483644685611008
-    m_Localized: Right-click an ally to strike. Esc to cancel.
+    m_Localized: Left-click an enemy to attack. Right-click to cancel.
     m_Metadata:
       m_Items: []
   - m_Id: 12483644727554049
-    m_Localized: Cancel Ally Strike
+    m_Localized: Cancel Attack
     m_Metadata:
       m_Items: []
   - m_Id: 12801766760181760
@@ -4028,6 +4028,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13181926885568515
     m_Localized: You can explore this area before its battles unlock.
+    m_Metadata:
+      m_Items: []
   - m_Id: 13082972936531968
     m_Localized: Got it
     m_Metadata:
@@ -4514,6 +4516,34 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13082972995252278
     m_Localized: '[4], then [RMB] a hex: lamp'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228391309312
+    m_Localized: Left-click a hex to move to. Right-click to cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252352
+    m_Localized: Left-click an ally to strike. Right-click to cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252353
+    m_Localized: Left-click a body to bury. Right-click to cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252354
+    m_Localized: Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252355
+    m_Localized: Cancel Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252356
+    m_Localized: Cancel Bury
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14402228433252357
+    m_Localized: Cancel Ally Strike
     m_Metadata:
       m_Items: []
   references:
