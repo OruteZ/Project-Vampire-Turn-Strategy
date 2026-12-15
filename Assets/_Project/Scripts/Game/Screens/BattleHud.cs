@@ -1269,23 +1269,31 @@ namespace VampireSpawn.Game.Screens
             }
         }
 
-        // battle-hud.md 5-1: a defeat leaves smoke instead of sparks, puffs of three overlapping discs that rise, swell and thin out.
+        // battle-hud.md 5-1: a defeat leaves smoke instead of sparks, rising off the band's edges. Each puff is three discs, each disc three rings of falling alpha, since flat colours are all we may use (ui.md).
         static void Smoke(Painter2D p, Vector2 c, float w, float t)
         {
-            for (var i = 0; i < 16; i++)
+            for (var i = 0; i < 22; i++)
             {
-                var life = (t - i * 0.03f) / 1.6f;
+                var life = (t - i * 0.02f) / 1.4f;
                 if (life <= 0f || life >= 1f) continue;
                 var grow = 1f - (1f - life) * (1f - life);
-                var at = new Vector2(c.x + ((i * 7 % 16) / 15f - 0.5f) * w * 0.8f + (i % 2 == 0 ? 40f : -40f) * grow, c.y + 40f - (120f + i % 3 * 40f) * grow);
-                var size = (30f + i % 4 * 10f) + (110f + i % 3 * 40f) * grow;
-                p.fillColor = Ui.Alpha(i % 2 == 0 ? Ui.Rgb(0x2a2630) : Ui.Rgb(0x4a4450), 0.55f * (1f - life));
+                var below = i % 3 == 0;
+                var x = c.x + ((i * 7 % 22) / 21f - 0.5f) * w * 0.9f + (i % 2 == 0 ? 50f : -50f) * grow;
+                var y = below ? c.y + 90f + 50f * grow : c.y - 90f - (150f + i % 3 * 50f) * grow;
+                var size = 40f + i % 4 * 12f + (90f + i % 3 * 30f) * grow;
+                var alpha = 0.5f * Mathf.Min(1f, life / 0.12f) * Mathf.Pow(1f - life, 1.5f);
+                var tone = i % 2 == 0 ? Ui.Rgb(0x6b6274) : Ui.Rgb(0x8a8090);
                 for (var k = 0; k < 3; k++)
                 {
                     var ang = i + k * 2.1f;
-                    p.BeginPath();
-                    p.Arc(at + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * size * 0.35f, size * (0.55f + k * 0.1f), 0f, 360f);
-                    p.Fill();
+                    var at = new Vector2(x, y) + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * size * 0.35f;
+                    for (var ring = 2; ring >= 0; ring--)
+                    {
+                        p.fillColor = Ui.Alpha(tone, alpha * (ring == 0 ? 0.5f : ring == 1 ? 0.3f : 0.15f));
+                        p.BeginPath();
+                        p.Arc(at, size * (0.45f + k * 0.08f) * (1f + ring * 0.3f), 0f, 360f);
+                        p.Fill();
+                    }
                 }
             }
         }
