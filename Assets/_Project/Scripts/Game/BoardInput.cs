@@ -20,7 +20,7 @@ namespace VampireSpawn.Game
         public Func<bool> PointerBlocked = () => false;
         public Func<bool> EscapeFirst = () => false;
 
-        class Drag { public int Id; public Vector2 Start; public bool Moved; public Hex? Target; }
+        class Drag { public int Id; public Vector2 Start; public bool Moved, Locked; public Hex? Target; }
         Drag drag;
         float flashUntil;
         bool wasBusy, wasDown, wasRight, escDown;
@@ -103,13 +103,16 @@ namespace VampireSpawn.Game
             if (battle.IsBusy || PointerBlocked() || Session.Battle.Phase != Phase.Deploy) return;
             var h = HexAt(pos);
             var u = h is Hex at ? Session.Battle.UnitAt(at) : null;
-            if (u != null && u.Side == Side.Ally) drag = new Drag { Id = u.Id, Start = pos };
+            // reinforce.md 2-3: allies already fighting stay put; the drag is still taken so the release is a denied drop, not a click elsewhere.
+            if (u != null && u.Side == Side.Ally)
+                drag = new Drag { Id = u.Id, Start = pos, Locked = Session.Battle.Reinforcing && !Session.Battle.IsNewcomer(u) };
         }
 
         void DragTo(Vector2 pos)
         {
             if (!drag.Moved && Vector2.Distance(pos, drag.Start) < DragPixels) return;
             drag.Moved = true;
+            if (drag.Locked) return;
             drag.Target = HexAt(pos);
             var view = battle.ViewOf(drag.Id);
             if (view != null && GroundAt(pos) is Vector3 w) view.transform.position = w + Vector3.up * 0.3f;
