@@ -48,7 +48,7 @@ namespace VampireSpawn.Editor
         public readonly float At, For;
         public readonly Target To;
         public readonly Buttons Button;
-        // An Input System Key name (Space, F, Digit2, LeftAlt).
+        // An Input System Key name (Space, F, Digit3, LeftAlt).
         public readonly string Key;
         public readonly int Ticks;
 
@@ -236,8 +236,8 @@ namespace VampireSpawn.Editor
             new Storyboard("target", Intro, Prey, 7.2f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Go(0.1f, 0.7f, Cell(2, 5)), Left(0.9f),
-                Beat.Hold(1.6f, "Digit2", 0.6f),
-                Go(2.4f, 0.6f, Cell(1, 3)), Right(3.2f),
+                Beat.Hold(1.6f, "Digit3", 0.6f),
+                Go(2.4f, 0.6f, Cell(1, 3)), Left(3.2f),
                 Beat.Hold(4.6f, "Space", 0.5f),
             }, new[] { "Execute 6 4", "EndTurn" }, speed: 2f, idle: true),
             // Waking takes about 4.1 s (banners 3 x 0.5, coffin lead 0.6 + 0.7 + hold 1.3), the marking turn about 1.5 s.

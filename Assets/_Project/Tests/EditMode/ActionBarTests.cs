@@ -29,16 +29,17 @@ namespace VampireSpawn.Tests
 
             s.Click(new Hex(1, 1));
             var doc = BattleScreen.Slots(s, a);
-            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, doc.Select(x => x.Key), "the second cell is strike-ally mode; enemies are struck by a right click (#180)");
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5 }, doc.Select(x => x.Key), "move, attack, strike ally, wait, then the skill (#180)");
             Assert.IsTrue(doc[0].Ready, "can still move");
-            Assert.IsTrue(doc[0].On, "a new pick starts in move mode");
-            Assert.IsFalse(doc[1].Ready, "no ally in range");
-            Assert.AreEqual(Loc.T("hud.mend"), doc[3].Label);
+            Assert.IsFalse(doc.Any(x => x.On), "a new pick starts with no slot on");
+            Assert.IsFalse(doc[1].Ready, "no foe it can reach");
+            Assert.IsFalse(doc[2].Ready, "no ally in range");
+            Assert.AreEqual(Loc.T("hud.mend"), doc[4].Label);
 
             s.Toggle(SelectMode.Mend);
-            Assert.IsTrue(BattleScreen.Slots(s, a)[3].On);
+            Assert.IsTrue(BattleScreen.Slots(s, a)[4].On);
             s.ClearMode();
-            Assert.AreEqual(SelectMode.Move, s.Mode);
+            Assert.AreEqual(SelectMode.None, s.Mode);
 
             var to = s.Battle.Reach(s.SelectedUnit).OrderByDescending(r => r.Value).Select(r => r.Key).First(h => s.Battle.UnitAt(h) == null);
             s.Order(to);
@@ -46,12 +47,12 @@ namespace VampireSpawn.Tests
 
             s.Click(new Hex(3, 1));
             var hunter = BattleScreen.Slots(s, a);
-            Assert.IsFalse(hunter.Any(x => x.Key == 4));
+            Assert.IsFalse(hunter.Any(x => x.Key == 5));
             Assert.IsFalse(hunter.Any(x => x.Key == 0), "skills that work by themselves are not action cells (#153)");
             CollectionAssert.Contains(BattleScreen.Passives(s.SelectedUnit), BattleScreen.SkillName(Ability.Splash), "splash shows in the unit block");
 
             s.Click(new Hex(5, 1));
-            var digger = BattleScreen.Slots(s, a).First(x => x.Key == 4);
+            var digger = BattleScreen.Slots(s, a).First(x => x.Key == 5);
             Assert.AreEqual(BattleScreen.SkillName(Ability.Bury), digger.Label);
             Assert.IsFalse(digger.Ready, "no corpse next to it");
         }
@@ -63,17 +64,17 @@ namespace VampireSpawn.Tests
             var a = new BattleActions();
             s.Click(new Hex(1, 3));
             var scout = s.SelectedUnit;
-            Assert.AreEqual("3/3", BattleScreen.Slots(s, a).First(x => x.Key == 4).Count);
+            Assert.AreEqual("3/3", BattleScreen.Slots(s, a).First(x => x.Key == 5).Count);
             Assert.IsTrue(s.Battle.SetTrap(scout.Id, new Hex(1, 4)).Ok);
             s.Battle.EndTurn();
             s.Click(new Hex(1, 3));
-            var trap = BattleScreen.Slots(s, a).First(x => x.Key == 4);
+            var trap = BattleScreen.Slots(s, a).First(x => x.Key == 5);
             Assert.AreEqual("2/3", trap.Count);
             Assert.IsTrue(trap.Ready);
         }
 
         [Test]
-        public void LeftPicksRightActsAndOnlyStrikeAllyModeHitsAllies()
+        public void RightActsWithNoSlotOnAndOnlyTheStrikeAllySlotHitsAllies()
         {
             var s = Field(new Placement("knight", 1, 2));
             var knight = s.Battle.UnitAt(new Hex(1, 2));
@@ -82,31 +83,69 @@ namespace VampireSpawn.Tests
             s.Click(knight.Pos);
             Assert.AreEqual(knight.Id, s.Selected);
 
-            s.Toggle(SelectMode.StrikeAlly);
+            s.Toggle(SelectMode.Attack);
             s.Click(doctor.Pos);
-            Assert.AreEqual(doctor.Id, s.Selected, "a left click hands over, even in strike-ally mode");
-            Assert.AreEqual(SelectMode.Move, s.Mode, "a new pick starts in move mode");
+            Assert.AreEqual(doctor.Id, s.Selected, "an ally that is not the mode's target takes the pick");
+            Assert.AreEqual(SelectMode.None, s.Mode, "a new pick starts with no slot on");
 
             s.Click(knight.Pos);
             var (k0, d0) = (knight.Pos, doctor.Pos);
             s.Order(d0);
-            Assert.AreEqual((d0, k0), (knight.Pos, doctor.Pos), "in move mode a right click on a fresh neighbour swaps");
+            Assert.AreEqual((d0, k0), (knight.Pos, doctor.Pos), "a right click on a fresh neighbour swaps");
 
             s.Order(s.Battle.Vampire.Pos);
             Assert.AreEqual("reason.cannotAttack", s.Flash.Key, "an enemy out of reach says why");
             Assert.IsFalse(knight.Acted);
 
-            s.Toggle(SelectMode.StrikeAlly);
-            CollectionAssert.Contains(s.Overlay(), new MarkedHex(Mark.Exec, doctor.Pos));
             var hp = doctor.Hp;
+            s.Toggle(SelectMode.StrikeAlly);
             s.Order(doctor.Pos);
-            Assert.IsTrue(knight.Acted, "strike-ally mode strikes an ally");
+            Assert.AreEqual(SelectMode.None, s.Mode, "a right click only turns the slot off");
+            Assert.AreEqual(hp, doctor.Hp);
+
+            s.Toggle(SelectMode.StrikeAlly);
+            s.Click(new Hex(0, 6));
+            Assert.AreEqual((knight.Id, SelectMode.StrikeAlly), (s.Selected, s.Mode), "a stray left click on an empty hex keeps the pick and the mode");
+            CollectionAssert.Contains(s.Overlay(), new MarkedHex(Mark.Exec, doctor.Pos));
+            s.Click(doctor.Pos);
+            Assert.IsTrue(knight.Acted, "the strike-ally slot takes the ally under the left click");
             Assert.Less(doctor.Hp, hp);
-            Assert.AreEqual(SelectMode.Move, s.Mode, "back to move mode after a blow");
+            Assert.AreEqual(SelectMode.None, s.Mode, "back to no slot after a blow");
         }
 
         [Test]
-        public void RightClickOnAnEnemyStrikesInMoveMode()
+        public void MoveAndAttackSlotsTakeTheLeftClick()
+        {
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
+                new Boss(30, 1, 0, 0, 0), Open, new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 2) }, new Placement[0]);
+            var b = new Battle(stage, null, new[] { new Placement("knight", 3, 5), new Placement("knight", 0, 6) });
+            b.Start();
+            var s = new BattleSession(b);
+            var skeleton = b.UnitAt(new Hex(3, 2));
+            var hp = skeleton.Hp;
+
+            s.Click(new Hex(0, 6));
+            s.Toggle(SelectMode.Move);
+            Assert.IsFalse(s.Overlay().Any(m => m.Mark == Mark.Atk), "the move slot shows no foes");
+            s.Click(new Hex(0, 5));
+            Assert.AreEqual(new Hex(0, 5), s.SelectedUnit.Pos, "the move slot walks on a left click");
+            Assert.AreEqual(SelectMode.None, s.Mode);
+
+            s.Click(new Hex(3, 5));
+            var knight = s.SelectedUnit;
+            s.Toggle(SelectMode.Attack);
+            Assert.IsFalse(s.Overlay().Any(m => m.Mark == Mark.Move), "the attack slot shows no move cells");
+            CollectionAssert.Contains(s.Overlay(), new MarkedHex(Mark.Atk, skeleton.Pos));
+            Assert.IsNull(s.MovePath(new Hex(3, 4)), "no walk to a plain hex in attack mode");
+            Assert.IsNotNull(s.MovePath(skeleton.Pos), "but the walk up to a foe still shows");
+            s.Click(skeleton.Pos);
+            Assert.IsTrue(knight.Acted, "the attack slot walks up and strikes on a left click");
+            Assert.Less(skeleton.Hp, hp);
+            Assert.AreEqual(SelectMode.None, s.Mode);
+        }
+
+        [Test]
+        public void RightClickOnAnEnemyStrikesWithNoSlotOn()
         {
             var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
                 new Boss(30, 1, 0, 0, 0), Open, new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 4) }, new Placement[0]);

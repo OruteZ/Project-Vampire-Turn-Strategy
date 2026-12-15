@@ -90,7 +90,8 @@ namespace VampireSpawn.Game
             if (!down && wasDown) Release(pos);
             wasDown = down;
             var right = m.rightButton.isPressed;
-            if (right && !wasRight && drag == null && !battle.IsBusy && !PointerBlocked() && HexAt(pos) is Hex rh)
+            if (right && !wasRight && drag == null && !battle.IsBusy && !PointerBlocked() && Session.Mode != SelectMode.None && HexAt(pos) == null) Act(s => s.ClearMode());
+            else if (right && !wasRight && drag == null && !battle.IsBusy && !PointerBlocked() && HexAt(pos) is Hex rh)
             {
                 if (Session.Battle.Phase == Phase.Player) Run(s => s.Order(rh));
                 else if (Session.Battle.Phase == Phase.Deploy && Session.Battle.UnitAt(rh) is Unit ru && ru.Side == Side.Ally) Run(s => s.Recall(ru.Id));
