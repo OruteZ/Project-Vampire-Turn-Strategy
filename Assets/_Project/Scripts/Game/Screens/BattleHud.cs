@@ -736,6 +736,7 @@ namespace VampireSpawn.Game.Screens
         {
             var box = E(root, "box goal-box col");
             Frame(box, art, Ui.SteelDim);
+            L(box, Loc.Text(b.Stage.Label) + " · " + Loc.Text(b.Stage.Title), "goal-stage display");
             Def(box, "goal", Kit.Icon.Boss, Ui.Blood, Loc.Text(b.Stage.Objective), Loc.T("battle.objective"), false);
             var lost = !b.BonusMet && b.Stage.Bonus.Type != BonusType.AllMinions;
             var text = Loc.Text(b.Stage.Bonus.Text);

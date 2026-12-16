@@ -162,6 +162,7 @@
 /* battle-hud.md 3-9 (#154); the guide line flows under it (tutorial.md 4-3). */
 .goal-col { position: absolute; left: 24px; top: 96px; width: 640px; }
 .goal-box { position: relative; width: 640px; padding: 20px 24px; }
+.goal-stage { font-size: 30px; -unity-font-style: bold; color: var(--steel); margin: 0 0 6px 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .goal-box .def.goal .def-icon { width: 48px; height: 48px; }
 .goal-box .def.goal .def-text { font-size: 44px; }
 .goal-box .def.bonus { margin-top: 12px; }
