@@ -7,6 +7,29 @@ namespace VampireSpawn.Tests
 {
     public class SeeThroughTests
     {
+        [Test]
+        public void AnUnloadedMaterialIsRecreatedWhenTheStageReopens()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var root = new GameObject("Reopen pillar");
+            try
+            {
+                var renderer = root.AddComponent<MeshRenderer>();
+                var source = art.Dressing("s3").transform.Find("Props/Wall 6,11/SM_Env_Vine_Pillar_Ornate_Rounded_01")
+                    .GetComponent<MeshRenderer>().sharedMaterial;
+                renderer.sharedMaterial = source;
+                SeeThrough.Swap(root);
+                var first = renderer.sharedMaterial;
+                Assert.AreNotSame(source, first);
+                Object.DestroyImmediate(first);
+                renderer.sharedMaterial = source;
+                SeeThrough.Swap(root);
+                Assert.IsTrue(renderer.sharedMaterial != null);
+                Assert.AreEqual("VampireSpawn/SeeThroughLit", renderer.sharedMaterial.shader.name);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         [TestCase(2), TestCase(6)]
         public void ChapelPillarsKeepTheirTransparentVinesOverSolidStone(int col)
         {

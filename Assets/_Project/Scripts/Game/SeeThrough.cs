@@ -125,7 +125,8 @@ namespace VampireSpawn.Game
 
         static Material Twin(Material src)
         {
-            if (swapped.TryGetValue(src, out var t)) return t;
+            // Unity can unload the runtime copy while the source asset and this dictionary survive.
+            if (swapped.TryGetValue(src, out var t) && t != null) return t;
             // SeeThroughLit is a copy of URP Lit, so every property and keyword carries over.
             if (src.shader.name == "Universal Render Pipeline/Lit")
                 return swapped[src] = new Material(src) { shader = shader, name = src.name + " (SeeThrough)" };
