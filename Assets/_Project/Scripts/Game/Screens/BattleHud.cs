@@ -667,6 +667,8 @@ namespace VampireSpawn.Game.Screens
         void DeployHover(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
             var b = s.Battle;
+            foreach (var enemy in b.Enemies)
+                Head(headLayer, enemy, st, false, 0, false);
             var ins = s.InspectUnit is int id ? b.Find(id) : null;
             var show = st.Hover ?? (st.HoverTile == null ? ins : null);
             if (show == null)
@@ -795,7 +797,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var dmg = aimed && st.Hover == u ? b.Damage(sel, u) : splash != null && splash.Contains(u) ? 1 : 0;
                 var ready = b.Phase == Phase.Player && !st.EnemyPlaying && u.Role == Role.Ally && !u.Acted;
-                Head(headLayer, b, u, u == st.Hover || u == sel, st.Alt && u.Side == Side.Enemy, dmg, st.EatTarget == u.Id, ready);
+                Head(headLayer, u, st, u == sel, dmg, ready);
             }
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
         }
@@ -1078,8 +1080,21 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 8-1 3 (#154): the bar keeps its height; the 22 px hp over it pokes about 6 above, so what sits over the bar goes that much higher.
         const float HpLift = 6f;
 
-        void Head(VisualElement layer, Battle b, Unit u, bool showHp, bool showMov, int damage, bool target, bool ready)
+        static (string text, Color color) StanceLabel(Unit u)
         {
+            if (u.Asleep) return (Loc.T("state.coffin", Rules.MoonWake), Ui.Muted);
+            return u.Stance switch
+            {
+                Stance.Guard => (Loc.T("state.guard", u.Alert), Ui.Candle),
+                Stance.Hold => (Loc.T("state.hold"), Ui.Steel),
+                _ => (Loc.T("tag.charge"), Color.Lerp(Ui.Blood, Ui.Bone, 0.55f)),
+            };
+        }
+
+        void Head(VisualElement layer, Unit u, HudState st, bool selected, int damage, bool ready)
+        {
+            var showHp = selected || u == st.Hover;
+            var enemy = u.Side == Side.Enemy;
             var cells = Mathf.Max(1, u.MaxHp);
             var full = u.Hp;
             var lost = damage > 0 ? full - Mathf.Max(0, u.Hp - damage) : 0;
@@ -1123,10 +1138,16 @@ namespace VampireSpawn.Game.Screens
                 if (damage >= u.Hp) Icon(at, "ICON_DarkFantasy_Status_Dead_01_Stroke", Color.white);
                 else L(at, "−" + damage, "outline", u.Side == Side.Ally ? Ui.Blood : Ui.Bone);
             }
-            // Stacked above the bar: enemy move/range (Alt), what an ally has left, the vampire's target mark. No name (#166).
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
             if (showHp) Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
-            if (showMov)
+            // During playback the model already knows which guards will wake this turn.
+            if (enemy && !st.EnemyPlaying)
+            {
+                var (text, tint) = StanceLabel(u);
+                L(rt, text, "head-stance", tint).style.bottom = y + 4f;
+                y += 34f;
+            }
+            if (enemy && st.Alt)
             {
                 var m = E(rt, "head-mov");
                 m.style.bottom = y + 4f;
@@ -1148,7 +1169,7 @@ namespace VampireSpawn.Game.Screens
                 Icon(left, Kit.Icon.Atk, Ui.Steel);
                 y += 34f;
             }
-            if (target) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
+            if (st.EatTarget == u.Id) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
             if (u.Pinned) { Icon(rt, Kit.Icon.Pinned, Ui.Steel, "icon head-target").style.bottom = y; y += 24f; }
             if (u.Branded) Icon(rt, Kit.Icon.Branded, Ui.Candle, "icon head-target").style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
