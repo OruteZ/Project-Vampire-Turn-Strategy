@@ -18,6 +18,20 @@ namespace VampireSpawn.Tests
             return root;
         }
 
+        [Test]
+        public void ReopeningBattleRebuildsTheUnloadedMoonShadow()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            var first = Render(b, new HudState());
+            var mask = first.Q(className: "moon-body")[1].style.backgroundImage.value.texture;
+            Assert.IsFalse(EditorUtility.IsPersistent(mask));
+            UnityEngine.Object.DestroyImmediate(mask);
+            var second = Render(b, new HudState { Moon = Rules.MoonMax });
+            var disk = second.Q(className: "moon-body");
+            Assert.IsTrue(disk[0].style.backgroundImage.value.texture != null);
+            Assert.IsTrue(disk[1].style.backgroundImage.value.texture != null);
+        }
+
         [TestCase("s5", false)]
         [TestCase("s20", true)]
         [TestCase("intro", false)]

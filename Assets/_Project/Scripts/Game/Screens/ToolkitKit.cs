@@ -378,7 +378,7 @@ namespace VampireSpawn.Game.Screens
         static FontAsset OsFont(string key)
         {
             var chain = Loc.T(key);
-            if (fonts.TryGetValue(chain, out var cached)) return cached;
+            if (fonts.TryGetValue(chain, out var cached) && cached != null) return cached;
             var found = chain.Split(',').Select(n => Resolve(n.Trim())).Where(f => f != null).ToList();
             if (found.Count == 0) return fonts[chain] = null;
             found[0].fallbackFontAssetTable = found.Skip(1).ToList();

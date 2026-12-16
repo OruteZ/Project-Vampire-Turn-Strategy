@@ -219,8 +219,9 @@ namespace VampireSpawn.Game.Screens
         VisualElement Vignette(VisualElement root, float alpha)
         {
             var e = E(root, "vignette");
-            e.style.backgroundImage = new StyleBackground(edgeFade ??= FadeTexture(128, (u, v) =>
-                Mathf.Max(Mathf.Clamp01(1f - Mathf.Min(u, 1f - u) / (80f / 1920f)), Mathf.Clamp01(1f - Mathf.Min(v, 1f - v) / (80f / 1080f)))));
+            if (edgeFade == null) edgeFade = FadeTexture(128, (u, v) =>
+                Mathf.Max(Mathf.Clamp01(1f - Mathf.Min(u, 1f - u) / (80f / 1920f)), Mathf.Clamp01(1f - Mathf.Min(v, 1f - v) / (80f / 1080f))));
+            e.style.backgroundImage = new StyleBackground(edgeFade);
             e.style.unityBackgroundImageTintColor = Ui.Alpha(Ui.MoonBlood, alpha);
             return e;
         }
@@ -233,7 +234,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         static Texture2D moonTex, glowTex;
-        static Texture2D[] puffTex;
+        static readonly Texture2D[] puffTex = new Texture2D[3];
         const int Puffs = 14;
         static readonly Color MoonPale = new Color(1f, 0.95f, 0.82f), MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
 
@@ -263,10 +264,12 @@ namespace VampireSpawn.Game.Screens
             Tip(box, Loc.T("battle.moon") + " · " + Loc.T("battle.rule.moon", max), 400);
             moonGlow = E(box, "moon-glow");
             // The disc covers the inner 60%, so the halo starts at the rim; FadeTexture squares alpha, hence the root.
-            moonGlow.style.backgroundImage = new StyleBackground(glowTex ??= FadeTexture(128, (u, v) =>
-                Mathf.Sqrt(Mathf.Pow(Mathf.Clamp01((1f - Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f) / 0.42f), 1.6f))));
+            if (glowTex == null) glowTex = FadeTexture(128, (u, v) =>
+                Mathf.Sqrt(Mathf.Pow(Mathf.Clamp01((1f - Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f) / 0.42f), 1.6f)));
+            moonGlow.style.backgroundImage = new StyleBackground(glowTex);
             var layer = E(box, "moon-smoke");
-            puffTex ??= new[] { Puff(3.1f), Puff(7.7f), Puff(12.3f) };
+            for (var i = 0; i < puffTex.Length; i++)
+                if (puffTex[i] == null) puffTex[i] = Puff(3.1f + i * 4.6f);
             for (var i = 0; i < Puffs; i++)
             {
                 var p = E(layer, "moon-puff");
@@ -276,9 +279,12 @@ namespace VampireSpawn.Game.Screens
             }
             moonBody = E(box, "moon-body");
             moonImg = E(moonBody, "moon-disk");
-            moonImg.style.backgroundImage = new StyleBackground(moonTex ??= Resources.Load<Texture2D>("Textures/Moon"));
+            if (moonTex == null) moonTex = Resources.Load<Texture2D>("Textures/Moon");
+            moonImg.style.backgroundImage = new StyleBackground(moonTex);
             moonShade = E(moonBody, "moon-disk");
-            moonShade.style.backgroundImage = new StyleBackground(shadeTex ??= new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp });
+            // Unity may unload these textures while their managed wrappers survive a scene change.
+            if (shadeTex == null) shadeTex = new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            moonShade.style.backgroundImage = new StyleBackground(shadeTex);
             shadeF = -1f;
             lastTick = now;
             MoonTick();
