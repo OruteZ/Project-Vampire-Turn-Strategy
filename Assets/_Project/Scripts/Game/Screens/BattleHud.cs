@@ -1086,19 +1086,40 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 8-1 3 (#154): the bar keeps its height; the 22 px hp over it pokes about 6 above, so what sits over the bar goes that much higher.
         const float HpLift = 6f;
 
-        static (string text, Color color) StanceLabel(Unit u)
+        VisualElement EnemyBadge(VisualElement parent, Unit u, HudState st)
         {
-            if (u.Asleep) return (Loc.T("state.coffin", Rules.MoonWake), Ui.Muted);
-            return u.Stance switch
+            var (text, tint) = u.Stance switch
             {
                 Stance.Guard => (Loc.T("state.guard", u.Alert), Ui.Candle),
                 Stance.Hold => (Loc.T("state.hold"), Ui.Steel),
                 _ => (Loc.T("tag.charge"), Color.Lerp(Ui.Blood, Ui.Bone, 0.55f)),
             };
+            if (!st.Alt) return L(parent, text, "head-stance", tint);
+            if (st.EnemyPlaying) tint = Ui.Bone;
+            var row = E(parent, "head-mov");
+            Icon(row, "ICON_DarkFantasy_Stat_Speed_01_Stroke", tint);
+            L(row, u.Mov.ToString(), "outline");
+            if (u.Rng >= 2)
+            {
+                Icon(row, Kit.Icon.Rng, tint);
+                L(row, u.Rng.ToString(), "outline");
+            }
+            return row;
         }
 
         void Head(VisualElement layer, Unit u, HudState st, bool selected, int damage, bool ready)
         {
+            // A coffin has no standing UnitView to anchor a health bar.
+            if (u.Asleep)
+            {
+                if (!st.EnemyPlaying)
+                {
+                    var coffin = L(layer, Loc.T("state.coffin", Rules.MoonWake), "head-stance coffin", Ui.Muted);
+                    coffin.style.display = DisplayStyle.None;
+                    tiles.Add((coffin, u.Pos));
+                }
+                return;
+            }
             var showHp = selected || u == st.Hover;
             var enemy = u.Side == Side.Enemy;
             var cells = Mathf.Max(1, u.MaxHp);
@@ -1146,25 +1167,11 @@ namespace VampireSpawn.Game.Screens
             }
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
             if (showHp) Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
-            // During playback the model already knows which guards will wake this turn.
-            if (enemy && !st.EnemyPlaying)
+            // One row per enemy keeps Alt clear of the next unit's bar at the far zoom.
+            if (enemy && (!st.EnemyPlaying || st.Alt))
             {
-                var (text, tint) = StanceLabel(u);
-                L(rt, text, "head-stance", tint).style.bottom = y + 4f;
-                y += 34f;
-            }
-            if (enemy && st.Alt)
-            {
-                var m = E(rt, "head-mov");
-                m.style.bottom = y + 4f;
-                Icon(m, "ICON_DarkFantasy_Stat_Speed_01_Stroke", Ui.Blood);
-                L(m, u.Mov.ToString(), "outline");
-                if (u.Rng >= 2)
-                {
-                    Icon(m, Kit.Icon.Rng, Ui.Blood);
-                    L(m, u.Rng.ToString(), "outline");
-                }
-                y += 42f;
+                EnemyBadge(rt, u, st).style.bottom = y + 4f;
+                y += 38f;
             }
             // battle-hud.md 3-7 9 (#128): what this ally still has this turn.
             if (ready)

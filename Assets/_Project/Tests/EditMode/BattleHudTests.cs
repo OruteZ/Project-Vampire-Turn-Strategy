@@ -55,6 +55,7 @@ namespace VampireSpawn.Tests
             var tags = deploy.Query<Label>(className: "head-stance").ToList().Select(l => l.text).ToArray();
             Assert.AreEqual(b.Enemies.Count(), tags.Length);
             CollectionAssert.Contains(tags, Loc.T("state.coffin", Rules.MoonWake));
+            Assert.IsFalse(deploy.Q(className: "coffin").parent.ClassListContains("head"));
             CollectionAssert.Contains(tags, Loc.T("tag.charge"));
             var guard = Loc.T("state.guard", 4);
             Assert.IsTrue(b.Start().Ok);
@@ -62,16 +63,29 @@ namespace VampireSpawn.Tests
             var foe = b.UnitAt(new Hex(2, 9));
             Assert.AreEqual(Stance.Guard, foe.Stance);
             state.Hover = foe;
-            state.Alt = true;
             var hud = Render(b, state);
             var label = hud.Q(className: "head-hp").parent.Q<Label>(className: "head-stance");
             Assert.AreEqual(guard, label.text);
-            var move = label.parent.Q(className: "head-mov");
-            Assert.Greater(move.style.bottom.value.value, label.style.bottom.value.value + 30f);
             Assert.IsTrue(b.Attack(archer.Id, foe.Id).Ok);
             var after = Render(b, new HudState()).Query<Label>(className: "head-stance").ToList();
             Assert.AreEqual(tags.Count(t => t == guard) - 2, after.Count(l => l.text == guard));
             Assert.AreEqual(tags.Count(t => t == Loc.T("tag.charge")) + 2, after.Count(l => l.text == Loc.T("tag.charge")));
+        }
+
+        [Test]
+        public void AltUsesOneRowForBothValuesAboveAdjacentArchers()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            b.Start();
+            var archer = b.UnitAt(new Hex(12, 8));
+            var hud = Render(b, new HudState { Hover = archer, Alt = true });
+            var head = hud.Q(className: "head-hp").parent;
+            var move = head.Q(className: "head-mov");
+            CollectionAssert.AreEqual(new[] { archer.Mov.ToString(), archer.Rng.ToString() },
+                move.Query<Label>().ToList().Select(l => l.text));
+            Assert.AreEqual(b.Enemies.Count(u => !u.Asleep), hud.Query(className: "head-mov").ToList().Count);
+            Assert.IsNull(head.Q(className: "head-stance"));
+            Assert.Greater(move.style.bottom.value.value, 18f, "above the hovered health value");
         }
     }
 }
