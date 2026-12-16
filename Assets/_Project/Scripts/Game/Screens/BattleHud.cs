@@ -237,7 +237,7 @@ namespace VampireSpawn.Game.Screens
         const int Puffs = 14;
         static readonly Color MoonPale = new Color(1f, 0.95f, 0.82f), MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
 
-        // ui-style.md 7: a photo-like moon (Resources/Textures/Moon, tools/art/moon.py) with the night side painted over it; no frame.
+        // The round silhouette from tools/art/moon.py must match the animated night-side mask.
         // full: the full-moon enemy turn is playing, so once filled it turns blood red with smoke behind it.
         void Moon(VisualElement root, Battle b, MoonMark mark, int played, bool full)
         {
