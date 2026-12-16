@@ -78,7 +78,7 @@ namespace VampireSpawn.Core
             {
                 foreach (var e in units.Where(x => x.Role == kind).ToList())
                 {
-                    if (!units.Contains(e) || e.Asleep || e.JustWoke || e.JustArrived) continue;
+                    if (!units.Contains(e) || !CanAct(e)) continue;
                     if (kind == Role.Vampire && full) continue;
                     MeleeAct(e);
                     if (CheckEnd()) return;
@@ -199,13 +199,25 @@ namespace VampireSpawn.Core
         // docs/systems/ai.md 2: allies within range and in line of sight.
         List<Unit> AlliesInReach(Unit e, Hex h) => Targets.Where(a => InRange(e, h, a.Pos)).ToList();
 
+        internal static bool CanAct(Unit e) => !e.Asleep && !e.JustWoke && !e.JustArrived;
+
+        bool DetectsAlly(Unit e) => Targets.Any(a => Hex.Distance(a.Pos, e.Pos) <= e.Alert);
+
+        // A group member acting later cannot wake this guard in time for its turn.
+        internal bool WaitingForAlert(Unit e)
+        {
+            if (e.Stance != Stance.Guard || DetectsAlly(e)) return false;
+            return e.Group == null || !ActingOrder.SelectMany(kind => units.Where(u => u.Role == kind))
+                .TakeWhile(u => u != e).Any(u => u.Stance == Stance.Guard && u.Group == e.Group && CanAct(u) && DetectsAlly(u));
+        }
+
         void MeleeAct(Unit e)
         {
             if (!Targets.Any()) return;
             // docs/systems/triggers.md 2: a guard wakes for good once an ally comes within its alert range.
             if (e.Stance == Stance.Guard)
             {
-                if (!Targets.Any(a => Hex.Distance(a.Pos, e.Pos) <= e.Alert)) { MarkPrey(e); return; }
+                if (!DetectsAlly(e)) { MarkPrey(e); return; }
                 Wake(e);
             }
             var adj = AlliesInReach(e, e.Pos);
@@ -264,10 +276,13 @@ namespace VampireSpawn.Core
             if (!MarkPrey(e) && adj.Count > 0) HitBest(e, adj);
         }
 
+        internal Trap TrapOnPath(Unit e, Hex to) => traps.Count == 0 ? null :
+            Board.PathTo(e.Pos, to, e.Side, OccupantAt).Where(h => h != e.Pos && UnitAt(h) == null).Select(TrapAt).FirstOrDefault(t => t != null);
+
         // True when a trap on the way stopped it (it then does not attack this phase).
         bool MoveEnemy(Unit e, Hex to)
         {
-            var trap = Board.PathTo(e.Pos, to, e.Side, OccupantAt).Where(h => h != e.Pos && UnitAt(h) == null).Select(TrapAt).FirstOrDefault(t => t != null);
+            var trap = TrapOnPath(e, to);
             Walk(e, trap != null ? trap.Pos : to);
             if (trap != null) Spring(trap, e);
             // docs/content/units.md 3-3 창벽: pike walls do not stack.

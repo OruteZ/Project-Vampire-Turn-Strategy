@@ -23,7 +23,13 @@ namespace VampireSpawn.Core
         public Hex? Target;
     }
 
-    // Click and selection state of the battle screen. Threat cells are not drawn: docs/ui/battle-hud.md 1-4.
+    public sealed class EnemyPreview
+    {
+        public readonly List<Hex> Moves = new List<Hex>();
+        public readonly List<Hex> Attacks = new List<Hex>();
+        public readonly List<Hex> Alert = new List<Hex>();
+    }
+
     public sealed class BattleSession
     {
         public readonly Battle Battle;
@@ -302,6 +308,46 @@ namespace VampireSpawn.Core
         }
 
         bool Aiming => Mode == SelectMode.None || Mode == SelectMode.Attack;
+
+        // Show possible destinations and shots on this board, without choosing an AI target or waking a guard.
+        public EnemyPreview EnemyRange(Hex? hover)
+        {
+            var b = Battle;
+            if (!(hover is Hex h) || b.Phase is not (Phase.Deploy or Phase.Player)) return null;
+            var e = b.UnitAt(h);
+            if (e == null || e.Side != Side.Enemy || !Battle.CanAct(e)) return null;
+            var moon = e.Role == Role.Vampire && b.MoonNext();
+            if (moon && b.EatTarget.HasValue) return null;
+            var preview = new EnemyPreview();
+            if (b.WaitingForAlert(e))
+            {
+                preview.Alert.AddRange(b.Board.Cells.Where(c => b.Board.Walkable(c) && Hex.Distance(h, c) <= e.Alert));
+                return preview;
+            }
+
+            var origins = new List<Hex> { h };
+            if (!e.Pinned && e.Stance != Stance.Hold)
+                foreach (var to in b.Reach(e).Keys)
+                {
+                    if (to == h) continue;
+                    var trap = b.TrapOnPath(e, to);
+                    if (trap != null && trap.Pos != to) continue;
+                    preview.Moves.Add(to);
+                    if (trap == null) origins.Add(to);
+                }
+            if (moon) return preview;
+            foreach (var target in b.Board.Cells)
+            {
+                if (!b.Board.Walkable(target)) continue;
+                foreach (var from in origins)
+                {
+                    if (from == target || !b.InRange(e, from, target)) continue;
+                    if (b.OccupantAt(target) is Occupant.Empty or Occupant.Ally) preview.Attacks.Add(target);
+                    break;
+                }
+            }
+            return preview;
+        }
 
         // docs/art/ui-style.md 8-6: Why says why the shot cannot be taken from where the unit stands; Wall is the wall that stops it.
         public (Hex From, Hex To, AimBlock Why, Hex? Wall)? AimAt(Hex? hover)

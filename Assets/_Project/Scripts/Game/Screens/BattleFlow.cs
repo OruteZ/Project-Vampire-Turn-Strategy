@@ -599,7 +599,7 @@ namespace VampireSpawn.Game.Screens
             var arrival = at is Hex ha && over == null && corpse == null && (Session.Battle.Pending.Any(p => p.Col == ha.Col && p.Row == ha.Row)
                 || (!Session.Battle.Reinforcing && Session.Battle.Upcoming.Any(r => r.Hexes.Contains(ha)))) ? at : null;
             var tile = at is Hex ht && BattleScreen.TileTerms(Session.Battle, ht).Count > 0 ? at : null;
-            input.overlay.SetHover(at);
+            input.overlay.SetHover(View.IsBusy || View.Staging || enemyPlaying || input.Dragging ? null : at);
             if (over == hoverId && corpse == hoverCorpse && arrival == hoverArrival && tile == hoverTile && alt == altDown) return;
             var altChanged = alt != altDown;
             hoverId = over;

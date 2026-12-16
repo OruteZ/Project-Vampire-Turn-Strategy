@@ -57,6 +57,8 @@ namespace VampireSpawn.Game
         // ui-style.md 8-2: ally zones are one outlined region; the role icon stays but lighter than the units on it.
         static readonly Mark[] Zones = { Mark.Deploy, Mark.Reinforce };
         readonly Dictionary<Mark, RegionOutline> zones = new Dictionary<Mark, RegionOutline>();
+        static readonly Style EnemyMove = S(Color.Lerp(Enemy, Screens.Ui.Candle, 0.72f), 0.36f, Enemy, 0f, R - 4f, 0f);
+        static readonly Style EnemyAttack = S(Enemy, 0.06f, Color.Lerp(Enemy, Bone, 0.15f), 1f, R - 7f, 2f, 5f, 6.5f);
         static readonly Style HoverCell = S(Bone, 0f, Bone, 1f, R - 1f, 2f);
         static readonly Style DropIn = S(Ally, 0.25f, Ally, 1f, R - 2.5f, 2.5f);
         static readonly Style DropOut = S(Enemy, 0.25f, Enemy, 1f, R - 2.5f, 2.5f);
@@ -103,7 +105,7 @@ namespace VampireSpawn.Game
         List<MarkedHex> marks;
         MoonMark moon;
 
-        RegionOutline range;
+        RegionOutline range, alert;
 
         public void Show(BattleSession session, Hex? drop = null)
         {
@@ -123,6 +125,7 @@ namespace VampireSpawn.Game
             var session = last;
             var drop = lastDrop;
             lines.Clear();
+            DrawEnemyRange(drop.HasValue ? null : session.EnemyRange(hover));
             var shown = 0;
             var iconed = new HashSet<Hex>();
             foreach (var m in marks)
@@ -149,6 +152,19 @@ namespace VampireSpawn.Game
             if (drop is Hex d && session.Battle.Board.InBounds(d)) Hexagon(Center(d), session.Battle.InDeploy(d) ? DropIn : DropOut);
             lines.Apply(mesh);
             Aim(session.AimAt(hover));
+        }
+
+        void DrawEnemyRange(EnemyPreview preview)
+        {
+            if (alert != null) alert.gameObject.SetActive(preview?.Alert.Count > 0);
+            if (preview == null) return;
+            if (preview.Alert.Count > 0)
+            {
+                if (alert == null) alert = RegionOutline.Create(board, "GuardAlert", preview.Alert, RegionOutline.Look.Solid, Screens.Ui.Candle);
+                else alert.Show(board, preview.Alert);
+            }
+            foreach (var h in preview.Moves) Hexagon(Center(h), EnemyMove);
+            foreach (var h in preview.Attacks) Hexagon(Center(h), EnemyAttack);
         }
 
         Material aimMaterial;
