@@ -13,6 +13,40 @@ namespace VampireSpawn.Tests
     {
         static IEnumerable<int> StageIndexes() => Enumerable.Range(0, GameData.Stages.Length);
 
+        [Test]
+        public void CemeteryFenceCanBePickedButTheSceneryBeyondItCannot()
+        {
+            var go = new GameObject("CemeteryPickTest");
+            try
+            {
+                var view = go.AddComponent<BoardView>();
+                view.art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+                view.Show(GameData.Stages.Single(s => s.Id == "s5"));
+                var input = go.AddComponent<BoardInput>();
+                input.battle = go.AddComponent<BattleView>();
+                input.battle.board = view;
+                var camera = input.viewCamera = new GameObject("PickCamera").AddComponent<Camera>();
+                camera.transform.SetParent(go.transform);
+                camera.orthographic = true;
+                camera.orthographicSize = 4f;
+                var fence = new Hex(11, 15);
+                var a = view.HexToWorld(fence);
+                var b = view.HexToWorld(new Hex(12, 15));
+                camera.transform.SetPositionAndRotation((a + b) * 0.5f + Vector3.up * 10f, Quaternion.Euler(90f, 0f, 0f));
+                Hex? Pick(float t) => input.HexAt(camera.WorldToScreenPoint(Vector3.Lerp(a, b, t)));
+                Assert.AreEqual(fence, Pick(0.48f));
+                Assert.IsNull(Pick(0.52f), "just beyond the fence, still within its corner radius");
+                Assert.IsNull(Pick(1f));
+                var edge = new Hex(0, 19);
+                var last = view.HexToWorld(edge);
+                camera.transform.position = last + Vector3.up * 10f;
+                Hex? South(float t) => input.HexAt(camera.WorldToScreenPoint(last + Vector3.back * (view.art.hexSize * t)));
+                Assert.AreEqual(edge, South(0.85f));
+                Assert.IsNull(South(0.9f), "past the flat edge of the last hex");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [TestCaseSource(nameof(StageIndexes))]
         public void EveryMapCellBecomesOneTileWithItsTerrain(int i)
         {
@@ -34,17 +68,18 @@ namespace VampireSpawn.Tests
                 Assert.AreEqual(BattleLight.Night(look.ambient), RenderSettings.ambientLight, stage.Id + " night ambient from the stage prefab (battle-terrain.md 6)");
                 var board = new Board(stage.Map);
                 bool Wet(Hex h) => board.At(h) == Terrain.Gap && BoardView.Look(stage, view.art.DressingTheme(stage.Id), h) == GapLook.Water;
-                var every = Enumerable.Range(0, board.Rows).SelectMany(r => Enumerable.Range(0, board.Cols).Select(c => new Hex(c, r)));
+                var every = board.Cells.ToList();
                 Assert.AreEqual(!bare && every.Any(Wet), dressing.Find("Water") != null, stage.Id + " water plane only where the stage has water (battle-terrain.md 2-2)");
                 var tiles = children.Where(c => c.name.StartsWith("Tile ")).ToList();
                 var theme = view.art.Theme(stage.Id);
                 CollectionAssert.Contains(theme.stages, stage.Id, stage.Id + " has its own theme (stage-dressing.md 2)");
-                Assert.AreEqual(stage.Map.Sum(line => line.Length), tiles.Count, stage.Id + " tile count");
+                Assert.AreEqual(stage.Map.Sum(line => line.Count(ch => ch != 'X')), tiles.Count, stage.Id + " tile count");
                 foreach (var t in tiles)
                 {
                     var parts = t.name.Split(' ');
                     var h = new Hex(int.Parse(parts[1].Split(',')[0]), int.Parse(parts[1].Split(',')[1]));
                     var terrain = board.At(h);
+                    Assert.AreNotEqual(Terrain.Outside, terrain, stage.Id + " " + t.name);
                     Assert.AreEqual(terrain.ToString(), parts[2], stage.Id + " " + t.name);
                     if (!Wet(h)) Assert.AreEqual(view.Stand(h).y, t.position.y, 0.001f, stage.Id + " " + t.name + " stands on the terrain");
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Brazier, t.Cast<Transform>().Any(c => c.name == view.art.brazier.name), stage.Id + " brazier on " + t.name + " only on torch and unlit brazier");
@@ -74,7 +109,7 @@ namespace VampireSpawn.Tests
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Sun, t.GetComponentInChildren<Light>() != null, stage.Id + " light on " + t.name);
                 }
                 // battle-terrain.md 3: 6 edges per walkable cell, an edge shared by two walkable cells drawn once, 4 quad pieces per edge.
-                var cells = Enumerable.Range(0, board.Rows).SelectMany(r => Enumerable.Range(0, board.Cols).Select(c => new Hex(c, r))).Where(board.Walkable).ToList();
+                var cells = every.Where(board.Walkable).ToList();
                 var shared = cells.Sum(x => board.Neighbors(x).Count(board.Walkable)) / 2;
                 var grid = children.Single(c => c.name == "Grid").GetComponent<MeshFilter>().sharedMesh;
                 // Every walkable cell and every wall beside one is filled; a dry gap beside one gets 5 one-piece dashes per edge.

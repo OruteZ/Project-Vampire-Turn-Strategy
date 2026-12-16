@@ -44,7 +44,7 @@ namespace VampireSpawn.Core
         // Branch order is list order (docs/systems/progression.md 7).
         public Upgrade[] Branches(string unit) => Upgrades.Where(u => u.Unit == unit).ToArray();
 
-        const string Tiles = ".#TSd,_WBOP=", Looks = ".~_=-";
+        const string Tiles = ".#XTSd,_WBOP=", Looks = ".~_=-";
 
         public List<string> Validate()
         {
@@ -75,10 +75,13 @@ namespace VampireSpawn.Core
         void ValidateLayout(Stage s, List<string> p, Func<int, int, char> tile)
         {
             var at = s.Id;
+            var board = new Board(s.Map);
+            if (s.Spots.Any(h => !board.Walkable(h))) p.Add($"{at}: 목표는 걸을 수 있는 칸에만 둘 수 있다");
+            if (s.Escort != null && !board.Walkable(s.Escort.Start)) p.Add($"{at}: 호위 대상은 걸을 수 있는 칸에서 시작해야 한다");
             foreach (var d in s.Triggers.GroupBy(t => t.Id).Where(g => g.Count() > 1)) p.Add($"{at}: 트리거 id {d.Key} 가 겹친다");
             foreach (var t in s.Triggers)
             {
-                if (t.Kind == TriggerKind.Reach && (t.Hexes.Length == 0 || t.Hexes.Any(h => "#~\0".IndexOf(tile(h.Col, h.Row)) >= 0))) p.Add($"{at}: 트리거 {t.Id} 의 칸은 걸을 수 있는 칸 하나 이상");
+                if (t.Kind == TriggerKind.Reach && (t.Hexes.Length == 0 || t.Hexes.Any(h => !board.Walkable(h)))) p.Add($"{at}: 트리거 {t.Id} 의 칸은 걸을 수 있는 칸 하나 이상");
                 if (t.Kind != TriggerKind.Reach && t.Value < 1) p.Add($"{at}: 트리거 {t.Id} 의 값은 1 이상");
             }
             foreach (var d in s.Doors)
@@ -90,9 +93,8 @@ namespace VampireSpawn.Core
             {
                 if (s.Triggers.All(t => t.Id != r.Trigger)) p.Add($"{at}: 아군 증원의 트리거 {r.Trigger} 가 없다");
                 if (r.Pop < 1 || r.Silver < 0) p.Add($"{at}: 아군 증원 인구는 1 이상, 은은 0 이상");
-                if (r.Hexes.Length == 0 || r.Hexes.Any(h => "#~\0".IndexOf(tile(h.Col, h.Row)) >= 0)) p.Add($"{at}: 아군 증원 칸은 걸을 수 있는 칸 하나 이상");
+                if (r.Hexes.Length == 0 || r.Hexes.Any(h => !board.Walkable(h))) p.Add($"{at}: 아군 증원 칸은 걸을 수 있는 칸 하나 이상");
             }
-            var board = new Board(s.Map);
             foreach (var h in s.Doors.SelectMany(d => d.Hexes)) if (board.InBounds(h)) board.Open(h);
             foreach (var h in board.Cells.Where(h => board.At(h) >= Terrain.Boulder).ToList()) board.Open(h);
             var cells = board.Cells.ToList();
@@ -136,7 +138,7 @@ namespace VampireSpawn.Core
                 if (e.Kind == EnemyType.Corpse) { if (e.Reinforcement || Tile(e.Col, e.Row) == 'd') p.Add($"{at}: 시신 {e.Col},{e.Row} 은(는) 처음부터, 배치 구역 밖에만 둘 수 있다"); }
                 else if (e.Kind != EnemyType.Vampire && Minions.All(m => m.Key != e.Kind)) p.Add($"{at}: 없는 적 {e.Kind}");
                 var t = Tile(e.Col, e.Row);
-                if (t == '\0' || t == '#' || t == '_') p.Add($"{at}: 적 {e.Kind} 이(가) 설 수 없는 칸 {e.Col},{e.Row}");
+                if (t == '\0' || t == '#' || t == '_' || t == 'X') p.Add($"{at}: 적 {e.Kind} 이(가) 설 수 없는 칸 {e.Col},{e.Row}");
                 if (!e.Reinforcement && !taken.Add((e.Col, e.Row))) p.Add($"{at}: {e.Col},{e.Row} 에 유닛이 겹친다");
                 if (e.Arrive < 0 || (e.Reinforcement && e.Kind == EnemyType.Vampire)) p.Add($"{at}: 증원 턴 {e.Arrive} 은(는) 하수인만, 1 이상");
                 if (e.Arrive > 0 && e.Wave != null) p.Add($"{at}: {e.Kind} {e.Col},{e.Row} 은(는) 증원 턴과 트리거 중 하나만");
@@ -151,7 +153,7 @@ namespace VampireSpawn.Core
                 if (!roster.Contains(a.Kind)) p.Add($"{at}: 예시 편성의 {a.Kind} 은(는) 이 장에서 쓸 수 없는 병종");
             }
             // Board throws on an unknown tile; that tile is already reported above.
-            if (s.Map.All(row => row.All(ch => Tiles.IndexOf(ch) >= 0))) ValidateLayout(s, p, Tile);
+            if (s.Map.All(row => row.Length == cols && row.All(ch => Tiles.IndexOf(ch) >= 0))) ValidateLayout(s, p, Tile);
             if (roster.Length == 0) p.Add(at + ": 쓸 수 있는 병종이 없다");
             if (s.Pop < 1) p.Add(at + ": 인구는 1 이상");
         }

@@ -6,7 +6,7 @@ namespace VampireSpawn.Core
 {
     // Rules only (hex-grid.md 1-0): Rock blocks walking and shots, Gap blocks walking only. What a blocked cell looks like is the stage's look map.
     // From Tower on: things on a tile the player can use (docs/systems/props.md). Boulder blocks like Rock, Keg and Fence like Gap.
-    public enum Terrain { Plain, Rock, Torch, Sun, Deploy, Rough, Gap, Tower, Brazier, Boulder, Keg, Fence }
+    public enum Terrain { Plain, Rock, Torch, Sun, Deploy, Rough, Gap, Outside, Tower, Brazier, Boulder, Keg, Fence }
     public enum Side { Ally, Enemy }
     public enum Occupant { Empty, Ally, Enemy, Corpse }
 
@@ -29,6 +29,7 @@ namespace VampireSpawn.Core
         {
             '.' => Terrain.Plain,
             '#' => Terrain.Rock,
+            'X' => Terrain.Outside,
             'T' => Terrain.Torch,
             'S' => Terrain.Sun,
             'd' => Terrain.Deploy,
@@ -58,13 +59,15 @@ namespace VampireSpawn.Core
             get
             {
                 for (var r = 0; r < Rows; r++)
-                    for (var c = 0; c < Cols; c++) yield return new Hex(c, r);
+                    for (var c = 0; c < Cols; c++)
+                        if (terrain[c, r] != Terrain.Outside) yield return new Hex(c, r);
             }
         }
 
-        public bool InBounds(Hex h) => h.Col >= 0 && h.Col < Cols && h.Row >= 0 && h.Row < Rows;
+        bool InRectangle(Hex h) => h.Col >= 0 && h.Col < Cols && h.Row >= 0 && h.Row < Rows;
+        public bool InBounds(Hex h) => InRectangle(h) && At(h) != Terrain.Outside;
         public Terrain At(Hex h) => terrain[h.Col, h.Row];
-        public bool Walkable(Hex h) => At(h) != Terrain.Rock && At(h) != Terrain.Gap && At(h) < Terrain.Boulder;
+        public bool Walkable(Hex h) => InBounds(h) && At(h) != Terrain.Rock && At(h) != Terrain.Gap && At(h) < Terrain.Boulder;
 
         public List<Hex> Neighbors(Hex h)
         {
@@ -76,6 +79,7 @@ namespace VampireSpawn.Core
 
         public bool Lit(Hex h)
         {
+            if (!InBounds(h)) return false;
             if (At(h) == Terrain.Sun || At(h) == Terrain.Torch) return true;
             foreach (var n in Neighbors(h))
                 if (At(n) == Terrain.Torch) return true;
@@ -93,7 +97,7 @@ namespace VampireSpawn.Core
                 || (o == Occupant.Enemy && side != Side.Enemy);
         }
 
-        // A shot is a straight line between hex centres; only rock stops it, gaps do not. hex-grid.md 4-1.
+        // Shots cannot cut across the scenery between bends in the road. Gaps still let shots through.
         // A line that runs exactly along an edge is nudged to each side in turn, and either side being open is enough.
         public bool Sees(Hex a, Hex b)
         {
@@ -117,7 +121,7 @@ namespace VampireSpawn.Core
                 if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs;
                 int col = (int)rq, row = (int)rr + (col - (col & 1)) / 2;
                 var h = new Hex(col, row);
-                if (InBounds(h) && (At(h) == Terrain.Rock || At(h) == Terrain.Boulder)) return h;
+                if (InRectangle(h) && At(h) is Terrain.Rock or Terrain.Boulder or Terrain.Outside) return h;
             }
             return null;
         }

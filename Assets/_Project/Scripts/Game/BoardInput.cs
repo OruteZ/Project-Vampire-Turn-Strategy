@@ -146,20 +146,18 @@ namespace VampireSpawn.Game
             return onFloor < float.MaxValue ? ray.GetPoint(onFloor) : (Vector3?)null;
         }
 
-        // Prototype hexAt: nearest centre, and only if the point is within one corner radius of it.
+        // Compare the nearest centre in each of the two straddling columns before discarding off-board hits.
         public Hex? HexAt(Vector2 screen)
         {
             if (!(GroundAt(screen) is Vector3 p) || Board.Board == null) return null;
-            Hex? best = null;
-            var bd = float.MaxValue;
-            foreach (var h in Board.Board.Cells)
-            {
-                var w = Board.HexToWorld(h);
-                var d = (w.x - p.x) * (w.x - p.x) + (w.z - p.z) * (w.z - p.z);
-                if (d < bd) { bd = d; best = h; }
-            }
-            var size = Board.art.hexSize;
-            return bd <= size * size ? best : null;
+            var point = Board.transform.InverseTransformPoint(p) / Board.art.hexSize;
+            point.y = 0f;
+            var row = -point.z / Mathf.Sqrt(3f);
+            Hex Nearest(int col) => new Hex(col, Mathf.RoundToInt(row - 0.5f * (col & 1)));
+            var a = Nearest(Mathf.FloorToInt(point.x / 1.5f));
+            var b = Nearest(a.Col + 1);
+            var best = (BoardView.Local(a, 1f) - point).sqrMagnitude <= (BoardView.Local(b, 1f) - point).sqrMagnitude ? a : b;
+            return Board.Board.InBounds(best) ? best : (Hex?)null;
         }
     }
 }

@@ -60,8 +60,8 @@ let state = null, cur = null, view = 'top', color = '#ff3b3b', size = 6, erase =
 const COLORS = ['#ff3b3b', '#ffd23b', '#3bff6a', '#3bb4ff', '#ffffff', '#000000'];
 let showAttr = true, editCells = false, target = '#', changes = [], kind = '꾸밈';
 // Rule cells (docs/systems/hex-grid.md 1-0): what the battle rules read, not how the cell looks.
-const TERRAIN = { '.': '평지', '#': '벽 (이동·사격 막음)', '_': '틈 (이동만 막음)', 'T': '화톳불', 'S': '햇빛', 'd': '배치 칸', ',': '거친 땅' };
-const SHORT = { '.': '평지', '#': '벽', '_': '틈', 'T': '화톳불', 'S': '햇빛', 'd': '배치', ',': '거친 땅' };
+const TERRAIN = { '.': '평지', '#': '벽 (이동·사격 막음)', '_': '틈 (이동만 막음)', 'X': '전장 밖', 'T': '화톳불', 'S': '햇빛', 'd': '배치 칸', ',': '거친 땅' };
+const SHORT = { '.': '평지', '#': '벽', '_': '틈', 'X': '전장 밖', 'T': '화톳불', 'S': '햇빛', 'd': '배치', ',': '거친 땅' };
 const FILL = { '#': 'rgba(230,60,60,.45)', '_': 'rgba(160,90,230,.45)', 'T': 'rgba(255,150,40,.45)', 'S': 'rgba(255,230,90,.45)', 'd': 'rgba(70,140,255,.35)', ',': 'rgba(150,100,50,.45)' };
 const cellText = x => `(${x.c}, ${x.r}) ${SHORT[x.from]}→${SHORT[x.to]}`;
 

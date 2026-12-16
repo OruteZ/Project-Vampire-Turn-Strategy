@@ -91,7 +91,7 @@ namespace VampireSpawn.Core
                     var u = B.UnitAt(h);
                     sb.Append(u != null ? Glyph(u) : B.CorpseAt(h) != null ? '%' : B.Board.At(h) switch
                     {
-                        Terrain.Rock => '#', Terrain.Gap => '_', Terrain.Tower => 'W', Terrain.Brazier => 'B', Terrain.Boulder => 'O', Terrain.Keg => 'P', Terrain.Fence => '=', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
+                        Terrain.Outside => ' ', Terrain.Rock => '#', Terrain.Gap => '_', Terrain.Tower => 'W', Terrain.Brazier => 'B', Terrain.Boulder => 'O', Terrain.Keg => 'P', Terrain.Fence => '=', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
                         _ => B.InDeploy(h) ? 'd' : B.Board.Lit(h) ? ':' : '.',
                     });
                 }
@@ -147,7 +147,7 @@ namespace VampireSpawn.Core
                 for (var c = 0; c < B.Board.Cols; c++)
                 {
                     var h = new Hex(c, r);
-                    sb.Append(!B.Board.Walkable(h) ? '#' : hits.TryGetValue(h, out var x) ? (char)('0' + Math.Min(9, x.n)) : '.');
+                    sb.Append(!B.Board.InBounds(h) ? ' ' : !B.Board.Walkable(h) ? '#' : hits.TryGetValue(h, out var x) ? (char)('0' + Math.Min(9, x.n)) : '.');
                 }
                 sb.Append('\n');
             }

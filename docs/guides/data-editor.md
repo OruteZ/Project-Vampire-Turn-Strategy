@@ -35,7 +35,7 @@
 | `Goal` | `Boss` `Defense` `Escort` (docs/systems/goals.md). `Spots` 지킬 칸·목적지, `Hold` 버틸 턴, `Escort` 호위 유닛(`Hp` `Def` `Mov` `Start`) |
 | `Bonus` | 추가 목표 `Type`(`Turns` `NoEat` `AllMinions` `Losses`), `Value`, `Gold` 금화 |
 | `Boss` | 뱀파이어 `Hp` `Atk` `Def` `Mov` `Heal` |
-| `Map` | 지도. 한 행에 한 줄. `.` 평지, `#` 벽(이동·사격 막음), `_` 틈(이동만 막음), `T` 화톳불, `S` 햇빛, `d` 배치 구역, `,` 거친 땅 |
+| `Map` | 지도. 한 행에 한 줄. `.` 평지, `#` 벽(이동·사격 막음), `_` 틈(이동만 막음), `X` 전장 밖(울타리·경계벽 너머의 배경), `T` 화톳불, `S` 햇빛, `d` 배치 구역, `,` 거친 땅 |
 | `Looks` | 틈 칸의 꾸미기 모습(`.` 기본, `~` 물, `_` 낭떠러지, `=` 낮은 담, `-` 평지). 비우면 모두 기본. 규칙은 안 바뀐다 (docs/art/stage-dressing.md 8) |
 | `Enemies` | 적. `{"Kind": "skeleton", "Col": 2, "Row": 1}`. `Kind` 는 하수인 key 또는 `vampire`. 목록 순서가 하수인 행동 순서. 더 쓸 수 있는 칸: `Arrive` 증원 턴, `Wave` 트리거 id, `Stance`(`Charge` 기본, `Guard` 경계, `Hold`), `Alert` 깨는 거리, `Group` 경계 묶음 (docs/systems/waves.md, triggers.md) |
 | `Sample` | 배치 화면의 예시 편성 `{"Kind": "sword", "Col": 4, "Row": 6}`. 배치 구역 안 |

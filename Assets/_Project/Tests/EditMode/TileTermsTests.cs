@@ -25,6 +25,32 @@ namespace VampireSpawn.Tests
         static string[] Ids(Battle b, int col, int row) => BattleScreen.TileTerms(b, new Hex(col, row)).Select(t => t.Id).ToArray();
 
         [Test]
+        public void CemeteryWallsEndAtTheFence()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            CollectionAssert.AreEqual(new[] { "wall" }, Ids(b, 11, 15));
+            CollectionAssert.AreEqual(new[] { "wall" }, Ids(b, 15, 11));
+            CollectionAssert.IsEmpty(Ids(b, 12, 15));
+            CollectionAssert.IsEmpty(Ids(b, 15, 12));
+            CollectionAssert.IsEmpty(Ids(b, 17, 19));
+        }
+
+        [Test]
+        public void SceneryIsOffBoardAndCannotBeShotAcross()
+        {
+            var board = new Board(new[] { ".", "X", "." });
+            var a = new Hex(0, 0);
+            var outside = new Hex(0, 1);
+            var b = new Hex(0, 2);
+            Assert.AreEqual(Terrain.Outside, board.At(outside));
+            Assert.IsFalse(board.InBounds(outside));
+            Assert.IsFalse(board.Walkable(outside));
+            CollectionAssert.AreEqual(new[] { a, b }, board.Cells);
+            CollectionAssert.IsEmpty(board.Neighbors(a));
+            Assert.IsFalse(board.Sees(a, b));
+        }
+
+        [Test]
         public void PropCardsShowTheCurrentEffectAndDisappearAfterUse()
         {
             var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 9, 0, 0, Goal.Boss,
