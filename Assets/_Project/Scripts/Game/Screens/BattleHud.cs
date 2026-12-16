@@ -235,9 +235,9 @@ namespace VampireSpawn.Game.Screens
         static Texture2D moonTex, glowTex;
         static Texture2D[] puffTex;
         const int Puffs = 14;
-        static readonly Color MoonPale = new Color(1f, 0.95f, 0.82f), MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
+        static readonly Color MoonPale = Color.white, MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
 
-        // ui-style.md 7: a photo-like moon (Resources/Textures/Moon, tools/art/moon.py) with the night side painted over it; no frame.
+        // ui-style.md 7: a low-poly moon picture (Resources/Textures/Moon) with the night side painted over it; no frame.
         // full: the full-moon enemy turn is playing, so once filled it turns blood red with smoke behind it.
         void Moon(VisualElement root, Battle b, MoonMark mark, int played, bool full)
         {
@@ -366,6 +366,24 @@ namespace VampireSpawn.Game.Screens
         const int ShadeN = 160;
         static Texture2D shadeTex;
         static Color32[] shadePx;
+        static byte[] moonMask;
+
+        // The moon's own outline at shade size, so the night side never spills past its faceted edge. Read back through
+        // a render texture because the imported picture is not CPU-readable.
+        static byte[] MoonMask()
+        {
+            var rt = RenderTexture.GetTemporary(ShadeN, ShadeN, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(moonTex, rt);
+            var was = RenderTexture.active;
+            RenderTexture.active = rt;
+            var read = new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false);
+            read.ReadPixels(new Rect(0, 0, ShadeN, ShadeN), 0, 0);
+            RenderTexture.active = was;
+            RenderTexture.ReleaseTemporary(rt);
+            var px = read.GetPixels32();
+            UnityEngine.Object.Destroy(read);
+            return px.Select(c => c.a).ToArray();
+        }
 
         // The night side over the moon picture, per pixel: on each row the terminator sits at x = (1 - 2f) * half-width,
         // a half ellipse running r -> 0 -> -r as f goes 0 -> 0.5 -> 1. A fixed soft band also melts the horns at the poles,
@@ -373,6 +391,7 @@ namespace VampireSpawn.Game.Screens
         static void PaintShade(float f)
         {
             shadePx ??= new Color32[ShadeN * ShadeN];
+            moonMask ??= MoonMask();
             var soft = 0.07f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 6f);
             var night = (Color32)NightSide;
             for (var py = 0; py < ShadeN; py++)
@@ -383,7 +402,7 @@ namespace VampireSpawn.Game.Screens
                 for (var px = 0; px < ShadeN; px++)
                 {
                     var x = (px + 0.5f) / ShadeN * 2f - 1f;
-                    var rim = Mathf.Clamp01((1f - Mathf.Sqrt(x * x + y * y)) * ShadeN * 0.5f + 0.5f);
+                    var rim = moonMask[py * ShadeN + px] / 255f;
                     var dark = soft > 0f ? 1f - Mathf.SmoothStep(0f, 1f, (x - edge + soft) / (2f * soft)) : x > edge ? 0f : 1f;
                     night.a = (byte)(255f * 0.93f * dark * rim);
                     shadePx[py * ShadeN + px] = night;
