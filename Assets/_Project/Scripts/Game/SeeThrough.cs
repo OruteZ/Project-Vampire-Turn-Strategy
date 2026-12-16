@@ -131,6 +131,16 @@ namespace VampireSpawn.Game
                 return swapped[src] = new Material(src) { shader = shader, name = src.name + " (SeeThrough)" };
             if (!src.HasProperty("_Albedo_Map")) return null;
             t = new Material(shader) { name = src.name + " (SeeThrough)" };
+            // The chapel vines are a transparent wrap. An opaque twin covers the stone even where texture alpha is zero.
+            if (src.HasProperty("_Surface") && src.GetFloat("_Surface") == 1f)
+            {
+                t.CopyMatchingPropertiesFromMaterial(src);
+                t.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                t.renderQueue = src.renderQueue;
+                t.SetOverrideTag("RenderType", "Transparent");
+                t.SetShaderPassEnabled("ShadowCaster", src.GetShaderPassEnabled("ShadowCaster"));
+                t.SetShaderPassEnabled("DepthOnly", src.GetShaderPassEnabled("DepthOnly"));
+            }
             t.SetTexture("_BaseMap", src.GetTexture("_Albedo_Map"));
             if (src.HasProperty("_BaseColor")) t.SetColor("_BaseColor", src.GetColor("_BaseColor"));
             if (src.HasProperty("_Smoothness")) t.SetFloat("_Smoothness", src.GetFloat("_Smoothness"));
@@ -141,11 +151,17 @@ namespace VampireSpawn.Game
                 if (src.HasProperty("_Normal_Amount")) t.SetFloat("_BumpScale", src.GetFloat("_Normal_Amount"));
                 t.EnableKeyword("_NORMALMAP");
             }
-            if (src.HasProperty("_Alpha_Clip_Threshold") && src.GetFloat("_Alpha_Clip_Threshold") > 0f)
+            var cutoff = src.HasProperty("_Alpha_Clip_Threshold") ? src.GetFloat("_Alpha_Clip_Threshold") : 0f;
+            if (cutoff > 0f)
             {
                 t.SetFloat("_AlphaClip", 1f);
-                t.SetFloat("_Cutoff", src.GetFloat("_Alpha_Clip_Threshold"));
+                t.SetFloat("_Cutoff", cutoff);
                 t.EnableKeyword("_ALPHATEST_ON");
+            }
+            else
+            {
+                t.SetFloat("_AlphaClip", 0f);
+                t.DisableKeyword("_ALPHATEST_ON");
             }
             if (src.HasProperty("_Enable_Emission") && src.GetFloat("_Enable_Emission") > 0f)
             {
