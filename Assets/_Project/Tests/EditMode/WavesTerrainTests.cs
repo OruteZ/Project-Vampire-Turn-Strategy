@@ -49,6 +49,27 @@ namespace VampireSpawn.Tests
             Assert.IsNull(b.Ending, "the defence goes on");
         }
 
+        [Test]
+        public void MillCampFitsBothReinforcementsWithoutLeavingTheTrigger()
+        {
+            var stage = GameData.Stages.Single(s => s.Id == "s2");
+            var camp = stage.Reinforcements.Single(r => r.Trigger == "camp");
+            CollectionAssert.AreEquivalent(stage.Triggers.Single(t => t.Id == camp.Trigger).Hexes, camp.Hexes);
+            var b = new Battle(stage);
+            b.Start();
+            var scout = b.UnitAt(new Hex(1, 15));
+            Assert.IsTrue(b.Move(scout.Id, new Hex(0, 14)).Ok);
+            b.EndTurn();
+            Assert.IsTrue(b.Move(scout.Id, new Hex(0, 13)).Ok);
+            b.EndTurn();
+            Assert.IsTrue(b.Reinforcing);
+            Assert.AreSame(scout, b.UnitAt(new Hex(0, 13)));
+            Assert.AreEqual(3, camp.Hexes.Distinct().Count());
+            foreach (var h in camp.Hexes.Where(h => h != scout.Pos))
+                Assert.IsTrue(b.Place("pspear", h).Ok, h.ToString());
+            Assert.AreEqual(b.PopCap, b.Used(t => t.Pop));
+        }
+
         // docs/systems/reinforce.md 3
         [Test]
         public void AReinforcementBringsItsOwnPopulationAndNoMoreForTheFallen()

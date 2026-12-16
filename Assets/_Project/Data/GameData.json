@@ -241,9 +241,9 @@
       ],
       "Spots": [{"Col": 4, "Row": 7}, {"Col": 4, "Row": 8}],
       "Hold": 14,
-      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 12}, {"Col": 0, "Row": 13}]}],
+      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 12}, {"Col": 0, "Row": 13}, {"Col": 1, "Row": 12}]}],
       "Doors": [],
-      "Reinforcements": [{"Trigger": "camp", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 0, "Row": 12}, {"Col": 0, "Row": 13}]}]
+      "Reinforcements": [{"Trigger": "camp", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 0, "Row": 12}, {"Col": 0, "Row": 13}, {"Col": 1, "Row": 12}]}]
     },
     {
       "Id": "s3",
