@@ -756,7 +756,7 @@ namespace VampireSpawn.Game.Screens
             Value(stats, Kit.Icon.Pop, b.Allies.Count().ToString(), Ui.Steel, Ui.Steel, Loc.T("battle.allies"));
             Value(stats, Kit.Icon.Skulls, b.Enemies.Count(e => e.Role != Role.Spawn).ToString(), Ui.Blood, Ui.Blood, Loc.T("battle.enemies"));
             Value(stats, Kit.Icon.Fang, spawns + (b.Corpses.Count > 0 ? " +" + b.Corpses.Count : ""), Ui.Spawn, Ui.Spawn, Loc.T("unit.card.spawn"));
-            // Direction review: Alt is the only way to read enemy movement, so its key stays on screen.
+            // Keep the shortcut for comparing all enemies on screen.
             var alt = E(stats, "row", true);
             L(alt, "Alt", st.Alt ? "alt-key on" : "alt-key");
             Icon(alt, Kit.Icon.Mov, st.Alt ? Ui.Blood : Ui.Muted, "icon alt-icon");
@@ -1128,7 +1128,7 @@ namespace VampireSpawn.Game.Screens
             if (showMov)
             {
                 var m = E(rt, "head-mov");
-                m.style.bottom = y - 4f;
+                m.style.bottom = y + 4f;
                 Icon(m, "ICON_DarkFantasy_Stat_Speed_01_Stroke", Ui.Blood);
                 L(m, u.Mov.ToString(), "outline");
                 if (u.Rng >= 2)
@@ -1136,7 +1136,7 @@ namespace VampireSpawn.Game.Screens
                     Icon(m, Kit.Icon.Rng, Ui.Blood);
                     L(m, u.Rng.ToString(), "outline");
                 }
-                y += 24f;
+                y += 42f;
             }
             // battle-hud.md 3-7 9 (#128): what this ally still has this turn.
             if (ready)
