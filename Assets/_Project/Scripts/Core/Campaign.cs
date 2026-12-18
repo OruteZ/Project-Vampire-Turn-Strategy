@@ -41,7 +41,7 @@ namespace VampireSpawn.Core
             if (index < 0 || index >= Stages.Length) return new string[0];
             var s = Stages[index];
             var before = Stages.Take(index).ToArray();
-            var units = GameData.Types.Where(t => t.UnlockAt == index + 1).Select(t => "unit:" + t.Key);
+            var units = UnlocksAt(index).Select(k => "unit:" + k);
             var foes = s.Enemies.Select(e => e.Kind).Where(k => k != EnemyType.Corpse && k != EnemyType.Spawn && k != EnemyType.Vampire).Distinct()
                 .Where(k => !before.Any(b => b.Enemies.Any(e => e.Kind == k))).Select(k => "foe:" + k);
             var goal = s.Goal != Goal.Boss && !before.Any(b => b.Goal == s.Goal) ? new[] { "goal:" + s.Goal.ToString().ToLowerInvariant() } : new string[0];
@@ -61,6 +61,9 @@ namespace VampireSpawn.Core
         public void ForgetSeen() => seen.Clear();
 
         public bool IsCleared(Stage s) => cleared.Contains(s.Id);
+
+        public static string[] UnlocksAt(int index) =>
+            GameData.Types.Where(t => t.UnlockAt == index + 1).Select(t => t.Key).ToArray();
 
         public string[] Roster(Stage s) => GameData.Current.Roster(s, Enumerable.Range(0, Stages.Length).Count(StageOpen));
         public bool StageOpen(int index) => index == 0 || cleared.Contains(Stages[index - 1].Id);

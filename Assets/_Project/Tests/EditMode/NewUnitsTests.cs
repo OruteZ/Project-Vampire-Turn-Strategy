@@ -26,6 +26,14 @@ namespace VampireSpawn.Tests
         static Unit At(Battle b, int col, int row) => b.UnitAt(new Hex(col, row));
 
         [Test]
+        public void StageInfoShowsOnlyTheUnlocksOfThatStage()
+        {
+            CollectionAssert.AreEquivalent(new[] { "pspear", "parcher" }, Campaign.UnlocksAt(0));
+            CollectionAssert.IsEmpty(Campaign.UnlocksAt(1));
+            CollectionAssert.AreEqual(new[] { "sword" }, Campaign.UnlocksAt(2));
+        }
+
+        [Test]
         public void CampaignStagesFieldEveryTypeUnlockedSoFar()
         {
             string[] By(int n) => GameData.Types.Where(t => t.UnlockAt >= 1 && t.UnlockAt <= n).Select(t => t.Key).ToArray();

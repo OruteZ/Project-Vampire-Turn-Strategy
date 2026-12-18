@@ -215,7 +215,7 @@ namespace VampireSpawn.Game.Screens
             Line(panel.Q("info-bonus"), Kit.Icon.Star, bonusGot ? Ui.Candle : Ui.Muted, Loc.Text(s.Bonus.Text), bonusGot ? Ui.Candle : Ui.Bone,
                 Loc.T("camp.bonusGoal") + (bonusGot ? " · " + Loc.T("camp.got") : ""));
 
-            // stage-select.md 3-1 (#154): rewards and battle terms as two named columns, then each enemy kind and each unit with its name written out.
+            // stage-select.md 3-1: rewards and battle terms, then enemies and the units unlocked here.
             var stats = panel.Q("info-stats");
             stats.Clear();
             VisualElement Group(string name)
@@ -253,17 +253,18 @@ namespace VampireSpawn.Game.Screens
 
             var roster = panel.Q("info-roster");
             roster.Clear();
+            var unlocks = Campaign.UnlocksAt(i);
+            roster.style.display = unlocks.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             ToolkitKit.L(roster, Loc.T("camp.roster"), "sec-name");
             var unitGrid = ToolkitKit.E(roster, "unit-grid");
             HoverKind = null;
-            foreach (var k in c.Roster(s))
+            foreach (var k in unlocks)
             {
                 var t = GameData.Type(k);
-                var isNew = t.UnlockAt == i + 1;
                 var cell = ToolkitKit.E(unitGrid, "unit-cell", true);
-                ToolkitKit.Chip(cell, art, isNew ? Ui.Candle : Ui.SteelDim, art.Ui(art.Icon(k)), isNew ? Ui.Candle : Ui.Steel, 24f);
-                ToolkitKit.L(cell, Loc.Text(t.Name), "unit-name", isNew ? Ui.Candle : (Color?)null);
-                SetTip(cell, isNew ? Loc.T("camp.new", t.Name) : Loc.Text(t.Name));
+                ToolkitKit.Chip(cell, art, Ui.Candle, art.Ui(art.Icon(k)), Ui.Candle, 24f);
+                ToolkitKit.L(cell, Loc.Text(t.Name), "unit-name", Ui.Candle);
+                SetTip(cell, Loc.T("camp.new", t.Name));
                 UiSound.Add(cell);
                 cell.RegisterCallback<ClickEvent>(_ => Detail?.Invoke(k));
                 cell.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);

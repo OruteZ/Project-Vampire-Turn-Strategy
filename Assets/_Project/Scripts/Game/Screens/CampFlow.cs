@@ -96,14 +96,14 @@ namespace VampireSpawn.Game.Screens
 
         bool PointerOverUi() => ToolkitKit.PointerOverUi(ui?.Doc);
 
-        // unit-detail.md 2, 12: from the stage roster the arrows walk that stage's units; from the barracks they walk the shown tabs and move the tab along.
+        // unit-detail.md 2, 12: arrows walk the displayed unlocks or barracks tabs.
         public void ShowDetail(string kind)
         {
             if (kind == null || nav.BuyArmed != null) return;
             var owned = Campaign.Upgrades;
             if (nav.Layer == CampLayer.Info)
             {
-                var units = Campaign.Roster(Campaign.Stages[nav.Stage]);
+                var units = Campaign.UnlocksAt(nav.Stage);
                 var at = System.Array.IndexOf(units, kind);
                 if (at >= 0) detail.Browse(units, at, k => DetailModel.OfType(k, owned));
             }

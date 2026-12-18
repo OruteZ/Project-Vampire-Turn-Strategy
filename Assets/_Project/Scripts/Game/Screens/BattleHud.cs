@@ -1284,7 +1284,7 @@ namespace VampireSpawn.Game.Screens
                     var news = E(tail, "unlocked row", true);
                     Icon(news, Kit.Icon.Flag, Ui.Sun);
                     L(news, Loc.Text(next.Title));
-                    foreach (var u in GameData.Types.Where(t => t.UnlockAt == nxt + 1).Select(t => t.Key))
+                    foreach (var u in Campaign.UnlocksAt(nxt))
                         Tip(Icon(news, art.Icon(u), Ui.Candle, "icon new"), Loc.T("camp.new", GameData.Type(u).Name), 200);
                     Tip(news, Loc.T("over.nextOpen", next.Label, next.Title), 400);
                 }
