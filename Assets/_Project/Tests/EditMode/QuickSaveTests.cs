@@ -42,6 +42,37 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void ReplayingAnOldCampCrossingDoesNotOpenAnExtraDeployStep()
+        {
+            var d = GameData.Current;
+            var camp = new[] { new Hex(3, 4) };
+            var stage = new Stage("saveCamp", new[] { "pspear" }, 1, 0, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0),
+                Enumerable.Repeat(".......", 7).ToArray(), new[] { new Placement(EnemyType.Vampire, 6, 0) }, new[] { new Placement("pspear", 3, 5) },
+                triggers: new[] { new Trigger("camp", TriggerKind.Reach, 0, camp) },
+                reinforcements: new[] { new Reinforcement("camp", 1, 0, camp) });
+            GameData.Use(new DataSet(d.Rules, d.Types, d.Upgrades, d.Minions, d.Stages.Append(stage).ToArray()));
+            var original = new Battle(stage);
+            var id = original.Allies.Single().Id;
+            var old = original.Save();
+            old.orders = new[] { "Start", $"Move {id} 3 3", "EndTurn", $"Wait {id}", "EndTurn" };
+            var b = Battle.Load(old);
+            Assert.IsNotNull(b, "the old wait must still replay on the player turn");
+            Assert.IsFalse(b.Fired("camp"));
+            Assert.IsTrue(b.Move(id, new Hex(3, 5)).Ok);
+            Assert.IsTrue(b.Fired("camp"), "new orders after loading use the new rule");
+            b = RoundTrip(b);
+            Assert.AreEqual(Phase.Player, b.Phase);
+            b.EndTurn();
+            b = RoundTrip(b);
+            Assert.IsTrue(b.Reinforcing);
+            Assert.IsTrue(b.Start().Ok);
+            Assert.IsTrue(b.Move(id, camp[0]).Ok);
+            Assert.AreEqual($"Move {id} 3 4", b.Orders.Last(), "ordinary moves keep the original format");
+            b.EndTurn();
+            Assert.AreEqual(Phase.Player, RoundTrip(b).Phase, "the camp opens only once");
+        }
+
+        [Test]
         public void LampsMoundsAndTrapsComeBack()
         {
             var d = GameData.Current;

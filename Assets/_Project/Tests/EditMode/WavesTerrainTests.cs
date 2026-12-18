@@ -70,6 +70,39 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(b.PopCap, b.Used(t => t.Pop));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CrossingACampOnAWalkOrMeleeApproachCallsReinforcements(bool attack)
+        {
+            var camp = new Hex(3, 4);
+            var stop = new Hex(3, 3);
+            var other = new Hex(4, 4);
+            var stage = new Stage("demo", new[] { "pspear" }, 1, 0, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), Open,
+                new[] { new Placement(EnemyType.Vampire, 6, 0), new Placement("skeleton", 3, 2, stance: Stance.Hold), new Placement("skeleton", 0, 0, wave: "wave") },
+                new[] { new Placement("pspear", 3, 5) },
+                triggers: new[] { new Trigger("camp", TriggerKind.Reach, 0, new[] { camp }), new Trigger("other", TriggerKind.Reach, 0, new[] { other }),
+                    new Trigger("wave", TriggerKind.Reach, 0, new[] { camp }) },
+                reinforcements: new[] { new Reinforcement("camp", 1, 0, new[] { camp }), new Reinforcement("other", 2, 0, new[] { other }) });
+            var b = new Battle(stage);
+            b.Start();
+            var s = new BattleSession(b);
+            var spear = b.Allies.Single();
+            s.Click(spear.Pos);
+            var target = attack ? new Hex(3, 2) : stop;
+            CollectionAssert.AreEqual(new[] { spear.Pos, camp, stop }, s.MovePath(target));
+            Assert.IsFalse(b.Fired("camp"), "previewing does not count");
+            Assert.IsTrue(s.Order(target).Ok);
+            Assert.AreEqual(stop, spear.Pos);
+            Assert.IsTrue(b.Fired("camp"));
+            Assert.IsFalse(b.Fired("other"), "a nearby camp was not crossed");
+            Assert.IsFalse(b.Fired("wave"), "enemy-only triggers still require stopping");
+            Assert.IsFalse(b.Reinforcing);
+            b.EndTurn();
+            Assert.IsTrue(b.Reinforcing);
+            Assert.AreEqual(2, b.PopCap);
+            Assert.IsTrue(b.Place("pspear", camp).Ok, "the crossed tile was left free");
+        }
+
         // docs/systems/reinforce.md 3
         [Test]
         public void AReinforcementBringsItsOwnPopulationAndNoMoreForTheFallen()

@@ -30,6 +30,9 @@ namespace VampireSpawn.Core
         static Hex ArgHex(string[] a, int i) => new Hex(int.Parse(a[i]), int.Parse(a[i + 1]));
         static int ArgId(string[] a, int i) => int.Parse(a[i]);
 
+        // Old moves checked only the destination. An extra deployment during replay would invalidate later orders.
+        const string CampPath = "path";
+
         static readonly Dictionary<string, Func<Battle, string[], CommandResult>> Replay = new Dictionary<string, Func<Battle, string[], CommandResult>>
         {
             ["Place"] = (b, a) => b.Place(a[1], ArgHex(a, 2)),
@@ -38,7 +41,7 @@ namespace VampireSpawn.Core
             ["ClearAllies"] = (b, a) => b.ClearAllies(a.Length > 1 ? a[1] : null),
             ["UseSample"] = (b, a) => b.UseSample(),
             ["Start"] = (b, a) => b.Start(),
-            ["Move"] = (b, a) => b.Move(ArgId(a, 1), ArgHex(a, 2)),
+            ["Move"] = (b, a) => b.Move(ArgId(a, 1), ArgHex(a, 2), countCrossings: a.Length > 4 && a[4] == CampPath),
             ["Swap"] = (b, a) => b.Swap(ArgId(a, 1), ArgId(a, 2)),
             ["Attack"] = (b, a) => b.Attack(ArgId(a, 1), ArgId(a, 2)),
             ["Execute"] = (b, a) => b.Execute(ArgId(a, 1), ArgId(a, 2)),

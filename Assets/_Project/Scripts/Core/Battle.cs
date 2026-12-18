@@ -458,7 +458,9 @@ namespace VampireSpawn.Core
         // docs/systems/turn.md 2-4: acting ends the unit's movement. An upgrade that moves after acting leaves Moved alone here.
         void Spend(Unit u) => u.Acted = u.Moved = true;
 
-        public CommandResult Move(int id, Hex to)
+        public CommandResult Move(int id, Hex to) => Move(id, to, countCrossings: true);
+
+        CommandResult Move(int id, Hex to, bool countCrossings)
         {
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Find(id);
@@ -468,10 +470,18 @@ namespace VampireSpawn.Core
                 return CommandResult.Rejected(new Message("reason.cannotReach"));
             u.MovedDist += steps;
             u.Moved = u.MovedDist >= u.Mov;
-            Walk(u, to);
-            Fire(t => t.Kind == TriggerKind.Reach && t.Hexes.Contains(to));
+            var path = Walk(u, to);
+            var crossedCamp = false;
+            Fire(t =>
+            {
+                if (t.Kind != TriggerKind.Reach) return false;
+                if (t.Hexes.Contains(to)) return true;
+                if (!countCrossings || path.Count < 2 || !t.Hexes.Any(path.Contains) || !Stage.Reinforcements.Any(r => r.Trigger == t.Id)) return false;
+                crossedCamp = true;
+                return true;
+            });
             CheckEnd();
-            return Kept("Move", id, to.Col, to.Row);
+            return Kept("Move", id, to.Col, to.Row, crossedCamp ? CampPath : null);
         }
 
         // docs/systems/turn.md 1: two unmoved allies side by side trade hexes; each spends one step of its move.
@@ -738,11 +748,12 @@ namespace VampireSpawn.Core
             return Kept("EndTurn");
         }
 
-        void Walk(Unit u, Hex to)
+        List<Hex> Walk(Unit u, Hex to)
         {
             var path = Board.PathTo(u.Pos, to, u.Side, OccupantAt);
             Emit(BattleEvent.Walk(u.Id, path, u.Pos));
             if (path.Count > 0) u.Pos = path[path.Count - 1];
+            return path;
         }
 
         public (int damage, List<Message> tags) DamageParts(Unit att, Unit def)
