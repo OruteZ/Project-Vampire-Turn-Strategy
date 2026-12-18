@@ -1113,13 +1113,19 @@ namespace VampireSpawn.Game.Screens
 
         VisualElement EnemyBadge(VisualElement parent, Unit u, HudState st)
         {
-            var (text, tint) = u.Stance switch
+            var tint = u.Stance switch
             {
-                Stance.Guard => (Loc.T("state.guard", u.Alert), Ui.Candle),
-                Stance.Hold => (Loc.T("state.hold"), Ui.Steel),
-                _ => (Loc.T("tag.charge"), Color.Lerp(Ui.Blood, Ui.Bone, 0.55f)),
+                Stance.Guard => Ui.Candle,
+                Stance.Hold => Ui.Steel,
+                _ => Color.Lerp(Ui.Blood, Ui.Bone, 0.55f),
             };
-            if (!st.Alt) return L(parent, text, "head-stance", tint);
+            if (!st.Alt)
+            {
+                if (u.Stance == Stance.Hold) return L(parent, Loc.T("state.hold"), "head-stance", tint);
+                var badge = E(parent, "head-stance");
+                BarIcon(badge, u.Stance == Stance.Guard ? "guard" : "charge", tint);
+                return badge;
+            }
             if (st.EnemyPlaying) tint = Ui.Bone;
             var row = E(parent, "head-mov");
             Icon(row, "ICON_DarkFantasy_Stat_Speed_01_Stroke", tint);

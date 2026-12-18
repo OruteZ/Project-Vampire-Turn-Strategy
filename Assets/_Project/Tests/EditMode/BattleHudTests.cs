@@ -94,24 +94,26 @@ namespace VampireSpawn.Tests
             var b = new Battle(GameData.Stages.Single(s => s.Id == "s1"), null, new[] { new Placement("parcher", 2, 10) });
             var state = new HudState();
             var deploy = Render(b, state);
-            var tags = deploy.Query<Label>(className: "head-stance").ToList().Select(l => l.text).ToArray();
-            Assert.AreEqual(b.Enemies.Count(), tags.Length);
-            CollectionAssert.Contains(tags, Loc.T("state.coffin", Rules.MoonWake));
+            Assert.AreEqual(b.Enemies.Count(), deploy.Query(className: "head-stance").ToList().Count);
+            Assert.AreEqual(Loc.T("state.coffin", Rules.MoonWake), deploy.Q<Label>(className: "coffin").text);
             Assert.IsFalse(deploy.Q(className: "coffin").parent.ClassListContains("head"));
-            CollectionAssert.Contains(tags, Loc.T("tag.charge"));
-            var guard = Loc.T("state.guard", 4);
+            var guards = deploy.Query(className: "bi-guard").ToList().Count;
+            var charges = deploy.Query(className: "bi-charge").ToList().Count;
+            Assert.Greater(charges, 0);
+            Assert.GreaterOrEqual(guards, 2);
             Assert.IsTrue(b.Start().Ok);
             var archer = b.Allies.Single();
             var foe = b.UnitAt(new Hex(2, 9));
             Assert.AreEqual(Stance.Guard, foe.Stance);
             state.Hover = foe;
             var hud = Render(b, state);
-            var label = hud.Q(className: "head-hp").parent.Q<Label>(className: "head-stance");
-            Assert.AreEqual(guard, label.text);
+            var badge = hud.Q(className: "head-hp").parent.Q(className: "head-stance");
+            Assert.IsNotNull(badge.Q(className: "bi-guard"));
+            Assert.IsNull(badge.Q<Label>());
             Assert.IsTrue(b.Attack(archer.Id, foe.Id).Ok);
-            var after = Render(b, new HudState()).Query<Label>(className: "head-stance").ToList();
-            Assert.AreEqual(tags.Count(t => t == guard) - 2, after.Count(l => l.text == guard));
-            Assert.AreEqual(tags.Count(t => t == Loc.T("tag.charge")) + 2, after.Count(l => l.text == Loc.T("tag.charge")));
+            var after = Render(b, new HudState());
+            Assert.AreEqual(guards - 2, after.Query(className: "bi-guard").ToList().Count);
+            Assert.AreEqual(charges + 2, after.Query(className: "bi-charge").ToList().Count);
         }
 
         [Test]
