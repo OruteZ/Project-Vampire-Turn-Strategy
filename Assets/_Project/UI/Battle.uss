@@ -35,16 +35,17 @@
 .bar-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* Cells run from 120 px into the plate. */
 .action-row { position: absolute; left: 50%; margin-left: -825px; bottom: 44px; height: 204px; flex-direction: row; align-items: center; }
-/* 244 holds the 225 circle and the mock's two outer rings; its centre is 222 in from the plate's right end. */
-.end-turn { position: absolute; left: 50%; bottom: 24px; width: 244px; height: 244px; margin-left: 602px; justify-content: center; align-items: center; background-image: url("Bar/ring.svg"); -unity-background-scale-mode: scale-to-fit; }
+/* The plate's inner edges sit 33 and 261 px above the bottom. Align the outer ring with the 204 px cells. */
+.end-turn { position: absolute; left: 50%; bottom: 44px; width: 204px; height: 204px; margin-left: 622px; justify-content: center; align-items: center; background-image: url("Bar/ring.svg"); -unity-background-scale-mode: scale-to-fit; }
 .end-turn.hot { background-image: url("Bar/ring-hot.svg"); }
 .end-turn.disabled { opacity: 0.5; }
+.end-turn.disabled > .end-turn-text { font-size: 26px; }
 .end-turn.deploy { bottom: 40px; width: 176px; height: 176px; margin-left: -88px; }
 .end-turn.deploy > .end-turn-text { width: 144px; font-size: 26px; margin-top: -10px; }
 .end-turn.deploy > .end-key { bottom: 16px; }
-.end-turn-text { width: 204px; font-size: 38px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: -14px 0 0 0; }
-.end-key { position: absolute; left: 50%; bottom: 31px; translate: -50% 0; margin: 0; padding: 0; font-size: 26px; color: var(--muted); }
-.end-badge { position: absolute; left: 2px; top: 2px; width: 58px; height: 58px; border-radius: 29px; border-width: 3.6px; border-color: var(--steel); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
+.end-turn-text { width: 176px; font-size: 32px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: -14px 0 0 0; }
+.end-key { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; margin: 0; padding: 0; font-size: 26px; color: var(--muted); }
+.end-badge { position: absolute; left: 2px; top: 2px; width: 50px; height: 50px; border-radius: 25px; border-width: 3.6px; border-color: var(--steel); background-color: rgb(15, 16, 22); justify-content: center; align-items: center; }
 .end-badge > Label { font-size: 31px; -unity-font-style: bold; color: var(--steel); padding: 0; margin: 0; }
 .end-badge.small { left: 0; top: 0; width: 40px; height: 40px; border-radius: 20px; border-width: 2px; }
 .end-badge.small > Label { font-size: 26px; }
@@ -52,7 +53,7 @@
 .action-bar, .action-row, .end-turn, .bar-tab { scale: 0.6 0.6; }
 .action-bar { transform-origin: 965px 385px; }
 .action-row { transform-origin: 825px 248px; }
-.end-turn { transform-origin: -602px 268px; }
+.end-turn { transform-origin: -622px 248px; }
 .end-turn.deploy { scale: 1 1; }
 /* battle-hud.md 6-3 (#154): one menu button (about 121x40 on screen) instead of three 22 px icons. */
 .corner { position: absolute; left: 12px; bottom: 18px; height: 72px; flex-direction: row; align-items: flex-end; }
