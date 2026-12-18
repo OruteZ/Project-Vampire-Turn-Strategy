@@ -119,6 +119,29 @@ namespace VampireSpawn.Tests
 
         // docs/systems/full-moon.md 4, 5
         [Test]
+        public void MarkingPlaysOnceAfterTheVampireMovesAndNeverDuringTheWakeOrBite()
+        {
+            Rules(moonMax: 0, moonWake: 0);
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, bossMov: 2), null, new[] { P("parcher", 3, 3) });
+            var vampire = b.Vampire;
+            var prey = Ally(b, 3, 3);
+            b.Start();
+            Assert.IsFalse(b.EndTurn().Events.Any(e => e.Kind == BattleEventKind.PreyMarked));
+            var events = BattleEvent.MovesFirst(b.EndTurn().Events);
+            var mark = events.Single(e => e.Kind == BattleEventKind.PreyMarked);
+            Assert.AreEqual(prey.Id, mark.UnitId);
+            Assert.AreEqual(vampire.Id, mark.OtherId);
+            var walk = events.FindIndex(e => e.Kind == BattleEventKind.Walk && e.UnitId == vampire.Id);
+            Assert.GreaterOrEqual(walk, 0);
+            Assert.Less(walk, events.IndexOf(mark));
+            Assert.Less(events.IndexOf(mark), events.FindIndex(e => e.Kind == BattleEventKind.Banner && e.BannerKind == BannerKind.PlayerTurn));
+            Assert.IsFalse(events.Any(e => e.Kind == BattleEventKind.Hit));
+            var bite = b.EndTurn().Events;
+            Assert.IsFalse(bite.Any(e => e.Kind == BattleEventKind.PreyMarked));
+            Assert.IsTrue(bite.Any(e => e.Kind == BattleEventKind.Hit && e.UnitId == prey.Id));
+        }
+
+        [Test]
         public void TheMarkedAllyIsBittenEvenInTheLightAndFeedsTheVampirePastItsMaxHp()
         {
             Rules(moonMax: 0, moonWake: 0);

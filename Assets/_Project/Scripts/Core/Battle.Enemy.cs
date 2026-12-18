@@ -120,6 +120,7 @@ namespace VampireSpawn.Core
             var t = Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward)).ThenBy(u => Hex.Distance(e.Pos, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))).FirstOrDefault();
             if (t == null) return false;
             EatTarget = t.Id;
+            Emit(BattleEvent.PreyMarked(t.Id, e.Id));
             Say(new Message("log.moonTarget", e.Name, t.Name), "k");
             return true;
         }

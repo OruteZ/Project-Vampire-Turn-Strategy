@@ -64,6 +64,13 @@ namespace VampireSpawn.Game
         public static void Heal(Vector3 feet, float seconds) { GroundFx.Ring(feet, RingSize, seconds, Gold); Play(Motes, feet); }
         public static void Repel(Vector3 feet, float seconds) => GroundFx.Ring(feet, RepelSize, seconds, Silver);
 
+        public static void MarkPrey(Vector3 feet, Vector3 body, float seconds)
+        {
+            if (seconds <= 0f) return;
+            GroundFx.Ring(feet, RingSize, seconds, Screens.Ui.Blood);
+            Play(new Burst(14, Spread.Ball, GatherRadius, -GatherRadius / seconds, seconds, 0.18f, 0f, Screens.Ui.Blood, true, 0.4f, true), body);
+        }
+
         // docs/ui/upgrade.md 6-4: the barracks purchase, a heal grown into a level-up (wider ring, rising sparks and motes along the body).
         static readonly Burst Rising = new Burst(24, Spread.Up, 0.6f, 2.2f, 1.3f, 0.12f, -0.6f, Gold, false);
         static readonly Burst Glow = new Burst(14, Spread.Ground, 0.7f, 0.4f, 1.6f, 0.16f, -0.8f, Gold, true, 0.6f);

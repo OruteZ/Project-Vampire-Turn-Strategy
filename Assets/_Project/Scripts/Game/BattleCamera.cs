@@ -27,6 +27,7 @@ namespace VampireSpawn.Game
             Drain = new Shot(0.6f, 0.35f, 0f, 0.6f, -25f, 20f), Kill = new Shot(0.5f, 0.3f, 0f, 0f, 15f, 12f),
             Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f),
             Wake = new Shot(1f, 0.45f, 0f, 0f, 20f, 18f);
+        static readonly Shot MarkPrey = new Shot(1f, 0.15f);
 
         // Shake amplitude is a fraction of the base camera distance; shake, stops and slow motion run in real seconds over speed, so a stop never freezes its own timer (battle-camera.md 6).
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
@@ -169,9 +170,17 @@ namespace VampireSpawn.Game
             };
         }
 
-        // Playback seconds (before pace) the coffin waits for the camera to settle on it (battle-camera.md 15).
-        public float LeadFor(BattleEvent e) =>
-            Battle != null && cam != null && Speed > 0f && GameSettings.CameraFx && e.Kind == BattleEventKind.Woke ? 0.6f : 0f;
+        // Playback seconds (before pace) to settle on the coffin or the new prey.
+        public float LeadFor(BattleEvent e)
+        {
+            if (Battle == null || cam == null || Speed <= 0f || !GameSettings.CameraFx) return 0f;
+            return e.Kind switch
+            {
+                BattleEventKind.Woke => 0.6f,
+                BattleEventKind.PreyMarked => 0.45f,
+                _ => 0f,
+            };
+        }
 
         void OnPlayed(BattleEvent e)
         {
@@ -193,6 +202,11 @@ namespace VampireSpawn.Game
                     focus = Where(e.UnitId);
                     shot = Wake;
                     break;
+                case BattleEventKind.PreyMarked:
+                    Rest();
+                    focus = Where(e.UnitId);
+                    shot = MarkPrey;
+                    break;
                 case BattleEventKind.Arrived:
                     followId = null;
                     focus = Board.HexToWorld(e.At);
@@ -206,7 +220,7 @@ namespace VampireSpawn.Game
                     shot = Moon;
                     break;
                 case BattleEventKind.Banner:
-                    if (e.BannerKind == BannerKind.PlayerTurn) Rest();
+                    if (e.BannerKind == BannerKind.PlayerTurn && !Battle.EatTarget.HasValue) Rest();
                     else riseOn = moonOn = false;
                     break;
                 case BattleEventKind.Walk when IsEnemy(e.UnitId):

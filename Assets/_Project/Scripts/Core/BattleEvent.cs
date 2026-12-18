@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, CorpseLeft, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, Shifted, LampSet, Heaped, PropUsed, Rolled }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, CorpseLeft, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, Shifted, LampSet, Heaped, PropUsed, Rolled, PreyMarked }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
@@ -39,6 +39,7 @@ namespace VampireSpawn.Core
         public static BattleEvent CorpseLeft(int corpseId, Hex at) => new BattleEvent(BattleEventKind.CorpseLeft, corpseId, at: at);
         public static BattleEvent Rose(int unitId, int corpseId, Hex at) => new BattleEvent(BattleEventKind.Rose, unitId, otherId: corpseId, at: at);
         public static BattleEvent Woke(int unitId) => new BattleEvent(BattleEventKind.Woke, unitId);
+        public static BattleEvent PreyMarked(int targetId, int vampireId) => new BattleEvent(BattleEventKind.PreyMarked, targetId, otherId: vampireId);
         public static BattleEvent HpChanged(int unitId, int hp) => new BattleEvent(BattleEventKind.HpChanged, unitId, value: hp);
         public static BattleEvent Buried(int corpseId, Hex at) => new BattleEvent(BattleEventKind.Buried, corpseId, at: at);
         public static BattleEvent Opened(Hex at) => new BattleEvent(BattleEventKind.Opened, at: at);
@@ -120,6 +121,7 @@ namespace VampireSpawn.Core
             BattleEventKind.CorpseLeft => "corpse|" + UnitId + "|" + At,
             BattleEventKind.Rose => "rose|" + UnitId + "|" + OtherId + "|" + At,
             BattleEventKind.Woke => "woke|" + UnitId,
+            BattleEventKind.PreyMarked => "prey|" + UnitId + "|" + OtherId,
             BattleEventKind.Buried => "buried|" + UnitId + "|" + At,
             BattleEventKind.MoonChanged => "moon|" + Value,
             BattleEventKind.Arrived => "arrived|" + UnitId + "|" + At,

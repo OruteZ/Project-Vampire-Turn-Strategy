@@ -287,6 +287,15 @@ namespace VampireSpawn.Game
                     if (units.TryGetValue(e.UnitId, out var woke)) { BattleFx.Wake(woke.transform.position, Art.bats); woke.StandUp(); }
                     yield return Delay(WakeSeconds);
                     break;
+                case BattleEventKind.PreyMarked:
+                    if (speed <= 0f || !units.TryGetValue(e.OtherId, out var caster) || !units.TryGetValue(e.UnitId, out var prey)) break;
+                    if (director != null) yield return Delay(director.LeadFor(e));
+                    caster.Face(prey.transform.position);
+                    caster.Trigger("Attack");
+                    yield return Delay(SwingSeconds);
+                    BattleFx.MarkPrey(prey.transform.position, Body(prey), Wait(FeedSeconds));
+                    yield return Delay(FeedSeconds);
+                    break;
                 case BattleEventKind.MoonChanged:
                     if (units.TryGetValue(riteBy, out var rite)) BattleFx.Rite(rite.transform.position);
                     break;
