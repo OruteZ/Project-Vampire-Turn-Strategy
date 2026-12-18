@@ -513,7 +513,9 @@ namespace VampireSpawn.Game.Screens
 
         void OnPlayed(BattleEvent e)
         {
+            var previousMoon = playedMoon;
             playedMoon = BattleLight.Played((playedMoon, false), e, Rules.MoonMax).Moon;
+            if (previousMoon != playedMoon && !fullMoon) hud.ShowMoonValue(playedMoon);
             if (e.Kind == BattleEventKind.Woke) playedAwake = true;
             Sound.Mood(PlayedMood);
             if (e.Kind != BattleEventKind.Banner || banner == null) return;

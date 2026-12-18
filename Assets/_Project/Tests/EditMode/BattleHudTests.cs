@@ -10,12 +10,54 @@ namespace VampireSpawn.Tests
 {
     public class BattleHudTests
     {
+        static ArtCatalog Art => AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+
         static VisualElement Render(Battle b, HudState state)
         {
-            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
             var root = new VisualElement();
-            new BattleHud(art, null).Build(root, new BattleSession(b), state, new BattleActions());
+            new BattleHud(Art, null).Build(root, new BattleSession(b), state, new BattleActions());
             return root;
+        }
+
+        [Test]
+        public void TheMoonAndCountTurnRedImmediatelyOnReachingTheMaximum()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            var root = new VisualElement();
+            var hud = new BattleHud(Art, null);
+            var max = Rules.MoonMax;
+            hud.Build(root, new BattleSession(b), new HudState { Moon = max - 1 }, new BattleActions());
+            var count = root.Q<Label>(className: "moon-count");
+            var disk = root.Q(className: "moon-body")[0];
+            Assert.AreEqual(Ui.Bone, count.style.color.value);
+            Assert.AreEqual(UnityEngine.Color.white, disk.style.unityBackgroundImageTintColor.value);
+            hud.ShowMoonValue(max);
+            Assert.AreEqual(max + "/" + max, count.text);
+            Assert.Greater(count.style.color.value.r, count.style.color.value.g * 2);
+            var tint = disk.style.unityBackgroundImageTintColor.value;
+            Assert.Greater(tint.r, tint.g * 2);
+            hud.ShowMoonValue(max - 1);
+            Assert.AreEqual(Ui.Bone, count.style.color.value);
+        }
+
+        [Test]
+        public void TheMarkedUnitKeepsItsTargetIconWithoutRepeatingTheDrainWarningUnderTheMoon()
+        {
+            var columns = Enumerable.Range(0, Rules.MoonMax);
+            var enemies = columns.Select(x => new Placement("skeleton", x, 3)).Append(new Placement(EnemyType.Vampire, 0, 0));
+            var allies = columns.SelectMany(x => new[] { new Placement("pspear", x, 2), new Placement("pspear", x, 4) });
+            var stage = new Stage("demo", new[] { "pspear" }, 99, 0, 0, Goal.Boss,
+                new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0),
+                Enumerable.Repeat(new string('.', Rules.MoonMax), 6).ToArray(), enemies.ToArray(), allies.ToArray());
+            var b = new Battle(stage);
+            Assert.IsTrue(b.Start().Ok);
+            foreach (var ally in b.Allies.ToList()) Assert.IsTrue(b.Attack(ally.Id, b.UnitAt(new Hex(ally.Pos.Col, 3)).Id).Ok);
+            b.EndTurn();
+            b.EndTurn();
+            Assert.IsNotNull(b.EatTarget);
+            var root = Render(b, new HudState { Moon = b.Moon, EatTarget = b.EatTarget });
+            Assert.IsNotNull(root.Q(className: "head-target"));
+            Assert.IsNull(root.Q(className: "moon-state"));
         }
 
         [Test]

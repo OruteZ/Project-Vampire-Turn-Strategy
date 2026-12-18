@@ -63,9 +63,10 @@ namespace VampireSpawn.Game.Screens
         bool infoOn;
         // ui-style.md 7: the gauge is rebuilt with the HUD, so its motion lives here and is driven from Tick.
         VisualElement moonBody, moonImg, moonShade, moonGlow;
+        Label moonCount;
         readonly List<VisualElement> smoke = new List<VisualElement>();
         float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, shadeF = -1f, lastTick;
-        bool moonFull, moonHot;
+        bool moonHot;
         BattleActions acts;
 
         // The roster row under the pointer, for the I key (unit-detail.md 2).
@@ -238,26 +239,13 @@ namespace VampireSpawn.Game.Screens
         const int Puffs = 14;
         static readonly Color MoonPale = Color.white, MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
 
-        // ui-style.md 7: a photo-like moon (Resources/Textures/Moon, tools/art/moon.py) with the night side painted over it; no frame.
-        // full: the full-moon enemy turn is playing, so once filled it turns blood red with smoke behind it.
+        // ui-style.md 7: the full-moon banner holds the gauge at maximum while the model has already reset.
         void Moon(VisualElement root, Battle b, MoonMark mark, int played, bool full)
         {
             moonBody = null;
             smoke.Clear();
             if (!b.Stage.HasBoss) return;
             var max = Rules.MoonMax;
-            var moon = full ? max : Mathf.Clamp(played, 0, max);
-            var f = (float)moon / max;
-            var now = Time.unscaledTime;
-            if (moonTo < 0f) moonFrom = moonTo = f;
-            else if (!Mathf.Approximately(f, moonTo))
-            {
-                moonFrom = MoonNow(now);
-                moonTo = f;
-                moonT0 = now;
-                if (f > moonFrom) popT0 = now;
-            }
-            moonFull = full;
             moonHot = mark != null;
 
             var box = E(root, "moon");
@@ -286,12 +274,32 @@ namespace VampireSpawn.Game.Screens
             if (shadeTex == null) shadeTex = new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             moonShade.style.backgroundImage = new StyleBackground(shadeTex);
             shadeF = -1f;
-            lastTick = now;
-            MoonTick();
-
+            lastTick = Time.unscaledTime;
             var label = E(root, "moon-label col");
-            Watch(L(label, moon + "/" + max, "moon-count"), "moon");
-            if (moonHot) L(label, Loc.Text(mark.VampireLabel), "moon-state hot", Ui.MoonBlood);
+            moonCount = L(label, "", "moon-count");
+            if (moonHot && !mark.Target.HasValue) L(label, Loc.Text(mark.VampireLabel), "moon-state hot", Ui.MoonBlood);
+            ShowMoonValue(full ? max : played);
+        }
+
+        // Update just the gauge during playback. Rebuilding the HUD would expose the next turn's model.
+        public void ShowMoonValue(int played)
+        {
+            if (moonBody == null) return;
+            var max = Rules.MoonMax;
+            var moon = Mathf.Clamp(played, 0, max);
+            var f = moon == max ? 1f : (float)moon / max;
+            var now = Time.unscaledTime;
+            if (moonTo < 0f) moonFrom = moonTo = f;
+            else if (!Mathf.Approximately(f, moonTo))
+            {
+                moonFrom = MoonNow(now);
+                moonTo = f;
+                moonT0 = now;
+                if (f > moonFrom) popT0 = now;
+            }
+            moonCount.text = moon + "/" + max;
+            moonCount.style.color = moon == max ? MoonCopper : Ui.Bone;
+            MoonTick();
         }
 
         // Waxing eases in and out over 1.1 s; after a full moon it wanes back faster.
@@ -316,9 +324,7 @@ namespace VampireSpawn.Game.Screens
                 moonShade.MarkDirtyRepaint();
             }
 
-            // Blood only after the fill has landed: 1.2 s in, 0.6 s out.
-            var redTo = moonFull && f > 0.999f ? 1f : 0f;
-            red = Mathf.MoveTowards(red, redTo, dt / (redTo > red ? 1.2f : 0.6f));
+            red = moonTo == 1f ? 1f : Mathf.MoveTowards(red, 0f, dt / 0.6f);
             var r = Mathf.SmoothStep(0f, 1f, red);
             moonImg.style.unityBackgroundImageTintColor = Color.Lerp(MoonPale, Fx.Bright(MoonCopper, 0.85f + 0.15f * Fx.PulseK(2.4f)), r);
 
@@ -387,7 +393,7 @@ namespace VampireSpawn.Game.Screens
             RenderTexture.active = was;
             RenderTexture.ReleaseTemporary(rt);
             var px = read.GetPixels32();
-            UnityEngine.Object.Destroy(read);
+            BoardView.Kill(read);
             return px.Select(c => c.a).ToArray();
         }
 
