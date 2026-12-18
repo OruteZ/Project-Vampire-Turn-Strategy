@@ -68,14 +68,21 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Enemies.Any(e => e.Role == Role.Minion && e.Hp == e.MaxHp - Battle.KegDamage));
         }
 
-        [Test]
-        public void AFenceBlocksWalkingUntilAnAllyBreaksIt()
+        [TestCase("pspear", 1)]
+        [TestCase("archer", 2)]
+        public void AFenceBlocksWalkingUntilAnAllyBreaksIt(string kind, int col)
         {
-            var b = Started(new[] { "d=.....", "#######" }, new[] { Held("vampire", 6, 0) }, ("pspear", 0, 0));
-            var spear = b.UnitAt(new Hex(0, 0));
-            Assert.IsFalse(b.Reach(spear).ContainsKey(new Hex(1, 0)));
-            Assert.IsTrue(b.Use(spear.Id, new Hex(1, 0)).Ok);
-            Assert.IsTrue(b.Board.Walkable(new Hex(1, 0)));
+            var b = Started(new[] { col == 1 ? "d=....." : "d.=....", "#######" }, new[] { Held("vampire", 6, 0) }, (kind, 0, 0));
+            var attacker = b.UnitAt(new Hex(0, 0));
+            var fence = new Hex(col, 0);
+            Assert.IsFalse(b.Reach(attacker).ContainsKey(fence));
+            var result = b.Use(attacker.Id, fence);
+            Assert.IsTrue(result.Ok);
+            var strike = result.Events.Single(e => e.Kind == BattleEventKind.PropUsed);
+            Assert.AreEqual(attacker.Id, strike.UnitId);
+            Assert.AreEqual(fence, strike.At);
+            Assert.AreEqual((int)Terrain.Fence, strike.Value);
+            Assert.IsTrue(b.Board.Walkable(fence));
         }
 
         // docs/ui/battle-hud.md 6-4: using a prop is kept as an order, so a loaded battle replays it (QuickSaveTests.EveryCommandIsReplayable covers the replay table).

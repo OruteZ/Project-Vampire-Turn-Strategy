@@ -266,8 +266,16 @@ namespace VampireSpawn.Game
                     BattleFx.Earth(Ground(e.At));
                     break;
                 case BattleEventKind.PropUsed:
+                    var fence = e.Value == (int)Core.Terrain.Fence;
+                    if (fence && speed > 0f && units.TryGetValue(e.UnitId, out var breaker))
+                    {
+                        breaker.Face(Ground(e.At));
+                        breaker.Trigger("Attack");
+                        yield return Delay(SwingSeconds);
+                    }
                     if (board != null) board.UseProp(e.At);
                     if (e.Value != (int)Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
+                    if (fence) yield return Delay(StrikeSeconds - SwingSeconds);
                     break;
                 case BattleEventKind.Rolled:
                     if (board != null) yield return board.Roll(e.At, e.Path);
