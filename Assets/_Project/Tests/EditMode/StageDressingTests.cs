@@ -185,6 +185,10 @@ namespace VampireSpawn.Tests
                 {
                     var fence = go.transform.Find($"Tile {h} Fence").Find(theme.fence.name);
                     Assert.IsNotNull(fence);
+                    var layers = fence.parent.Cast<Transform>().Where(t => t.name == theme.fence.name).ToArray();
+                    Assert.AreEqual(2, layers.Length);
+                    Assert.AreEqual(90f, Quaternion.Angle(layers[0].rotation, layers[1].rotation), 0.01f);
+                    Assert.IsEmpty(fence.parent.GetComponentsInChildren<Collider>(true));
                     view.UseProp(h);
                     Assert.IsTrue(fence == null && board.Walkable(h), "Broken fence " + h);
                 }

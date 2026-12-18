@@ -485,11 +485,11 @@ namespace VampireSpawn.Game
                     break;
                 case Terrain.Fence:
                     var fence = art.DressingTheme(Stage.Id)?.fence;
-                    if (fence == null) Shape(tile, PrimitiveType.Cube, new Vector3(1.6f, 0.7f, 0.25f), new Color(0.55f, 0.4f, 0.22f));
+                    if (fence == null) Shape(tile, PrimitiveType.Cylinder, new Vector3(1.25f, 0.35f, 1.25f), new Color(0.55f, 0.4f, 0.22f));
                     else
                     {
-                        var barricade = Prop(fence, tile.transform, top, 1.6f, -30f, 1f);
-                        CenterOnTile(barricade.transform, top);
+                        Pile(fence, tile.transform, new Vector3(1.4f, 0.44f, 1.0f), -20f, -0.03f);
+                        Pile(fence, tile.transform, new Vector3(1.35f, 0.42f, 0.86f), 70f, 0.29f);
                     }
                     break;
                 case Terrain.Torch:

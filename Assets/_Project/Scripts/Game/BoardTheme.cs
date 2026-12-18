@@ -22,7 +22,7 @@ namespace VampireSpawn.Game
         [Tooltip("유닛이 올라서는 망루 발판(W). 비워 두면 기본 도형을 쓴다")] public GameObject tower;
         [Tooltip("굴릴 수 있는 바위(O). 비워 두면 기본 도형을 쓴다")] public GameObject boulder;
         [Tooltip("터뜨릴 수 있는 기름통(P). 비워 두면 기본 도형을 쓴다")] public GameObject keg;
-        [Tooltip("부술 수 있는 울타리(=). 비워 두면 기본 도형을 쓴다")] public GameObject fence;
+        [Tooltip("방책(=)에 교차해 쌓는 장작 더미")] public GameObject fence;
         [Tooltip("보드 둘레의 높은 소품. 카메라 쪽(남쪽)에는 두지 않는다")] public GameObject[] border;
         [Tooltip("보드 둘레의 낮은 소품. 어디든 둔다")] public GameObject[] scatter;
         [Tooltip("비우지 않으면 맨바닥(블록아웃, docs/art/stage-dressing.md 6): 지형·소품 없이 이 재질의 납작한 판 하나")] public Material bareFloor;
