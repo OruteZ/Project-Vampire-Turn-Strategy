@@ -291,8 +291,17 @@ namespace VampireSpawn.Game
                     yield return Delay(WakeSeconds);
                     break;
                 case BattleEventKind.Woke:
-                    if (director != null) yield return Delay(director.LeadFor(e));
-                    if (units.TryGetValue(e.UnitId, out var woke)) { BattleFx.Wake(woke.transform.position, Art.bats); woke.StandUp(); }
+                    if (units.TryGetValue(e.UnitId, out var woke))
+                    {
+                        if (director != null)
+                        {
+                            var lead = director.LeadFor(e);
+                            director.WakeShot(woke.transform.position, Wait(lead));
+                            yield return Delay(lead);
+                        }
+                        BattleFx.Wake(woke.transform.position, Art.bats);
+                        woke.StandUp();
+                    }
                     yield return Delay(WakeSeconds);
                     break;
                 case BattleEventKind.PreyMarked:
@@ -309,6 +318,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Banner:
                     yield return Delay(BannerSeconds);
+                    if (e.BannerKind == BannerKind.Coffin && director != null) director.EndWakeShot();
                     break;
             }
             if (director != null) yield return Delay(director.HoldFor(e));

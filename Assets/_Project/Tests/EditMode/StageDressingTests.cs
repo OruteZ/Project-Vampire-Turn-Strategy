@@ -240,6 +240,21 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void CoffinShotStaysCenteredRegardlessOfPlayerPan()
+        {
+            var target = new Vector3(5f, 2f, -8f);
+            var look = new Vector3(-7f, 0f, 11f);
+            var eye = look + new Vector3(4f, 20f, -14f);
+            var pan = new Vector3(-21f, 0f, 12f);
+            var (at, turn) = BattleCamera.WakePose(target, eye, look);
+            var (panned, facing) = BattleCamera.WakePose(target, eye + pan, look + pan);
+            Assert.Less((at - panned).magnitude, 1e-4f);
+            Assert.Less(Quaternion.Angle(turn, facing), 0.01f);
+            Assert.Less((turn * Vector3.forward - (target - at).normalized).magnitude, 1e-4f);
+            Assert.AreEqual((eye - look).magnitude * 0.55f, (target - at).magnitude, 1e-3f);
+        }
+
+        [Test]
         public void AngleShotKeepsTargetCentered()
         {
             var eye = new Vector3(2f, 10f, -5f);

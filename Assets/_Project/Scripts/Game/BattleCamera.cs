@@ -26,8 +26,7 @@ namespace VampireSpawn.Game
             Follow = new Shot(0.3f, 0.1f), Moon = new Shot(0.5f, 0.25f, 0f, 0f, 0f, 8f), MoonPreview = new Shot(0.4f, 0.15f),
             Drain = new Shot(0.6f, 0.35f, 0f, 0.6f, -25f, 20f), Kill = new Shot(0.5f, 0.3f, 0f, 0f, 15f, 12f),
             Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f),
-            Wake = new Shot(1f, 0.45f, 0f, 0f, 20f, 18f);
-        static readonly Shot MarkPrey = new Shot(1f, 0.15f);
+            MarkPrey = new Shot(1f, 0.15f);
 
         // Shake amplitude is a fraction of the base camera distance; shake, stops and slow motion run in real seconds over speed, so a stop never freezes its own timer (battle-camera.md 6).
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
@@ -44,9 +43,9 @@ namespace VampireSpawn.Game
         ColorAdjustments color;
         Vignette vignette;
         BoardInput input;
-        // battle-camera.md 5-2: this script's view is the brain's base shot; the bite shot is blended over it.
+        // battle-camera.md 5, 15: fixed shots blend over the player's base shot.
         CinemachineBrain brain;
-        CinemachineCamera baseShot, biteShot;
+        CinemachineCamera baseShot, biteShot, wakeShot;
 
         float viewDistance = 1f, viewYaw, distanceNow = 1f, yawNow, distanceVelocity, yawVelocity;
         Vector3 viewPan, panNow, panVelocity;
@@ -92,6 +91,8 @@ namespace VampireSpawn.Game
             baseShot = NewShot("Base Shot", 0);
             biteShot = NewShot("Bite Shot", 1);
             biteShot.enabled = false;
+            wakeShot = NewShot("Wake Shot", 1);
+            wakeShot.enabled = false;
             view.Played += OnPlayed;
             Snap();
         }
@@ -119,6 +120,7 @@ namespace VampireSpawn.Game
         {
             Rest();
             if (biteShot != null) biteShot.enabled = false;
+            if (wakeShot != null && wakeShot.enabled) { Blend(0f); wakeShot.enabled = false; }
             finished = false;
             previewedTarget = null;
             moonTargetId = null;
@@ -197,10 +199,7 @@ namespace VampireSpawn.Game
                     shot = rises == 1 ? Rise : RiseChain;
                     break;
                 case BattleEventKind.Woke:
-                    riseOn = moonOn = false;
-                    followId = null;
-                    focus = Where(e.UnitId);
-                    shot = Wake;
+                    Rest();
                     break;
                 case BattleEventKind.PreyMarked:
                     Rest();
@@ -275,6 +274,29 @@ namespace VampireSpawn.Game
             followId = null;
             focus = Between(e.OtherId, e.UnitId);
             shot = drainOn ? Drain : moonOn ? Moon : Follow;
+        }
+
+        public static (Vector3 eye, Quaternion turn) WakePose(Vector3 target, Vector3 eye, Vector3 look)
+        {
+            var arm = eye - look;
+            return Angled(target + arm * 0.55f, -arm.normalized, target.y, 20f, 18f);
+        }
+
+        public void WakeShot(Vector3 target, float seconds)
+        {
+            if (wakeShot == null || seconds <= 0f) return;
+            var (eye, turn) = WakePose(target, Eye, Look);
+            wakeShot.transform.SetPositionAndRotation(eye, turn);
+            Blend(seconds);
+            wakeShot.enabled = true;
+            turning = false;
+        }
+
+        public void EndWakeShot()
+        {
+            if (wakeShot == null || !wakeShot.enabled) return;
+            Blend(Speed > 0f && GameSettings.CameraFx ? SmoothSeconds / Speed : 0f);
+            wakeShot.enabled = false;
         }
 
         // battle-camera.md 5-2: a still shot from beside the line between where the vampire lands and its prey, blended in over the blink.
@@ -469,7 +491,8 @@ namespace VampireSpawn.Game
         void LateUpdate()
         {
             if (cam == null || Battle == null) return;
-            Steer();
+            if (!GameSettings.CameraFx || !view.IsBusy || Speed <= 0f) EndWakeShot();
+            if (!wakeShot.enabled) Steer();
             if (Speed <= 0f) { Settle(); Apply(Vector3.zero); return; }
             // settings.md 5: with camera effects off no shot, stop or slow motion shows; shake keeps its own setting.
             var fx = GameSettings.CameraFx;
@@ -531,8 +554,12 @@ namespace VampireSpawn.Game
 
         void Apply(Vector3 shake)
         {
-            var (eye, turn) = Angled(Eye + at, (Look - Eye).normalized, Look.y, orbit, low);
-            baseShot.transform.SetPositionAndRotation(eye, turn);
+            // Keep the outgoing camera still while Cinemachine blends to the coffin.
+            if (!wakeShot.enabled)
+            {
+                var (eye, turn) = Angled(Eye + at, (Look - Eye).normalized, Look.y, orbit, low);
+                baseShot.transform.SetPositionAndRotation(eye, turn);
+            }
             brain.ManualUpdate();
             cam.transform.position += shake;
             color.saturation.Override(saturation);
