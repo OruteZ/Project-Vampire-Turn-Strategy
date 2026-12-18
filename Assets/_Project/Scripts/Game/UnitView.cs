@@ -22,7 +22,7 @@ namespace VampireSpawn.Game
         GameObject coffin, ring;
         Mesh ringMesh;
         ArtCatalog art;
-        UnitLook look, own;
+        UnitLook look;
         bool armed;
         float yaw;
 
@@ -36,7 +36,7 @@ namespace VampireSpawn.Game
             var view = root.AddComponent<UnitView>();
             view.Id = id;
             view.art = art;
-            view.look = view.own = look;
+            view.look = look;
             view.armed = armed;
             view.yaw = yaw;
 
@@ -47,16 +47,6 @@ namespace VampireSpawn.Game
             }
             else view.BuildModel();
             return view;
-        }
-
-        // null: back to its own look.
-        public void Shift(UnitLook to)
-        {
-            look = to != null ? to : own;
-            if (model == null) return;
-            yaw = model.localEulerAngles.y;
-            BoardView.Kill(model.gameObject);
-            BuildModel();
         }
 
         void BuildModel()

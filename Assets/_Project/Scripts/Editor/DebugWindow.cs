@@ -97,7 +97,7 @@ namespace VampireSpawn.Editor
             ("11 치료", (t, v, a) => BattleFx.Heal(t.transform.position, 1f)),
             ("12 처형", (t, v, a) => BattleFx.Execute(Body(t))),
             ("13 관 열림", (t, v, a) => BattleFx.Wake(v.transform.position, a.bats)),
-            ("14 늑대 변신", (t, v, a) => BattleFx.Shift(Body(t))),
+            ("14 연기 펑", (t, v, a) => BattleFx.Shift(Body(t))),
             ("16 달 기욺", (t, v, a) => BattleFx.Rite(t.transform.position)),
             ("19 함정", (t, v, a) => BattleFx.Trap(t.transform.position)),
         };

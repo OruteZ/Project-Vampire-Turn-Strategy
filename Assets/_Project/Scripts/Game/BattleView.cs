@@ -286,10 +286,6 @@ namespace VampireSpawn.Game
                     BattleFx.Earth(Ground(e.At));
                     yield return Delay(RiseSeconds);
                     break;
-                case BattleEventKind.Shifted:
-                    if (units.TryGetValue(e.UnitId, out var shifted)) { BattleFx.Shift(Body(shifted)); shifted.Shift(e.Value == 1 ? Art.wolfLook : null); }
-                    yield return Delay(WakeSeconds);
-                    break;
                 case BattleEventKind.Woke:
                     if (units.TryGetValue(e.UnitId, out var woke))
                     {
@@ -453,7 +449,6 @@ namespace VampireSpawn.Game
             var yaw = u.Side == Side.Ally ? 0f : 180f;
             var view = UnitView.Create(Art, look, layer, u.Id, Ground(at ?? u.Pos), yaw, u.Role != Role.Spawn, u.Asleep);
             view.Ring(u.Role == Role.Spawn ? Screens.Ui.Spawn : u.Side == Side.Ally ? Screens.Ui.Steel : Screens.Ui.Blood);
-            if (u.Wolf) view.Shift(Art.wolfLook);
             view.SetHp(u.Hp, u.MaxHp);
             view.Sounds = u.Role == Role.Spawn ? Art.sound?.spawn : look.sounds;
             units[u.Id] = view;

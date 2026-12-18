@@ -45,7 +45,6 @@ namespace VampireSpawn.Core
         public bool Pinned { get; internal set; }
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
-        public bool Wolf { get; internal set; }
         public Stance Stance { get; internal set; }
         public int Alert { get; internal set; }
         public string Group { get; internal set; }
@@ -106,7 +105,7 @@ namespace VampireSpawn.Core
         public Phase Phase { get; private set; } = Phase.Deploy;
         public int Turn { get; private set; } = 1;
         int moon;
-        public int Moon { get => moon; private set { moon = value; Shift(); } }
+        public int Moon { get => moon; private set => moon = value; }
         public int? EatTarget { get; private set; }
         public bool? Won { get; private set; }
         public Ending? Ending { get; private set; }
@@ -272,31 +271,7 @@ namespace VampireSpawn.Core
                 u.Mov += up.Mod.Mov; u.Rng += up.Mod.Rng; u.Bane += up.Mod.Bane; u.Heal += up.Mod.Heal;
                 if (up.Ability != Ability.None) u.abil.Add(up.Ability);
             }
-            if (WolfNow(u)) SetWolf(u, true);
             return u;
-        }
-
-        // docs/content/units.md 3-4: the old werewolf, held by no unit type now.
-        const int WolfMoon = 4, WolfAtk = 2, WolfMov = 1, FeastHeal = 2;
-
-        bool WolfNow(Unit u) => u.Has(Ability.Moonblood) && moon >= (u.Has(Ability.Crescent) ? WolfMoon - 1 : WolfMoon);
-
-        static void SetWolf(Unit u, bool wolf)
-        {
-            u.Wolf = wolf;
-            u.Atk += wolf ? WolfAtk : -WolfAtk;
-            u.Mov += wolf ? WolfMov : -WolfMov;
-        }
-
-        void Shift()
-        {
-            foreach (var u in units)
-            {
-                if (u.Wolf == WolfNow(u)) continue;
-                SetWolf(u, !u.Wolf);
-                Emit(BattleEvent.Shifted(u.Id, u.Wolf));
-                Say(new Message(u.Wolf ? "log.wolf" : "log.unwolf", u.Name), "h");
-            }
         }
 
         Corpse Fallen(Hex at)
@@ -768,7 +743,6 @@ namespace VampireSpawn.Core
             var tags = new List<Message>();
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags.Add(new Message("tag.bane")); }
             if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags.Add(new Message("tag.kin")); }
-            if (att.Has(Ability.Ambush) && att.MovedDist == 0) { d += 1; tags.Add(new Message("tag.ambush")); }
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags.Add(new Message("tag.charge")); }
             var armor = def.Def;
             if (att.Has(Ability.Pierce)) { if (armor > 0 || InFormation(def)) tags.Add(new Message("tag.pierce")); armor = 0; }
@@ -807,17 +781,6 @@ namespace VampireSpawn.Core
             {
                 def.Branded = true;
                 Say(new Message("log.brand", def.Name), "h");
-            }
-            if (killed)
-            {
-                var fed = Math.Min(FeastHeal, att.MaxHp - att.Hp);
-                if (att.Has(Ability.Feast) && fed > 0)
-                {
-                    att.Hp += fed;
-                    Emit(BattleEvent.HpChanged(att.Id, att.Hp));
-                    Emit(BattleEvent.Popup(att.Id, PopupKind.Heal, new Message("popup.heal", fed)));
-                    Say(new Message("log.feast", att.Name, fed), "h");
-                }
             }
             foreach (var o in Splashed(att, def).ToList())
             {
@@ -887,7 +850,6 @@ namespace VampireSpawn.Core
         void Kill(Unit u, Unit killer, DeathCause cause)
         {
             units.Remove(u);
-            if (u.Wolf) SetWolf(u, false);
             Moon = Math.Min(Rules.MoonMax, Moon + 1);
             Emit(BattleEvent.Died(u.Id, u.Pos));
             if (u.Side == Side.Enemy)

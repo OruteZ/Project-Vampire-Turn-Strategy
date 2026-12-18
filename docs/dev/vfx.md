@@ -21,7 +21,6 @@
 | `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |
-| `Shifted` | `BattleFx.Shift` |
 | `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |
 | `MoonChanged` | 바로 앞 `Popup Bury` 의 장의사에 `BattleFx.Rite` |
 
