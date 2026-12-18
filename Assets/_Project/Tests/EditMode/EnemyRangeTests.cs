@@ -1,6 +1,9 @@
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
 using VampireSpawn.Core;
+using VampireSpawn.Game;
 
 namespace VampireSpawn.Tests
 {
@@ -14,6 +17,42 @@ namespace VampireSpawn.Tests
                 new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 2, 0), map ?? Enumerable.Repeat(".......", 7).ToArray(),
                 enemies.Append(new Placement(EnemyType.Vampire, 6, 0)).ToArray(), new Placement[0]);
             return new BattleSession(new Battle(stage, formation: new[] { ally ?? new Placement("archer", 3, 5) }));
+        }
+
+        [Test]
+        public void StationaryHoverRespondsToAltWithoutHidingAllyAim()
+        {
+            var s = Field(new[] { new Placement("skeleton", 3, 2, stance: Stance.Guard, alert: 2), new Placement("skeleton", 0, 2) });
+            s.Start();
+            var root = new GameObject("Overlay test");
+            try
+            {
+                var board = root.AddComponent<BoardView>();
+                board.art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+                board.Show(s.Battle.Stage);
+                var overlay = root.AddComponent<OverlayView>();
+                overlay.board = board;
+                overlay.material = board.art.overlay;
+                overlay.Show(s);
+                var marks = overlay.GetComponent<MeshFilter>().sharedMesh;
+                var charger = new Hex(0, 2);
+                overlay.SetHover(charger, false);
+                var hoverOnly = marks.vertexCount;
+                overlay.SetHover(charger, true);
+                Assert.Greater(marks.vertexCount, hoverOnly);
+                overlay.SetHover(charger, false);
+                Assert.AreEqual(hoverOnly, marks.vertexCount);
+                s.Click(Ally);
+                overlay.Show(s);
+                overlay.SetHover(Foe, true);
+                var alert = root.transform.Find("GuardAlert").gameObject;
+                Assert.IsTrue(alert.activeSelf);
+                Assert.IsTrue(overlay.AimShown);
+                overlay.SetHover(Foe, false);
+                Assert.IsFalse(alert.activeSelf);
+                Assert.IsTrue(overlay.AimShown);
+            }
+            finally { Object.DestroyImmediate(root); }
         }
 
         [Test]

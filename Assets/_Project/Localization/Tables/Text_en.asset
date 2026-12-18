@@ -1602,7 +1602,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 262995875524608
-    m_Localized: Hold to show every enemy's movement
+    m_Localized: "Hold to see enemy movement and the hovered enemy\u2019s range"
     m_Metadata:
       m_Items: []
   - m_Id: 504315915333632
@@ -4278,7 +4278,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057978
-    m_Localized: Hold [Alt] to see every enemy's <b>movement</b>.
+    m_Localized: Hold [Alt] to see enemy <b>movement</b>. Hover over an enemy to
+      see its range.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057979
@@ -4286,7 +4287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057980
-    m_Localized: Hold [Alt] for enemy movement
+    m_Localized: Hold [Alt] and hover over an enemy to see its range
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252224

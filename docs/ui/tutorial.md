@@ -157,7 +157,7 @@
 | `spawn` | 서장 1턴 끝(스켈레톤은 쓰러짐), 시신 (3,1), 창병 (2,3)·(3,3) | 0~2.5 턴 종료, 적 차례: 시신이 스폰으로 일어나 (2,2)로 걸어와 창병 (2,3)을 침. 2.5~3 아군 턴 배너. 3~4.6 스폰에 커서, 패널의 방어 0. 4.6~5.6 창병 (2,3) [LMB]. 5.6~7.5 스폰 [RMB], 침 | 마우스, 키 Space |
 | `moon` | 서장 2턴, 달 0, 다친 스켈레톤 (1,3)(체력 2) 곁에 창병 (2,4), 다친 궁수 (3,3)(체력 2) 곁에 스폰 (4,3) | 0~3 창병 [LMB], 스켈레톤 [RMB], 쓰러뜨림, 게이지 0 → 1. 3.4~6.5 턴 종료, 적 차례: 스폰이 궁수를 쓰러뜨림, 게이지 1 → 2 | 마우스, 키 Space |
 | `end` | 서장 1턴, 모든 아군이 움직이고 대기함(배지 0) | 0~2 커서가 턴 종료 원으로, 배지 0. 2~3 [LMB]. 3~4.5 적 차례 배너. 4.5~6.5 키 F, 원 글자 "×2" | 마우스, 키 F |
-| `look` | 서장 3턴, 스켈레톤 둘과 스폰 | 0~2 스켈레톤 (1,2)에 커서, 오른쪽 아래 패널. 2~4.3 Alt 를 누르는 동안 모든 적 머리 위에 이동력. 4.6~6.5 키 I 두 번, 유닛 상세 창이 열렸다 닫힘 | 마우스, 키 Alt·I |
+| `look` | 서장 3턴, 스켈레톤 둘과 스폰 | 0~2 스켈레톤 (1,2)에 커서, 오른쪽 아래 패널. 2~4.3 Alt를 누르는 동안 모든 적 머리 위에 이동력과 호버한 적의 행동 범위 표시. 4.6~6.5 키 I 두 번, 유닛 상세 창이 열렸다 닫힘 | 마우스, 키 Alt·I |
 | `camera` | 1장 1턴 | 0~2 휠을 굴려 아군 쪽으로 당김. 2~3.5 Q 를 누른 채 돎. 3.5~5 휠 클릭 끌기로 돎. 5~6.5 W 를 누른 채 앞으로. 6.5~8 R, 아군 쪽 맞춤 시점 | 마우스, 키 Q·W·R |
 | `brazier` | 3장, 아군이 꺼진 화로 곁 | 0~1.5 아군 [LMB], 화로에 점선 테. 1.5~3.5 화로 [RMB], 불이 붙고 둘레에 빛 테두리 | 마우스 |
 | `tower` | 4장, 궁수, 이동 칸 안에 망루 | 0~1.5 궁수 [LMB], 붉은 점선 사거리. 1.5~3.5 망루 [RMB], 올라섬. 3.5~5.5 사거리 윤곽이 한 칸 넓어짐 | 마우스 |
@@ -258,9 +258,9 @@
 | `howto.end.now` | 할 일을 마쳤으면 <b>턴 종료</b> [Space] | Done? <b>End Turn</b> [Space] |
 | `howto.look.title` | 적 살피기 | Reading the Enemy |
 | `howto.look.1` | 적에 커서를 올리면 <b>체력·공격·이동</b>이 보인다 | Hover an enemy to see its <b>HP, ATK and MOV</b>. |
-| `howto.look.2` | [Alt]를 누르는 동안 모든 적의 <b>이동력</b>이 보인다 | Hold [Alt] to see every enemy's <b>movement</b>. |
+| `howto.look.2` | [Alt]를 누르면 적의 <b>이동력</b>이 보인다. 적에 커서를 올려 범위를 확인한다 | Hold [Alt] to see enemy <b>movement</b>. Hover over an enemy to see its range. |
 | `howto.look.3` | [I]로 <b>자세히</b> 본다. 적이 닿는 곳은 이 수치로 직접 센다 | Press [I] for <b>details</b>. Work out enemy reach from these numbers. |
-| `howto.look.now` | [Alt]: 모든 적의 이동력 | Hold [Alt] for enemy movement |
+| `howto.look.now` | [Alt]를 누른 채 적에 커서를 올려 범위 확인 | Hold [Alt] and hover over an enemy to see its range |
 | `howto.camera.title` | 시점 | Camera |
 | `howto.camera.1` | [WHEEL]로 당기고 밀고, [Q] [E]나 [MMB] 끌기로 돈다 | [WHEEL] to zoom. [Q] [E] or drag [MMB] to rotate. |
 | `howto.camera.2` | [WASD]나 방향키로 판을 따라 옮긴다 | [WASD] or the arrow keys to pan. |

@@ -68,12 +68,13 @@ namespace VampireSpawn.Game
 
         BattleSession last;
         Hex? lastDrop, hover;
+        bool alt;
 
         float Scale => board.art.hexSize / R;
         // Above the board's grid lines (battle-terrain.md 3).
         const float Lift = 0.06f;
 
-        void Awake()
+        void Initialize()
         {
             mesh = new Mesh { name = "Overlay" };
             mesh.MarkDynamic();
@@ -93,12 +94,13 @@ namespace VampireSpawn.Game
             x1.sortingOrder = x2.sortingOrder = 1;
         }
 
-        void OnDestroy() => Destroy(aimMaterial);
+        void OnDestroy() => BoardView.Kill(aimMaterial);
 
-        public void SetHover(Hex? h)
+        public void SetHover(Hex? h, bool showEnemyRange)
         {
-            if (h == hover) return;
+            if (h == hover && alt == showEnemyRange) return;
             hover = h;
+            alt = showEnemyRange;
             if (last != null) Draw();
         }
 
@@ -109,6 +111,7 @@ namespace VampireSpawn.Game
 
         public void Show(BattleSession session, Hex? drop = null)
         {
+            if (mesh == null) Initialize();
             last = session;
             lastDrop = drop;
             marks = session.Overlay();
@@ -125,7 +128,7 @@ namespace VampireSpawn.Game
             var session = last;
             var drop = lastDrop;
             lines.Clear();
-            DrawEnemyRange(drop.HasValue ? null : session.EnemyRange(hover));
+            DrawEnemyRange(alt && !drop.HasValue ? session.EnemyRange(hover) : null);
             var shown = 0;
             var iconed = new HashSet<Hex>();
             foreach (var m in marks)
