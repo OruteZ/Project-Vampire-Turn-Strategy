@@ -827,7 +827,8 @@ namespace VampireSpawn.Game.Screens
             foreach (var u in b.Units)
             {
                 var dmg = aimed && st.Hover == u ? b.Damage(sel, u) : splash != null && splash.Contains(u) ? 1 : 0;
-                var ready = b.Phase == Phase.Player && !st.EnemyPlaying && u.Role == Role.Ally && !u.Acted;
+                var ready = b.Phase == Phase.Player && !st.EnemyPlaying && !u.Acted &&
+                    (u.Role == Role.Ally || u.Role == Role.Escort && u.MovLeft > 0);
                 Head(headLayer, u, st, u == sel, dmg, ready);
             }
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
@@ -1210,7 +1211,7 @@ namespace VampireSpawn.Game.Screens
                 var left = E(rt, "head-ready");
                 left.style.bottom = y - 4f;
                 if (!u.Moved) Icon(left, Kit.Icon.Mov, Ui.Steel);
-                Icon(left, Kit.Icon.Atk, Ui.Steel);
+                if (u.Role == Role.Ally) Icon(left, Kit.Icon.Atk, Ui.Steel);
                 y += 34f;
             }
             if (st.EatTarget == u.Id) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }

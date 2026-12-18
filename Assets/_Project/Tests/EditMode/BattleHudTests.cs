@@ -117,6 +117,24 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void EscortShowsOnlyAnAvailableMove()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s6"));
+            Assert.IsTrue(b.Start().Ok);
+            var escort = b.Escort;
+            VisualElement Ready(bool playing = false) => Render(b, new HudState { Hover = escort, EnemyPlaying = playing })
+                .Q(className: "head-hp").parent.Q(className: "head-ready");
+            var badge = Ready();
+            Assert.AreEqual(1, badge.childCount);
+            Assert.AreEqual(Art.Ui(Kit.Icon.Mov), badge[0].style.backgroundImage.value.sprite);
+            Assert.IsNull(Ready(true));
+            var lastStep = b.Reach(escort).First(x => x.Value == escort.MovLeft && b.UnitAt(x.Key) == null);
+            Assert.IsTrue(b.Move(escort.Id, lastStep.Key).Ok);
+            Assert.IsFalse(escort.Acted);
+            Assert.IsNull(Ready());
+        }
+
+        [Test]
         public void AltUsesOneRowForBothValuesAboveAdjacentArchers()
         {
             var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
