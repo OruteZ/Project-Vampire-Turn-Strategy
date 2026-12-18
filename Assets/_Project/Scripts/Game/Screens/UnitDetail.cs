@@ -7,7 +7,7 @@ using static VampireSpawn.Game.Screens.ToolkitKit;
 namespace VampireSpawn.Game.Screens
 {
     // docs/ui/unit-detail.md: the one window that shows a unit in full, drawn above whichever screen opened it. Read-only.
-    // The opening screen owns the keys (I, Esc, arrows) and checks IsOpen to hold its own input back.
+    // The opening screen owns the keys (T, Esc, arrows) and checks IsOpen to hold its own input back.
     public sealed class UnitDetail
     {
         const string Cancel = "ICON_DarkFantasyMenus_Menu_Cancel_01_Clean", Break = "Component_DarkFantasyMenus_Section_Break_02";

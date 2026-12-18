@@ -238,7 +238,7 @@ namespace VampireSpawn.Game.Screens
         {
             var b = E(parent, "info-btn", true);
             Picture(E(b, "icon"), art.Ui(Kit.Icon.Rules));
-            L(b, "I", "key");
+            L(b, "T", "key");
             b.EnableInClassList("disabled", !enabled);
             UiSound.Add(b);
             b.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); if (enabled) open?.Invoke(); });

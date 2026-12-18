@@ -2643,11 +2643,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301431758848
-    m_Localized: "\uC790\uC138\uD788 (I)"
+    m_Localized: "\uC790\uC138\uD788 (T)"
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701888
-    m_Localized: "I \xB7 Esc \uB2EB\uAE30"
+    m_Localized: "T \xB7 Esc \uB2EB\uAE30"
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701889
@@ -4622,8 +4622,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057979
-    m_Localized: "[I]\uB85C <b>\uC790\uC138\uD788</b> \uBCF8\uB2E4. \uC801\uC774
-      \uB2FF\uB294 \uACF3\uC740 \uC774 \uC218\uCE58\uB85C \uC9C1\uC811 \uC13C\uB2E4"
+    m_Localized: "[T]\uB85C \uC720\uB2DB \uC815\uBCF4\uB97C <b>\uC790\uC138\uD788</b>
+      \uBCF8\uB2E4"
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057980

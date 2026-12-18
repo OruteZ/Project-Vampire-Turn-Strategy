@@ -118,7 +118,7 @@ namespace VampireSpawn.Tests
         }
 
         // Keys that change nothing in Core: camera, playback speed, Alt, the detail window.
-        static readonly string[] ViewKeys = { "F", "Q", "E", "W", "A", "S", "D", "R", "LeftAlt", "I" };
+        static readonly string[] ViewKeys = { "F", "Q", "E", "W", "A", "S", "D", "R", "LeftAlt", "T" };
 
         // The recorder checks the same orders on the real screen; here Core plays what BoardInput and BattleFlow would make of each press:
         // left picks (a left drag in deploy moves the unit), right orders (recalls in deploy), the round button and Space start or end, a roster row picks, 3 toggles ally attack.

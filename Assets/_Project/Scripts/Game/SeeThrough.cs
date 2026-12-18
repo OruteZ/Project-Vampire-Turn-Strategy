@@ -5,7 +5,7 @@ using VampireSpawn.Game.Screens;
 
 namespace VampireSpawn.Game
 {
-    // docs/art/see-through.md: stage props in front of the focus open in a dithered hole; T cycles the focus mode.
+    // docs/art/see-through.md: stage props in front of the focus open in a dithered hole; I cycles the focus mode.
     public sealed class SeeThrough : MonoBehaviour
     {
         public enum Mode { Off, Cursor, Units, Tiles }
@@ -44,7 +44,7 @@ namespace VampireSpawn.Game
 
         void Update()
         {
-            if (Keyboard.current == null || !keys.Pressed("t", Keyboard.current.tKey.isPressed) || Screens.BattleFlow.Frozen) return;
+            if (Keyboard.current == null || !keys.Pressed("i", Keyboard.current.iKey.isPressed) || Screens.BattleFlow.Frozen) return;
             Current = (Mode)(((int)Current + 1) % Names.Length);
             labelUntil = Time.unscaledTime + LabelSeconds;
         }

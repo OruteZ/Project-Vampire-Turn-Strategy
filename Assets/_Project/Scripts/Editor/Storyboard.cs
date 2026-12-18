@@ -276,8 +276,8 @@ namespace VampireSpawn.Editor
             {
                 Go(0.1f, 0.7f, Cell(1, 2)),
                 Beat.Hold(2.0f, "LeftAlt", 2.3f),
-                Beat.Hold(4.6f, "I", 0.5f),
-                Beat.Hold(6.0f, "I", 0.5f),
+                Beat.Hold(4.6f, "T", 0.5f),
+                Beat.Hold(6.0f, "T", 0.5f),
             }, new string[0], shown: new[] { "Panel 10", "head-mov" }, detail: true),
             new Storyboard("camera", "s1", "go", 8f, Target.Screen(0.5f, 0.45f), new[]
             {

@@ -135,7 +135,7 @@ namespace VampireSpawn.Game.Screens
         {
             if (ui == null) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            var info = kb != null && keys.Pressed("i", kb.iKey.isPressed);
+            var info = kb != null && keys.Pressed("t", kb.tKey.isPressed);
             if (UnitDetail.IsOpen)
             {
                 if (kb == null) return;

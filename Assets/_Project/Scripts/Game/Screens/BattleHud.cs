@@ -69,7 +69,7 @@ namespace VampireSpawn.Game.Screens
         bool moonHot;
         BattleActions acts;
 
-        // The roster row under the pointer, for the I key (unit-detail.md 2).
+        // The roster row under the pointer, for unit details (unit-detail.md 2).
         public string HoverKind { get; private set; }
         // Values and panels of the previous build, so only real changes flash and only new panels slide in (ui-style.md 12).
         Dictionary<string, string> lastValues = new Dictionary<string, string>(), values = new Dictionary<string, string>();
@@ -950,7 +950,7 @@ namespace VampireSpawn.Game.Screens
             }
             var id = o.Id;
             var info = E(row, "bar-info-key", true);
-            L(info, "I");
+            L(info, "T");
             Click(info, () => acts?.Detail?.Invoke(id), infoOn);
             info.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             Tip(info, Loc.T("detail.open"), 300);

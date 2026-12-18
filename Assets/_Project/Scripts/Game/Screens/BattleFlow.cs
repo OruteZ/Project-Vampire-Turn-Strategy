@@ -455,7 +455,7 @@ namespace VampireSpawn.Game.Screens
             if (at >= 0 && DetailAllowed) detail.Browse(kinds, at, k => DetailModel.OfType(k, Upgrades));
         }
 
-        // The I key: the roster row or unit under the pointer, else the selected or inspected unit, else the picked unit type.
+        // The T key: the roster row or unit under the pointer, else the selected or inspected unit, else the picked unit type.
         void DetailAtPointer()
         {
             var deploying = Session.Battle.Phase == Phase.Deploy;
@@ -554,7 +554,7 @@ namespace VampireSpawn.Game.Screens
             var f8 = keys.Pressed("f8", kb.f8Key.isPressed);
             var enter = keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed);
             var space = keys.Pressed("space", kb.spaceKey.isPressed);
-            var info = keys.Pressed("i", kb.iKey.isPressed);
+            var info = keys.Pressed("t", kb.tKey.isPressed);
             var fast = keys.Pressed("f", kb.fKey.isPressed);
             var step = (keys.Pressed("right", kb.rightArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("left", kb.leftArrowKey.isPressed) ? 1 : 0);
             var rowStep = (keys.Pressed("down", kb.downArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("up", kb.upArrowKey.isPressed) ? 1 : 0);

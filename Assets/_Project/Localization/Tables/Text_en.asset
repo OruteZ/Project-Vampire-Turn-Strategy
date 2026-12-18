@@ -2499,11 +2499,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301431758848
-    m_Localized: Details (I)
+    m_Localized: Details (T)
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701888
-    m_Localized: "I \xB7 Esc to close"
+    m_Localized: "T \xB7 Esc to close"
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701889
@@ -4283,7 +4283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057979
-    m_Localized: Press [I] for <b>details</b>. Work out enemy reach from these numbers.
+    m_Localized: Press [T] for <b>unit details</b>.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057980

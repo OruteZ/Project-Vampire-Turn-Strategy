@@ -81,7 +81,7 @@
                 <ui:Label class="bk-unit-name display" picking-mode="Ignore" />
                 <ui:VisualElement name="bk-info" class="info-btn">
                     <ui:VisualElement class="icon" picking-mode="Ignore" />
-                    <ui:Label class="key" text="I" picking-mode="Ignore" />
+                    <ui:Label class="key" text="T" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement name="bk-cost" class="bk-cost" picking-mode="Ignore" />
             </ui:VisualElement>
