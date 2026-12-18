@@ -22,6 +22,49 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void KegPreviewIncludesTheWholeChainWithoutDetonatingIt()
+        {
+            var b = Started(new[] { "d......", ".PP....", "......." }, new[] { Held("vampire", 6, 0) }, ("archer", 0, 0));
+            var s = new BattleSession(b);
+            var left = new Hex(1, 1);
+            var right = new Hex(2, 1);
+            var expected = b.Board.Neighbors(left).Union(b.Board.Neighbors(right));
+            CollectionAssert.AreEquivalent(expected, s.PropRange(left));
+            CollectionAssert.AreEquivalent(expected, s.PropRange(right));
+            Assert.AreEqual(Terrain.Keg, b.Board.At(right));
+            Assert.IsTrue(b.Use(b.Allies.Single().Id, left).Ok);
+            CollectionAssert.IsEmpty(s.PropRange(right));
+        }
+
+        [Test]
+        public void BoulderPreviewFollowsThePushUntilABlockerAndLightUsesItsOwnRadius()
+        {
+            var b = Started(new[] { "dO..B..", "...#...", "......." }, new[] { Held("vampire", 6, 0) }, ("pspear", 0, 0));
+            var s = new BattleSession(b);
+            s.Click(new Hex(0, 0));
+            CollectionAssert.AreEqual(new[] { new Hex(2, 1) }, s.PropRange(new Hex(1, 0)));
+            var brazier = new Hex(4, 0);
+            CollectionAssert.AreEquivalent(b.Board.Neighbors(brazier).Where(b.Board.Walkable).Append(brazier), s.PropRange(brazier));
+            var lamp = new Hex(4, 2);
+            b.Board.SetLamp(lamp, Battle.WickRadius);
+            CollectionAssert.AreEquivalent(b.Board.Cells.Where(h => b.Board.Walkable(h) && Hex.Distance(h, lamp) <= 2), s.PropRange(lamp));
+            CollectionAssert.IsEmpty(s.PropRange(null));
+        }
+
+        [Test]
+        public void AGuardOnATowerCannotRevealItsRangeThroughThePropPreview()
+        {
+            var b = Started(new[] { "dW..W..", "......." },
+                new[] { Held("vampire", 6, 0), Held("skeletonArcher", 4, 0) }, ("archer", 0, 0));
+            var s = new BattleSession(b);
+            s.Click(new Hex(0, 0));
+            CollectionAssert.IsEmpty(s.PropRange(new Hex(4, 0)));
+            var tower = new Hex(1, 0);
+            var archer = b.Allies.Single();
+            CollectionAssert.AreEquivalent(b.Board.Cells.Where(h => h != tower && b.InRange(archer, tower, h)), s.PropRange(tower));
+        }
+
+        [Test]
         public void ATowerAddsOneToARangedUnitOnly()
         {
             var b = Started(new[] { "dW.....", "d......" }, new[] { Held("vampire", 6, 1) }, ("archer", 0, 0), ("sword", 0, 1));

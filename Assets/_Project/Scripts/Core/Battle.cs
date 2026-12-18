@@ -688,11 +688,11 @@ namespace VampireSpawn.Core
         }
 
         // Away from the pusher in a straight line, through units, until a blocked hex or the board edge.
-        void Roll(Unit by, Hex from)
+        public List<Hex> RollPath(Hex pusher, Hex from)
         {
             int Q(Hex h) => h.Col;
             int R(Hex h) => h.Row - (h.Col - (h.Col & 1)) / 2;
-            int dq = Q(from) - Q(by.Pos), dr = R(from) - R(by.Pos), q = Q(from), r = R(from);
+            int dq = Q(from) - Q(pusher), dr = R(from) - R(pusher), q = Q(from), r = R(from);
             var path = new List<Hex>();
             for (var i = 0; i < BoulderRoll; i++)
             {
@@ -701,6 +701,12 @@ namespace VampireSpawn.Core
                 if (!Board.InBounds(h) || !Board.Walkable(h)) break;
                 path.Add(h);
             }
+            return path;
+        }
+
+        void Roll(Unit by, Hex from)
+        {
+            var path = RollPath(by.Pos, from);
             Emit(BattleEvent.Rolled(from, path));
             foreach (var h in path) Crush(by, UnitAt(h), BoulderDamage);
         }

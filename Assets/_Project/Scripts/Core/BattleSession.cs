@@ -309,6 +309,52 @@ namespace VampireSpawn.Core
 
         bool Aiming => Mode == SelectMode.None || Mode == SelectMode.Attack;
 
+        // One push direction when the pusher is known, all possible approach sides otherwise.
+        public IEnumerable<Hex> PropRange(Hex? hover)
+        {
+            var b = Battle;
+            var board = b.Board;
+            if (!(hover is Hex h) || !board.InBounds(h) || b.Phase is not (Phase.Deploy or Phase.Player))
+                return Enumerable.Empty<Hex>();
+            var sel = SelectedUnit;
+            var cells = new HashSet<Hex>();
+            void Blast(Hex keg)
+            {
+                if (!cells.Add(keg)) return;
+                foreach (var n in board.Neighbors(keg))
+                {
+                    if (board.At(n) == Terrain.Keg) Blast(n);
+                    else cells.Add(n);
+                }
+            }
+            switch (board.At(h))
+            {
+                case Terrain.Keg:
+                    Blast(h);
+                    break;
+                case Terrain.Boulder:
+                    if (b.CanUse(sel, h)) return b.RollPath(sel.Pos, h);
+                    foreach (var from in board.Neighbors(h).Where(board.Walkable))
+                        cells.UnionWith(b.RollPath(from, h));
+                    break;
+                case Terrain.Brazier:
+                case Terrain.Torch:
+                    cells.Add(h);
+                    cells.UnionWith(board.Neighbors(h).Where(board.Walkable));
+                    break;
+                case Terrain.Tower:
+                    var shooter = b.UnitAt(h) ?? sel;
+                    if (shooter?.Side == Side.Ally && shooter.Rng >= 2)
+                        cells.UnionWith(board.Cells.Where(to => to != h && board.Walkable(to) && b.InRange(shooter, h, to)));
+                    break;
+            }
+            if (!board.Lamps.TryGetValue(h, out var radius) && Mode == SelectMode.Lamp && b.CanLamp(sel, h))
+                radius = sel.Has(Ability.Wick) ? Battle.WickRadius : Battle.LampRadius;
+            if (radius > 0)
+                cells.UnionWith(board.Cells.Where(to => board.Walkable(to) && Hex.Distance(h, to) <= radius));
+            return cells;
+        }
+
         // Show possible destinations and shots on this board, without choosing an AI target or waking a guard.
         public EnemyPreview EnemyRange(Hex? hover)
         {

@@ -59,6 +59,8 @@ namespace VampireSpawn.Game
         readonly Dictionary<Mark, RegionOutline> zones = new Dictionary<Mark, RegionOutline>();
         static readonly Style EnemyMove = S(Color.Lerp(Enemy, Screens.Ui.Candle, 0.72f), 0.36f, Enemy, 0f, R - 4f, 0f);
         static readonly Style EnemyAttack = S(Enemy, 0.06f, Color.Lerp(Enemy, Bone, 0.15f), 1f, R - 7f, 2f, 5f, 6.5f);
+        static readonly Style Hazard = S(Enemy, 0.24f, Enemy, 1f, R - 5f, 2f);
+        static readonly Style Influence = S(Screens.Ui.Candle, 0.17f, Screens.Ui.Candle, 1f, R - 5f, 2f);
         static readonly Style HoverCell = S(Bone, 0f, Bone, 1f, R - 1f, 2f);
         static readonly Style DropIn = S(Ally, 0.25f, Ally, 1f, R - 2.5f, 2.5f);
         static readonly Style DropOut = S(Enemy, 0.25f, Enemy, 1f, R - 2.5f, 2.5f);
@@ -138,6 +140,11 @@ namespace VampireSpawn.Game
             var drop = lastDrop;
             lines.Clear();
             DrawEnemyRange(alt && !drop.HasValue ? session.EnemyRange(hover) : null);
+            if (!drop.HasValue && hover is Hex at && session.Battle.Board.InBounds(at))
+            {
+                var harmful = session.Battle.Board.At(at) is Core.Terrain.Keg or Core.Terrain.Boulder;
+                foreach (var cell in session.PropRange(at)) Hexagon(Center(cell), harmful ? Hazard : Influence);
+            }
             var shown = 0;
             var iconed = new HashSet<Hex>();
             foreach (var m in marks)
