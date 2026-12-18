@@ -69,6 +69,7 @@
 
 ## 보드·유닛에 쓰는 것
 
+- 장의사 흙더미는 `ArtCatalog.mound`에 연결한 Polygon Fantasy Kingdom의 `SM_Prop_Gravestone_Dirt_01`을 쓴다. 가장 높은 지점이 칸 반지름의 0.53배라 낮은 장애물 높이 안에 든다.
 - 보드: docs/art/battle-terrain.md·stage-dressing.md (테마 `Assets/_Project/Art/Themes/<테마>.asset`, 목록 `ArtCatalog.asset`). 원정 지도: docs/art/campaign-map.md.
 - 유닛: `Assets/_Project/Art/Units/*.asset`(`UnitLook`)과 docs/art/unit-visuals.md. 모델 바꾸기(Sidekick 레시피) 절차는 `.claude/skills/synty-reload`.
 

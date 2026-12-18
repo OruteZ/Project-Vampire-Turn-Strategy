@@ -193,6 +193,28 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void AGravediggerPilesEarthBelowTheHeightOfASolidWall()
+        {
+            var go = new GameObject("MoundTest");
+            try
+            {
+                var view = go.AddComponent<BoardView>();
+                view.art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+                view.Show(GameData.Stages.Single(s => s.Id == "s6"));
+                var h = view.Board.Cells.First(c => view.Board.At(c) == Terrain.Plain);
+                view.HeapMound(h);
+                var mound = go.transform.Find($"Mound {h}").Find(view.art.mound.name);
+                Assert.IsNotNull(mound);
+                Assert.IsEmpty(mound.GetComponentsInChildren<Collider>(true));
+                var bounds = mound.GetComponentInChildren<MeshRenderer>().bounds;
+                var ground = view.Stand(h).y;
+                Assert.LessOrEqual(bounds.min.y, ground);
+                Assert.That((bounds.max.y - ground) / view.art.hexSize, Is.InRange(0.3f, BoardView.GapHeight));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void ChapelPewsStopMovementButLeaveShotsOpen()
         {
             var board = new Board(GameData.Stages.Single(s => s.Id == "s15").Map);

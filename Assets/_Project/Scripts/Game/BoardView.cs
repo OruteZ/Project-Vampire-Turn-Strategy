@@ -278,16 +278,27 @@ namespace VampireSpawn.Game
         public void HeapMound(Hex h)
         {
             Board.Heap(h);
-            var props = art.lowWallProps != null && art.lowWallProps.Length > 0 ? art.lowWallProps : art.rockProps;
-            if (props != null && props.Length > 0)
-            {
-                var mound = new GameObject($"Mound {h}");
-                mound.transform.SetParent(transform, false);
-                Prop(props[0], mound.transform, Stand(h), 0.8f, 0f);
-            }
-            var grid = transform.Find("Grid");
-            if (grid != null) Kill(grid.gameObject);
-            BuildGrid();
+            var mound = new GameObject($"Mound {h}");
+            mound.transform.SetParent(transform, false);
+            mound.transform.position = Stand(h);
+            if (art.mound != null) Pile(art.mound, mound.transform, new Vector3(1.25f, 0.62f, 1.45f), -15f, -0.09f);
+            else Shape(mound, PrimitiveType.Sphere, new Vector3(1.25f, 0.5f, 1.45f), new Color(0.42f, 0.27f, 0.16f));
+            Regrid();
+        }
+
+        // Keep the visible footprint and height independent of the source model's pivot and aspect ratio.
+        void Pile(GameObject prefab, Transform tile, Vector3 size, float yaw, float lift)
+        {
+            var model = Prop(prefab, tile, tile.position, 0f, 0f);
+            if (!Drawn(model.transform, out var bounds)) return;
+            var s = bounds.size;
+            if (Mathf.Min(s.x, s.y, s.z) <= 0f) return;
+            model.transform.localScale = Vector3.Scale(model.transform.localScale, new Vector3(size.x / s.x, size.y / s.y, size.z / s.z)) * art.hexSize;
+            CenterOnTile(model.transform, tile.position);
+            Drawn(model.transform, out bounds);
+            model.transform.position += Vector3.up * (tile.position.y + lift * art.hexSize - bounds.min.y);
+            model.transform.RotateAround(tile.position, Vector3.up, yaw);
+            RemoveColliders(model);
         }
 
         // In cell radii; a unit stands 1.5 tall (stage-dressing.md 5-1), so a wall tops its head and a gap sits between knee and waist.
@@ -517,6 +528,11 @@ namespace VampireSpawn.Game
                 var baseY = Mathf.Max(b.min.y, b.max.y - maxRise * art.hexSize);
                 model.transform.position += tile.position - new Vector3(b.center.x, baseY, b.center.z);
             }
+            RemoveColliders(model);
+        }
+
+        static void RemoveColliders(GameObject model)
+        {
             foreach (var collider in model.GetComponentsInChildren<Collider>(true))
             {
                 collider.enabled = false;
