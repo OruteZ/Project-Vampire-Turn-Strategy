@@ -96,6 +96,15 @@ namespace VampireSpawn.Game
 
         void OnDestroy() => BoardView.Kill(aimMaterial);
 
+        // Redraw before the turn advances. During playback the model is already on the next turn.
+        public void EndSelection(BattleSession session)
+        {
+            session.Escape();
+            hover = null;
+            alt = false;
+            Show(session);
+        }
+
         public void SetHover(Hex? h, bool showEnemyRange)
         {
             if (h == hover && alt == showEnemyRange) return;

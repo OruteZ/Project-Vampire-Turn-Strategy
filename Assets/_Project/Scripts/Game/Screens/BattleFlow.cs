@@ -623,7 +623,14 @@ namespace VampireSpawn.Game.Screens
             if (View.IsBusy) return;
             var b = Session.Battle;
             if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); }
-            else if (b.Phase == Phase.Player) { eatBefore = b.EatTarget; enemyPlaying = true; playLog.EnemyBegins(); input.Run(s => s.EndTurn()); }
+            else if (b.Phase == Phase.Player)
+            {
+                eatBefore = b.EatTarget;
+                enemyPlaying = true;
+                playLog.EnemyBegins();
+                input.overlay.EndSelection(Session);
+                input.Run(s => s.EndTurn());
+            }
             else if (b.Phase == Phase.Over && over != null) overRoot.AddToClassList("shown");
         }
 

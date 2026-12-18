@@ -20,7 +20,7 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void StationaryHoverRespondsToAltWithoutHidingAllyAim()
+        public void StationaryHoverRespondsToAltAndEndTurnClearsSelectionBeforePlayback()
         {
             var s = Field(new[] { new Placement("skeleton", 3, 2, stance: Stance.Guard, alert: 2), new Placement("skeleton", 0, 2) });
             s.Start();
@@ -35,6 +35,7 @@ namespace VampireSpawn.Tests
                 overlay.material = board.art.overlay;
                 overlay.Show(s);
                 var marks = overlay.GetComponent<MeshFilter>().sharedMesh;
+                var idle = marks.vertexCount;
                 var charger = new Hex(0, 2);
                 overlay.SetHover(charger, false);
                 var hoverOnly = marks.vertexCount;
@@ -44,6 +45,8 @@ namespace VampireSpawn.Tests
                 Assert.AreEqual(hoverOnly, marks.vertexCount);
                 s.Click(Ally);
                 overlay.Show(s);
+                var range = root.transform.Find("AttackRange").GetComponent<MeshFilter>().sharedMesh;
+                Assert.Greater(range.vertexCount, 0);
                 overlay.SetHover(Foe, true);
                 var alert = root.transform.Find("GuardAlert").gameObject;
                 Assert.IsTrue(alert.activeSelf);
@@ -51,6 +54,12 @@ namespace VampireSpawn.Tests
                 overlay.SetHover(Foe, false);
                 Assert.IsFalse(alert.activeSelf);
                 Assert.IsTrue(overlay.AimShown);
+                overlay.SetHover(Foe, true);
+                overlay.EndSelection(s);
+                Assert.IsFalse(alert.activeSelf || overlay.AimShown);
+                Assert.AreEqual(0, range.vertexCount);
+                Assert.AreEqual(idle, marks.vertexCount);
+                Assert.IsNull(s.Selected);
             }
             finally { Object.DestroyImmediate(root); }
         }
