@@ -117,6 +117,7 @@ namespace VampireSpawn.Game
             if (bare) dressing.transform.SetParent(transform, false);
             dressing.name = "Dressing";
             Ground = dressing.GetComponentInChildren<UnityEngine.Terrain>();
+            if (Toon.Shade) Toon.Dress(Ground);
             Light(dressing.GetComponent<StageDressing>());
             if (dressing.transform.Find("Props") is Transform props) props.gameObject.AddComponent<SeeThrough>();
         }

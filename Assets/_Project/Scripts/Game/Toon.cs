@@ -12,9 +12,13 @@ namespace VampireSpawn.Game
     {
         [Flags] public enum Mode { Off = 0, Outline = 1, Shade = 2, Both = 3 }
 
-        static readonly int ShadeId = Shader.PropertyToID("_ToonShade");
+        static readonly int ShadeId = Shader.PropertyToID("_ToonShade"), ContrastId = Shader.PropertyToID("_ToonContrast");
         static Mode? current;
         static OutlinePass pass;
+        static Material terrain, terrainSource;
+
+        // 0..1: moves ambient into direct light to preview a relit stage (ToonLight.hlsl). Not saved.
+        public static float Contrast;
 
         // Units read it when they spawn, so changing Shade needs the stage reopened.
         public static Mode Current
@@ -35,6 +39,7 @@ namespace VampireSpawn.Game
         static void Begin(ScriptableRenderContext _, Camera cam)
         {
             Shader.SetGlobalFloat(ShadeId, Shade ? 1f : 0f);
+            Shader.SetGlobalFloat(ContrastId, Contrast);
             if ((Current & Mode.Outline) == 0 || cam.cameraType != CameraType.Game) return;
             var data = cam.GetUniversalAdditionalCameraData();
             if (data.renderType != CameraRenderType.Base) return;
@@ -45,6 +50,21 @@ namespace VampireSpawn.Game
                 pass = new OutlinePass(CoreUtils.CreateEngineMaterial(shader));
             }
             data.scriptableRenderer.EnqueuePass(pass);
+        }
+
+        // Stage ground is a Unity Terrain on URP Terrain/Lit; its toon copy keeps every property and keyword.
+        public static void Dress(UnityEngine.Terrain ground)
+        {
+            var src = ground != null ? ground.materialTemplate : null;
+            if (src == null || src == terrain) return;
+            if (terrain == null || terrainSource != src)
+            {
+                var shader = Resources.Load<Shader>("Shaders/ToonTerrainLit");
+                if (shader == null) return;
+                terrain = new Material(src) { shader = shader, name = src.name + " (Toon)" };
+                terrainSource = src;
+            }
+            ground.materialTemplate = terrain;
         }
 
         sealed class OutlinePass : ScriptableRenderPass

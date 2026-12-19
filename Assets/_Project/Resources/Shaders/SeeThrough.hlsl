@@ -50,24 +50,7 @@ void SeeThroughClip(float4 positionCS)
 }
 
 #if defined(UNIVERSAL_FORWARD_LIT_PASS_INCLUDED)
-// Toon trial #205 (docs/areas/art-assets.md). Set by Toon.cs; 0 keeps URP Lit as it was.
-float _ToonShade;
-
-// Directional lights: shadow, half-lit, lit by how the face turns to the light.
-half3 ToonSun(Light light, half3 normalWS)
-{
-    half f = saturate(dot(normalWS, light.direction)) * light.shadowAttenuation;
-    return light.color * ((smoothstep(0.05, 0.12, f) + smoothstep(0.45, 0.52, f)) * 0.5);
-}
-
-// Point and spot lights: the received brightness in thirds, so a light pool reads as hard rings.
-half3 ToonLamp(Light light, half3 normalWS)
-{
-    half3 c = light.color * (saturate(dot(normalWS, light.direction)) * light.distanceAttenuation * light.shadowAttenuation);
-    half l = max(c.r, max(c.g, c.b));
-    half x = l * 3;
-    return l > 1e-4 ? c * ((floor(x) + smoothstep(0.4, 0.6, frac(x))) / 3 / l) : 0;
-}
+#include "ToonLight.hlsl"
 
 half4 ToonFragment(Varyings input)
 {
@@ -80,42 +63,7 @@ half4 ToonFragment(Varyings input)
     ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);
 #endif
     InitializeBakedGIData(input, inputData);
-
-    half4 shadowMask = CalculateShadowMask(inputData);
-    AmbientOcclusionFactor aoFactor = CreateAmbientOcclusionFactor(inputData, surfaceData);
-    uint meshRenderingLayers = GetMeshRenderingLayer();
-    Light mainLight = GetMainLight(inputData, shadowMask, aoFactor);
-    MixRealtimeAndBakedGI(mainLight, inputData.normalWS, inputData.bakedGI);
-
-    half3 lit = inputData.bakedGI * aoFactor.indirectAmbientOcclusion;
-#ifdef _LIGHT_LAYERS
-    if (IsMatchingLightLayer(mainLight.layerMask, meshRenderingLayers))
-#endif
-        lit += ToonSun(mainLight, inputData.normalWS);
-
-#if defined(_ADDITIONAL_LIGHTS)
-    uint pixelLightCount = GetAdditionalLightsCount();
-#if USE_CLUSTER_LIGHT_LOOP
-    [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
-    {
-        CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
-        Light light = GetAdditionalLight(lightIndex, inputData, shadowMask, aoFactor);
-#ifdef _LIGHT_LAYERS
-        if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
-#endif
-            lit += ToonSun(light, inputData.normalWS);
-    }
-#endif
-    LIGHT_LOOP_BEGIN(pixelLightCount)
-        Light light = GetAdditionalLight(lightIndex, inputData, shadowMask, aoFactor);
-#ifdef _LIGHT_LAYERS
-        if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
-#endif
-            lit += ToonLamp(light, inputData.normalWS);
-    LIGHT_LOOP_END
-#endif
-
-    half3 color = MixFog(surfaceData.albedo * lit + surfaceData.emission, inputData.fogCoord);
+    half3 color = MixFog(surfaceData.albedo * ToonLight(inputData, surfaceData.occlusion) + surfaceData.emission, inputData.fogCoord);
     return half4(color, OutputAlpha(surfaceData.alpha, IsSurfaceTypeTransparent(_Surface)));
 }
 
