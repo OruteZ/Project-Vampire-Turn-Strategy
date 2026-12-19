@@ -240,15 +240,13 @@ namespace VampireSpawn.Editor
                 Go(2.4f, 0.6f, Cell(1, 3)), Left(3.2f),
                 Beat.Hold(5.0f, "Space", 0.5f),
             }, new[] { "Execute 6 4", "EndTurn" }, speed: 2f, idle: true),
-            // Waking takes about 4.1 s (banners 3 x 0.5, coffin lead 0.6 + 0.7 + hold 1.3); the marking turn about 2.6 s since the mark has its
-            // own beat (lead 0.45, swing 0.15, ring 0.5), so the player's two clicks follow the waking closely to end inside 8 s.
+            // 200-2: waking plays out at 4.43 s and the marking turn takes over 2.6 s (the mark's own beat, 7433f8c3), so a move between
+            // them cannot fit in 8 s. The gaze eye shows who will be marked instead of a move into the light.
             new Storyboard("wake", Intro, Wake, 8f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Beat.Hold(0.1f, "Space", 0.5f),
-                Go(3.6f, 0.5f, Cell(5, 3)), Left(4.2f),
-                Go(4.65f, 0.25f, Cell(4, 4)), Right(4.95f),
-                Beat.Hold(5.4f, "Space", 0.5f),
-            }, new[] { "EndTurn", "Move 5 4 4", "EndTurn" }, speed: 2f, idle: true),
+                Beat.Hold(4.6f, "Space", 0.5f),
+            }, new[] { "EndTurn", "EndTurn" }, speed: 2f, idle: true),
             new Storyboard("corpse", Intro, Killed, 6f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Go(0.1f, 0.7f, Cell(3, 1)),

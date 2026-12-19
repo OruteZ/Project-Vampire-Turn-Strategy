@@ -81,7 +81,7 @@
 /* battle-hud.md 6-1: at 1280x720 the English terms outgrow the screen, so the list scrolls inside the window. */
 .rules { width: 720px; max-height: 94%; }
 .rules-list { flex-shrink: 1; }
-.rules-title { font-size: 29px; -unity-font-style: bold; color: var(--bone); margin-bottom: 8px; }
+.rules-title { font-size: 29px; -unity-font-style: bold; color: var(--bone); margin-bottom: 8px; flex-shrink: 0; }
 .rules-term { align-items: flex-start; margin-bottom: 12px; }
 .rules-term-icon { width: 36px; height: 36px; margin-right: 16px; margin-top: 2px; flex-shrink: 0; }
 .rules-term-text { flex-grow: 1; flex-shrink: 1; }
@@ -116,7 +116,7 @@
 .card-line { position: absolute; left: 48px; top: 248px; width: 544px; height: 144px; font-size: 26px; color: var(--muted); white-space: normal; -unity-text-align: upper-center; padding: 0; margin: 0; }
 .card-next { position: absolute; left: 200px; top: 408px; width: 240px; height: 56px; }
 .card-next > .btn { position: absolute; left: 0; top: 0; width: 240px; height: 56px; }
-.rules-close { flex-direction: row; justify-content: flex-end; }
+.rules-close { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
 .rules-close > .btn { width: 100px; height: 44px; }
 
 /* ---------- deploy (battle-hud.md 2) ---------- */
