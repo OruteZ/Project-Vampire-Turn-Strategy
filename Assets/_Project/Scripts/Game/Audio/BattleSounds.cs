@@ -10,7 +10,7 @@ namespace VampireSpawn.Game
             BattleEventKind.Banner => e.BannerKind switch
             {
                 BannerKind.PlayerTurn => s.playerTurn,
-                BannerKind.Reinforce => s.playerTurn,
+                BannerKind.Reinforce => s.reinforceTurn,
                 BannerKind.EnemyTurn => s.enemyTurn,
                 BannerKind.Coffin => s.bats,
                 _ => s.fullMoon,
@@ -25,6 +25,7 @@ namespace VampireSpawn.Game
             // Only the gravedigger's rite lowers the moon with an event; a kill raises it silently.
             BattleEventKind.MoonChanged => s.moonWane,
             BattleEventKind.Rose => s.rise,
+            BattleEventKind.ReinforcementCalled => s.reinforceCalled,
             _ => null,
         };
 

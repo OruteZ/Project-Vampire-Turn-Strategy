@@ -22,6 +22,8 @@ namespace VampireSpawn.Tests
             var s = Catalog();
             Assert.AreSame(s.playerTurn, BattleSounds.Of(s, BattleEvent.Banner(BannerKind.PlayerTurn, default)));
             Assert.AreSame(s.enemyTurn, BattleSounds.Of(s, BattleEvent.Banner(BannerKind.EnemyTurn, default)));
+            Assert.AreSame(s.reinforceTurn, BattleSounds.Of(s, BattleEvent.Banner(BannerKind.Reinforce, default)));
+            Assert.AreSame(s.reinforceCalled, BattleSounds.Of(s, BattleEvent.ReinforcementCalled()));
             Assert.AreSame(s.bats, BattleSounds.Of(s, BattleEvent.Banner(BannerKind.Coffin, default)));
             Assert.AreSame(s.fullMoon, BattleSounds.Of(s, BattleEvent.Banner(BannerKind.FullMoon, default)));
             Assert.AreSame(s.mend, BattleSounds.Of(s, BattleEvent.Popup(1, PopupKind.Heal, default)));

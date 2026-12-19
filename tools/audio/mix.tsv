@@ -44,3 +44,5 @@ Assets/_Project/Art/Units/Vampire.asset	sounds.attack.volume	0.5	Vampire.attack
 Assets/_Project/Audio/SoundCatalog.asset	battle.calm.volume	0.21	SoundCatalog.battle.calm
 Assets/_Project/Audio/SoundCatalog.asset	battle.tense.volume	0.23	SoundCatalog.battle.tense
 Assets/_Project/Audio/SoundCatalog.asset	battleAmbience.volume	0.45	SoundCatalog.battleAmbience
+Assets/_Project/Audio/SoundCatalog.asset	reinforceCalled.volume	0.89	SoundCatalog.reinforceCalled
+Assets/_Project/Audio/SoundCatalog.asset	reinforceTurn.volume	1.0	SoundCatalog.reinforceTurn

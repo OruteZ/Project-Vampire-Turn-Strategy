@@ -91,7 +91,9 @@ namespace VampireSpawn.Tests
             var target = attack ? new Hex(3, 2) : stop;
             CollectionAssert.AreEqual(new[] { spear.Pos, camp, stop }, s.MovePath(target));
             Assert.IsFalse(b.Fired("camp"), "previewing does not count");
-            Assert.IsTrue(s.Order(target).Ok);
+            var order = s.Order(target);
+            Assert.IsTrue(order.Ok);
+            Assert.AreEqual(1, order.Events.Count(e => e.Kind == BattleEventKind.ReinforcementCalled), "one call sound for the ally camp");
             Assert.AreEqual(stop, spear.Pos);
             Assert.IsTrue(b.Fired("camp"));
             Assert.IsFalse(b.Fired("other"), "a nearby camp was not crossed");
