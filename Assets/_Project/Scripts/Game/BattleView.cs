@@ -222,7 +222,7 @@ namespace VampireSpawn.Game
                         if (e.PopupKind == PopupKind.Heal) BattleFx.Heal(popped.transform.position, Wait(FeedSeconds));
                         if (e.PopupKind == PopupKind.DrainFailed) BattleFx.Repel(popped.transform.position, Wait(FeedSeconds));
                     }
-                    if (units.TryGetValue(e.UnitId, out var shown)) Popup.Spawn(shown.transform.position + Vector3.up * (shown.Height + 0.6f), Loc.Text(e.Text), e.Style, speed / Pace);
+                    if (units.TryGetValue(e.UnitId, out var shown)) Float(e, shown);
                     break;
                 case BattleEventKind.Died:
                     if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
@@ -407,6 +407,24 @@ namespace VampireSpawn.Game
             else BattleFx.MeleeHit(body);
             if (att.Bane > 0 && def.IsUndead) BattleFx.SilverHit(body);
             if (e.Value >= BattleCamera.BigDamage) BattleFx.Wound(body, def.Role == Role.Minion);
+        }
+
+        // docs/art/ui-style.md 8-8: what each popup says, in which colour and size.
+        void Float(BattleEvent e, UnitView at)
+        {
+            var ally = models.TryGetValue(e.UnitId, out var m) && m.Side == Side.Ally;
+            var n = e.Text.Args.Length > 0 && e.Text.Args[0] is int v ? v : 0;
+            var big = e.PopupKind == PopupKind.Damage && n >= BattleCamera.BigDamage;
+            var (text, color, size, number) = e.PopupKind switch
+            {
+                PopupKind.Damage => ("\u2212" + n, ally ? Screens.Ui.Blood : Screens.Ui.Bone, big ? 96f : 72f, true),
+                PopupKind.Heal or PopupKind.Feed => ("+" + n, Screens.Ui.Sun, 64f, true),
+                PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f, false),
+                PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f, false),
+                PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f, false),
+                _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f, false),
+            };
+            Popup.Spawn(e.UnitId, at.transform.position + Vector3.up * (at.Height + 0.6f), text, color, size, number, big, speed);
         }
 
         static Vector3 Body(UnitView v) => v.transform.position + Vector3.up * (v.Height * 0.6f);

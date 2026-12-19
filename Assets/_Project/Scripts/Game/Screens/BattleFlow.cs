@@ -75,6 +75,7 @@ namespace VampireSpawn.Game.Screens
             var root = doc.rootVisualElement;
             banner = root.Q<Label>("banner");
             hudRoot = root.Q("hud");
+            Popup.Layer = root.Q("floaters");
             overRoot = root.Q("over");
             hud = new BattleHud(View.board.art, root.Q<Label>("tip"));
             detail = new UnitDetail(transform, View.board.art);

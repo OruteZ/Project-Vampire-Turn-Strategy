@@ -385,6 +385,19 @@ namespace VampireSpawn.Game.Screens
             return fonts[chain] = found[0];
         }
 
+        // ui-style.md 8-8: one bundled Hahmlet weight, falling back to the language's display chain for missing glyphs.
+        public static FontDefinition Weight(string file)
+        {
+            if (!fonts.TryGetValue(file, out var f) || f == null)
+            {
+                f = Resolve(file);
+                var chain = OsFont("font.display");
+                if (f != null && chain != null) f.fallbackFontAssetTable = new List<FontAsset> { chain };
+                fonts[file] = f;
+            }
+            return FontDefinition.FromSDFFont(f ?? OsFont("font.display"));
+        }
+
         static FontAsset Resolve(string name)
         {
             var bundled = Resources.Load<Font>("Fonts/" + name);

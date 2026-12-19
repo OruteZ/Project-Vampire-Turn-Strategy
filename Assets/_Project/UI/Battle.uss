@@ -9,6 +9,10 @@
 .banner { position: absolute; left: 0; right: 0; top: 220px; height: 48px; font-size: 29px; -unity-font-style: bold; -unity-text-align: upper-center; -unity-text-outline-width: 2px; display: none; }
 .banner.shown { display: flex; }
 
+/* ui-style.md 8-8: popped numbers and words; BattleView sets size and colour, Popup the place and motion. */
+.floater { position: absolute; translate: -50% -100%; transform-origin: 50% 100%; -unity-text-align: lower-center; white-space: nowrap;
+    -unity-text-outline-width: 4px; -unity-text-outline-color: #12131a; text-shadow: 0 4px 0 rgba(18, 19, 26, 0.6); }
+
 .vignette { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 
 .row { flex-direction: row; align-items: center; }

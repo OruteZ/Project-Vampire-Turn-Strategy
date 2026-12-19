@@ -6,6 +6,7 @@
             <ui:Label name="banner" class="banner display outline" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="hud" class="layer" picking-mode="Ignore" />
+        <ui:VisualElement name="floaters" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="over" class="layer over" picking-mode="Ignore" />
         <ui:Label name="tip" class="tip" picking-mode="Ignore" />
     </ui:VisualElement>
