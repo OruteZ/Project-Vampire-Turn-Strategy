@@ -2632,8 +2632,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100538560512
     m_Localized: Bonfire hexes, their neighbours, sunlit hexes. Allies cut down here
-      do not rise and are marked last. While every ally stands in light, no one is
-      marked.
+      do not rise and are marked last.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100538560513
