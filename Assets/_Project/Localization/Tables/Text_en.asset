@@ -1088,10 +1088,10 @@ MonoBehaviour:
   - m_Id: 9846568841279
     m_Localized: Sleeps in its coffin until the Moon reaches {0}. Cannot be attacked
       while asleep. Once awake it moves and attacks normally. At Moon {1} it marks
-      the nearest unlit ally in place of its attack, and on the next enemy turn devours
-      it wherever it stands (instant kill, restores {2} HP, any excess raises its
-      max HP). If the prey is already dead, the drain fails and it rests that turn.
-      Either way, the moon sets.
+      the nearest unlit ally in place of its attack (no one while every ally is lit),
+      and on the next enemy turn devours it wherever it stands (instant kill, restores
+      {2} HP, any excess raises its max HP). If the prey is already dead, the drain
+      fails and it rests that turn. Either way, the moon sets.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1751,7 +1751,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1626683207380996
-    m_Localized: 'Guard {0}: moves once an ally comes within {0} or it is hit'
+    m_Localized: 'Guard {0}: moves once it sees an ally within {0} or is hit. Walls
+      block its view'
     m_Metadata:
       m_Items: []
   - m_Id: 1626683207380997
@@ -2411,9 +2412,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896192
-    m_Localized: Marked as prey only when no ally stands out of the light. If it
-      falls to an attack here it leaves no body and does not rise. A drain leaves
-      a body even here.
+    m_Localized: Marked as prey last, and no one is marked while every ally stands
+      in light. If it falls to an attack here it leaves no body and does not rise.
+      A drain leaves a body even here.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896193
@@ -2497,9 +2498,9 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301477896210
     m_Localized: At Moon <b>{0}</b> it marks the nearest unlit ally in place of its
-      attack, and next enemy phase drains it <b>wherever it stands</b>, restoring
-      <b>{1}</b> HP; any excess raises its max HP. If the prey dies first, it rests
-      that phase.
+      attack (if every ally is lit, it attacks instead), and next enemy phase drains
+      it <b>wherever it stands</b>, restoring <b>{1}</b> HP; any excess raises its
+      max HP. If the prey dies first, it rests that phase.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2601,7 +2602,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100534366216
     m_Localized: At Moon {0} the vampire, in place of its attack, marks the nearest
-      ally out of the light; a lit ally only when no one else is left. The mark holds.
+      ally out of the light. If every ally stands in light, it marks no one and attacks
+      as usual. The mark holds.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366217
@@ -2630,7 +2632,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100538560512
     m_Localized: Bonfire hexes, their neighbours, sunlit hexes. Allies cut down here
-      do not rise and are marked last.
+      do not rise and are marked last. While every ally stands in light, no one is
+      marked.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100538560513
