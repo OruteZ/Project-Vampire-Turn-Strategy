@@ -4235,6 +4235,19 @@ MonoBehaviour:
     m_Localized: Cancel Ally Strike
     m_Metadata:
       m_Items: []
+  - m_Id: 15608015864262656
+    m_Localized: "Watched \xB7 marked when the moon is full"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15608015918788608
+    m_Localized: Watched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15608015918788609
+    m_Localized: The vampire marks this ally when the moon is full. May change if
+      other enemies move first.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

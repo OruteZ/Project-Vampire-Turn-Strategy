@@ -3663,6 +3663,18 @@ MonoBehaviour:
     m_Key: hud.cancelStrike
     m_Metadata:
       m_Items: []
+  - m_Id: 15608015864262656
+    m_Key: hud.warn.gaze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15608015918788608
+    m_Key: rules.term.gaze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15608015918788609
+    m_Key: rules.term.gaze.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
