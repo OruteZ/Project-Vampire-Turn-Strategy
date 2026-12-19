@@ -2,10 +2,12 @@
     <Style src="Theme.uss" />
     <Style src="Battle.uss" />
     <ui:VisualElement name="battle" class="battle" picking-mode="Ignore">
-        <ui:VisualElement name="board-area" class="board-area" picking-mode="Ignore">
-            <ui:Label name="banner" class="banner display outline" picking-mode="Ignore" />
-        </ui:VisualElement>
+        <ui:VisualElement name="board-area" class="board-area" picking-mode="Ignore" />
         <ui:VisualElement name="hud" class="layer" picking-mode="Ignore" />
+        <ui:VisualElement name="banner" class="turn-band" picking-mode="Ignore">
+            <ui:Label name="banner-old" class="turn-band-text" picking-mode="Ignore" />
+            <ui:Label name="banner-text" class="turn-band-text" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="floaters" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="over" class="layer over" picking-mode="Ignore" />
         <ui:Label name="tip" class="tip" picking-mode="Ignore" />

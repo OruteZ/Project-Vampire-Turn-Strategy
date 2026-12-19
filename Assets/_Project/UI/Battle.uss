@@ -5,9 +5,10 @@
 
 /* ui-style.md 1-3: the HUD keeps off a 360/150/360/190 px margin around the board (BattleFlow frames the board into it). */
 .board-area { position: absolute; left: 360px; top: 150px; right: 360px; bottom: 190px; }
-/* #150 C3: below the moon count and its state line, which end near 350 on the panel (the board area starts at 150). */
-.banner { position: absolute; left: 0; right: 0; top: 220px; height: 48px; font-size: 29px; -unity-font-style: bold; -unity-text-align: upper-center; -unity-text-outline-width: 2px; display: none; }
-.banner.shown { display: flex; }
+/* battle-hud.md 4-1: 12 below the moon state line's lowest end (332); TurnBand draws the stroke and moves the words. */
+.turn-band { position: absolute; left: 0; right: 0; top: 345px; height: 180px; display: none; }
+.turn-band-text { position: absolute; left: 0; top: 0; right: 0; bottom: 0; font-size: 72px; color: #ebe3d2; -unity-text-align: middle-center; white-space: nowrap;
+    -unity-text-outline-width: 3px; -unity-text-outline-color: #12131a; }
 
 /* ui-style.md 8-8: popped numbers and words; BattleView sets size and colour, Popup the place and motion. */
 .floater { position: absolute; translate: -50% -100%; transform-origin: 50% 100%; -unity-text-align: lower-center; white-space: nowrap;

@@ -14,8 +14,6 @@ namespace VampireSpawn.Game.Screens
         [Tooltip("게임이 쓰는 데이터. 비었거나 문제가 있으면 콘솔에 오류가 뜬다")] public GameDataAsset data;
         public Camera viewCamera;
 
-        // Prototype timer: phase banner 1300 ms.
-        const float BannerSeconds = 1.3f;
 
         public bool OverShown => overRoot != null && overRoot.ClassListContains("shown");
 
@@ -27,7 +25,6 @@ namespace VampireSpawn.Game.Screens
         bool swept;
         Pages sweptWindow;
         Moment sweptLine;
-        float bannerUntil;
         Ask asking;
         int askSlot;
         readonly SlotPicker slots = new SlotPicker();
@@ -43,7 +40,7 @@ namespace VampireSpawn.Game.Screens
         UnitDetail detail;
         int? hoverId, hoverCorpse;
         Hex? hoverArrival, hoverTile;
-        Label banner;
+        TurnBand banner;
         BattleActions actions;
         readonly KeyEdges keys = new KeyEdges();
         List<string> cards = new List<string>();
@@ -73,7 +70,7 @@ namespace VampireSpawn.Game.Screens
             Sound.Use(View.board.art.sound);
             doc = ToolkitKit.Document(transform, "Battle (UI Toolkit)", ToolkitKit.Zoomed(View.board.art.panel, HudZoom), View.board.art.battleDocument);
             var root = doc.rootVisualElement;
-            banner = root.Q<Label>("banner");
+            banner = new TurnBand(root.Q("banner"));
             hudRoot = root.Q("hud");
             Popup.Layer = root.Q("floaters");
             overRoot = root.Q("over");
@@ -164,7 +161,7 @@ namespace VampireSpawn.Game.Screens
             hoverId = hoverCorpse = null;
             hoverArrival = hoverTile = null;
             over = null;
-            banner.RemoveFromClassList("shown");
+            banner.Hide();
             hudRoot.Clear();
             overRoot.Clear();
             overRoot.RemoveFromClassList("shown");
@@ -327,7 +324,7 @@ namespace VampireSpawn.Game.Screens
 
         // tutorial.md 1-3: the screen is the player's and nothing plays.
         bool Quiet => !View.IsBusy && !View.Staging && !enemyPlaying && !finished && !OverShown && !CardOpen && !rulesOpen && !menuOpen && !settingsOpen
-            && !slots.Open && asking == Ask.None && !UnitDetail.IsOpen && !banner.ClassListContains("shown") && !input.Dragging
+            && !slots.Open && asking == Ask.None && !UnitDetail.IsOpen && !banner.Shown && !input.Dragging
             && Session.Battle.Phase is Phase.Deploy or Phase.Player;
 
         // Runs with the guide off too, so an ended turn still marks the end guide seen (tutorial.md 2).
@@ -538,16 +535,13 @@ namespace VampireSpawn.Game.Screens
             if (e.Kind != BattleEventKind.Banner || banner == null) return;
             // The model has already left the full-moon turn while it plays back, so the banner is the only cue (ui-style.md 7-2).
             if (e.BannerKind == BannerKind.FullMoon) { fullMoon = true; RenderBattle(); }
-            banner.text = Loc.Text(e.Text);
-            banner.style.color = e.BannerKind != BannerKind.PlayerTurn ? Ui.Blood : Ui.Steel;
-            banner.AddToClassList("shown");
-            bannerUntil = Time.unscaledTime + BannerSeconds;
+            banner.Show(e.BannerKind, Loc.Text(e.Text));
         }
 
         void Update()
         {
             if (Session == null) return;
-            if (banner != null && banner.ClassListContains("shown") && Time.unscaledTime > bannerUntil) banner.RemoveFromClassList("shown");
+            banner?.Tick();
             if (Screen.width != fittedSize.x || Screen.height != fittedSize.y) FitCameraRect();
             var quiet = Quiet;
             // Banners and camera staging end on a timer, not on a battle change.
@@ -684,6 +678,90 @@ namespace VampireSpawn.Game.Screens
             if (over.Won && !demo) CampaignStore.Save(Campaign);
             hud.Over(overRoot, over, actions);
             overRoot.AddToClassList("shown");
+        }
+    }
+
+    // battle-hud.md 4-1: the turn band, the result window's brush stroke made small and short, on the HUD's zoomed panel.
+    sealed class TurnBand
+    {
+        // The prototype's 1300 ms phase banner.
+        const float Life = 1.3f, W = 1600f, H = 180f, Wipe = 0.18f, Slide = 40f, Drift = 12f, Swap = 0.1f;
+
+        struct Shot { public Label Text; public Color Fill; public float Dir, T0; }
+
+        readonly VisualElement band;
+        Shot cur, old;
+        float swapAt = -99f;
+
+        public TurnBand(VisualElement band)
+        {
+            this.band = band;
+            cur = new Shot { Text = band.Q<Label>("banner-text"), T0 = -99f };
+            old = new Shot { Text = band.Q<Label>("banner-old"), T0 = -99f };
+            band.generateVisualContent += Draw;
+        }
+
+        public bool Shown => Time.unscaledTime - cur.T0 < Life;
+
+        public void Show(BannerKind kind, string text)
+        {
+            var now = Time.unscaledTime;
+            if (Shown) { (old, cur) = (cur, old); swapAt = now; }
+            var ally = kind is BannerKind.PlayerTurn or BannerKind.Reinforce;
+            cur.Fill = Ui.Alpha(ally ? Ui.SteelDim : kind == BannerKind.FullMoon ? Ui.MoonBlood : Ui.BloodDim, 0.92f);
+            cur.Dir = ally ? 1f : -1f;
+            cur.T0 = now;
+            cur.Text.text = text;
+            var font = ToolkitKit.Weight("Hahmlet-ExtraBold");
+            cur.Text.style.unityFontDefinition = old.Text.style.unityFontDefinition = font;
+            band.style.display = DisplayStyle.Flex;
+            Tick();
+        }
+
+        public void Hide() { cur.T0 = old.T0 = swapAt = -99f; band.style.display = DisplayStyle.None; }
+
+        public void Tick()
+        {
+            if (cur.T0 < 0f) return;
+            if (!Shown) { Hide(); return; }
+            Pose(cur, 1f);
+            Pose(old, OldK);
+            band.MarkDirtyRepaint();
+        }
+
+        float OldK => 1f - Mathf.Clamp01((Time.unscaledTime - swapAt) / Swap);
+
+        static float Out(float t) => 1f - Mathf.Clamp01((t - 1f) / 0.3f);
+
+        static float Flow(Shot s, float t) => s.Dir * Drift * Mathf.Clamp01((t - Wipe) / (1f - Wipe));
+
+        static void Pose(Shot s, float k)
+        {
+            var t = Time.unscaledTime - s.T0;
+            var w = Mathf.Clamp01(t / Wipe);
+            var x = Flow(s, t) - s.Dir * Slide * (1f - w) * (1f - w);
+            s.Text.style.translate = new Translate(x, 0f);
+            s.Text.style.scale = new Scale(Vector3.one * (t < Wipe ? 1f : Mathf.Lerp(1.08f, 1f, (t - Wipe) / 0.1f)));
+            s.Text.style.opacity = k * Mathf.Min(w, Out(t));
+        }
+
+        void Draw(MeshGenerationContext ctx)
+        {
+            var c = ctx.visualElement.contentRect.center;
+            if (OldK > 0f) Stroke(ctx.painter2D, c, old, OldK);
+            Stroke(ctx.painter2D, c, cur, 1f);
+        }
+
+        static void Stroke(Painter2D p, Vector2 c, Shot s, float k)
+        {
+            var t = Time.unscaledTime - s.T0;
+            if (t < 0f || t >= Life) return;
+            var a = k * Out(t);
+            var at = c + new Vector2(Flow(s, t), 0f);
+            var h = H * Mathf.Lerp(1f, 0.4f, Mathf.Clamp01((t - 1f) / 0.3f));
+            BattleHud.Brush(p, at, W, h, t / Wipe, s.Dir, Ui.Alpha(s.Fill, s.Fill.a * a), Ui.Alpha(Ui.Ink, 0.35f * a));
+            var flash = 0.5f * (1f - (t - Wipe) / 0.2f);
+            if (t >= Wipe && flash > 0f) BattleHud.Brush(p, at, W, h, 1f, s.Dir, new Color(1f, 1f, 1f, flash * a), default);
         }
     }
 }

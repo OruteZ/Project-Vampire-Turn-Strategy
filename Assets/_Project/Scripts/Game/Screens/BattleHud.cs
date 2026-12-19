@@ -1405,45 +1405,7 @@ namespace VampireSpawn.Game.Screens
             var W = r.width * 0.82f;
             const float H = 200f;
             if (!won) Smoke(p, c, W, t - 0.12f);
-            var wipe = Mathf.Clamp01((t - 0.06f) / 0.18f);
-            if (wipe > 0f)
-            {
-                wipe = 1f - (1f - wipe) * (1f - wipe);
-                float X(float u) => c.x - W / 2f + W * u;
-                float Mid(float u) => c.y + (0.5f - u) * 30f;
-                float Half(float u) => H / 2f * Mathf.Pow(Mathf.Sin(Mathf.PI * u), 0.7f);
-                const int N = 60;
-                p.fillColor = won ? Ui.BloodDim : Ui.Alpha(Ui.Ink, 0.92f);
-                p.BeginPath();
-                for (var i = 0; i <= N; i++)
-                {
-                    var u = wipe * i / N;
-                    var top = new Vector2(X(u), Mid(u) - Half(u) + 14f * Mathf.Sin(u * 37f) + 9f * Mathf.Sin(u * 91f + 1.3f));
-                    if (i == 0) p.MoveTo(top); else p.LineTo(top);
-                }
-                for (var i = N; i >= 0; i--)
-                {
-                    var u = wipe * i / N;
-                    p.LineTo(new Vector2(X(u), Mid(u) + Half(u) + 12f * Mathf.Sin(u * 43f + 0.7f) + 8f * Mathf.Sin(u * 107f)));
-                }
-                p.ClosePath();
-                p.Fill();
-                p.fillColor = Ui.Alpha(Ui.Ink, 0.35f);
-                for (var k = 0; k < 6; k++)
-                {
-                    var from = 0.04f + 0.07f * ((k * 3) % 5);
-                    var to = Mathf.Min(wipe, 0.62f + 0.06f * ((k * 2) % 6));
-                    if (to <= from) continue;
-                    var dy = (k - 2.5f) * H * 0.13f;
-                    p.BeginPath();
-                    p.MoveTo(new Vector2(X(from), Mid(from) + dy));
-                    p.LineTo(new Vector2(X(to), Mid(to) + dy));
-                    p.LineTo(new Vector2(X(to), Mid(to) + dy + 3f));
-                    p.LineTo(new Vector2(X(from), Mid(from) + dy + 3f));
-                    p.ClosePath();
-                    p.Fill();
-                }
-            }
+            Brush(p, c, W, H, (t - 0.06f) / 0.18f, 1f, won ? Ui.BloodDim : Ui.Alpha(Ui.Ink, 0.92f), Ui.Alpha(Ui.Ink, 0.35f));
             var te = t - 0.12f;
             if (!won || te <= 0f || te >= 0.9f) return;
             for (var i = 0; i < 36; i++)
@@ -1458,6 +1420,50 @@ namespace VampireSpawn.Game.Screens
                 p.LineTo(at + new Vector2(size * 0.6f, 0f));
                 p.LineTo(at + new Vector2(0f, size));
                 p.LineTo(at + new Vector2(-size * 0.6f, 0f));
+                p.ClosePath();
+                p.Fill();
+            }
+        }
+
+        // The brush stroke of 5-1 and 4-1: rough top and bottom edges, thin ends, a few grain lines; wiped in along dir (1 left to right, -1 back).
+        public static void Brush(Painter2D p, Vector2 c, float W, float H, float progress, float dir, Color fill, Color grain)
+        {
+            var wipe = Mathf.Clamp01(progress);
+            if (wipe <= 0f) return;
+            wipe = 1f - (1f - wipe) * (1f - wipe);
+            var n = H / 200f;
+            float X(float u) => c.x - dir * W / 2f + dir * W * u;
+            float Mid(float u) => c.y + (0.5f - u) * 30f * n;
+            float Half(float u) => H / 2f * Mathf.Pow(Mathf.Sin(Mathf.PI * u), 0.7f);
+            const int N = 60;
+            p.fillColor = fill;
+            p.BeginPath();
+            for (var i = 0; i <= N; i++)
+            {
+                var u = wipe * i / N;
+                var top = new Vector2(X(u), Mid(u) - Half(u) + n * (14f * Mathf.Sin(u * 37f) + 9f * Mathf.Sin(u * 91f + 1.3f)));
+                if (i == 0) p.MoveTo(top); else p.LineTo(top);
+            }
+            for (var i = N; i >= 0; i--)
+            {
+                var u = wipe * i / N;
+                p.LineTo(new Vector2(X(u), Mid(u) + Half(u) + n * (12f * Mathf.Sin(u * 43f + 0.7f) + 8f * Mathf.Sin(u * 107f))));
+            }
+            p.ClosePath();
+            p.Fill();
+            if (grain.a <= 0f) return;
+            p.fillColor = grain;
+            for (var k = 0; k < 6; k++)
+            {
+                var from = 0.04f + 0.07f * ((k * 3) % 5);
+                var to = Mathf.Min(wipe, 0.62f + 0.06f * ((k * 2) % 6));
+                if (to <= from) continue;
+                var dy = (k - 2.5f) * H * 0.13f;
+                p.BeginPath();
+                p.MoveTo(new Vector2(X(from), Mid(from) + dy));
+                p.LineTo(new Vector2(X(to), Mid(to) + dy));
+                p.LineTo(new Vector2(X(to), Mid(to) + dy + 3f * n));
+                p.LineTo(new Vector2(X(from), Mid(from) + dy + 3f * n));
                 p.ClosePath();
                 p.Fill();
             }
