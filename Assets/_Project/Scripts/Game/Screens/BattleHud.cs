@@ -643,6 +643,7 @@ namespace VampireSpawn.Game.Screens
                 chip.name = "Wave " + w.Key;
                 if (w.When == WaveWhen.Reach) Icon(chip, Kit.Icon.Star, Ui.Candle);
                 else L(chip, w.When == WaveWhen.Kills ? w.Done + "/" + w.Need : w.Left.ToString(), cond ? "wave-chip-num cond" : "wave-chip-num");
+                if (w.Every > 0) Icon(chip, Kit.Icon.Loop, Ui.Bone, "icon wave-loop");
                 L(chip, "×" + w.Who.Count, "wave-chip-count");
                 Tip(chip, BattleScreen.WaveTip(w), 200);
                 var key = w.Key;
@@ -660,10 +661,10 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 8-7: when each reinforcement, shut door and unopened ally zone comes, on its cell. Under the unit heads.
         void WaveBadges(VisualElement layer, Battle b, HudState st)
         {
-            var hot = st.HoverArrival is Placement hp ? BattleScreen.When(b, hp.Wave, hp.Arrive).Key : null;
+            var hot = st.HoverArrival is Placement hp ? BattleScreen.When(b, hp).Key : null;
             foreach (var cell in b.Pending.GroupBy(p => new Hex(p.Col, p.Row)))
             {
-                var ws = cell.Select(p => BattleScreen.When(b, p.Wave, p.Arrive)).GroupBy(w => w.Key).Select(g => g.First()).OrderBy(w => w.Order).ToList();
+                var ws = cell.Select(p => BattleScreen.When(b, p)).GroupBy(w => w.Key).Select(g => g.First()).OrderBy(w => w.Order).ToList();
                 var e = WaveBadge(layer, cell.Key, Kit.Icon.Skulls, ws[0], false, ws[0].Key == hot);
                 if (ws.Count < 2) continue;
                 var next = ws[1].When == WaveWhen.Turn || ws[1].When == WaveWhen.Soon ? L(e, "·" + ws[1].Left, "wave-next")
@@ -698,6 +699,7 @@ namespace VampireSpawn.Game.Screens
             if (w.When == WaveWhen.Reach) Icon(e, Kit.Icon.Star, Ui.Candle, "icon wave-star");
             else if (w.When == WaveWhen.Kills) L(e, w.Done + "/" + w.Need, "wave-num frac");
             else if (!ally || !soon) L(e, w.Left.ToString(), "wave-num");
+            if (w.Every > 0) Icon(e, Kit.Icon.Loop, Ui.Bone, "icon wave-loop");
             for (var i = 1; i < e.childCount; i++) e[i].style.marginLeft = 8f;
             if (soon && !ally) e.schedule.Execute(() => e.style.backgroundColor = Fx.Bright(Ui.Blood, Fx.PulseK())).Every(16);
             tiles.Add((e, at));
@@ -1056,7 +1058,7 @@ namespace VampireSpawn.Game.Screens
             var col = E(p, "unit-body col");
             var head = E(col, "unit-head row");
             L(head, Loc.Text(m.Name), "unit-name display");
-            L(head, BattleScreen.WhenText(BattleScreen.When(b, a.Wave, a.Arrive)), "unit-tag");
+            L(head, BattleScreen.WhenText(BattleScreen.When(b, a)), "unit-tag");
             StatRows(col, Ui.Blood, m.Hp.ToString(), m.Mov.ToString(), m.Atk.ToString(), m.Def, m.Rng);
             L(col, Loc.Text(m.Note), "warn", Ui.Blood);
         }

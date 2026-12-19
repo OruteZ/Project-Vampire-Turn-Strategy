@@ -5,7 +5,7 @@ namespace VampireSpawn.Core
 {
     public enum Tier { Peasant, Regular, Knight, Hunter }
     public enum Ability { None, Pike, Cleave, Charge, Formation, Ward, Rite, Twice, Bury, Mend, Splash, Trap, Barbs, Satchel, Taunt,
-        ShieldWall, BigShield, Pierce, Behead, Brand, Lamp, LampTwo, Wick, Mound, Pin, Offering, Kin, Spite }
+        ShieldWall, BigShield, Pierce, Behead, Brand, Lamp, LampTwo, Wick, Mound, Pin, Offering, Kin, Spite, Lantern }
     public enum BonusType { Turns, NoEat, AllMinions, Losses }
     // What wins a battle (docs/dev/battle-goals.md).
     public enum Goal { Boss, Defense, Escort }
@@ -143,11 +143,14 @@ namespace VampireSpawn.Core
         public readonly int Alert;
         // Guards sharing a group wake together (docs/systems/triggers.md 2-5); null = none.
         public readonly string Group;
+        // A burrow comes again every this many enemy phases from Arrive on (docs/systems/waves.md 8); 0 = once.
+        public readonly int Every;
 
-        public Placement(string kind, int col, int row, int arrive = 0, string wave = null, Stance stance = Stance.Charge, int alert = 0, string group = null)
+        public Placement(string kind, int col, int row, int arrive = 0, string wave = null, Stance stance = Stance.Charge, int alert = 0, string group = null, int every = 0)
         {
             Kind = kind; Col = col; Row = row; Arrive = arrive; Wave = string.IsNullOrEmpty(wave) ? null : wave; Stance = stance; Alert = alert;
             Group = string.IsNullOrEmpty(group) ? null : group;
+            Every = every;
         }
 
         public bool Reinforcement => Arrive > 0 || Wave != null;
@@ -236,7 +239,8 @@ namespace VampireSpawn.Core
             Looks = looks ?? Array.Empty<string>();
         }
 
-        public Placement[] Minions => Enemies.Where(e => e.Kind != EnemyType.Vampire && e.Kind != EnemyType.Corpse).ToArray();
+        // docs/systems/waves.md 11: a burrow's endless minions are not counted.
+        public Placement[] Minions => Enemies.Where(e => e.Kind != EnemyType.Vampire && e.Kind != EnemyType.Corpse && e.Every == 0).ToArray();
 
         public Message Objective => Goal switch
         {

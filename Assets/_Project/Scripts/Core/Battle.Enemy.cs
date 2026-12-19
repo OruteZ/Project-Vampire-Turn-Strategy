@@ -15,6 +15,15 @@ namespace VampireSpawn.Core
             return v != null && !v.Asleep && (EatTarget.HasValue || Moon >= Rules.MoonMax);
         }
 
+        // docs/systems/waves.md 8-9: minions a burrow is due to send and has not placed yet; they pile up while it is blocked.
+        readonly List<Placement> owed = new List<Placement>();
+        // docs/systems/spawn.md 7: allies that fell to the undead and rose this enemy phase; they act last, in this order.
+        readonly List<Unit> risen = new List<Unit>();
+
+        // docs/systems/waves.md 10: the enemy phase a burrow's next minion comes on; one it still owes comes on this one.
+        public int NextArrival(Placement p) => p.Every <= 0 || Turn <= p.Arrive ? p.Arrive
+            : owed.Contains(p) ? Turn : p.Arrive + (Turn - p.Arrive + p.Every - 1) / p.Every * p.Every;
+
         // docs/systems/waves.md 2-3: due reinforcements appear before anyone acts and wait one phase.
         void Arrive()
         {
@@ -28,16 +37,22 @@ namespace VampireSpawn.Core
                     Emit(BattleEvent.Opened(h));
                 }
             }
-            foreach (var p in pending.Where(p => p.Wave != null ? fired.Contains(p.Wave) : p.Arrive <= Turn).ToList())
+            // A burrow stays in pending for the whole battle (waves.md 10).
+            owed.AddRange(pending.Where(p => p.Every > 0 && Turn >= p.Arrive && (Turn - p.Arrive) % p.Every == 0));
+            foreach (var p in pending.ToList())
             {
-                var at = ArrivalHex(new Hex(p.Col, p.Row));
-                if (at == null) continue;
-                pending.Remove(p);
-                var e = Placed(p, at.Value);
-                e.JustArrived = true;
-                units.Add(e);
-                Emit(BattleEvent.Arrived(e.Id, at.Value));
-                Say(new Message("log.arrive", e.Name), "k");
+                var due = p.Every > 0 ? owed.Count(o => o.Equals(p)) : (p.Wave != null ? fired.Contains(p.Wave) : p.Arrive <= Turn) ? 1 : 0;
+                for (; due > 0; due--)
+                {
+                    var at = ArrivalHex(new Hex(p.Col, p.Row));
+                    if (at == null) break;
+                    if (p.Every > 0) owed.Remove(p); else pending.Remove(p);
+                    var e = Placed(p, at.Value);
+                    e.JustArrived = true;
+                    units.Add(e);
+                    Emit(BattleEvent.Arrived(e.Id, at.Value));
+                    Say(new Message("log.arrive", e.Name), "k");
+                }
             }
         }
 
@@ -54,6 +69,7 @@ namespace VampireSpawn.Core
             Phase = Phase.Enemy;
             Say(new Message("log.enemyTurn", Turn), "t");
             Emit(BattleEvent.Banner(BannerKind.EnemyTurn, new Message("banner.enemyTurn", Turn)));
+            risen.Clear();
             Arrive();
             foreach (var c in corpses.ToList()) Rise(c);
 
@@ -76,13 +92,20 @@ namespace VampireSpawn.Core
 
             foreach (var kind in ActingOrder)
             {
-                foreach (var e in units.Where(x => x.Role == kind).ToList())
+                foreach (var e in units.Where(x => x.Role == kind && !risen.Contains(x)).ToList())
                 {
                     if (!units.Contains(e) || !CanAct(e)) continue;
                     if (kind == Role.Vampire && full) continue;
                     MeleeAct(e);
                     if (CheckEnd()) return;
                 }
+            }
+            // A spawn that kills here adds to risen, so a chain runs on within this phase.
+            for (var i = 0; i < risen.Count; i++)
+            {
+                if (!units.Contains(risen[i])) continue;
+                MeleeAct(risen[i]);
+                if (CheckEnd()) return;
             }
 
             foreach (var u in units)
@@ -98,7 +121,14 @@ namespace VampireSpawn.Core
             OpenReinforcements();
         }
 
-        void Rise(Corpse c)
+        // docs/systems/spawn.md 7: an ally the undead fell rises where it fell, with no body in between.
+        void RiseNow(Unit dead) => risen.Add(Rise(new Corpse
+        {
+            Id = dead.Id, Pos = dead.Pos, Name = dead.Name, Type = dead.Type, Glyph = dead.Glyph, MaxHp = dead.MaxHp, Atk = dead.Atk, Def = dead.Def, Mov = dead.Mov,
+        }));
+
+        // The view finds the fallen model at the same hex when c.Id is not a corpse it shows.
+        Unit Rise(Corpse c)
         {
             corpses.Remove(c);
             var spawn = new Unit
@@ -111,9 +141,10 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.Rose(spawn.Id, c.Id, spawn.Pos));
             Stats.Risen++;
             Say(new Message("log.rose", c.Name), "s");
+            return spawn;
         }
 
-        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit and warded ones last, none when all stand lit.
+        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit and warded ones last, none when all stand lit (a lamplighter's own light aside).
         bool MarkPrey(Unit e)
         {
             if (e.Role != Role.Vampire || EatTarget.HasValue || Moon < Rules.MoonMax) return false;
@@ -125,7 +156,7 @@ namespace VampireSpawn.Core
             return true;
         }
 
-        Unit Prey(Hex from) => Targets.All(u => Board.Lit(u.Pos)) ? null : Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
+        Unit Prey(Hex from) => Targets.All(u => Board.Lit(u.Pos, carried: false)) ? null : Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
             .ThenBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))).FirstOrDefault();
 
         // docs/ui/battle-hud.md 3-7 11: who the vampire would mark next enemy phase, on this board with it moving alone.
@@ -163,6 +194,7 @@ namespace VampireSpawn.Core
                     Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
                 }
                 Spite(t, v);
+                if (t.Role == Role.Ally) RiseNow(t);
             }
             Moon = 0;
             EatTarget = null;

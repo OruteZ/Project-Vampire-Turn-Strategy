@@ -203,7 +203,7 @@ namespace VampireSpawn.Core
         {
             Stage = stage;
             Kinds = (kinds ?? GameData.Current.Roster(stage, 0)).ToArray();
-            Board = new Board(stage.Map);
+            Board = new Board(stage.Map) { Bearers = () => Allies.Where(u => u.Has(Ability.Lantern)).Select(u => u.Pos) };
             upgrades = new HashSet<string>(ownedUpgrades ?? Array.Empty<string>());
             foreach (var id in upgrades)
                 if (GameData.Upgrades.All(u => u.Id != id)) throw new ArgumentException("unknown upgrade " + id);
@@ -241,7 +241,8 @@ namespace VampireSpawn.Core
         public Corpse CorpseAt(Hex h) => corpses.FirstOrDefault(c => c.Pos == h);
         public Unit Find(int id) => units.FirstOrDefault(u => u.Id == id);
         public int Used(Func<UnitType, int> cost) => Allies.Sum(u => cost(GameData.Type(u.Type)));
-        public bool BonusMet => Stage.Bonus.IsMet(Turn, Stats.Drained, units.Any(u => u.Role == Role.Minion) || pending.Count > 0, Stats.Lost);
+        // docs/systems/waves.md 11: minions a burrow has yet to send do not count.
+        public bool BonusMet => Stage.Bonus.IsMet(Turn, Stats.Drained, units.Any(u => u.Role == Role.Minion) || pending.Any(p => p.Every == 0), Stats.Lost);
 
         public Occupant OccupantAt(Hex h)
         {
@@ -601,9 +602,9 @@ namespace VampireSpawn.Core
 
         public bool CanLamp(Unit u, Hex h) => FreeNext(u, h) && u.Has(Ability.Lamp) && LampsLeft(u) > 0;
 
-        // Not on a defended hex or destination (it would win a defence by itself), nor on a light source.
+        // Not on a defended hex or destination (it would win a defence by itself), nor on a light source or a brazier or tower it would bury.
         public bool CanMound(Unit u, Hex h) => FreeNext(u, h) && u.Has(Ability.Mound) && MoundsLeft(u) > 0
-            && Board.At(h) != Terrain.Torch && Board.At(h) != Terrain.Sun && !Stage.Spots.Contains(h);
+            && Board.At(h) is not (Terrain.Torch or Terrain.Sun or Terrain.Brazier or Terrain.Tower) && !Stage.Spots.Contains(h);
 
         public CommandResult SetLamp(int id, Hex at)
         {
@@ -850,6 +851,8 @@ namespace VampireSpawn.Core
 
         void Kill(Unit u, Unit killer, DeathCause cause)
         {
+            // Taken while u still stands: a lamplighter is struck in its own light (units.md 3-2 등불 든 이).
+            var lit = Board.Lit(u.Pos);
             units.Remove(u);
             Moon = Math.Min(Rules.MoonMax, Moon + 1);
             Emit(BattleEvent.Died(u.Id, u.Pos));
@@ -877,15 +880,9 @@ namespace VampireSpawn.Core
             Stats.Lost++;
             if (cause == DeathCause.Blow) Spite(u, killer);
             if (!killer.IsUndead) { Say(new Message("log.diedToMinion", u.Name), "sys"); return; }
-            if (Board.Lit(u.Pos) && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
-            var corpse = new Corpse
-            {
-                Id = nextId++, Pos = u.Pos, Name = u.Name, Type = u.Type, Glyph = u.Glyph,
-                MaxHp = u.MaxHp, Atk = u.Atk, Def = u.Def, Mov = u.Mov,
-            };
-            corpses.Add(corpse);
-            Emit(BattleEvent.CorpseLeft(corpse.Id, corpse.Pos));
-            Say(new Message("log.willRise", u.Name), "s");
+            if (lit && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
+            // A drained ally rises once the vampire has fed and the spite has flown (FullMoonAct).
+            if (cause != DeathCause.Drain) RiseNow(u);
         }
 
         // The one place a battle is won or lost (docs/dev/battle-goals.md). Null while it goes on.

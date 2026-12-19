@@ -11,7 +11,7 @@
     {"Key": "doctor", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 5, "Atk": 1, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 4, "UnlockAt": 10, "Skills": ["Mend"]},
     {"Key": "scout", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 6, "Atk": 2, "Def": 0, "Mov": 4, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 8, "Skills": ["Trap"]},
     {"Key": "shield", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 8, "Atk": 1, "Def": 2, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 7, "Skills": ["ShieldWall"]},
-    {"Key": "lamp", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 5, "Atk": 1, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 11, "Skills": ["Lamp"]},
+    {"Key": "lamp", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 5, "Atk": 1, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 11, "Skills": ["Lamp", "Lantern"]},
     {"Key": "crossbow", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 5, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 13, "Skills": ["Pierce"]},
     {"Key": "headsman", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 8, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 16, "Skills": ["Behead"]},
     {"Key": "inquisitor", "Tier": "Hunter", "Pop": 3, "Silver": 1, "Hp": 12, "Atk": 4, "Def": 1, "Mov": 3, "Rng": 1, "Bane": 2, "Heal": 0, "UnlockAt": 17, "Skills": ["Brand"]}

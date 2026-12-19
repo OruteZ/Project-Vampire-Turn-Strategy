@@ -143,6 +143,8 @@ namespace VampireSpawn.Core
                 if (e.Arrive < 0 || (e.Reinforcement && e.Kind == EnemyType.Vampire)) p.Add($"{at}: 증원 턴 {e.Arrive} 은(는) 하수인만, 1 이상");
                 if (e.Arrive > 0 && e.Wave != null) p.Add($"{at}: {e.Kind} {e.Col},{e.Row} 은(는) 증원 턴과 트리거 중 하나만");
                 if (e.Wave != null && s.Triggers.All(x => x.Id != e.Wave)) p.Add($"{at}: 없는 트리거 {e.Wave}");
+                if (e.Every < 0 || (e.Every > 0 && (e.Arrive < 1 || e.Wave != null))) p.Add($"{at}: 굴 {e.Kind} {e.Col},{e.Row} 의 되풀이 {e.Every} 은(는) 0 이상, 증원 턴(1 이상)과만 쓴다");
+                if (e.Every > 0 && s.Goal == Goal.Defense) p.Add($"{at}: 방어전에는 굴을 두지 않는다 ({e.Kind} {e.Col},{e.Row})");
                 if (e.Stance == Stance.Guard && e.Alert < 1) p.Add($"{at}: 경계 {e.Kind} {e.Col},{e.Row} 의 깨는 거리는 1 이상");
                 if (e.Group != null && e.Stance != Stance.Guard) p.Add($"{at}: 묶음 {e.Group} 의 {e.Kind} {e.Col},{e.Row} 은(는) 경계가 아니다");
             }

@@ -42,4 +42,5 @@
 
 - 이슈 #113. 규칙 `Core/Battle.Enemy.cs` `Arrive`, 데이터 `Placement.Arrive`(GameData.json `Stages[].Enemies[]`), 표시 `Mark.Arrive`·`BattleHud.ArrivalPanel`, 시험 `WavesTerrainTests`. 위 요구사항과 구현이 다르면 구현을 고친다.
 - 증원 패(4)는 이슈 #153: `BattleScreen.Waves`(남은 턴·조건 계산), `BattleHud.WaveBadges`(칸을 따라가는 패), 작전 개요 증원 줄 `BattleHud.WaveRow`.
+- 굴(8~11)은 이슈 #202: 데이터 `Placement.Every`(GameData.json `Every`), 규칙 `Battle.Arrive`(밀린 하수인은 `owed`, 굴은 `pending` 에 판 내내 남는다)·`Battle.NextArrival`, 세기 `Stage.Minions`·`Battle.BonusMet`, 검사 `DataSet`(증원 턴과만, 방어전 금지), 표시 `BattleScreen.When(Battle, Placement)`·`Wave.Every`·`battle.every`, 고리 `Kit.Icon.Loop`(지금은 다시하기 아이콘), 시험 `RiseBurrowLanternTests`.
 - 아직 안 함: 증원 소리, 칸 표시를 하수인 종류 아이콘으로 바꾸기.

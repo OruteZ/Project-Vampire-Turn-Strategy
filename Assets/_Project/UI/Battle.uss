@@ -303,6 +303,8 @@
 .wave-chip-num { font-size: 44px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; white-space: nowrap; }
 .wave-chip-num.cond { color: #e3a84b; }
 .wave-chip-count { font-size: 36px; color: var(--muted); padding: 0; margin: 0 0 0 6px; white-space: nowrap; }
+/* battle-hud.md 2-4, waves.md 10: a burrow's ring, after its number. */
+.wave > .wave-loop, .wave-chip > .wave-loop { width: 28px; height: 28px; margin-left: 6px; }
 
 /* ---------- heads (ui-style.md 8-1, 8-3, 8-4): the bar's bottom-centre sits on the unit's head point ---------- */
 .head { position: absolute; width: 72px; height: 12px; margin-left: -36px; margin-top: -12px; }

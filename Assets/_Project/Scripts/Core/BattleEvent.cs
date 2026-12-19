@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, CorpseLeft, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
@@ -36,7 +36,7 @@ namespace VampireSpawn.Core
         public static BattleEvent Hit(int unitId, int attackerId, int damage = 0) => new BattleEvent(BattleEventKind.Hit, unitId, otherId: attackerId, value: damage);
         public static BattleEvent Hint(Message text) => new BattleEvent(BattleEventKind.Hint, text: text);
         public static BattleEvent Died(int unitId, Hex at) => new BattleEvent(BattleEventKind.Died, unitId, at: at);
-        public static BattleEvent CorpseLeft(int corpseId, Hex at) => new BattleEvent(BattleEventKind.CorpseLeft, corpseId, at: at);
+        // corpseId: the stage's corpse, or the id of the ally that fell there and rose at once (docs/systems/spawn.md 7).
         public static BattleEvent Rose(int unitId, int corpseId, Hex at) => new BattleEvent(BattleEventKind.Rose, unitId, otherId: corpseId, at: at);
         public static BattleEvent Woke(int unitId) => new BattleEvent(BattleEventKind.Woke, unitId);
         public static BattleEvent PreyMarked(int targetId, int vampireId) => new BattleEvent(BattleEventKind.PreyMarked, targetId, otherId: vampireId);
@@ -88,7 +88,7 @@ namespace VampireSpawn.Core
         }
 
         static bool Skippable(BattleEventKind k) => k is BattleEventKind.Log or BattleEventKind.Hint or BattleEventKind.Hit
-            or BattleEventKind.HpChanged or BattleEventKind.Popup or BattleEventKind.Died or BattleEventKind.CorpseLeft;
+            or BattleEventKind.HpChanged or BattleEventKind.Popup or BattleEventKind.Died;
 
         static bool CanSkip(IReadOnlyList<BattleEvent> events, int i, List<BattleEvent> result, int at)
         {
@@ -104,7 +104,7 @@ namespace VampireSpawn.Core
             {
                 var s = result[j];
                 if (s.UnitId == w.UnitId || (s.Kind == BattleEventKind.Hit && s.OtherId == w.UnitId)) return false;
-                if ((s.Kind == BattleEventKind.Died || s.Kind == BattleEventKind.CorpseLeft) && hexes.Contains(s.At)) return false;
+                if (s.Kind == BattleEventKind.Died && hexes.Contains(s.At)) return false;
             }
             return true;
         }
@@ -118,7 +118,6 @@ namespace VampireSpawn.Core
             BattleEventKind.Hit => "hit|" + UnitId,
             BattleEventKind.Hint => "hint|" + Text,
             BattleEventKind.Died => "died|" + UnitId + "|" + At,
-            BattleEventKind.CorpseLeft => "corpse|" + UnitId + "|" + At,
             BattleEventKind.Rose => "rose|" + UnitId + "|" + OtherId + "|" + At,
             BattleEventKind.Woke => "woke|" + UnitId,
             BattleEventKind.PreyMarked => "prey|" + UnitId + "|" + OtherId,

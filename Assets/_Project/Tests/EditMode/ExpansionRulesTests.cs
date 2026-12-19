@@ -158,7 +158,7 @@ namespace VampireSpawn.Tests
             var v = b.Vampire;
             b.EndTurn();
             Assert.AreEqual(1, b.Stats.Drained);
-            Assert.IsNotNull(b.CorpseAt(At(3, 6)), "a bitten ally leaves a body even in the light");
+            Assert.AreEqual(Role.Spawn, b.UnitAt(At(3, 6))?.Role, "a bitten ally rises even in the light");
             Assert.AreEqual(38, v.Hp, "blood over full health is kept");
             Assert.AreEqual(38, v.MaxHp);
         }
@@ -267,23 +267,25 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(1, b.Moon, "the moon stays full until the bite");
         }
 
+        // A body is only ever laid by the stage now (docs/systems/spawn.md 5, #202); a skeleton's death fills the moon first.
         [Test]
         public void BuryingRemovesTheBodyAndHolyBurialWanesTheMoon()
         {
             Rules(moonMax: 6, moonWake: 0);
             var victim = At(3, 3);
             var board = new Board(Open);
-            var vampireAt = board.Neighbors(victim).First();
-            var diggerAt = board.Neighbors(victim).First(n => Hex.Distance(n, vampireAt) == 2);
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, vampireAt.Col, vampireAt.Row) }, bossAtk: 99),
-                new[] { "gravedigger_rite", "gravedigger_twice" }, new[] { P("doctor", victim.Col, victim.Row), P("gravedigger", diggerAt.Col, diggerAt.Row) });
+            var diggerAt = board.Neighbors(victim).First(board.InBounds);
+            var swordAt = At(0, 6);
+            var skeletonAt = board.Neighbors(swordAt).First(board.InBounds);
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 0), P(EnemyType.Corpse, victim.Col, victim.Row), P("skeleton", skeletonAt.Col, skeletonAt.Row) }),
+                new[] { "gravedigger_rite", "gravedigger_twice" }, new[] { P("sword", swordAt.Col, swordAt.Row), P("gravedigger", diggerAt.Col, diggerAt.Row) });
             var digger = Ally(b, diggerAt.Col, diggerAt.Row);
             b.Start();
-            b.EndTurn();
-            b.EndTurn();
+            Assert.IsTrue(b.Attack(Ally(b, swordAt.Col, swordAt.Row).Id, b.Enemies.Single(e => e.Kind == "skeleton").Id).Ok);
             var corpse = b.CorpseAt(victim);
-            Assert.IsNotNull(corpse, "the vampire killed the doctor in the dark");
+            Assert.IsNotNull(corpse);
             var moon = b.Moon;
+            Assert.AreEqual(1, moon);
             var r = b.Bury(digger.Id, corpse.Id);
             Assert.IsTrue(r.Ok);
             Assert.IsNull(b.CorpseAt(victim));

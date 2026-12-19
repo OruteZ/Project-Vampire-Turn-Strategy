@@ -61,14 +61,24 @@ namespace VampireSpawn.Game.Screens
         public WaveWhen When;
         // Turn: ally turns left before it comes, this one included. Kills: Done of Need minions.
         public int Left, Need, Done;
+        // A burrow comes again every this many turns (docs/systems/waves.md 10); 0 = once.
+        public int Every;
         public readonly List<Placement> Who = new List<Placement>();
 
-        // Soon, then the fewest turns left, then conditions.
-        public int Order => When == WaveWhen.Turn ? 1000 + Left : (int)When * 100000;
+        // Soon, then the fewest turns left, then conditions; burrows at the very end (battle-hud.md 2-4).
+        public int Order => (Every > 0 ? 1000000 : 0) + (When == WaveWhen.Turn ? 1000 + Left : (int)When * 100000);
     }
 
     public static class BattleScreen
     {
+        public static Wave When(Battle b, Placement p)
+        {
+            if (p.Every <= 0) return When(b, p.Wave, p.Arrive);
+            var w = Turns(b, $"burrow {p.Col},{p.Row} {p.Arrive}/{p.Every}", b.NextArrival(p));
+            w.Every = p.Every;
+            return w;
+        }
+
         public static Wave When(Battle b, string trigger, int arrive = 0)
         {
             if (trigger == null) return Turns(b, "turn " + arrive, arrive);
@@ -93,7 +103,7 @@ namespace VampireSpawn.Game.Screens
             var list = new List<Wave>();
             foreach (var p in b.Pending)
             {
-                var w = When(b, p.Wave, p.Arrive);
+                var w = When(b, p);
                 var same = list.FirstOrDefault(x => x.Key == w.Key);
                 if (same == null) list.Add(same = w);
                 same.Who.Add(p);
@@ -101,13 +111,14 @@ namespace VampireSpawn.Game.Screens
             return list.OrderBy(w => w.Order).ToList();
         }
 
-        // docs/systems/triggers.md 1-5.
+        // docs/systems/triggers.md 1-5; a burrow adds how often it comes (waves.md 10).
         public static string WhenText(Wave w, bool ally = false)
         {
+            var every = w.Every > 0 ? " · " + Loc.T("battle.every", w.Every) : "";
             switch (w.When)
             {
-                case WaveWhen.Soon: return Loc.T(ally ? "trigger.soonAlly" : "trigger.soon");
-                case WaveWhen.Turn: return Loc.T("battle.turnsLeft", w.Left);
+                case WaveWhen.Soon: return Loc.T(ally ? "trigger.soonAlly" : "trigger.soon") + every;
+                case WaveWhen.Turn: return Loc.T("battle.turnsLeft", w.Left) + every;
                 case WaveWhen.Kills: return Loc.T("trigger.kills", w.Need);
             }
             return Loc.T("trigger.reach");
