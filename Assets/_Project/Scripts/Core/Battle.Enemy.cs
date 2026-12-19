@@ -113,7 +113,7 @@ namespace VampireSpawn.Core
             Say(new Message("log.rose", c.Name), "s");
         }
 
-        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit and warded ones last.
+        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit and warded ones last, none when all stand lit.
         bool MarkPrey(Unit e)
         {
             if (e.Role != Role.Vampire || EatTarget.HasValue || Moon < Rules.MoonMax) return false;
@@ -125,7 +125,7 @@ namespace VampireSpawn.Core
             return true;
         }
 
-        Unit Prey(Hex from) => Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
+        Unit Prey(Hex from) => Targets.All(u => Board.Lit(u.Pos)) ? null : Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
             .ThenBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))).FirstOrDefault();
 
         // docs/ui/battle-hud.md 3-7 11: who the vampire would mark next enemy phase, on this board with it moving alone.
@@ -215,7 +215,8 @@ namespace VampireSpawn.Core
 
         internal static bool CanAct(Unit e) => !e.Asleep && !e.JustWoke && !e.JustArrived;
 
-        bool DetectsAlly(Unit e) => Targets.Any(a => Hex.Distance(a.Pos, e.Pos) <= e.Alert);
+        // docs/systems/triggers.md 2: a guard does not see through walls (same line as a shot).
+        bool DetectsAlly(Unit e) => Targets.Any(a => Hex.Distance(a.Pos, e.Pos) <= e.Alert && Board.Sees(e.Pos, a.Pos));
 
         // A group member acting later cannot wake this guard in time for its turn.
         internal bool WaitingForAlert(Unit e)

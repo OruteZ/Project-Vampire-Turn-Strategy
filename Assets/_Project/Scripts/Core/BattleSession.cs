@@ -366,7 +366,7 @@ namespace VampireSpawn.Core
             var preview = new EnemyPreview();
             if (b.WaitingForAlert(e))
             {
-                preview.Alert.AddRange(b.Board.Cells.Where(c => b.Board.Walkable(c) && Hex.Distance(h, c) <= e.Alert));
+                preview.Alert.AddRange(b.Board.Cells.Where(c => b.Board.Walkable(c) && Hex.Distance(h, c) <= e.Alert && b.Board.Sees(h, c)));
                 return preview;
             }
 
@@ -433,7 +433,7 @@ namespace VampireSpawn.Core
             var v = b.Vampire;
             if (v == null || !b.MoonNext() || b.Phase != Phase.Player) return null;
             var t = b.EatTarget is int id ? b.Find(id) : null;
-            // battle-hud.md 3-7 2: a trap on its way means no mark next phase, so no "marking" line.
+            // battle-hud.md 3-7 2: a trap on its way or every ally in light means no mark next phase, so no "marking" line.
             var label = t != null ? new Message("moon.nextTurn") : b.EatTarget.HasValue ? new Message("moon.starving")
                 : b.Watched() != null ? new Message("moon.marking") : default;
             return new MoonMark { Vampire = v.Pos, Target = t?.Pos, VampireLabel = label };

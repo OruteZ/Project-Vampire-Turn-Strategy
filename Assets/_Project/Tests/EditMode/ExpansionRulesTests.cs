@@ -147,12 +147,14 @@ namespace VampireSpawn.Tests
             Rules(moonMax: 0, moonWake: 0);
             var map = Open.ToArray();
             map[6] = "...S...";
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, heal: 8, map: map), null, new[] { P("pspear", 3, 6) });
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, heal: 8, map: map), null, new[] { P("pspear", 3, 5) });
             b.Start();
             b.EndTurn();
             b.EndTurn();
-            Assert.IsTrue(b.Board.Lit(At(3, 6)));
-            Assert.AreEqual(Ally(b, 3, 6).Id, b.EatTarget, "a lit ally is marked when no one stands in the dark");
+            var prey = Ally(b, 3, 5);
+            Assert.AreEqual(prey.Id, b.EatTarget);
+            Assert.IsTrue(b.Move(prey.Id, At(3, 6)).Ok);
+            Assert.IsTrue(b.Board.Lit(At(3, 6)), "walks into the light after it is marked");
             var v = b.Vampire;
             b.EndTurn();
             Assert.AreEqual(1, b.Stats.Drained);
@@ -186,6 +188,30 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(30, v.Hp, "no blood, no healing");
             Assert.AreEqual(at, v.Pos, "it rests that phase");
             Assert.AreEqual(hp, sword.Hp);
+        }
+
+        // docs/systems/full-moon.md 4, ai.md 5-1
+        [Test]
+        public void TheVampireMarksNoOneWhileEveryAllyStandsInTheLight()
+        {
+            Rules(moonMax: 0, moonWake: 0);
+            var map = Open.ToArray();
+            map[5] = "...T...";
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 3) }, map: map), null, new[] { P("pspear", 3, 4), P("sword", 2, 5) });
+            var spear = Ally(b, 3, 4);
+            var sword = Ally(b, 2, 5);
+            b.Start();
+            b.EndTurn();
+            Assert.IsTrue(b.Board.Lit(spear.Pos) && b.Board.Lit(sword.Pos));
+            Assert.IsNull(b.Watched(), "no gaze while everyone is lit");
+            b.EndTurn();
+            Assert.IsNull(b.EatTarget, "every ally in the light: no mark");
+            Assert.Less(spear.Hp, spear.MaxHp, "it attacks as usual instead");
+            Assert.IsTrue(b.Move(sword.Id, At(1, 5)).Ok);
+            Assert.IsFalse(b.Board.Lit(sword.Pos));
+            Assert.AreEqual(sword.Id, b.Watched()?.Id);
+            b.EndTurn();
+            Assert.AreEqual(sword.Id, b.EatTarget, "one steps out of the light and is marked");
         }
 
         // docs/ui/battle-hud.md 3-7 11: the gaze names the ally the vampire then marks, counted from where it will stand.

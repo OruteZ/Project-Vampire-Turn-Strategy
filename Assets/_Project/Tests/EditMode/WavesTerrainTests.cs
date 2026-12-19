@@ -259,6 +259,25 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(new Hex(0, 0), b.Enemies.Single(e => e.Stance == Stance.Hold).Pos);
         }
 
+        // docs/systems/triggers.md 2: a wall hides an ally from a guard, a gap does not.
+        [Test]
+        public void AGuardDoesNotSeeAnAllyBehindAWall()
+        {
+            Unit Guard(char between, Hex ally)
+            {
+                var map = Enumerable.Repeat(".......", 7).ToArray();
+                map[1] = "..." + between + "...";
+                var b = new Battle(Staged(map, new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", 3, 0, stance: Stance.Guard, alert: 3) }, new Trigger[0]),
+                    null, new[] { new Placement("pspear", ally.Col, ally.Row) });
+                b.Start();
+                b.EndTurn();
+                return b.Enemies.Single(e => e.Kind == "skeleton");
+            }
+            Assert.AreEqual(Stance.Guard, Guard('#', new Hex(3, 2)).Stance, "two away, but behind a wall");
+            Assert.AreEqual(Stance.Guard, Guard('#', new Hex(3, 3)).Stance);
+            Assert.AreEqual(Stance.Charge, Guard('_', new Hex(3, 3)).Stance, "a gap does not hide it");
+        }
+
         // docs/systems/triggers.md 2-5
         [Test]
         public void HittingOneGuardOfAGroupWakesTheWholeGroup()
