@@ -115,6 +115,7 @@ Shader "VampireSpawn/SeeThroughLit"
             // Shader Stages
             #pragma vertex LitPassVertex
             #pragma fragment SeeThroughForward
+            #pragma multi_compile_local_fragment _ _SEE_THROUGH_OFF
 
             // -------------------------------------
             // Material Keywords
@@ -258,6 +259,7 @@ Shader "VampireSpawn/SeeThroughLit"
             // Shader Stages
             #pragma vertex LitGBufferPassVertex
             #pragma fragment SeeThroughGBuffer
+            #pragma multi_compile_local_fragment _ _SEE_THROUGH_OFF
 
             // -------------------------------------
             // Material Keywords
@@ -342,6 +344,7 @@ Shader "VampireSpawn/SeeThroughLit"
             // Shader Stages
             #pragma vertex DepthOnlyVertex
             #pragma fragment SeeThroughDepthOnly
+            #pragma multi_compile_local_fragment _ _SEE_THROUGH_OFF
 
             // -------------------------------------
             // Material Keywords
@@ -386,6 +389,7 @@ Shader "VampireSpawn/SeeThroughLit"
             // Shader Stages
             #pragma vertex DepthNormalsVertex
             #pragma fragment SeeThroughDepthNormals
+            #pragma multi_compile_local_fragment _ _SEE_THROUGH_OFF
 
             // -------------------------------------
             // Material Keywords

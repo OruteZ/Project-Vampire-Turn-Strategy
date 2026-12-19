@@ -16,7 +16,7 @@ namespace VampireSpawn.Game
 
         static readonly int Points = Shader.PropertyToID("_SeeThroughPoints"), Count = Shader.PropertyToID("_SeeThroughCount"),
             BoardRect = Shader.PropertyToID("_SeeThroughBoard"), Floor = Shader.PropertyToID("_SeeThroughFloor");
-        static readonly Dictionary<Material, Material> swapped = new Dictionary<Material, Material>();
+        static readonly Dictionary<Material, Material> swapped = new Dictionary<Material, Material>(), unitSwapped = new Dictionary<Material, Material>();
         static Shader shader;
 
         public static Mode Current
@@ -109,18 +109,32 @@ namespace VampireSpawn.Game
         }
 
         // Synty props (POLYGON Generic_Basic) and blockout pillars (URP Lit) each get one SeeThroughLit twin; the asset itself is never touched.
-        public static void Swap(GameObject root)
+        public static void Swap(GameObject root) => Swap(root.GetComponentsInChildren<MeshRenderer>(true), Twin);
+
+        // Toon trial #205: units take the same twin for its light but never open (Toon.cs).
+        public static void SwapUnit(GameObject root) => Swap(root.GetComponentsInChildren<Renderer>(true), UnitTwin);
+
+        static void Swap(Renderer[] renderers, System.Func<Material, Material> twin)
         {
             if (shader == null) shader = Resources.Load<Shader>("Shaders/SeeThroughLit");
             if (shader == null) return;
-            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            foreach (var r in renderers)
             {
                 var mats = r.sharedMaterials;
                 var changed = false;
                 for (var i = 0; i < mats.Length; i++)
-                    if (mats[i] != null && Twin(mats[i]) is Material t) { mats[i] = t; changed = true; }
+                    if (mats[i] != null && twin(mats[i]) is Material t) { mats[i] = t; changed = true; }
                 if (changed) r.sharedMaterials = mats;
             }
+        }
+
+        static Material UnitTwin(Material src)
+        {
+            if (unitSwapped.TryGetValue(src, out var u) && u != null) return u;
+            if (!(Twin(src) is Material t)) return null;
+            u = new Material(t) { name = src.name + " (Unit)" };
+            u.EnableKeyword("_SEE_THROUGH_OFF");
+            return unitSwapped[src] = u;
         }
 
         static Material Twin(Material src)
@@ -130,7 +144,9 @@ namespace VampireSpawn.Game
             // SeeThroughLit is a copy of URP Lit, so every property and keyword carries over.
             if (src.shader.name == "Universal Render Pipeline/Lit")
                 return swapped[src] = new Material(src) { shader = shader, name = src.name + " (SeeThrough)" };
-            if (!src.HasProperty("_Albedo_Map")) return null;
+            // Sidekick characters keep their colour in _ColorTexture; its skin and dirt masks are dropped.
+            var albedo = src.HasProperty("_Albedo_Map") ? "_Albedo_Map" : src.HasProperty("_ColorTexture") ? "_ColorTexture" : null;
+            if (albedo == null) return null;
             t = new Material(shader) { name = src.name + " (SeeThrough)" };
             // The chapel vines are a transparent wrap. An opaque twin covers the stone even where texture alpha is zero.
             if (src.HasProperty("_Surface") && src.GetFloat("_Surface") == 1f)
@@ -142,7 +158,7 @@ namespace VampireSpawn.Game
                 t.SetShaderPassEnabled("ShadowCaster", src.GetShaderPassEnabled("ShadowCaster"));
                 t.SetShaderPassEnabled("DepthOnly", src.GetShaderPassEnabled("DepthOnly"));
             }
-            t.SetTexture("_BaseMap", src.GetTexture("_Albedo_Map"));
+            t.SetTexture("_BaseMap", src.GetTexture(albedo));
             if (src.HasProperty("_BaseColor")) t.SetColor("_BaseColor", src.GetColor("_BaseColor"));
             if (src.HasProperty("_Smoothness")) t.SetFloat("_Smoothness", src.GetFloat("_Smoothness"));
             if (src.HasProperty("_Metallic")) t.SetFloat("_Metallic", src.GetFloat("_Metallic"));

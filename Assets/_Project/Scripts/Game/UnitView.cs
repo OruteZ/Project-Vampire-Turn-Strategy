@@ -58,6 +58,7 @@ namespace VampireSpawn.Game
             model.localRotation = Quaternion.Euler(0f, yaw, 0f);
             FitHeight(model, Height);
             if (armed) Arm(model, look);
+            if (Toon.Shade) SeeThrough.SwapUnit(model.gameObject);
             animator = model.GetComponentInChildren<Animator>();
             if (animator == null) return;
             animator.runtimeAnimatorController = !armed && look.rig == Rig.Sidekick && art.spawnAnimator != null ? Unarmed(art, look)
