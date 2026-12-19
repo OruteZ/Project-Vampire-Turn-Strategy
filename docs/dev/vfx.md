@@ -9,6 +9,7 @@
 - Synty 프리팹을 빌릴 때는 `Play(burst, at, prefab)`: 프리팹을 띄우고 뿜는 법만 `Burst` 로 덮어쓴다(반복·prewarm·범위를 끔). 지금은 박쥐 `ArtCatalog.bats` = `FX_Bats_01` 하나.
 - 흡혈 순간이동 박쥐: `BattleFx.BatsOut`(연기 + 박쥐 10마리 위로 흩어짐), `BattleFx.BatsIn`(반지름 1.2 공 표면에서 속도 -반지름/시간·수명 = 시간으로 쏴서 모두 같은 순간 가운데에 닿음, `Burst.Gather`). 박쥐 프리팹 버스트는 모두 날갯짓을 프레임 속도(16 fps)로 고정한다(프리팹은 수명 20초에 맞춘 반복이라 짧은 수명에선 너무 빠르다). 모여듦은 프리팹의 월드 충돌을 끈다(가운데 닿기 전에 멈추지 않게).
 - `Game/GroundFx.cs`: 바닥에 눕힌 쿼드 셰이더. 흡혈 소용돌이(`DrainVortex`, 지름 2.6, 회복 3), 육각 고리(`GroundRing`, 치료 금빛 2.2, 흡혈 실패 은빛 2.8). 바닥에서 0.05 띄우고 앞뒤 0.15초 흐려진다. 고리는 `_Progress`(0→1)로 퍼진다.
+- 보름달 표적의 낙인 문양(`GroundFx.Sigil`, 셰이더 `PreySigil`): 표적 유닛의 자식이라 걸어도 따라간다. `_Sear`(0→1, 0.3초) 새겨짐, `_Glow` 는 `Fx.PulseK` 박자, `UnitView.Brand`/`Unbrand` 로 켜고 끈다. 둘 다 실시간 시계.
 - 셰이더 큐는 모두 `Transparent+20`: 격자 오버레이(`Overlay.shader`, `Transparent+10`)보다 나중에 그려야 칸 채움에 덮이지 않는다.
 - glsl-studies 에서 옮긴 소용돌이 함수의 고지: `Resources/Shaders/THIRD_PARTY_NOTICES.md`.
 
@@ -23,6 +24,7 @@
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |
 | `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |
 | `MoonChanged` | 바로 앞 `Popup Bury` 의 장의사에 `BattleFx.Rite` |
+| `PreyMarked` | 찍기 동작 → `BattleFx.MarkPrey`(0.5 × Pace) → `BattleFx.Sear` 불티 + `Brand(true)`. 배속 0(불러오기 따라잡기)이면 `Brand(false)` 만. 물기(`Bite`)에서 0.15초, `Died` 에서 0.3초에 `Unbrand`. 불러온 판은 `BattleView.Begin` 이 `EatTarget` 에 바로 `Brand(false)` |
 
 - 죽은 유닛도 공격자·표적의 편·칸·종류를 알아야 해서 `BattleView.models` 에 뷰를 만들 때의 `Unit` 을 둔다(죽어도 지우지 않음).
 - 공격자 없는 `Hit` 판정: `striker` = 마지막으로 친 유닛, 걷기가 나오면 0. `striker` 가 비산(`Ability.Splash`)이면 비산, 아니면 함정.

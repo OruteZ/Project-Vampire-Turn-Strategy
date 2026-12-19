@@ -113,6 +113,8 @@
 - 함정: 원정 지도 카메라는 Cinemachine 이다. 빈 곳 맞춤에 컴포저 화면 위치를 쓰면 옆으로 덜 간다. 렌즈 시프트를 쓰고, 그러려면 Unity 카메라가 물리 카메라여야 한다 (campaign-map.md 구현 메모)
 - 함정: 전투 HUD 는 상태가 바뀌면 통째로 다시 짓는다. 호버(칸·유닛·시체)만 바뀌면 `BattleHud.RebuildHover` 로 `Hover`·`Heads` 층만 다시 짓는다. 호버에 따라 달라지는 것(유닛·시체 패널, 머리 위 표시, 행동 막대)은 `DeployHover`/`FightHover` 에 둔다. 다른 곳에 두면 호버 때 갱신되지 않는다 (#104)
 - 함정: 적 턴은 모델이 먼저 끝나고 화면이 나중에 재생된다. 재생 중 상태(보름달 턴)는 `BattleView.Played` 배너로 안다 (`BattleFlow.OnPlayed`)
+- 함정: HUD 를 다시 지어도 끊기면 안 되는 것(떠오르는 글, 턴 띠)은 `hud` 층이 아니라 Battle.uxml 의 형제 층(`floaters`, `banner`)에 둔다. 주시 눈처럼 `hud` 안에 있으면서 시작 시각이 필요한 것은 `BattleHud` 필드(`gazeId`·`gazeT0`)에 둔다 (#200)
+- 함정: 주시(`Battle.Watched`)는 적 차례와 같은 함수(`Destination`·`Prey`)로 센다. 뱀파이어 이동·찍기 규칙을 바꾸면 `MeleeAct` 와 같이 바뀌니 따로 맞추지 않는다 (battle-hud.md 3-7 11)
 - 함정: Synty 틀 스프라이트에는 붉은·녹색 기가 구워져 있다. 색(tint)으로 물들이면 곱해져 남는다
 - 함정: 모든 화면이 같은 `Panel.asset`(Expand, 1920×1080)을 쓴다. 바꾸면 모든 화면이 함께 바뀌니 sweep 은 모든 화면에 돌린다. 레이아웃 전에도 패널 크기가 필요하면 `ToolkitKit.PanelSize()` 로 계산한다(첫 프레임엔 UI Toolkit 레이아웃이 아직 없다)
 - 함정: 지도·보드 클릭을 막는 판단(`PointerBlocked`, `CampFlow.PointerOverUi`)은 `ToolkitKit.PointerOverUi` 하나로 본다. 화면 전체를 덮는 뿌리·층(`.layer`)은 picking-mode Ignore 여야 한다

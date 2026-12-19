@@ -48,7 +48,7 @@
 | Game/Screens/`ToolkitKit.cs` `Ui.cs` `Kit.cs` `Fx.cs` | UI Toolkit 공용 부품, 색 토큰, 아이콘 이름, 화면 움직임 | `UI/Theme.uss`, `areas/ui.md`, `SvgGradientTests` |
 | Game/`BoardInput.cs` `BattleView.cs` | 입력 → 명령, 이벤트 재생 | 2절 흐름 |
 | Game/`BoardView.cs` `OverlayView.cs` `HexLines.cs` `RegionOutline.cs` | 보드 타일·지형, 칸 표시 그리기 | `BoardViewTests`, `docs/art/battle-terrain.md` |
-| Game/`UnitView.cs` `UnitMotion.cs` `Popup.cs` | 유닛 모델·애니메이션, 떠오르는 숫자 | `docs/art/unit-visuals.md` |
+| Game/`UnitView.cs` `UnitMotion.cs` `Popup.cs` | 유닛 모델·애니메이션·낙인 문양, 떠오르는 글(전투 HUD `floaters` 층) | `docs/art/unit-visuals.md`, `ui-style.md` 8-8·8-9 |
 | Game/`BattleCamera.cs` `BattleLight.cs` `SeeThrough.cs` | 전투 카메라 연출, 빛, 가림 구멍 | `BattleLightTests` `StageDressingTests` |
 | Game/`BattleFx.cs` `GroundFx.cs` | 이벤트별 입자·바닥 셰이더 효과 | `docs/dev/vfx.md` |
 | Game/`ArtCatalog.cs` `BoardTheme.cs` `UnitLook.cs` `StageDressing.cs` | 모습 SO: 전체 카탈로그, 장 테마, 유닛 모습·쥐기, 장 장식 루트 | `Art/ArtCatalog.asset`, `UnitLookTests` `SidekickRecipeTests` |
