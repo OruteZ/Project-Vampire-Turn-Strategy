@@ -51,6 +51,13 @@ namespace VampireSpawn.Editor
                     Debug.Log(SetpieceExtractor.Extract("Assets/Synty/PolygonDarkFantasy/Scenes/Demo_Graveyard_01.unity", "Cemetery"));
             }
 
+            EditorGUILayout.LabelField("사운드", EditorStyles.boldLabel);
+            if (GUILayout.Button(new GUIContent("mix.tsv 볼륨 넣기", "tools/audio/mix.tsv 의 볼륨을 SoundCatalog·UnitLook 칸에 넣는다. 파일은 py tools/audio/mix.py --write 나 믹서 페이지의 TSV 복사로 만든다 (docs/dev/sound.md 믹싱)")))
+            {
+                var r = SoundMix.Apply();
+                if (r.Contains("못 찾음") || r.StartsWith("없음")) Debug.LogWarning(r); else Debug.Log(r);
+            }
+
             EditorGUILayout.LabelField("유닛 모습", EditorStyles.boldLabel);
             if (GUILayout.Button(new GUIContent("유닛 모습 한눈에", "모든 UnitLook 을 앞 대기·옆 대기·옆 공격으로 찍어 verify-artifacts/unit-lineup.png 로 연다 (docs/art/unit-visuals.md 6)")))
             {

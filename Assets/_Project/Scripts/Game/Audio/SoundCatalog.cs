@@ -72,8 +72,10 @@ namespace VampireSpawn.Game
         public Cue hover, denied, select, place, purchase, march;
 
         [Header("전투 진행 (5)")] public Cue playerTurn;
-        public Cue enemyTurn, coffin, fullMoon, moonWane, execute, mend, bury, drain, drainFailed, rise, victory, defeat;
-        [Tooltip("흡혈하러 박쥐 떼로 날아오를 때와 돌아갈 때 (docs/art/vfx.md 4). 흡혈은 박쥐가 표적에 닿을 때 난다")] public Cue bats;
+        [Tooltip("아군 증원을 여는 칸을 밟는 등 증원 트리거가 켜질 때")] public Cue reinforceCalled;
+        [Tooltip("아군 증원 배치 턴 배너")] public Cue reinforceTurn;
+        public Cue enemyTurn, fullMoon, moonWane, mend, bury, drain, drainFailed, rise, victory, defeat;
+        [Tooltip("관이 열려 뱀파이어가 박쥐로 나올 때, 흡혈하러 박쥐 떼로 날아오를 때와 돌아갈 때 (docs/art/vfx.md 4). 흡혈은 박쥐가 표적에 닿을 때 난다")] public Cue bats;
 
         [Header("유닛 (6)")]
         [Tooltip("UnitLook 의 빈 칸 대신")] public UnitSounds unitDefault;

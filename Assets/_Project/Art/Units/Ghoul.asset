@@ -26,10 +26,13 @@ MonoBehaviour:
       volume: 1
     hurt:
       clip: {fileID: 8300000, guid: 28b1e1a51f28456792ad18b32321bac6, type: 3}
-      volume: 0.8
+      volume: 0.32
     death:
       clip: {fileID: 8300000, guid: 9ffbb0b0ad9044f6bb7b478d199f6382, type: 3}
-      volume: 0.85
+      volume: 0.68
     step:
+      clip: {fileID: 0}
+      volume: 1
+    impact:
       clip: {fileID: 0}
       volume: 1

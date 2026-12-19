@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, CorpseLeft, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, CorpseLeft, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
@@ -50,6 +50,7 @@ namespace VampireSpawn.Core
         public static BattleEvent Rolled(Hex from, IReadOnlyList<Hex> path) => new BattleEvent(BattleEventKind.Rolled, path: path, at: from);
         public static BattleEvent Arrived(int unitId, Hex at) => new BattleEvent(BattleEventKind.Arrived, unitId, at: at);
         public static BattleEvent MoonChanged(int moon) => new BattleEvent(BattleEventKind.MoonChanged, value: moon);
+        public static BattleEvent ReinforcementCalled() => new BattleEvent(BattleEventKind.ReinforcementCalled);
 
         // docs/art/battle-camera.md 4-1: how many walks from start can play at once (consecutive, no shared hex); 0 if start is not a walk.
         public static int WalkRun(IReadOnlyList<BattleEvent> events, int start)
@@ -129,6 +130,7 @@ namespace VampireSpawn.Core
             BattleEventKind.Heaped => "mound|" + At,
             BattleEventKind.PropUsed => "prop|" + UnitId + "|" + At + "|" + Value,
             BattleEventKind.Rolled => "rolled|" + At + "|" + string.Join(" ", Path),
+            BattleEventKind.ReinforcementCalled => "called",
             _ => "hp|" + UnitId + "|" + Value,
         };
     }

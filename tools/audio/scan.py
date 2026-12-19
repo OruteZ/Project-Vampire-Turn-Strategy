@@ -152,7 +152,7 @@ def usage():
             if m := re.match(r"\s*effectsCutoffHz: ([\d.]+)", line):
                 cutoff = float(m.group(1))
             if pending and (m := re.match(r"\s*volume: ([\d.]+)", line)):
-                used[pending[0]][-1] = (pending[1], float(m.group(1)))
+                used[pending[0]][-1] = (*used[pending[0]][-1][:1], float(m.group(1)), *used[pending[0]][-1][2:])
                 pending = None
             m = re.match(r"^( *)(\w+):", line)
             if not m:
@@ -161,7 +161,8 @@ def usage():
             stack = [s for s in stack if s[0] < ind] + [(ind, key)]
             if key == "clip" and (g := re.search(r"guid: (\w+)", line)):
                 name = ".".join([asset.stem] + [k for _, k in stack[1:-1] if k != "sounds"])
-                used.setdefault(g.group(1), []).append((name, 1.0))
+                prop = ".".join(k for _, k in stack[1:-1]) + ".volume"
+                used.setdefault(g.group(1), []).append((name, 1.0, asset.relative_to(ROOT).as_posix(), prop))
                 pending = (g.group(1), name)
     return used, cutoff
 
@@ -180,7 +181,7 @@ def scan():
         meas = measure(x, sr, cutoff)
         row.update(meas or {})
         uses = used.get(row["guid"], [])
-        row["used"] = ", ".join(n for n, _ in uses)
+        row["used"] = ", ".join(u[0] for u in uses)
         row["used_vol"] = uses[0][1] if uses else ""
         row["eff_lufs"] = round(meas["lufs"] + 20 * math.log10(max(uses[0][1], 1e-4)), 1) if uses and meas else ""
         row["warn"] = [] if meas else ["빈 파일"]

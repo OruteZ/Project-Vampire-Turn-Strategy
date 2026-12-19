@@ -31,6 +31,14 @@
 3. 유닛마다 다른 소리: `UnitSounds` 에 필드 → BattleView 의 그 동작 옆에서 `Sound.Play(view.Sounds, s => s.<필드>)`.
 4. 새 버튼 함수: 버튼을 만든 뒤 `UiSound.Add(button)`.
 
+## 믹싱
+
+기준은 docs/audio/sounds.md 7.
+
+1. `py tools/audio/mix.py` — 쓰는 칸마다(SoundCatalog·UnitLook, 코드에서 지운 칸은 뺀다) 들리는 대로(효과음은 `AudioLowPassFilter` 를 Q 1 의 2극 저역 통과로 흉내) 크기·피크·2–5 kHz 몫·앞 무음을 재고, 목표에 맞는 볼륨을 낸다. 맞을 때 층은 모습마다 공격·파열음·맞음을 레이백대로 겹쳐 잰다. 믹서 페이지(기본 `docs/_temp/sound-201/index.html`, `--out <폴더>`)와 거른 사본(`heard/`)을 만든다. 브라우저는 file:// 소리를 WebAudio 로 거를 수 없어서 사본을 미리 거른다.
+2. 페이지에서 칸마다 막대로 듣고 고친다(▶ 막대 값, ▷ 지금 값, 배경 음악을 깔고 들을 수 있다). "TSV 복사" 를 `tools/audio/mix.tsv` 에 붙인다. 제안값 그대로면 `py tools/audio/mix.py --write`.
+3. 에디터 VampireSpawn › 도구 모음 › 사운드 › "mix.tsv 볼륨 넣기" (`SoundMix.Apply`) 가 `asset · property · volume` 줄을 SerializedObject 로 넣고 저장한다. 그 뒤 `py tools/audio/scan.py` 로 측정표의 `used_vol` 을 맞춘다.
+
 ## 검증
 
 - `SoundTests` (EditMode): 이벤트 → 칸 매핑, 배너·팝업 style 이 enum 도입 전과 같음, 칸은 클립 하나만 갖고 늘 그 소리를 낸다, 카탈로그 믹서가 그룹 다섯·노출 볼륨 셋을 갖고 dB 바꾸기가 맞다, 전투 분위기 표(달 0~4 × 깸), 다음 마디선 계산.
