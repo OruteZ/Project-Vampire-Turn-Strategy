@@ -74,6 +74,7 @@ namespace VampireSpawn.Game
             models.Clear();
             foreach (var u in battle.Units) AddUnit(u);
             foreach (var c in battle.Corpses) AddCorpse(c.Id, c.Type, c.Pos);
+            if (battle.EatTarget is int prey && units.TryGetValue(prey, out var marked)) marked.Brand(false);
             if (director == null)
             {
                 director = gameObject.AddComponent<BattleCamera>();
@@ -224,7 +225,7 @@ namespace VampireSpawn.Game
                     if (units.TryGetValue(e.UnitId, out var shown)) Popup.Spawn(shown.transform.position + Vector3.up * (shown.Height + 0.6f), Loc.Text(e.Text), e.Style, speed / Pace);
                     break;
                 case BattleEventKind.Died:
-                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
+                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
                     // vfx.md 4-3·4: the prey's fall is seen, then the vampire blinks home at once.
                     if (biter != null && e.UnitId == bitten) { yield return Delay(FallShownSeconds); yield return BlinkHome(); }
                     break;
@@ -301,13 +302,18 @@ namespace VampireSpawn.Game
                     yield return Delay(WakeSeconds);
                     break;
                 case BattleEventKind.PreyMarked:
-                    if (speed <= 0f || !units.TryGetValue(e.OtherId, out var caster) || !units.TryGetValue(e.UnitId, out var prey)) break;
-                    if (director != null) yield return Delay(director.LeadFor(e));
-                    caster.Face(prey.transform.position);
-                    caster.Trigger("Attack");
-                    yield return Delay(SwingSeconds);
-                    BattleFx.MarkPrey(prey.transform.position, Body(prey), Wait(FeedSeconds));
-                    yield return Delay(FeedSeconds);
+                    if (!units.TryGetValue(e.UnitId, out var prey)) break;
+                    if (speed > 0f && units.TryGetValue(e.OtherId, out var caster))
+                    {
+                        if (director != null) yield return Delay(director.LeadFor(e));
+                        caster.Face(prey.transform.position);
+                        caster.Trigger("Attack");
+                        yield return Delay(SwingSeconds);
+                        BattleFx.MarkPrey(prey.transform.position, Body(prey), Wait(FeedSeconds));
+                        yield return Delay(FeedSeconds);
+                        BattleFx.Sear(prey.transform.position);
+                    }
+                    prey.Brand(speed > 0f);
                     break;
                 case BattleEventKind.MoonChanged:
                     if (units.TryGetValue(riteBy, out var rite)) BattleFx.Rite(rite.transform.position);
@@ -344,6 +350,7 @@ namespace VampireSpawn.Game
             Sound.Play(prey.Sounds, s => s.hurt, l => l.hurtMs);
             BattleFx.Wound(Body(prey), false);
             GroundFx.Drain(at, Wait(BiteSeconds));
+            prey.Unbrand(0.15f);
             if (director != null) director.Bite();
             yield return Delay(BiteSeconds);
         }

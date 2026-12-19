@@ -5,7 +5,7 @@ namespace VampireSpawn.Core
 {
     public enum SelectMode { None, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound }
 
-    public enum Mark { Deploy, Move, Atk, Exec, Sel, Target, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
+    public enum Mark { Deploy, Move, Atk, Exec, Sel, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
 
     public enum AimBlock { None, Wall, Range, Asleep }
 
@@ -303,7 +303,6 @@ namespace VampireSpawn.Core
                 }
                 o.Add(new MarkedHex(Mark.Sel, sel.Pos));
             }
-            if (Moon()?.Target is Hex prey) o.Add(new MarkedHex(Mark.Target, prey));
             return o;
         }
 
@@ -434,7 +433,10 @@ namespace VampireSpawn.Core
             var v = b.Vampire;
             if (v == null || !b.MoonNext() || b.Phase != Phase.Player) return null;
             var t = b.EatTarget is int id ? b.Find(id) : null;
-            return new MoonMark { Vampire = v.Pos, Target = t?.Pos, VampireLabel = new Message(t != null ? "moon.nextTurn" : b.EatTarget.HasValue ? "moon.starving" : "moon.marking") };
+            // battle-hud.md 3-7 2: a trap on its way means no mark next phase, so no "marking" line.
+            var label = t != null ? new Message("moon.nextTurn") : b.EatTarget.HasValue ? new Message("moon.starving")
+                : b.Watched() != null ? new Message("moon.marking") : default;
+            return new MoonMark { Vampire = v.Pos, Target = t?.Pos, VampireLabel = label };
         }
     }
 }

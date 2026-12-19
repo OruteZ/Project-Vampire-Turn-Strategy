@@ -188,6 +188,29 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(hp, sword.Hp);
         }
 
+        // docs/ui/battle-hud.md 3-7 11: the gaze names the ally the vampire then marks, counted from where it will stand.
+        [Test]
+        public void TheGazeNamesTheAllyTheVampireMarksAfterItWalks()
+        {
+            Battle Woken(int moonMax)
+            {
+                Rules(moonMax, moonWake: 0);
+                var w = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, bossMov: 2), null, new[] { P("parcher", 3, 3), P("sword", 3, 4) });
+                w.Start();
+                w.EndTurn();
+                return w;
+            }
+            Assert.IsNull(Woken(2).Watched(), "two deaths short of full: no gaze");
+            var b = Woken(0);
+            var v = b.Vampire;
+            var (from, watched) = (v.Pos, b.Watched());
+            Assert.IsNotNull(watched);
+            b.EndTurn();
+            Assert.AreNotEqual(from, v.Pos, "it walked before marking");
+            Assert.AreEqual(watched.Id, b.EatTarget);
+            Assert.IsNull(b.Watched(), "no gaze once someone is marked");
+        }
+
         // docs/systems/full-moon.md 2, 4
         [Test]
         public void OnlyDeathsFillTheMoonAndTheVampireMarksOnItsNextTurn()

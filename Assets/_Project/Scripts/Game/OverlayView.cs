@@ -14,7 +14,7 @@ namespace VampireSpawn.Game
         // Sizes are the prototype's SVG units, where the hex corner radius R is 30.
         const float R = 30f;
 
-        static readonly Color Ally = Screens.Ui.Steel, Enemy = Screens.Ui.Blood, Bone = Screens.Ui.Bone, MoonBlood = Screens.Ui.MoonBlood, Spawn = Screens.Ui.Spawn;
+        static readonly Color Ally = Screens.Ui.Steel, Enemy = Screens.Ui.Blood, Bone = Screens.Ui.Bone, Spawn = Screens.Ui.Spawn;
 
         struct Style
         {
@@ -36,7 +36,6 @@ namespace VampireSpawn.Game
             [Mark.Mend] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.TrapSpot] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.Sel] = S(Ally, 0f, Ally, 1f, R - 3f, 3f),
-            [Mark.Target] = S(Enemy, 0f, Enemy, 1f, R - 1.5f, 3f),
             [Mark.Hold] = S(Screens.Ui.Candle, 0.12f, Screens.Ui.Candle, 1f, R - 1f, 2f),
             [Mark.Goal] = S(Ally, 0.12f, Ally, 1f, R - 1f, 2f),
             [Mark.Arrive] = S(Enemy, 0.1f, Enemy, 1f, R - 2f, 2f, 4f, 4f),
@@ -116,7 +115,6 @@ namespace VampireSpawn.Game
         }
 
         List<MarkedHex> marks;
-        MoonMark moon;
 
         RegionOutline range, alert;
 
@@ -127,7 +125,6 @@ namespace VampireSpawn.Game
             lastDrop = drop;
             marks = session.Overlay();
             board.ShowTraps(session.Battle.Traps.Select(t => t.Pos));
-            moon = session.Moon();
             if (range == null) range = RegionOutline.Create(board, "AttackRange", session.RangeCells(), RegionOutline.Look.Flow, Enemy);
             else range.Show(board, session.RangeCells());
             Draw();
@@ -159,7 +156,6 @@ namespace VampireSpawn.Game
                 zones[z] = RegionOutline.Create(board, z + "Zone", cells, RegionOutline.Look.Solid, Ally);
             }
             for (var i = shown; i < icons.Count; i++) icons[i].enabled = false;
-            if (moon?.Target is Hex t) lines.Dashed(Center(moon.Vampire), Center(t), 2f * Scale, MoonBlood, 4f * Scale, 4f * Scale);
             // ui-style.md 8-2: the way the selected ally would walk to the hovered move cell.
             if (session.MovePath(hover) is List<Hex> path)
                 for (var i = 1; i < path.Count; i++)

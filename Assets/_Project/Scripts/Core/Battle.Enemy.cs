@@ -117,12 +117,25 @@ namespace VampireSpawn.Core
         bool MarkPrey(Unit e)
         {
             if (e.Role != Role.Vampire || EatTarget.HasValue || Moon < Rules.MoonMax) return false;
-            var t = Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward)).ThenBy(u => Hex.Distance(e.Pos, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))).FirstOrDefault();
+            var t = Prey(e.Pos);
             if (t == null) return false;
             EatTarget = t.Id;
             Emit(BattleEvent.PreyMarked(t.Id, e.Id));
             Say(new Message("log.moonTarget", e.Name, t.Name), "k");
             return true;
+        }
+
+        Unit Prey(Hex from) => Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
+            .ThenBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))).FirstOrDefault();
+
+        // docs/ui/battle-hud.md 3-7 11: who the vampire would mark next enemy phase, on this board with it moving alone.
+        public Unit Watched()
+        {
+            var v = Vampire;
+            if (v == null || v.Asleep || EatTarget.HasValue || Moon < Rules.MoonMax - 1 || !Targets.Any()) return null;
+            var at = WaitingForAlert(v) ? v.Pos : Destination(v);
+            if (at != v.Pos && TrapOnPath(v, at) != null) return null;
+            return Prey(at);
         }
 
         void FullMoonAct(Unit v)
@@ -221,60 +234,49 @@ namespace VampireSpawn.Core
                 if (!DetectsAlly(e)) { MarkPrey(e); return; }
                 Wake(e);
             }
+            if (e.Pinned) Say(new Message("log.pinned", e.Name), "h");
+            var to = Destination(e);
+            if (to != e.Pos && (MoveEnemy(e, to) || !units.Contains(e))) return;
+            if (MarkPrey(e)) return;
             var adj = AlliesInReach(e, e.Pos);
-            if (e.Pinned)
-            {
-                Say(new Message("log.pinned", e.Name), "h");
-                if (!MarkPrey(e) && adj.Count > 0) HitBest(e, adj);
-                return;
-            }
-            if (e.Stance == Stance.Hold)
-            {
-                if (!MarkPrey(e) && adj.Count > 0) HitBest(e, adj);
-                return;
-            }
+            if (adj.Count > 0) HitBest(e, adj);
+        }
+
+        // docs/systems/ai.md 3: where e walks this phase (its own hex when it stays). Changes nothing, so the gaze preview can share it.
+        Hex Destination(Unit e)
+        {
+            if (e.Pinned || e.Stance == Stance.Hold) return e.Pos;
             var reach = Board.Reachable(e.Pos, e.Mov, e.Side, OccupantAt);
             // docs/systems/goals.md 4-1: on a defence stage an enemy first takes a defended hex it can reach.
             var spot = Stage.Goal != Goal.Defense ? null : reach.Where(r => Stage.Spots.Contains(r.hex) && UnitAt(r.hex) == null)
                 .OrderBy(r => r.steps).Select(r => (Hex?)r.hex).FirstOrDefault();
-            if (spot.HasValue)
+            if (spot.HasValue) return spot.Value;
+            if (AlliesInReach(e, e.Pos).Count > 0) return e.Pos;
+            Hex? best = null;
+            var bestScore = -1e9;
+            foreach (var (h, steps) in reach)
             {
-                if (MoveEnemy(e, spot.Value) || !units.Contains(e)) return;
-                adj = AlliesInReach(e, e.Pos);
+                var near = AlliesInReach(e, h);
+                if (near.Count == 0) continue;
+                var s = TargetScore(e, PickTarget(e, near)) * 10 - steps;
+                if (s > bestScore) { bestScore = s; best = h; }
             }
-            else if (adj.Count == 0)
+            if (best.HasValue) return best.Value;
+            var goals = new List<Hex>();
+            foreach (var a in Targets)
+                foreach (var n in Board.Neighbors(a.Pos))
+                    if (!Board.Blocked(n, Side.Enemy, OccupantAt) && UnitAt(n) == null) goals.Add(n);
+            if (Stage.Goal == Goal.Defense)
+                goals.AddRange(Stage.Spots.Where(h => !Board.Blocked(h, Side.Enemy, OccupantAt) && UnitAt(h) == null));
+            var field = Board.DistField(goals, Side.Enemy, OccupantAt);
+            var bestDist = field.TryGetValue(e.Pos, out var here) ? here : 1_000_000_000;
+            var bestSteps = 0;
+            foreach (var (h, steps) in reach)
             {
-                Hex? best = null;
-                var bestScore = -1e9;
-                foreach (var (h, steps) in reach)
-                {
-                    var near = AlliesInReach(e, h);
-                    if (near.Count == 0) continue;
-                    var s = TargetScore(e, PickTarget(e, near)) * 10 - steps;
-                    if (s > bestScore) { bestScore = s; best = h; }
-                }
-                if (best == null)
-                {
-                    var goals = new List<Hex>();
-                    foreach (var a in Targets)
-                        foreach (var n in Board.Neighbors(a.Pos))
-                            if (!Board.Blocked(n, Side.Enemy, OccupantAt) && UnitAt(n) == null) goals.Add(n);
-                    if (Stage.Goal == Goal.Defense)
-                        goals.AddRange(Stage.Spots.Where(h => !Board.Blocked(h, Side.Enemy, OccupantAt) && UnitAt(h) == null));
-                    var field = Board.DistField(goals, Side.Enemy, OccupantAt);
-                    var bestDist = field.TryGetValue(e.Pos, out var here) ? here : 1_000_000_000;
-                    var bestSteps = 0;
-                    foreach (var (h, steps) in reach)
-                    {
-                        if (!field.TryGetValue(h, out var d)) continue;
-                        if (d < bestDist || (d == bestDist && steps < bestSteps)) { bestDist = d; bestSteps = steps; best = h; }
-                    }
-                }
-                if (best.HasValue && best.Value != e.Pos && MoveEnemy(e, best.Value)) return;
-                if (!units.Contains(e)) return;
-                adj = AlliesInReach(e, e.Pos);
+                if (!field.TryGetValue(h, out var d)) continue;
+                if (d < bestDist || (d == bestDist && steps < bestSteps)) { bestDist = d; bestSteps = steps; best = h; }
             }
-            if (!MarkPrey(e) && adj.Count > 0) HitBest(e, adj);
+            return best ?? e.Pos;
         }
 
         internal Trap TrapOnPath(Unit e, Hex to) => traps.Count == 0 ? null :

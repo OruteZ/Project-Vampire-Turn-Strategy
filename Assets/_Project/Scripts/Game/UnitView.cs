@@ -189,9 +189,49 @@ namespace VampireSpawn.Game
         public void Face(Vector3 worldTarget)
         {
             if (model == null) return;
+            if (turning != null) { StopCoroutine(turning); turning = null; }
             var d = worldTarget - transform.position;
             d.y = 0f;
             if (d.sqrMagnitude > 0.0001f) model.rotation = Quaternion.LookRotation(d);
+        }
+
+        // docs/art/unit-visuals.md 4: the vampire turns toward the ally it watches over seconds (ui-style.md 8-9 1).
+        public void TurnTo(Vector3 worldTarget, float seconds)
+        {
+            if (model == null) return;
+            var d = worldTarget - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude <= 0.0001f) return;
+            if (turning != null) StopCoroutine(turning);
+            turning = StartCoroutine(Turn(Quaternion.LookRotation(d), seconds));
+        }
+
+        Coroutine turning;
+
+        System.Collections.IEnumerator Turn(Quaternion to, float seconds)
+        {
+            var from = model.rotation;
+            for (var t = 0f; t < 1f; t += Time.unscaledDeltaTime / seconds)
+            {
+                model.rotation = Quaternion.Slerp(from, to, t);
+                yield return null;
+            }
+            model.rotation = to;
+            turning = null;
+        }
+
+        GroundFx.Sigil sigil;
+
+        // docs/art/ui-style.md 8-9 2: the full-moon prey's brand under its feet.
+        public void Brand(bool sear)
+        {
+            if (sigil == null) sigil = GroundFx.Sigil.Create(transform, art.hexSize);
+            sigil.Show(sear);
+        }
+
+        public void Unbrand(float seconds)
+        {
+            if (sigil != null) sigil.Hide(seconds);
         }
 
         // docs/art/unit-visuals.md 4-1: Rise plays the death clip at RiseTime (0..1); a corpse holds 1, rising runs it down to 0.

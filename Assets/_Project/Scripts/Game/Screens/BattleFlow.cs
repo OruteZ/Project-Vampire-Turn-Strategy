@@ -407,8 +407,22 @@ namespace VampireSpawn.Game.Screens
         {
             if (Session == null) return;
             StepTutorial();
-            hud.Build(hudRoot, Session, HudNow(), actions);
+            var st = HudNow();
+            hud.Build(hudRoot, Session, st, actions);
+            TurnVampire(st.Watched);
             SyncHowto();
+        }
+
+        int? turnedTo;
+
+        // docs/art/ui-style.md 8-9 1: the vampire turns toward the ally it watches.
+        void TurnVampire(int? watched)
+        {
+            if (watched == turnedTo) return;
+            turnedTo = watched;
+            var v = Session.Battle.Vampire;
+            var prey = watched is int id ? View.ViewOf(id) : null;
+            if (v != null && prey != null) View.ViewOf(v.Id)?.TurnTo(prey.transform.position, 0.3f);
         }
 
         HudState HudNow()
@@ -428,6 +442,8 @@ namespace VampireSpawn.Game.Screens
                 AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
                 FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
                 EatTarget = enemyPlaying ? eatBefore : b.EatTarget,
+                Watched = enemyPlaying || b.Phase != Phase.Player ? null : b.Watched()?.Id,
+                WatchSure = b.Moon >= Rules.MoonMax,
                 Upgrades = Upgrades,
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,
                 CardCount = cards.Count > 1 ? (cardAt + 1) + "/" + cards.Count : "",

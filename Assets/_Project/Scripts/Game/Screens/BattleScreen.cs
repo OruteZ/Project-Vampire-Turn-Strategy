@@ -267,6 +267,7 @@ namespace VampireSpawn.Game.Screens
             Term("corpse", Kit.Icon.Skulls, Ui.Spawn),
             Term("coffin", Kit.Icon.Boss, Ui.Candle, Rules.MoonWake),
             Term("moon", Kit.Icon.Turn, Ui.Sun, Rules.MoonMax),
+            Term("gaze", Kit.Icon.Gaze, Ui.Blood),
             Term("target", Kit.Icon.Target, Ui.Blood, Rules.MoonMax),
             Term("drain", Kit.Icon.Hp, Ui.Blood),
             Term("exec", Kit.Icon.Dead, Ui.Blood),

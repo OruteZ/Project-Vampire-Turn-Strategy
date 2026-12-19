@@ -64,6 +64,10 @@ namespace VampireSpawn.Game
         public static void Heal(Vector3 feet, float seconds) { GroundFx.Ring(feet, RingSize, seconds, Gold); Play(Motes, feet); }
         public static void Repel(Vector3 feet, float seconds) => GroundFx.Ring(feet, RepelSize, seconds, Silver);
 
+        // docs/art/ui-style.md 8-9 2 새겨짐: embers thrown up off the brand as it sears in.
+        static readonly Burst Embers = new Burst(8, Spread.Up, 0.6f, 1.6f, 0.6f, 0.06f, -0.3f, Spark, false);
+        public static void Sear(Vector3 feet) => Play(Embers, feet + Vector3.up * 0.05f);
+
         public static void MarkPrey(Vector3 feet, Vector3 body, float seconds)
         {
             if (seconds <= 0f) return;

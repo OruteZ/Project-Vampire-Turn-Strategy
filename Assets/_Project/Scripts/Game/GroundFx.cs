@@ -42,6 +42,60 @@ namespace VampireSpawn.Game
             return q.transform;
         }
 
+        // docs/art/ui-style.md 8-9 2: the prey's brand, a child of its unit so it follows wherever the prey walks.
+        public sealed class Sigil : MonoBehaviour
+        {
+            const float Span = 0.75f, SearSeconds = 0.3f;
+            static Material mat;
+            static readonly int GlowId = Shader.PropertyToID("_Glow"), SearId = Shader.PropertyToID("_Sear");
+            Renderer quad;
+            MaterialPropertyBlock block;
+            float searT0 = -99f, fadeT0 = -99f, fadeSeconds;
+            bool fading;
+
+            public static Sigil Create(Transform unit, float hexSize)
+            {
+                var s = new GameObject("Prey Sigil").AddComponent<Sigil>();
+                s.transform.SetParent(unit, false);
+                s.transform.localPosition = Vector3.up * UnitView.RingLift;
+                var q = Quad(s.transform, Mat(ref mat, "PreySigil"));
+                q.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                q.localScale = Vector3.one * (2f * Span * hexSize);
+                s.quad = q.GetComponent<Renderer>();
+                s.quad.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                s.block = new MaterialPropertyBlock();
+                return s;
+            }
+
+            public void Show(bool sear)
+            {
+                gameObject.SetActive(true);
+                fading = false;
+                searT0 = sear ? Time.unscaledTime : -99f;
+                Update();
+            }
+
+            public void Hide(float seconds)
+            {
+                if (!gameObject.activeSelf || fading) return;
+                fading = true;
+                fadeT0 = Time.unscaledTime;
+                fadeSeconds = Mathf.Max(0.01f, seconds);
+            }
+
+            void Update()
+            {
+                var now = Time.unscaledTime;
+                var fade = fading ? 1f - (now - fadeT0) / fadeSeconds : 1f;
+                if (fade <= 0f) { gameObject.SetActive(false); return; }
+                block.SetFloat(FadeId, fade);
+                block.SetFloat(SearId, Mathf.Clamp01((now - searT0) / SearSeconds));
+                // ui-style.md 8-9 2: breathes on the full-moon pulse (12), 70% to 100%.
+                block.SetFloat(GlowId, (Screens.Fx.PulseK() - 0.9f) / 0.2f);
+                quad.SetPropertyBlock(block);
+            }
+        }
+
         void Update()
         {
             age += Time.deltaTime;
