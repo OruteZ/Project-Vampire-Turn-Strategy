@@ -69,6 +69,12 @@ MonoBehaviour:
   playerTurn:
     clip: {fileID: 8300000, guid: 4b1e3e98dd07a5245bdb689cc5f99393, type: 3}
     volume: 0.51
+  reinforceCalled:
+    clip: {fileID: 8300000, guid: 4a74750845cb43f399fd0ab9c580cab5, type: 3}
+    volume: 0.89
+  reinforceTurn:
+    clip: {fileID: 8300000, guid: 91a27bc0132c4b21842373af55c204ab, type: 3}
+    volume: 1
   enemyTurn:
     clip: {fileID: 8300000, guid: 3fd57e3674296764d92b169cc47df169, type: 3}
     volume: 0.54
