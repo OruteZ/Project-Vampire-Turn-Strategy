@@ -119,10 +119,6 @@ MonoBehaviour:
     m_Key: tag.bane
     m_Metadata:
       m_Items: []
-  - m_Id: 3991484035095
-    m_Key: tag.ambush
-    m_Metadata:
-      m_Items: []
   - m_Id: 3991484035096
     m_Key: tag.charge
     m_Metadata:
@@ -647,10 +643,6 @@ MonoBehaviour:
     m_Key: battle.campaignSub
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841217
-    m_Key: battle.enemyActing
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841218
     m_Key: battle.start
     m_Metadata:
@@ -663,16 +655,8 @@ MonoBehaviour:
     m_Key: battle.results
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841221
-    m_Key: battle.threat
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841222
     m_Key: battle.leaveConfirm
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841223
-    m_Key: battle.leave
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841224
@@ -703,20 +687,8 @@ MonoBehaviour:
     m_Key: battle.enemies
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841232
-    m_Key: battle.rising
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841233
-    m_Key: battle.risen
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841234
     m_Key: skill.pike
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841235
-    m_Key: skill.ambush
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841236
@@ -725,10 +697,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841237
     m_Key: skill.charge
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841238
-    m_Key: battle.brief
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841239
@@ -743,10 +711,6 @@ MonoBehaviour:
     m_Key: battle.bonus
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841242
-    m_Key: battle.resources
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841243
     m_Key: battle.enemy
     m_Metadata:
@@ -759,10 +723,6 @@ MonoBehaviour:
     m_Key: battle.formation
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841246
-    m_Key: battle.deployHelp
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841247
     m_Key: battle.recallAll
     m_Metadata:
@@ -773,10 +733,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841249
     m_Key: battle.allyPhase
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841250
-    m_Key: battle.readyAllies
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841251
@@ -879,20 +835,8 @@ MonoBehaviour:
     m_Key: unit.card.spawnNote
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841281
-    m_Key: battle.rule.corpse
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841282
-    m_Key: battle.rule.coffin
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841283
     m_Key: battle.rule.moon
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841288
-    m_Key: battle.rule.spawn
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841290
@@ -911,20 +855,8 @@ MonoBehaviour:
     m_Key: over.lostLine
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841294
-    m_Key: over.fallen
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841295
     m_Key: over.execs
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841296
-    m_Key: over.risen
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841297
-    m_Key: over.drained
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841298
@@ -933,10 +865,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841299
     m_Key: over.replayClear
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841300
-    m_Key: over.claimed
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841301
@@ -951,24 +879,12 @@ MonoBehaviour:
     m_Key: over.done
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841304
-    m_Key: over.earned
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841305
     m_Key: over.nextOpen
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841306
-    m_Key: over.unitsUnlocked
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841307
     m_Key: over.campaignDone
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841308
-    m_Key: over.armoryOpen
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841309
@@ -981,26 +897,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841311
     m_Key: over.redeploy
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841312
-    m_Key: camp.statLine
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841313
-    m_Key: camp.pop
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841314
-    m_Key: camp.silver
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841315
-    m_Key: camp.title
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841316
-    m_Key: camp.heading
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841317
@@ -1019,18 +915,6 @@ MonoBehaviour:
     m_Key: camp.menu
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841321
-    m_Key: camp.chapters
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841322
-    m_Key: camp.intro
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841323
-    m_Key: camp.barracks
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841324
     m_Key: camp.barracksHelp
     m_Metadata:
@@ -1043,32 +927,12 @@ MonoBehaviour:
     m_Key: camp.cleared
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841327
-    m_Key: camp.open
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841328
-    m_Key: camp.locked
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841329
     m_Key: camp.new
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841330
-    m_Key: camp.clearReward
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841331
     m_Key: camp.march
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841332
-    m_Key: camp.owned
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841333
-    m_Key: camp.cost
     m_Metadata:
       m_Items: []
   - m_Id: 9846573035520
@@ -1081,14 +945,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846573035523
     m_Key: camp.upgrade
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846573035524
-    m_Key: menu.campMeta
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846573035525
-    m_Key: menu.tagline
     m_Metadata:
       m_Items: []
   - m_Id: 9846573035526
@@ -1135,10 +991,6 @@ MonoBehaviour:
     m_Key: hud.warn.corpse
     m_Metadata:
       m_Items: []
-  - m_Id: 51181384429573
-    m_Key: hud.enemyPhase
-    m_Metadata:
-      m_Items: []
   - m_Id: 51181384429574
     m_Key: hud.close
     m_Metadata:
@@ -1147,16 +999,8 @@ MonoBehaviour:
     m_Key: hud.needAlly
     m_Metadata:
       m_Items: []
-  - m_Id: 51181384429576
-    m_Key: hud.deployHelp
-    m_Metadata:
-      m_Items: []
   - m_Id: 51181384429577
     m_Key: hud.spawnOf
-    m_Metadata:
-      m_Items: []
-  - m_Id: 55516264722432
-    m_Key: camp.route
     m_Metadata:
       m_Items: []
   - m_Id: 55516336025600
@@ -1165,10 +1009,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 55516336025601
     m_Key: camp.objective
-    m_Metadata:
-      m_Items: []
-  - m_Id: 55516336025602
-    m_Key: camp.objectiveBoss
     m_Metadata:
       m_Items: []
   - m_Id: 55516336025603
@@ -1189,10 +1029,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 55516336025607
     m_Key: camp.got
-    m_Metadata:
-      m_Items: []
-  - m_Id: 55516336025608
-    m_Key: camp.resources
     m_Metadata:
       m_Items: []
   - m_Id: 55516336025609
@@ -1479,10 +1315,6 @@ MonoBehaviour:
     m_Key: goal.escort
     m_Metadata:
       m_Items: []
-  - m_Id: 1604117986078721
-    m_Key: goal.alsoBoss
-    m_Metadata:
-      m_Items: []
   - m_Id: 1604117986078722
     m_Key: battle.turnsLeft
     m_Metadata:
@@ -1525,14 +1357,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1604117986078732
     m_Key: stage.s2.place
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1604117986078733
-    m_Key: stage.s8.place
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1604117986078734
-    m_Key: stage.s8.escort
     m_Metadata:
       m_Items: []
   - m_Id: 1609422723674112
@@ -1663,72 +1487,12 @@ MonoBehaviour:
     m_Key: bonus.losses
     m_Metadata:
       m_Items: []
-  - m_Id: 1911882109480960
-    m_Key: unit.werewolf.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978432
-    m_Key: unit.werewolf.glyph
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978433
-    m_Key: unit.werewolf.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978434
-    m_Key: upgrade.werewolf_hp.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978435
-    m_Key: upgrade.werewolf_hp.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978436
-    m_Key: upgrade.werewolf_feast.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978437
-    m_Key: upgrade.werewolf_feast.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978438
-    m_Key: upgrade.werewolf_early.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978439
-    m_Key: upgrade.werewolf_early.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 1911882184978440
     m_Key: skill.splash
     m_Metadata:
       m_Items: []
-  - m_Id: 1911882184978441
-    m_Key: skill.moonblood
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978442
-    m_Key: skill.feast
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978443
-    m_Key: skill.crescent
-    m_Metadata:
-      m_Items: []
   - m_Id: 1911882184978444
     m_Key: tag.splash
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882189172736
-    m_Key: log.wolf
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882189172737
-    m_Key: log.unwolf
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882189172738
-    m_Key: log.feast
     m_Metadata:
       m_Items: []
   - m_Id: 1980499945648128
@@ -2167,10 +1931,6 @@ MonoBehaviour:
     m_Key: skill.formation.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701917
-    m_Key: skill.ambush.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701918
     m_Key: skill.cleave.desc
     m_Metadata:
@@ -2213,18 +1973,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301473701928
     m_Key: skill.satchel.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701929
-    m_Key: skill.moonblood.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701930
-    m_Key: skill.feast.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701931
-    m_Key: skill.crescent.desc
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701932
@@ -2321,10 +2069,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301477896212
     m_Key: detail.trait.origin.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7521873818349568
-    m_Key: hud.act.undo
     m_Metadata:
       m_Items: []
   - m_Id: 7524007754395648
@@ -2485,10 +2229,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556609676734470
     m_Key: card.unit.doctor
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7556609676734471
-    m_Key: card.unit.werewolf
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734472

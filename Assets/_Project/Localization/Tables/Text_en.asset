@@ -150,11 +150,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 3991484035095
-    m_Localized: Ambush
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 3991484035096
     m_Localized: Charge
     m_Metadata:
@@ -846,11 +841,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841217
-    m_Localized: "Enemy Acting\u2026"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841218
     m_Localized: Begin Battle
     m_Metadata:
@@ -866,18 +856,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841221
-    m_Localized: Threat Range
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841222
     m_Localized: Abandon this battle?
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841223
-    m_Localized: Leave
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -916,23 +896,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841232
-    m_Localized: Rising
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841233
-    m_Localized: Risen
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841234
     m_Localized: Pike Wall
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841235
-    m_Localized: Ambush Shot
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -943,11 +908,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846568841237
     m_Localized: Charge
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841238
-    m_Localized: Briefing
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -966,11 +926,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841242
-    m_Localized: Resources
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841243
     m_Localized: Enemies
     m_Metadata:
@@ -986,12 +941,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841246
-    m_Localized: Click an empty hex to deploy. Drag a deployed unit to move it or
-      swap it with another. Drag it out of the zone to recall it.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841247
     m_Localized: Recall All
     m_Metadata:
@@ -1004,12 +953,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846568841249
     m_Localized: Ally Phase
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841250
-    m_Localized: '{0} {0:plural:ally|allies} ready to act. Click an ally to give
-      orders.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1157,19 +1100,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841281
-    m_Localized: Allies killed by the vampire or spawn leave a corpse that rises
-      as spawn at the <b>start of the next Enemy Phase</b> and acts in that same
-      phase. Allies killed by minions do not rise.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841282
-    m_Localized: '<b>Coffin</b>: The vampire starts in its coffin and wakes when
-      the Moon reaches {0}. It cannot be attacked while asleep.'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841283
     m_Localized: '<b>Moon</b>: Fills by 1 for each unit that dies (ally or enemy).
       At {0} the moon is full.'
@@ -1192,12 +1122,6 @@ MonoBehaviour:
     m_Localized: '{0} lit the brazier.'
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841288
-    m_Localized: "Spawn inherit the original's HP \xB7 ATK \xB7 MOV, with DEF 0 and
-      melee attacks only. Skill upgrades are not inherited."
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 7589887808958464
     m_Localized: Restart this battle
     m_Metadata:
@@ -1222,23 +1146,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841294
-    m_Localized: Fallen
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841295
     m_Localized: Mercy kills
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841296
-    m_Localized: Risen
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841297
-    m_Localized: Drained
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1249,11 +1158,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846568841299
     m_Localized: Clear Reward (Replay)
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841300
-    m_Localized: Already Claimed
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1272,28 +1176,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841304
-    m_Localized: Earned
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841305
     m_Localized: '{0} "{1}" is now open.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841306
-    m_Localized: '{0} unlocked.'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841307
     m_Localized: The campaign is complete.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841308
-    m_Localized: '{0} upgrades are now available in the Barracks.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1309,31 +1198,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846568841311
     m_Localized: Redeploy
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841312
-    m_Localized: "HP {0} \xB7 ATK {1} \xB7 DEF {2} \xB7 MOV {3} \xB7 RNG {4}"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841313
-    m_Localized: Pop {0}
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841314
-    m_Localized: Silver {0}
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841315
-    m_Localized: Campaign
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841316
-    m_Localized: The Vampire Hunt
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1356,23 +1220,6 @@ MonoBehaviour:
     m_Localized: Main Menu
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841321
-    m_Localized: Chapters
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841322
-    m_Localized: Clear a chapter to open the next one and new units. Bonus objective
-      rewards are paid once, the first time. Gold will not buy every upgrade, so
-      choose your core units and invest.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841323
-    m_Localized: "Barracks \xB7 Upgrades"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841324
     m_Localized: Spend gold on three upgrades for each unit type. You can buy all
       three, each at its own price. They apply to every unit of that type.
@@ -1389,22 +1236,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841327
-    m_Localized: Open
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841328
-    m_Localized: Locked
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841329
     m_Localized: New {0}
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841330
-    m_Localized: Clear +{0}
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1412,16 +1245,6 @@ MonoBehaviour:
     m_Localized: March
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841332
-    m_Localized: Owned
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841333
-    m_Localized: '{0} gold'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846573035520
     m_Localized: Inherited by spawn
     m_Metadata:
@@ -1439,18 +1262,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846573035523
     m_Localized: Upgrade
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846573035524
-    m_Localized: "{0}/{1} chapters cleared \xB7 Gold {2}"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846573035525
-    m_Localized: Turn-based hex tactics. Soldiers felled by the vampire rise as spawn
-      and attack their comrades. Hold the light, and send off the allies you cannot
-      save.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1506,10 +1317,6 @@ MonoBehaviour:
     m_Localized: Rises as a spawn when the next enemy phase starts, and acts at once
     m_Metadata:
       m_Items: []
-  - m_Id: 51181384429573
-    m_Localized: Enemy Phase
-    m_Metadata:
-      m_Items: []
   - m_Id: 51181384429574
     m_Localized: Close
     m_Metadata:
@@ -1518,20 +1325,11 @@ MonoBehaviour:
     m_Localized: Deploy at least one ally
     m_Metadata:
       m_Items: []
-  - m_Id: 51181384429576
-    m_Localized: Click an empty cell to deploy. Drag to move or swap; drag out of
-      the zone to recall.
-    m_Metadata:
-      m_Items: []
   - m_Id: 51181384429577
     m_Localized: "{0} \xB7 Spawn"
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 55516264722432
-    m_Localized: Expedition Route
-    m_Metadata:
-      m_Items: []
   - m_Id: 55516336025600
     m_Localized: The Hunt
     m_Metadata:
@@ -1540,11 +1338,6 @@ MonoBehaviour:
     m_Localized: Objective
     m_Metadata:
       m_Items: []
-  - m_Id: 55516336025602
-    m_Localized: Defeat {0}
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 55516336025603
     m_Localized: Bonus goal
     m_Metadata:
@@ -1565,10 +1358,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 55516336025607
     m_Localized: claimed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 55516336025608
-    m_Localized: Resources
     m_Metadata:
       m_Items: []
   - m_Id: 55516336025609
@@ -1877,11 +1666,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 1604117986078721
-    m_Localized: Defeating {0} also wins
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 1604117986078722
     m_Localized: '{0} turns left'
     m_Metadata:
@@ -1935,16 +1719,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 1604117986078732
     m_Localized: the mill
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 1604117986078733
-    m_Localized: the drain
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 1604117986078734
-    m_Localized: the guide
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2077,73 +1851,12 @@ MonoBehaviour:
     m_Localized: Lose no more than {0} allies
     m_Metadata:
       m_Items: []
-  - m_Id: 1911882109480960
-    m_Localized: Werewolf
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978432
-    m_Localized: WW
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978433
-    m_Localized: 'A drifter with moon-blood. At Moon 4 or more turns wolf: +2 attack,
-      +1 move. Unarmoured and quick to fall.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978434
-    m_Localized: Tough Hide
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978435
-    m_Localized: HP +5
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978436
-    m_Localized: Feast
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978437
-    m_Localized: Restores 2 HP on felling an enemy
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978438
-    m_Localized: Crescent Call
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978439
-    m_Localized: Turns wolf from Moon 3
-    m_Metadata:
-      m_Items: []
   - m_Id: 1911882184978440
     m_Localized: Splash
     m_Metadata:
       m_Items: []
-  - m_Id: 1911882184978441
-    m_Localized: Moon-Blood
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978442
-    m_Localized: Feast
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978443
-    m_Localized: Crescent Call
-    m_Metadata:
-      m_Items: []
   - m_Id: 1911882184978444
     m_Localized: Splash
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882189172736
-    m_Localized: The Moon swells. {0} turns wolf!
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882189172737
-    m_Localized: '{0} turns back to human form.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882189172738
-    m_Localized: '{0} feasts: HP +{1}'
     m_Metadata:
       m_Items: []
   - m_Id: 1980499945648128
@@ -2623,10 +2336,6 @@ MonoBehaviour:
       Does not stack. No effect against the full moon's bite.
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701917
-    m_Localized: <b>+1</b> damage when attacking <b>without moving</b> this turn.
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701918
     m_Localized: After killing an enemy with an attack, <b>act once more</b> (no
       movement). Once per turn.
@@ -2686,18 +2395,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 5253301473701929
-    m_Localized: 'While the Moon is high it turns wolf: more ATK and MOV.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701930
-    m_Localized: Regains HP on a kill.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701931
-    m_Localized: Turns wolf at a lower Moon.
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701932
     m_Localized: Moon's Prey
     m_Metadata:
@@ -2812,11 +2509,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301477896212
     m_Localized: Inherited HP, ATK and MOV from <b>{0}</b>. DEF 0, melee only.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 7521873818349568
-    m_Localized: Undo move
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2996,10 +2688,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556609676734470
     m_Localized: Heals a nearby wounded ally by prayer.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7556609676734471
-    m_Localized: Turns wolf as the Moon fills, stronger and faster, but unarmoured.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734472
@@ -4581,7 +4269,6 @@ MonoBehaviour:
         - id: 3991484035092
         - id: 3991484035093
         - id: 3991484035094
-        - id: 3991484035095
         - id: 3991484035096
         - id: 3991484035097
         - id: 3991484035098
@@ -4712,13 +4399,10 @@ MonoBehaviour:
         - id: 5832192094241
         - id: 9846489149440
         - id: 9846568841216
-        - id: 9846568841217
         - id: 9846568841218
         - id: 9846568841219
         - id: 9846568841220
-        - id: 9846568841221
         - id: 9846568841222
-        - id: 9846568841223
         - id: 9846568841224
         - id: 9846568841225
         - id: 9846568841226
@@ -4726,25 +4410,18 @@ MonoBehaviour:
         - id: 9846568841229
         - id: 9846568841230
         - id: 9846568841231
-        - id: 9846568841232
-        - id: 9846568841233
         - id: 9846568841234
-        - id: 9846568841235
         - id: 9846568841236
         - id: 9846568841237
-        - id: 9846568841238
         - id: 9846568841239
         - id: 9846568841240
         - id: 9846568841241
-        - id: 9846568841242
         - id: 9846568841243
         - id: 9846568841244
         - id: 9846568841245
-        - id: 9846568841246
         - id: 9846568841247
         - id: 9846568841248
         - id: 9846568841249
-        - id: 9846568841250
         - id: 9846568841251
         - id: 9846568841252
         - id: 9846568841253
@@ -4770,56 +4447,32 @@ MonoBehaviour:
         - id: 9846568841278
         - id: 9846568841279
         - id: 9846568841280
-        - id: 9846568841281
-        - id: 9846568841282
         - id: 9846568841283
-        - id: 9846568841288
         - id: 9846568841290
         - id: 9846568841291
         - id: 9846568841292
         - id: 9846568841293
-        - id: 9846568841294
         - id: 9846568841295
-        - id: 9846568841296
-        - id: 9846568841297
         - id: 9846568841298
         - id: 9846568841299
-        - id: 9846568841300
         - id: 9846568841301
         - id: 9846568841302
         - id: 9846568841303
-        - id: 9846568841304
         - id: 9846568841305
-        - id: 9846568841306
         - id: 9846568841307
-        - id: 9846568841308
         - id: 9846568841309
         - id: 9846568841310
         - id: 9846568841311
-        - id: 9846568841312
-        - id: 9846568841313
-        - id: 9846568841314
-        - id: 9846568841315
-        - id: 9846568841316
         - id: 9846568841317
         - id: 9846568841318
         - id: 9846568841319
-        - id: 9846568841321
-        - id: 9846568841322
-        - id: 9846568841323
         - id: 9846568841325
         - id: 9846568841326
-        - id: 9846568841328
         - id: 9846568841329
-        - id: 9846568841330
-        - id: 9846568841332
-        - id: 9846568841333
         - id: 9846573035520
         - id: 9846573035521
         - id: 9846573035522
         - id: 9846573035523
-        - id: 9846573035524
-        - id: 9846573035525
         - id: 9846573035526
         - id: 9846573035527
         - id: 9846573035528
@@ -4828,7 +4481,6 @@ MonoBehaviour:
         - id: 10777347813376
         - id: 51181384429571
         - id: 51181384429577
-        - id: 55516336025602
         - id: 55516336025605
         - id: 55516336025606
         - id: 55516336025614
@@ -4841,7 +4493,6 @@ MonoBehaviour:
         - id: 1147185491931148
         - id: 1604117910581248
         - id: 1604117986078720
-        - id: 1604117986078721
         - id: 1604117986078722
         - id: 1604117986078723
         - id: 1604117986078724
@@ -4853,8 +4504,6 @@ MonoBehaviour:
         - id: 1604117986078730
         - id: 1604117986078731
         - id: 1604117986078732
-        - id: 1604117986078733
-        - id: 1604117986078734
         - id: 5253301473701896
         - id: 5253301473701921
         - id: 5253301473701924
@@ -4869,7 +4518,6 @@ MonoBehaviour:
         - id: 5253301477896208
         - id: 5253301477896210
         - id: 5253301477896212
-        - id: 7521873818349568
         - id: 7524007754395648
         - id: 7524007808921600
         - id: 7524007808921601

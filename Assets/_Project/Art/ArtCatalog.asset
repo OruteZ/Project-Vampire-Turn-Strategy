@@ -80,7 +80,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6fb984d95b018eb45b1408be3bc716a3, type: 2}
   - {fileID: 11400000, guid: cc21f896256a48649b2069d9b28d85a9, type: 2}
   - {fileID: 11400000, guid: aaf5c49d479165e479ca494b6a104042, type: 2}
-  - {fileID: 11400000, guid: c9296276da7c6094a996a737a491da9e, type: 2}
   - {fileID: 11400000, guid: 4bfaea2610788c2419c157040b194de4, type: 2}
   - {fileID: 11400000, guid: bcac05fbecd393d46a8226dd3dcf75d9, type: 2}
   - {fileID: 11400000, guid: 8de458782a718044e9d72870f97e3a44, type: 2}
@@ -96,7 +95,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d3927b6050517724eab8633dbd8b228e, type: 2}
   - {fileID: 11400000, guid: 1f1e17672d7f8f047955b23000c66f66, type: 2}
   vampireLook: {fileID: 11400000, guid: 2aa0e12222516714582208c22eb067d2, type: 2}
-  wolfLook: {fileID: 11400000, guid: 08ece1f2a992b884081d58ac45ad02e2, type: 2}
   unitAnimator: {fileID: 9100000, guid: 2b7b31fac4d09d24bab28abb943acab0, type: 2}
   spawnAnimator: {fileID: 22100000, guid: 1fdfeebf2685688439c5272f58b765dd, type: 2}
   unitHeight: 1.8
