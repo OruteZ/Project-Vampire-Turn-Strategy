@@ -257,7 +257,8 @@ namespace VampireSpawn.Game.Screens
 
             var box = E(root, "moon");
             Tip(box, Loc.T("battle.moon") + " · " + Loc.T("battle.rule.moon", max), 400);
-            moonGlow = E(box, "moon-glow");
+            // The halo runs past the top edge on purpose (UiAudit .bleed).
+            moonGlow = E(box, "moon-glow bleed");
             // The disc covers the inner 60%, so the halo starts at the rim; FadeTexture squares alpha, hence the root.
             if (glowTex == null) glowTex = FadeTexture(128, (u, v) =>
                 Mathf.Sqrt(Mathf.Pow(Mathf.Clamp01((1f - Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f) / 0.42f), 1.6f)));
@@ -538,9 +539,12 @@ namespace VampireSpawn.Game.Screens
             var p = E(veil, "window rules", true);
             Frame(p, art, Ui.Steel);
             L(p, Loc.T("battle.rules"), "rules-title display");
+            var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            list.AddToClassList("rules-list");
+            p.Add(list);
             foreach (var t in BattleScreen.RuleTerms)
             {
-                var row = E(p, "rules-term row");
+                var row = E(list, "rules-term row");
                 row.name = "Term " + t.Id;
                 Icon(row, t.Icon, t.Color, "icon rules-term-icon");
                 var text = E(row, "rules-term-text");

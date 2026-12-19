@@ -346,7 +346,10 @@ namespace VampireSpawn.Editor
         {
             if (s.Shown != null) foreach (var n in s.Shown) if (OnHud(n) != null) seen.Add(n);
             detailSeen |= UnitDetail.IsOpen;
+            var was = busy;
             busy = bf.input.battle.IsBusy || bf.input.Session.Battle.Phase != Phase.Player;
+            // When a clip runs out before the playback, these lines say how much time its beats must give back.
+            if (busy != was) log.Append(busy ? "busy f" : "idle f").Append(frame).Append(" t=").Append((frame / (float)Storyboard.Fps).ToString("0.00", CultureInfo.InvariantCulture)).Append('\n');
             if (!s.CameraHome) return;
             maxDist = Mathf.Max(maxDist, Mathf.Abs(Field<float>("distanceNow") - d0));
             maxYaw = Mathf.Max(maxYaw, Mathf.Abs(Mathf.DeltaAngle(Field<float>("yawNow"), y0)));
