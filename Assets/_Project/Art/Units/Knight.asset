@@ -33,7 +33,7 @@ MonoBehaviour:
   sounds:
     attack:
       clip: {fileID: 8300000, guid: 2d947f46d66c44178359239340660ff5, type: 3}
-      volume: 0.85
+      volume: 0.19
     hurt:
       clip: {fileID: 0}
       volume: 1
@@ -41,5 +41,8 @@ MonoBehaviour:
       clip: {fileID: 0}
       volume: 1
     step:
+      clip: {fileID: 0}
+      volume: 1
+    impact:
       clip: {fileID: 0}
       volume: 1

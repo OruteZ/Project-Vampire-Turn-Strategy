@@ -29,16 +29,16 @@ MonoBehaviour:
   battle:
     calm:
       clip: {fileID: 8300000, guid: f0ff51269086f92499afdfd3ec9871be, type: 3}
-      volume: 1
+      volume: 0.21
     tense:
       clip: {fileID: 8300000, guid: 0319c84b9607ded4597f92376a0e5bbd, type: 3}
-      volume: 1
+      volume: 0.23
     bpm: 70
     beatsPerBar: 4
     fadeBeats: 0.5
   battleAmbience:
     clip: {fileID: 8300000, guid: e48f0dac27a9434439557f1b6fedeeb1, type: 3}
-    volume: 0.35
+    volume: 0.45
   campAmbience:
     clip: {fileID: 0}
     volume: 1
@@ -47,83 +47,77 @@ MonoBehaviour:
     volume: 1
   click:
     clip: {fileID: 8300000, guid: f44b7388dcf5dd14a981e85a3aa5a9f6, type: 3}
-    volume: 0.8
+    volume: 0.64
   hover:
     clip: {fileID: 8300000, guid: d9c9101e75fd29e46b2eaaa92e7605ee, type: 3}
-    volume: 0.25
+    volume: 0.26
   denied:
     clip: {fileID: 8300000, guid: e8af9035f5758f44da37af4225a02619, type: 3}
-    volume: 0.8
+    volume: 0.83
   select:
     clip: {fileID: 8300000, guid: c230389cdba1a4d47bda71c4d0e2b6f9, type: 3}
-    volume: 0.8
+    volume: 0.67
   place:
     clip: {fileID: 8300000, guid: 1d0b2aa3a7eec4e4d806a8a551586703, type: 3}
-    volume: 0.8
+    volume: 0.72
   purchase:
-    clip: {fileID: 8300000, guid: c0bab065919cfed46a8a238b32542c5c, type: 3}
-    volume: 0.8
+    clip: {fileID: 8300000, guid: 72c4f6ba94ab1874dbef034832ec1dc1, type: 3}
+    volume: 0.38
   march:
     clip: {fileID: 8300000, guid: 632b1c41f6a368540970d173af4f782f, type: 3}
-    volume: 0.9
+    volume: 0.5
   playerTurn:
     clip: {fileID: 8300000, guid: 4b1e3e98dd07a5245bdb689cc5f99393, type: 3}
-    volume: 0.7
+    volume: 0.51
   enemyTurn:
     clip: {fileID: 8300000, guid: 3fd57e3674296764d92b169cc47df169, type: 3}
-    volume: 0.8
-  coffin:
-    clip: {fileID: 8300000, guid: dc4e06074dabe0b48b744bcc217cf673, type: 3}
-    volume: 0.9
+    volume: 0.54
   fullMoon:
     clip: {fileID: 8300000, guid: 37e34c07f41ffec46b53d0523e60f891, type: 3}
-    volume: 0.9
+    volume: 1
   moonWane:
     clip: {fileID: 8300000, guid: 5527c1a6379e2c2448e4b72866a3f219, type: 3}
-    volume: 0.7
-  execute:
-    clip: {fileID: 8300000, guid: ca23e6cd83094028bf8f2da1cc7766fc, type: 3}
-    volume: 0.9
+    volume: 0.91
   mend:
     clip: {fileID: 8300000, guid: ae11ffde7d64e2943a3246508d321692, type: 3}
-    volume: 0.8
+    volume: 1
   bury:
     clip: {fileID: 8300000, guid: 12163ce30c423d041a2694809493186e, type: 3}
-    volume: 0.9
+    volume: 0.54
   drain:
     clip: {fileID: 8300000, guid: 24b9baa6c6d72544ebd1e1a0243fe6f4, type: 3}
-    volume: 0.9
+    volume: 1
   drainFailed:
     clip: {fileID: 8300000, guid: 34901f3388896cb48851f7a55f992146, type: 3}
-    volume: 0.7
+    volume: 0.94
   rise:
     clip: {fileID: 8300000, guid: a3084035a9bd51c488afe5a320353b28, type: 3}
-    volume: 0.9
+    volume: 0.31
   victory:
     clip: {fileID: 8300000, guid: 6f5e8c77479a412da5ef06665b9a863c, type: 3}
-    volume: 0.8
+    volume: 0.99
   defeat:
     clip: {fileID: 8300000, guid: 98d4fe1055444308b2f064ec37604b04, type: 3}
-    volume: 0.8
+    volume: 0.98
   bats:
     clip: {fileID: 8300000, guid: 694be3a4f08412a4080e8332d4dcdd02, type: 3}
-    volume: 0.8
+    volume: 0.58
   unitDefault:
     attack:
       clip: {fileID: 8300000, guid: 76b75a70a2b3818418974bc4078e575d, type: 3}
-      volume: 1
+      volume: 0.6
     hurt:
       clip: {fileID: 8300000, guid: 896d7836cdbd62548bf93e9e335163cf, type: 3}
-      volume: 0.8
+      volume: 0.24
     death:
       clip: {fileID: 8300000, guid: 7b38fb3e551e75b409a59411e628bd5e, type: 3}
-      volume: 0.8
+      volume: 0.48
     step:
       clip: {fileID: 8300000, guid: 6e1cea405f4a4f749a4c57cc978304d0, type: 3}
-      volume: 0.35
+      volume: 0.52
     impact:
       clip: {fileID: 8300000, guid: b065b6b7d884fee40a1268e5873983a8, type: 3}
-      volume: 0.8
+      volume: 0.28
   hitLayback:
     attackMs: 0
     impactMs: 80
@@ -131,7 +125,7 @@ MonoBehaviour:
   spawn:
     attack:
       clip: {fileID: 8300000, guid: ac0f74a56fa188e488fb7c9a1de44e0a, type: 3}
-      volume: 0.8
+      volume: 0.5
     hurt:
       clip: {fileID: 0}
       volume: 1
