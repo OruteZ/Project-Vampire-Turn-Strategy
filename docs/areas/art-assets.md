@@ -73,6 +73,17 @@
 - 보드: docs/art/battle-terrain.md·stage-dressing.md (테마 `Assets/_Project/Art/Themes/<테마>.asset`, 목록 `ArtCatalog.asset`). 원정 지도: docs/art/campaign-map.md.
 - 유닛: `Assets/_Project/Art/Units/*.asset`(`UnitLook`)과 docs/art/unit-visuals.md. 모델 바꾸기(Sidekick 레시피) 절차는 `.claude/skills/synty-reload`.
 
+## 툰 셰이딩 시험 (#205, 브랜치 claude/toon-205)
+
+방향이 정해지지 않은 시험이다(docs/design/art.md 는 아직 Desperados III 식 빛 표현). 보고서 `docs/_temp/toon-205/index.html`.
+
+- 코드: `Game/Toon.cs`(방식 끔·윤곽선·명암·둘 다, PlayerPrefs `toonMode`), 셰이더 `ToonOutline`·`ToonLight.hlsl`·`ToonTerrainLit`, 벽 투과 `SeeThroughLit` 의 명암 분기
+- 윤곽선은 렌더러 에셋 대신 `RenderPipelineManager.beginCameraRendering` 에서 패스를 넣는다 (에셋 YAML 을 쓰지 않으려고)
+- 장 바닥은 Unity Terrain(URP 기본 Terrain/Lit 재질 하나를 23장이 같이 씀)이라 소품 셰이더만 고치면 바닥은 그대로다. 바닥은 Terrain/Lit 복사본이 따로 있어야 한다
+- 면이 꺾이는 곳의 선을 진하게 그리면 돌길의 돌마다 선이 생겨 얼룩처럼 보이고, 화면 60px 남짓인 유닛이 거뭇해진다. 선은 깊이가 끊기는 테두리 위주로
+- 밤 장면은 주변광이 커서 계단 명암이 약하게 보인다. 툰으로 읽히려면 장 조명을 직접광 쪽으로 다시 맞춰야 한다
+- Sidekick 재질은 `_ColorTexture` 만 옮겨 피부·때 마스크가 빠진다
+
 ## 전투 VFX (#161, docs/art/vfx.md)
 
 이벤트마다 낼 VFX 목록과 만드는 방식은 docs/art/vfx.md, 코드는 docs/dev/vfx.md. glsl-studies 셰이더는 화면 전체 레이마칭이라 실행 중에 그대로 돌리지 않는다.
