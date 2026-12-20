@@ -2402,8 +2402,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301473701933
     m_Localized: Next enemy phase the vampire drains and kills it wherever it stands;
-      even on a lit hex it leaves a body. Fell it with an ally's attack first and
-      it rests without a body, and the drain fails.
+      it rises as spawn at once, even on a lit hex. Fell it with an ally's attack
+      first and it never rises, and the drain fails.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2412,9 +2412,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896192
-    m_Localized: Marked as prey last, and no one is marked while every ally stands
-      in light. If it falls to an attack here it leaves no body and does not rise.
-      A drain leaves a body even here.
+    m_Localized: Marked as prey last; no one is marked while every ally stands in
+      light (a lamplighter's own light aside). Falling to an attack here, it does
+      not rise. A drain raises it even here.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896193
@@ -2422,7 +2422,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896194
-    m_Localized: A spawn that rose from a body this enemy phase.
+    m_Localized: A spawn that rose this enemy phase.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896195
@@ -2466,9 +2466,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896204
-    m_Localized: Allies it kills leave a body that <b>rises as spawn next enemy phase</b>,
-      unless they fall to an attack on a lit hex (a drain leaves a body even there).
-      Takes extra damage from silver.
+    m_Localized: Allies it kills <b>rise as spawn on the spot and act that enemy
+      phase</b>, unless they fall to an attack on a lit hex (a drain raises them
+      even there). Takes extra damage from silver.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896205
@@ -2566,8 +2566,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366208
-    m_Localized: An ally felled by the vampire or spawn rises as spawn at the start
-      of the next enemy phase.
+    m_Localized: An ally felled by the vampire or spawn rises as spawn on the spot
+      and acts at once.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366209
@@ -2575,7 +2575,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366210
-    m_Localized: An ally's body waiting to rise. Allies felled by minions never rise.
+    m_Localized: There from the start; rises as spawn on enemy turn 1 unless buried.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366211
@@ -2611,9 +2611,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366218
-    m_Localized: Next enemy turn the prey is devoured wherever it stands and leaves
-      a body even in light. The vampire heals, and any excess raises its max HP.
-      The Moon returns to 0.
+    m_Localized: Next enemy turn the prey is devoured wherever it stands and rises
+      as spawn, even in light. The vampire heals; any excess raises its max HP. The
+      Moon returns to 0.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366219
@@ -2935,8 +2935,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258183
-    m_Localized: A villager with a lantern. Sets a lamp nearby whose light keeps
-      the dead from rising. Cannot fight.
+    m_Localized: A villager whose lantern keeps the dead around it from rising. Can
+      also set a lamp. Cannot fight.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258184
@@ -3134,7 +3134,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258231
     m_Localized: Set a lamp on an <b>adjacent hex</b>; it and hexes within <b>{0}</b>
-      become lit (no bodies from attacks, marked last as prey). Lasts the battle.
+      become lit (no rising from attacks, marked last as prey). Lasts the battle.
       <b>{1}</b> per battle. Uses the action.
     m_Metadata:
       m_Items: []
@@ -3160,8 +3160,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258237
     m_Localized: Heap an earth mound on an <b>adjacent empty hex</b>. Nobody can
-      enter it; shots pass over. Not on defended hexes, destinations or light sources.
-      <b>{0}</b> per battle. Uses the action.
+      enter it; shots pass over. Not on defended or goal hexes, light sources, braziers
+      or towers. <b>{0}</b> per battle. Uses the action.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258238
@@ -3300,7 +3300,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499844
-    m_Localized: Sets a lamp beside it; the hexes around become lit.
+    m_Localized: Carries light around it and can set a lamp.
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499845
@@ -4248,6 +4248,20 @@ MonoBehaviour:
   - m_Id: 15608015918788609
     m_Localized: The vampire marks this ally when the moon is full. May change if
       other enemies move first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15912694582145024
+    m_Localized: Lantern Bearer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15912694682808320
+    m_Localized: Its hex and the <b>six</b> around it are always <b>lit</b>. The
+      light moves with it and goes out when it falls. It does not count when the
+      vampire checks whether every ally stands in light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15912694682808321
+    m_Localized: every {0} turns
     m_Metadata:
       m_Items: []
   references:

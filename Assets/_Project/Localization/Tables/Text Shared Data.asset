@@ -3675,6 +3675,18 @@ MonoBehaviour:
     m_Key: rules.term.gaze.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 15912694582145024
+    m_Key: skill.lantern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15912694682808320
+    m_Key: skill.lantern.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15912694682808321
+    m_Key: battle.every
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
