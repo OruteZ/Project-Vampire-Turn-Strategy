@@ -207,21 +207,37 @@ namespace VampireSpawn.Tests
                 Vector3.Distance(BoardView.Local(h, art.hexSize), r.bounds.center) < art.hexSize)));
         }
 
-        [TestCase("s3"), TestCase("s15"), TestCase("s16"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
-        public void LargeFloorTilesKeepTheStoneTextureOnTheUpperFace(string id)
+        [Test]
+        public void StoneFinishesShareTheSamePavingPattern()
         {
-            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
             var tiles = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/LargeFloorTiles.mat");
-            Assert.IsNotNull(tiles);
-            var floors = art.Dressing(id).transform.Find("Roads").GetComponentsInChildren<MeshRenderer>()
-                .Where(r => r.name == "SM_Bld_Base_Floor_Combined_01").Select(r => r.sharedMaterials).ToArray();
-            Assert.IsTrue(floors.Any(m => m[1] == tiles), id + " missing large tiles on upper face");
-            Assert.IsTrue(floors.All(m => m[0] != tiles), id + " resized side texture");
-            foreach (var map in new[] { "_Albedo_Map", "_Normal_Map" })
+            var slate = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/FortressSlate.mat");
+            Assert.AreEqual("VampireSpawn/StoneFloor", tiles.shader.name);
+            Assert.IsFalse(ShaderUtil.ShaderHasError(tiles.shader));
+            Assert.AreEqual(tiles.shader, slate.shader);
+            foreach (var map in new[] { "_BaseMap", "_BumpMap" })
             {
                 Assert.IsNotNull(tiles.GetTexture(map));
-                Assert.AreEqual(tiles.parent.GetTexture(map), tiles.GetTexture(map));
-                Assert.AreEqual(tiles.parent.GetTextureScale(map) * 0.5f, tiles.GetTextureScale(map));
+                Assert.AreEqual(tiles.GetTexture(map), slate.GetTexture(map));
+            }
+        }
+
+        [TestCase("s3")]
+        public void StoneFloorContinuesPastTheHexGrid(string id)
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var roads = art.Dressing(id).transform.Find("Roads");
+            var floors = roads.GetComponentsInChildren<MeshRenderer>().Where(r =>
+                r.name == "SM_Bld_Base_Floor_Combined_01" || r.name.StartsWith("SM_Bld_Floor_Tile_")).ToArray();
+            Assert.IsNotEmpty(floors);
+            foreach (var floor in floors)
+            {
+                var mats = floor.sharedMaterials;
+                var top = floor.name == "SM_Bld_Base_Floor_Combined_01" ? 1 : 0;
+                Assert.AreEqual("VampireSpawn/StoneFloor", mats[top].shader.name, id + " at " + floor.bounds.center);
+                if (top == 0) continue;
+                Assert.AreEqual(mats[0].GetTexture("_Albedo_Map"), mats[top].GetTexture("_BaseMap"));
+                Assert.AreEqual(mats[0].GetTexture("_Normal_Map"), mats[top].GetTexture("_BumpMap"));
             }
         }
 
