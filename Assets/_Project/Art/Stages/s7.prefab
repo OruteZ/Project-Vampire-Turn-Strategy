@@ -6652,10 +6652,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23314310138993010, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 2d0c4d5ead87cab4882ca1fcfe2d8f53, type: 2}
     m_RemovedComponents:
     - {fileID: 64588823061932748, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
     m_RemovedGameObjects: []
@@ -7951,10 +7947,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23314310138993010, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 2d0c4d5ead87cab4882ca1fcfe2d8f53, type: 2}
     m_RemovedComponents:
     - {fileID: 64588823061932748, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
     m_RemovedGameObjects: []
@@ -50663,10 +50655,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23314310138993010, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 2d0c4d5ead87cab4882ca1fcfe2d8f53, type: 2}
     m_RemovedComponents:
     - {fileID: 64588823061932748, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
     m_RemovedGameObjects: []
@@ -53098,10 +53086,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23314310138993010, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 2d0c4d5ead87cab4882ca1fcfe2d8f53, type: 2}
     m_RemovedComponents:
     - {fileID: 64588823061932748, guid: fe4000dd28630244abf9aa74038ab7d8, type: 3}
     m_RemovedGameObjects: []

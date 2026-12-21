@@ -8878,10 +8878,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []
@@ -10007,10 +10003,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []
@@ -12189,10 +12181,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []
@@ -36714,10 +36702,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []
@@ -41726,10 +41710,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []
@@ -44804,10 +44784,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []
@@ -45936,10 +45912,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []
@@ -47664,10 +47636,6 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 23608134009611220, guid: 6985666288f36094fa1a722cf345a815, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 37ae63acee3be274d89c268bd31ff19b, type: 2}
     m_RemovedComponents:
     - {fileID: 64090085742842296, guid: 6985666288f36094fa1a722cf345a815, type: 3}
     m_RemovedGameObjects: []

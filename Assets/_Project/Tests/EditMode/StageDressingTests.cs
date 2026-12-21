@@ -140,10 +140,6 @@ namespace VampireSpawn.Tests
                     if (id == "s9")
                         Assert.IsFalse(name.StartsWith("SM_Env_Rocks_Small_") || name == "SM_Item_Ingot_Iron_01" ||
                             name == "SM_Bld_Wood_Beam_01", "Mine track or loose gravel on grid at " + stone.bounds.center);
-                    if (name.Contains("_Floor_") || name.StartsWith("SM_Bld_Walkway_Wood_") ||
-                        name.StartsWith("SM_Bld_Drawbridge_") || name.StartsWith("SM_Bld_Bridge_0"))
-                        foreach (var material in stone.sharedMaterials)
-                            Assert.IsNull(material.mainTexture, id + " patterned floor " + name);
                 }
                 // River and moat crossings include raised bridge rails.
                 if ((id == "s2" || id == "s10") && !name.StartsWith("SM_Prop_Path_Brick_Group")) continue;
