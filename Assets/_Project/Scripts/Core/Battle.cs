@@ -799,10 +799,14 @@ namespace VampireSpawn.Core
             else if (def.Stance == Stance.Hold && att.Side != def.Side && Hex.Distance(att.Pos, def.Pos) > def.Rng) def.Stance = Stance.Charge;
         }
 
-        // docs/systems/triggers.md 2-5: a guard wakes with every guard of its group.
+        // docs/systems/triggers.md 2-5: a guard wakes with every guard of its group. Roused lets a lying guard get up (unit-visuals.md 4-2).
         void Wake(Unit g)
         {
-            foreach (var u in units.Where(u => u == g || g.Group != null && u.Group == g.Group && u.Stance == Stance.Guard)) u.Stance = Stance.Charge;
+            foreach (var u in units.Where(u => u == g || g.Group != null && u.Group == g.Group && u.Stance == Stance.Guard))
+            {
+                if (u.Stance == Stance.Guard && u.Hp > 0) Emit(BattleEvent.Roused(u.Id));
+                u.Stance = Stance.Charge;
+            }
         }
 
         // Takes the damage and shows it. by: the attacker's id, 0 when nobody swings (trap, splash), null for no Hit event at all (a pike's jab).

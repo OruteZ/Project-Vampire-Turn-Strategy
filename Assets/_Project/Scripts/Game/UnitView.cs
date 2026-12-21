@@ -9,6 +9,8 @@ namespace VampireSpawn.Game
         public int Id { get; private set; }
         public float HpFraction { get; private set; } = 1f;
         public bool Lying { get; private set; }
+        // A guard lying in its corpse pose; unlike a corpse it keeps its ring and hp (docs/art/unit-visuals.md 4-2).
+        public bool Feigning { get; private set; }
         public float Height => art.unitHeight * art.hexSize * (look != null && look.scale > 0f ? look.scale : 1f);
         public UnitSounds Sounds { get; set; }
 
@@ -239,6 +241,17 @@ namespace VampireSpawn.Game
         {
             Lying = true;
             if (ring != null) ring.SetActive(false);
+            HoldDeathPose();
+        }
+
+        public void FeignDeath()
+        {
+            Feigning = true;
+            HoldDeathPose();
+        }
+
+        void HoldDeathPose()
+        {
             if (animator == null) return;
             animator.Play(RiseState, 0, 0f);
             animator.SetFloat(RiseTime, 1f);
@@ -253,7 +266,10 @@ namespace VampireSpawn.Game
 
         public void Rise(float seconds)
         {
-            if (animator != null && seconds > 0f) StartCoroutine(Rising(seconds));
+            Feigning = false;
+            if (animator == null) return;
+            if (seconds > 0f) StartCoroutine(Rising(seconds));
+            else animator.Play(IdleState, 0, 0f);
         }
 
         IEnumerator Rising(float seconds)

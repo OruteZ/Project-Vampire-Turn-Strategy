@@ -222,6 +222,7 @@ namespace VampireSpawn.Game
                     if (e.BannerKind == BannerKind.PlayerTurn && !Battle.EatTarget.HasValue) Rest();
                     else riseOn = moonOn = false;
                     break;
+                case BattleEventKind.Roused:
                 case BattleEventKind.Walk when IsEnemy(e.UnitId):
                     riseOn = moonOn = false;
                     followId = e.UnitId;

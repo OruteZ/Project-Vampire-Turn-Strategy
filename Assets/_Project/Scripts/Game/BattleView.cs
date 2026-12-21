@@ -132,7 +132,8 @@ namespace VampireSpawn.Game
                 var list = BattleEvent.MovesFirst(pending.Dequeue());
                 for (var i = 0; i < list.Count; i++)
                 {
-                    var run = BattleEvent.WalkRun(list, i);
+                    // unit-visuals.md 4-2: a group of guards woken together gets up together.
+                    var run = list[i].Kind == BattleEventKind.Roused ? list.Skip(i).TakeWhile(x => x.Kind == BattleEventKind.Roused).Count() : BattleEvent.WalkRun(list, i);
                     if (run < 2) { yield return Play(list[i]); continue; }
                     yield return PlayTogether(list, i, run);
                     i += run - 1;
@@ -206,7 +207,7 @@ namespace VampireSpawn.Game
                         attacker.Trigger("Attack");
                         Sound.Play(attacker.Sounds, s => s.attack, l => l.attackMs);
                     }
-                    if (target != null) { target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact, l => l.impactMs); Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs); }
+                    if (target != null) { if (!target.Feigning) target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact, l => l.impactMs); Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs); }
                     if (target != null) HitFx(e, target);
                     yield return Delay(StrikeSeconds);
                     break;
@@ -225,7 +226,7 @@ namespace VampireSpawn.Game
                     if (units.TryGetValue(e.UnitId, out var shown)) Float(e, shown);
                     break;
                 case BattleEventKind.Died:
-                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
+                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); if (!dead.Feigning) dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
                     // vfx.md 4-3·4: the prey's fall is seen, then the vampire blinks home at once.
                     if (biter != null && e.UnitId == bitten) { yield return Delay(FallShownSeconds); yield return BlinkHome(); }
                     break;
@@ -283,7 +284,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Arrived:
                     var arrived = Battle.Find(e.UnitId);
-                    if (arrived != null) { AddUnit(arrived, e.At); units[arrived.Id].Rise(Wait(RiseSeconds)); }
+                    if (arrived != null) { AddUnit(arrived, e.At); if (!units[arrived.Id].Feigning) units[arrived.Id].Rise(Wait(RiseSeconds)); }
                     BattleFx.Earth(Ground(e.At));
                     yield return Delay(RiseSeconds);
                     break;
@@ -300,6 +301,12 @@ namespace VampireSpawn.Game
                         woke.StandUp();
                     }
                     yield return Delay(WakeSeconds);
+                    break;
+                case BattleEventKind.Roused:
+                    if (!units.TryGetValue(e.UnitId, out var roused) || !roused.Feigning) break;
+                    Sound.Play(s => s.rise);
+                    roused.Rise(Wait(RiseSeconds));
+                    yield return Delay(RiseSeconds);
                     break;
                 case BattleEventKind.PreyMarked:
                     if (!units.TryGetValue(e.UnitId, out var prey)) break;
@@ -427,7 +434,7 @@ namespace VampireSpawn.Game
             Popup.Spawn(e.UnitId, at.transform.position + Vector3.up * (at.Height + 0.6f), text, color, size, number, big, speed);
         }
 
-        static Vector3 Body(UnitView v) => v.transform.position + Vector3.up * (v.Height * 0.6f);
+        static Vector3 Body(UnitView v) => v.transform.position + Vector3.up * (v.Height * (v.Feigning ? 0.15f : 0.6f));
 
         // The falling model and the lying corpse are two views; the corpse shows only once the fall is destroyed (#119), in the pose the fall ended in.
         static IEnumerator ShowAfter(UnitView corpse, UnitView fell)
@@ -476,6 +483,7 @@ namespace VampireSpawn.Game
             view.Ring(u.Role == Role.Spawn ? Screens.Ui.Spawn : u.Side == Side.Ally ? Screens.Ui.Steel : Screens.Ui.Blood);
             view.SetHp(u.Hp, u.MaxHp);
             view.Sounds = u.Role == Role.Spawn ? Art.sound?.spawn : look.sounds;
+            if (u.Role == Role.Minion && u.Stance == Stance.Guard) view.FeignDeath();
             units[u.Id] = view;
             models[u.Id] = u;
         }

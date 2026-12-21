@@ -267,9 +267,11 @@ namespace VampireSpawn.Tests
                 new Placement("skeleton", 0, 0, stance: Stance.Guard, alert: 1, group: "g"), new Placement("skeleton", 6, 0, stance: Stance.Guard, alert: 1, group: "h") }),
                 null, new[] { new Placement("archer", 3, 5) });
             b.Start();
-            Assert.IsTrue(b.Attack(b.Allies.Single().Id, b.UnitAt(new Hex(3, 2)).Id).Ok);
+            var shot = b.Attack(b.Allies.Single().Id, b.UnitAt(new Hex(3, 2)).Id);
+            Assert.IsTrue(shot.Ok);
             Assert.AreEqual(Stance.Charge, b.UnitAt(new Hex(3, 2)).Stance);
             Assert.AreEqual(Stance.Charge, b.UnitAt(new Hex(0, 0)).Stance, "same group, far from the shot: wakes too");
+            Assert.AreEqual(2, shot.Events.Count(e => e.Kind == BattleEventKind.Roused), "both lying guards get up (unit-visuals.md 4-2)");
             Assert.AreEqual(Stance.Guard, b.UnitAt(new Hex(6, 0)).Stance, "another group sleeps on");
         }
 
