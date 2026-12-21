@@ -3675,6 +3675,14 @@ MonoBehaviour:
     m_Key: rules.term.gaze.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 16611907175510016
+    m_Key: font.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16611907234230272
+    m_Key: font.handScale
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

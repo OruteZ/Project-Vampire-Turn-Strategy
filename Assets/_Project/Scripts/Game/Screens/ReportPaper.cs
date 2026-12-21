@@ -312,7 +312,7 @@ namespace VampireSpawn.Game.Screens
 
         static void Mark(Painter2D p, bool done, float part)
         {
-            foreach (var line in Drawn(done ? Yes : No, part)) Rough(p, line, done ? 6f : 5f, done ? Blood : Ui.Alpha(Ink, 0.75f));
+            foreach (var line in Drawn(done ? Yes : No, part)) Rough(p, line, done ? 6f : 5f, done ? Blood : Ui.Alpha(Ink, 0.92f));
         }
 
         static void Ring(Painter2D p, Rect r)
@@ -327,12 +327,12 @@ namespace VampireSpawn.Game.Screens
         {
             var line = new List<Vector2>();
             for (var x = 0f; x <= 464f; x += 8f) line.Add(new Vector2(x, 7f + 1.6f * Mathf.Sin(x * 0.021f) + 0.9f * Mathf.Sin(x * 0.067f + 1f)));
-            Rough(p, line, 2.6f, Ui.Alpha(Ink, 0.7f));
+            Rough(p, line, 2.6f, Ui.Alpha(Ink, 0.88f));
         }
 
         static void Dots(Painter2D p)
         {
-            p.strokeColor = Ui.Alpha(Ink, 0.22f);
+            p.strokeColor = Ui.Alpha(Ink, 0.45f);
             p.lineWidth = 1.5f;
             p.BeginPath();
             for (var x = 0f; x < 464f; x += 5f)

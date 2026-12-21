@@ -1286,7 +1286,8 @@ namespace VampireSpawn.Game.Screens
 
             // battle-hud.md 5: from here on px are screen px, so this layer undoes the HUD zoom.
             var stage = E(veil, "over-stage");
-            var paper = new ReportPaper(stage, art, Tip, o, first ? next : null);
+            // Tips open below: above, a two-line tip would cover the row it explains.
+            var paper = new ReportPaper(stage, art, (e, text, ms) => ToolkitKit.Tip(e, text, tip, ms, true), o, first ? next : null);
 
             // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last.
             var acts = E(stage, "over-acts row");

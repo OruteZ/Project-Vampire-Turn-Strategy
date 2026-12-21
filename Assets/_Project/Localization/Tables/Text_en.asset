@@ -1142,7 +1142,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9846568841293
-    m_Localized: The company is destroyed. This land belongs to the night.
+    m_Localized: The company is destroyed. The night owns this land.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1703,17 +1703,17 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 1604117986078729
-    m_Localized: '{1} reached {2} on turn {0}.'
+    m_Localized: Reached {2} with {1} on turn {0}.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 1604117986078730
-    m_Localized: '{0} has fallen to the night.'
+    m_Localized: The night took {0}.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 1604117986078731
-    m_Localized: '{0} has fallen.'
+    m_Localized: We lost {0}.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -4246,6 +4246,14 @@ MonoBehaviour:
   - m_Id: 15608015918788609
     m_Localized: The vampire marks this ally when the moon is full. May change if
       other enemies move first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16611907175510016
+    m_Localized: EastSeaDokdo-Regular, Hahmlet-Medium, SourceHanSerifK-VF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16611907234230272
+    m_Localized: 80
     m_Metadata:
       m_Items: []
   references:
