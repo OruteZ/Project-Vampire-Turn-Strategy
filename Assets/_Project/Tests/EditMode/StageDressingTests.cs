@@ -125,12 +125,21 @@ namespace VampireSpawn.Tests
             var roads = dressing.transform.Find("Roads");
             Assert.IsNotNull(roads);
             Assert.IsEmpty(roads.GetComponentsInChildren<Collider>(true));
+            var board = new Board(GameData.Stages.Single(s => s.Id == id).Map);
+            var cells = board.Cells.Select(h => BoardView.Local(h, art.hexSize)).ToArray();
             // River and moat crossings include raised bridge rails.
             var paving = roads.GetComponentsInChildren<MeshRenderer>()
                 .Where(r => (id != "s2" && id != "s10") || r.name.StartsWith("SM_Prop_Path_Brick_Group")).ToArray();
             Assert.IsNotEmpty(paving);
             foreach (var stone in paving)
             {
+                if (stone.name.StartsWith("SM_Prop_Path_Brick_Group"))
+                {
+                    var footprint = stone.bounds;
+                    footprint.Expand(new Vector3(2f, 0f, 2f) * art.hexSize);
+                    Assert.IsFalse(cells.Any(p => footprint.Contains(new Vector3(p.x, footprint.center.y, p.z))),
+                        id + " paving overlaps grid at " + stone.bounds.center);
+                }
                 var local = ground.transform.InverseTransformPoint(stone.bounds.center);
                 var y = ground.transform.position.y + data.GetInterpolatedHeight(local.x / data.size.x, local.z / data.size.z);
                 Assert.Greater(stone.bounds.max.y, y, stone.name);
