@@ -207,6 +207,24 @@ namespace VampireSpawn.Tests
                 Vector3.Distance(BoardView.Local(h, art.hexSize), r.bounds.center) < art.hexSize)));
         }
 
+        [TestCase("s3"), TestCase("s15"), TestCase("s16"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
+        public void LargeFloorTilesKeepTheStoneTextureOnTheUpperFace(string id)
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var tiles = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/LargeFloorTiles.mat");
+            Assert.IsNotNull(tiles);
+            var floors = art.Dressing(id).transform.Find("Roads").GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.name == "SM_Bld_Base_Floor_Combined_01").Select(r => r.sharedMaterials).ToArray();
+            Assert.IsTrue(floors.Any(m => m[1] == tiles), id + " missing large tiles on upper face");
+            Assert.IsTrue(floors.All(m => m[0] != tiles), id + " resized side texture");
+            foreach (var map in new[] { "_Albedo_Map", "_Normal_Map" })
+            {
+                Assert.IsNotNull(tiles.GetTexture(map));
+                Assert.AreEqual(tiles.parent.GetTexture(map), tiles.GetTexture(map));
+                Assert.AreEqual(tiles.parent.GetTextureScale(map) * 0.5f, tiles.GetTextureScale(map));
+            }
+        }
+
         [TestCase("s6", Terrain.Plain)]
         [TestCase("s17", Terrain.Rough)]
         public void AGravediggerPilesEarthBelowTheHeightOfASolidWall(string id, Terrain terrain)

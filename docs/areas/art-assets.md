@@ -71,6 +71,7 @@
 ## 보드·유닛에 쓰는 것
 
 - 장별 프리팹의 `Roads`에는 바닥재와 길 소품이 함께 있다. 6장 마을길의 `SM_Prop_Path_Brick_Group`은 포장석 소품이다. 성 안 석재 크기는 19장 남동쪽 방을 기준으로 전투 시점에서 비교한다.
+- 3·15·16·18·19·20장에서 전투 칸과 겹치는 `SM_Bld_Base_Floor_Combined_01`은 윗면(재질 슬롯 1)에만 `Art/Materials/LargeFloorTiles.mat`을 쓴다. 원본 `Floor_Tiles_01`의 색과 요철 무늬를 함께 두 배로 키운다. 19장에서는 자갈이 놓인 두 구역만 해당한다.
 - 거친 땅은 `ArtCatalog.gravel`의 `Art/Setpieces/Gravel.prefab`을 쓴다. Polygon Generic의 `SM_Gen_Env_Rock_Pebbles_01·03·04`를 한데 모아 03에 밝은 `Gravel.mat`을 입혔다. 자갈 윗면은 지면에서 0.048칸으로, 19장 계단참(0.037) 위와 진영 고리(0.05) 사이에 둔다.
 - 미는 바위는 Cemetery·Wall·Gate·Castle 테마의 `boulder`에 Polygon Fantasy Kingdom의 `SiegeEngines/SM_Wep_Rock_01`을 연결한다. 가로·세로·높이 중 가장 짧은 축이 가장 긴 축의 97%인 돌구슬이다.
 - 장의사 흙더미는 `ArtCatalog.mound`에 연결한 Polygon Fantasy Kingdom의 `SM_Prop_Gravestone_Dirt_01`을 쓴다. 가장 높은 지점이 칸 반지름의 0.53배라 낮은 장애물 높이 안에 든다.
