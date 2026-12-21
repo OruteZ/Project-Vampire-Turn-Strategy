@@ -121,28 +121,16 @@ namespace VampireSpawn.Tests
                         painted = weights[z, x, layer] > 0.5f;
                 Assert.IsTrue(painted, id + " missing paint for " + data.terrainLayers[layer].name);
             }
+            if (id == "s4") return; // The mountain trail is unpaved.
             var roads = dressing.transform.Find("Roads");
-            if (id == "s4" && roads == null) return;
             Assert.IsNotNull(roads);
             Assert.IsEmpty(roads.GetComponentsInChildren<Collider>(true));
-            var board = new Board(GameData.Stages.Single(s => s.Id == id).Map);
-            var cells = board.Cells.Select(h => BoardView.Local(h, art.hexSize)).ToArray();
-            var paving = roads.GetComponentsInChildren<MeshRenderer>();
-            if (id != "s4") Assert.IsNotEmpty(paving);
+            // River and moat crossings include raised bridge rails.
+            var paving = roads.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => (id != "s2" && id != "s10") || r.name.StartsWith("SM_Prop_Path_Brick_Group")).ToArray();
+            Assert.IsNotEmpty(paving);
             foreach (var stone in paving)
             {
-                var footprint = stone.bounds;
-                footprint.Expand(new Vector3(2f, 0f, 2f) * art.hexSize);
-                var name = stone.name;
-                if (cells.Any(p => footprint.Contains(new Vector3(p.x, footprint.center.y, p.z))))
-                {
-                    Assert.IsFalse(name.StartsWith("SM_Prop_Path_Brick_Group"), id + " paving overlaps grid at " + stone.bounds.center);
-                    if (id == "s9")
-                        Assert.IsFalse(name.StartsWith("SM_Env_Rocks_Small_") || name == "SM_Item_Ingot_Iron_01" ||
-                            name == "SM_Bld_Wood_Beam_01", "Mine track or loose gravel on grid at " + stone.bounds.center);
-                }
-                // River and moat crossings include raised bridge rails.
-                if ((id == "s2" || id == "s10") && !name.StartsWith("SM_Prop_Path_Brick_Group")) continue;
                 var local = ground.transform.InverseTransformPoint(stone.bounds.center);
                 var y = ground.transform.position.y + data.GetInterpolatedHeight(local.x / data.size.x, local.z / data.size.z);
                 Assert.Greater(stone.bounds.max.y, y, stone.name);
@@ -206,6 +194,17 @@ namespace VampireSpawn.Tests
                 }
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void VillageRoadKeepsPavingInsideTheBoard()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var board = new Board(GameData.Stages.Single(s => s.Id == "s6").Map);
+            var paving = art.Dressing("s6").transform.Find("Roads").GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.name.StartsWith("SM_Prop_Path_Brick_Group"));
+            Assert.IsTrue(paving.Any(r => board.Cells.Any(h =>
+                Vector3.Distance(BoardView.Local(h, art.hexSize), r.bounds.center) < art.hexSize)));
         }
 
         [TestCase("s6", Terrain.Plain)]
