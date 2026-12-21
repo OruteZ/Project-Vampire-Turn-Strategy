@@ -44,6 +44,8 @@ namespace VampireSpawn.Game
         int bitten;
         // Last unit that swung, cleared by a walk: a hit with no attacker right after an alchemist is its splash, otherwise a trap.
         int striker;
+        // ui-style.md 8-8 6: a hit's hp and number play on its blow; the strike's wait comes after them.
+        int? struck;
         int riteBy;
         BattleCamera director;
         BattleLight lighting;
@@ -56,6 +58,7 @@ namespace VampireSpawn.Game
             pending.Clear();
             playing = false;
             biter = null;
+            struck = null;
             Battle = battle;
             board.Show(battle.Stage);
             // Doors, mounds, lamps and used tile props are drawn only from events, so a loaded battle (battle-hud.md 6-4) catches up here.
@@ -132,14 +135,24 @@ namespace VampireSpawn.Game
                 var list = BattleEvent.MovesFirst(pending.Dequeue());
                 for (var i = 0; i < list.Count; i++)
                 {
+                    var e = list[i];
+                    if (struck != null && !(e.UnitId == struck &&(e.Kind == BattleEventKind.HpChanged || e.Kind == BattleEventKind.Popup && e.PopupKind == PopupKind.Damage))) yield return Settle();
                     // unit-visuals.md 4-2: a group of guards woken together gets up together.
-                    var run = list[i].Kind == BattleEventKind.Roused ? list.Skip(i).TakeWhile(x => x.Kind == BattleEventKind.Roused).Count() : BattleEvent.WalkRun(list, i);
+                    var run = e.Kind == BattleEventKind.Roused ? list.Skip(i).TakeWhile(x => x.Kind == BattleEventKind.Roused).Count() : BattleEvent.WalkRun(list, i);
                     if (run < 2) { yield return Play(list[i]); continue; }
                     yield return PlayTogether(list, i, run);
                     i += run - 1;
                 }
+                yield return Settle();
             }
             playing = false;
+        }
+
+        IEnumerator Settle()
+        {
+            if (struck == null) yield break;
+            struck = null;
+            yield return Delay(StrikeSeconds);
         }
 
         IEnumerator PlayTogether(IReadOnlyList<BattleEvent> list, int start, int count)
@@ -209,7 +222,7 @@ namespace VampireSpawn.Game
                     }
                     if (target != null) { if (!target.Feigning) target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact, l => l.impactMs); Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs); }
                     if (target != null) HitFx(e, target);
-                    yield return Delay(StrikeSeconds);
+                    struck = e.UnitId;
                     break;
                 case BattleEventKind.HpChanged:
                     if (units.TryGetValue(e.UnitId, out var hurt)) hurt.SetHp(e.Value, Battle.Find(e.UnitId)?.MaxHp ?? MaxHpOf(hurt, e.Value));
