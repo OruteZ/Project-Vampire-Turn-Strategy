@@ -118,7 +118,15 @@ namespace VampireSpawn.Tests
                             var color = block.GetColor("_BaseColor");
                             Assert.Greater(color.r, Mathf.Max(color.g, color.b), t.name);
                         }
-                        else Assert.That(rise, Is.InRange(0.6f, 1.21f), t.name);
+                        else
+                        {
+                            var size = bounds.size / view.art.hexSize;
+                            var diameter = Mathf.Max(size.x, size.z);
+                            Assert.AreEqual(1.2f, diameter, 0.001f, t.name);
+                            Assert.GreaterOrEqual(Mathf.Min(size.x, size.y, size.z) / Mathf.Max(size.x, size.y, size.z), 0.95f, t.name);
+                            Assert.AreEqual(t.position.y, bounds.min.y, 0.001f, t.name);
+                            Assert.That(rise, Is.InRange(1.14f, 1.21f), t.name);
+                        }
                     }
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Sun, t.GetComponentInChildren<Light>() != null, stage.Id + " light on " + t.name);
                 }
