@@ -222,7 +222,9 @@ namespace VampireSpawn.Tests
             }
         }
 
-        [TestCase("s3")]
+        [TestCase("s3"), TestCase("s10"), TestCase("s11"), TestCase("s12")]
+        [TestCase("s13"), TestCase("s14"), TestCase("s15"), TestCase("s16")]
+        [TestCase("s17"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
         public void StoneFloorContinuesPastTheHexGrid(string id)
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
