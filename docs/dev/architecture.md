@@ -42,6 +42,7 @@
 | Game/Screens/`App.cs` | 씬 전환·씬 넘는 상태, `KeyEdges` | `KeyEdgesTests`, `docs/dev/scene-split.md` |
 | Game/Screens/`Menu*.cs` `SettingsToolkit.cs` | 메인 메뉴·설정 창 | `UI/Menu.uxml/.uss`, `GameSettings` |
 | Game/Screens/`Camp*.cs`, Game/`CampaignMap*.cs` | 원정(장 선택·병영), 3D 지도·굽기 표 | `UI/Camp.*`, `CampaignMap*Tests`, `BarracksCardTests` |
+| Game/Screens/`ReportPaper.cs` | 결과 창의 양피지 보고서: 종이 위 글·서명·인장과 시간표(`Pose(t)`). 제목·버튼·건너뛰기는 `BattleHud.Over` | `UI/Battle.uss`(`.report` `.rp-*`), `UI/Report/`(`tools/ui/gen_paper.py`) |
 | Game/Screens/`BattleFlow.cs` `BattleHud.cs` `BattleScreen.cs` | 전투 씬 진행, HUD(`HudState`), 버튼 묶음·결과(`BattleActions` `OverInfo` `TwoPress` `ActionSlot`) | `UI/Battle.*`, `RestartTests` `TileTermsTests` |
 | Game/Screens/`SaveRows.cs` `SaveWindowView.cs` | 저장·불러오기 창 줄·선택(`SlotPicker`) | `SaveRowsTests` |
 | Game/Screens/`UnitDetail*.cs` | 유닛 상세 창(`DetailModel` → 그리기) | `UI/Detail.*`, `UnitDetailTests` |

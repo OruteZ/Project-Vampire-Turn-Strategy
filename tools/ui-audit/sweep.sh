@@ -93,7 +93,7 @@ for size in $SIZES; do
       printf '## %s %s\n%s issues=1\nno-card\t%s\thover did not open the card\n\n' "$key" "$size" "$size" "${EXPECT[$key]}" >> "$REPORT"; continue
     fi
     # A fresh battle opens with the start camera sweep (BattleCamera); the board is framed only after it settles (~6 s).
-    case "$key" in 2z-cards|3-deploy|8a-wave|8g-guide-now-deploy) sleep 6;; esac
+    case "$key" in 2z-cards|3-deploy|8a-wave|8g-guide-now-deploy|7-over) sleep 6;; esac
     { echo "## $key $size"; ev "return VampireSpawn.Editor.UiAudit.Report();"; echo; } >> "$REPORT"
     bash "$V" shot "$key-$size" "$w" "$h" >/dev/null
   done

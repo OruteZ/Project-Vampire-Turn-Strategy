@@ -122,6 +122,7 @@ namespace VampireSpawn.Game.Screens
             root.style.unityFontDefinition = FontDefinition.FromSDFFont(OsFont("font.body"));
             var display = FontDefinition.FromSDFFont(OsFont("font.display"));
             foreach (var d in root.Query(className: "display").ToList()) d.style.unityFontDefinition = display;
+            foreach (var h in root.Query(className: "hand").ToList()) h.style.unityFontDefinition = FontDefinition.FromSDFFont(OsFont("font.hand"));
         }
 
         public static VisualElement E(VisualElement parent, string classes = null, bool pick = false)
