@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
@@ -39,6 +39,7 @@ namespace VampireSpawn.Core
         // corpseId: the stage's corpse, or the id of the ally that fell there and rose at once (docs/systems/spawn.md 7).
         public static BattleEvent Rose(int unitId, int corpseId, Hex at) => new BattleEvent(BattleEventKind.Rose, unitId, otherId: corpseId, at: at);
         public static BattleEvent Woke(int unitId) => new BattleEvent(BattleEventKind.Woke, unitId);
+        public static BattleEvent Roused(int unitId) => new BattleEvent(BattleEventKind.Roused, unitId);
         public static BattleEvent PreyMarked(int targetId, int vampireId) => new BattleEvent(BattleEventKind.PreyMarked, targetId, otherId: vampireId);
         public static BattleEvent HpChanged(int unitId, int hp) => new BattleEvent(BattleEventKind.HpChanged, unitId, value: hp);
         public static BattleEvent Buried(int corpseId, Hex at) => new BattleEvent(BattleEventKind.Buried, corpseId, at: at);
@@ -120,6 +121,7 @@ namespace VampireSpawn.Core
             BattleEventKind.Died => "died|" + UnitId + "|" + At,
             BattleEventKind.Rose => "rose|" + UnitId + "|" + OtherId + "|" + At,
             BattleEventKind.Woke => "woke|" + UnitId,
+            BattleEventKind.Roused => "roused|" + UnitId,
             BattleEventKind.PreyMarked => "prey|" + UnitId + "|" + OtherId,
             BattleEventKind.Buried => "buried|" + UnitId + "|" + At,
             BattleEventKind.MoonChanged => "moon|" + Value,
