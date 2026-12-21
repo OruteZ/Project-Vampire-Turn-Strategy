@@ -71,6 +71,7 @@
 ## 보드·유닛에 쓰는 것
 
 - 격자 안 석재와 마루에는 `Art/Materials/BattleStone.mat`과 `BattleTimber.mat`을 쓴다. 바닥재는 장별 프리팹의 `Roads`에서 고친다. 11·17·19장의 석재 타일과 11장의 도개교 상판은 줄눈이 남지 않도록 같은 크기의 평평한 메시를 쓴다.
+- 거친 땅은 `ArtCatalog.gravel`의 `Art/Setpieces/Gravel.prefab`을 쓴다. Polygon Generic의 `SM_Gen_Env_Rock_Pebbles_01·03·04`를 한데 모아 03에 밝은 `Gravel.mat`을 입혔다. 자갈 윗면은 지면에서 0.048칸으로, 19장 계단참(0.037) 위와 진영 고리(0.05) 사이에 둔다.
 - 장의사 흙더미는 `ArtCatalog.mound`에 연결한 Polygon Fantasy Kingdom의 `SM_Prop_Gravestone_Dirt_01`을 쓴다. 가장 높은 지점이 칸 반지름의 0.53배라 낮은 장애물 높이 안에 든다.
 - 보드: docs/art/battle-terrain.md·stage-dressing.md (테마 `Assets/_Project/Art/Themes/<테마>.asset`, 목록 `ArtCatalog.asset`). 원정 지도: docs/art/campaign-map.md.
 - 유닛: `Assets/_Project/Art/Units/*.asset`(`UnitLook`)과 docs/art/unit-visuals.md. 모델 바꾸기(Sidekick 레시피) 절차는 `.claude/skills/synty-reload`.

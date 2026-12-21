@@ -212,17 +212,20 @@ namespace VampireSpawn.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
-        [Test]
-        public void AGravediggerPilesEarthBelowTheHeightOfASolidWall()
+        [TestCase("s6", Terrain.Plain)]
+        [TestCase("s17", Terrain.Rough)]
+        public void AGravediggerPilesEarthBelowTheHeightOfASolidWall(string id, Terrain terrain)
         {
             var go = new GameObject("MoundTest");
             try
             {
                 var view = go.AddComponent<BoardView>();
                 view.art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
-                view.Show(GameData.Stages.Single(s => s.Id == "s6"));
-                var h = view.Board.Cells.First(c => view.Board.At(c) == Terrain.Plain);
+                view.Show(GameData.Stages.Single(s => s.Id == id));
+                var h = view.Board.Cells.First(c => view.Board.At(c) == terrain);
                 view.HeapMound(h);
+                Assert.AreEqual(Terrain.Gap, view.Board.At(h));
+                Assert.IsNull(go.transform.Find($"Tile {h} Rough"), "gravel under mound");
                 var mound = go.transform.Find($"Mound {h}").Find(view.art.mound.name);
                 Assert.IsNotNull(mound);
                 Assert.IsEmpty(mound.GetComponentsInChildren<Collider>(true));

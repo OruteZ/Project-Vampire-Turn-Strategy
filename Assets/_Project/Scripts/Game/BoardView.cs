@@ -291,6 +291,11 @@ namespace VampireSpawn.Game
 
         public void HeapMound(Hex h)
         {
+            if (Board.At(h) == Terrain.Rough)
+            {
+                var rough = transform.Find($"Tile {h} Rough");
+                if (rough != null) Kill(rough.gameObject);
+            }
             Board.Heap(h);
             var mound = new GameObject($"Mound {h}");
             mound.transform.SetParent(transform, false);
@@ -480,6 +485,10 @@ namespace VampireSpawn.Game
             }
             switch (terrain)
             {
+                case Terrain.Rough:
+                    // Landings rise 0.037 above Stand, just below the unit ring at 0.05.
+                    if (art.gravel != null) Pile(art.gravel, tile.transform, new Vector3(1.25f, 0.012f, 1.05f), 0f, 0.036f);
+                    break;
                 // props.md 7-1: theme props or fallback shapes, sizes in cell radii.
                 case Terrain.Tower:
                     var tower = art.DressingTheme(Stage.Id)?.tower;

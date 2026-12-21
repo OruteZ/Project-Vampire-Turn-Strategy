@@ -15,6 +15,7 @@ namespace VampireSpawn.Game
         public GameObject[] rockProps;
         [Tooltip("낮은 담 모습의 틈 칸 기본 소품 (docs/art/stage-dressing.md 8)")] public GameObject[] lowWallProps;
         [Tooltip("장의사가 쌓은 흙더미")] public GameObject mound;
+        [Tooltip("거친 땅 칸의 자갈밭")] public GameObject gravel;
         public GameObject brazier, fire;
         [Tooltip("화톳불 강조 불티, 햇빛 칸 먼지 (docs/art/battle-terrain.md 3-1)")] public GameObject embers, dust;
         [Tooltip("햇빛 칸 빛기둥 (docs/art/battle-terrain.md 3-1)")] public Shader lightBeam;
