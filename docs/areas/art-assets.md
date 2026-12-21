@@ -29,7 +29,7 @@
 ## 결정
 | 결정 | 상태 | 날짜 | 출처(이슈) |
 |---|---|---|---|
-| 전장 격자 아래에서는 반복 무늬를 뺀다. 거친 땅은 칸에 맞춘 자갈밭으로, 미는 바위는 둥근 돌구슬로 표시한다. 규칙을 나타내는 소품은 같은 배치를 반복해도 된다 (docs/art/stage-dressing.md 1-1) | 시험 중 | 2026-12-21 | #203 |
+| 길의 포장석과 큰 판석은 유지하고 육각선과 겹쳐 눈에 띄는 촘촘한 무늬만 크게 정돈한다. 거친 땅은 칸에 맞춘 자갈밭으로, 미는 바위는 둥근 돌구슬로 표시한다 (docs/art/stage-dressing.md 1-1) | 시험 중 | 2026-12-21 | #203 |
 | 보드 둘레를 장별 Synty 소품으로 꾸미고, 카메라가 화면 전체를 그린다 | 확정 후보 | 2026-11-07 | #34 |
 | 전투 보드 꾸미기는 장별 프리팹(`Assets/_Project/Art/Stages/<장 id>.prefab`)으로 굽고, 구운 뒤엔 프리팹이 기준(사람·에이전트가 직접 고침). 장별 조명도 프리팹 안에 두고, 베이크 조명이 필요한 장만 나중에 씬으로 | 확정 후보 | 2026-11-09 | #101 |
 | 1~20장은 `Stages/<장 id>.prefab`과 `<장 id> Terrain.asset`을 쓴다. 벽은 유닛보다 높게, 틈은 낮은 소품이나 물길로 구분한다. 블록아웃 테마는 새 장을 시험할 때 쓴다 (docs/art/stage-dressing.md 6) | 시험 중 | 2026-12-12 | #175 |
@@ -70,7 +70,7 @@
 
 ## 보드·유닛에 쓰는 것
 
-- 격자 안 석재와 마루에는 `Art/Materials/BattleStone.mat`과 `BattleTimber.mat`을 쓴다. 바닥재는 장별 프리팹의 `Roads`에서 고친다. 11·17·19장의 석재 타일과 11장의 도개교 상판은 줄눈이 남지 않도록 같은 크기의 평평한 메시를 쓴다.
+- 장별 프리팹의 `Roads`에는 바닥재와 길 소품이 함께 있다. 6장 마을길의 `SM_Prop_Path_Brick_Group`은 포장석 소품이다. 성 안 석재 크기는 19장 남동쪽 방을 기준으로 전투 시점에서 비교한다.
 - 거친 땅은 `ArtCatalog.gravel`의 `Art/Setpieces/Gravel.prefab`을 쓴다. Polygon Generic의 `SM_Gen_Env_Rock_Pebbles_01·03·04`를 한데 모아 03에 밝은 `Gravel.mat`을 입혔다. 자갈 윗면은 지면에서 0.048칸으로, 19장 계단참(0.037) 위와 진영 고리(0.05) 사이에 둔다.
 - 미는 바위는 Cemetery·Wall·Gate·Castle 테마의 `boulder`에 Polygon Fantasy Kingdom의 `SiegeEngines/SM_Wep_Rock_01`을 연결한다. 가로·세로·높이 중 가장 짧은 축이 가장 긴 축의 97%인 돌구슬이다.
 - 장의사 흙더미는 `ArtCatalog.mound`에 연결한 Polygon Fantasy Kingdom의 `SM_Prop_Gravestone_Dirt_01`을 쓴다. 가장 높은 지점이 칸 반지름의 0.53배라 낮은 장애물 높이 안에 든다.
