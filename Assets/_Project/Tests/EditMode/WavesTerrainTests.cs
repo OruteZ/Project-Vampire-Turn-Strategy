@@ -93,6 +93,7 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Fired("camp"));
             Assert.IsFalse(b.Fired("other"), "a nearby camp was not crossed");
             Assert.IsFalse(b.Fired("wave"), "enemy-only triggers still require stopping");
+            Assert.IsFalse(b.Log.Any(l => l.Text.Key == "log.trigger"), "no word of enemies for an ally camp");
             Assert.IsFalse(b.Reinforcing);
             b.EndTurn();
             Assert.IsTrue(b.Reinforcing);
@@ -204,6 +205,7 @@ namespace VampireSpawn.Tests
             var spear = b.Allies.Single();
             Assert.IsTrue(b.Move(spear.Id, new Hex(3, 3)).Ok);
             Assert.IsTrue(b.Fired("gate"));
+            Assert.IsTrue(b.Log.Any(l => l.Text.Key == "log.trigger"));
             Assert.AreEqual(1, b.Pending.Count, "effects wait for the enemy phase");
             b.EndTurn();
             Assert.AreEqual(new Hex(0, 0), b.Enemies.Single(e => e.Kind == "skeleton").Pos);
@@ -220,6 +222,7 @@ namespace VampireSpawn.Tests
             var skeleton = b.Enemies.Single(e => e.Kind == "skeleton");
             while (b.Enemies.Contains(skeleton) && b.Phase == Phase.Player) { b.Attack(knight.Id, skeleton.Id); if (b.Enemies.Contains(skeleton)) b.EndTurn(); }
             Assert.IsTrue(b.Fired("door"));
+            Assert.IsTrue(b.Log.Any(l => l.Text.Key == "log.trigger"));
             Assert.AreEqual(Terrain.Rock, b.Board.At(new Hex(3, 1)));
             b.EndTurn();
             Assert.AreEqual(Terrain.Plain, b.Board.At(new Hex(3, 1)));

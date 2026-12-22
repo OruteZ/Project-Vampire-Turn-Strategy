@@ -15,7 +15,7 @@
    | 칸 도달 (`Reach`) | 칸 목록 | 아군(싸우는 아군 또는 목표 유닛)이 그 칸 하나에서 이동을 마친 순간. 아군 증원을 여는 조건은 이동 중 그 칸을 지나가도 이루어진다 |
    | 처치 (`Kills`) | n | 쓰러진 하수인 수(어떤 방법이든, 증원 포함)가 n 에 닿은 순간 |
 
-2. 트리거는 한 번만 이루어진다. 이루어지면 전투 기록에 한 줄 `log.trigger` (3절).
+2. 트리거는 한 번만 이루어진다. 문이 열리거나 적이 오는 트리거는 이루어질 때 전투 기록에 한 줄 `log.trigger` (3절). 아군 증원만 부르는 트리거는 이 줄을 쓰지 않는다(`log.reinforce` 가 알린다).
 3. **효과는 다음 적 페이즈 시작에 난다.** 턴 조건은 그 적 페이즈 시작이 곧 그때다. 아군 페이즈에 이루어진 칸 도달·처치는 그 아군 턴이 끝난 뒤 적 페이즈 시작에 난다. 효과가 나는 순서: 문 열림 → 증원 (waves.md 2 와 같은 자리, 시신이 일어나기 전).
 4. 효과:
    - **증원:** 적 항목에 `wave` 로 그 트리거 id 를 적는다. waves.md 2~3 대로 나타나고 그 페이즈엔 행동하지 않는다. 한 적 항목은 `arrive`(턴) 와 `wave` 중 하나만 쓴다.
@@ -58,7 +58,7 @@
 
 ### 3. 문장 (Text 표 키)
 
-- 기록 `log.trigger`({0} = 장마다 데이터에 적는 문장 키 `stage.<id>.trigger.<트리거 id>`, 비어 있으면 `trigger.fired`).
+- 기록 `log.trigger`({0} = 장마다 데이터에 적는 문장 키 `stage.<id>.trigger.<트리거 id>`, 비어 있으면 `trigger.fired` "적이 몰려온다."). 문이 없는 트리거도 쓰므로 문을 말하지 않는다.
 - 조건 문장(1-5 표): 칸 도달 `trigger.reach`, 처치 `trigger.kills`({0} n), 이루어진 뒤 `trigger.soon`(증원이 아군이면 `trigger.soonAlly`), 턴 `battle.turnsLeft`.
 - 칸 정보: 닫힌 문 `tile.door`·`.desc`({0} 조건 문장), 트리거 칸 `tile.trigger`·`.desc`, 문 열림 효과 `tile.fx.door`.
 - 값은 `Assets/_Project/Localization/Tables/Text_*.asset`.

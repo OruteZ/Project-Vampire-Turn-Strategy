@@ -212,7 +212,8 @@ namespace VampireSpawn.Core
             {
                 if (fired.Contains(t.Id) || !met(t)) continue;
                 fired.Add(t.Id);
-                Say(new Message("log.trigger", new Message("trigger.fired")), "k");
+                if (Stage.Doors.Any(d => d.Trigger == t.Id) || Stage.Enemies.Any(e => e.Wave == t.Id))
+                    Say(new Message("log.trigger", new Message("trigger.fired")), "k");
                 if (Stage.Reinforcements.Any(r => r.Trigger == t.Id)) Emit(BattleEvent.ReinforcementCalled());
             }
         }
