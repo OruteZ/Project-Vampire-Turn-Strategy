@@ -866,7 +866,7 @@ namespace VampireSpawn.Core
             && units.Any(o => o != att && o.Side == att.Side && Hex.Distance(o.Pos, def.Pos) == 1);
 
         // Judged on hp before the blow so the damage preview shows it.
-        static bool Beheads(Unit att, Unit def) => att.Has(Ability.Behead) && def.Role != Role.Vampire && (def.Side == att.Side || def.Hp * 2 <= def.MaxHp);
+        static bool Beheads(Unit att, Unit def) => att.Has(Ability.Behead) && def.Role != Role.Vampire && (def.Side == att.Side || def.Hp * 3 <= def.MaxHp * 2);
 
         public int Damage(Unit att, Unit def) => Damage(att, def, null);
 

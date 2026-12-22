@@ -75,15 +75,15 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void HeadsmanFinishesAFoeAtHalfHealthAndAnAllyAtOnce()
+        public void HeadsmanFinishesAFoeAtTwoThirdsHealthAndAnAllyAtOnce()
         {
             var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonCaptain", 3, 2) },
                 new[] { P("sword", 2, 2), P("archer", 3, 4), P("headsman", 4, 2), P("pspear", 4, 3) });
             var captain = b.Enemies.First(e => e.Kind == "skeletonCaptain");
             Assert.IsFalse(b.DamageParts(At(b, 4, 2), captain).tags.Any(t => t.Key == "tag.behead"), "full health: an ordinary blow");
-            Assert.IsTrue(b.Attack(At(b, 2, 2).Id, captain.Id).Ok);
-            Assert.IsTrue(b.Attack(At(b, 3, 4).Id, captain.Id).Ok);
-            Assert.LessOrEqual(captain.Hp * 2, captain.MaxHp);
+            captain.Hp = captain.MaxHp * 2 / 3 + 1;
+            Assert.IsFalse(b.DamageParts(At(b, 4, 2), captain).tags.Any(t => t.Key == "tag.behead"));
+            captain.Hp--;
             var parts = b.DamageParts(At(b, 4, 2), captain);
             Assert.AreEqual(captain.Hp, parts.damage);
             Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.behead"));

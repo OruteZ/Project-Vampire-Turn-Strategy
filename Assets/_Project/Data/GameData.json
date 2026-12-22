@@ -3,7 +3,7 @@
   "Types": [
     {"Key": "pspear", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 6, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},
     {"Key": "parcher", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 4, "Atk": 2, "Def": 0, "Mov": 2, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},
-    {"Key": "sword", "Tier": "Regular", "Pop": 4, "Silver": 0, "Hp": 14, "Atk": 6, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 3, "Skills": ["Cleave"]},
+    {"Key": "sword", "Tier": "Regular", "Pop": 4, "Silver": 0, "Hp": 14, "Atk": 5, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 3, "Skills": ["Cleave"]},
     {"Key": "archer", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 4, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 3, "Bane": 0, "Heal": 0, "UnlockAt": 4, "Skills": []},
     {"Key": "knight", "Tier": "Knight", "Pop": 10, "Silver": 0, "Hp": 34, "Atk": 10, "Def": 0, "Mov": 3, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 12, "Skills": ["Sweep"]},
     {"Key": "hunter", "Tier": "Hunter", "Pop": 3, "Silver": 1, "Hp": 7, "Atk": 3, "Def": 0, "Mov": 3, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 14, "Skills": ["Splash"]},
@@ -25,13 +25,13 @@
     {"Unit": "parcher", "Id": "parcher_rng", "Cost": 30, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Spite"},
     {"Unit": "sword", "Id": "sword_atk", "Cost": 80, "Mod": {"Hp": 0, "Atk": 1, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "sword", "Id": "sword_def", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "sword", "Id": "sword_cleave", "Cost": 100, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Pierce"},
+    {"Unit": "sword", "Id": "sword_cleave", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Pierce"},
     {"Unit": "archer", "Id": "archer_atk", "Cost": 70, "Mod": {"Hp": 0, "Atk": 1, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "archer", "Id": "archer_rng", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Cover"},
     {"Unit": "archer", "Id": "archer_bane", "Cost": 50, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
     {"Unit": "knight", "Id": "knight_hp", "Cost": 60, "Mod": {"Hp": 6, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "knight", "Id": "knight_def", "Cost": 110, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "knight", "Id": "knight_charge", "Cost": 80, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Charge"},
+    {"Unit": "knight", "Id": "knight_charge", "Cost": 50, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Charge"},
     {"Unit": "hunter", "Id": "hunter_mov", "Cost": 50, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 1, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "hunter", "Id": "hunter_bane", "Cost": 90, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Burst"},
     {"Unit": "hunter", "Id": "hunter_ward", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Ward"},
@@ -253,7 +253,7 @@
     {
       "Id": "s3",
       "Units": [],
-      "Pop": 7,
+      "Pop": 8,
       "Silver": 0,
       "Reward": 50,
       "Goal": "Boss",
@@ -304,7 +304,8 @@
         {"Kind": "sword", "Col": 4, "Row": 16},
         {"Kind": "pspear", "Col": 2, "Row": 16},
         {"Kind": "pspear", "Col": 6, "Row": 16},
-        {"Kind": "parcher", "Col": 4, "Row": 17}
+        {"Kind": "parcher", "Col": 4, "Row": 17},
+        {"Kind": "parcher", "Col": 3, "Row": 16}
       ],
       "Spots": [],
       "Hold": 0,
@@ -321,11 +322,11 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 2,
+          "Pop": 4,
           "Silver": 0,
           "Hexes": [{"Col": 4, "Row": 11}, {"Col": 4, "Row": 10}, {"Col": 4, "Row": 12}, {"Col": 3, "Row": 10}, {"Col": 3, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 11}]
         },
-        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 2, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 7, "Row": 4}]}
+        {"Trigger": "camp2", "Pop": 1, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 2, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 7, "Row": 4}]}
       ],
       "Demand": 0
     },
@@ -417,7 +418,7 @@
       "Reward": 55,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 15, "Gold": 20},
-      "Boss": {"Hp": 8, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Graves", "Graves"], "Graves": [{"Col": 16, "Row": 1}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 5}]},
+      "Boss": {"Hp": 8, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Graves", "Graves"], "Graves": [{"Col": 16, "Row": 9}]},
       "Map": [
         "..............#...",
         "....,,,..,,,..#...",
@@ -483,13 +484,13 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 2,
+          "Pop": 4,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 10}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 3, "Row": 8}, {"Col": 3, "Row": 9}]
         },
         {
           "Trigger": "camp2",
-          "Pop": 3,
+          "Pop": 1,
           "Silver": 0,
           "Hexes": [{"Col": 13, "Row": 8}, {"Col": 13, "Row": 9}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 1}, {"Col": 13, "Row": 2}, {"Col": 12, "Row": 1}]
         }
@@ -1332,7 +1333,7 @@
     {
       "Id": "s16",
       "Units": [],
-      "Pop": 16,
+      "Pop": 17,
       "Silver": 3,
       "Reward": 85,
       "Goal": "Boss",
@@ -1386,7 +1387,8 @@
         {"Kind": "headsman", "Col": 3, "Row": 24},
         {"Kind": "pspear", "Col": 2, "Row": 24},
         {"Kind": "crossbow", "Col": 8, "Row": 24},
-        {"Kind": "doctor", "Col": 5, "Row": 24}
+        {"Kind": "doctor", "Col": 5, "Row": 24},
+        {"Kind": "parcher", "Col": 6, "Row": 24}
       ],
       "Spots": [],
       "Hold": 0,
