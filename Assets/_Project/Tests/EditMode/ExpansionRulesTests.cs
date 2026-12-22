@@ -147,16 +147,18 @@ namespace VampireSpawn.Tests
             Rules(moonMax: 0, moonWake: 0);
             var map = Open.ToArray();
             map[6] = "...S...";
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, heal: 8, map: map), null, new[] { P("pspear", 3, 6) });
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, heal: 8, map: map), null, new[] { P("pspear", 3, 5) });
             b.Start();
             b.EndTurn();
             b.EndTurn();
-            Assert.IsTrue(b.Board.Lit(At(3, 6)));
-            Assert.AreEqual(Ally(b, 3, 6).Id, b.EatTarget, "a lit ally is marked when no one stands in the dark");
+            var prey = Ally(b, 3, 5);
+            Assert.AreEqual(prey.Id, b.EatTarget);
+            Assert.IsTrue(b.Move(prey.Id, At(3, 6)).Ok);
+            Assert.IsTrue(b.Board.Lit(At(3, 6)), "walks into the light after it is marked");
             var v = b.Vampire;
             b.EndTurn();
             Assert.AreEqual(1, b.Stats.Drained);
-            Assert.IsNotNull(b.CorpseAt(At(3, 6)), "a bitten ally leaves a body even in the light");
+            Assert.AreEqual(Role.Spawn, b.UnitAt(At(3, 6))?.Role, "a bitten ally rises even in the light");
             Assert.AreEqual(38, v.Hp, "blood over full health is kept");
             Assert.AreEqual(38, v.MaxHp);
         }
@@ -188,6 +190,30 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(hp, sword.Hp);
         }
 
+        // docs/systems/full-moon.md 4, ai.md 5-1
+        [Test]
+        public void TheVampireMarksNoOneWhileEveryAllyStandsInTheLight()
+        {
+            Rules(moonMax: 0, moonWake: 0);
+            var map = Open.ToArray();
+            map[5] = "...T...";
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 3) }, map: map), null, new[] { P("pspear", 3, 4), P("sword", 2, 5) });
+            var spear = Ally(b, 3, 4);
+            var sword = Ally(b, 2, 5);
+            b.Start();
+            b.EndTurn();
+            Assert.IsTrue(b.Board.Lit(spear.Pos) && b.Board.Lit(sword.Pos));
+            Assert.IsEmpty(b.Watched(), "no gaze while everyone is lit");
+            b.EndTurn();
+            Assert.IsNull(b.EatTarget, "every ally in the light: no mark");
+            Assert.Less(spear.Hp, spear.MaxHp, "it attacks as usual instead");
+            Assert.IsTrue(b.Move(sword.Id, At(1, 5)).Ok);
+            Assert.IsFalse(b.Board.Lit(sword.Pos));
+            Assert.AreEqual(sword.Id, b.Watched().Single().Id);
+            b.EndTurn();
+            Assert.AreEqual(sword.Id, b.EatTarget, "one steps out of the light and is marked");
+        }
+
         // docs/ui/battle-hud.md 3-7 11: the gaze names the ally the vampire then marks, counted from where it will stand.
         [Test]
         public void TheGazeNamesTheAllyTheVampireMarksAfterItWalks()
@@ -200,15 +226,15 @@ namespace VampireSpawn.Tests
                 w.EndTurn();
                 return w;
             }
-            Assert.IsNull(Woken(2).Watched(), "two deaths short of full: no gaze");
+            Assert.IsEmpty(Woken(2).Watched(), "two deaths short of full: no gaze");
             var b = Woken(0);
             var v = b.Vampire;
-            var (from, watched) = (v.Pos, b.Watched());
+            var (from, watched) = (v.Pos, b.Watched().Single());
             Assert.IsNotNull(watched);
             b.EndTurn();
             Assert.AreNotEqual(from, v.Pos, "it walked before marking");
             Assert.AreEqual(watched.Id, b.EatTarget);
-            Assert.IsNull(b.Watched(), "no gaze once someone is marked");
+            Assert.IsEmpty(b.Watched(), "no gaze once someone is marked");
         }
 
         // docs/systems/full-moon.md 2, 4
@@ -241,23 +267,25 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(1, b.Moon, "the moon stays full until the bite");
         }
 
+        // A body is only ever laid by the stage now (docs/systems/spawn.md 5, #202); a skeleton's death fills the moon first.
         [Test]
         public void BuryingRemovesTheBodyAndHolyBurialWanesTheMoon()
         {
             Rules(moonMax: 6, moonWake: 0);
             var victim = At(3, 3);
             var board = new Board(Open);
-            var vampireAt = board.Neighbors(victim).First();
-            var diggerAt = board.Neighbors(victim).First(n => Hex.Distance(n, vampireAt) == 2);
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, vampireAt.Col, vampireAt.Row) }, bossAtk: 99),
-                new[] { "gravedigger_rite", "gravedigger_twice" }, new[] { P("doctor", victim.Col, victim.Row), P("gravedigger", diggerAt.Col, diggerAt.Row) });
+            var diggerAt = board.Neighbors(victim).First(board.InBounds);
+            var swordAt = At(0, 6);
+            var skeletonAt = board.Neighbors(swordAt).First(board.InBounds);
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 0), P(EnemyType.Corpse, victim.Col, victim.Row), P("skeleton", skeletonAt.Col, skeletonAt.Row) }),
+                new[] { "gravedigger_rite", "gravedigger_twice" }, new[] { P("sword", swordAt.Col, swordAt.Row), P("gravedigger", diggerAt.Col, diggerAt.Row) });
             var digger = Ally(b, diggerAt.Col, diggerAt.Row);
             b.Start();
-            b.EndTurn();
-            b.EndTurn();
+            Assert.IsTrue(b.Attack(Ally(b, swordAt.Col, swordAt.Row).Id, b.Enemies.Single(e => e.Kind == "skeleton").Id).Ok);
             var corpse = b.CorpseAt(victim);
-            Assert.IsNotNull(corpse, "the vampire killed the doctor in the dark");
+            Assert.IsNotNull(corpse);
             var moon = b.Moon;
+            Assert.AreEqual(1, moon);
             var r = b.Bury(digger.Id, corpse.Id);
             Assert.IsTrue(r.Ok);
             Assert.IsNull(b.CorpseAt(victim));

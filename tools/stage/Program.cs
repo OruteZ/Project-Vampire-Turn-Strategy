@@ -167,7 +167,7 @@ namespace StagePlay
                     {
                         // trace <stage> <formation|""> <upgrades|""> <seed> ... : one or more games as JSON, every turn the way the bot saw it. watch.sh makes a page of it.
                         var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
-                        object Units(Battle b) => b.Units.Select(u => new { id = u.Id, kind = u.Kind, side = u.Side == Side.Ally ? 0 : 1, c = u.Pos.Col, r = u.Pos.Row, hp = u.Hp, max = u.MaxHp, asleep = u.Asleep || u.Stance == Stance.Guard, marked = b.EatTarget == u.Id })
+                        object Units(Battle b) => b.Units.Select(u => new { id = u.Id, kind = u.Kind, side = u.Side == Side.Ally ? 0 : 1, c = u.Pos.Col, r = u.Pos.Row, hp = u.Hp, max = u.MaxHp, asleep = u.Asleep || u.Stance == Stance.Guard, marked = b.Marks.Contains(u.Id) })
                             .Concat(b.Corpses.Select(x => new { id = x.Id, kind = "corpse", side = 2, c = x.Pos.Col, r = x.Pos.Row, hp = 0, max = 1, asleep = false, marked = false })).ToList();
                         object Steps(Battle before, List<Mc.Cmd> plan)
                         {

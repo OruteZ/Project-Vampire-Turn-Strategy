@@ -73,7 +73,25 @@ namespace VampireSpawn.Game
         // battle-terrain.md 3-2: walkable cells a brazier lights; touching ranges merge into one border.
         IEnumerable<Hex> TorchRange() =>
             Board.Cells.Where(h => Board.Walkable(h) && (Board.At(h) == Terrain.Torch || Board.Neighbors(h).Any(n => Board.At(n) == Terrain.Torch)
-                || Board.Lamps.Any(l => Hex.Distance(l.Key, h) <= l.Value)));
+                || Board.Lamps.Any(l => Hex.Distance(l.Key, h) <= l.Value) || carried.Any(c => Hex.Distance(c, h) <= 1)));
+
+        // docs/content/units.md 3-2 등불 든 이: where the lamplighters stand as the battle view plays them; their light joins the border.
+        readonly List<Hex> carried = new List<Hex>();
+
+        public void Carry(IEnumerable<Hex> at)
+        {
+            carried.Clear();
+            carried.AddRange(at);
+            Relight();
+        }
+
+        void Relight()
+        {
+            if (art.overlay == null) return;
+            var outline = transform.Find("TorchRange");
+            if (outline != null) outline.GetComponent<RegionOutline>().Show(this, TorchRange());
+            else RegionOutline.Create(this, "TorchRange", TorchRange());
+        }
 
         void LateUpdate()
         {
@@ -183,9 +201,7 @@ namespace VampireSpawn.Game
                 Board.Kindle(h);
                 if (tile != null) Kill(tile.gameObject);
                 BuildTile(h);
-                var outline = transform.Find("TorchRange");
-                if (outline != null) Kill(outline.gameObject);
-                if (art.overlay != null) RegionOutline.Create(this, "TorchRange", TorchRange());
+                Relight();
                 return;
             }
             Board.Open(h);
@@ -270,13 +286,16 @@ namespace VampireSpawn.Game
             if (art.fire != null) Prop(art.fire, lamp.transform, top + Vector3.up * art.hexSize * 0.4f, 0f, 0f);
             if (art.embers != null) Prop(art.embers, lamp.transform, top + Vector3.up * art.hexSize * 0.5f, 0f, 0f);
             AddLight(lamp.transform, top + Vector3.up * art.hexSize * 1.2f, LightType.Point, art.torchLight, 5f, art.hexSize * (3f + radius));
-            var outline = transform.Find("TorchRange");
-            if (outline != null) Kill(outline.gameObject);
-            if (art.overlay != null) RegionOutline.Create(this, "TorchRange", TorchRange());
+            Relight();
         }
 
         public void HeapMound(Hex h)
         {
+            if (Board.At(h) == Terrain.Rough)
+            {
+                var rough = transform.Find($"Tile {h} Rough");
+                if (rough != null) Kill(rough.gameObject);
+            }
             Board.Heap(h);
             var mound = new GameObject($"Mound {h}");
             mound.transform.SetParent(transform, false);
@@ -440,6 +459,7 @@ namespace VampireSpawn.Game
             // Without this LateUpdate keeps fitting viewCamera to a board that is gone.
             Board = null;
             Stage = null;
+            carried.Clear();
             doors.Clear();
             used.Clear();
             traps.Clear();
@@ -465,6 +485,10 @@ namespace VampireSpawn.Game
             }
             switch (terrain)
             {
+                case Terrain.Rough:
+                    // Landings rise 0.037 above Stand, just below the unit ring at 0.05.
+                    if (art.gravel != null) Pile(art.gravel, tile.transform, new Vector3(1.25f, 0.012f, 1.05f), 0f, 0.036f);
+                    break;
                 // props.md 7-1: theme props or fallback shapes, sizes in cell radii.
                 case Terrain.Tower:
                     var tower = art.DressingTheme(Stage.Id)?.tower;

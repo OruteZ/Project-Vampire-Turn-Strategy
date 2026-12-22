@@ -15,7 +15,7 @@ namespace VampireSpawn.Game
 
         // Delays copied from the prototype's wait() calls (ms): one walk step 120, strike 380, rise batch 600, coffin opens 700, phase banner 500.
         const float StepSeconds = 0.12f, StrikeSeconds = 0.38f, RiseSeconds = 0.6f, WakeSeconds = 0.7f, BannerSeconds = 0.5f;
-        // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s) so CorpseLeft still finds it; a slow clip plays out in full.
+        // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s); a slow clip plays out in full.
         const float FallSeconds = 1.2f;
         // docs/art/vfx.md 4, before pace: blink 0.5 s, swing lands 0.3 s, bite 1 s, fall shown 0.8 s at 1x.
         const float BlinkSeconds = 0.25f, SwingSeconds = 0.15f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
@@ -33,7 +33,10 @@ namespace VampireSpawn.Game
 
         readonly Dictionary<int, UnitView> units = new Dictionary<int, UnitView>();
         readonly Dictionary<int, UnitView> corpses = new Dictionary<int, UnitView>();
-        readonly Dictionary<Hex, UnitView> falling = new Dictionary<Hex, UnitView>();
+        // A fallen model and when its death clip ends, for the spawn that rises there at once (unit-visuals.md 4-1 3).
+        readonly Dictionary<Hex, (UnitView view, float done)> falling = new Dictionary<Hex, (UnitView, float)>();
+        // docs/content/units.md 3-2 등불 든 이: where each lamplighter stands as playback shows it; the light border follows.
+        readonly Dictionary<int, Hex> bearers = new Dictionary<int, Hex>();
         readonly Queue<IReadOnlyList<BattleEvent>> pending = new Queue<IReadOnlyList<BattleEvent>>();
         Transform layer;
         bool playing;
@@ -77,7 +80,9 @@ namespace VampireSpawn.Game
             models.Clear();
             foreach (var u in battle.Units) AddUnit(u);
             foreach (var c in battle.Corpses) AddCorpse(c.Id, c.Type, c.Pos);
-            if (battle.EatTarget is int prey && units.TryGetValue(prey, out var marked)) marked.Brand(false);
+            BearAll();
+            foreach (var prey in battle.Marks)
+                if (units.TryGetValue(prey, out var marked)) marked.Brand(false);
             if (director == null)
             {
                 director = gameObject.AddComponent<BattleCamera>();
@@ -109,11 +114,12 @@ namespace VampireSpawn.Game
             if (Battle.Reinforcing)
             {
                 foreach (var id in new List<int>(reinforceViews))
-                    if (Battle.Find(id) == null) { Remove(units, id, 0f); reinforceViews.Remove(id); }
+                    if (Battle.Find(id) == null) { Remove(units, id, 0f); reinforceViews.Remove(id); Bear(id, null); }
                 foreach (var u in Battle.Allies.Where(Battle.IsNewcomer))
                 {
                     if (!units.ContainsKey(u.Id)) { AddUnit(u); reinforceViews.Add(u.Id); }
                     units[u.Id].transform.position = Ground(u.Pos);
+                    if (u.Has(Ability.Lantern)) Bear(u.Id, u.Pos);
                 }
                 return;
             }
@@ -125,6 +131,21 @@ namespace VampireSpawn.Game
                 if (!units.ContainsKey(u.Id)) AddUnit(u);
                 units[u.Id].transform.position = Ground(u.Pos);
             }
+            BearAll();
+        }
+
+        void BearAll()
+        {
+            bearers.Clear();
+            foreach (var u in Battle.Allies.Where(u => u.Has(Ability.Lantern))) bearers[u.Id] = u.Pos;
+            board.Carry(bearers.Values);
+        }
+
+        void Bear(int id, Hex? at)
+        {
+            if (at is Hex h) bearers[id] = h;
+            else if (!bearers.Remove(id)) return;
+            board.Carry(bearers.Values);
         }
 
         IEnumerator Drain()
@@ -200,6 +221,7 @@ namespace VampireSpawn.Game
                             yield return null;
                         }
                         walker.transform.position = to;
+                        if (bearers.ContainsKey(e.UnitId)) Bear(e.UnitId, h);
                     }
                     walker.SetWalking(false);
                     yield return Delay(StepSeconds);
@@ -239,22 +261,18 @@ namespace VampireSpawn.Game
                     if (units.TryGetValue(e.UnitId, out var shown)) Float(e, shown);
                     break;
                 case BattleEventKind.Died:
-                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); if (!dead.Feigning) dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = dead; Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
+                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); if (!dead.Feigning) dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = (dead, Time.time + dead.DeathSeconds); Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
+                    Bear(e.UnitId, null);
                     // vfx.md 4-3·4: the prey's fall is seen, then the vampire blinks home at once.
                     if (biter != null && e.UnitId == bitten) { yield return Delay(FallShownSeconds); yield return BlinkHome(); }
-                    break;
-                case BattleEventKind.CorpseLeft:
-                    var corpse = CorpseType(e.UnitId);
-                    if (corpse != null) AddCorpse(e.UnitId, corpse, e.At);
-                    if (corpse != null && falling.TryGetValue(e.At, out var fell) && fell != null) StartCoroutine(ShowAfter(corpses[e.UnitId], fell));
-                    if (corpse != null) falling.Remove(e.At);
                     break;
                 case BattleEventKind.Buried:
                     BattleFx.Earth(Ground(e.At));
                     Remove(corpses, e.UnitId, 0f);
                     break;
                 case BattleEventKind.Rose:
-                    var lain = corpses.TryGetValue(e.OtherId, out var lc) ? lc : falling.TryGetValue(e.At, out var lf) ? lf : null;
+                    falling.TryGetValue(e.At, out var fell);
+                    var lain = corpses.TryGetValue(e.OtherId, out var lc) ? lc : fell.view;
                     falling.Remove(e.At);
                     BattleFx.Rise(Ground(e.At));
                     var risen = Battle.Find(e.UnitId);
@@ -262,7 +280,7 @@ namespace VampireSpawn.Game
                     {
                         AddUnit(risen, e.At);
                         var spawn = units[risen.Id];
-                        if (lain != null && !corpses.ContainsKey(e.OtherId)) yield return Follow(spawn, lain);
+                        if (lain != null && !corpses.ContainsKey(e.OtherId)) yield return Follow(spawn, lain, fell.done);
                         else spawn.TakePose(lain);
                         spawn.Rise(Wait(RiseSeconds));
                     }
@@ -334,6 +352,9 @@ namespace VampireSpawn.Game
                         BattleFx.Sear(prey.transform.position);
                     }
                     prey.Brand(speed > 0f);
+                    break;
+                case BattleEventKind.Faced:
+                    if (units.TryGetValue(e.UnitId, out var shielded)) shielded.TurnTo(Ground(e.At), 0.3f);
                     break;
                 case BattleEventKind.MoonChanged:
                     if (units.TryGetValue(riteBy, out var rite)) BattleFx.Rite(rite.transform.position);
@@ -442,6 +463,7 @@ namespace VampireSpawn.Game
                 PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f, false),
                 PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f, false),
                 PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f, false),
+                PopupKind.Horn => (Loc.Text(e.Text), Screens.Ui.Candle, 48f, false),
                 _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f, false),
             };
             Popup.Spawn(e.UnitId, at.transform.position + Vector3.up * (at.Height + 0.6f), text, color, size, number, big, speed);
@@ -449,29 +471,16 @@ namespace VampireSpawn.Game
 
         static Vector3 Body(UnitView v) => v.transform.position + Vector3.up * (v.Height * (v.Feigning ? 0.15f : 0.6f));
 
-        // The falling model and the lying corpse are two views; the corpse shows only once the fall is destroyed (#119), in the pose the fall ended in.
-        static IEnumerator ShowAfter(UnitView corpse, UnitView fell)
-        {
-            yield return Follow(corpse, fell);
-            if (corpse != null) corpse.LieDown();
-        }
-
-        // A corpse that rises in the same command has no corpse view, so its spawn waits out the fall the same way.
-        static IEnumerator Follow(UnitView next, UnitView fell)
+        // docs/art/unit-visuals.md 4-1 3: an ally that rises where it fell stands up the moment its death clip ends, with no time lying.
+        static IEnumerator Follow(UnitView next, UnitView fell, float done)
         {
             next.gameObject.SetActive(false);
-            while (fell != null && next != null) { next.TakePose(fell); yield return null; }
+            while (fell != null && next != null && Time.time < done) { next.TakePose(fell); yield return null; }
+            if (fell != null) { if (next != null) next.TakePose(fell); Destroy(fell.gameObject); }
             if (next != null) next.gameObject.SetActive(true);
         }
 
         static int MaxHpOf(UnitView v, int hp) => v.HpFraction > 0f ? Mathf.RoundToInt(hp / v.HpFraction) : hp;
-
-        // A corpse that rises in the same command is gone from Battle.Corpses by the time playback reaches it; its origin is on the spawn.
-        string CorpseType(int corpseId)
-        {
-            foreach (var c in Battle.Corpses) if (c.Id == corpseId) return c.Type;
-            return null;
-        }
 
         IEnumerator Delay(float seconds)
         {
@@ -495,6 +504,7 @@ namespace VampireSpawn.Game
             var view = UnitView.Create(Art, look, layer, u.Id, Ground(at ?? u.Pos), yaw, u.Role != Role.Spawn, u.Asleep);
             view.Ring(u.Role == Role.Spawn ? Screens.Ui.Spawn : u.Side == Side.Ally ? Screens.Ui.Steel : Screens.Ui.Blood);
             view.SetHp(u.Hp, u.MaxHp);
+            if (u.Facing is Hex ahead) view.Face(Ground(ahead));
             view.Sounds = u.Role == Role.Spawn ? Art.sound?.spawn : look.sounds;
             if (u.Role == Role.Minion && u.Stance == Stance.Guard) view.FeignDeath();
             units[u.Id] = view;

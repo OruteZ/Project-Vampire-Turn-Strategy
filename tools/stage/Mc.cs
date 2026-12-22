@@ -211,8 +211,9 @@ namespace StagePlay
                     foreach (var e in marks.Count > 1 ? marks.OrderBy(e => e.Hp).Take(3) : marks) acts.Add(Cmd.On("a", u.Id, e.Id));
                     foreach (var c in b.Corpses) if (b.CanBury(u, c)) acts.Insert(0, Cmd.On("b", u.Id, c.Id));
                     if (u.Has(Ability.Mend)) foreach (var t in b.Units.Where(t => b.CanMend(u, t) && t.Hp < t.MaxHp).OrderBy(t => t.Hp).Take(2)) acts.Add(Cmd.On("h", u.Id, t.Id));
-                    if (b.EatTarget is int eat && b.Find(eat) is Unit prey && prey != u && b.InRange(u, u.Pos, prey.Pos) && b.Damage(u, prey) >= prey.Hp && rng.Next(4) == 0)
-                        acts.Add(Cmd.On("x", u.Id, prey.Id));
+                    foreach (var prey in b.Marks.Select(b.Find).Where(p => p != null && p != u).ToList())
+                        if (b.InRange(u, u.Pos, prey.Pos) && b.Damage(u, prey) >= prey.Hp && rng.Next(4) == 0)
+                            acts.Add(Cmd.On("x", u.Id, prey.Id));
                     if (u.Has(Ability.Trap))
                     {
                         var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
@@ -325,7 +326,7 @@ namespace StagePlay
             }
             s -= 12 * b.Corpses.Count;
             // A marked guide is a lost battle one turn later.
-            if (b.EatTarget is int eat && b.Find(eat) is Unit prey) s -= prey.Role == Role.Escort ? 50000 : PopOf(prey) * 10;
+            foreach (var prey in b.Marks.Select(b.Find).Where(p => p != null)) s -= prey.Role == Role.Escort ? 50000 : PopOf(prey) * 10;
             Part(2);
             var party = new List<Hex>();
             foreach (var u in b.Units) if (u.Role == Role.Ally) party.Add(u.Pos);

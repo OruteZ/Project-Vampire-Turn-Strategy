@@ -45,6 +45,11 @@ namespace VampireSpawn.Core
         public bool Pinned { get; internal set; }
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
+        // The guard group its horn wakes, and whether the horn is up (docs/systems/triggers.md 2-6).
+        public string Horn { get; internal set; }
+        public bool Blowing { get; internal set; }
+        // The neighbour a shielded boss looks at (docs/systems/boss-gimmicks.md 2); null = no shield up.
+        public Hex? Facing { get; internal set; }
         public Stance Stance { get; internal set; }
         public int Alert { get; internal set; }
         public string Group { get; internal set; }
@@ -107,7 +112,14 @@ namespace VampireSpawn.Core
         public int Turn { get; private set; } = 1;
         int moon;
         public int Moon { get => moon; private set => moon = value; }
-        public int? EatTarget { get; private set; }
+        // Allies marked for the coming full moon, in the order they are bitten (docs/systems/full-moon.md 13); fallen ones stay listed.
+        readonly List<int> marks = new List<int>();
+        public IReadOnlyList<int> Marks => marks;
+        // The first mark still standing, else the first one.
+        public int? EatTarget => marks.Count == 0 ? (int?)null : marks.Where(id => Find(id) != null).DefaultIfEmpty(marks[0]).First();
+        int moons;
+        // docs/systems/full-moon.md 12: the population the next full moon takes; 0 = the stage has no demand.
+        public int Demand => Stage.Demand == 0 ? 0 : Stage.Demand + moons;
         public bool? Won { get; private set; }
         public Ending? Ending { get; private set; }
         public IReadOnlyList<Placement> StartFormation { get; private set; } = Array.Empty<Placement>();
@@ -181,6 +193,7 @@ namespace VampireSpawn.Core
             u.Stance = p.Stance;
             u.Alert = p.Alert;
             u.Group = p.Group;
+            if (p.Horn != null) { u.Horn = p.Horn; u.Name = new Message("hornblower.name"); u.Mov = 1; }
             return u;
         }
 
@@ -204,7 +217,7 @@ namespace VampireSpawn.Core
         {
             Stage = stage;
             Kinds = (kinds ?? GameData.Current.Roster(stage, 0)).ToArray();
-            Board = new Board(stage.Map);
+            Board = new Board(stage.Map) { Bearers = Bearers };
             upgrades = new HashSet<string>(ownedUpgrades ?? Array.Empty<string>());
             foreach (var id in upgrades)
                 if (GameData.Upgrades.All(u => u.Id != id)) throw new ArgumentException("unknown upgrade " + id);
@@ -229,6 +242,7 @@ namespace VampireSpawn.Core
 
         // The allies the player placed; the escort is not one of them (docs/systems/goals.md 1-2).
         public IEnumerable<Unit> Allies => units.Where(u => u.Role == Role.Ally);
+        IEnumerable<Hex> Bearers() => Allies.Where(u => u.Has(Ability.Lantern)).Select(u => u.Pos);
         // The end-turn ring's number (battle-hud.md 3-6) and the end guide's cue (tutorial.md 2).
         public int AlliesToAct => Allies.Count(u => !u.Acted);
         public Unit Escort => First(Role.Escort);
@@ -244,7 +258,8 @@ namespace VampireSpawn.Core
         public Corpse CorpseAt(Hex h) { foreach (var c in corpses) if (c.Pos == h) return c; return null; }
         public Unit Find(int id) { foreach (var u in units) if (u.Id == id) return u; return null; }
         public int Used(Func<UnitType, int> cost) => Allies.Sum(u => cost(GameData.Type(u.Type)));
-        public bool BonusMet => Stage.Bonus.IsMet(Turn, Stats.Drained, units.Any(u => u.Role == Role.Minion) || pending.Count > 0, Stats.Lost);
+        // docs/systems/waves.md 11: minions a burrow has yet to send do not count.
+        public bool BonusMet => Stage.Bonus.IsMet(Turn, Stats.Drained, units.Any(u => u.Role == Role.Minion) || pending.Any(p => p.Every == 0), Stats.Lost);
 
         public Occupant OccupantAt(Hex h)
         {
@@ -618,9 +633,9 @@ namespace VampireSpawn.Core
 
         public bool CanLamp(Unit u, Hex h) => FreeNext(u, h) && u.Has(Ability.Lamp) && LampsLeft(u) > 0;
 
-        // Not on a defended hex or destination (it would win a defence by itself), nor on a light source.
+        // Not on a defended hex or destination (it would win a defence by itself), nor on a light source or a brazier or tower it would bury.
         public bool CanMound(Unit u, Hex h) => FreeNext(u, h) && u.Has(Ability.Mound) && MoundsLeft(u) > 0
-            && Board.At(h) != Terrain.Torch && Board.At(h) != Terrain.Sun && !Stage.Spots.Contains(h);
+            && Board.At(h) is not (Terrain.Torch or Terrain.Sun or Terrain.Brazier or Terrain.Tower) && !Stage.Spots.Contains(h);
 
         public CommandResult SetLamp(int id, Hex at)
         {
@@ -768,6 +783,7 @@ namespace VampireSpawn.Core
         // tags null: the number alone.
         int Damage(Unit att, Unit def, List<Message> tags)
         {
+            if (Fends(def, att.Pos)) { tags?.Add(new Message("tag.front")); return 1; }
             var d = att.Atk;
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags?.Add(new Message("tag.bane")); }
             if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags?.Add(new Message("tag.kin")); }
@@ -783,6 +799,10 @@ namespace VampireSpawn.Core
             if (tags != null && Pins(att, def)) tags.Add(new Message("tag.pin"));
             return dealt;
         }
+
+        // docs/systems/boss-gimmicks.md 2: a blow from the front of a shielded boss does 1.
+        public static bool Fends(Unit def, Hex from) => def.Facing is Hex f && Hex.Ahead(def.Pos, f, from);
+        public static IEnumerable<Hex> Front(Unit u) => u.Pos.AllNeighbors().Where(n => Fends(u, n));
 
         public const int ShieldWallCut = 1, BigShieldCut = 2;
 
@@ -846,10 +866,15 @@ namespace VampireSpawn.Core
         void Hurt(Unit u, int d, int? by = 0)
         {
             u.Hp -= d;
-            if (quiet) return;
-            if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d));
-            Emit(BattleEvent.HpChanged(u.Id, u.Hp));
-            Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
+            if (!quiet)
+            {
+                if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d));
+                Emit(BattleEvent.HpChanged(u.Id, u.Hp));
+                Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
+            }
+            if (!u.Blowing) return;
+            u.Blowing = false;
+            if (u.Hp > 0) Horn(u, "Cut");
         }
 
         // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2). True when def died.
@@ -857,7 +882,7 @@ namespace VampireSpawn.Core
         {
             if (quiet)
             {
-                def.Hp -= Damage(att, def);
+                Hurt(def, Damage(att, def), att.Id);
                 Provoke(att, def);
             }
             else
@@ -896,6 +921,8 @@ namespace VampireSpawn.Core
 
         void Kill(Unit u, Unit killer, DeathCause cause)
         {
+            // Taken while u still stands: a lamplighter is struck in its own light (units.md 3-2 등불 든 이).
+            var lit = Board.Lit(u.Pos);
             units.Remove(u);
             Moon = Math.Min(Rules.MoonMax, Moon + 1);
             Emit(BattleEvent.Died(u.Id, u.Pos));
@@ -923,15 +950,9 @@ namespace VampireSpawn.Core
             Stats.Lost++;
             if (cause == DeathCause.Blow) Spite(u, killer);
             if (!killer.IsUndead) { Say(new Message("log.diedToMinion", u.Name), "sys"); return; }
-            if (Board.Lit(u.Pos) && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
-            var corpse = new Corpse
-            {
-                Id = nextId++, Pos = u.Pos, Name = u.Name, Type = u.Type, Glyph = u.Glyph,
-                MaxHp = u.MaxHp, Atk = u.Atk, Def = u.Def, Mov = u.Mov,
-            };
-            corpses.Add(corpse);
-            Emit(BattleEvent.CorpseLeft(corpse.Id, corpse.Pos));
-            Say(new Message("log.willRise", u.Name), "s");
+            if (lit && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
+            // A drained ally rises once the vampire has fed and the spite has flown (FullMoonAct).
+            if (cause != DeathCause.Drain) RiseNow(u);
         }
 
         // The one place a battle is won or lost (docs/dev/battle-goals.md). Null while it goes on.
@@ -979,13 +1000,13 @@ namespace VampireSpawn.Core
             var won = Won.HasValue ? B(Won.Value).ToString() : "-";
             var lines = new List<string>
             {
-                $"t={Turn} ph={Phase.ToString().ToLowerInvariant()} moon={Moon} eat={(EatTarget.HasValue ? EatTarget.Value.ToString() : "-")} won={won} st={Stats.Lost},{Stats.Executed},{Stats.Risen},{Stats.Drained}",
+                $"t={Turn} ph={Phase.ToString().ToLowerInvariant()} moon={Moon} eat={(marks.Count > 0 ? string.Join("+", marks) : "-")}{(Stage.Demand > 0 ? " dm=" + Demand : "")} won={won} st={Stats.Lost},{Stats.Executed},{Stats.Risen},{Stats.Drained}",
             };
             foreach (var u in units)
             {
                 var flags = u.Side == Side.Ally
                     ? $"m{B(u.Moved)}a{B(u.Acted)}d{u.MovedDist}c{B(u.ActedAgain)}"
-                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}";
+                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}";
                 var side = u.Side == Side.Ally ? "ally" : "enemy";
                 var abil = string.Join("+", u.abil.Select(a => a.ToString().ToLowerInvariant()));
                 lines.Add($"U {u.Id}:{side}:{u.Kind}:{text(u.Name)}:{text(u.Glyph)}:{text(u.Origin)}:{u.Pos}:{u.Hp}/{u.MaxHp}:{u.Atk},{u.Def},{u.Mov},{u.Rng},{u.Bane},{u.Heal}:{abil}:{flags}");

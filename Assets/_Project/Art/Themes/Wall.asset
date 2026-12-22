@@ -35,7 +35,7 @@ MonoBehaviour:
   gap: 2
   lowWalls: []
   tower: {fileID: 1024698259132394, guid: 69b44126a11b643488d608b81e3217bb, type: 3}
-  boulder: {fileID: 1994991332406298, guid: ce1037df140fe4d4682d34086fc6dbf9, type: 3}
+  boulder: {fileID: 1663812895145426, guid: 9a27b28aaddfd7e4c84339511e0d10e2, type: 3}
   keg: {fileID: 4771631263015314025, guid: 9cdba1fe601d05347b200605d9aebf2b, type: 3}
   fence: {fileID: 1018625490505086, guid: a2961207043f02b4fb2f6828d85946a9, type: 3}
   border:

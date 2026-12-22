@@ -57,6 +57,7 @@ namespace VampireSpawn.Tests
                 var view = go.AddComponent<BoardView>();
                 view.art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
                 Assert.IsNotNull(view.art, "ArtCatalog asset");
+                Assert.IsNotNull(view.art.gravel);
                 view.Show(stage);
                 var children = Enumerable.Range(0, go.transform.childCount).Select(k => go.transform.GetChild(k)).ToList();
                 Assert.AreEqual(1, children.Count(c => c.name == "Dressing"), stage.Id + " baked dressing (stage-dressing.md 4-6)");
@@ -83,6 +84,19 @@ namespace VampireSpawn.Tests
                     Assert.AreEqual(terrain.ToString(), parts[2], stage.Id + " " + t.name);
                     if (!Wet(h)) Assert.AreEqual(view.Stand(h).y, t.position.y, 0.001f, stage.Id + " " + t.name + " stands on the terrain");
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Brazier, t.Cast<Transform>().Any(c => c.name == view.art.brazier.name), stage.Id + " brazier on " + t.name + " only on torch and unlit brazier");
+                    var gravel = t.Find(view.art.gravel.name);
+                    Assert.AreEqual(terrain == Terrain.Rough, gravel != null, stage.Id + " gravel on " + t.name);
+                    if (gravel != null)
+                    {
+                        Assert.IsEmpty(gravel.GetComponentsInChildren<Collider>(true), t.name);
+                        var stones = gravel.GetComponentsInChildren<MeshRenderer>();
+                        var bounds = stones.First().bounds;
+                        foreach (var stone in stones) bounds.Encapsulate(stone.bounds);
+                        Assert.AreEqual(t.position.x, bounds.center.x, 0.001f, t.name);
+                        Assert.AreEqual(t.position.z, bounds.center.z, 0.001f, t.name);
+                        Assert.Less(bounds.extents.magnitude, 0.86f * view.art.hexSize, t.name);
+                        Assert.That(bounds.max.y - t.position.y, Is.InRange(0.04f, UnitView.RingLift), t.name);
+                    }
                     if (terrain >= Terrain.Tower && terrain != Terrain.Brazier) Assert.IsNotNull(t.GetComponentInChildren<MeshRenderer>(), stage.Id + " prop on " + t.name + " (props.md 7-1)");
                     if (!bare && (terrain == Terrain.Tower || terrain == Terrain.Boulder || terrain == Terrain.Keg))
                     {
@@ -104,7 +118,15 @@ namespace VampireSpawn.Tests
                             var color = block.GetColor("_BaseColor");
                             Assert.Greater(color.r, Mathf.Max(color.g, color.b), t.name);
                         }
-                        else Assert.That(rise, Is.InRange(0.6f, 1.21f), t.name);
+                        else
+                        {
+                            var size = bounds.size / view.art.hexSize;
+                            var diameter = Mathf.Max(size.x, size.z);
+                            Assert.AreEqual(1.2f, diameter, 0.001f, t.name);
+                            Assert.GreaterOrEqual(Mathf.Min(size.x, size.y, size.z) / Mathf.Max(size.x, size.y, size.z), 0.95f, t.name);
+                            Assert.AreEqual(t.position.y, bounds.min.y, 0.001f, t.name);
+                            Assert.That(rise, Is.InRange(1.14f, 1.21f), t.name);
+                        }
                     }
                     Assert.AreEqual(terrain == Terrain.Torch || terrain == Terrain.Sun, t.GetComponentInChildren<Light>() != null, stage.Id + " light on " + t.name);
                 }

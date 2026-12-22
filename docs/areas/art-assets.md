@@ -29,6 +29,7 @@
 ## 결정
 | 결정 | 상태 | 날짜 | 출처(이슈) |
 |---|---|---|---|
+| 길의 포장석과 마루는 유지하고 연결된 돌바닥은 격자 밖까지 같은 크기의 정사각 판석으로 잇는다. 거친 땅은 칸에 맞춘 자갈밭으로, 미는 바위는 둥근 돌구슬로 표시한다 (docs/art/stage-dressing.md 1-1) | 시험 중 | 2026-12-21 | #203 |
 | 보드 둘레를 장별 Synty 소품으로 꾸미고, 카메라가 화면 전체를 그린다 | 확정 후보 | 2026-11-07 | #34 |
 | 전투 보드 꾸미기는 장별 프리팹(`Assets/_Project/Art/Stages/<장 id>.prefab`)으로 굽고, 구운 뒤엔 프리팹이 기준(사람·에이전트가 직접 고침). 장별 조명도 프리팹 안에 두고, 베이크 조명이 필요한 장만 나중에 씬으로 | 확정 후보 | 2026-11-09 | #101 |
 | 1~20장은 `Stages/<장 id>.prefab`과 `<장 id> Terrain.asset`을 쓴다. 벽은 유닛보다 높게, 틈은 낮은 소품이나 물길로 구분한다. 블록아웃 테마는 새 장을 시험할 때 쓴다 (docs/art/stage-dressing.md 6) | 시험 중 | 2026-12-12 | #175 |
@@ -69,6 +70,10 @@
 
 ## 보드·유닛에 쓰는 것
 
+- 장별 프리팹의 `Roads`에는 바닥재와 길 소품이 함께 있다. 6장 마을길의 `SM_Prop_Path_Brick_Group`은 포장석 소품이다. 성 안 석재 크기는 19장 남동쪽 방을 기준으로 전투 시점에서 비교한다.
+- 3장과 10~20장의 연결된 판석은 `Art/Shaders/StoneFloor.shader`로 월드 XZ 좌표에 맞춘다. `Floor_Tiles_01`의 4×4 색·요철 무늬가 8×8에 반복돼 바닥 조각의 폭·길이·회전과 무관하게 한 장이 2×2다. `SM_Bld_Base_Floor_Combined_01`은 윗면(재질 슬롯 1)에만 `LargeFloorTiles.mat`을, `SM_Bld_Floor_Tile_01·02·03`은 `FortressSlate.mat`을 쓴다. 11·12·19장은 같은 높이로 이어지는 `Props` 쪽 석재까지 맞춘다. 벽 윗면과 다른 층의 방은 별도다.
+- 거친 땅은 `ArtCatalog.gravel`의 `Art/Setpieces/Gravel.prefab`을 쓴다. Polygon Generic의 `SM_Gen_Env_Rock_Pebbles_01·03·04`를 한데 모아 03에 밝은 `Gravel.mat`을 입혔다. 자갈 윗면은 지면에서 0.048칸으로, 19장 계단참(0.037) 위와 진영 고리(0.05) 사이에 둔다.
+- 미는 바위는 Cemetery·Wall·Gate·Castle 테마의 `boulder`에 Polygon Fantasy Kingdom의 `SiegeEngines/SM_Wep_Rock_01`을 연결한다. 가로·세로·높이 중 가장 짧은 축이 가장 긴 축의 97%인 돌구슬이다.
 - 장의사 흙더미는 `ArtCatalog.mound`에 연결한 Polygon Fantasy Kingdom의 `SM_Prop_Gravestone_Dirt_01`을 쓴다. 가장 높은 지점이 칸 반지름의 0.53배라 낮은 장애물 높이 안에 든다.
 - 보드: docs/art/battle-terrain.md·stage-dressing.md (테마 `Assets/_Project/Art/Themes/<테마>.asset`, 목록 `ArtCatalog.asset`). 원정 지도: docs/art/campaign-map.md.
 - 유닛: `Assets/_Project/Art/Units/*.asset`(`UnitLook`)과 docs/art/unit-visuals.md. 모델 바꾸기(Sidekick 레시피) 절차는 `.claude/skills/synty-reload`.

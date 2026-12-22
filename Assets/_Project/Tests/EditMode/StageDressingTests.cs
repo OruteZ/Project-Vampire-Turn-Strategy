@@ -197,16 +197,66 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void AGravediggerPilesEarthBelowTheHeightOfASolidWall()
+        public void VillageRoadKeepsPavingInsideTheBoard()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var board = new Board(GameData.Stages.Single(s => s.Id == "s6").Map);
+            var paving = art.Dressing("s6").transform.Find("Roads").GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.name.StartsWith("SM_Prop_Path_Brick_Group"));
+            Assert.IsTrue(paving.Any(r => board.Cells.Any(h =>
+                Vector3.Distance(BoardView.Local(h, art.hexSize), r.bounds.center) < art.hexSize)));
+        }
+
+        [Test]
+        public void StoneFinishesShareTheSamePavingPattern()
+        {
+            var tiles = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/LargeFloorTiles.mat");
+            var slate = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/FortressSlate.mat");
+            Assert.AreEqual("VampireSpawn/StoneFloor", tiles.shader.name);
+            Assert.IsFalse(ShaderUtil.ShaderHasError(tiles.shader));
+            Assert.AreEqual(tiles.shader, slate.shader);
+            foreach (var map in new[] { "_BaseMap", "_BumpMap" })
+            {
+                Assert.IsNotNull(tiles.GetTexture(map));
+                Assert.AreEqual(tiles.GetTexture(map), slate.GetTexture(map));
+            }
+        }
+
+        [TestCase("s3"), TestCase("s10"), TestCase("s11"), TestCase("s12")]
+        [TestCase("s13"), TestCase("s14"), TestCase("s15"), TestCase("s16")]
+        [TestCase("s17"), TestCase("s18"), TestCase("s19"), TestCase("s20")]
+        public void StoneFloorContinuesPastTheHexGrid(string id)
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
+            var roads = art.Dressing(id).transform.Find("Roads");
+            var floors = roads.GetComponentsInChildren<MeshRenderer>().Where(r =>
+                r.name == "SM_Bld_Base_Floor_Combined_01" || r.name.StartsWith("SM_Bld_Floor_Tile_")).ToArray();
+            Assert.IsNotEmpty(floors);
+            foreach (var floor in floors)
+            {
+                var mats = floor.sharedMaterials;
+                var top = floor.name == "SM_Bld_Base_Floor_Combined_01" ? 1 : 0;
+                Assert.AreEqual("VampireSpawn/StoneFloor", mats[top].shader.name, id + " at " + floor.bounds.center);
+                if (top == 0) continue;
+                Assert.AreEqual(mats[0].GetTexture("_Albedo_Map"), mats[top].GetTexture("_BaseMap"));
+                Assert.AreEqual(mats[0].GetTexture("_Normal_Map"), mats[top].GetTexture("_BumpMap"));
+            }
+        }
+
+        [TestCase("s6", Terrain.Plain)]
+        [TestCase("s17", Terrain.Rough)]
+        public void AGravediggerPilesEarthBelowTheHeightOfASolidWall(string id, Terrain terrain)
         {
             var go = new GameObject("MoundTest");
             try
             {
                 var view = go.AddComponent<BoardView>();
                 view.art = AssetDatabase.LoadAssetAtPath<ArtCatalog>("Assets/_Project/Art/ArtCatalog.asset");
-                view.Show(GameData.Stages.Single(s => s.Id == "s6"));
-                var h = view.Board.Cells.First(c => view.Board.At(c) == Terrain.Plain);
+                view.Show(GameData.Stages.Single(s => s.Id == id));
+                var h = view.Board.Cells.First(c => view.Board.At(c) == terrain);
                 view.HeapMound(h);
+                Assert.AreEqual(Terrain.Gap, view.Board.At(h));
+                Assert.IsNull(go.transform.Find($"Tile {h} Rough"), "gravel under mound");
                 var mound = go.transform.Find($"Mound {h}").Find(view.art.mound.name);
                 Assert.IsNotNull(mound);
                 Assert.IsEmpty(mound.GetComponentsInChildren<Collider>(true));

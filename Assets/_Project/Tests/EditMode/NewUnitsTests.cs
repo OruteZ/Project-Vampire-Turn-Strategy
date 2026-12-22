@@ -110,10 +110,10 @@ namespace VampireSpawn.Tests
             var lamp = At(b, 3, 3);
             var spot = b.Board.Neighbors(lamp.Pos).First();
             var far = b.Board.Cells.First(h => Hex.Distance(h, spot) == 2);
-            Assert.IsFalse(b.Board.Lit(spot));
+            Assert.IsFalse(b.Board.Lit(spot, carried: false), "the lamplighter's own light aside");
             Assert.IsTrue(b.SetLamp(lamp.Id, spot).Ok);
-            Assert.IsTrue(b.Board.Lit(spot) && b.Board.Lit(lamp.Pos));
-            Assert.IsFalse(b.Board.Lit(far), "radius 1 without the oiled wick");
+            Assert.IsTrue(b.Board.Lit(spot, carried: false) && b.Board.Lit(lamp.Pos, carried: false));
+            Assert.IsFalse(b.Board.Lit(far, carried: false), "radius 1 without the oiled wick");
             Assert.AreEqual(0, b.LampsLeft(lamp), "one lamp a battle");
             Assert.IsTrue(b.Board.Walkable(spot), "a lamp can be walked over");
         }

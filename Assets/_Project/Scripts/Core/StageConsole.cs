@@ -73,7 +73,7 @@ namespace VampireSpawn.Core
             foreach (var t in s.Triggers) sb.Append($"trigger {t.Id} {t.Kind} {t.Value} [{string.Join(" ", t.Hexes)}] fired={B.Fired(t.Id)}\n");
             foreach (var d in s.Doors) sb.Append($"door [{string.Join(" ", d.Hexes)}] on {d.Trigger}\n");
             foreach (var r in B.Upcoming) sb.Append($"ally reinforcement +{r.Pop}pop on {r.Trigger} at [{string.Join(" ", r.Hexes)}]\n");
-            foreach (var p in B.Pending) sb.Append($"enemy wave {p.Kind} {p.Col},{p.Row} {(p.Wave ?? "turn " + p.Arrive)} {p.Stance}\n");
+            foreach (var p in B.Pending) sb.Append($"enemy wave {p.Kind} {p.Col},{p.Row} {(p.Wave ?? "turn " + B.NextArrival(p))}{(p.Every > 0 ? " every " + p.Every : "")} {p.Stance}\n");
             return sb.ToString();
         }
 
@@ -111,10 +111,10 @@ namespace VampireSpawn.Core
         {
             var sb = new StringBuilder();
             var v = B.Vampire;
-            sb.Append($"turn {B.Turn} phase {B.Phase}{(B.Reinforcing ? "(reinforce)" : "")} moon {B.Moon}/{Rules.MoonMax} eat={B.EatTarget} pop {B.Used(t => t.Pop)}/{B.PopCap} killed {B.MinionsKilled} lost {B.Stats.Lost} risen {B.Stats.Risen} end={B.Ending}\n");
+            sb.Append($"turn {B.Turn} phase {B.Phase}{(B.Reinforcing ? "(reinforce)" : "")} moon {B.Moon}/{Rules.MoonMax} eat={string.Join("+", B.Marks)}{(B.Demand > 0 ? " demand " + B.Demand : "")} watched={string.Join("+", B.Watched().Select(u => u.Id))} pop {B.Used(t => t.Pop)}/{B.PopCap} killed {B.MinionsKilled} lost {B.Stats.Lost} risen {B.Stats.Risen} end={B.Ending}\n");
             foreach (var u in B.Units.OrderBy(u => u.Side).ThenBy(u => u.Id))
                 sb.Append($"{(u.Side == Side.Ally ? "ALLY " : "ENEMY")} {u.Id,3} {u.Kind,-14} {u.Pos,-6} hp {u.Hp}/{u.MaxHp} atk {u.Atk} def {u.Def} mov {u.Mov} rng {u.Rng}" +
-                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (u.JustArrived ? " arrived" : "") + (u.JustRisen ? " risen" : ""))}\n");
+                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (u.JustArrived ? " arrived" : "") + (B.Signals(u) ? (u.Blowing ? " HORN-UP " : " horn ") + u.Horn : "") + (u.Facing is Hex f ? " faces " + f + " shield " + string.Join("/", Battle.Front(u)) : "") + (u.JustRisen ? " risen" : ""))}\n");
             foreach (var c in B.Corpses) sb.Append($"CORPSE {c.Id} {c.Type} {c.Pos} hp {c.MaxHp} atk {c.Atk}\n");
             return sb.ToString();
         }
@@ -122,6 +122,7 @@ namespace VampireSpawn.Core
         public static string Reach(int id)
         {
             var u = B.Find(id);
+            if (u == null) return "no unit " + id;
             return string.Join(" ", B.Reach(u).Where(k => B.OccupantAt(k.Key) == Occupant.Empty || k.Key == u.Pos).OrderBy(k => k.Key.Row).ThenBy(k => k.Key.Col).Select(k => k.Key + ":" + k.Value));
         }
 

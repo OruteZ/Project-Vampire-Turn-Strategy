@@ -104,6 +104,9 @@ namespace VampireSpawn.Game
             hover = null;
             alt = false;
             Show(session);
+            // The boss walks during playback; Show draws the new front once it is over.
+            shielded = null;
+            Draw();
         }
 
         public void SetHover(Hex? h, bool showEnemyRange)
@@ -115,6 +118,8 @@ namespace VampireSpawn.Game
         }
 
         List<MarkedHex> marks;
+        Hex? shielded;
+        List<Hex> front;
 
         RegionOutline range, alert;
 
@@ -124,6 +129,9 @@ namespace VampireSpawn.Game
             last = session;
             lastDrop = drop;
             marks = session.Overlay();
+            var boss = session.Battle.Vampire;
+            shielded = boss?.Facing == null ? (Hex?)null : boss.Pos;
+            front = shielded == null ? null : Battle.Front(boss).ToList();
             board.ShowTraps(session.Battle.Traps.Select(t => t.Pos));
             if (range == null) range = RegionOutline.Create(board, "AttackRange", session.RangeCells(), RegionOutline.Look.Flow, Enemy);
             else range.Show(board, session.RangeCells());
@@ -155,6 +163,15 @@ namespace VampireSpawn.Game
                 if (zones.TryGetValue(z, out var o) && o != null) { o.Show(board, cells); continue; }
                 zones[z] = RegionOutline.Create(board, z + "Zone", cells, RegionOutline.Look.Solid, Ally);
             }
+            // docs/systems/boss-gimmicks.md 2-5: the three edges its shield covers.
+            if (shielded is Hex b)
+                foreach (var n in front)
+                {
+                    var way = (Center(n) - Center(b)).normalized;
+                    var mid = Center(b) + way * (0.78f * R * Scale);
+                    var half = Vector3.Cross(Vector3.up, way) * (0.45f * R * Scale);
+                    lines.Segment(mid - half, mid + half, 5f * Scale, Ally);
+                }
             for (var i = shown; i < icons.Count; i++) icons[i].enabled = false;
             // ui-style.md 8-2: the way the selected ally would walk to the hovered move cell.
             if (session.MovePath(hover) is List<Hex> path)

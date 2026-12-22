@@ -97,7 +97,11 @@ namespace VampireSpawn.Core
             return result;
         }
 
-        public bool Lit(Hex h)
+        // docs/content/units.md 3-2 등불 든 이: where the living lamplighters stand; the battle fills it in.
+        internal Func<IEnumerable<Hex>> Bearers;
+
+        // carried: false leaves out the light lamplighters carry, as the vampire's "every ally is lit" count does (full-moon.md 4).
+        public bool Lit(Hex h, bool carried = true)
         {
             if (!InBounds(h)) return false;
             if (At(h) == Terrain.Sun || At(h) == Terrain.Torch) return true;
@@ -105,7 +109,7 @@ namespace VampireSpawn.Core
                 if (n >= 0 && terrain[n] == Terrain.Torch) return true;
             foreach (var l in lamps)
                 if (Hex.Distance(l.Key, h) <= l.Value) return true;
-            return false;
+            return carried && Bearers != null && Bearers().Any(b => Hex.Distance(b, h) <= 1);
         }
 
         public bool Blocked(Hex h, Side side, Func<Hex, Occupant> occupant)
