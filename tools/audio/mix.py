@@ -23,7 +23,7 @@ CATALOG_CS = ROOT / "Assets/_Project/Scripts/Game/Audio/SoundCatalog.cs"
 TARGET = {
     "playerTurn": -20, "enemyTurn": -20, "reinforceTurn": -20, "reinforceCalled": -21, "fullMoon": -20, "bats": -20, "drain": -20, "victory": -20, "defeat": -20,
     "march": -21, "purchase": -22, "mend": -22, "bury": -22, "drainFailed": -22, "rise": -22, "moonWane": -22,
-    "reportUnroll": -22, "reportBurn": -22, "reportBlood": -22,
+    "reportUnroll": -22, "reportBurn": -22,
     "click": -24, "denied": -24, "select": -26, "place": -26, "hover": -32,
     "impact": -21, "hurt": -23, "attack": -25, "death": -20, "step": -32,
     "menuMusic": -24, "campMusic": -24, "calm": -24, "tense": -24,
