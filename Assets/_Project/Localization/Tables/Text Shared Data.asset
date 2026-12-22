@@ -1207,10 +1207,6 @@ MonoBehaviour:
     m_Key: upgrade.doctor_def.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 1147185487736861
-    m_Key: skill.formation
-    m_Metadata:
-      m_Items: []
   - m_Id: 1147185487736862
     m_Key: skill.ward
     m_Metadata:
@@ -1229,10 +1225,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1147185487736866
     m_Key: skill.mend
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736867
-    m_Key: tag.formation
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736868
@@ -1927,10 +1919,6 @@ MonoBehaviour:
     m_Key: skill.pike.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701916
-    m_Key: skill.formation.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701918
     m_Key: skill.cleave.desc
     m_Metadata:
@@ -2603,14 +2591,6 @@ MonoBehaviour:
     m_Key: skill.shieldWall.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258222
-    m_Key: skill.bigShield
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258223
-    m_Key: skill.bigShield.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258224
     m_Key: skill.pierce
     m_Metadata:
@@ -2667,14 +2647,6 @@ MonoBehaviour:
     m_Key: skill.mound.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258238
-    m_Key: skill.pin
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258239
-    m_Key: skill.pin.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258240
     m_Key: tag.shield
     m_Metadata:
@@ -2687,10 +2659,6 @@ MonoBehaviour:
     m_Key: tag.behead
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258243
-    m_Key: tag.pin
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258244
     m_Key: log.lampSet
     m_Metadata:
@@ -2701,14 +2669,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258246
     m_Key: log.brand
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258247
-    m_Key: log.brandedFeed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258248
-    m_Key: log.pinned
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258249
@@ -2757,14 +2717,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258260
     m_Key: state.mounds.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258261
-    m_Key: state.pinned
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258262
-    m_Key: state.pinned.desc
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258263
@@ -3749,6 +3701,146 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 16651053222916108
     m_Key: state.shield.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415130591232
+    m_Key: popup.barBroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865920
+    m_Key: log.barBroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865921
+    m_Key: log.scatter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865922
+    m_Key: log.dance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865923
+    m_Key: log.proxy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865924
+    m_Key: log.moonDemand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865925
+    m_Key: tag.reeling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865926
+    m_Key: tag.graves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865927
+    m_Key: tag.veil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865928
+    m_Key: trigger.shut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865929
+    m_Key: state.bats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865930
+    m_Key: state.bats.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865931
+    m_Key: state.graves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865932
+    m_Key: state.graves.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865933
+    m_Key: state.veil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865934
+    m_Key: state.veil.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865935
+    m_Key: state.proxy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865936
+    m_Key: state.proxy.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865937
+    m_Key: state.dance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865938
+    m_Key: state.dance.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865939
+    m_Key: skill.deathbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865940
+    m_Key: skill.deathbed.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865941
+    m_Key: skill.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865942
+    m_Key: skill.cover.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865943
+    m_Key: skill.closeShot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865944
+    m_Key: skill.closeShot.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865945
+    m_Key: skill.longMend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865946
+    m_Key: skill.longMend.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865947
+    m_Key: skill.searingBrand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865948
+    m_Key: skill.searingBrand.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865949
+    m_Key: tag.brand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865950
+    m_Key: tag.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865951
+    m_Key: tags.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865952
+    m_Key: tags.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865953
+    m_Key: log.deathbed
     m_Metadata:
       m_Items: []
   m_Metadata:

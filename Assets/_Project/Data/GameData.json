@@ -27,7 +27,7 @@
     {"Unit": "sword", "Id": "sword_def", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "sword", "Id": "sword_cleave", "Cost": 100, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Cleave"},
     {"Unit": "archer", "Id": "archer_atk", "Cost": 70, "Mod": {"Hp": 0, "Atk": 1, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "archer", "Id": "archer_rng", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Cover"},
+    {"Unit": "archer", "Id": "archer_rng", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Cover"},
     {"Unit": "archer", "Id": "archer_bane", "Cost": 50, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
     {"Unit": "knight", "Id": "knight_hp", "Cost": 60, "Mod": {"Hp": 6, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "knight", "Id": "knight_def", "Cost": 110, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},

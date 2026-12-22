@@ -7,7 +7,7 @@ using VampireSpawn.Game.Screens;
 namespace VampireSpawn.Tests
 {
     // docs/ui/battle-hud.md 3-4: the action bar slots and their keys.
-    public class ActionBarTests
+    public class ActionBarTests : RuleTest
     {
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
 

@@ -437,7 +437,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899921
-    m_Localized: DEF +1, HP +2
+    m_Localized: DEF +1
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -469,12 +469,12 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899927
-    m_Localized: Longbow
+    m_Localized: Cover
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899928
-    m_Localized: RNG +1
+    m_Localized: +1 damage to an enemy next to another ally
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -499,8 +499,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899933
-    m_Localized: The tank. An enemy that can reach a knight strikes only the knight
-      (taunt). High health and armour, but hits like a peasant.
+    m_Localized: The mainstay, worth several soldiers. Acts again after a kill. The
+      most dreadful spawn of all.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -510,7 +510,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899935
-    m_Localized: DEF +1, HP +2
+    m_Localized: DEF +1
     m_Metadata:
       m_Items: []
   - m_Id: 5832187899936
@@ -1428,8 +1428,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736833
-    m_Localized: The village gravedigger. Buries a body within 2 hexes so it cannot
-      rise, and heaps earth mounds to block the way.
+    m_Localized: The village gravedigger. Allies felled beside it rise a turn late.
+      Buries bodies within 2 hexes and heaps mounds to block the way.
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736834
@@ -1458,7 +1458,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736840
-    m_Localized: When slain by a vampire or spawn, deals 2 damage to it
+    m_Localized: When struck down by a vampire or spawn, deals 2 damage to it
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736841
@@ -1470,11 +1470,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736843
-    m_Localized: Silver Arrowheads
+    m_Localized: Close Shot
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736844
-    m_Localized: +3 extra damage to vampires and spawn
+    m_Localized: Full damage to adjacent hexes
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736845
@@ -1534,15 +1534,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736859
-    m_Localized: Consecrated Vestments
+    m_Localized: Far Prayer
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736860
-    m_Localized: DEF +1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736861
-    m_Localized: Close Ranks
+    m_Localized: "Mending range 3 \u2192 5"
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736862
@@ -1563,10 +1559,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1147185487736866
     m_Localized: Treat
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736867
-    m_Localized: Ranks
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736868
@@ -1849,7 +1841,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1851480008880128
-    m_Localized: Lose no more than {0} allies
+    m_Localized: Lose no more than {0} allies (those you fell yourself count)
     m_Metadata:
       m_Items: []
   - m_Id: 1911882184978440
@@ -2299,7 +2291,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701908
-    m_Localized: Tank
+    m_Localized: Mainstay
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701909
@@ -2330,11 +2322,6 @@ MonoBehaviour:
   - m_Id: 5253301473701915
     m_Localized: When an enemy ends its move <b>next to</b> this unit, it takes <b>1</b>
       damage (ignores DEF). Does not stack with other Pike Walls.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701916
-    m_Localized: DEF <b>+1</b> when attacked while <b>next to another Peasant Spearman</b>.
-      Does not stack. No effect against the full moon's bite.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701918
@@ -2566,8 +2553,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366208
-    m_Localized: An ally felled by the vampire or spawn rises as spawn on the spot
-      and acts at once.
+    m_Localized: An ally felled by the vampire or a spawn rises on the spot and acts
+      at once; a turn late beside a gravedigger.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366209
@@ -2575,7 +2562,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366210
-    m_Localized: There from the start; rises as spawn on enemy turn 1 unless buried.
+    m_Localized: There from the start, or fallen beside a gravedigger. Rises as a
+      spawn next enemy turn unless buried.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366211
@@ -2674,8 +2662,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734467
-    m_Localized: Enemies that can reach the knight must strike it (taunt); high HP
-      and armour.
+    m_Localized: A costly mainstay that acts again after a kill.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734468
@@ -2684,8 +2671,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734469
-    m_Localized: Buries a nearby body so it cannot rise, and heaps mounds to block
-      the way.
+    m_Localized: Allies felled beside it rise a turn late. It buries nearby bodies
+      and heaps mounds.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734470
@@ -2910,8 +2897,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258177
-    m_Localized: A soldier with a great shield. Blunts arrows aimed at allies beside
-      it. Weak in attack.
+    m_Localized: A soldier with a great shield. Enemies that can reach it strike
+      only it (taunt). Sturdy, weak in attack.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258178
@@ -2923,7 +2910,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258180
-    m_Localized: Shoots heavy bolts that punch through armour.
+    m_Localized: Shoots silver bolts that pierce armour, at shorter range than an
+      archer.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258181
@@ -2961,8 +2949,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258189
-    m_Localized: Wields a silver-studded maul. Brands the vampire so blood cannot
-      heal it.
+    m_Localized: Wields a silver-studded maul. Brands the vampire so every blow lands
+      harder.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258190
@@ -2974,11 +2962,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258192
-    m_Localized: Tower Shield
+    m_Localized: Shield Wall
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258193
-    m_Localized: "Shield Wall \u22122"
+    m_Localized: "Adjacent allies take \u22121 from ranged hits"
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258194
@@ -3022,11 +3010,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258204
-    m_Localized: Long Stock
+    m_Localized: Silver Tips
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258205
-    m_Localized: RNG +1
+    m_Localized: +2 damage to vampires and spawn
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258206
@@ -3054,11 +3042,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258212
-    m_Localized: Penitent's Hood
+    m_Localized: Leather Apron
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258213
-    m_Localized: Marked last as the full moon's prey
+    m_Localized: DEF +1
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258214
@@ -3078,11 +3066,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258218
-    m_Localized: Holy Water
+    m_Localized: Searing Brand
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258219
-    m_Localized: Marked last as the full moon's prey
+    m_Localized: Allies deal +2 to a branded vampire
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258220
@@ -3094,20 +3082,12 @@ MonoBehaviour:
       attacks (minimum 1). Does not stack."
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258222
-    m_Localized: Tower Shield
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258223
-    m_Localized: "Shield Wall becomes <b>\u2212{0}</b>."
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258224
     m_Localized: Pierce
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258225
-    m_Localized: Attacks <b>ignore the target's DEF</b> (including Close Ranks).
+    m_Localized: Attacks <b>ignore the target's DEF</b>.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258226
@@ -3124,8 +3104,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258229
-    m_Localized: A vampire hit by this unit <b>gains no HP from its next feeding</b>
-      (until the end of the next enemy phase).
+    m_Localized: A vampire hit by this unit takes <b>+{0}</b> from allied attacks
+      until the next enemy turn ends.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258230
@@ -3164,15 +3144,6 @@ MonoBehaviour:
       or towers. <b>{0}</b> per battle. Uses the action.
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258238
-    m_Localized: Pinning Shot
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258239
-    m_Localized: An enemy hit by this unit <b>cannot move during the next enemy phase</b>
-      (it still attacks if it can). No effect on the vampire.
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258240
     m_Localized: Shield
     m_Metadata:
@@ -3185,10 +3156,6 @@ MonoBehaviour:
     m_Localized: Behead
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258243
-    m_Localized: Pinned
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258244
     m_Localized: '{0} sets down a lamp.'
     m_Metadata:
@@ -3198,15 +3165,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258246
-    m_Localized: '{0} is branded and cannot heal by its next feeding.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258247
-    m_Localized: The brand denies {0} any healing from blood.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258248
-    m_Localized: '{0} is pinned and cannot move.'
+    m_Localized: '{0} is branded. Allied attacks hurt it more this turn.'
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258249
@@ -3259,20 +3218,12 @@ MonoBehaviour:
     m_Localized: Mounds it can still heap this battle. Never refilled.
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258261
-    m_Localized: Pinned
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258262
-    m_Localized: Cannot move this enemy phase. Still attacks if it can.
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258263
     m_Localized: Branded
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258264
-    m_Localized: Gains no HP from feeding until this enemy phase ends.
+    m_Localized: Takes more damage from allied attacks until this enemy turn ends.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258265
@@ -3280,11 +3231,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429493334016
-    m_Localized: Arrow Guard
+    m_Localized: Taunt
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499840
-    m_Localized: Takes 1 off ranged hits on allies beside it.
+    m_Localized: Enemies that can reach it strike only it (taunt).
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499841
@@ -3316,7 +3267,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499848
-    m_Localized: A vampire it hits cannot heal by its next feeding.
+    m_Localized: A vampire it hits takes more from every ally.
     m_Metadata:
       m_Items: []
   - m_Id: 9050208750858240
@@ -3649,8 +3600,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12283097231716356
-    m_Localized: When <b>slain by a vampire or spawn</b> (including the bite), deals
-      <b>{0}</b> damage to it (ignores DEF).
+    m_Localized: When <b>struck down by a vampire or spawn</b>, deals <b>{0}</b>
+      damage to it (ignores DEF). Not when bitten.
     m_Metadata:
       m_Items: []
   - m_Id: 12283097231716357
@@ -4329,6 +4280,153 @@ MonoBehaviour:
   - m_Id: 16651053222916108
     m_Localized: Attacks from the three sides it faces deal only 1. At the end of
       the enemy phase it turns to the nearest ally.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415130591232
+    m_Localized: Bar broken!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865920
+    m_Localized: '{0} loses a health bar and reels: it takes only 1 damage per hit
+      until the enemy turn ends.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865921
+    m_Localized: '{0} scatters into bats and falls back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865922
+    m_Localized: '{0} trades places with {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865923
+    m_Localized: '{0} takes the hit for {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865924
+    m_Localized: The moon is full. {0} marks {1}. If any marked ally is felled first,
+      the vampire bites the rest and still attacks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865925
+    m_Localized: reeling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865926
+    m_Localized: open graves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865927
+    m_Localized: veil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865928
+    m_Localized: Blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865929
+    m_Localized: Bats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865930
+    m_Localized: When a health bar empties, it scatters into bats and falls back
+      to the marked hex.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865931
+    m_Localized: Graves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865932
+    m_Localized: Each open grave cuts the attack damage it takes by 2. Stand on a
+      grave or heap a mound on it to shut it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865933
+    m_Localized: Veil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865934
+    m_Localized: In the dark, attacks from 3 or more hexes away deal only 1. In light
+      it takes normal damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865935
+    m_Localized: Stand-in Servant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865936
+    m_Localized: The nearest minion within 2 hexes takes attacks in its place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865937
+    m_Localized: Dance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865938
+    m_Localized: The first attack to hit it each ally turn makes it trade places
+      with the farthest ally.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865939
+    m_Localized: Deathbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865940
+    m_Localized: An ally felled by the vampire or a spawn <b>next to</b> this unit
+      lies as a <b>body</b> instead of rising at once. It rises next enemy turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865941
+    m_Localized: Cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865942
+    m_Localized: <b>+{0}</b> damage to an enemy <b>next to another ally</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865943
+    m_Localized: Close Shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865944
+    m_Localized: Deals <b>full damage</b> to an adjacent hex.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865945
+    m_Localized: Far Prayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865946
+    m_Localized: Mending reaches <b>{0}</b> hexes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865947
+    m_Localized: Searing Brand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865948
+    m_Localized: Allies deal <b>+{0}</b> to a vampire this unit branded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865949
+    m_Localized: brand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865950
+    m_Localized: cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865951
+    m_Localized: '{0}, {1}, {2}, {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865952
+    m_Localized: '{0}, {1}, {2}, {3}, {4}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16733415222865953
+    m_Localized: '{0} lies beside the gravedigger and will rise next enemy turn.'
     m_Metadata:
       m_Items: []
   references:
