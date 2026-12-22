@@ -104,7 +104,9 @@ namespace VampireSpawn.Core
             {
                 if (s.Triggers.All(t => t.Id != r.Trigger)) p.Add($"{at}: 아군 증원의 트리거 {r.Trigger} 가 없다");
                 if (r.Pop < 1 || r.Silver < 0) p.Add($"{at}: 아군 증원 인구는 1 이상, 은은 0 이상");
-                if (r.Hexes.Length == 0 || r.Hexes.Any(h => !board.Walkable(h))) p.Add($"{at}: 아군 증원 칸은 걸을 수 있는 칸 하나 이상");
+                if (r.Hexes.Any(h => !board.Walkable(h))) p.Add($"{at}: 아군 증원 칸은 걸을 수 있는 칸이어야 한다");
+                // The ally that called them stands on one of the cells.
+                if (r.Hexes.Length < r.Pop + 1) p.Add($"{at}: 아군 증원 칸 {r.Hexes.Length} 은(는) 인구 {r.Pop} 보다 하나 이상 많아야 한다");
             }
             foreach (var h in s.Doors.SelectMany(d => d.Hexes)) if (board.InBounds(h)) board.Open(h);
             foreach (var h in board.Cells.Where(h => board.At(h) >= Terrain.Boulder).ToList()) board.Open(h);
@@ -115,7 +117,7 @@ namespace VampireSpawn.Core
             var cut = cells.Count(h => board.Walkable(h) && !field.ContainsKey(h));
             if (cut > 0) p.Add($"{at}: 배치 구역과 이어지지 않은 칸 {cut}개");
             var cost = s.Sample.Where(a => Types.Any(t => t.Key == a.Kind)).Sum(a => Type(a.Kind).Pop);
-            if (cost > s.Pop) p.Add($"{at}: 예시 편성 인구 {cost} 이(가) {s.Pop} 을(를) 넘는다");
+            if (s.Sample.Length > 0 && cost != s.Pop) p.Add($"{at}: 예시 편성 인구 {cost} 이(가) 장 인구 {s.Pop} 와 다르다");
         }
 
         void ValidateStage(Stage s, List<string> p)

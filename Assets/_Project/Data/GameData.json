@@ -98,26 +98,23 @@
         {"Kind": "skeleton", "Col": 4, "Row": 2},
         {"Kind": "skeleton", "Col": 7, "Row": 2}
       ],
-      "Sample": [
-        {"Kind": "parcher", "Col": 3, "Row": 7},
-        {"Kind": "knight", "Col": 5, "Row": 7},
-        {"Kind": "sword", "Col": 6, "Row": 7},
-        {"Kind": "pspear", "Col": 7, "Row": 7}
-      ],
+      "Sample": [{"Kind": "parcher", "Col": 3, "Row": 7}, {"Kind": "knight", "Col": 5, "Row": 7}, {"Kind": "sword", "Col": 6, "Row": 7}, {"Kind": "pspear", "Col": 7, "Row": 7}],
       "Spots": [],
       "Hold": 0,
       "Triggers": [],
       "Doors": [],
-      "Reinforcements": []
+      "Reinforcements": [],
+      "Demand": 0
     },
     {
       "Id": "s1",
+      "Units": [],
       "Pop": 6,
       "Silver": 0,
       "Reward": 40,
       "Goal": "Boss",
-      "Bonus": {"Type": "Turns", "Value": 10, "Gold": 20},
-      "Boss": {"Hp": 7, "Atk": 3, "Def": 0, "Mov": 3, "Heal": 3},
+      "Bonus": {"Type": "Turns", "Value": 11, "Gold": 20},
+      "Boss": {"Hp": 10, "Atk": 3, "Def": 0, "Mov": 3, "Heal": 3},
       "Map": [
         "##.....##",
         ".........",
@@ -141,20 +138,19 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "vampire", "Col": 4, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "vampire", "Col": 4, "Row": 1},
         {"Kind": "skeleton", "Col": 2, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeleton", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeleton", "Col": 1, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "yard"},
         {"Kind": "skeleton", "Col": 7, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "yard"},
-        {"Kind": "skeleton", "Col": 2, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "fence"},
-        {"Kind": "skeleton", "Col": 6, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "fence"},
-        {"Kind": "skeleton", "Col": 2, "Row": 13},
-        {"Kind": "skeleton", "Col": 4, "Row": 13},
-        {"Kind": "skeleton", "Col": 6, "Row": 13},
-        {"Kind": "skeleton", "Col": 2, "Row": 18, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 6, "Row": 18, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 3, "Row": 18, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 5, "Row": 18, "Arrive": 11},
+        {"Kind": "skeleton", "Col": 4, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "yard"},
+        {"Kind": "skeleton", "Col": 4, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "fence"},
+        {"Kind": "skeleton", "Col": 3, "Row": 13},
+        {"Kind": "skeleton", "Col": 5, "Row": 13},
+        {"Kind": "skeleton", "Col": 2, "Row": 18, "Arrive": 5},
+        {"Kind": "skeleton", "Col": 6, "Row": 18, "Arrive": 5},
+        {"Kind": "skeleton", "Col": 3, "Row": 18, "Arrive": 9},
+        {"Kind": "skeleton", "Col": 5, "Row": 18, "Arrive": 9},
         {"Kind": "skeleton", "Col": 2, "Row": 18, "Arrive": 13, "Every": 5}
       ],
       "Sample": [
@@ -179,20 +175,22 @@
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 2,
+          "Pop": 3,
           "Silver": 0,
           "Hexes": [{"Col": 4, "Row": 6}, {"Col": 4, "Row": 5}, {"Col": 4, "Row": 7}, {"Col": 3, "Row": 5}, {"Col": 3, "Row": 6}, {"Col": 5, "Row": 5}, {"Col": 5, "Row": 6}]
         }
-      ]
+      ],
+      "Demand": 1
     },
     {
       "Id": "s2",
+      "Units": [],
       "Pop": 6,
       "Silver": 0,
       "Reward": 40,
       "Goal": "Defense",
       "Bonus": {"Type": "NoEat", "Value": 0, "Gold": 20},
-      "Boss": {"Hp": 18, "Atk": 3, "Def": 0, "Mov": 3, "Heal": 8},
+      "Boss": {"Hp": 20, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 5},
       "Map": [
         ".........",
         ".........",
@@ -216,20 +214,21 @@
       "Looks": [],
       "Enemies": [
         {"Kind": "vampire", "Col": 4, "Row": 0},
-        {"Kind": "skeleton", "Col": 2, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 0, "Row": 0},
+        {"Kind": "skeleton", "Col": 8, "Row": 0},
         {"Kind": "skeleton", "Col": 3, "Row": 13},
         {"Kind": "skeleton", "Col": 5, "Row": 13},
+        {"Kind": "skeleton", "Col": 4, "Row": 6, "Stance": "Hold"},
+        {"Kind": "skeleton", "Col": 1, "Row": 0, "Arrive": 3},
+        {"Kind": "skeleton", "Col": 7, "Row": 0, "Arrive": 3},
+        {"Kind": "skeleton", "Col": 3, "Row": 17, "Arrive": 5},
+        {"Kind": "skeleton", "Col": 5, "Row": 17, "Arrive": 5},
         {"Kind": "skeleton", "Col": 1, "Row": 0, "Arrive": 5},
         {"Kind": "skeleton", "Col": 7, "Row": 0, "Arrive": 5},
-        {"Kind": "skeleton", "Col": 3, "Row": 0, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 5, "Row": 0, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 4, "Row": 1, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 3, "Row": 17, "Arrive": 9},
-        {"Kind": "skeleton", "Col": 5, "Row": 17, "Arrive": 9},
-        {"Kind": "skeleton", "Col": 2, "Row": 0, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 6, "Row": 0, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 4, "Row": 2, "Arrive": 11}
+        {"Kind": "skeleton", "Col": 3, "Row": 17, "Arrive": 8},
+        {"Kind": "skeleton", "Col": 5, "Row": 17, "Arrive": 8},
+        {"Kind": "skeleton", "Col": 1, "Row": 0, "Arrive": 10},
+        {"Kind": "skeleton", "Col": 7, "Row": 0, "Arrive": 10}
       ],
       "Sample": [
         {"Kind": "pspear", "Col": 4, "Row": 15},
@@ -241,18 +240,20 @@
       ],
       "Spots": [{"Col": 4, "Row": 7}, {"Col": 4, "Row": 8}],
       "Hold": 14,
-      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 12}, {"Col": 0, "Row": 13}, {"Col": 1, "Row": 12}]}],
+      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 8, "Row": 4}, {"Col": 7, "Row": 4}, {"Col": 8, "Row": 5}, {"Col": 8, "Row": 6}, {"Col": 7, "Row": 6}]}],
       "Doors": [],
-      "Reinforcements": [{"Trigger": "camp", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 0, "Row": 12}, {"Col": 0, "Row": 13}, {"Col": 1, "Row": 12}]}]
+      "Reinforcements": [{"Trigger": "camp", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 8, "Row": 4}, {"Col": 7, "Row": 4}, {"Col": 8, "Row": 5}, {"Col": 8, "Row": 6}, {"Col": 7, "Row": 6}]}],
+      "Demand": 1
     },
     {
       "Id": "s3",
+      "Units": [],
       "Pop": 8,
       "Silver": 0,
       "Reward": 50,
       "Goal": "Boss",
-      "Bonus": {"Type": "Turns", "Value": 22, "Gold": 20},
-      "Boss": {"Hp": 10, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 3},
+      "Bonus": {"Type": "Turns", "Value": 13, "Gold": 20},
+      "Boss": {"Hp": 11, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 3, "Bars": ["Proxy", "Proxy"]},
       "Map": [
         "##.....##",
         "#.......#",
@@ -276,21 +277,22 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "vampire", "Col": 4, "Row": 0, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 2, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "vampire", "Col": 4, "Row": 0, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 2, "Row": 1, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 3, "Row": 1, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 5, "Row": 1, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 4, "Row": 2, "Stance": "Guard", "Alert": 7, "Group": "lair"},
         {"Kind": "skeleton", "Col": 1, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "pews"},
+        {"Kind": "skeleton", "Col": 3, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "pews"},
+        {"Kind": "skeleton", "Col": 5, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "pews"},
         {"Kind": "skeleton", "Col": 7, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "pews"},
-        {"Kind": "skeleton", "Col": 3, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "pews"},
-        {"Kind": "skeleton", "Col": 5, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "pews"},
         {"Kind": "skeleton", "Col": 2, "Row": 14},
         {"Kind": "skeleton", "Col": 4, "Row": 14},
         {"Kind": "skeleton", "Col": 6, "Row": 14},
-        {"Kind": "skeleton", "Col": 2, "Row": 18, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 6, "Row": 18, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 3, "Row": 18, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 4, "Row": 18, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 5, "Row": 18, "Arrive": 11},
+        {"Kind": "skeleton", "Col": 2, "Row": 18, "Arrive": 4},
+        {"Kind": "skeleton", "Col": 6, "Row": 18, "Arrive": 4},
+        {"Kind": "skeleton", "Col": 4, "Row": 18, "Arrive": 8},
         {"Kind": "skeleton", "Col": 2, "Row": 18, "Arrive": 13, "Every": 5}
       ],
       "Sample": [
@@ -320,17 +322,19 @@
           "Silver": 0,
           "Hexes": [{"Col": 4, "Row": 11}, {"Col": 4, "Row": 10}, {"Col": 4, "Row": 12}, {"Col": 3, "Row": 10}, {"Col": 3, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 11}]
         },
-        {"Trigger": "camp2", "Pop": 1, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 2, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 7, "Row": 4}]}
-      ]
+        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 2, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 7, "Row": 4}]}
+      ],
+      "Demand": 1
     },
     {
       "Id": "s4",
+      "Units": [],
       "Pop": 9,
       "Silver": 0,
       "Reward": 50,
       "Goal": "Boss",
-      "Bonus": {"Type": "Turns", "Value": 20, "Gold": 20},
-      "Boss": {"Hp": 18, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 4},
+      "Bonus": {"Type": "Turns", "Value": 13, "Gold": 20},
+      "Boss": {"Hp": 12, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Bats"], "Perches": [{"Col": 16, "Row": 7}, {"Col": 13, "Row": 1}]},
       "Map": [
         "XXXXXXXXXX#......##",
         "XXXXXXXXX##........",
@@ -353,24 +357,23 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "vampire", "Col": 13, "Row": 0, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "vampire", "Col": 12, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "pass"},
         {"Kind": "skeleton", "Col": 3, "Row": 10},
         {"Kind": "skeleton", "Col": 5, "Row": 10},
         {"Kind": "skeleton", "Col": 4, "Row": 9},
         {"Kind": "skeletonCaptain", "Col": 11, "Row": 7, "Stance": "Guard", "Alert": 4, "Group": "pass"},
-        {"Kind": "skeleton", "Col": 10, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "pass"},
         {"Kind": "skeletonArcher", "Col": 12, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "pass"},
         {"Kind": "skeletonArcher", "Col": 11, "Row": 8, "Stance": "Hold"},
-        {"Kind": "skeleton", "Col": 15, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "slope"},
+        {"Kind": "skeleton", "Col": 10, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "pass", "Horn": "slope"},
+        {"Kind": "skeletonCaptain", "Col": 15, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "slope"},
         {"Kind": "skeleton", "Col": 17, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "slope"},
         {"Kind": "skeletonArcher", "Col": 16, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "slope"},
         {"Kind": "skeletonArcher", "Col": 16, "Row": 3, "Stance": "Hold"},
         {"Kind": "skeleton", "Col": 12, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeleton", "Col": 14, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 2, "Row": 14, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 6, "Row": 14, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 3, "Row": 14, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 5, "Row": 14, "Arrive": 11},
+        {"Kind": "skeleton", "Col": 2, "Row": 14, "Arrive": 5},
+        {"Kind": "skeleton", "Col": 6, "Row": 14, "Arrive": 5},
+        {"Kind": "skeleton", "Col": 4, "Row": 14, "Arrive": 8},
         {"Kind": "skeleton", "Col": 2, "Row": 14, "Arrive": 13, "Every": 5}
       ],
       "Sample": [
@@ -401,16 +404,18 @@
           "Hexes": [{"Col": 11, "Row": 9}, {"Col": 10, "Row": 9}, {"Col": 12, "Row": 9}, {"Col": 11, "Row": 8}, {"Col": 11, "Row": 10}, {"Col": 10, "Row": 10}, {"Col": 12, "Row": 10}]
         },
         {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 11, "Row": 4}, {"Col": 10, "Row": 5}, {"Col": 11, "Row": 5}]}
-      ]
+      ],
+      "Demand": 1
     },
     {
       "Id": "s5",
+      "Units": [],
       "Pop": 9,
       "Silver": 0,
       "Reward": 55,
       "Goal": "Boss",
-      "Bonus": {"Type": "Turns", "Value": 19, "Gold": 20},
-      "Boss": {"Hp": 12, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 4},
+      "Bonus": {"Type": "Turns", "Value": 15, "Gold": 20},
+      "Boss": {"Hp": 10, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Graves", "Graves"], "Graves": [{"Col": 16, "Row": 1}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 5}]},
       "Map": [
         "..............#...",
         "....,,,..,,,..#...",
@@ -435,30 +440,27 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 2, "Row": 13},
-        {"Kind": "skeleton", "Col": 5, "Row": 12},
-        {"Kind": "skeleton", "Col": 8, "Row": 13},
+        {"Kind": "skeletonHeavy", "Col": 5, "Row": 12},
         {"Kind": "ghoul", "Col": 7, "Row": 2, "Stance": "Guard", "Alert": 5, "Group": "north"},
         {"Kind": "ghoul", "Col": 12, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "north"},
-        {"Kind": "skeleton", "Col": 9, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "south"},
-        {"Kind": "skeleton", "Col": 9, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "south"},
+        {"Kind": "skeleton", "Col": 9, "Row": 7, "Stance": "Guard", "Alert": 4, "Group": "south"},
+        {"Kind": "skeleton", "Col": 10, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "south"},
         {"Kind": "skeletonArcher", "Col": 12, "Row": 7, "Stance": "Hold"},
-        {"Kind": "vampire", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 16, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 16, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "vampire", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 16, "Row": 2, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeleton", "Col": 16, "Row": 8, "Stance": "Guard", "Alert": 7, "Group": "lair"},
         {"Kind": "skeleton", "Col": 3, "Row": 19, "Arrive": 7},
         {"Kind": "skeleton", "Col": 7, "Row": 19, "Arrive": 7},
-        {"Kind": "skeleton", "Col": 4, "Row": 19, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 6, "Row": 19, "Arrive": 11},
-        {"Kind": "skeletonArcher", "Col": 12, "Row": 8, "Stance": "Hold"},
         {"Kind": "skeleton", "Col": 3, "Row": 19, "Arrive": 13, "Every": 5}
       ],
       "Sample": [
         {"Kind": "sword", "Col": 5, "Row": 17},
-        {"Kind": "sword", "Col": 4, "Row": 17},
+        {"Kind": "pspear", "Col": 4, "Row": 17},
         {"Kind": "pspear", "Col": 6, "Row": 17},
-        {"Kind": "sword", "Col": 3, "Row": 17},
-        {"Kind": "sword", "Col": 7, "Row": 17}
+        {"Kind": "archer", "Col": 5, "Row": 18},
+        {"Kind": "parcher", "Col": 4, "Row": 18},
+        {"Kind": "parcher", "Col": 6, "Row": 18},
+        {"Kind": "parcher", "Col": 7, "Row": 17}
       ],
       "Spots": [],
       "Hold": 0,
@@ -469,27 +471,39 @@
           "Value": 0,
           "Hexes": [{"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 10}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 3, "Row": 8}, {"Col": 3, "Row": 9}]
         },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 13, "Row": 9}, {"Col": 13, "Row": 10}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 6}]}
+        {
+          "Id": "camp2",
+          "Kind": "Reach",
+          "Value": 0,
+          "Hexes": [{"Col": 13, "Row": 8}, {"Col": 13, "Row": 9}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 1}, {"Col": 13, "Row": 2}, {"Col": 12, "Row": 1}]
+        }
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 3,
+          "Pop": 2,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 10}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 3, "Row": 8}, {"Col": 3, "Row": 9}]
         },
-        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 13, "Row": 9}, {"Col": 13, "Row": 10}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 6}]}
-      ]
+        {
+          "Trigger": "camp2",
+          "Pop": 3,
+          "Silver": 0,
+          "Hexes": [{"Col": 13, "Row": 8}, {"Col": 13, "Row": 9}, {"Col": 12, "Row": 10}, {"Col": 13, "Row": 1}, {"Col": 13, "Row": 2}, {"Col": 12, "Row": 1}]
+        }
+      ],
+      "Demand": 1
     },
     {
       "Id": "s6",
+      "Units": [],
       "Pop": 12,
       "Silver": 0,
       "Reward": 55,
       "Goal": "Escort",
-      "Bonus": {"Type": "Turns", "Value": 25, "Gold": 25},
-      "Boss": {"Hp": 16, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 4},
+      "Bonus": {"Type": "Turns", "Value": 22, "Gold": 25},
+      "Boss": {"Hp": 56, "Atk": 4, "Def": 0, "Mov": 3, "Heal": 4},
       "Map": [
         ".#############XXXXXXXXXXX",
         "..............##XXXXXXXXX",
@@ -512,24 +526,24 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "vampire", "Col": 2, "Row": 9, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "skeleton", "Col": 17, "Row": 10},
         {"Kind": "skeletonArcher", "Col": 19, "Row": 9},
         {"Kind": "corpse", "Col": 16, "Row": 13},
         {"Kind": "corpse", "Col": 22, "Row": 13},
         {"Kind": "skeleton", "Col": 14, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "market"},
-        {"Kind": "skeleton", "Col": 15, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "market"},
+        {"Kind": "skeletonHeavy", "Col": 15, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "market"},
+        {"Kind": "skeleton", "Col": 15, "Row": 7, "Stance": "Guard", "Alert": 4, "Group": "market", "Horn": "alley"},
         {"Kind": "skeletonArcher", "Col": 15, "Row": 5, "Stance": "Hold"},
-        {"Kind": "skeleton", "Col": 1, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 5, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeletonArcher", "Col": 13, "Row": 9, "Stance": "Hold"},
         {"Kind": "skeleton", "Col": 10, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "alley"},
-        {"Kind": "skeleton", "Col": 12, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "alley"},
+        {"Kind": "skeletonHeavy", "Col": 12, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "alley"},
         {"Kind": "ghoul", "Col": 10, "Row": 8, "Stance": "Guard", "Alert": 5, "Group": "alley"},
         {"Kind": "skeleton", "Col": 3, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "drain"},
         {"Kind": "skeleton", "Col": 7, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "drain"},
         {"Kind": "ghoul", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "drain"},
         {"Kind": "skeletonArcher", "Col": 1, "Row": 2, "Stance": "Hold"},
+        {"Kind": "skeletonHeavy", "Col": 1, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "skeletonCaptain", "Col": 3, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "vampire", "Col": 22, "Row": 5},
         {"Kind": "ghoul", "Col": 24, "Row": 8, "Arrive": 8},
         {"Kind": "ghoul", "Col": 14, "Row": 14, "Arrive": 9, "Every": 5}
       ],
@@ -540,29 +554,42 @@
         {"Kind": "gravedigger", "Col": 17, "Row": 15},
         {"Kind": "pspear", "Col": 21, "Row": 15},
         {"Kind": "pspear", "Col": 16, "Row": 15},
-        {"Kind": "parcher", "Col": 20, "Row": 16}
+        {"Kind": "parcher", "Col": 20, "Row": 16},
+        {"Kind": "parcher", "Col": 17, "Row": 16}
       ],
       "Spots": [{"Col": 0, "Row": 0}, {"Col": 0, "Row": 7}],
       "Hold": 0,
       "Escort": {"Hp": 8, "Def": 0, "Mov": 2, "Start": {"Col": 19, "Row": 16}},
       "Triggers": [
         {"Id": "post", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 22, "Row": 7}, {"Col": 21, "Row": 7}, {"Col": 22, "Row": 8}, {"Col": 22, "Row": 6}, {"Col": 23, "Row": 7}]},
-        {"Id": "market", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 6}, {"Col": 12, "Row": 6}, {"Col": 13, "Row": 6}, {"Col": 12, "Row": 8}]}
+        {
+          "Id": "market",
+          "Kind": "Reach",
+          "Value": 0,
+          "Hexes": [{"Col": 11, "Row": 6}, {"Col": 12, "Row": 6}, {"Col": 13, "Row": 6}, {"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 13, "Row": 7}]
+        }
       ],
       "Doors": [],
       "Reinforcements": [
-        {"Trigger": "post", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 22, "Row": 7}, {"Col": 21, "Row": 7}, {"Col": 22, "Row": 8}, {"Col": 22, "Row": 6}, {"Col": 23, "Row": 7}]},
-        {"Trigger": "market", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 11, "Row": 6}, {"Col": 12, "Row": 6}, {"Col": 13, "Row": 6}, {"Col": 12, "Row": 8}]}
-      ]
+        {"Trigger": "post", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 22, "Row": 7}, {"Col": 21, "Row": 7}, {"Col": 22, "Row": 8}, {"Col": 22, "Row": 6}, {"Col": 23, "Row": 7}]},
+        {
+          "Trigger": "market",
+          "Pop": 3,
+          "Silver": 0,
+          "Hexes": [{"Col": 11, "Row": 6}, {"Col": 12, "Row": 6}, {"Col": 13, "Row": 6}, {"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 13, "Row": 7}]
+        }
+      ],
+      "Demand": 2
     },
     {
       "Id": "s7",
+      "Units": [],
       "Pop": 10,
       "Silver": 0,
       "Reward": 60,
       "Goal": "Defense",
       "Bonus": {"Type": "Losses", "Value": 2, "Gold": 25},
-      "Boss": {"Hp": 26, "Atk": 5, "Def": 1, "Mov": 3, "Heal": 4},
+      "Boss": {"Hp": 28, "Atk": 5, "Def": 1, "Mov": 3, "Heal": 4},
       "Map": [
         ".............",
         "....#...#....",
@@ -573,7 +600,7 @@
         "...#..B..#...",
         "._.=......._.",
         "...=.........",
-        ".,.#..B..#.,.",
+        ".,.#..W..#.,.",
         "...##...##...",
         ".._...P...#..",
         "#...........#",
@@ -587,29 +614,25 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 5, "Row": 14},
+        {"Kind": "vampire", "Col": 1, "Row": 8, "Stance": "Guard", "Alert": 5, "Group": "coffin"},
+        {"Kind": "skeletonHeavy", "Col": 2, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "coffin"},
         {"Kind": "skeleton", "Col": 7, "Row": 14},
-        {"Kind": "skeleton", "Col": 2, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "yard"},
-        {"Kind": "skeletonArcher", "Col": 10, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "yard"},
-        {"Kind": "skeleton", "Col": 10, "Row": 12, "Stance": "Guard", "Alert": 3, "Group": "chapel"},
-        {"Kind": "skeleton", "Col": 11, "Row": 14, "Stance": "Guard", "Alert": 3, "Group": "chapel"},
-        {"Kind": "skeleton", "Col": 2, "Row": 0, "Arrive": 5},
-        {"Kind": "skeleton", "Col": 10, "Row": 0, "Arrive": 5},
-        {"Kind": "skeletonArcher", "Col": 6, "Row": 0, "Arrive": 5},
-        {"Kind": "ghoul", "Col": 0, "Row": 1, "Arrive": 7},
-        {"Kind": "ghoul", "Col": 12, "Row": 1, "Arrive": 7},
+        {"Kind": "skeleton", "Col": 11, "Row": 13, "Stance": "Guard", "Alert": 3, "Group": "chapel"},
+        {"Kind": "skeletonHeavy", "Col": 10, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "east"},
+        {"Kind": "skeleton", "Col": 2, "Row": 0, "Arrive": 3},
+        {"Kind": "skeleton", "Col": 10, "Row": 0, "Arrive": 3},
+        {"Kind": "skeletonArcher", "Col": 6, "Row": 0, "Arrive": 3},
+        {"Kind": "ghoul", "Col": 0, "Row": 1, "Arrive": 6},
+        {"Kind": "ghoul", "Col": 12, "Row": 1, "Arrive": 6},
         {"Kind": "skeletonHeavy", "Col": 6, "Row": 19, "Arrive": 6},
         {"Kind": "skeleton", "Col": 4, "Row": 19, "Arrive": 6},
         {"Kind": "skeleton", "Col": 8, "Row": 19, "Arrive": 6},
-        {"Kind": "skeletonHeavy", "Col": 6, "Row": 0, "Arrive": 9},
-        {"Kind": "skeletonArcher", "Col": 3, "Row": 0, "Arrive": 9},
         {"Kind": "ghoul", "Col": 3, "Row": 19, "Arrive": 9},
         {"Kind": "ghoul", "Col": 9, "Row": 19, "Arrive": 9},
+        {"Kind": "skeletonCaptain", "Col": 6, "Row": 0, "Arrive": 10},
+        {"Kind": "skeletonArcher", "Col": 3, "Row": 0, "Arrive": 10},
         {"Kind": "skeleton", "Col": 1, "Row": 0, "Arrive": 11},
         {"Kind": "skeleton", "Col": 11, "Row": 0, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 6, "Row": 1, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 5, "Row": 19, "Arrive": 11},
-        {"Kind": "skeleton", "Col": 7, "Row": 19, "Arrive": 11},
         {"Kind": "skeletonArcher", "Col": 6, "Row": 19, "Arrive": 11}
       ],
       "Sample": [
@@ -623,28 +646,29 @@
       "Hold": 16,
       "Triggers": [
         {"Id": "chapel", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 13}, {"Col": 12, "Row": 13}]},
-        {"Id": "west", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 8}, {"Col": 2, "Row": 8}]}
+        {"Id": "east", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 11, "Row": 8}, {"Col": 12, "Row": 8}, {"Col": 10, "Row": 6}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "chapel",
-          "Pop": 4,
+          "Pop": 3,
           "Silver": 0,
           "Hexes": [{"Col": 9, "Row": 12}, {"Col": 10, "Row": 13}, {"Col": 9, "Row": 13}, {"Col": 8, "Row": 12}, {"Col": 11, "Row": 12}, {"Col": 8, "Row": 13}]
         },
-        {"Trigger": "west", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 1, "Row": 8}, {"Col": 2, "Row": 8}]}
-      ]
+        {"Trigger": "east", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 11, "Row": 8}, {"Col": 12, "Row": 8}, {"Col": 10, "Row": 6}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s8",
+      "Units": [],
       "Pop": 11,
       "Silver": 0,
       "Reward": 60,
       "Goal": "Boss",
-      "Bonus": {"Type": "Turns", "Value": 25, "Gold": 25},
-      "Boss": {"Hp": 20, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5, "Bars": ["Shield"]},
-      "Demand": 2,
+      "Bonus": {"Type": "Turns", "Value": 16, "Gold": 25},
+      "Boss": {"Hp": 14, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5, "Bars": ["Shield", "Shield"]},
       "Map": [
         "...........",
         "...........",
@@ -672,28 +696,25 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 3, "Row": 17},
-        {"Kind": "skeleton", "Col": 7, "Row": 17},
-        {"Kind": "skeletonArcher", "Col": 1, "Row": 13, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 9, "Row": 13, "Stance": "Hold"},
+        {"Kind": "skeletonHeavy", "Col": 3, "Row": 14, "Stance": "Guard", "Alert": 4, "Group": "gallery"},
+        {"Kind": "skeletonCaptain", "Col": 5, "Row": 15, "Stance": "Guard", "Alert": 4, "Group": "gallery"},
+        {"Kind": "skeleton", "Col": 7, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "gallery", "Horn": "gate"},
         {"Kind": "skeletonHeavy", "Col": 3, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "gate"},
         {"Kind": "skeletonCaptain", "Col": 7, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "gate"},
-        {"Kind": "skeleton", "Col": 5, "Row": 7, "Stance": "Guard", "Alert": 4, "Group": "gate", "Horn": "yard"},
-        {"Kind": "skeleton", "Col": 2, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "yard"},
-        {"Kind": "skeleton", "Col": 8, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "yard"},
-        {"Kind": "vampire", "Col": 5, "Row": 0, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 3, "Row": 0, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeletonCaptain", "Col": 7, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 3, "Row": 14, "Stance": "Guard", "Alert": 4, "Group": "gallery"},
-        {"Kind": "skeleton", "Col": 7, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "gallery", "Horn": "gate"},
-        {"Kind": "skeleton", "Col": 3, "Row": 22, "Arrive": 9, "Every": 5}
+        {"Kind": "skeleton", "Col": 2, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "gate", "Horn": "lair"},
+        {"Kind": "vampire", "Col": 5, "Row": 5, "Stance": "Guard", "Alert": 7, "Group": "lair"},
+        {"Kind": "skeletonCaptain", "Col": 7, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "skeletonCaptain", "Col": 3, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 5, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "skeletonArcher", "Col": 1, "Row": 5, "Stance": "Hold"},
+        {"Kind": "ghoul", "Col": 3, "Row": 22, "Arrive": 7, "Every": 4}
       ],
       "Sample": [
-        {"Kind": "sword", "Col": 5, "Row": 20},
+        {"Kind": "shield", "Col": 5, "Row": 20},
         {"Kind": "sword", "Col": 4, "Row": 20},
         {"Kind": "sword", "Col": 6, "Row": 20},
-        {"Kind": "sword", "Col": 3, "Row": 20},
-        {"Kind": "pspear", "Col": 7, "Row": 20}
+        {"Kind": "scout", "Col": 7, "Row": 20},
+        {"Kind": "archer", "Col": 5, "Row": 21}
       ],
       "Spots": [],
       "Hold": 0,
@@ -704,7 +725,7 @@
           "Value": 0,
           "Hexes": [{"Col": 5, "Row": 6}, {"Col": 5, "Row": 5}, {"Col": 5, "Row": 7}, {"Col": 4, "Row": 6}, {"Col": 4, "Row": 7}, {"Col": 6, "Row": 6}, {"Col": 6, "Row": 7}]
         },
-        {"Id": "camp0", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}]}
+        {"Id": "camp0", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -714,17 +735,19 @@
           "Silver": 0,
           "Hexes": [{"Col": 5, "Row": 6}, {"Col": 5, "Row": 5}, {"Col": 5, "Row": 7}, {"Col": 4, "Row": 6}, {"Col": 4, "Row": 7}, {"Col": 6, "Row": 6}, {"Col": 6, "Row": 7}]
         },
-        {"Trigger": "camp0", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}]}
-      ]
+        {"Trigger": "camp0", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 5, "Row": 11}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s9",
+      "Units": [],
       "Pop": 12,
       "Silver": 0,
       "Reward": 65,
       "Goal": "Boss",
-      "Bonus": {"Type": "Turns", "Value": 19, "Gold": 25},
-      "Boss": {"Hp": 15, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5},
+      "Bonus": {"Type": "Turns", "Value": 18, "Gold": 25},
+      "Boss": {"Hp": 18, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5, "Bars": ["Veil", "Veil"]},
       "Map": [
         "XXXXXXXXX#.........",
         "XXXXXXXXX#.........",
@@ -736,8 +759,8 @@
         "...............,,,,",
         "###############..O.",
         "............_......",
-        "............_...B..",
-        "..........P........",
+        "............_P..B..",
+        "...................",
         "............_......",
         ".........##########",
         ".........#XXXXXXXXX",
@@ -748,71 +771,64 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 2, "Row": 13},
-        {"Kind": "skeleton", "Col": 6, "Row": 13},
-        {"Kind": "skeleton", "Col": 8, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "lower"},
-        {"Kind": "skeleton", "Col": 9, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "lower"},
-        {"Kind": "skeletonHeavy", "Col": 11, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "lower"},
+        {"Kind": "skeletonHeavy", "Col": 4, "Row": 13},
+        {"Kind": "skeletonCaptain", "Col": 13, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "lower"},
         {"Kind": "skeletonArcher", "Col": 14, "Row": 10, "Stance": "Hold"},
         {"Kind": "gargoyle", "Col": 17, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "shaft"},
-        {"Kind": "skeleton", "Col": 15, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "shaft"},
+        {"Kind": "skeletonCaptain", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "shaft"},
+        {"Kind": "skeleton", "Col": 17, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "shaft", "Horn": "lair"},
         {"Kind": "ghoul", "Col": 6, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "gallery"},
         {"Kind": "ghoul", "Col": 7, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "gallery"},
-        {"Kind": "vampire", "Col": 14, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "vampire", "Col": 14, "Row": 4, "Stance": "Guard", "Alert": 7, "Group": "lair"},
         {"Kind": "gargoyle", "Col": 12, "Row": 2, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 14, "Row": 2, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "skeletonArcher", "Col": 17, "Row": 0, "Stance": "Hold"},
-        {"Kind": "skeleton", "Col": 2, "Row": 18, "Arrive": 9, "Every": 5}
+        {"Kind": "ghoul", "Col": 2, "Row": 18, "Arrive": 11, "Every": 4},
+        {"Kind": "skeletonCaptain", "Col": 8, "Row": 12, "Wave": "camp2"}
       ],
       "Sample": [
-        {"Kind": "sword", "Col": 4, "Row": 15},
+        {"Kind": "shield", "Col": 4, "Row": 15},
         {"Kind": "sword", "Col": 3, "Row": 15},
         {"Kind": "sword", "Col": 5, "Row": 15},
-        {"Kind": "sword", "Col": 2, "Row": 15},
-        {"Kind": "archer", "Col": 6, "Row": 15}
+        {"Kind": "archer", "Col": 4, "Row": 16},
+        {"Kind": "gravedigger", "Col": 6, "Row": 15},
+        {"Kind": "pspear", "Col": 2, "Row": 15}
       ],
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 2, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}, {"Col": 1, "Row": 6}, {"Col": 3, "Row": 5}, {"Col": 3, "Row": 6}]
-        },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 8, "Row": 5}, {"Col": 8, "Row": 6}, {"Col": 7, "Row": 5}, {"Col": 9, "Row": 5}, {"Col": 9, "Row": 6}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}, {"Col": 17, "Row": 11}]}
       ],
       "Doors": [],
       "Reinforcements": [
-        {
-          "Trigger": "camp",
-          "Pop": 5,
-          "Silver": 0,
-          "Hexes": [{"Col": 2, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}, {"Col": 1, "Row": 6}, {"Col": 3, "Row": 5}, {"Col": 3, "Row": 6}]
-        },
-        {"Trigger": "camp2", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}]}
-      ]
+        {"Trigger": "camp", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 8, "Row": 5}, {"Col": 8, "Row": 6}, {"Col": 7, "Row": 5}, {"Col": 9, "Row": 5}, {"Col": 9, "Row": 6}]},
+        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 16, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 12}, {"Col": 17, "Row": 11}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s10",
+      "Units": [],
       "Pop": 14,
       "Silver": 0,
       "Reward": 75,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 5, "Gold": 25},
-      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 12, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6, "Bars": ["Bats", "Bats", "Bats"], "Perches": [{"Col": 5, "Row": 2}, {"Col": 8, "Row": 2}]},
       "Map": [
         "...........",
         "...........",
         "...........",
         "...........",
-        "..T.....B..",
+        "..T........",
         "...........",
         ".....P.....",
         "###.###.###",
         "...........",
         "...........",
         "...........",
-        ".....T.....",
+        ".....T..B..",
         "...........",
         "...........",
         "...........",
@@ -829,27 +845,29 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 3, "Row": 19},
-        {"Kind": "skeleton", "Col": 7, "Row": 19},
+        {"Kind": "ghoul", "Col": 5, "Row": 14},
+        {"Kind": "ghoul", "Col": 3, "Row": 14},
         {"Kind": "skeletonArcher", "Col": 2, "Row": 13, "Stance": "Hold"},
-        {"Kind": "skeleton", "Col": 4, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "outer"},
-        {"Kind": "skeleton", "Col": 6, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "outer"},
+        {"Kind": "skeletonHeavy", "Col": 7, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "bank"},
+        {"Kind": "vampire", "Col": 5, "Row": 8, "Stance": "Guard", "Alert": 5, "Group": "outer"},
         {"Kind": "skeletonCaptain", "Col": 5, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "outer"},
+        {"Kind": "skeletonHeavy", "Col": 4, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "outer"},
+        {"Kind": "skeleton", "Col": 6, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "outer", "Horn": "gate"},
         {"Kind": "skeletonHeavy", "Col": 4, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "gate"},
         {"Kind": "skeletonHeavy", "Col": 6, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "gate"},
-        {"Kind": "vampire", "Col": 5, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 3, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 3, "Row": 2, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "skeletonCaptain", "Col": 7, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeletonArcher", "Col": 8, "Row": 0, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 8, "Row": 14, "Stance": "Hold"},
-        {"Kind": "skeleton", "Col": 3, "Row": 24, "Arrive": 9, "Every": 5}
+        {"Kind": "ghoul", "Col": 3, "Row": 24, "Arrive": 8, "Every": 4}
       ],
       "Sample": [
-        {"Kind": "sword", "Col": 5, "Row": 22},
+        {"Kind": "shield", "Col": 5, "Row": 22},
         {"Kind": "sword", "Col": 4, "Row": 22},
         {"Kind": "sword", "Col": 6, "Row": 22},
-        {"Kind": "pspear", "Col": 3, "Row": 22},
-        {"Kind": "archer", "Col": 7, "Row": 22},
-        {"Kind": "doctor", "Col": 2, "Row": 22}
+        {"Kind": "archer", "Col": 5, "Row": 23},
+        {"Kind": "scout", "Col": 3, "Row": 22},
+        {"Kind": "doctor", "Col": 6, "Row": 23},
+        {"Kind": "pspear", "Col": 7, "Row": 22}
       ],
       "Spots": [],
       "Hold": 0,
@@ -860,43 +878,45 @@
           "Value": 0,
           "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
         },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}]}
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}, {"Col": 2, "Row": 4}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 6,
+          "Pop": 4,
           "Silver": 0,
           "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 10}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
         },
-        {"Trigger": "camp2", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}]}
-      ]
+        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 1, "Row": 4}, {"Col": 3, "Row": 4}, {"Col": 2, "Row": 5}, {"Col": 1, "Row": 5}, {"Col": 2, "Row": 4}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s11",
+      "Units": [],
       "Pop": 14,
       "Silver": 0,
       "Reward": 70,
-      "Goal": "Defense",
+      "Goal": "Escort",
       "Bonus": {"Type": "Losses", "Value": 4, "Gold": 30},
-      "Boss": {"Hp": 26, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 44, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 6},
       "Map": [
         ".........",
         ".........",
         "_......._",
         "_......._",
+        "_.P....._",
         "_......._",
-        "_...P..._",
         "_......._",
         "_..O.O.._",
         "_......._",
         "_.#...#._",
         "_......._",
-        "_...W..._",
         "_......._",
-        "_...T..._",
         "_......._",
+        "_.W....._",
+        "_....T.._",
         "_......._",
         "_......._",
         "_......._",
@@ -934,51 +954,55 @@
         "........."
       ],
       "Enemies": [
-        {"Kind": "vampire", "Col": 4, "Row": 0},
-        {"Kind": "skeleton", "Col": 2, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 4, "Row": 17},
-        {"Kind": "ghoul", "Col": 3, "Row": 0, "Arrive": 5},
-        {"Kind": "ghoul", "Col": 5, "Row": 0, "Arrive": 5},
-        {"Kind": "skeletonCaptain", "Col": 1, "Row": 0, "Arrive": 7},
-        {"Kind": "skeletonArcher", "Col": 7, "Row": 0, "Arrive": 7},
-        {"Kind": "ghoul", "Col": 3, "Row": 23, "Arrive": 9},
-        {"Kind": "skeletonHeavy", "Col": 5, "Row": 23, "Arrive": 9},
-        {"Kind": "gargoyle", "Col": 2, "Row": 0, "Arrive": 11},
-        {"Kind": "skeletonArcher", "Col": 6, "Row": 0, "Arrive": 11},
-        {"Kind": "skeletonCaptain", "Col": 3, "Row": 0, "Arrive": 13},
-        {"Kind": "gargoyle", "Col": 5, "Row": 0, "Arrive": 13},
-        {"Kind": "deathKnight", "Col": 4, "Row": 1, "Arrive": 13}
+        {"Kind": "skeletonCaptain", "Col": 4, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "van"},
+        {"Kind": "skeleton", "Col": 4, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "van", "Horn": "gate"},
+        {"Kind": "deathKnight", "Col": 4, "Row": 6, "Stance": "Guard", "Alert": 5, "Group": "gate"},
+        {"Kind": "skeletonHeavy", "Col": 2, "Row": 6, "Stance": "Guard", "Alert": 5, "Group": "gate"},
+        {"Kind": "vampire", "Col": 4, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "gargoyle", "Col": 2, "Row": 2, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 6, "Row": 2, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "skeletonArcher", "Col": 8, "Row": 12, "Stance": "Hold"},
+        {"Kind": "skeletonArcher", "Col": 0, "Row": 5, "Stance": "Hold"},
+        {"Kind": "skeletonArcher", "Col": 8, "Row": 5, "Stance": "Hold"},
+        {"Kind": "ghoul", "Col": 3, "Row": 19, "Wave": "arch"},
+        {"Kind": "skeletonCaptain", "Col": 5, "Row": 19, "Wave": "arch"},
+        {"Kind": "ghoul", "Col": 4, "Row": 19, "Arrive": 12, "Every": 4},
+        {"Kind": "ghoul", "Col": 3, "Row": 0, "Arrive": 9, "Every": 3},
+        {"Kind": "skeletonHeavy", "Col": 5, "Row": 0, "Arrive": 11, "Every": 3}
       ],
       "Sample": [
         {"Kind": "sword", "Col": 4, "Row": 20},
-        {"Kind": "scout", "Col": 3, "Row": 20},
         {"Kind": "sword", "Col": 5, "Row": 20},
-        {"Kind": "gravedigger", "Col": 2, "Row": 20},
-        {"Kind": "pspear", "Col": 6, "Row": 20},
-        {"Kind": "doctor", "Col": 1, "Row": 20},
-        {"Kind": "archer", "Col": 7, "Row": 20}
+        {"Kind": "archer", "Col": 3, "Row": 21},
+        {"Kind": "archer", "Col": 6, "Row": 21},
+        {"Kind": "gravedigger", "Col": 3, "Row": 20},
+        {"Kind": "gravedigger", "Col": 6, "Row": 20},
+        {"Kind": "doctor", "Col": 4, "Row": 21}
       ],
-      "Spots": [{"Col": 4, "Row": 9}, {"Col": 4, "Row": 10}],
-      "Hold": 16,
+      "Spots": [{"Col": 4, "Row": 1}],
+      "Hold": 0,
+      "Escort": {"Hp": 14, "Def": 1, "Mov": 1, "Start": {"Col": 4, "Row": 17}, "Auto": true},
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 15}, {"Col": 1, "Row": 16}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 7, "Row": 15}, {"Col": 7, "Row": 16}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 7, "Row": 6}, {"Col": 6, "Row": 6}]},
+        {"Id": "arch", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 3, "Row": 9}, {"Col": 4, "Row": 9}, {"Col": 5, "Row": 9}]}
       ],
       "Doors": [],
       "Reinforcements": [
-        {"Trigger": "camp", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 1, "Row": 15}, {"Col": 1, "Row": 16}]},
-        {"Trigger": "camp2", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 7, "Row": 15}, {"Col": 7, "Row": 16}]}
-      ]
+        {"Trigger": "camp", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 1, "Row": 7}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 10}]},
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}, {"Col": 7, "Row": 7}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 7}, {"Col": 7, "Row": 10}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s12",
+      "Units": [],
       "Pop": 14,
       "Silver": 0,
       "Reward": 70,
       "Goal": "Escort",
-      "Bonus": {"Type": "Turns", "Value": 22, "Gold": 30},
-      "Boss": {"Hp": 18, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5},
+      "Bonus": {"Type": "Turns", "Value": 20, "Gold": 30},
+      "Boss": {"Hp": 50, "Atk": 9, "Def": 0, "Mov": 3, "Heal": 5},
       "Map": [
         "...................",
         "...................",
@@ -1002,53 +1026,57 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 12, "Row": 13},
-        {"Kind": "skeleton", "Col": 16, "Row": 13},
         {"Kind": "skeletonCaptain", "Col": 14, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "corner"},
-        {"Kind": "ghoul", "Col": 13, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "tower"},
-        {"Kind": "ghoul", "Col": 17, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "tower"},
+        {"Kind": "skeletonHeavy", "Col": 13, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "corner"},
+        {"Kind": "skeleton", "Col": 15, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "corner", "Horn": "tower"},
+        {"Kind": "deathKnight", "Col": 12, "Row": 6, "Stance": "Guard", "Alert": 3, "Group": "tower"},
+        {"Kind": "ghoul", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 3, "Group": "tower"},
+        {"Kind": "skeleton", "Col": 13, "Row": 5, "Stance": "Guard", "Alert": 3, "Group": "tower", "Horn": "lair"},
+        {"Kind": "vampire", "Col": 5, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 6, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 4, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeletonArcher", "Col": 5, "Row": 1, "Stance": "Hold"},
         {"Kind": "skeletonArcher", "Col": 9, "Row": 2, "Stance": "Hold"},
-        {"Kind": "vampire", "Col": 5, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeletonCaptain", "Col": 6, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "ghoul", "Col": 12, "Row": 18, "Arrive": 9, "Every": 5}
+        {"Kind": "skeletonCaptain", "Col": 1, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "west"},
+        {"Kind": "deathKnight", "Col": 1, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "west"},
+        {"Kind": "ghoul", "Col": 18, "Row": 6, "Arrive": 6, "Every": 6},
+        {"Kind": "ghoul", "Col": 18, "Row": 5, "Arrive": 6, "Every": 6}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 14, "Row": 15},
-        {"Kind": "sword", "Col": 13, "Row": 15},
-        {"Kind": "sword", "Col": 15, "Row": 15},
-        {"Kind": "doctor", "Col": 16, "Row": 15},
-        {"Kind": "archer", "Col": 12, "Row": 15}
+        {"Kind": "shield", "Col": 15, "Row": 15},
+        {"Kind": "doctor", "Col": 13, "Row": 16},
+        {"Kind": "archer", "Col": 12, "Row": 15},
+        {"Kind": "pspear", "Col": 13, "Row": 15}
       ],
       "Spots": [{"Col": 0, "Row": 2}, {"Col": 0, "Row": 6}],
       "Hold": 0,
-      "Escort": {"Hp": 9, "Def": 0, "Mov": 2, "Start": {"Col": 14, "Row": 17}},
+      "Escort": {"Hp": 9, "Def": 0, "Mov": 2, "Start": {"Col": 14, "Row": 14}},
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 16, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 16, "Row": 5}, {"Col": 15, "Row": 3}, {"Col": 15, "Row": 4}, {"Col": 17, "Row": 3}, {"Col": 17, "Row": 4}]
-        }
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 17, "Row": 3}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}]}
       ],
       "Doors": [],
       "Reinforcements": [
+        {"Trigger": "camp", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 16, "Row": 5}, {"Col": 15, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 17, "Row": 4}]},
         {
-          "Trigger": "camp",
-          "Pop": 4,
+          "Trigger": "camp2",
+          "Pop": 2,
           "Silver": 0,
-          "Hexes": [{"Col": 16, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 16, "Row": 5}, {"Col": 15, "Row": 3}, {"Col": 15, "Row": 4}, {"Col": 17, "Row": 3}, {"Col": 17, "Row": 4}]
+          "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 9, "Row": 7}, {"Col": 11, "Row": 7}, {"Col": 9, "Row": 8}, {"Col": 11, "Row": 8}, {"Col": 10, "Row": 6}]
         }
-      ]
+      ],
+      "Demand": 2
     },
     {
       "Id": "s13",
+      "Units": [],
       "Pop": 16,
       "Silver": 2,
       "Reward": 80,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 24, "Gold": 30},
-      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 16, "Atk": 8, "Def": 0, "Mov": 3, "Heal": 6, "Bars": ["Proxy", "Proxy"]},
       "Map": [
         ".....................",
         ".....................",
@@ -1094,60 +1122,55 @@
         "....................."
       ],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 3, "Row": 14},
-        {"Kind": "skeleton", "Col": 9, "Row": 14},
-        {"Kind": "skeleton", "Col": 6, "Row": 12},
-        {"Kind": "skeletonHeavy", "Col": 9, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "fountain"},
-        {"Kind": "skeleton", "Col": 3, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "fountain"},
-        {"Kind": "skeletonCaptain", "Col": 6, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "fountain"},
-        {"Kind": "ghoul", "Col": 16, "Row": 9, "Stance": "Guard", "Alert": 5, "Group": "arcade"},
-        {"Kind": "ghoul", "Col": 19, "Row": 9, "Stance": "Guard", "Alert": 5, "Group": "arcade"},
-        {"Kind": "skeletonArcher", "Col": 20, "Row": 7, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 20, "Row": 11, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 9, "Row": 1, "Stance": "Hold"},
+        {"Kind": "skeletonCaptain", "Col": 8, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "fountain"},
+        {"Kind": "skeleton", "Col": 11, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "fountain", "Horn": "arcade"},
+        {"Kind": "gargoyle", "Col": 14, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "arcade"},
+        {"Kind": "gargoyle", "Col": 10, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "garden"},
+        {"Kind": "skeleton", "Col": 9, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "garden", "Horn": "lair"},
+        {"Kind": "skeletonCaptain", "Col": 3, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "west"},
+        {"Kind": "ghoul", "Col": 4, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "west"},
         {"Kind": "vampire", "Col": 18, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "gargoyle", "Col": 15, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "gargoyle", "Col": 10, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "garden"},
-        {"Kind": "ghoul", "Col": 3, "Row": 19, "Arrive": 9, "Every": 5}
+        {"Kind": "gargoyle", "Col": 16, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "gargoyle", "Col": 19, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "skeletonArcher", "Col": 20, "Row": 7, "Stance": "Hold"},
+        {"Kind": "skeletonArcher", "Col": 9, "Row": 1, "Stance": "Hold"},
+        {"Kind": "ghoul", "Col": 3, "Row": 19, "Arrive": 8, "Every": 5}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 6, "Row": 17},
-        {"Kind": "scout", "Col": 5, "Row": 17},
-        {"Kind": "sword", "Col": 7, "Row": 17},
+        {"Kind": "crossbow", "Col": 7, "Row": 17},
+        {"Kind": "doctor", "Col": 5, "Row": 17},
         {"Kind": "gravedigger", "Col": 4, "Row": 17},
         {"Kind": "doctor", "Col": 3, "Row": 17},
-        {"Kind": "archer", "Col": 9, "Row": 17}
+        {"Kind": "pspear", "Col": 9, "Row": 17}
       ],
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 3, "Row": 6}, {"Col": 3, "Row": 7}]
-        },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 3, "Row": 6}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 17, "Row": 3}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 8,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 3, "Row": 6}, {"Col": 3, "Row": 7}]
         },
-        {"Trigger": "camp2", "Pop": 8, "Silver": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 15, "Row": 3}, {"Col": 15, "Row": 4}]}
-      ]
+        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 15, "Row": 3}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s14",
+      "Units": [],
       "Pop": 16,
       "Silver": 2,
       "Reward": 80,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 5, "Gold": 30},
-      "Boss": {"Hp": 21, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 14, "Atk": 7, "Def": 0, "Mov": 3, "Heal": 6, "Bars": ["Graves", "Graves"], "Graves": [{"Col": 14, "Row": 5}, {"Col": 12, "Row": 9}]},
       "Map": [
         ".........#XXXXXXXXX",
         ".........#XXXXXXXXX",
@@ -1191,37 +1214,31 @@
         "..................."
       ],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 12, "Row": 13},
-        {"Kind": "skeleton", "Col": 16, "Row": 13},
-        {"Kind": "ghoul", "Col": 12, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "cellA"},
-        {"Kind": "ghoul", "Col": 15, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "cellA"},
-        {"Kind": "skeletonHeavy", "Col": 4, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "cellB"},
-        {"Kind": "skeletonCaptain", "Col": 7, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "cellB"},
+        {"Kind": "skeletonHeavy", "Col": 8, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "hall"},
+        {"Kind": "skeleton", "Col": 6, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "hall", "Horn": "cells"},
+        {"Kind": "gargoyle", "Col": 16, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "cells"},
+        {"Kind": "skeletonCaptain", "Col": 7, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "north"},
+        {"Kind": "skeleton", "Col": 9, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "north", "Horn": "lair"},
+        {"Kind": "vampire", "Col": 7, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 6, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 10, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeletonArcher", "Col": 1, "Row": 8, "Stance": "Hold"},
         {"Kind": "skeletonArcher", "Col": 1, "Row": 9, "Stance": "Hold"},
-        {"Kind": "vampire", "Col": 4, "Row": 0, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeletonCaptain", "Col": 2, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "ghoul", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "skeleton", "Col": 12, "Row": 18, "Arrive": 9, "Every": 5}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 14, "Row": 15},
-        {"Kind": "scout", "Col": 13, "Row": 15},
-        {"Kind": "sword", "Col": 15, "Row": 15},
+        {"Kind": "hunter", "Col": 15, "Row": 15},
+        {"Kind": "doctor", "Col": 13, "Row": 15},
         {"Kind": "gravedigger", "Col": 12, "Row": 15},
         {"Kind": "doctor", "Col": 11, "Row": 15},
-        {"Kind": "archer", "Col": 17, "Row": 15}
+        {"Kind": "pspear", "Col": 17, "Row": 15}
       ],
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}, {"Col": 0, "Row": 5}, {"Col": 0, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 6}]
-        },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1231,35 +1248,37 @@
           "Silver": 0,
           "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}, {"Col": 0, "Row": 5}, {"Col": 0, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 6}]
         },
-        {"Trigger": "camp2", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}]}
-      ]
+        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}, {"Col": 16, "Row": 8}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s15",
+      "Units": [],
       "Pop": 16,
       "Silver": 2,
       "Reward": 80,
       "Goal": "Defense",
       "Bonus": {"Type": "Losses", "Value": 4, "Gold": 30},
-      "Boss": {"Hp": 30, "Atk": 6, "Def": 1, "Mov": 3, "Heal": 7},
+      "Boss": {"Hp": 50, "Atk": 9, "Def": 0, "Mov": 3, "Heal": 7},
       "Map": [
         "...........",
         "...........",
-          "._._..._._.",
+        "._._..._._.",
         "...........",
-          "._._.P._._.",
+        "._._.P._._.",
         "...=...=...",
-          "._._.B._._.",
+        "._._.B._._.",
         "...........",
-          "._T_..._._.",
+        "._T_..._._.",
         "...=.B.=...",
-          "._._____._.",
+        "._._____._.",
         "...........",
-          "._._..._._.",
+        "._._..._._.",
         "...........",
-          "._._..._._.",
+        "._._..._._.",
         "...........",
-          "._._..._._.",
+        "._._..._._.",
         "...........",
         ".ddddddddd.",
         ".ddddddddd.",
@@ -1269,49 +1288,60 @@
       "Looks": [],
       "Enemies": [
         {"Kind": "vampire", "Col": 5, "Row": 0},
-        {"Kind": "skeletonHeavy", "Col": 3, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "deathKnight", "Col": 3, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeletonHeavy", "Col": 7, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 4, "Row": 16},
-        {"Kind": "skeleton", "Col": 6, "Row": 15},
-        {"Kind": "ghoul", "Col": 4, "Row": 0, "Arrive": 5},
-        {"Kind": "ghoul", "Col": 6, "Row": 0, "Arrive": 5},
-        {"Kind": "skeleton", "Col": 2, "Row": 0, "Arrive": 7},
-        {"Kind": "skeletonArcher", "Col": 8, "Row": 0, "Arrive": 7},
-        {"Kind": "ghoul", "Col": 4, "Row": 21, "Arrive": 9},
-        {"Kind": "skeletonHeavy", "Col": 6, "Row": 21, "Arrive": 9},
-        {"Kind": "skeletonCaptain", "Col": 1, "Row": 0, "Arrive": 11},
-        {"Kind": "skeletonArcher", "Col": 9, "Row": 0, "Arrive": 11},
-        {"Kind": "skeletonArcher", "Col": 5, "Row": 1, "Arrive": 11},
-        {"Kind": "gargoyle", "Col": 2, "Row": 0, "Arrive": 13},
-        {"Kind": "skeletonCaptain", "Col": 8, "Row": 0, "Arrive": 13},
-        {"Kind": "gargoyle", "Col": 5, "Row": 21, "Arrive": 15}
+        {"Kind": "deathKnight", "Col": 0, "Row": 3, "Stance": "Guard", "Alert": 2, "Group": "crypt"},
+        {"Kind": "deathKnight", "Col": 10, "Row": 3, "Stance": "Guard", "Alert": 2, "Group": "crypt"},
+        {"Kind": "skeleton", "Col": 4, "Row": 0, "Arrive": 2},
+        {"Kind": "ghoul", "Col": 6, "Row": 0, "Arrive": 3},
+        {"Kind": "ghoul", "Col": 5, "Row": 1, "Arrive": 3},
+        {"Kind": "skeleton", "Col": 5, "Row": 1, "Arrive": 6, "Horn": "crypt"},
+        {"Kind": "deathKnight", "Col": 4, "Row": 1, "Arrive": 5},
+        {"Kind": "deathKnight", "Col": 4, "Row": 17, "Arrive": 6},
+        {"Kind": "ghoul", "Col": 6, "Row": 17, "Arrive": 6},
+        {"Kind": "ghoul", "Col": 5, "Row": 0, "Arrive": 8},
+        {"Kind": "ghoul", "Col": 4, "Row": 1, "Arrive": 8},
+        {"Kind": "skeletonArcher", "Col": 6, "Row": 1, "Arrive": 8},
+        {"Kind": "skeletonCaptain", "Col": 3, "Row": 0, "Arrive": 9},
+        {"Kind": "skeletonCaptain", "Col": 5, "Row": 1, "Arrive": 9},
+        {"Kind": "deathKnight", "Col": 7, "Row": 0, "Arrive": 11},
+        {"Kind": "gargoyle", "Col": 5, "Row": 17, "Arrive": 9},
+        {"Kind": "ghoul", "Col": 4, "Row": 17, "Arrive": 9}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 5, "Row": 18},
-        {"Kind": "scout", "Col": 4, "Row": 18},
-        {"Kind": "sword", "Col": 6, "Row": 18},
-        {"Kind": "gravedigger", "Col": 3, "Row": 18},
+        {"Kind": "shield", "Col": 4, "Row": 18},
+        {"Kind": "doctor", "Col": 6, "Row": 18},
+        {"Kind": "archer", "Col": 3, "Row": 18},
         {"Kind": "doctor", "Col": 2, "Row": 18},
-        {"Kind": "archer", "Col": 8, "Row": 18}
+        {"Kind": "pspear", "Col": 8, "Row": 18}
       ],
       "Spots": [{"Col": 5, "Row": 7}, {"Col": 5, "Row": 8}],
-      "Hold": 16,
-      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 13}, {"Col": 10, "Row": 14}]}],
+      "Hold": 14,
+      "Triggers": [
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 13}, {"Col": 0, "Row": 14}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}]}
+      ],
       "Doors": [],
-      "Reinforcements": [{"Trigger": "camp", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 10, "Row": 13}, {"Col": 10, "Row": 14}]}]
+      "Reinforcements": [
+        {"Trigger": "camp", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 0, "Row": 13}, {"Col": 0, "Row": 14}, {"Col": 0, "Row": 12}, {"Col": 0, "Row": 15}, {"Col": 1, "Row": 13}, {"Col": 1, "Row": 15}]},
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 10, "Row": 6}, {"Col": 10, "Row": 9}, {"Col": 9, "Row": 7}, {"Col": 9, "Row": 9}]}
+      ],
+      "Demand": 2
     },
     {
       "Id": "s16",
+      "Units": [],
       "Pop": 17,
       "Silver": 3,
       "Reward": 85,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 27, "Gold": 30},
-      "Boss": {"Hp": 24, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 24, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6, "Bars": ["Veil", "Veil"]},
       "Map": [
         "...........",
         "...........",
-        ".....T.....",
+        ".....B.....",
         "...........",
         "...........",
         "..#..B..#..",
@@ -1319,8 +1349,8 @@
         "...........",
         "#####.#####",
         "...........",
-        ".....O.....",
-        ".....T.....",
+        ".T...O.....",
+        "...........",
         "...........",
         "...........",
         "##.#####.##",
@@ -1340,20 +1370,16 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 3, "Row": 21},
-        {"Kind": "skeleton", "Col": 7, "Row": 21},
-        {"Kind": "skeletonArcher", "Col": 1, "Row": 15, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 9, "Row": 15, "Stance": "Hold"},
-        {"Kind": "skeletonCaptain", "Col": 2, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "hall1"},
-        {"Kind": "skeletonCaptain", "Col": 8, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "hall1"},
-        {"Kind": "ghoul", "Col": 5, "Row": 9, "Stance": "Guard", "Alert": 5, "Group": "hall2"},
-        {"Kind": "deathKnight", "Col": 5, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "hall3"},
-        {"Kind": "ghoul", "Col": 2, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "hall3"},
-        {"Kind": "ghoul", "Col": 8, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "hall3"},
-        {"Kind": "vampire", "Col": 5, "Row": 0, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "deathKnight", "Col": 3, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeletonArcher", "Col": 7, "Row": 0, "Stance": "Hold"},
-        {"Kind": "skeleton", "Col": 3, "Row": 27, "Arrive": 9, "Every": 5}
+        {"Kind": "deathKnight", "Col": 3, "Row": 15, "Stance": "Guard", "Alert": 4, "Group": "doors"},
+        {"Kind": "skeleton", "Col": 8, "Row": 15, "Stance": "Guard", "Alert": 4, "Group": "doors", "Horn": "cloister"},
+        {"Kind": "gargoyle", "Col": 8, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "cloister"},
+        {"Kind": "skeletonCaptain", "Col": 4, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "cloister", "Horn": "lair"},
+        {"Kind": "skeletonArcher", "Col": 5, "Row": 6, "Stance": "Hold"},
+        {"Kind": "skeletonArcher", "Col": 10, "Row": 15, "Stance": "Hold"},
+        {"Kind": "ghoul", "Col": 3, "Row": 27, "Arrive": 6, "Every": 4},
+        {"Kind": "vampire", "Col": 5, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "deathKnight", "Col": 3, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "ghoul", "Col": 7, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "lair"}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 5, "Row": 24},
@@ -1366,33 +1392,35 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
-        },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 4, "Row": 6}, {"Col": 5, "Row": 6}, {"Col": 6, "Row": 6}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 12}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 12}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}, {"Col": 1, "Row": 7}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
+          "Pop": 4,
+          "Silver": 0,
+          "Hexes": [{"Col": 5, "Row": 12}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 13}, {"Col": 4, "Row": 13}]
+        },
+        {
+          "Trigger": "camp2",
           "Pop": 5,
           "Silver": 0,
-          "Hexes": [{"Col": 5, "Row": 11}, {"Col": 5, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 11}, {"Col": 6, "Row": 12}]
-        },
-        {"Trigger": "camp2", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 4, "Row": 6}, {"Col": 5, "Row": 6}, {"Col": 6, "Row": 6}, {"Col": 3, "Row": 6}, {"Col": 7, "Row": 6}]}
-      ]
+          "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 0, "Row": 6}, {"Col": 0, "Row": 7}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}]
+        }
+      ],
+      "Demand": 3
     },
     {
       "Id": "s17",
+      "Units": [],
       "Pop": 16,
       "Silver": 4,
       "Reward": 85,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 3, "Gold": 30},
-      "Boss": {"Hp": 20, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4},
+      "Boss": {"Hp": 13, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Bats"], "Perches": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 2}]},
       "Map": [
         "...................",
         ".......B....T......",
@@ -1421,17 +1449,17 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 4, "Row": 18},
-        {"Kind": "skeleton", "Col": 8, "Row": 17},
-        {"Kind": "skeletonHeavy", "Col": 12, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "landing1"},
-        {"Kind": "skeletonHeavy", "Col": 16, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "landing1"},
+        {"Kind": "skeletonHeavy", "Col": 11, "Row": 17, "Stance": "Guard", "Alert": 4, "Group": "yard"},
+        {"Kind": "skeleton", "Col": 13, "Row": 18, "Stance": "Guard", "Alert": 4, "Group": "yard", "Horn": "lair"},
+        {"Kind": "vampire", "Col": 16, "Row": 11, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "deathKnight", "Col": 15, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeletonCaptain", "Col": 6, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "side"},
-        {"Kind": "ghoul", "Col": 12, "Row": 6, "Stance": "Guard", "Alert": 5, "Group": "floor2"},
-        {"Kind": "ghoul", "Col": 6, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "floor2"},
-        {"Kind": "vampire", "Col": 17, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeletonCaptain", "Col": 14, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeleton", "Col": 2, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
-        {"Kind": "skeleton", "Col": 2, "Row": 23, "Arrive": 9, "Every": 5}
+        {"Kind": "skeletonHeavy", "Col": 7, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "side"},
+        {"Kind": "ghoul", "Col": 13, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "floor"},
+        {"Kind": "gargoyle", "Col": 11, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "floor"},
+        {"Kind": "skeletonCaptain", "Col": 9, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
+        {"Kind": "gargoyle", "Col": 13, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
+        {"Kind": "ghoul", "Col": 2, "Row": 23, "Arrive": 5, "Every": 5}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 4, "Row": 20},
@@ -1444,33 +1472,30 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 3, "Row": 13}, {"Col": 2, "Row": 12}, {"Col": 2, "Row": 13}, {"Col": 4, "Row": 12}, {"Col": 4, "Row": 13}]
-        },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 14, "Row": 8}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 2, "Row": 12}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 7}, {"Col": 17, "Row": 6}, {"Col": 16, "Row": 7}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 6,
+          "Pop": 5,
           "Silver": 0,
           "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 3, "Row": 13}, {"Col": 2, "Row": 12}, {"Col": 2, "Row": 13}, {"Col": 4, "Row": 12}, {"Col": 4, "Row": 13}]
         },
-        {"Trigger": "camp2", "Pop": 5, "Silver": 0, "Hexes": [{"Col": 12, "Row": 8}, {"Col": 13, "Row": 8}, {"Col": 14, "Row": 8}, {"Col": 11, "Row": 8}, {"Col": 15, "Row": 8}]}
-      ]
+        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 17, "Row": 7}, {"Col": 17, "Row": 6}, {"Col": 16, "Row": 7}, {"Col": 18, "Row": 7}, {"Col": 16, "Row": 6}, {"Col": 18, "Row": 6}]}
+      ],
+      "Demand": 3
     },
     {
       "Id": "s18",
+      "Units": [],
       "Pop": 18,
       "Silver": 4,
       "Reward": 90,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 27, "Gold": 30},
-      "Boss": {"Hp": 22, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6},
+      "Boss": {"Hp": 26, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 6, "Bars": ["Dance", "Dance"]},
       "Map": [
         ".............",
         ".............",
@@ -1526,24 +1551,16 @@
         "............."
       ],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 4, "Row": 19},
-        {"Kind": "skeleton", "Col": 8, "Row": 19},
-        {"Kind": "ghoul", "Col": 1, "Row": 14, "Stance": "Guard", "Alert": 5, "Group": "pillars"},
-        {"Kind": "ghoul", "Col": 11, "Row": 15, "Stance": "Guard", "Alert": 5, "Group": "pillars"},
-        {"Kind": "ghoul", "Col": 6, "Row": 12, "Stance": "Guard", "Alert": 5, "Group": "pillars"},
-        {"Kind": "skeletonCaptain", "Col": 3, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "floor"},
-        {"Kind": "skeletonCaptain", "Col": 9, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "floor"},
-        {"Kind": "skeletonArcher", "Col": 1, "Row": 7, "Stance": "Hold"},
-        {"Kind": "skeletonArcher", "Col": 11, "Row": 7, "Stance": "Hold"},
-        {"Kind": "ghoul", "Col": 6, "Row": 4, "Stance": "Guard", "Alert": 5, "Group": "stairs"},
-        {"Kind": "skeletonHeavy", "Col": 10, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "stairs"},
-        {"Kind": "vampire", "Col": 6, "Row": 0, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeletonCaptain", "Col": 4, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "ghoul", "Col": 8, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "ghoul", "Col": 3, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "stairs"},
-        {"Kind": "skeletonHeavy", "Col": 5, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "torch"},
-        {"Kind": "skeletonHeavy", "Col": 7, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "torch"},
-        {"Kind": "ghoul", "Col": 6, "Row": 24, "Arrive": 9, "Every": 5}
+        {"Kind": "deathKnight", "Col": 4, "Row": 14, "Stance": "Guard", "Alert": 4, "Group": "pillars"},
+        {"Kind": "skeleton", "Col": 6, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "pillars", "Horn": "stairs"},
+        {"Kind": "skeletonHeavy", "Col": 3, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "stairs"},
+        {"Kind": "deathKnight", "Col": 9, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "stairs"},
+        {"Kind": "skeletonCaptain", "Col": 6, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "stairs", "Horn": "lair"},
+        {"Kind": "vampire", "Col": 6, "Row": 1, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "gargoyle", "Col": 4, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "gargoyle", "Col": 8, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "skeletonArcher", "Col": 12, "Row": 7, "Stance": "Hold"},
+        {"Kind": "ghoul", "Col": 6, "Row": 24, "Arrive": 7, "Every": 4}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 6, "Row": 22},
@@ -1556,33 +1573,35 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
-        },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 14}, {"Col": 7, "Row": 14}, {"Col": 5, "Row": 15}, {"Col": 7, "Row": 15}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 10}, {"Col": 1, "Row": 11}, {"Col": 0, "Row": 11}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 12, "Row": 15}, {"Col": 11, "Row": 15}, {"Col": 12, "Row": 16}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
+          "Pop": 5,
+          "Silver": 0,
+          "Hexes": [{"Col": 1, "Row": 10}, {"Col": 1, "Row": 11}, {"Col": 0, "Row": 11}, {"Col": 0, "Row": 10}, {"Col": 2, "Row": 10}, {"Col": 2, "Row": 11}, {"Col": 1, "Row": 9}]
+        },
+        {
+          "Trigger": "camp2",
           "Pop": 4,
           "Silver": 0,
-          "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
-        },
-        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 5, "Row": 14}, {"Col": 7, "Row": 14}, {"Col": 5, "Row": 15}, {"Col": 7, "Row": 15}]}
-      ]
+          "Hexes": [{"Col": 12, "Row": 15}, {"Col": 11, "Row": 15}, {"Col": 12, "Row": 16}, {"Col": 12, "Row": 14}, {"Col": 11, "Row": 16}, {"Col": 12, "Row": 17}]
+        }
+      ],
+      "Demand": 3
     },
     {
       "Id": "s19",
+      "Units": [],
       "Pop": 17,
       "Silver": 4,
       "Reward": 90,
       "Goal": "Defense",
       "Bonus": {"Type": "Losses", "Value": 4, "Gold": 30},
-      "Boss": {"Hp": 1, "Atk": 1, "Def": 0, "Mov": 2, "Heal": 0},
+      "Boss": {"Hp": 60, "Atk": 6, "Def": 3, "Mov": 3, "Heal": 0},
       "Map": [
         "XXXXXXXXX#.........",
         "XXXXXXXXX#.........",
@@ -1605,22 +1624,28 @@
       ],
       "Looks": [],
       "Enemies": [
+        {"Kind": "vampire", "Col": 14, "Row": 0, "Stance": "Guard", "Alert": 1, "Group": "count"},
         {"Kind": "skeleton", "Col": 2, "Row": 11},
         {"Kind": "skeleton", "Col": 6, "Row": 11},
+        {"Kind": "ghoul", "Col": 11, "Row": 1, "Arrive": 2},
+        {"Kind": "skeleton", "Col": 13, "Row": 1, "Arrive": 2},
+        {"Kind": "skeleton", "Col": 15, "Row": 2, "Arrive": 4, "Horn": "vault"},
+        {"Kind": "skeletonHeavy", "Col": 12, "Row": 1, "Arrive": 4},
+        {"Kind": "ghoul", "Col": 18, "Row": 8, "Stance": "Guard", "Alert": 2, "Group": "vault"},
+        {"Kind": "ghoul", "Col": 18, "Row": 10, "Stance": "Guard", "Alert": 2, "Group": "vault"},
+        {"Kind": "skeleton", "Col": 5, "Row": 17, "Arrive": 5},
+        {"Kind": "ghoul", "Col": 3, "Row": 17, "Arrive": 5},
+        {"Kind": "ghoul", "Col": 3, "Row": 17, "Arrive": 8},
+        {"Kind": "ghoul", "Col": 3, "Row": 17, "Arrive": 11},
+        {"Kind": "ghoul", "Col": 3, "Row": 17, "Arrive": 14},
         {"Kind": "skeleton", "Col": 11, "Row": 0, "Arrive": 5},
-        {"Kind": "skeletonArcher", "Col": 13, "Row": 0, "Arrive": 5},
-        {"Kind": "ghoul", "Col": 15, "Row": 0, "Arrive": 5},
-        {"Kind": "skeletonHeavy", "Col": 11, "Row": 0, "Arrive": 7},
-        {"Kind": "skeletonCaptain", "Col": 13, "Row": 0, "Arrive": 7},
-        {"Kind": "skeletonArcher", "Col": 15, "Row": 0, "Arrive": 7},
-        {"Kind": "ghoul", "Col": 3, "Row": 17, "Arrive": 9},
-        {"Kind": "skeletonHeavy", "Col": 5, "Row": 17, "Arrive": 9},
-        {"Kind": "gargoyle", "Col": 11, "Row": 0, "Arrive": 11},
-        {"Kind": "skeletonCaptain", "Col": 13, "Row": 0, "Arrive": 11},
-        {"Kind": "skeletonArcher", "Col": 15, "Row": 0, "Arrive": 11},
-        {"Kind": "deathKnight", "Col": 11, "Row": 0, "Arrive": 13},
-        {"Kind": "gargoyle", "Col": 13, "Row": 0, "Arrive": 13},
-        {"Kind": "ghoul", "Col": 4, "Row": 17, "Arrive": 15}
+        {"Kind": "skeleton", "Col": 11, "Row": 0, "Arrive": 7},
+        {"Kind": "skeleton", "Col": 11, "Row": 0, "Arrive": 9},
+        {"Kind": "skeleton", "Col": 11, "Row": 0, "Arrive": 11},
+        {"Kind": "skeleton", "Col": 11, "Row": 0, "Arrive": 13},
+        {"Kind": "skeletonCaptain", "Col": 12, "Row": 1, "Arrive": 7},
+        {"Kind": "gargoyle", "Col": 15, "Row": 0, "Arrive": 9},
+        {"Kind": "deathKnight", "Col": 13, "Row": 1, "Arrive": 10}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 4, "Row": 14},
@@ -1631,19 +1656,27 @@
         {"Kind": "archer", "Col": 4, "Row": 15}
       ],
       "Spots": [{"Col": 9, "Row": 7}, {"Col": 9, "Row": 8}],
-      "Hold": 18,
-      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 4}, {"Col": 1, "Row": 4}]}],
+      "Hold": 15,
+      "Triggers": [
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 1, "Row": 8}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 7}, {"Col": 16, "Row": 8}]}
+      ],
       "Doors": [],
-      "Reinforcements": [{"Trigger": "camp", "Pop": 2, "Silver": 0, "Hexes": [{"Col": 0, "Row": 4}, {"Col": 1, "Row": 4}]}]
+      "Reinforcements": [
+        {"Trigger": "camp", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 0, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 0, "Row": 7}, {"Col": 1, "Row": 7}]},
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 16, "Row": 7}, {"Col": 16, "Row": 8}, {"Col": 17, "Row": 7}, {"Col": 15, "Row": 7}, {"Col": 15, "Row": 8}, {"Col": 17, "Row": 8}]}
+      ],
+      "Demand": 3
     },
     {
       "Id": "s20",
+      "Units": [],
       "Pop": 20,
       "Silver": 4,
       "Reward": 120,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 6, "Gold": 40},
-      "Boss": {"Hp": 22, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4},
+      "Boss": {"Hp": 27, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Proxy", "Veil", "Shield"], "Perches": [{"Col": 15, "Row": 5}, {"Col": 20, "Row": 6}]},
       "Map": [
         ".............#........",
         ".............#.....T..",
@@ -1697,20 +1730,19 @@
         "......................"
       ],
       "Enemies": [
-        {"Kind": "skeleton", "Col": 3, "Row": 17},
-        {"Kind": "skeleton", "Col": 9, "Row": 17},
         {"Kind": "skeletonHeavy", "Col": 3, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "entry"},
         {"Kind": "skeletonHeavy", "Col": 9, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "entry"},
-        {"Kind": "gargoyle", "Col": 2, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "guard"},
-        {"Kind": "skeletonCaptain", "Col": 10, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "guard"},
-        {"Kind": "skeletonArcher", "Col": 6, "Row": 2, "Stance": "Hold"},
-        {"Kind": "deathKnight", "Col": 15, "Row": 6, "Stance": "Guard", "Alert": 5, "Group": "hall"},
-        {"Kind": "ghoul", "Col": 16, "Row": 10, "Stance": "Guard", "Alert": 5, "Group": "hall"},
+        {"Kind": "skeleton", "Col": 8, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "entry", "Horn": "guard"},
+        {"Kind": "vampire", "Col": 6, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "guard"},
+        {"Kind": "gargoyle", "Col": 5, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "guard"},
+        {"Kind": "deathKnight", "Col": 8, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "guard"},
+        {"Kind": "deathKnight", "Col": 15, "Row": 6, "Stance": "Guard", "Alert": 5, "Group": "court"},
+        {"Kind": "skeletonCaptain", "Col": 16, "Row": 9, "Stance": "Guard", "Alert": 5, "Group": "court", "Horn": "throne"},
+        {"Kind": "gargoyle", "Col": 20, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "throne"},
+        {"Kind": "ghoul", "Col": 20, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "throne"},
+        {"Kind": "skeletonArcher", "Col": 6, "Row": 1, "Stance": "Hold"},
         {"Kind": "skeletonArcher", "Col": 16, "Row": 2, "Stance": "Hold"},
-        {"Kind": "vampire", "Col": 20, "Row": 6, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "gargoyle", "Col": 20, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "lair"},
-        {"Kind": "skeletonCaptain", "Col": 20, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "ghoul", "Col": 3, "Row": 23, "Arrive": 9, "Every": 5}
+        {"Kind": "ghoul", "Col": 3, "Row": 23, "Arrive": 7, "Every": 4}
       ],
       "Sample": [
         {"Kind": "knight", "Col": 6, "Row": 20},
@@ -1718,29 +1750,30 @@
         {"Kind": "headsman", "Col": 7, "Row": 20},
         {"Kind": "crossbow", "Col": 8, "Row": 20},
         {"Kind": "doctor", "Col": 4, "Row": 20},
-        {"Kind": "pspear", "Col": 3, "Row": 20}
+        {"Kind": "sword", "Col": 3, "Row": 20}
       ],
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {
-          "Id": "camp",
-          "Kind": "Reach",
-          "Value": 0,
-          "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
-        },
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 14, "Row": 9}, {"Col": 15, "Row": 9}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 9}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 0, "Row": 9}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 11}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {
           "Trigger": "camp",
-          "Pop": 11,
+          "Pop": 5,
           "Silver": 0,
-          "Hexes": [{"Col": 6, "Row": 9}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 10}, {"Col": 5, "Row": 8}, {"Col": 5, "Row": 9}, {"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}]
+          "Hexes": [{"Col": 1, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 0, "Row": 8}, {"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 10}]
         },
-        {"Trigger": "camp2", "Pop": 10, "Silver": 0, "Hexes": [{"Col": 14, "Row": 9}, {"Col": 15, "Row": 9}, {"Col": 16, "Row": 9}, {"Col": 17, "Row": 9}, {"Col": 14, "Row": 10}, {"Col": 15, "Row": 10}, {"Col": 14, "Row": 8}, {"Col": 15, "Row": 8}]}
-      ]
+        {
+          "Trigger": "camp2",
+          "Pop": 5,
+          "Silver": 0,
+          "Hexes": [{"Col": 15, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 11}, {"Col": 16, "Row": 12}, {"Col": 14, "Row": 11}, {"Col": 14, "Row": 12}, {"Col": 17, "Row": 11}]
+        }
+      ],
+      "Demand": 3
     },
     {
       "Id": "intro",
@@ -1779,7 +1812,8 @@
       "Hold": 0,
       "Triggers": [],
       "Doors": [],
-      "Reinforcements": []
+      "Reinforcements": [],
+      "Demand": 0
     },
     {
       "Id": "trial",
@@ -1872,7 +1906,8 @@
             {"Col": 5, "Row": 6}
           ]
         }
-      ]
+      ],
+      "Demand": 0
     }
   ]
 }

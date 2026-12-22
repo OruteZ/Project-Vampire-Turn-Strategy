@@ -9,6 +9,7 @@ flat = o =>
 {
     if (o is string) return str(o);
     if (o is int i) return i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    if (o is bool b) return b ? "true" : "false";
     if (o.GetType().IsEnum) return str(o.ToString());
     if (o is System.Collections.IEnumerable en)
     {
@@ -20,7 +21,7 @@ flat = o =>
     foreach (var f in o.GetType().GetFields(flags))
     {
         var v = f.GetValue(o);
-        if (v == null || (o is VampireSpawn.Core.Placement && f.Name != "Col" && f.Name != "Row" && (v.Equals(0) || (v.GetType().IsEnum && (int)v == 0)))) continue;
+        if (v == null || v.Equals(false) || (o is VampireSpawn.Core.Boss && v is System.Array a && a.Length == 0) || (o is VampireSpawn.Core.Placement && f.Name != "Col" && f.Name != "Row" && (v.Equals(0) || (v.GetType().IsEnum && (int)v == 0)))) continue;
         fs.Add(str(f.Name) + ": " + flat(v));
     }
     return "{" + string.Join(", ", fs) + "}";
@@ -30,7 +31,7 @@ System.Func<object, string, bool, string> pretty = null;
 pretty = (o, ind, force) =>
 {
     var one = flat(o);
-    if (!force && ind.Length + one.Length <= 200 || o is string || o is int || o.GetType().IsEnum) return one;
+    if (!force && ind.Length + one.Length <= 200 || o is string || o is int || o is bool || o.GetType().IsEnum) return one;
     var inner = ind + "  ";
     if (o is System.Collections.IEnumerable en)
     {

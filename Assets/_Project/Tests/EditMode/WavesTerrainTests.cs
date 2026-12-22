@@ -48,25 +48,21 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void MillCampFitsBothReinforcementsWithoutLeavingTheTrigger()
+        public void AStageNeedsRoomForItsReinforcementsAndASampleThatSpendsItsPop()
         {
-            Shipped();
-            var stage = GameData.Stages.Single(s => s.Id == "s2");
-            var camp = stage.Reinforcements.Single(r => r.Trigger == "camp");
-            CollectionAssert.AreEquivalent(stage.Triggers.Single(t => t.Id == camp.Trigger).Hexes, camp.Hexes);
-            var b = new Battle(stage);
-            b.Start();
-            var scout = b.UnitAt(new Hex(1, 15));
-            Assert.IsTrue(b.Move(scout.Id, new Hex(0, 14)).Ok);
-            b.EndTurn();
-            Assert.IsTrue(b.Move(scout.Id, new Hex(0, 13)).Ok);
-            b.EndTurn();
-            Assert.IsTrue(b.Reinforcing);
-            Assert.AreSame(scout, b.UnitAt(new Hex(0, 13)));
-            Assert.AreEqual(3, camp.Hexes.Distinct().Count());
-            foreach (var h in camp.Hexes.Where(h => h != scout.Pos))
-                Assert.IsTrue(b.Place("pspear", h).Ok, h.ToString());
-            Assert.AreEqual(b.PopCap, b.Used(t => t.Pop));
+            string[] Problems(int cells, params Placement[] sample)
+            {
+                var camp = Enumerable.Range(0, cells).Select(c => new Hex(c, 0)).ToArray();
+                var stage = new Stage("room", new[] { "pspear" }, 2, 0, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(5, 1, 0, 1, 1),
+                    new[] { "....", "....", "dd.." }, new[] { new Placement(EnemyType.Vampire, 3, 1) }, sample,
+                    triggers: new[] { new Trigger("camp", TriggerKind.Reach, 0, camp) }, reinforcements: new[] { new Reinforcement("camp", 2, 0, camp) });
+                var d = GameData.Current;
+                return new DataSet(d.Rules, d.Types, d.Upgrades, d.Minions, new[] { stage }).Validate().Where(p => p.Contains("아군 증원 칸") || p.Contains("예시 편성 인구")).ToArray();
+            }
+            var full = new[] { new Placement("pspear", 0, 2), new Placement("pspear", 1, 2) };
+            Assert.IsEmpty(Problems(3, full));
+            Assert.AreEqual(1, Problems(2, full).Length, "the caller stands on one of the cells");
+            Assert.AreEqual(1, Problems(3, full[0]).Length, "the sample leaves pop unspent");
         }
 
         [TestCase(false)]
