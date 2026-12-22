@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using VampireSpawn.Core;
 
 namespace StagePlay
@@ -68,39 +70,32 @@ namespace StagePlay
                     return 0;
                 case "builds":
                     {
-                        // builds <stage> <n> [seed]: n random builds (a few unit kinds, random counts, at most one upgrade branch per kind), one lookahead-bot game each.
+                        // builds <stage,stage|all> <n> [seed]: n random builds a stage (a few unit kinds, random counts, at most one upgrade branch per kind), one lookahead-bot game each.
                         // stage, formation, upgrades, end, won, lost, turns, buries, mends, traps, ally attacks, drained, idle turns, first spawn turn (0 = none), lamps, mounds, player turns, flat turns, killer turns, longest flat run, win probability per player turn (empty without SP_CURVE), hexes stood on, enemies left untouched, enemies met, lit ally turns, ally turns
-                        var s = GameData.Stages.First(x => x.Id == a[1]);
                         var n = int.Parse(a[2]);
-                        var rng = new Random(a.Length > 3 ? int.Parse(a[3]) : 1);
+                        var seed = a.Length > 3 ? int.Parse(a[3]) : 1;
                         var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
-                        int.TryParse(s.Id.Substring(1), out var num);
-                        var curves = 0;
-                        for (var i = 0; i < n; i++)
+                        int.TryParse(Environment.GetEnvironmentVariable("SP_CURVE"), out var k);
+                        var games = Picked(a[1]).SelectMany(s => { var rng = new Random(seed); return Enumerable.Range(0, n).Select(i => (s, i, b: Build(s, rng))).ToList(); }).ToList();
+                        var done = Each(games, g => { var at = k > 0 ? new List<Battle>() : null; return (r: Mc.Play(g.s, g.b.up, g.b.f, g.i + 1, samples, null, at), at); });
+                        // SP_CURVE=k: for the first 6 won games a stage, win probability at the start of each player turn, from k more games played on from there (docs/dev/stage-metrics.md 3).
+                        var spots = done.Select((d, x) => (d, x)).Where(p => k > 0 && p.d.r.Won).GroupBy(p => games[p.x].s.Id).SelectMany(g => g.Take(6))
+                            .SelectMany(p => p.d.at.Select((from, t) => (p.x, from, t))).ToList();
+                        var odds = Each(spots, p => { var g = games[p.x]; return (p.x, won: Enumerable.Range(1, k).Count(j => Mc.Play(g.s, g.b.up, g.b.f, 1000 + g.i * 100 + p.t * 10 + j, samples, p.from).Won) / (double)k); }).ToLookup(o => o.x, o => o.won);
+                        for (var x = 0; x < games.Count; x++)
                         {
-                            string force = Environment.GetEnvironmentVariable("SP_FORCE"), ban = Environment.GetEnvironmentVariable("SP_BAN");
-                            var roster = GameData.Current.Roster(s, 0);
-                            var kinds = roster.Where(k => k != ban && k != force).OrderBy(_ => rng.Next()).Take(Math.Min(roster.Length, 2 + rng.Next(3))).ToList();
-                            if (!string.IsNullOrEmpty(force)) kinds.Insert(0, force);
-                            var spec = string.Join(" ", kinds.Select((k, j) => j == 0 || rng.Next(3) == 0 ? k + ":" + (j == 0 && !string.IsNullOrEmpty(force) ? 2 : 1 + rng.Next(3)) : k + ":*"));
-                            if (!spec.Contains("*")) spec += " " + roster[rng.Next(Math.Min(2, roster.Length))] + ":*";
-                            var f = Comp(s, spec);
-                            var up = f.Select(p => p.Kind).Distinct().Where(k => GameData.Type(k).UnlockAt < num && rng.Next(2) == 0)
-                                .Select(k => { var br = GameData.Branches(k); return br.Length == 0 ? null : br[rng.Next(br.Length)].Id; }).Where(x => x != null).ToArray();
-                            var r = Mc.Play(s, up, f, i + 1, samples);
-                            int Count(string c) => r.Log.Count(l => l.StartsWith(c + " "));
+                            var (s, _, (f, up)) = games[x];
+                            var r = done[x].r;
+                            int Count(string c) => r.Log.Count(l => l.Op == c);
                             // Decision weight (docs/dev/stage-metrics.md 2): a turn is flat when half the sampled turns score within Near of the best one, a killer turn when at most 5% do.
                             var flat = r.Spread.Select(sc => sc[sc.Length / 2] >= sc[sc.Length - 1] - Mc.Near).ToList();
-                            var killer = r.Spread.Count(sc => sc.Count(x => x >= sc[sc.Length - 1] - Mc.Near) * 20 <= sc.Length);
+                            var killer = r.Spread.Count(sc => sc.Count(v => v >= sc[sc.Length - 1] - Mc.Near) * 20 <= sc.Length);
                             int run = 0, longest = 0;
                             foreach (var fl in flat) { run = fl ? run + 1 : 0; longest = Math.Max(longest, run); }
-                            // SP_CURVE=k: for the first 6 won games, win probability at the start of each player turn, from k more games played on from there (docs/dev/stage-metrics.md 3).
-                            var curve = !r.Won || curves >= 6 || !int.TryParse(Environment.GetEnvironmentVariable("SP_CURVE"), out var k) ? "" : string.Join(",", r.Marks.Select((m, t) =>
-                                (Enumerable.Range(1, k).Count(j => Mc.Play(s, up, f, 1000 + i * 100 + t * 10 + j, samples, 0, r.Log.Take(m).ToList()).Won) / (double)k).ToString("0.00")));
-                            if (curve != "") curves++;
+                            var curve = string.Join(",", odds[x].Select(o => o.ToString("0.00")));
                             // Hexes an ally stood on: where it was placed and every move's end (stage-metrics.md 2, row 8).
-                            var stood = f.Select(p => $"{p.Col},{p.Row}").Concat(r.Log.Where(l => l.StartsWith("m ") || l.StartsWith("p ")).Select(l => l.Split(' ')[2])).Distinct();
-                            Console.WriteLine($"{s.Id}\t{string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count()))}\t{string.Join(",", up)}\t{(r.End?.ToString() ?? "cap")}\t{(r.Won ? 1 : 0)}\t{r.Lost}\t{r.Turns}\t{Count("b")}\t{Count("h")}\t{Count("t")}\t{Count("x")}\t{r.Drained}	{r.Idle}	{r.FirstSpawn}	{Count("l")}	{Count("g")}	{flat.Count}	{flat.Count(x => x)}	{killer}	{longest}\t{curve}\t{string.Join(" ", stood)}\t{r.Untouched}\t{r.Seen}\t{r.LitTurns}\t{r.AllyTurns}");
+                            var stood = f.Select(p => $"{p.Col},{p.Row}").Concat(r.Log.Where(l => l.Op == "m" || l.Op == "p").Select(l => l.At.ToString())).Distinct();
+                            Console.WriteLine($"{s.Id}\t{Team(f)}\t{string.Join(",", up)}\t{(r.End?.ToString() ?? "cap")}\t{(r.Won ? 1 : 0)}\t{r.Lost}\t{r.Turns}\t{Count("b")}\t{Count("h")}\t{Count("t")}\t{Count("x")}\t{r.Drained}\t{r.Idle}\t{r.FirstSpawn}\t{Count("l")}\t{Count("g")}\t{flat.Count}\t{flat.Count(v => v)}\t{killer}\t{longest}\t{curve}\t{string.Join(" ", stood)}\t{r.Untouched}\t{r.Seen}\t{r.LitTurns}\t{r.AllyTurns}");
                         }
                         return 0;
                     }
@@ -110,12 +105,12 @@ namespace StagePlay
                         var up = a.Length > 3 && a[3].Length > 0 ? a[3].Split(',') : null;
                         int seeds = int.Parse(Environment.GetEnvironmentVariable("SP_SEEDS") ?? "8"), samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
                         var save = Environment.GetEnvironmentVariable("SP_SAVE");
-                        foreach (var s in GameData.Stages.Where(s => a[1] == "all" ? s.Id != "demo" : a[1].Split(',').Contains(s.Id)))
+                        foreach (var s in Picked(a[1]))
                         {
                             var f = FormationFor(s, a.Length > 2 ? a[2] : null);
-                            var rs = Enumerable.Range(1, seeds).Select(seed => Mc.Play(s, up, f, seed, samples)).ToList();
+                            var rs = Each(Enumerable.Range(1, seeds).ToList(), seed => Mc.Play(s, up, f, seed, samples)).ToList();
                             var wins = rs.Where(r => r.Won).ToList();
-                            Console.WriteLine($"{s.Id}	{(f == null ? "sample" : string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count())))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
+                            Console.WriteLine($"{s.Id}	{(f == null ? "sample" : Team(f))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
                             Console.Error.WriteLine($"{s.Id}	" + string.Join(" ", rs.Select(r => $"{r.End?.ToString() ?? "cap"}:t{r.Turns}:lost{r.Lost}:bite{r.Drained}")));
                             if (save != null)
                             {
@@ -140,6 +135,35 @@ namespace StagePlay
                     }
             }
             return 1;
+        }
+
+        static List<Stage> Picked(string ids) => ids == "all" ? GameData.Current.CampaignStages.ToList() : ids.Split(',').Select(id => GameData.Stages.First(s => s.Id == id)).ToList();
+
+        static string Team(Placement[] f) => string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count()));
+
+        // Runs every item over all cores (SP_CORES for fewer), results in the items' order.
+        static TOut[] Each<TIn, TOut>(IReadOnlyList<TIn> items, Func<TIn, TOut> run)
+        {
+            var done = new TOut[items.Count];
+            var cores = int.TryParse(Environment.GetEnvironmentVariable("SP_CORES"), out var c) ? c : Environment.ProcessorCount;
+            // One by one, not in ranges: a long stage takes ten times a short one.
+            Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, items.Count), EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = cores }, i => done[i] = run(items[i]));
+            return done;
+        }
+
+        // Two to four kinds in random numbers, and for half of them one upgrade.
+        static (Placement[] f, string[] up) Build(Stage s, Random rng)
+        {
+            string force = Environment.GetEnvironmentVariable("SP_FORCE"), ban = Environment.GetEnvironmentVariable("SP_BAN");
+            var roster = GameData.Current.Roster(s, 0);
+            var kinds = roster.Where(k => k != ban && k != force).OrderBy(_ => rng.Next()).Take(Math.Min(roster.Length, 2 + rng.Next(3))).ToList();
+            if (!string.IsNullOrEmpty(force)) kinds.Insert(0, force);
+            var spec = string.Join(" ", kinds.Select((k, j) => j == 0 || rng.Next(3) == 0 ? k + ":" + (j == 0 && !string.IsNullOrEmpty(force) ? 2 : 1 + rng.Next(3)) : k + ":*"));
+            if (!spec.Contains("*")) spec += " " + roster[rng.Next(Math.Min(2, roster.Length))] + ":*";
+            var f = Comp(s, spec);
+            var up = f.Select(p => p.Kind).Distinct().Where(k => GameData.Type(k).UnlockAt < GameData.Current.Number(s) && rng.Next(2) == 0)
+                .Select(k => { var br = GameData.Branches(k); return br.Length == 0 ? null : br[rng.Next(br.Length)].Id; }).Where(x => x != null).ToArray();
+            return (f, up);
         }
 
         // "knight:2 archer:1 pspear:* parcher:*": fixed counts first, then the starred kinds in turn until the population cap.

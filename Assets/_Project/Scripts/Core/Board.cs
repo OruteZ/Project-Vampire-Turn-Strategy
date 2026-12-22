@@ -25,6 +25,13 @@ namespace VampireSpawn.Core
                     terrain[c, r] = Parse(map[r][c]);
         }
 
+        internal Board(Board o)
+        {
+            Cols = o.Cols; Rows = o.Rows;
+            terrain = (Terrain[,])o.terrain.Clone();
+            foreach (var l in o.lamps) lamps[l.Key] = l.Value;
+        }
+
         static Terrain Parse(char ch) => ch switch
         {
             '.' => Terrain.Plain,
@@ -81,8 +88,11 @@ namespace VampireSpawn.Core
         {
             if (!InBounds(h)) return false;
             if (At(h) == Terrain.Sun || At(h) == Terrain.Torch) return true;
-            foreach (var n in Neighbors(h))
-                if (At(n) == Terrain.Torch) return true;
+            foreach (var (dc, dr) in Hex.Around(h.Col))
+            {
+                var n = new Hex(h.Col + dc, h.Row + dr);
+                if (InRectangle(n) && At(n) == Terrain.Torch) return true;
+            }
             foreach (var l in lamps)
                 if (Hex.Distance(l.Key, h) <= l.Value) return true;
             return false;
@@ -128,61 +138,88 @@ namespace VampireSpawn.Core
 
         public int Cost(Hex h) => At(h) == Terrain.Rough ? 2 : 1;
 
-        public List<(Hex hex, int steps)> Reachable(Hex from, int mov, Side side, Func<Hex, Occupant> occupant, bool freeStep = true) =>
-            Flood(new[] { from }, mov, side, occupant, false, null, freeStep)
-                .Where(r => r.hex == from || occupant(r.hex) == Occupant.Empty).ToList();
+        public List<(Hex hex, int steps)> Reachable(Hex from, int mov, Side side, Func<Hex, Occupant> occupant, bool freeStep = true)
+        {
+            var order = new List<(Hex hex, int steps)>();
+            Flood(new[] { from }, mov, side, occupant, false, order, null, freeStep);
+            order.RemoveAll(r => r.hex != from && occupant(r.hex) != Occupant.Empty);
+            return order;
+        }
 
         // An unreachable goal returns just the goal.
         public List<Hex> PathTo(Hex from, Hex to, Side side, Func<Hex, Occupant> occupant)
         {
-            var prev = new Dictionary<Hex, Hex>();
-            foreach (var (h, _) in Flood(new[] { from }, int.MaxValue, side, occupant, false, prev))
-                if (h == to) break;
-            if (!prev.ContainsKey(to)) return new List<Hex> { to };
+            var prev = new int[Cols * Rows];
+            var dist = Flood(new[] { from }, int.MaxValue, side, occupant, false, null, prev, true, to);
+            if (!InRectangle(to) || dist[Index(to)] == Far) return new List<Hex> { to };
             var path = new List<Hex>();
-            for (var k = to; k != from; k = prev[k]) path.Insert(0, k);
+            for (var k = Index(to); k != Index(from); k = prev[k]) path.Add(new Hex(k % Cols, k / Cols));
+            path.Reverse();
             return path;
         }
 
         // Cost of walking from each hex to the nearest source.
-        public Dictionary<Hex, int> DistField(IEnumerable<Hex> sources, Side side, Func<Hex, Occupant> occupant) =>
-            Flood(sources, int.MaxValue, side, occupant, true, null).ToDictionary(r => r.hex, r => r.steps);
+        public Dictionary<Hex, int> DistField(IEnumerable<Hex> sources, Side side, Func<Hex, Occupant> occupant)
+        {
+            var order = new List<(Hex hex, int steps)>();
+            Flood(sources, int.MaxValue, side, occupant, true, order, null);
+            return order.ToDictionary(r => r.hex, r => r.steps);
+        }
+
+        // The same by Index(hex), Far where no source can be reached.
+        internal int[] DistGrid(IEnumerable<Hex> sources, Side side, Func<Hex, Occupant> occupant) => Flood(sources, int.MaxValue, side, occupant, true, null, null);
+
+        internal const int Far = int.MaxValue;
+        internal int Index(Hex h) => h.Row * Cols + h.Col;
 
         // Costs are 1 or 2, so FIFO buckets by cost (Dial) keep the old BFS tie order when there is no rough ground.
-        IEnumerable<(Hex hex, int steps)> Flood(IEnumerable<Hex> starts, int limit, Side side, Func<Hex, Occupant> occupant, bool toStarts, Dictionary<Hex, Hex> prev, bool freeStep = true)
+        // Three buckets are enough, and a hex enters a bucket at most once.
+        int[] Flood(IEnumerable<Hex> starts, int limit, Side side, Func<Hex, Occupant> occupant, bool toStarts, List<(Hex hex, int steps)> order, int[] prev, bool freeStep = true, Hex? stop = null)
         {
-            var dist = new Dictionary<Hex, int>();
-            var buckets = new List<Queue<Hex>>();
-            void Push(Hex h, int d)
-            {
-                while (buckets.Count <= d) buckets.Add(new Queue<Hex>());
-                buckets[d].Enqueue(h);
-            }
+            var size = Cols * Rows;
+            var dist = new int[size];
+            Array.Fill(dist, Far);
+            var closed = new sbyte[size]; // 0 not asked yet, 1 blocked, -1 free
+            var buckets = new int[size * 3];
+            var count = new int[3];
             foreach (var s in starts)
             {
-                if (dist.ContainsKey(s)) continue;
-                dist[s] = 0;
-                if (prev != null) prev[s] = s;
-                Push(s, 0);
+                var i = Index(s);
+                if (dist[i] == 0) continue;
+                dist[i] = 0;
+                if (prev != null) prev[i] = i;
+                buckets[count[0]++] = i;
             }
-            for (var d = 0; d < buckets.Count; d++)
-                while (buckets[d].Count > 0)
+            var goal = stop is Hex g && InRectangle(g) ? Index(g) : -1;
+            for (var d = 0; count[0] + count[1] + count[2] > 0; d++)
+            {
+                var b = d % 3;
+                for (var q = 0; q < count[b]; q++)
                 {
-                    var h = buckets[d].Dequeue();
-                    if (dist[h] != d) continue;
-                    yield return (h, d);
-                    foreach (var n in Neighbors(h))
+                    var i = buckets[b * size + q];
+                    if (dist[i] != d) continue;
+                    var h = new Hex(i % Cols, i / Cols);
+                    order?.Add((h, d));
+                    if (i == goal) return dist;
+                    foreach (var (dc, dr) in Hex.Around(h.Col))
                     {
-                        if (Blocked(n, side, occupant)) continue;
+                        var n = new Hex(h.Col + dc, h.Row + dr);
+                        if (!InRectangle(n)) continue;
+                        var j = Index(n);
+                        if (closed[j] == 0) closed[j] = (sbyte)(Blocked(n, side, occupant) ? 1 : -1);
+                        if (closed[j] == 1) continue;
                         var nd = d + Cost(toStarts ? h : n);
                         // Most units move 1, so the first step is always allowed or rough ground would wall them in (hex-grid.md 1).
                         if (freeStep && d == 0 && nd > limit && limit > 0) nd = limit;
-                        if (nd > limit || (dist.TryGetValue(n, out var old) && old <= nd)) continue;
-                        dist[n] = nd;
-                        if (prev != null) prev[n] = h;
-                        Push(n, nd);
+                        if (nd > limit || dist[j] <= nd) continue;
+                        dist[j] = nd;
+                        if (prev != null) prev[j] = i;
+                        buckets[nd % 3 * size + count[nd % 3]++] = j;
                     }
                 }
+                count[b] = 0;
+            }
+            return dist;
         }
     }
 }

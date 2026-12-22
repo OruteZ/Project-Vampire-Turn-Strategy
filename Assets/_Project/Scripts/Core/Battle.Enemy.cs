@@ -268,12 +268,13 @@ namespace VampireSpawn.Core
                     if (!Board.Blocked(n, Side.Enemy, OccupantAt) && UnitAt(n) == null) goals.Add(n);
             if (Stage.Goal == Goal.Defense)
                 goals.AddRange(Stage.Spots.Where(h => !Board.Blocked(h, Side.Enemy, OccupantAt) && UnitAt(h) == null));
-            var field = Board.DistField(goals, Side.Enemy, OccupantAt);
-            var bestDist = field.TryGetValue(e.Pos, out var here) ? here : 1_000_000_000;
+            var field = Board.DistGrid(goals, Side.Enemy, OccupantAt);
+            var bestDist = field[Board.Index(e.Pos)];
             var bestSteps = 0;
             foreach (var (h, steps) in reach)
             {
-                if (!field.TryGetValue(h, out var d)) continue;
+                var d = field[Board.Index(h)];
+                if (d == Board.Far) continue;
                 if (d < bestDist || (d == bestDist && steps < bestSteps)) { bestDist = d; bestSteps = steps; best = h; }
             }
             return best ?? e.Pos;
