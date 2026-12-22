@@ -88,6 +88,7 @@
 - 함정: 데이터를 처음 한 번 읽어 두는 static readonly 를 만들지 않는다. 데이터는 `GameData.Use` 로 바뀐다.
 - 함정: 빠른 저장(#177, `Core/BattleSave.cs`)은 생성자 입력 + 성공한 명령 줄을 새 `Battle` 에 다시 돌린다. 새 공개 명령(`public CommandResult`)은 성공 return 을 `Kept(...)` 로 하고 되살리기 표에 넣는다(`QuickSaveTests` 가 잡는다). Core 에 난수·시간을 넣으면 되살린 판이 달라져 빠른 저장이 깨진다.
 - 함정: `Battle`·`Unit`·`Board` 에 전투 중 바뀌는 필드를 더하면 봇용 복제 `Battle.Fork`(`Core/BattleSave.cs`)에도 옮긴다. `QuickSaveTests` 와 봇의 재생 대조가 잡는다 (#208)
+- 함정: 봇용 복제본(`quiet`)은 맞은 문장과 적이 걸은 길을 만들지 않는다(`Strike`, `Hurt`, `Walk`). 맞거나 걸을 때 상태를 바꾸는 규칙은 `if (!quiet)` 밖에 둔다. 규칙을 고친 뒤 `sp lab all 6 9` 가 끝까지 돌면 봇의 재생 대조를 지난 것이다 (#208)
 - 함정: `Rules`, `Role`, `Side` 는 Core 타입 이름이다. Game 쪽에 같은 이름의 메서드를 만들면 CS0119 가 난다.
 - 함정: 에디터가 뒤에 있을 때 `wasPressedThisFrame` 은 에디터 입력 갱신에 속할 수 있어 놓친다. `BoardInput` 은 `isPressed` 의 바뀜으로 누름·뗌을 잡는다.
 - 함정: `VampireSpawn.Core` 는 `noEngineReferences` 다. 규칙 코드에 `UnityEngine` 을 쓰면 컴파일이 깨진다. 화면에 필요한 것은 `Game` 쪽에 둔다.
