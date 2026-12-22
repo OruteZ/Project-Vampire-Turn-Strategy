@@ -730,16 +730,16 @@ namespace VampireSpawn.Core
         {
             var path = RollPath(by.Pos, from);
             Emit(BattleEvent.Rolled(from, path));
-            foreach (var h in path) Crush(by, UnitAt(h), BoulderDamage);
+            // Taken before the first blow: a boss it drives off may land further down the path.
+            foreach (var u in path.Select(UnitAt).Where(u => u != null).ToList()) Crush(by, u, BoulderDamage);
         }
 
         void Burst(Unit by, Hex at)
         {
-            foreach (var n in Board.Neighbors(at))
-            {
+            var around = Board.Neighbors(at).ToList();
+            foreach (var u in around.Select(UnitAt).Where(u => u != null).ToList()) Crush(by, u, KegDamage);
+            foreach (var n in around)
                 if (Board.At(n) == Terrain.Keg) { Board.Open(n); Emit(BattleEvent.PropUsed(by.Id, n, (int)Terrain.Keg)); Burst(by, n); }
-                Crush(by, UnitAt(n), KegDamage);
-            }
         }
 
         void Crush(Unit by, Unit t, int damage)
@@ -814,6 +814,15 @@ namespace VampireSpawn.Core
         {
             var tags = new List<Message>();
             return (Damage(att, def, tags), tags);
+        }
+
+        // The blow as it lands once att has walked to from (docs/ui/battle-hud.md 3-4 5).
+        public (int damage, List<Message> tags) DamageParts(Unit att, Unit def, Hex from)
+        {
+            var (pos, dist) = (att.Pos, att.MovedDist);
+            if (from != pos) { att.MovedDist += Reach(att)[from]; att.Pos = from; }
+            try { return DamageParts(att, def); }
+            finally { (att.Pos, att.MovedDist) = (pos, dist); }
         }
 
         // tags null: the number alone.

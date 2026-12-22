@@ -71,6 +71,52 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(b.Units.Count(), b.Units.Select(u => u.Pos).Distinct().Count());
         }
 
+        [TestCase(Gimmick.Veil, 7)]
+        [TestCase(Gimmick.Graves, 6)]
+        public void ThePreviewOfAWalkUpBlowIsTheBlowThatLands(Gimmick gimmick, int row)
+        {
+            var b = Awake(Boss(60, Bars(gimmick), graves: At(4, 5)), new[] { P("sword", 4, row) });
+            var (s, u, v) = (new BattleSession(b), On(b, 4, row), b.Vampire);
+            s.Click(u.Pos);
+            var shown = b.DamageParts(u, v, s.Approach(u, v).Value).damage;
+            Assert.AreEqual((new Hex(4, row), 0), (u.Pos, u.MovedDist), "looking moves nobody");
+            Assert.IsTrue(s.Order(v.Pos).Ok);
+            Assert.AreEqual((5, 5), (shown, 60 - v.Hp));
+        }
+
+        [TestCase("....O....", 6, 2, 4)]
+        [TestCase("....P....", 8, 6, 3)]
+        public void APropHitsABossItDrivesOffOnlyOnce(string prop, int from, int perch, int hp)
+        {
+            var map = Enumerable.Repeat(".........", 11).ToArray();
+            map[5] = prop;
+            var b = Awake(Boss(hp, Bars(Gimmick.Bats, Gimmick.Bats), At(4, perch)), new[] { P(from == 8 ? "archer" : "knight", 4, from) }, map: map);
+            Assert.IsTrue(b.Use(On(b, 4, from).Id, new Hex(4, 5)).Ok);
+            Assert.AreEqual((new Hex(4, perch), hp, 1), (b.Vampire.Pos, b.Vampire.Hp, b.BarsLeft));
+        }
+
+        [Test]
+        public void ABossDrivenOffByAPikeDoesNotStrikeFromWhereItLands()
+        {
+            var b = Awake(Boss(1, Bars(Gimmick.Bats, Gimmick.Bats), At(8, 1), mov: 3), new[] { P("pspear", 4, 9), P("knight", 8, 0) }, upgrades: new[] { "pspear_pike" });
+            var knight = On(b, 8, 0);
+            var hp = knight.Hp;
+            for (var i = 0; i < 4 && b.BarsLeft == 2; i++) { hp = knight.Hp; b.EndTurn(); }
+            Assert.AreEqual((1, hp), (b.BarsLeft, knight.Hp));
+        }
+
+        [Test]
+        public void AFoeOnAPedestalDoesNotTakeTheBlowForTheBoss()
+        {
+            var map = Enumerable.Repeat(".........", 11).ToArray();
+            map[2] = "...._....";
+            var b = new Battle(new Stage("demo", new[] { "knight" }, 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), Boss(30, Bars(Gimmick.Proxy)), map,
+                new[] { P(EnemyType.Vampire, 4, 4), new Placement("skeletonArcher", 4, 2, stance: Stance.Hold) }, new Placement[0]), null, new[] { P("knight", 4, 5) });
+            b.Start();
+            Assert.IsTrue(b.Perched(On(b, 4, 2)));
+            Assert.AreEqual(b.Vampire, b.Struck(b.Vampire));
+        }
+
         [Test]
         public void SplashFallsAroundTheHexTheBossWasHitOn()
         {

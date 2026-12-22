@@ -398,7 +398,7 @@ namespace VampireSpawn.Core
         internal Trap TrapOnPath(Unit e, Hex to) => traps.Count == 0 ? null :
             Board.PathTo(e.Pos, to, e.Side, Occupants()).Where(h => h != e.Pos && UnitAt(h) == null).Select(TrapAt).FirstOrDefault(t => t != null);
 
-        // True when a trap on the way stopped it (it then does not attack this phase).
+        // True when a trap on the way stopped it or it lost a bar (it then does not attack this phase).
         bool MoveEnemy(Unit e, Hex to)
         {
             var trap = TrapOnPath(e, to);
@@ -413,7 +413,7 @@ namespace VampireSpawn.Core
                 Say(new Message("log.pike", pike.Name, e.Name), "h");
                 if (e.Hp <= 0) Kill(e, pike, DeathCause.Blow);
             }
-            return trap != null;
+            return trap != null || e.Bar != bar;
         }
     }
 }

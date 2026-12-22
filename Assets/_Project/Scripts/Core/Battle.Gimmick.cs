@@ -23,7 +23,7 @@ namespace VampireSpawn.Core
 
         // Who an attack on def lands on: def, or the minion that takes it in the boss's place.
         public Unit Struck(Unit def) => def.Role != Role.Vampire || Gimmick != Gimmick.Proxy ? def
-            : units.Where(u => u.Role == Role.Minion && Hex.Distance(u.Pos, def.Pos) <= ProxyReach).OrderBy(u => Hex.Distance(u.Pos, def.Pos)).FirstOrDefault() ?? def;
+            : units.Where(u => u.Role == Role.Minion && !Perched(u) && Hex.Distance(u.Pos, def.Pos) <= ProxyReach).OrderBy(u => Hex.Distance(u.Pos, def.Pos)).FirstOrDefault() ?? def;
 
         // The ally the boss trades places with once an attack hits it; null when it will not.
         public Unit DancePartner => Vampire is Unit v && Gimmick == Gimmick.Dance && !v.Asleep && !v.Danced

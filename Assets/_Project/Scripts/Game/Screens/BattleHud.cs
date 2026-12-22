@@ -842,11 +842,12 @@ namespace VampireSpawn.Game.Screens
             var atk = new HashSet<Hex>(s.Overlay().Where(m => m.Mark == Mark.Atk).Select(m => m.Hex));
             var aimed = sel != null && st.Hover != null && atk.Contains(st.Hover.Pos);
             var struck = aimed ? b.Struck(st.Hover) : null;
-            var cut = aimed ? b.DamageParts(sel, st.Hover).tags.FirstOrDefault(t => GimmickTags.Contains(t.Key)) : default;
+            var (blow, tags) = aimed ? b.DamageParts(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : default;
+            var cut = aimed ? tags.FirstOrDefault(t => GimmickTags.Contains(t.Key)) : default;
             var splash = aimed ? b.Splashed(sel, st.Hover).ToList() : null;
             foreach (var u in b.Units)
             {
-                var dmg = u == struck ? b.Damage(sel, st.Hover) : splash != null && splash.Contains(u) ? 1 : 0;
+                var dmg = u == struck ? blow : splash != null && splash.Contains(u) ? 1 : 0;
                 var ready = b.Phase == Phase.Player && !st.EnemyPlaying && !u.Acted &&
                     (u.Role == Role.Ally || u.Role == Role.Escort && !u.Auto && u.MovLeft > 0);
                 Head(headLayer, b, u, st, u == sel, dmg, ready, u == struck ? cut : default);
