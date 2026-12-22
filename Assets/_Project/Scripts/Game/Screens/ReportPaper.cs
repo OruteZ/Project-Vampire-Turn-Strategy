@@ -8,94 +8,54 @@ using static VampireSpawn.Game.Screens.ToolkitKit;
 
 namespace VampireSpawn.Game.Screens
 {
-    // battle-hud.md 5-2..5-5 (#207): the expedition report on parchment. Everything hangs on Pose(t), seconds since the result, so the skip is only a late pose.
+    // battle-hud.md 5-4, 5-6 (#207): what is written on the report. The verdict and the name are there from the start; the rest a win writes line by line.
     // Places are in Battle.uss (.report, .rp-*); font sizes are here because the language scales them (localization.md 19).
     public sealed class ReportPaper
     {
-        public static readonly Color Ink = Ui.Rgb(0x2e231b), Faint = Ui.Rgb(0x5b4836), Blood = Ui.Rgb(0x8e1f2c), Gold = Ui.Rgb(0x7d5212);
+        public static readonly Color Ink = Ui.Rgb(0x2e231b), Faint = Ui.Rgb(0x4a3828), Blood = Ui.Rgb(0x8e1f2c), Gold = Ui.Rgb(0x6a410a), Doom = Ui.Rgb(0x7a1522);
 
-        const float WipeW = 480f, RowsAt = 2.2f, RowGap = 0.45f;
-        public const float ActsAt = RowsAt + 3 * RowGap + 0.3f;
+        const float WipeW = 480f;
+        public const float RowsAt = 2.55f, RowGap = 0.38f;
 
-        readonly List<(float At, float Dur, Action<float> Set)> tracks = new List<(float, float, Action<float>)>();
-        readonly List<(float At, Action Play)> sounds = new List<(float, Action)>();
+        readonly StageEnding ending;
         readonly ArtCatalog art;
         readonly float scale;
-        float end, heard;
-
         readonly Action<VisualElement, string, long> tip;
         readonly VisualElement root;
 
-        // next: the stage this win opened, or null.
-        public ReportPaper(VisualElement stage, ArtCatalog art, Action<VisualElement, string, long> tip, OverInfo o, Stage next)
+        // next: the stage after this one, or null; first: this win opened it.
+        public ReportPaper(StageEnding ending, VisualElement root, ArtCatalog art, Action<VisualElement, string, long> tip, OverInfo o, bool first, Stage next)
         {
+            this.ending = ending;
+            this.root = root;
             this.art = art;
             this.tip = tip;
             scale = float.TryParse(Loc.T("font.handScale"), NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) ? percent / 100f : 1f;
-            root = E(stage, "report hand " + (o.Won ? "win" : "lose"), true);
 
-            Head(o);
-            var ok = o.Won && o.BonusOk;
-            Row(0, Kit.Icon.Boss, Blood, "battle.objective", Loc.Text(o.Stage.Objective), o.Won);
-            Row(1, Kit.Icon.Star, Ink, "battle.bonus", Loc.Text(o.Stage.Bonus.Text), ok);
+            Head(o, first && next == null);
+            if (!o.Won) return;
+            Row(0, Kit.Icon.Boss, Blood, "battle.objective", Loc.Text(o.Stage.Objective), true);
+            Row(1, Kit.Icon.Star, Ink, "battle.bonus", Loc.Text(o.Stage.Bonus.Text), o.BonusOk);
             Row(2, Kit.Icon.Skulls, Ink, "skeleton.name", o.Kills, Ink);
             var executed = o.Stats.Executed;
             Row(3, Kit.Icon.Dead, executed > 0 ? Blood : Ink, "over.execs", executed, executed > 0 ? Blood : Faint);
-
-            if (o.Won && o.Camp)
+            if (o.Camp)
             {
                 tip(Pay(o.Result.ClearGold + o.Result.BonusGold), Loc.T(o.Result.FirstClear ? "over.firstClear" : "over.replayClear") + "\n"
-                    + Loc.T("over.bonus", Loc.Text(o.Stage.Bonus.Text)) + " · " + Loc.T(ok ? "over.done" : "over.failed"), 300);
-                if (next != null) Opened(next);
+                    + Loc.T("over.bonus", Loc.Text(o.Stage.Bonus.Text)) + " · " + Loc.T(o.BonusOk ? "over.done" : "over.failed"), 300);
+                if (first && next != null) Opened(next);
             }
-            if (o.Won) Signature();
-            E(root, "rp-wear");
-            var seal = Seal(o.Won ? 4.95f : 4.05f);
-
-            var drop = 0f;
-            Track(1.25f, 0.4f, k =>
-            {
-                k = 1f - Mathf.Pow(1f - k, 3f);
-                drop = 80f * (1f - k);
-                root.style.opacity = k;
-                root.style.rotate = new Rotate(Mathf.Lerp(-4f, -0.8f, k));
-            });
-            Track(seal, 0.28f, k =>
-            {
-                var hit = (1f - k) * Mathf.Sin(k * Mathf.PI * 4f);
-                root.style.translate = new Translate(-9f * hit, drop + 5f * hit);
-            });
-        }
-
-        public void Track(float at, float dur, Action<float> set)
-        {
-            tracks.Add((at, dur, set));
-            end = Mathf.Max(end, at + dur);
-        }
-
-        // Draws the moment t and plays what t has just passed; false once nothing moves any more.
-        public bool Play(float t)
-        {
-            Pose(t);
-            foreach (var s in sounds) if (s.At > heard && s.At <= t) s.Play();
-            heard = t;
-            return t < end;
-        }
-
-        public void Finish() => Pose(end);
-
-        void Pose(float t)
-        {
-            foreach (var x in tracks) x.Set(Mathf.Clamp01((t - x.At) / x.Dur));
+            Signature();
+            Seal(ending.ActsAt + 1.1f);
         }
 
         // ---------- pieces ----------
 
         // Text is written from the left: a clip box that widens over content that never moves.
-        VisualElement Wipe(VisualElement parent, string classes, float at, float dur)
+        VisualElement Wipe(VisualElement parent, float at, float dur)
         {
-            var clip = E(parent, "rp-wipe " + classes);
-            Track(at, dur, k => clip.style.width = WipeW * k);
+            var clip = E(parent, "rp-wipe");
+            ending.Track(at, dur, k => clip.style.width = WipeW * k);
             return clip;
         }
 
@@ -108,26 +68,27 @@ namespace VampireSpawn.Game.Screens
 
         static void Fade(VisualElement e, float k) => e.style.opacity = k;
 
-        void Head(OverInfo o)
+        void Head(OverInfo o, bool last)
         {
-            var name = Wipe(root, "rp-name", 1.65f, 0.3f);
+            var verdict = Write(root, Loc.T(o.Won ? "over.won" : "over.lost"), "rp-mid rp-verdict", 156f, o.Won ? Gold : Doom);
+            if (last) tip(verdict, Loc.T("over.campaignDone"), 300);
             var number = o.Camp ? Array.IndexOf(Campaign.Stages, o.Stage) + 1 : 0;
             if (number > 0)
             {
-                var ring = E(name, "rp-ring");
+                var ring = E(root, "rp-ring");
                 ring.generateVisualContent += c => Ring(c.painter2D, c.visualElement.contentRect);
                 Write(ring, number.ToString(), "fill rp-mid", 35f, Ink, true);
             }
-            Write(name, Loc.Text(o.Stage.Title), number > 0 ? "rp-title" : "rp-title alone", 58f, Ink);
-            Write(Wipe(root, "rp-line", 1.8f, 0.35f), Loc.Text(o.Line), "rp-line-text", 34f, Faint);
-            E(Wipe(root, "rp-rule", 1.95f, 0.3f), "rp-rule-ink").generateVisualContent += c => Rule(c.painter2D);
+            Write(root, Loc.Text(o.Stage.Title), number > 0 ? "rp-title" : "rp-title alone", 58f, Ink);
+            Write(root, Loc.Text(o.Line), "rp-line", 34f, Faint);
+            E(root, "rp-rule").generateVisualContent += c => Rule(c.painter2D);
         }
 
         VisualElement RowBox(int i, string icon, Color iconColor, string name, string text)
         {
             var row = E(root, "rp-row r" + i);
             var at = RowsAt + RowGap * i;
-            var ink = Wipe(row, "", at, 0.3f);
+            var ink = Wipe(row, at, 0.3f);
             E(ink, "rp-dots").generateVisualContent += c => Dots(c.painter2D);
             Pic(ink, art, icon, iconColor, "icon rp-icon");
             if (text == null) Write(ink, Loc.T(name), "rp-solo", 35f, Ink);
@@ -136,7 +97,7 @@ namespace VampireSpawn.Game.Screens
                 Write(ink, Loc.T(name), "rp-label", 27f, Faint);
                 Write(ink, text, "rp-what", 35f, Ink);
             }
-            sounds.Add((at, () => Sound.Play(x => x.playerTurn)));
+            ending.At(at, () => Sound.Play(x => x.playerTurn));
             return row;
         }
 
@@ -145,13 +106,13 @@ namespace VampireSpawn.Game.Screens
             var mark = E(RowBox(i, icon, iconColor, name, text ?? ""), "rp-mark");
             var drawn = 0f;
             mark.generateVisualContent += c => Mark(c.painter2D, done, drawn);
-            Track(RowsAt + RowGap * i + 0.22f, 0.18f, k => { drawn = k * k; mark.MarkDirtyRepaint(); });
+            ending.Track(RowsAt + RowGap * i + 0.22f, 0.18f, k => { drawn = k * k; mark.MarkDirtyRepaint(); });
         }
 
         void Row(int i, string icon, Color iconColor, string name, int count, Color color)
         {
             var value = Write(RowBox(i, icon, iconColor, name, null), count.ToString(), "rp-value", 54f, color, true);
-            Track(RowsAt + RowGap * i + 0.2f, 0.15f, k => { Fade(value, k); Pop(value, 1.4f, k); });
+            ending.Track(RowsAt + RowGap * i + 0.2f, 0.15f, k => { Fade(value, k); Pop(value, 1.4f, k); });
         }
 
         static void Pop(VisualElement e, float from, float k) => e.style.scale = new Scale(Vector3.one * Mathf.Lerp(from, 1f, k));
@@ -164,12 +125,12 @@ namespace VampireSpawn.Game.Screens
             var gold = Write(row, "0", "rp-gold", 72f, Gold, true);
             // Held at the final width, or the centred row creeps while the number grows (the widest digit is 0.44 em).
             gold.style.minWidth = total.ToString().Length * 32f;
-            const float Dur = ActsAt - RowsAt;
-            Track(RowsAt, 0.2f, k => Fade(row, k));
-            Track(RowsAt, Dur, k => gold.text = Mathf.RoundToInt(total * (1f - Mathf.Pow(1f - k, 3f))).ToString());
+            var acts = ending.ActsAt;
+            ending.Track(RowsAt, 0.2f, k => Fade(row, k));
+            ending.Track(RowsAt, acts - RowsAt, k => gold.text = Mathf.RoundToInt(total * (1f - Mathf.Pow(1f - k, 3f))).ToString());
             if (total == 0) return row;
-            Track(ActsAt, 0.2f, k => Pop(gold, k > 0f ? 1.25f : 1f, k));
-            sounds.Add((ActsAt, () => Sound.Play(x => x.purchase)));
+            ending.Track(acts, 0.2f, k => Pop(gold, k > 0f ? 1.25f : 1f, k));
+            ending.At(acts, () => Sound.Play(x => x.purchase));
             return row;
         }
 
@@ -180,7 +141,7 @@ namespace VampireSpawn.Game.Screens
             Write(row, Loc.Text(next.Title), "", 29f, Faint);
             foreach (var u in Campaign.UnlocksAt(Array.IndexOf(Campaign.Stages, next))) tip(Pic(row, art, art.Icon(u), Faint, "icon new"), Loc.T("camp.new", GameData.Type(u).Name), 200);
             tip(row, Loc.T("over.nextOpen", next.Label, next.Title), 400);
-            Track(3.95f, 0.25f, k => Fade(row, k));
+            ending.Track(ending.ActsAt + 0.1f, 0.25f, k => Fade(row, k));
         }
 
         void Signature()
@@ -191,18 +152,17 @@ namespace VampireSpawn.Game.Screens
             for (var i = 0; i < drawn.Length; i++)
             {
                 var n = i;
-                Track(4.05f + 0.12f * i, 0.3f, k => { drawn[n] = Mathf.SmoothStep(0f, 1f, k); sign.MarkDirtyRepaint(); });
+                ending.Track(ending.ActsAt + 0.2f + 0.12f * i, 0.3f, k => { drawn[n] = Mathf.SmoothStep(0f, 1f, k); sign.MarkDirtyRepaint(); });
             }
         }
 
-        // Returns when the seal lands.
-        float Seal(float at)
+        void Seal(float at)
         {
             const float Fall = 0.14f;
             var seal = E(root, "rp-seal");
-            Track(at, Fall, k => { Fade(seal, k); Pop(seal, 1.7f, k * k); });
-            sounds.Add((at + Fall, () => Sound.Play(x => x.place)));
-            return at + Fall;
+            ending.Track(at, Fall, k => { Fade(seal, k); Pop(seal, 1.7f, k * k); });
+            ending.At(at + Fall, () => Sound.Play(x => x.place));
+            ending.Knock(at + Fall, 0.28f, new Vector2(-9f, 5f), 4f);
         }
 
         // ---------- ink ----------
@@ -235,7 +195,7 @@ namespace VampireSpawn.Game.Screens
             return p;
         }
 
-        // battle-hud.md 5-4 1, in the order they are drawn.
+        // battle-hud.md 5-6 1, in the order they are drawn.
         static readonly Vector2[][][] Strokes =
         {
             new[] { Line(50, 12, 50, 88), Line(20, 44, 80, 44) },

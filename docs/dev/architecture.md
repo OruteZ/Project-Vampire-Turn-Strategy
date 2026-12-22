@@ -42,7 +42,7 @@
 | Game/Screens/`App.cs` | 씬 전환·씬 넘는 상태, `KeyEdges` | `KeyEdgesTests`, `docs/dev/scene-split.md` |
 | Game/Screens/`Menu*.cs` `SettingsToolkit.cs` | 메인 메뉴·설정 창 | `UI/Menu.uxml/.uss`, `GameSettings` |
 | Game/Screens/`Camp*.cs`, Game/`CampaignMap*.cs` | 원정(장 선택·병영), 3D 지도·굽기 표 | `UI/Camp.*`, `CampaignMap*Tests`, `BarracksCardTests` |
-| Game/Screens/`Ending.cs` | 결과 창의 연출 (battle-hud.md 5): 시간표(`Track`·`Pose(t)`), 제목·불티·연기, 붓 자국 창·테이블·촛불(셰이더를 RenderTexture 에 그림), 구르는 축, 불, 피. 건너뛰기·버튼은 `BattleHud.Over` | `Resources/Shaders/EndingTable.shader`, `UI/Battle.uss`(`.over-*`), `UI/Report/`(`tools/ui/ending/`) |
+| Game/Screens/`StageEnding.cs` | 결과 창의 연출 (battle-hud.md 5): 시간표(`Track`·`Pose(t)`), 제목·불티·연기, 붓 자국 창·테이블·촛불(셰이더를 RenderTexture 에 그림), 구르는 축, 불, 피. 건너뛰기·버튼은 `BattleHud.Over` | `Resources/Shaders/EndingTable.shader`, `UI/Battle.uss`(`.over-*`), `Resources/Ending/`(`tools/ui/ending/`) |
 | Game/Screens/`ReportPaper.cs` | 종이에 적는 글·줄·보상·서명·인장 | `UI/Battle.uss`(`.report` `.rp-*`) |
 | Game/Screens/`BattleFlow.cs` `BattleHud.cs` `BattleScreen.cs` | 전투 씬 진행, HUD(`HudState`), 버튼 묶음·결과(`BattleActions` `OverInfo` `TwoPress` `ActionSlot`) | `UI/Battle.*`, `RestartTests` `TileTermsTests` |
 | Game/Screens/`SaveRows.cs` `SaveWindowView.cs` | 저장·불러오기 창 줄·선택(`SlotPicker`) | `SaveRowsTests` |

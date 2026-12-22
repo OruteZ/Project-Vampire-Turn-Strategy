@@ -1272,25 +1272,12 @@ namespace VampireSpawn.Game.Screens
         {
             root.Clear();
             var veil = E(root, "veil", true);
-            var hue = o.Won ? Ui.Sun : Ui.Blood;
-            var stg = o.Stage;
-            var t0 = Time.unscaledTime;
-            var burst = E(veil, "over-burst");
-            burst.generateVisualContent += ctx => Stamp(ctx, o.Won, Time.unscaledTime - t0);
-            var title = L(veil, Loc.T(o.Won ? "over.won" : "over.lost"), "over-title display enter", hue);
-
-            var nxt = Array.IndexOf(Campaign.Stages, stg) + 1;
-            var next = nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null;
-            var first = o.Won && o.Camp && o.Result.FirstClear;
-            if (first && next == null) Tip(title, Loc.T("over.campaignDone"), 300);
-
-            // battle-hud.md 5: from here on px are screen px, so this layer undoes the HUD zoom.
-            var stage = E(veil, "over-stage");
+            var nxt = Array.IndexOf(Campaign.Stages, o.Stage) + 1;
             // Tips open below: above, a two-line tip would cover the row it explains.
-            var paper = new ReportPaper(stage, art, (e, text, ms) => ToolkitKit.Tip(e, text, tip, ms, true), o, first ? next : null);
+            var ending = new StageEnding(veil, art, (e, text, ms) => ToolkitKit.Tip(e, text, tip, ms, true), o, o.Won && o.Camp && o.Result.FirstClear, nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null);
 
             // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last.
-            var acts = E(stage, "over-acts row");
+            var acts = E(ending.Layer, "over-acts row");
             var toCamp = o.Camp || (o.Intro && o.Won);
             if (toCamp) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Primary);
             Btn(acts, Loc.T("over.retry"), a.Retry, toCamp ? BtnKind.Normal : BtnKind.Primary);
@@ -1298,94 +1285,21 @@ namespace VampireSpawn.Game.Screens
             if (o.Intro && !toCamp) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Normal);
             UseFonts(root);
             foreach (var l in acts.Query<Label>().ToList()) l.style.unityFontDefinition = Weight("Hahmlet-SemiBold");
-            paper.Track(ReportPaper.ActsAt, 0.15f, k =>
+            ending.Track(ending.ActsAt, 0.15f, k =>
             {
                 acts.style.visibility = k > 0f ? Visibility.Visible : Visibility.Hidden;
                 acts.style.opacity = k;
                 acts.style.translate = new Translate(0f, 8f * (1f - k));
             });
 
-            var up = false;
-            void Fit()
-            {
-                var z = veil.layout.width / PanelSize().x;
-                if (!(z > 0f)) return;
-                stage.style.scale = new Scale(Vector3.one * z);
-                if (!up) return;
-                title.style.top = Length.Percent(50f - 43000f * z / veil.layout.height);
-                title.style.scale = new Scale(Vector3.one * (72f * z / 140f));
-            }
-            void Rise()
-            {
-                up = true;
-                title.RemoveFromClassList("enter");
-                title.AddToClassList("up");
-                burst.AddToClassList("gone");
-                Fit();
-            }
-            veil.RegisterCallback<GeometryChangedEvent>(_ => Fit());
-
-            var steps = new List<IVisualElementScheduledItem>();
-            var playing = true;
-            Fx.Later(veil, () => { veil.AddToClassList("lit"); title.RemoveFromClassList("enter"); });
-            steps.Add(veil.schedule.Execute(burst.MarkDirtyRepaint).Every(16).ForDuration(2200));
-            void Shake(float dx, float dy) { foreach (var e in new[] { title, burst }) { e.style.marginLeft = dx; e.style.marginTop = dy; } }
-            steps.Add(veil.schedule.Execute(() =>
-            {
-                var k = (Time.unscaledTime - t0 - 0.12f) / 0.3f;
-                var amp = k <= 0f || k >= 1f ? 0f : 14f * (1f - k);
-                Shake(amp * Mathf.Sin(k * 60f), amp * Mathf.Cos(k * 47f));
-            }).StartingIn(120).Every(16).ForDuration(500));
-            steps.Add(veil.schedule.Execute(Rise).StartingIn(1200));
-            paper.Play(0f);
-            steps.Add(veil.schedule.Execute(() => { if (playing) playing = paper.Play(Time.unscaledTime - t0); }).Every(16).Until(() => !playing));
-
             veil.RegisterCallback<ClickEvent>(e =>
             {
-                if (playing)
-                {
-                    playing = false;
-                    foreach (var s in steps) s.Pause();
-                    veil.AddToClassList("instant");
-                    veil.AddToClassList("lit");
-                    Rise();
-                    Shake(0f, 0f);
-                    paper.Finish();
-                }
+                if (ending.Playing) ending.Skip();
                 else if (e.target == veil) a.CloseOver?.Invoke();
             });
         }
 
-        // battle-hud.md 5-1: a brush stroke wiped in behind the title and embers thrown off as it lands, flat colours only (no gradients, ui.md).
-        static void Stamp(MeshGenerationContext ctx, bool won, float t)
-        {
-            var p = ctx.painter2D;
-            var r = ctx.visualElement.contentRect;
-            var c = r.center;
-            var W = r.width * 0.82f;
-            const float H = 200f;
-            if (!won) Smoke(p, c, W, t - 0.12f);
-            Brush(p, c, W, H, (t - 0.06f) / 0.18f, 1f, won ? Ui.BloodDim : Ui.Alpha(Ui.Ink, 0.92f), Ui.Alpha(Ui.Ink, 0.35f));
-            var te = t - 0.12f;
-            if (!won || te <= 0f || te >= 0.9f) return;
-            for (var i = 0; i < 36; i++)
-            {
-                var ang = i * 2.39996f;
-                var speed = 380f + (i * 73 % 5) * 90f;
-                var at = new Vector2(c.x + ((i * 37 % 100) / 100f - 0.5f) * 600f + Mathf.Cos(ang) * speed * te, c.y + Mathf.Sin(ang) * speed * te + 700f * te * te);
-                var size = 8f + i % 5 * 2f;
-                p.fillColor = Ui.Alpha(i % 2 == 0 ? Ui.Candle : Ui.Sun, 1f - te / 0.9f);
-                p.BeginPath();
-                p.MoveTo(at + new Vector2(0f, -size));
-                p.LineTo(at + new Vector2(size * 0.6f, 0f));
-                p.LineTo(at + new Vector2(0f, size));
-                p.LineTo(at + new Vector2(-size * 0.6f, 0f));
-                p.ClosePath();
-                p.Fill();
-            }
-        }
-
-        // The brush stroke of 5-1 and 4-1: rough top and bottom edges, thin ends, a few grain lines; wiped in along dir (1 left to right, -1 back).
+        // The brush stroke of the turn band (4-1): rough top and bottom edges, thin ends, a few grain lines; wiped in along dir (1 left to right, -1 back).
         public static void Brush(Painter2D p, Vector2 c, float W, float H, float progress, float dir, Color fill, Color grain)
         {
             var wipe = Mathf.Clamp01(progress);
@@ -1426,35 +1340,6 @@ namespace VampireSpawn.Game.Screens
                 p.LineTo(new Vector2(X(from), Mid(from) + dy + 3f * n));
                 p.ClosePath();
                 p.Fill();
-            }
-        }
-
-        // battle-hud.md 5-1: a defeat leaves smoke instead of sparks, rising off the band's edges. Each puff is three discs, each disc three rings of falling alpha, since flat colours are all we may use (ui.md).
-        static void Smoke(Painter2D p, Vector2 c, float w, float t)
-        {
-            for (var i = 0; i < 22; i++)
-            {
-                var life = (t - i * 0.02f) / 1.4f;
-                if (life <= 0f || life >= 1f) continue;
-                var grow = 1f - (1f - life) * (1f - life);
-                var below = i % 3 == 0;
-                var x = c.x + ((i * 13 % 22) / 21f - 0.5f) * w * 0.9f + (i % 2 == 0 ? 50f : -50f) * grow;
-                var y = below ? c.y + 90f + 50f * grow : c.y - 90f - (150f + i % 3 * 50f) * grow;
-                var size = 60f + i % 4 * 12f + (90f + i % 3 * 30f) * grow;
-                var alpha = 0.5f * Mathf.Min(1f, life / 0.12f) * Mathf.Pow(1f - life, 2.5f);
-                var tone = i % 2 == 0 ? Ui.Rgb(0x6b6274) : Ui.Rgb(0x8a8090);
-                for (var k = 0; k < 3; k++)
-                {
-                    var ang = i + k * 2.1f;
-                    var at = new Vector2(x, y) + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * size * 0.35f;
-                    for (var ring = 2; ring >= 0; ring--)
-                    {
-                        p.fillColor = Ui.Alpha(tone, alpha * (ring == 0 ? 0.5f : ring == 1 ? 0.3f : 0.15f));
-                        p.BeginPath();
-                        p.Arc(at, size * (0.45f + k * 0.08f) * (1f + ring * 0.3f), 0f, 360f);
-                        p.Fill();
-                    }
-                }
             }
         }
     }

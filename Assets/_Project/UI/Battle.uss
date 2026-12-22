@@ -346,44 +346,36 @@
 /* ---------- result window (battle-hud.md 5) ---------- */
 .over { display: none; }
 .over.shown { display: flex; }
-/* battle-hud.md 5 (#195): the result reveal. Each step adds or removes a class; .instant ends every transition at once for the skip. */
-.over > .veil { background-color: rgba(18, 19, 26, 0); transition-property: background-color; transition-duration: 0.3s; }
-.over > .veil.lit { background-color: rgba(18, 19, 26, 0.7); }
-.over > .veil.instant * { transition-duration: 0s; }
-.over-burst { position: absolute; left: 0; right: 0; top: 50%; height: 900px; translate: 0 -50%; transition-property: opacity; transition-duration: 0.4s; }
-.over-burst.gone { opacity: 0; }
-.over-title { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 140px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; transition-property: scale, opacity; transition-duration: 0.12s; transition-timing-function: ease-in-cubic; }
-.over-title.enter { scale: 2.2 2.2; opacity: 0; }
-.over-title.up { transition-property: top, scale; transition-duration: 0.4s; transition-timing-function: ease-in-out-cubic; }
-/* From here on screen px at 1920x1080: BattleHud.Over scales the stage by 1 / HUD zoom. ReportPaper animates, this places (battle-hud.md 5-2, 5-3). */
+/* Screen px at 1920x1080: StageEnding scales these layers by 1 / HUD zoom. StageEnding and ReportPaper animate, this places (battle-hud.md 5). */
+.over > .veil { background-color: rgba(18, 19, 26, 0); }
 .over-stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; }
-.report { position: absolute; left: 640px; top: 150px; width: 640px; height: 800px; }
-.report.win { background-image: url("Report/paper-win.png"); }
-.report.lose { background-image: url("Report/paper-lose.png"); }
-.rp-wear { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.win > .rp-wear { background-image: url("Report/wear-win.png"); }
-.lose > .rp-wear { background-image: url("Report/wear-lose.png"); }
-.rp-seal { position: absolute; left: 416px; top: 630px; width: 190px; height: 200px; }
-.win > .rp-seal { background-image: url("Report/seal-win.png"); }
-.lose > .rp-seal { background-image: url("Report/seal-lose.png"); }
-.rp-sign { position: absolute; left: 78px; top: 628px; width: 300px; height: 120px; }
+.over-title { position: absolute; left: 0; right: 0; top: 440px; height: 200px; font-size: 140px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; text-shadow: 0 5px 10px rgba(12, 8, 8, 0.9); }
+.over-blood { position: absolute; }
+.over-sheet { position: absolute; left: 640px; top: 36px; width: 640px; height: 900px; }
+/* The roll uncovers the page from below, so the clip box and the page in it both stand on their bottom edge. */
+.rp-clip { position: absolute; left: -200px; bottom: -60px; width: 1040px; overflow: hidden; }
+.report { position: absolute; left: 0; top: 0; width: 640px; height: 900px; }
+.rp-clip > .report { left: 200px; top: auto; bottom: 60px; }
+/* Below this the paper is burnt away, and a click there closes the window like one on the table. */
+.report.lose { height: 400px; }
+.rp-paper { position: absolute; left: -190px; top: -70px; width: 1020px; height: 1040px; }
+.rp-seal { position: absolute; left: 416px; top: 730px; width: 190px; height: 200px; background-image: url("Report/seal-win.png"); -unity-background-image-tint-color: rgb(224, 224, 224); }
+.rp-sign { position: absolute; left: 78px; top: 728px; width: 300px; height: 120px; }
 /* The text column is x 88..552; clip boxes and rows stand 8 px wider on each side so brush ends are not cut. */
 .rp-wipe { position: absolute; left: 80px; width: 0; overflow: hidden; }
 .rp-text { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-left; }
 .rp-mid { -unity-text-align: middle-center; }
-.rp-name { top: 78px; height: 77px; }
-.rp-ring { position: absolute; left: 8px; top: 12px; width: 52px; height: 52px; }
-.rp-title { position: absolute; left: 76px; top: 8px; width: 396px; height: 61px; }
-.rp-title.alone { left: 8px; width: 464px; }
-.rp-line { top: 149px; height: 43px; }
-.rp-line-text { position: absolute; left: 8px; top: 4px; width: 464px; height: 35px; }
-.rp-rule { top: 198px; height: 14px; }
-.rp-rule-ink { position: absolute; left: 8px; top: 0; width: 464px; height: 14px; }
+.rp-verdict { position: absolute; left: 0; right: 0; top: 58px; height: 122px; }
+.rp-ring { position: absolute; left: 88px; top: 190px; width: 52px; height: 52px; }
+.rp-title { position: absolute; left: 156px; top: 186px; width: 396px; height: 61px; }
+.rp-title.alone { left: 88px; width: 464px; }
+.rp-line { position: absolute; left: 88px; top: 253px; width: 464px; height: 35px; }
+.rp-rule { position: absolute; left: 88px; top: 298px; width: 464px; height: 14px; }
 .rp-row { position: absolute; left: 80px; width: 480px; height: 73px; }
-.rp-row.r0 { top: 214px; }
-.rp-row.r1 { top: 287px; }
-.rp-row.r2 { top: 360px; height: 64px; }
-.rp-row.r3 { top: 424px; height: 64px; }
+.rp-row.r0 { top: 314px; }
+.rp-row.r1 { top: 387px; }
+.rp-row.r2 { top: 460px; height: 64px; }
+.rp-row.r3 { top: 524px; height: 64px; }
 .rp-row > .rp-wipe { left: 0; top: 0; bottom: 0; }
 .rp-dots { position: absolute; left: 8px; bottom: 0; width: 464px; height: 2px; }
 .rp-icon { position: absolute; left: 8px; top: 50%; width: 40px; height: 40px; margin-top: -20px; }
@@ -393,9 +385,9 @@
 .rp-mark { position: absolute; right: 8px; top: 50%; width: 44px; height: 40px; margin-top: -20px; }
 .rp-value { position: absolute; right: 8px; top: 0; bottom: 0; width: 80px; -unity-text-align: middle-right; transform-origin: 100% 50%; }
 .rp-centre { position: absolute; left: 0; right: 0; flex-direction: row; justify-content: center; }
-.rp-reward { top: 499px; height: 76px; }
+.rp-reward { top: 599px; height: 76px; }
 .rp-coin { width: 50px; height: 50px; margin: 0 8px 0 16px; }
-.rp-unlock { top: 579px; height: 30px; }
+.rp-unlock { top: 679px; height: 30px; }
 .rp-unlock .icon { width: 30px; height: 30px; margin: 0 5px; }
 .over-acts { position: absolute; left: 0; right: 0; top: 986px; height: 58px; justify-content: center; }
 .over-acts > .btn { width: 300px; height: 58px; margin: 0 9px; }
