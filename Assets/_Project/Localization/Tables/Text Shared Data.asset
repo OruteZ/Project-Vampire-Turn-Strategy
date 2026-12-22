@@ -1211,10 +1211,6 @@ MonoBehaviour:
     m_Key: skill.ward
     m_Metadata:
       m_Items: []
-  - m_Id: 1147185487736863
-    m_Key: skill.rite
-    m_Metadata:
-      m_Items: []
   - m_Id: 1147185487736864
     m_Key: skill.bury
     m_Metadata:
@@ -1225,10 +1221,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1147185487736866
     m_Key: skill.mend
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736868
-    m_Key: log.rite
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736869
@@ -1935,10 +1927,6 @@ MonoBehaviour:
     m_Key: skill.bury.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701922
-    m_Key: skill.rite.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701923
     m_Key: skill.twice.desc
     m_Metadata:
@@ -2621,22 +2609,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258231
     m_Key: skill.lamp.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258232
-    m_Key: skill.lampTwo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258233
-    m_Key: skill.lampTwo.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258234
-    m_Key: skill.wick
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258235
-    m_Key: skill.wick.desc
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258236
@@ -3881,6 +3853,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 16756934639939592
     m_Key: stage.s11.escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16954825732059136
+    m_Key: skill.sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16954825803362304
+    m_Key: skill.sweep.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16954825803362305
+    m_Key: tag.sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16954825803362306
+    m_Key: skill.burst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16954825803362307
+    m_Key: skill.burst.desc
     m_Metadata:
       m_Items: []
   m_Metadata:

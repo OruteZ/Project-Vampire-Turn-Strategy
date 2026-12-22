@@ -81,9 +81,6 @@ MonoBehaviour:
   fullMoon:
     clip: {fileID: 8300000, guid: 37e34c07f41ffec46b53d0523e60f891, type: 3}
     volume: 1
-  moonWane:
-    clip: {fileID: 8300000, guid: 5527c1a6379e2c2448e4b72866a3f219, type: 3}
-    volume: 0.91
   mend:
     clip: {fileID: 8300000, guid: ae11ffde7d64e2943a3246508d321692, type: 3}
     volume: 1

@@ -356,7 +356,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899905
-    m_Localized: A villager with a pitchfork and spear. Cheap and plentiful.
+    m_Localized: A villager with a pitchfork and spear. Cheap and plentiful, and
+      cheap to lose in a stronger soldier's place.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -427,7 +428,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899919
-    m_Localized: The damage dealer. Hits hardest of all, but is as frail as a peasant.
+    m_Localized: A big body worth four. Acts again after a kill. Bitten, it makes
+      a dreadful spawn.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -442,12 +444,12 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899922
-    m_Localized: Cleave
+    m_Localized: Find the Gap
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899923
-    m_Localized: Attack again after defeating an enemy (once per turn)
+    m_Localized: Attacks ignore DEF
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -499,8 +501,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899933
-    m_Localized: The mainstay, worth several soldiers. Acts again after a kill. The
-      most dreadful spawn of all.
+    m_Localized: The mainstay, worth ten. One swing strikes every enemy around it.
+      The most dreadful spawn of all.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -534,19 +536,19 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899940
-    m_Localized: 'A beak-masked alchemist. Hurls flasks of molten silver that sear
-      vampires and spawn. The flask bursts: enemies next to the target take 1. Cannot
-      throw through walls or at an enemy next to it.'
+    m_Localized: 'A beak-masked alchemist. Hurls seething flasks that burst: every
+      enemy next to the target is hurt too. Cannot throw through walls or at an enemy
+      next to it.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899941
-    m_Localized: Refined Silver Solution
+    m_Localized: Strong Brew
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899942
-    m_Localized: +2 extra damage to vampires and spawn
+    m_Localized: Splash damage +1
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1432,7 +1434,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1147185487736833
     m_Localized: The village gravedigger. Allies felled beside it rise a turn late.
-      Buries bodies within 2 hexes and heaps mounds to block the way.
+      Buries bodies within 2 hexes.
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736834
@@ -1505,11 +1507,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736851
-    m_Localized: Holy Burial
+    m_Localized: Earth Mound
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736852
-    m_Localized: Each burial lowers the Moon by 1
+    m_Localized: Heap a mound on an adjacent hex to block the way (two per battle)
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736853
@@ -1548,10 +1550,6 @@ MonoBehaviour:
     m_Localized: Holy Water
     m_Metadata:
       m_Items: []
-  - m_Id: 1147185487736863
-    m_Localized: Holy Burial
-    m_Metadata:
-      m_Items: []
   - m_Id: 1147185487736864
     m_Localized: Bury
     m_Metadata:
@@ -1564,11 +1562,10 @@ MonoBehaviour:
     m_Localized: Treat
     m_Metadata:
       m_Items: []
-  - m_Id: 1147185487736868
-    m_Localized: The Moon wanes by 1 ({0}/{1}).
+  - m_Id: 16954825732059136
+    m_Localized: Sweep
     m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
+      m_Items: []
   - m_Id: 1147185487736869
     m_Localized: '{0} buries {1}''s body. It will not rise.'
     m_Metadata:
@@ -2290,7 +2287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701906
-    m_Localized: Striker
+    m_Localized: Breaker
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701907
@@ -2302,7 +2299,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701909
-    m_Localized: Vampire Slayer
+    m_Localized: Crowd Burner
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701910
@@ -2352,11 +2349,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 5253301473701922
-    m_Localized: Each burial <b>lowers the Moon by 1</b>. A mark already made still
-      holds.
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701923
     m_Localized: After burying or heaping a mound, <b>act once more</b> (attack,
       bury or mound; no movement). Once per turn.
@@ -2369,7 +2361,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5253301473701925
-    m_Localized: On hit, <b>every other enemy next to the target</b> takes <b>1</b>
+    m_Localized: On hit, <b>every other enemy next to the target</b> takes <b>{0}</b>
       damage (ignores DEF). Allies and bodies are not hit.
     m_Metadata:
       m_Items: []
@@ -2661,7 +2653,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734465
-    m_Localized: Hits hardest of all, but is as frail as a peasant.
+    m_Localized: A big body worth four that acts again after a kill.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734466
@@ -2669,17 +2661,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734467
-    m_Localized: A costly mainstay that acts again after a kill.
+    m_Localized: A mainstay worth ten; one swing strikes every enemy around it.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734468
-    m_Localized: Throws silver flasks that burn vampires and spawn and splash enemies
-      beside the target.
+    m_Localized: Its flasks burst and hurt every enemy beside the target.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734469
-    m_Localized: Allies felled beside it rise a turn late. It buries nearby bodies
-      and heaps mounds.
+    m_Localized: Allies felled beside it rise a turn late. It buries nearby bodies.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734470
@@ -2917,8 +2907,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258180
-    m_Localized: Shoots silver bolts that pierce armour, at shorter range than an
-      archer.
+    m_Localized: Shoots silver bolts that sear vampires and spawn and pierce armour,
+      at shorter range than an archer.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258181
@@ -2930,8 +2920,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258183
-    m_Localized: A villager whose lantern keeps the dead around it from rising. Can
-      also set a lamp. Cannot fight.
+    m_Localized: A villager whose lantern keeps the dead around it from rising. Cannot
+      fight.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258184
@@ -2943,8 +2933,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258186
-    m_Localized: An executioner's axe. Finishes wounded foes in one blow, and bitten
-      allies too.
+    m_Localized: An executioner's axe. Finishes foes at half HP in one blow, and
+      bitten allies too, however big.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258187
@@ -2956,8 +2946,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258189
-    m_Localized: Wields a silver-studded maul. Brands the vampire so every blow lands
-      harder.
+    m_Localized: Wields a great maul. Brands whatever it hits so every ally's blow
+      lands harder.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258190
@@ -2997,15 +2987,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258199
-    m_Localized: Two lamps per battle
+    m_Localized: Set a lamp on an adjacent hex (one per battle)
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258200
-    m_Localized: Oiled Wick
+    m_Localized: Padded Coat
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258201
-    m_Localized: Lamps light hexes within 2
+    m_Localized: DEF +1
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258202
@@ -3029,7 +3019,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258207
-    m_Localized: Act once more after a kill (once per turn)
+    m_Localized: Full damage to adjacent hexes
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258208
@@ -3041,11 +3031,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258210
-    m_Localized: Chain Swing
+    m_Localized: Running Swing
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258211
-    m_Localized: Act once more after a kill (once per turn)
+    m_Localized: +2 damage when attacking after moving 2 or more hexes
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258212
@@ -3065,11 +3055,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258216
-    m_Localized: Silver-Studded Maul
+    m_Localized: Steel Breastplate
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258217
-    m_Localized: +2 extra damage to vampires and spawn
+    m_Localized: DEF +1
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258218
@@ -3077,7 +3067,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258219
-    m_Localized: Allies deal +2 to a branded vampire
+    m_Localized: Allies deal +3 to a branded enemy
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258220
@@ -3111,8 +3101,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258229
-    m_Localized: A vampire hit by this unit takes <b>+{0}</b> from allied attacks
-      until the next enemy turn ends.
+    m_Localized: An enemy hit by this unit takes <b>+{0}</b> from allied attacks
+      until the next enemy turn ends. Works on the vampire and minions alike.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258230
@@ -3125,20 +3115,21 @@ MonoBehaviour:
       <b>{1}</b> per battle. Uses the action.
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258232
-    m_Localized: Two Lamps
+  - m_Id: 16954825803362307
+    m_Localized: Splash damage <b>+{0}</b>.
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258233
-    m_Localized: Set up to <b>{0}</b> lamps per battle.
+  - m_Id: 16954825803362306
+    m_Localized: Strong Brew
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258234
-    m_Localized: Oiled Wick
+  - m_Id: 16954825803362305
+    m_Localized: Sweep
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258235
-    m_Localized: Lamps light hexes within <b>{0}</b>.
+  - m_Id: 16954825803362304
+    m_Localized: Its attack also strikes <b>every other enemy next to it</b>, each
+      for its own damage. Allies are not hit.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258236
@@ -3246,11 +3237,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499841
-    m_Localized: Armour Breaker
+    m_Localized: Vampire Hunter
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499842
-    m_Localized: Shoots straight through armour.
+    m_Localized: Shoots straight through armour, and sears vampires and spawn.
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499843
@@ -3258,7 +3249,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499844
-    m_Localized: Carries light around it and can set a lamp.
+    m_Localized: Carries light wherever it goes.
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499845
@@ -3270,11 +3261,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499847
-    m_Localized: Vampire Hunter
+    m_Localized: Brander
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499848
-    m_Localized: A vampire it hits takes more from every ally.
+    m_Localized: Whatever it hits takes more from every ally.
     m_Metadata:
       m_Items: []
   - m_Id: 9050208750858240
@@ -4413,7 +4404,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16733415222865948
-    m_Localized: Allies deal <b>+{0}</b> to a vampire this unit branded.
+    m_Localized: Allies deal <b>+{0}</b> to an enemy this unit branded.
     m_Metadata:
       m_Items: []
   - m_Id: 16733415222865949
@@ -4581,7 +4572,6 @@ MonoBehaviour:
         - id: 5832187899932
         - id: 5832187899933
         - id: 5832187899934
-        - id: 1147185487736868
         - id: 5832187899936
         - id: 5832187899937
         - id: 5832187899938
