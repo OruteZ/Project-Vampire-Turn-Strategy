@@ -138,6 +138,43 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.AlsoHit(b.Allies.Single(), v).Any(x => x.unit == v));
         }
 
+        static Placement Holding(string kind, int col, int row) => new Placement(kind, col, row, 2, stance: Stance.Hold);
+
+        [Test]
+        public void SplashOnAReelingBossIsOneAndNoSplashMakesItDance()
+        {
+            var b = Awake(Boss(5, Bars(Gimmick.None, Gimmick.None)), new[] { P("sword", 4, 5), P("hunter", 4, 1) }, new[] { Holding("deathKnight", 4, 3) });
+            b.EndTurn();
+            var (v, hunter, beside) = (b.Vampire, On(b, 4, 1), On(b, 4, 3));
+            Hit(b, On(b, 4, 5));
+            Assert.IsTrue(v.Reeling);
+            var hp = v.Hp;
+            Assert.AreEqual(1, b.AlsoHit(hunter, beside).Single(x => x.unit == v).damage);
+            Assert.IsTrue(b.Attack(hunter.Id, beside.Id).Ok);
+            Assert.AreEqual(hp - 1, v.Hp);
+
+            b = Awake(Boss(30, Bars(Gimmick.Dance)), new[] { P("hunter", 4, 1), P("pspear", 0, 10) }, new[] { Holding("deathKnight", 4, 3) });
+            b.EndTurn();
+            Assert.IsTrue(b.Attack(On(b, 4, 1).Id, On(b, 4, 3).Id).Ok);
+            Assert.AreEqual((Home, 28), (b.Vampire.Pos, b.Vampire.Hp));
+        }
+
+        [Test]
+        public void ASweepBesideAProxyIsTheSameWhicheverOfTheTwoIsAimedAt()
+        {
+            SweepingKnight();
+            int Taken(bool aimAtBoss)
+            {
+                var b = Awake(Boss(30, Bars(Gimmick.Proxy)), new[] { P("knight", 5, 4) }, new[] { Holding("deathKnight", 4, 5) });
+                b.EndTurn();
+                var (knight, minion) = (On(b, 5, 4), On(b, 4, 5));
+                Assert.AreEqual(minion, b.Struck(b.Vampire));
+                var aim = aimAtBoss ? b.Vampire : minion;
+                return b.Damage(knight, aim) + b.AlsoHit(knight, aim).Where(x => x.unit == minion).Sum(x => x.damage);
+            }
+            Assert.AreEqual(Taken(false), Taken(true));
+        }
+
         [Test]
         public void ATrapThatEmptiesABarDoesNotSetItUpForThePike()
         {

@@ -92,6 +92,18 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(spear.Hp, b.Damage(At(b, 4, 2), spear), "an ally goes in one blow");
         }
 
+        [Test]
+        public void ASweepMissesAPerchedFoe()
+        {
+            SweepingKnight();
+            var map = Open.ToArray();
+            map[2] = "..._...";
+            var b = new Battle(new Stage("demo", new[] { "knight" }, 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 5), map,
+                new[] { P(EnemyType.Vampire, 6, 6), new Placement("skeletonArcher", 3, 2, stance: Stance.Hold), new Placement("deathKnight", 3, 4, stance: Stance.Hold), new Placement("deathKnight", 4, 3, stance: Stance.Hold) }, new Placement[0]), null, new[] { P("knight", 3, 3) });
+            b.Start();
+            CollectionAssert.AreEqual(new[] { At(b, 4, 3) }, b.AlsoHit(At(b, 3, 3), At(b, 3, 4)).Select(x => x.unit));
+        }
+
         // #181: docs/content/units.md 3-1 이웃의 화살.
         [Test]
         public void NeighborsArrowHitsSpawnHarderOnly()
@@ -179,10 +191,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void ASweepHitsEveryEnemyNextToTheSweeperAndNoAlly()
         {
-            var d = GameData.Current;
-            var plain = d.Types.First(t => t.Key == "knight");
-            var sweeper = new UnitType(plain.Key, plain.Tier, plain.Pop, plain.Silver, plain.Hp, 6, plain.Def, plain.Mov, plain.Rng, plain.Bane, plain.Heal, plain.UnlockAt, new[] { Ability.Sweep });
-            GameData.Use(new DataSet(d.Rules, d.Types.Select(t => t == plain ? sweeper : t).ToArray(), d.Upgrades, d.Minions, d.Stages));
+            SweepingKnight();
             var ring = new Hex(3, 3).AllNeighbors().ToArray();
             var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", ring[0].Col, ring[0].Row), P("skeleton", ring[1].Col, ring[1].Row), P("skeletonArcher", ring[3].Col, ring[3].Row), P("deathKnight", 0, 0) },
                 new[] { P("knight", 3, 3), P("pspear", ring[2].Col, ring[2].Row) }, "knight_charge");

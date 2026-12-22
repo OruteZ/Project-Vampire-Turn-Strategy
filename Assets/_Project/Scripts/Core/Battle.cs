@@ -889,7 +889,7 @@ namespace VampireSpawn.Core
                 Say(new Message("log.hitTags", att.Name, o.Name, d, new Message("tags.1", new Message(att.Has(Ability.Sweep) ? "tag.sweep" : "tag.splash"))));
                 if (o.Hp <= 0) Kill(o, att, DeathCause.Blow);
             }
-            if (Vampire is Unit v && (v == hit || also.Any(x => x.unit == v))) Dance(v);
+            if (Vampire is Unit v && (v == hit || att.Has(Ability.Sweep) && also.Any(x => x.unit == v))) Dance(v);
         }
 
         // A guard charges once hit. A unit told to hold its ground does too when hit from where it cannot hit back (docs/systems/triggers.md 3).
@@ -956,10 +956,11 @@ namespace VampireSpawn.Core
         // docs/content/units.md 3-1 비산·휩쓸기: who else the blow at def lands on, and for how much.
         public List<(Unit unit, int damage)> AlsoHit(Unit att, Unit def)
         {
+            var foes = units.Where(o => o.Side != att.Side && !o.Asleep);
+            if (att.Has(Ability.Sweep)) return foes.Where(o => o != def && InRange(att, att.Pos, o.Pos)).Select(o => (Struck(o), Damage(att, o))).ToList();
             var hit = Struck(def);
-            var others = units.Where(o => o != hit && o.Side != att.Side && !o.Asleep);
-            if (att.Has(Ability.Sweep)) return others.Where(o => o != def && Hex.Distance(o.Pos, att.Pos) == 1).Select(o => (Struck(o), Damage(att, o))).ToList();
-            if (att.Has(Ability.Splash)) return others.Where(o => Hex.Distance(o.Pos, hit.Pos) == 1).Select(o => (o, SplashDamage + (att.Has(Ability.Burst) ? BurstBonus : 0))).ToList();
+            if (att.Has(Ability.Splash)) return foes.Where(o => o != hit && Hex.Distance(o.Pos, hit.Pos) == 1)
+                .Select(o => (o, o.Reeling ? 1 : SplashDamage + (att.Has(Ability.Burst) ? BurstBonus : 0))).ToList();
             return new List<(Unit, int)>();
         }
 
