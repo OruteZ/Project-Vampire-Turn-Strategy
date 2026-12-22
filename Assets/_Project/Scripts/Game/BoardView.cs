@@ -49,7 +49,28 @@ namespace VampireSpawn.Game
 
         public Vector3 OnGround(Vector3 world) { world.y = Height(world); return world; }
 
-        public Vector3 Stand(Hex h) => OnGround(HexToWorld(h));
+        public Vector3 Stand(Hex h)
+        {
+            var at = OnGround(HexToWorld(h));
+            if (perches.TryGetValue(h, out var top)) at.y = top;
+            return at;
+        }
+
+        // docs/systems/triggers.md 2: tops of the pedestals enemies stand on. The dressing has no colliders to cast a ray at.
+        readonly Dictionary<Hex, float> perches = new Dictionary<Hex, float>();
+
+        void FindPerches()
+        {
+            perches.Clear();
+            // The last one: the dressing of the board before this is only gone at the end of the frame.
+            var props = transform.Cast<Transform>().LastOrDefault(t => t.name == "Dressing")?.GetComponentsInChildren<Renderer>() ?? new Renderer[0];
+            foreach (var h in Stage.Enemies.Select(e => new Hex(e.Col, e.Row)).Where(h => Board.At(h) == Terrain.Gap))
+            {
+                var at = HexToWorld(h);
+                perches[h] = props.Where(r => Vector2.Distance(new Vector2(r.bounds.center.x, r.bounds.center.z), new Vector2(at.x, at.z)) < 0.5f * art.hexSize)
+                    .Select(r => r.bounds.max.y).Append(HologramFloor).Max();
+            }
+        }
 
         // battle-terrain.md 3: the cell hologram floats on a flat floor just above the board's bumps and only rises with ground that pokes through it.
         public const float HologramRise = 0.15f;
@@ -65,6 +86,7 @@ namespace VampireSpawn.Game
             Board = new Board(stage.Map);
             Dress(stage.Id);
             foreach (var h in Board.Cells) BuildTile(h);
+            FindPerches();
             BuildGrid();
             if (art.overlay != null) RegionOutline.Create(this, "TorchRange", TorchRange());
             FitCamera();

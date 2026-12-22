@@ -110,6 +110,7 @@ namespace VampireSpawn.Game
             Show(session);
             // The boss walks during playback; Show draws the new front once it is over.
             shielded = dance = null;
+            course = null;
             Draw();
         }
 
@@ -125,6 +126,7 @@ namespace VampireSpawn.Game
         Hex? shielded, perch, dance;
         List<Hex> front;
         (Hex Boss, Hex By)? proxy;
+        (Hex From, Hex To, bool Blocked)? course;
         readonly List<(Hex At, bool Shut)> graves = new List<(Hex, bool)>();
 
         RegionOutline range, alert;
@@ -142,6 +144,7 @@ namespace VampireSpawn.Game
             perch = b.NextPerch;
             dance = b.Phase == Phase.Player ? b.DancePartner?.Pos : null;
             proxy = boss != null && b.Struck(boss) is Unit by && by != boss ? (boss.Pos, by.Pos) : ((Hex, Hex)?)null;
+            course = b.Phase != Phase.Over && b.Course() is (Hex to, _, var blocked) ? (b.Escort.Pos, to, blocked) : ((Hex, Hex, bool)?)null;
             graves.Clear();
             if (b.Gimmick == Gimmick.Graves) graves.AddRange(b.Stage.Boss.Graves.Select(h => (h, b.GraveShut(h))));
             board.ShowTraps(session.Battle.Traps.Select(t => t.Pos));
@@ -192,6 +195,16 @@ namespace VampireSpawn.Game
             foreach (var g in graves) Spot(g.At, g.Shut ? GraveShut : GraveOpen, g.Shut ? Screens.Kit.Icon.Lock : Screens.Kit.Icon.Dead, g.Shut ? Screens.Ui.Muted : Enemy);
             if (perch is Hex next) Spot(next, Perch, Screens.Kit.Icon.Boss, Enemy);
             if (dance is Hex far) Spot(far, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
+            // docs/systems/goals.md 3-6: the hex the ram enters when the turn ends, and whether something stands in it.
+            if (course is (Hex From, Hex To, bool Blocked) c)
+            {
+                var tint = c.Blocked ? Enemy : Ally;
+                Hexagon(Center(c.To), c.Blocked ? DropOut : DropIn);
+                var (tail, tip) = (Vector3.Lerp(Center(c.From), Center(c.To), 0.3f), Vector3.Lerp(Center(c.From), Center(c.To), 0.75f));
+                lines.Segment(tail, tip, 5f * Scale, tint);
+                foreach (var turn in new[] { 145f, -145f }) lines.Segment(tip, tip + Quaternion.Euler(0f, turn, 0f) * (tip - tail).normalized * (12f * Scale), 5f * Scale, tint);
+                if (c.Blocked && iconed.Add(c.To)) Icon(shown++, c.To, Screens.Kit.Icon.Lock, Enemy, false);
+            }
             for (var i = shown; i < icons.Count; i++) icons[i].enabled = false;
             // boss-gimmicks.md 6-4: aiming at the boss points out the minion that takes the hit for it.
             if (proxy is (Hex Boss, Hex By) p && hover == p.Boss && marks.Exists(m => m.Mark == Mark.Atk && m.Hex == p.Boss))

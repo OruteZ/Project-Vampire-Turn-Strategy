@@ -523,7 +523,7 @@ namespace VampireSpawn.Game
             {
                 Role.Minion => Art.Look(u.Minion),
                 Role.Vampire => Art.vampireLook,
-                Role.Escort => Art.Look(u.Kind),
+                Role.Escort => (u.Auto ? Art.Look("ram") : null) ?? Art.Look(u.Kind),
                 _ => Art.Look(u.Type),
             };
             // docs/art/unit-visuals.md 4: allies face the enemy side (north, +Z), enemies face south.

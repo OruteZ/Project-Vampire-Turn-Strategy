@@ -69,6 +69,8 @@ namespace VampireSpawn.Core
         // Attack what it can reach, else walk toward the nearest awake enemy (the escort walks to its nearest destination), then attack again if now in reach.
         static void Act(Battle b, Unit u)
         {
+            if (u.Auto) return;
+            if (b.Course().To == u.Pos) foreach (var h in b.Board.Neighbors(u.Pos)) if (b.Move(u.Id, h).Ok) break;
             if (u.Role == Role.Escort)
             {
                 var dest = b.Stage.Spots.OrderBy(h => Hex.Distance(u.Pos, h)).FirstOrDefault();
@@ -76,7 +78,7 @@ namespace VampireSpawn.Core
                 return;
             }
             if (TryHit(b, u) || TryUse(b, u)) return;
-            var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault()
+            var foe = b.Enemies.Where(e => !e.Asleep && !b.Perched(e)).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault()
                 ?? b.Enemies.OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
             if (foe == null) return;
             Step(b, u, foe.Pos);
@@ -107,7 +109,8 @@ namespace VampireSpawn.Core
         {
             if (u.Moved) return;
             var reach = b.Reach(u);
-            var ok = reach.Keys.Where(h => u.Role == Role.Escort || Allowed(b, h)).ToList();
+            var next = b.Course().To;
+            var ok = reach.Keys.Where(h => u.Role == Role.Escort || Allowed(b, h) && h != next).ToList();
             if (ok.Count == 0) return;
             var field = b.Board.DistField(new[] { goal }, Side.Ally, b.OccupantAt);
             int Left(Hex h) => field.TryGetValue(h, out var d) ? d : 1000 + Hex.Distance(h, goal);

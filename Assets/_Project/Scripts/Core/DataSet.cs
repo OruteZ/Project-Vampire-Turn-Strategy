@@ -80,6 +80,7 @@ namespace VampireSpawn.Core
             var board = new Board(s.Map);
             if (s.Spots.Any(h => !board.Walkable(h))) p.Add($"{at}: 목표는 걸을 수 있는 칸에만 둘 수 있다");
             if (s.Escort != null && !board.Walkable(s.Escort.Start)) p.Add($"{at}: 호위 대상은 걸을 수 있는 칸에서 시작해야 한다");
+            if (s.Escort != null && s.Escort.Auto && (s.Goal != Goal.Escort || s.Spots.Length == 0 || s.Escort.Mov != 1)) p.Add($"{at}: 저절로 가는 호위 대상(Auto)은 호위 장에서 목적지를 두고 이동 1 로 쓴다");
             var perches = s.Boss.Perches;
             var bars = Math.Max(1, s.Boss.Bars.Length);
             if (perches.Length > 0 && perches.Length != bars - 1) p.Add($"{at}: 물러날 자리 {perches.Length}개는 체력 칸 {bars}개보다 하나 적어야 한다");
@@ -149,7 +150,9 @@ namespace VampireSpawn.Core
                 if (e.Kind == EnemyType.Corpse) { if (e.Reinforcement || Tile(e.Col, e.Row) == 'd') p.Add($"{at}: 시신 {e.Col},{e.Row} 은(는) 처음부터, 배치 구역 밖에만 둘 수 있다"); }
                 else if (e.Kind != EnemyType.Vampire && Minions.All(m => m.Key != e.Kind)) p.Add($"{at}: 없는 적 {e.Kind}");
                 var t = Tile(e.Col, e.Row);
-                if (t == '\0' || t == '#' || t == '_' || t == 'X') p.Add($"{at}: 적 {e.Kind} 이(가) 설 수 없는 칸 {e.Col},{e.Row}");
+                if (t == '_' && !e.Reinforcement && e.Stance == Stance.Hold && Minions.Any(m => m.Key == e.Kind && m.Rng >= 2)) { }
+                else if (t == '_') p.Add($"{at}: 틈 칸 {e.Col},{e.Row} 에는 처음부터 있는 고정이고 사거리 2 이상인 하수인만 둘 수 있다 ({e.Kind})");
+                else if (t == '\0' || t == '#' || t == 'X') p.Add($"{at}: 적 {e.Kind} 이(가) 설 수 없는 칸 {e.Col},{e.Row}");
                 if (!e.Reinforcement && !taken.Add((e.Col, e.Row))) p.Add($"{at}: {e.Col},{e.Row} 에 유닛이 겹친다");
                 if (e.Arrive < 0 || (e.Reinforcement && e.Kind == EnemyType.Vampire)) p.Add($"{at}: 증원 턴 {e.Arrive} 은(는) 하수인만, 1 이상");
                 if (e.Arrive > 0 && e.Wave != null) p.Add($"{at}: {e.Kind} {e.Col},{e.Row} 은(는) 증원 턴과 트리거 중 하나만");

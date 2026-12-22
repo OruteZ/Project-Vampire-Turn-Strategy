@@ -189,6 +189,7 @@ namespace VampireSpawn.Game.Screens
             {
                 case AimBlock.Wall: return Loc.T("aim.wall");
                 case AimBlock.Range: return Loc.T("aim.range", Hex.Distance(from, to), s.SelectedUnit.Rng);
+                case AimBlock.Perched: return Loc.T("aim.perched");
                 case AimBlock.Asleep: return Loc.T("aim.asleep");
             }
             return null;
@@ -270,7 +271,7 @@ namespace VampireSpawn.Game.Screens
                 case Role.Ally: return Loc.Text(GameData.Type(o.Type).Desc);
                 case Role.Minion: return Loc.Text(GameData.Minion(o.Minion).Note);
                 case Role.Vampire: return Loc.T("unit.card.vampireNote", Rules.MoonWake, Rules.MoonMax, o.Heal);
-                case Role.Escort: return Loc.T("unit.card.escortNote");
+                case Role.Escort: return Loc.T(o.Auto ? "state.auto.desc" : "unit.card.escortNote");
             }
             return Loc.T("unit.card.spawnNote", o.Origin);
         }

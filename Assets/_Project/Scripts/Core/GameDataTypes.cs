@@ -103,10 +103,12 @@ namespace VampireSpawn.Core
     {
         public readonly int Hp, Def, Mov;
         public readonly Hex Start;
+        // It goes by itself, a hex a turn, and takes no orders (goals.md 3-6).
+        public readonly bool Auto;
 
-        public EscortStats(int hp, int def, int mov, Hex start)
+        public EscortStats(int hp, int def, int mov, Hex start, bool auto = false)
         {
-            Hp = hp; Def = def; Mov = mov; Start = start;
+            Hp = hp; Def = def; Mov = mov; Start = start; Auto = auto;
         }
     }
 

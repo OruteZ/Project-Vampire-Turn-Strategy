@@ -55,6 +55,8 @@ namespace VampireSpawn.Core
         public bool Reeling { get; internal set; }
         // It has traded places this turn (boss-gimmicks.md 7).
         public bool Danced { get; internal set; }
+        // An escort that goes by itself (docs/systems/goals.md 3-6).
+        public bool Auto { get; internal set; }
         public Stance Stance { get; internal set; }
         public int Alert { get; internal set; }
         public string Group { get; internal set; }
@@ -235,7 +237,7 @@ namespace VampireSpawn.Core
                 units.Add(new Unit
                 {
                     Id = nextId++, Role = Role.Escort, Name = stage.EscortName, Glyph = new Message("escort.glyph"), Pos = es.Start,
-                    Hp = es.Hp, MaxHp = es.Hp, Def = es.Def, Mov = es.Mov,
+                    Hp = es.Hp, MaxHp = es.Hp, Def = es.Def, Mov = es.Mov, Auto = es.Auto,
                 });
             PopCap = stage.Pop;
             SilverCap = stage.Silver;
@@ -256,7 +258,9 @@ namespace VampireSpawn.Core
         public IEnumerable<Unit> Enemies => units.Where(u => u.Side == Side.Enemy);
         public Unit Vampire => First(Role.Vampire);
         // Ranged attacks (range 2 or more) need a clear line; a wall blocks it (hex-grid.md 4-1).
-        public bool InRange(Unit u, Hex from, Hex to) => Hex.Distance(from, to) <= Range(u, from) && (u.Rng <= 1 || Board.Sees(from, to));
+        // A melee blow does not reach a unit on a gap (triggers.md 2).
+        public bool InRange(Unit u, Hex from, Hex to) => Hex.Distance(from, to) <= Range(u, from) && (u.Rng <= 1 ? Board.At(to) != Terrain.Gap : Board.Sees(from, to));
+        public bool Perched(Unit u) => Board.At(u.Pos) == Terrain.Gap;
         // docs/systems/props.md 2: a tower lengthens a ranged unit's reach by one, either side.
         public int Range(Unit u, Hex from) => u.Rng + (u.Rng >= 2 && Board.At(from) == Terrain.Tower ? TowerReach : 0);
         // Plain loops: the bot asks these millions of times a game (docs/dev/stage-tools.md).
@@ -465,7 +469,7 @@ namespace VampireSpawn.Core
         Unit Ready(int id)
         {
             var u = Find(id);
-            return u != null && u.Side == Side.Ally && !u.Acted ? u : null;
+            return u != null && u.Side == Side.Ally && !u.Acted && !u.Auto ? u : null;
         }
 
         // docs/systems/turn.md 2-4: acting ends the unit's movement. An upgrade that moves after acting leaves Moved alone here.
@@ -477,7 +481,7 @@ namespace VampireSpawn.Core
         {
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Find(id);
-            if (u == null || u.Side != Side.Ally || u.Moved) return CommandResult.Rejected(new Message("reason.cannotMove"));
+            if (u == null || u.Side != Side.Ally || u.Moved || u.Auto) return CommandResult.Rejected(new Message("reason.cannotMove"));
             var steps = -1;
             if (to != u.Pos && OccupantAt(to) == Occupant.Empty)
                 foreach (var r in ReachList(u)) if (r.hex == to) { steps = r.steps; break; }
@@ -768,8 +772,30 @@ namespace VampireSpawn.Core
         public CommandResult EndTurn()
         {
             if (!Begin(Phase.Player, out var no)) return no;
-            EnemyPhase();
+            if (!Advance() || !CheckEnd()) EnemyPhase();
             return Kept("EndTurn");
+        }
+
+        // docs/systems/goals.md 3-6: the hex an escort that goes by itself enters next, whoever stands on it, and how many are left.
+        public (Hex? To, int Left, bool Blocked) Course()
+        {
+            var e = Escort;
+            if (e == null || !e.Auto) return default;
+            var dist = Board.Steps(Stage.Spots);
+            var left = dist[Board.Index(e.Pos)];
+            if (left == 0 || left == Board.Far) return (null, left, left > 0);
+            foreach (var n in Board.Neighbors(e.Pos))
+                if (dist[Board.Index(n)] == left - 1) return (n, left, OccupantAt(n) != Occupant.Empty);
+            return default;
+        }
+
+        bool Advance()
+        {
+            var (to, _, blocked) = Course();
+            if (blocked || !(to is Hex h)) return false;
+            Walk(Escort, h);
+            Fire(t => t.Kind == TriggerKind.Reach && t.Hexes.Contains(h));
+            return true;
         }
 
         static readonly List<Hex> NoPath = new List<Hex>();
@@ -863,7 +889,7 @@ namespace VampireSpawn.Core
         void Provoke(Unit att, Unit def)
         {
             if (def.Stance == Stance.Guard) Wake(def);
-            else if (def.Stance == Stance.Hold && att.Side != def.Side && Hex.Distance(att.Pos, def.Pos) > def.Rng) def.Stance = Stance.Charge;
+            else if (def.Stance == Stance.Hold && att.Side != def.Side && !Perched(def) && Hex.Distance(att.Pos, def.Pos) > def.Rng) def.Stance = Stance.Charge;
         }
 
         // docs/systems/triggers.md 2-5: a guard wakes with every guard of its group. Roused lets a lying guard get up (unit-visuals.md 4-2).

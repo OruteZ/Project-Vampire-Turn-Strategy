@@ -155,7 +155,7 @@ namespace StagePlay
         {
             var (b, plan) = (into.After, into.Plan);
             bool Do(Cmd c) { if (!c.Do(b)) return false; plan.Add(c); return true; }
-            var order = like?.Order.ToList() ?? b.Units.Where(u => u.Side == Side.Ally).Select(u => u.Id).OrderBy(_ => rng.Next()).ToList();
+            var order = like?.Order.ToList() ?? b.Units.Where(u => u.Side == Side.Ally && !u.Auto).Select(u => u.Id).OrderBy(_ => rng.Next()).ToList();
             var again = new List<int>();
             if (like != null)
                 for (var n = rng.Next(6) is var d && d < 3 ? 1 : d < 5 ? 2 : 3; n > 0; n--)
@@ -316,7 +316,7 @@ namespace StagePlay
                 }
                 else if (u.Role == Role.Escort)
                 {
-                    s += 30.0 * u.Hp / u.MaxHp - 4 * Walk(b, b.Stage.Spots, new[] { u.Pos })(u.Pos);
+                    s += 30.0 * u.Hp / u.MaxHp - 4 * (u.Auto ? Math.Min(99, b.Course().Left) : Walk(b, b.Stage.Spots, new[] { u.Pos })(u.Pos));
                 }
                 else
                 {
@@ -334,7 +334,7 @@ namespace StagePlay
             {
                 // A vampire walled into its crypt or behind a door that has not opened is no one to walk toward yet.
                 var shut = b.Stage.Doors.Any(d => d.Hexes.Any(h => b.Board.At(h) == Terrain.Rock));
-                var foes = b.Enemies.Where(e => !e.Asleep && (e.Role != Role.Vampire || !shut && b.Board.Neighbors(e.Pos).Any(b.Board.Walkable))).ToList();
+                var foes = b.Enemies.Where(e => !e.Asleep && !b.Perched(e) && (e.Role != Role.Vampire || !shut && b.Board.Neighbors(e.Pos).Any(b.Board.Walkable))).ToList();
                 // When everyone left holds a post, nothing comes to the bot: walking in has to outweigh the first hits taken. A pack on guard comes once woken, so it does not count.
                 var still = foes.All(e => e.Role == Role.Vampire || e.Stance == Stance.Hold);
                 if (foes.Count > 0)

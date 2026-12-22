@@ -180,6 +180,22 @@ namespace VampireSpawn.Core
             return path;
         }
 
+        // Hexes to the nearest source by Index, Far where there is no way. Rough ground counts one and nobody is in the way.
+        internal int[] Steps(IEnumerable<Hex> sources)
+        {
+            var dist = new int[Cols * Rows];
+            Array.Fill(dist, Far);
+            var queue = new Queue<int>();
+            foreach (var h in sources) if (dist[Index(h)] != 0) { dist[Index(h)] = 0; queue.Enqueue(Index(h)); }
+            while (queue.Count > 0)
+            {
+                var i = queue.Dequeue();
+                foreach (var n in Near(i))
+                    if (n >= 0 && dist[n] == Far && Walkable(HexAt(n))) { dist[n] = dist[i] + 1; queue.Enqueue(n); }
+            }
+            return dist;
+        }
+
         // Cost of walking from each hex to the nearest source.
         public Dictionary<Hex, int> DistField(IEnumerable<Hex> sources, Side side, Func<Hex, Occupant> occupant)
         {

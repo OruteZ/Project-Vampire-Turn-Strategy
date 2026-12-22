@@ -848,7 +848,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var dmg = u == struck ? b.Damage(sel, st.Hover) : splash != null && splash.Contains(u) ? 1 : 0;
                 var ready = b.Phase == Phase.Player && !st.EnemyPlaying && !u.Acted &&
-                    (u.Role == Role.Ally || u.Role == Role.Escort && u.MovLeft > 0);
+                    (u.Role == Role.Ally || u.Role == Role.Escort && !u.Auto && u.MovLeft > 0);
                 Head(headLayer, b, u, st, u == sel, dmg, ready, u == struck ? cut : default);
             }
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
@@ -1015,11 +1015,13 @@ namespace VampireSpawn.Game.Screens
         static (string, Color) Warning(Battle b, Unit o)
         {
             if (o.Side == Side.Ally && b.Marks.Contains(o.Id)) return (Loc.T("hud.warn.target"), Ui.Blood);
+            if (o.Auto) { var (_, left, blocked) = b.Course(); return (Loc.T(blocked ? "hud.warn.autoBlocked" : "hud.warn.auto", left), blocked ? Ui.Blood : Ui.Steel); }
             if (o.Side == Side.Ally && b.Phase == Phase.Player && b.Watched().Contains(o)) return (Loc.T("hud.warn.gaze"), Ui.Blood);
             if (o.Side == Side.Ally && b.Board.Lit(o.Pos)) return (Loc.T("hud.warn.lit"), Ui.Candle);
             if (o.JustRisen) return (Loc.T("hud.warn.risen"), Ui.Spawn);
             if (o.Role == Role.Vampire && o.Asleep) return (Loc.T("hud.warn.coffin", Rules.MoonWake), Ui.Candle);
             if (o.Stance == Stance.Guard) return (DetailModel.GuardText(o), Ui.Candle);
+            if (b.Perched(o)) return (Loc.T("state.perched.desc"), Ui.Muted);
             if (o.Stance == Stance.Hold) return (Loc.T("unit.card.stance.hold"), Ui.Muted);
             return (null, default);
         }
@@ -1136,7 +1138,7 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 8-1 3 (#154): the bar keeps its height; the 22 px hp over it pokes about 6 above, so what sits over the bar goes that much higher.
         const float HpLift = 6f;
 
-        VisualElement EnemyBadge(VisualElement parent, Unit u, HudState st)
+        VisualElement EnemyBadge(VisualElement parent, Battle b, Unit u, HudState st)
         {
             var tint = u.Stance switch
             {
@@ -1147,7 +1149,7 @@ namespace VampireSpawn.Game.Screens
             if (!st.Alt)
             {
                 if (u.Blowing) return L(parent, Loc.T("state.horn"), "head-stance", Ui.Candle);
-                if (u.Stance == Stance.Hold) return L(parent, Loc.T("state.hold"), "head-stance", tint);
+                if (u.Stance == Stance.Hold) return L(parent, Loc.T(b.Perched(u) ? "state.perched" : "state.hold"), "head-stance", tint);
                 var badge = E(parent, "head-stance");
                 BarIcon(badge, u.Stance == Stance.Guard ? "guard" : "charge", tint);
                 return badge;
@@ -1242,7 +1244,7 @@ namespace VampireSpawn.Game.Screens
             // One row per enemy keeps Alt clear of the next unit's bar at the far zoom.
             if (enemy && (!st.EnemyPlaying || st.Alt))
             {
-                EnemyBadge(rt, u, st).style.bottom = y + 4f;
+                EnemyBadge(rt, b, u, st).style.bottom = y + 4f;
                 y += 38f;
             }
             // battle-hud.md 3-7 9 (#128): what this ally still has this turn.

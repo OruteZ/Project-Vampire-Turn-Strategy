@@ -115,9 +115,14 @@ namespace VampireSpawn.Core
             if (v != null && B.Stage.Boss.Bars.Length > 0)
                 sb.Append($"BOSS {v.Id} {B.Gimmick} bars left {B.BarsLeft}/{B.Stage.Boss.Bars.Length}{(v.Reeling ? " reeling" : "")}{(B.NextPerch is Hex next ? " next perch " + next : "")}" +
                     $"{string.Concat(B.Stage.Boss.Graves.Select(h => " grave " + h + (B.GraveShut(h) ? " shut" : " open")))}{(B.Struck(v) is Unit hit && hit != v ? " proxy " + hit.Id : "")}{(B.DancePartner is Unit far ? " dances with " + far.Id : "")}\n");
+            if (B.Escort is Unit ram && ram.Auto)
+            {
+                var (to, left, blocked) = B.Course();
+                sb.Append($"RAM {ram.Id} at {ram.Pos} next {(to is Hex step ? step.ToString() : "none")}{(blocked ? " BLOCKED" : "")} steps left {left}\n");
+            }
             foreach (var u in B.Units.OrderBy(u => u.Side).ThenBy(u => u.Id))
                 sb.Append($"{(u.Side == Side.Ally ? "ALLY " : "ENEMY")} {u.Id,3} {u.Kind,-14} {u.Pos,-6} hp {u.Hp}/{u.MaxHp} atk {u.Atk} def {u.Def} mov {u.Mov} rng {u.Rng}" +
-                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (u.JustArrived ? " arrived" : "") + (B.Signals(u) ? (u.Blowing ? " HORN-UP " : " horn ") + u.Horn : "") + (u.Facing is Hex f ? " faces " + f + " shield " + string.Join("/", Battle.Front(u)) : "") + (u.JustRisen ? " risen" : ""))}\n");
+                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (B.Perched(u) ? " perched" : "") + (u.JustArrived ? " arrived" : "") + (B.Signals(u) ? (u.Blowing ? " HORN-UP " : " horn ") + u.Horn : "") + (u.Facing is Hex f ? " faces " + f + " shield " + string.Join("/", Battle.Front(u)) : "") + (u.JustRisen ? " risen" : ""))}\n");
             foreach (var c in B.Corpses) sb.Append($"CORPSE {c.Id} {c.Type} {c.Pos} hp {c.MaxHp} atk {c.Atk}\n");
             return sb.ToString();
         }

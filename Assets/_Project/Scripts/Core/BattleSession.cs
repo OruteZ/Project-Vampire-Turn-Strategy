@@ -7,7 +7,7 @@ namespace VampireSpawn.Core
 
     public enum Mark { Deploy, Move, Atk, Exec, Sel, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
 
-    public enum AimBlock { None, Wall, Range, Asleep }
+    public enum AimBlock { None, Wall, Range, Asleep, Perched }
 
     public readonly struct MarkedHex
     {
@@ -88,7 +88,7 @@ namespace VampireSpawn.Core
                 if (Aimed(sel, h, u, co) is CommandResult r) { if (r.Ok) Mode = SelectMode.None; return r; }
                 if (u == null && co == null) return Nothing;
             }
-            if (u != null && u.Side == Side.Ally)
+            if (u != null && u.Side == Side.Ally && !u.Auto)
             {
                 if (u.Acted) { Selected = null; Mode = SelectMode.None; }
                 else if (Selected != u.Id) { Selected = u.Id; Mode = SelectMode.None; }
@@ -403,9 +403,10 @@ namespace VampireSpawn.Core
         public (Hex From, Hex To, AimBlock Why, Hex? Wall)? AimAt(Hex? hover)
         {
             var sel = SelectedUnit;
-            if (!(hover is Hex h) || sel == null || sel.Rng < 2 || sel.Acted || !Aiming || Battle.Phase != Phase.Player) return null;
+            if (!(hover is Hex h) || sel == null || sel.Acted || !Aiming || Battle.Phase != Phase.Player) return null;
             var t = Battle.UnitAt(h);
             if (t == null || t.Side != Side.Enemy) return null;
+            if (sel.Rng < 2) return Battle.Perched(t) ? (sel.Pos, h, AimBlock.Perched, null) : ((Hex, Hex, AimBlock, Hex?)?)null;
             if (t.Asleep) return (sel.Pos, h, AimBlock.Asleep, null);
             if (Hex.Distance(sel.Pos, h) > Battle.Range(sel, sel.Pos)) return (sel.Pos, h, AimBlock.Range, null);
             var wall = Battle.Board.Blocker(sel.Pos, h);

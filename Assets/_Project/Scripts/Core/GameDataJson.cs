@@ -42,6 +42,7 @@ namespace VampireSpawn.Core
                 return t.IsArray ? Array.CreateInstance(t.GetElementType(), 0) : t.IsValueType ? Activator.CreateInstance(t) : null;
             if (t == typeof(string)) return v as string ?? throw Bad(path, "글자(\"...\")");
             if (t == typeof(int)) return v is double d && d == Math.Floor(d) && Math.Abs(d) < int.MaxValue ? (int)d : throw Bad(path, "정수");
+            if (t == typeof(bool)) return v is bool ? v : throw Bad(path, "true 나 false");
             if (t.IsEnum)
                 return v is string s && Enum.IsDefined(t, s) ? Enum.Parse(t, s) : throw Bad(path, string.Join(" | ", Enum.GetNames(t)));
             if (t.IsArray)
