@@ -96,6 +96,8 @@ namespace VampireSpawn.Tests
             P(EnemyType.Vampire, 0, 0),
             new Placement("skeleton", 4, 5, stance: Stance.Guard, alert: 3, group: "a", horn: "b"),
             new Placement("skeleton", 8, 0, stance: Stance.Guard, alert: 1, group: "b"),
+            new Placement("skeleton", 6, 0, stance: Stance.Guard, alert: 1, group: "b", horn: "c"),
+            new Placement("skeleton", 2, 0, stance: Stance.Guard, alert: 1, group: "c"),
         }, allies);
 
         [Test]
@@ -111,6 +113,7 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(horn.Blowing);
             Assert.AreEqual(Stance.Charge, pack.Stance);
             Assert.AreEqual(new Hex(8, 0), pack.Pos, "a called pack waits one phase");
+            Assert.AreEqual(Stance.Guard, At(b, 6, 0).Stance, "the called pack's own hornblower stays");
             Assert.AreEqual(new Hex(4, 5), horn.Pos);
             b.EndTurn();
             Assert.AreNotEqual(new Hex(8, 0), pack.Pos);

@@ -294,7 +294,7 @@ namespace VampireSpawn.Core
         IEnumerable<Unit> Unwoken(string group) => units.Where(u => u.Stance == Stance.Guard && u.Group == group);
 
         // docs/systems/triggers.md 2-6: it still has a pack to wake, so it stands and sounds its horn instead of fighting.
-        public bool Signals(Unit e) => e.Horn != null && Unwoken(e.Horn).Any();
+        public bool Signals(Unit e) => e.Horn != null && Unwoken(e.Horn).Any(u => u.Horn == null);
 
         bool Sound(Unit e)
         {
@@ -302,9 +302,13 @@ namespace VampireSpawn.Core
             e.Blowing = !e.Blowing;
             Horn(e, e.Blowing ? "Up" : "Blown");
             if (e.Blowing) return true;
-            var pack = Unwoken(e.Horn).ToList();
-            Wake(pack[0]);
-            foreach (var u in pack) u.JustWoke = true;
+            // The called pack's own hornblower stays on guard, or the calls would run on where no one can reach (triggers.md 2-6).
+            foreach (var u in Unwoken(e.Horn).Where(u => u.Horn == null).ToList())
+            {
+                u.Stance = Stance.Charge;
+                u.JustWoke = true;
+                Emit(BattleEvent.Roused(u.Id));
+            }
             return true;
         }
 
