@@ -1032,7 +1032,7 @@
         {"Kind": "deathKnight", "Col": 12, "Row": 6, "Stance": "Guard", "Alert": 3, "Group": "tower"},
         {"Kind": "ghoul", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 3, "Group": "tower"},
         {"Kind": "skeleton", "Col": 13, "Row": 5, "Stance": "Guard", "Alert": 3, "Group": "tower", "Horn": "lair"},
-        {"Kind": "vampire", "Col": 5, "Row": 7, "Stance": "Guard", "Alert": 5, "Group": "lair"},
+        {"Kind": "vampire", "Col": 5, "Row": 7},
         {"Kind": "ghoul", "Col": 6, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "ghoul", "Col": 4, "Row": 8, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeletonArcher", "Col": 5, "Row": 1, "Stance": "Hold"},
