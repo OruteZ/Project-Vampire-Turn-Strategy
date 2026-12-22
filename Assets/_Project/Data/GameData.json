@@ -418,7 +418,7 @@
       "Reward": 55,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 15, "Gold": 20},
-      "Boss": {"Hp": 8, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Graves", "Graves"], "Graves": [{"Col": 16, "Row": 9}]},
+      "Boss": {"Hp": 8, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Graves", "Graves"], "Graves": [{"Col": 16, "Row": 1}]},
       "Map": [
         "..............#...",
         "....,,,..,,,..#...",

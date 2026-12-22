@@ -1,0 +1,14 @@
+s3|sword@3,16 sword@6,16|pspear_hp,pspear_pike,pspear_formation
+go; m 14 3,14; a 14 11; a 14 12; m 15 6,15; a 15 13; end
+m 14 2,13; m 15 6,13; end; m 14 1,11; m 15 7,11; end; m 14 2,10; m 15 6,10; end
+m 14 3,9; a 14 8; m 15 5,9; a 15 9; end
+m 14 3,8; a 14 7; u 14 4,8; m 15 5,8; a 15 10; end
+m 14 3,7; m 15 5,7; end
+end
+a 14 4; a 15 5; end
+a 15 6; a 14 1; a 14 1; end
+m 14 3,9; m 15 3,7; a 15 1; end
+m 14 4,10; a 14 16; a 14 17; m 15 3,9; x 15 14; end
+p parcher 3,10; p parcher 4,10; p parcher 5,10; p parcher 5,11; go; m 15 3,7; a 15 1
+m 19 3,8; a 19 1; m 20 3,9; m 21 5,8; m 22 5,9; end
+a 15 1; m 19 2,8; a 19 1; m 20 3,8; a 20 1; m 21 5,7; a 21 1
