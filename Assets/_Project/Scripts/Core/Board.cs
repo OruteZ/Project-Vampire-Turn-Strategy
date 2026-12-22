@@ -148,19 +148,27 @@ namespace VampireSpawn.Core
 
         public int Cost(Hex h) => At(h) == Terrain.Rough ? 2 : 1;
 
-        public List<(Hex hex, int steps)> Reachable(Hex from, int mov, Side side, Func<Hex, Occupant> occupant, bool freeStep = true)
+        public List<(Hex hex, int steps)> Reachable(Hex from, int mov, Side side, Func<Hex, Occupant> occupant, bool freeStep = true) =>
+            Reachable(from, mov, side, Grid(occupant), freeStep);
+
+        internal List<(Hex hex, int steps)> Reachable(Hex from, int mov, Side side, Occupant[] grid, bool freeStep = true)
         {
             var order = new List<(Hex hex, int steps)>();
-            Flood(new[] { from }, mov, side, occupant, false, order, null, freeStep);
-            order.RemoveAll(r => r.hex != from && occupant(r.hex) != Occupant.Empty);
+            Flood(One(from), mov, side, grid, false, order, null, freeStep);
+            var kept = 0;
+            for (var i = 0; i < order.Count; i++)
+                if (order[i].hex == from || grid[Index(order[i].hex)] == Occupant.Empty) order[kept++] = order[i];
+            order.RemoveRange(kept, order.Count - kept);
             return order;
         }
 
         // An unreachable goal returns just the goal.
-        public List<Hex> PathTo(Hex from, Hex to, Side side, Func<Hex, Occupant> occupant)
+        public List<Hex> PathTo(Hex from, Hex to, Side side, Func<Hex, Occupant> occupant) => PathTo(from, to, side, Grid(occupant));
+
+        internal List<Hex> PathTo(Hex from, Hex to, Side side, Occupant[] grid)
         {
             var prev = Scratch(ref prevs, Cols * Rows);
-            var dist = Flood(new[] { from }, int.MaxValue, side, occupant, false, null, prev, true, to);
+            var dist = Flood(One(from), int.MaxValue, side, grid, false, null, prev, true, to);
             if (!InRectangle(to) || dist[Index(to)] == Far) return new List<Hex> { to };
             var path = new List<Hex>();
             for (var k = Index(to); k != Index(from); k = prev[k]) path.Add(HexAt(k));
@@ -172,12 +180,16 @@ namespace VampireSpawn.Core
         public Dictionary<Hex, int> DistField(IEnumerable<Hex> sources, Side side, Func<Hex, Occupant> occupant)
         {
             var order = new List<(Hex hex, int steps)>();
-            Flood(sources, int.MaxValue, side, occupant, true, order, null);
+            var from = new List<int>();
+            foreach (var h in sources) from.Add(Index(h));
+            Flood(from, int.MaxValue, side, Grid(occupant), true, order, null);
             return order.ToDictionary(r => r.hex, r => r.steps);
         }
 
-        // The same by Index(hex), Far where no source can be reached.
-        internal int[] DistGrid(IEnumerable<Hex> sources, Side side, Func<Hex, Occupant> occupant) => Flood(sources, int.MaxValue, side, occupant, true, null, null);
+        // The same by Index(hex), Far where no source can be reached. Stops at the hexes of until nearest to a source: only the smallest distance among them is right.
+        // Good until the next search on this thread.
+        internal int[] DistGrid(List<int> sources, Side side, Occupant[] grid, List<(Hex hex, int steps)> until) =>
+            Flood(sources, int.MaxValue, side, grid, true, null, null, until: until);
 
         internal const int Far = int.MaxValue;
         internal int Index(Hex h) => h.Row * Cols + h.Col;
@@ -186,31 +198,48 @@ namespace VampireSpawn.Core
         internal Terrain At(int i) => terrain[i];
 
         // Working arrays kept between calls, one set a thread: the bot runs games side by side. Contents are left over from the last call.
-        [ThreadStatic] static int[] prevs, queue;
-        [ThreadStatic] static sbyte[] asked;
+        [ThreadStatic] static int[] prevs, queue, dists;
+        [ThreadStatic] static bool[] marks;
+        [ThreadStatic] static Occupant[] filled;
+        [ThreadStatic] static List<int> one;
         static T[] Scratch<T>(ref T[] a, int size) => a != null && a.Length >= size ? a : a = new T[size];
+
+        List<int> One(Hex h) { var l = one ??= new List<int>(); l.Clear(); l.Add(Index(h)); return l; }
+
+        Occupant[] Grid(Func<Hex, Occupant> occupant)
+        {
+            var grid = Scratch(ref filled, Cols * Rows);
+            for (var i = Cols * Rows - 1; i >= 0; i--) grid[i] = occupant(HexAt(i));
+            return grid;
+        }
 
         // Costs are 1 or 2, so FIFO buckets by cost (Dial) keep the old BFS tie order when there is no rough ground.
         // Three buckets are enough, and a hex enters a bucket at most once.
-        int[] Flood(IEnumerable<Hex> starts, int limit, Side side, Func<Hex, Occupant> occupant, bool toStarts, List<(Hex hex, int steps)> order, int[] prev, bool freeStep = true, Hex? stop = null)
+        int[] Flood(List<int> starts, int limit, Side side, Occupant[] grid, bool toStarts, List<(Hex hex, int steps)> order, int[] prev, bool freeStep = true, Hex? stop = null, List<(Hex hex, int steps)> until = null)
         {
             var size = Cols * Rows;
-            var dist = new int[size];
-            Array.Fill(dist, Far);
-            var closed = Scratch(ref asked, size); // 0 not asked yet, 1 blocked, -1 free
-            Array.Clear(closed, 0, size);
+            var dist = Scratch(ref dists, size);
+            Array.Fill(dist, Far, 0, size);
+            bool[] wanted = null;
+            if (until != null)
+            {
+                wanted = Scratch(ref marks, size);
+                Array.Clear(wanted, 0, size);
+                foreach (var (h, _) in until) wanted[Index(h)] = true;
+            }
+            var other = side == Side.Ally ? Occupant.Enemy : Occupant.Ally;
             var buckets = Scratch(ref queue, size * 3);
             Span<int> count = stackalloc int[3];
-            foreach (var s in starts)
+            foreach (var i in starts)
             {
-                var i = Index(s);
                 if (dist[i] == 0) continue;
                 dist[i] = 0;
                 if (prev != null) prev[i] = i;
                 buckets[count[0]++] = i;
             }
             var goal = stop is Hex g && InRectangle(g) ? Index(g) : -1;
-            for (var d = 0; count[0] + count[1] + count[2] > 0; d++)
+            var met = false;
+            for (var d = 0; !met && count[0] + count[1] + count[2] > 0; d++)
             {
                 var b = d % 3;
                 for (var q = 0; q < count[b]; q++)
@@ -219,10 +248,17 @@ namespace VampireSpawn.Core
                     if (dist[i] != d) continue;
                     order?.Add((HexAt(i), d));
                     if (i == goal) return dist;
-                    foreach (var j in Near(i))
+                    if (wanted != null && wanted[i]) met = true;
+                    // Nothing past the limit is kept, and every step costs at least one.
+                    if (d >= limit) continue;
+                    for (var k = i * 6; k < i * 6 + 6; k++)
                     {
-                        if (j < 0 || closed[j] == 1) continue;
-                        if (closed[j] == 0 && (closed[j] = (sbyte)(Blocked(HexAt(j), side, occupant) ? 1 : -1)) == 1) continue;
+                        var j = near[k];
+                        if (j < 0 || dist[j] <= d) continue;
+                        var t = terrain[j];
+                        if (t == Terrain.Rock || t >= Terrain.Gap && t != Terrain.Tower && t != Terrain.Brazier) continue;
+                        var o = grid[j];
+                        if (o == Occupant.Corpse || o == other) continue;
                         var nd = d + (terrain[toStarts ? i : j] == Terrain.Rough ? 2 : 1);
                         // Most units move 1, so the first step is always allowed or rough ground would wall them in (hex-grid.md 1).
                         if (freeStep && d == 0 && nd > limit && limit > 0) nd = limit;
