@@ -34,6 +34,13 @@ namespace VampireSpawn.Tests
             return new BattleSession(b);
         }
 
+        static BattleSession Trained(string upgrade, Placement ally)
+        {
+            var b = new Battle(Field(null, new[] { Vampire }), new[] { upgrade }, new[] { ally });
+            Assert.IsTrue(b.Start().Ok);
+            return new BattleSession(b);
+        }
+
         static BattleSession Fight(params Placement[] allies) => Fight(null, new[] { Vampire }, allies);
 
         static BattleSession Picked(BattleSession s, int col, int row)
@@ -150,7 +157,7 @@ namespace VampireSpawn.Tests
                 case "bury":
                     return (Fight(null, new[] { Vampire, Foe(EnemyType.Corpse, 3, 5) }, Ally("gravedigger", 3, 3)),
                         Fight(null, new[] { Vampire, Foe(EnemyType.Corpse, 0, 0) }, Ally("gravedigger", 3, 3)));
-                case "mound": return (Fight(Ally("gravedigger", 3, 3)), Fight(Ally("pspear", 3, 3)));
+                case "mound": return (Trained("gravedigger_rite", Ally("gravedigger", 3, 3)), Fight(Ally("gravedigger", 3, 3)));
                 case "trap": return (Fight(Ally("scout", 3, 3)), Fight(Ally("pspear", 3, 3)));
                 case "mend":
                 {
@@ -159,7 +166,7 @@ namespace VampireSpawn.Tests
                     Assert.IsNotNull(At(yes, 3, 4), "wounded, not felled");
                     return (yes, Fight(Ally("doctor", 3, 3), Ally("pspear", 3, 4), Ally("sword", 3, 5)));
                 }
-                case "lamp": return (Fight(Ally("lamp", 3, 3)), Fight(Ally("pspear", 3, 3)));
+                case "lamp": return (Trained("lamp_two", Ally("lamp", 3, 3)), Fight(Ally("lamp", 3, 3)));
             }
             throw new ArgumentException("no boards for " + id);
         }

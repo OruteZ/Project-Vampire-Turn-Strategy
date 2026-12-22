@@ -77,15 +77,16 @@ namespace VampireSpawn.Tests
         [Test]
         public void HeadsmanFinishesAFoeAtTwoThirdsHealthAndAnAllyAtOnce()
         {
-            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonCaptain", 3, 2) },
-                new[] { P("sword", 2, 2), P("archer", 3, 4), P("headsman", 4, 2), P("pspear", 4, 3) });
-            var captain = b.Enemies.First(e => e.Kind == "skeletonCaptain");
-            Assert.IsFalse(b.DamageParts(At(b, 4, 2), captain).tags.Any(t => t.Key == "tag.behead"), "full health: an ordinary blow");
-            captain.Hp = captain.MaxHp * 2 / 3 + 1;
-            Assert.IsFalse(b.DamageParts(At(b, 4, 2), captain).tags.Any(t => t.Key == "tag.behead"));
-            captain.Hp--;
-            var parts = b.DamageParts(At(b, 4, 2), captain);
-            Assert.AreEqual(captain.Hp, parts.damage);
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", 3, 2) },
+                new[] { P("sword", 2, 2), P("parcher", 3, 4), P("parcher", 5, 2), P("headsman", 4, 2), P("pspear", 4, 3) });
+            var knight = b.Enemies.First(e => e.Kind == "deathKnight");
+            Assert.IsFalse(b.DamageParts(At(b, 4, 2), knight).tags.Any(t => t.Key == "tag.behead"), "full health: an ordinary blow");
+            Assert.IsTrue(b.Attack(At(b, 2, 2).Id, knight.Id).Ok && b.Attack(At(b, 3, 4).Id, knight.Id).Ok);
+            Assert.AreEqual((13, 18), (knight.Hp, knight.MaxHp));
+            Assert.IsFalse(b.DamageParts(At(b, 4, 2), knight).tags.Any(t => t.Key == "tag.behead"), "one above two thirds");
+            Assert.IsTrue(b.Attack(At(b, 5, 2).Id, knight.Id).Ok);
+            var parts = b.DamageParts(At(b, 4, 2), knight);
+            Assert.AreEqual((12, 12), (knight.Hp, parts.damage));
             Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.behead"));
             var spear = At(b, 4, 3);
             Assert.AreEqual(spear.Hp, b.Damage(At(b, 4, 2), spear), "an ally goes in one blow");

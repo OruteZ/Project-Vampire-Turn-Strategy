@@ -188,7 +188,7 @@ namespace VampireSpawn.Editor
         // Turn 1: spear 5 next to the skeleton (3,2) that spear 4 has hit down to 2. Killed: spear 5 has felled it, the corpse (3,1) still lies.
         const string Attack = "go; m 4 2,3; a 4 2; m 5 3,3", Killed = Attack + "; a 5 2";
         // Turn 4 played to moon 4 with the vampire still asleep: spears 4 (1,3, hp 2) and 5 (5,3) outside the light, the rest lit. Prey: turn 6, spear 4 marked.
-        const string Wake = Killed + "; end; a 4 9; m 5 3,2; a 5 9; m 6 1,3; a 6 9; end; m 6 2,5; a 4 10; m 5 5,3; m 7 4,4; end; m 4 1,3; a 4 10; m 7 3,3; a 7 11; a 5 11; m 8 3,5",
+        const string Wake = Killed + "; end; a 4 9; m 5 3,2; a 5 9; m 6 1,4; end; m 6 2,5; a 4 10; m 5 5,3; m 7 4,4; end; m 4 1,3; a 4 10; m 7 3,3; a 7 11; a 5 11; m 8 3,5",
             Prey = Wake + "; end; m 5 4,4; end";
         // The lookahead bot's s1 game (tools/stage sp mc s1, 8 seeds, 200 samples) up to the camp reinforcement opening on turn 8.
         const string Camp = "go; m 10 4,14; a 10 8; m 14 6,14; a 14 9; m 13 2,14; m 15 3,15; a 15 8; m 11 3,14; m 12 5,14; a 12 9; end; m 13 3,12; a 13 9; m 14 5,12; m 10 4,12; m 11 2,13; m 15 4,14; m 12 4,13; end; m 10 5,10; a 10 7; m 11 4,12; m 13 4,11; a 13 7; m 15 3,12; end; m 10 5,8; m 13 5,9; a 13 7; m 11 4,10; m 14 4,11; m 15 4,12; end; m 10 4,7; a 10 5; m 15 5,10; m 14 3,9; m 12 6,14; m 13 4,8; a 13 5; m 11 5,8; end; p pspear 3,5";
