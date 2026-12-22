@@ -583,12 +583,6 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.Popup(u.Id, PopupKind.Bury, new Message("popup.bury")));
             Say(new Message("log.bury", u.Name, c.Name), "h");
             Spend(u);
-            if (u.Has(Ability.Rite) && Moon > 0)
-            {
-                Moon--;
-                Emit(BattleEvent.MoonChanged(Moon));
-                Say(new Message("log.rite", Moon, Rules.MoonMax), "h");
-            }
             ActAgain(u, Ability.Twice, "log.buryAgain");
             return Kept("Bury", id, corpseId);
         }
@@ -637,10 +631,9 @@ namespace VampireSpawn.Core
             return Kept("SetTrap", id, at.Col, at.Row);
         }
 
-        public const int LampsHeld = 1, LampTwoHeld = 2, LampRadius = 1, WickRadius = 2, MoundsHeld = 2;
+        public const int LampsHeld = 1, LampRadius = 1, MoundsHeld = 2;
 
-        public static int LampsCarried(Unit u) => u.Has(Ability.LampTwo) ? LampTwoHeld : LampsHeld;
-        public int LampsLeft(Unit u) => LampsCarried(u) - u.LampsSet;
+        public int LampsLeft(Unit u) => LampsHeld - u.LampsSet;
         public int MoundsLeft(Unit u) => MoundsHeld - u.MoundsHeaped;
 
         bool FreeNext(Unit u, Hex h) => u != null && u.Side == Side.Ally && !u.Acted && Hex.Distance(u.Pos, h) == 1
@@ -658,7 +651,7 @@ namespace VampireSpawn.Core
             var u = Ready(id);
             if (!CanLamp(u, at)) return CommandResult.Rejected(new Message("reason.cannotLamp"));
             u.LampsSet++;
-            Board.SetLamp(at, u.Has(Ability.Wick) ? WickRadius : LampRadius);
+            Board.SetLamp(at, LampRadius);
             Emit(BattleEvent.LampSet(at));
             Say(new Message("log.lampSet", u.Name), "h");
             Spend(u);
@@ -818,11 +811,14 @@ namespace VampireSpawn.Core
         }
 
         // The blow as it lands once att has walked to from (docs/ui/battle-hud.md 3-4 5).
-        public (int damage, List<Message> tags) DamageParts(Unit att, Unit def, Hex from)
+        public (int damage, List<Message> tags) DamageParts(Unit att, Unit def, Hex from) => StandingAt(att, from, () => DamageParts(att, def));
+        public List<(Unit unit, int damage)> AlsoHit(Unit att, Unit def, Hex from) => StandingAt(att, from, () => AlsoHit(att, def));
+
+        T StandingAt<T>(Unit att, Hex from, Func<T> ask)
         {
             var (pos, dist) = (att.Pos, att.MovedDist);
             if (from != pos) { att.MovedDist += Reach(att)[from]; att.Pos = from; }
-            try { return DamageParts(att, def); }
+            try { return ask(); }
             finally { (att.Pos, att.MovedDist) = (pos, dist); }
         }
 
@@ -855,7 +851,7 @@ namespace VampireSpawn.Core
         public static bool Fends(Unit def, Hex from) => def.Facing is Hex f && Hex.Ahead(def.Pos, f, from);
         public static IEnumerable<Hex> Front(Unit u) => u.Pos.AllNeighbors().Where(n => Fends(u, n));
 
-        public const int ShieldWallCut = 1, CoverBonus = 1, BrandBonus = 1, SearingBonus = 2;
+        public const int ShieldWallCut = 1, CoverBonus = 1, BrandBonus = 2, SearingBonus = 3, SplashDamage = 2, BurstBonus = 1;
 
         // Bearers do not stack.
         int ShieldCut(Unit def)
@@ -878,21 +874,22 @@ namespace VampireSpawn.Core
         {
             var hit = Struck(def);
             // Taken before the blow: the boss may flee from it.
-            var splashed = Splashed(att, def).ToList();
+            var also = AlsoHit(att, def);
             var killed = Strike(att, def, DeathCause.Blow, why);
-            if (!killed && att.Has(Ability.Brand) && hit.Role == Role.Vampire && !hit.Branded)
+            if (!killed && att.Has(Ability.Brand) && hit.Side != att.Side && !hit.Branded)
             {
                 hit.Brand = att.Has(Ability.SearingBrand) ? SearingBonus : BrandBonus;
                 Say(new Message("log.brand", hit.Name), "h");
             }
-            foreach (var o in splashed)
+            foreach (var (o, d) in also)
             {
-                Hurt(o, 1);
+                if (!units.Contains(o)) continue;
+                Hurt(o, d);
                 Provoke(att, o);
-                Say(new Message("log.hitTags", att.Name, o.Name, 1, new Message("tags.1", new Message("tag.splash"))));
+                Say(new Message("log.hitTags", att.Name, o.Name, d, new Message("tags.1", new Message(att.Has(Ability.Sweep) ? "tag.sweep" : "tag.splash"))));
                 if (o.Hp <= 0) Kill(o, att, DeathCause.Blow);
             }
-            if (!killed && hit.Role == Role.Vampire) Dance(hit);
+            if (Vampire is Unit v && (v == hit || also.Any(x => x.unit == v))) Dance(v);
         }
 
         // A guard charges once hit. A unit told to hold its ground does too when hit from where it cannot hit back (docs/systems/triggers.md 3).
@@ -956,12 +953,14 @@ namespace VampireSpawn.Core
             return !units.Contains(hit);
         }
 
-        // docs/content/units.md 3-1 비산: the other enemies next to the target take 1.
-        public IEnumerable<Unit> Splashed(Unit att, Unit def)
+        // docs/content/units.md 3-1 비산·휩쓸기: who else the blow at def lands on, and for how much.
+        public List<(Unit unit, int damage)> AlsoHit(Unit att, Unit def)
         {
-            if (!att.Has(Ability.Splash)) return Enumerable.Empty<Unit>();
             var hit = Struck(def);
-            return units.Where(o => o != hit && o.Side != att.Side && !o.Asleep && Hex.Distance(o.Pos, hit.Pos) == 1);
+            var others = units.Where(o => o != hit && o.Side != att.Side && !o.Asleep);
+            if (att.Has(Ability.Sweep)) return others.Where(o => o != def && Hex.Distance(o.Pos, att.Pos) == 1).Select(o => (Struck(o), Damage(att, o))).ToList();
+            if (att.Has(Ability.Splash)) return others.Where(o => Hex.Distance(o.Pos, hit.Pos) == 1).Select(o => (o, SplashDamage + (att.Has(Ability.Burst) ? BurstBonus : 0))).ToList();
+            return new List<(Unit, int)>();
         }
 
         enum DeathCause { Blow, Execute, Drain }

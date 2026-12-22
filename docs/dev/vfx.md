@@ -19,15 +19,14 @@
 |---|---|
 | `Popup Drain` 다음 같은 표적의 `Hit` | `BattleView.Bite`: `Blink`(= `Vanish` 박쥐 흩어짐 + 뷰 끄기, 동시에 `Appear` 표적 옆에 박쥐 모여듦 → 뷰 켜기 + 연기, 0.25 × Pace) → 공격 동작 → 0.15 × Pace 뒤 표적 맞음·피 튐·`GroundFx.Drain`(0.5 × Pace). 표적 `Died` 에서 0.4 × Pace 쓰러짐을 보인 뒤 `BlinkHome`(같은 `Blink` 로 제자리) |
 | `Popup Feed` / `Heal` / `DrainFailed` | `GroundFx.Feed` / `BattleFx.Heal` / `BattleFx.Repel` (0.5 × Pace) |
-| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
+| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산·휩쓸기 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |
 | `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |
-| `MoonChanged` | 바로 앞 `Popup Bury` 의 장의사에 `BattleFx.Rite` |
 | `PreyMarked` | 찍기 동작 → `BattleFx.MarkPrey`(0.5 × Pace) → `BattleFx.Sear` 불티 + `Brand(true)`. 배속 0(불러오기 따라잡기)이면 `Brand(false)` 만. 물기(`Bite`)에서 0.15초, `Died` 에서 0.3초에 `Unbrand`. 불러온 판은 `BattleView.Begin` 이 `EatTarget` 에 바로 `Brand(false)` |
 
 - 죽은 유닛도 공격자·표적의 편·칸·종류를 알아야 해서 `BattleView.models` 에 뷰를 만들 때의 `Unit` 을 둔다(죽어도 지우지 않음).
-- 공격자 없는 `Hit` 판정: `striker` = 마지막으로 친 유닛, 걷기가 나오면 0. `striker` 가 비산(`Ability.Splash`)이면 비산, 아니면 함정.
+- 공격자 없는 `Hit` 판정: `striker` = 마지막으로 친 유닛, 걷기가 나오면 0. `striker` 가 비산(`Ability.Splash`)이면 비산, 휩쓸기(`Ability.Sweep`)면 근접 섬광, 아니면 함정.
 - 입자는 실시간 초로 돈다(재생 배속 `speed`·`Pace` 를 따르지 않는다). 바닥 판은 `Wait()` 로 늘어난다.
 
 ## 확인하는 법

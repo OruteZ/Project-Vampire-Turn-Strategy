@@ -22,7 +22,7 @@ CATALOG_CS = ROOT / "Assets/_Project/Scripts/Game/Audio/SoundCatalog.cs"
 # 목표 순간 라우드니스(0.4초 창 최대, LUFS), 들리는 대로. 칸 이름 마지막 낱말로 찾는다 (docs/audio/sounds.md 7 표와 같게)
 TARGET = {
     "playerTurn": -20, "enemyTurn": -20, "reinforceTurn": -20, "reinforceCalled": -21, "fullMoon": -20, "bats": -20, "drain": -20, "victory": -20, "defeat": -20,
-    "march": -21, "purchase": -22, "mend": -22, "bury": -22, "drainFailed": -22, "rise": -22, "moonWane": -22,
+    "march": -21, "purchase": -22, "mend": -22, "bury": -22, "drainFailed": -22, "rise": -22,
     "reportUnroll": -22, "reportBurn": -22,
     "click": -24, "denied": -24, "select": -26, "place": -26, "hover": -32,
     "impact": -21, "hurt": -23, "attack": -25, "death": -20, "step": -32,

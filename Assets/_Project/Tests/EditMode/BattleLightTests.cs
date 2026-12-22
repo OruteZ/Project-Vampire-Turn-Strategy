@@ -29,8 +29,6 @@ namespace VampireSpawn.Tests
             Assert.AreEqual((4, false), s, "never past the full moon");
             s = BattleLight.Played(s, BattleEvent.Banner(BannerKind.FullMoon, new Message("banner.fullMoon")), 4);
             Assert.IsTrue(s.Full);
-            s = BattleLight.Played((3, false), BattleEvent.MoonChanged(2), 4);
-            Assert.AreEqual((2, false), s);
         }
 
         [Test]

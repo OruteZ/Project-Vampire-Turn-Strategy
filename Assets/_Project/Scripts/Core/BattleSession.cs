@@ -348,7 +348,7 @@ namespace VampireSpawn.Core
                     break;
             }
             if (!board.Lamps.TryGetValue(h, out var radius) && Mode == SelectMode.Lamp && b.CanLamp(sel, h))
-                radius = sel.Has(Ability.Wick) ? Battle.WickRadius : Battle.LampRadius;
+                radius = Battle.LampRadius;
             if (radius > 0)
                 cells.UnionWith(board.Cells.Where(to => board.Walkable(to) && Hex.Distance(h, to) <= radius));
             return cells;

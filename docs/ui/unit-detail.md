@@ -102,7 +102,7 @@
 | traps | `ally` | 함정 기술이 있는 아군 | 이름 {0} 남은 수 / {1} 최대 |
 | lamps | `light` | 등불 기술이 있는 아군 | 이름 {0}/{1} 같음 |
 | mounds | `ally` | 흙더미 기술이 있는 아군 | 이름 {0}/{1} 같음 |
-| branded | `light` | 심문관에게 맞은 뱀파이어 | |
+| branded | `light` | 심문관에게 맞은 적 | |
 | reeling | `light` | 이번 턴에 체력 한 칸이 빈 뱀파이어 (boss-gimmicks.md 1-1) | |
 | auto | `ally` | 저절로 가는 목표 유닛 (goals.md 3-6) | |
 | perched | `text.2` | 받침 위의 적 (triggers.md 2). hold 대신 | |
@@ -131,8 +131,8 @@
 | 종류 | id (인자) |
 |---|---|
 | 행동 | bury ({0} `BuryRange`), mend ({0} `MendRange`, {1} 치료량 = 병종 값 + 산 강화), trap ({0} `TrapDamage` + 톱니 덫, {1} `TrapsHeld`), lamp ({0} 빛 거리, {1} 등불 수), mound ({0} 흙더미 수) |
-| 지속, 인자 없음 | taunt, pike, offering, kin, cleave, charge, ward, rite, twice, splash, pierce, behead, deathbed, closeShot |
-| 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} `ShieldWallCut`), cover ({0} `CoverBonus`), longMend ({0} `MendRange`), brand ({0} `BrandBonus`, 달군 낙인이 있으면 `SearingBonus`), searingBrand ({0} `SearingBonus`), lampTwo ({0} 등불 수), wick ({0} 빛 거리) |
+| 지속, 인자 없음 | taunt, pike, offering, kin, cleave, sweep, charge, ward, twice, pierce, behead, deathbed, closeShot |
+| 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} `ShieldWallCut`), cover ({0} `CoverBonus`), longMend ({0} `MendRange`), brand ({0} `BrandBonus`, 달군 낙인이 있으면 `SearingBonus`), searingBrand ({0} `SearingBonus`), splash ({0} `SplashDamage`, 진한 약병이 있으면 + `BurstBonus`), burst ({0} `BurstBonus`) |
 
 ### 10. 강화 (아군만)
 

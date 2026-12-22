@@ -49,7 +49,6 @@ namespace VampireSpawn.Game
         int striker;
         // ui-style.md 8-8 6: a hit's hp and number play on its blow; the strike's wait comes after them.
         int? struck;
-        int riteBy;
         BattleCamera director;
         BattleLight lighting;
 
@@ -252,7 +251,6 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Popup:
                     if (e.PopupKind == PopupKind.Drain) drained = e.UnitId;
-                    if (e.PopupKind == PopupKind.Bury) riteBy = e.UnitId;
                     if (units.TryGetValue(e.UnitId, out var popped))
                     {
                         if (e.PopupKind == PopupKind.Feed) GroundFx.Feed(popped.transform.position, Wait(FeedSeconds));
@@ -379,9 +377,6 @@ namespace VampireSpawn.Game
                 case BattleEventKind.Faced:
                     if (units.TryGetValue(e.UnitId, out var shielded)) shielded.TurnTo(Ground(e.At), 0.3f);
                     break;
-                case BattleEventKind.MoonChanged:
-                    if (units.TryGetValue(riteBy, out var rite)) BattleFx.Rite(rite.transform.position);
-                    break;
                 case BattleEventKind.Banner:
                     yield return Delay(BannerSeconds);
                     if (e.BannerKind == BannerKind.Coffin && director != null) director.EndWakeShot();
@@ -461,6 +456,7 @@ namespace VampireSpawn.Game
             if (!models.TryGetValue(e.OtherId, out var att))
             {
                 if (models.TryGetValue(striker, out var s) && s.Has(Ability.Splash)) BattleFx.Splash(body);
+                else if (s != null && s.Has(Ability.Sweep)) BattleFx.MeleeHit(body);
                 else { BattleFx.Trap(target.transform.position); if (board != null) board.SpringTrap(target.transform.position); }
                 return;
             }

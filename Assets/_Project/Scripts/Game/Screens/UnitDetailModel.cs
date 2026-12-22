@@ -116,7 +116,7 @@ namespace VampireSpawn.Game.Screens
             else if (!ally && u.Stance == Stance.Hold)
                 m.States.Add(new State { Id = "hold", Name = Loc.T("state.hold"), Desc = Loc.T("unit.card.stance.hold"), Color = Ui.Muted });
             if (u.Has(Ability.Trap)) Add("traps", Ui.Steel, b.TrapsLeft(u), Battle.TrapsCarried(u));
-            if (u.Has(Ability.Lamp)) Add("lamps", Ui.Candle, b.LampsLeft(u), Battle.LampsCarried(u));
+            if (u.Has(Ability.Lamp)) Add("lamps", Ui.Candle, b.LampsLeft(u), Battle.LampsHeld);
             if (u.Has(Ability.Mound)) Add("mounds", Ui.Steel, b.MoundsLeft(u), Battle.MoundsHeld);
             if (u.Branded) Add("branded", Ui.Candle);
         }
@@ -160,9 +160,9 @@ namespace VampireSpawn.Game.Screens
                 case Ability.SearingBrand: return new object[] { Battle.SearingBonus };
                 case Ability.Cover: return new object[] { Battle.CoverBonus };
                 case Ability.LongMend: return new object[] { Battle.MendRange(u) };
-                case Ability.Lamp: return new object[] { u.Has(Ability.Wick) ? Battle.WickRadius : Battle.LampRadius, Battle.LampsCarried(u) };
-                case Ability.LampTwo: return new object[] { Battle.LampTwoHeld };
-                case Ability.Wick: return new object[] { Battle.WickRadius };
+                case Ability.Lamp: return new object[] { Battle.LampRadius, Battle.LampsHeld };
+                case Ability.Splash: return new object[] { Battle.SplashDamage + (u.Has(Ability.Burst) ? Battle.BurstBonus : 0) };
+                case Ability.Burst: return new object[] { Battle.BurstBonus };
                 case Ability.Mound: return new object[] { Battle.MoundsHeld };
                 case Ability.Spite: return new object[] { Battle.SpiteDamage };
             }

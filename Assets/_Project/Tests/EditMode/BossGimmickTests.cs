@@ -125,7 +125,17 @@ namespace VampireSpawn.Tests
             b.EndTurn();
             Hit(b, b.Allies.Single());
             Assert.AreEqual(new Hex(4, 9), b.Vampire.Pos);
-            Assert.AreEqual((5, 6), (On(b, 4, 3).Hp, On(b, 4, 8).Hp));
+            Assert.AreEqual((6 - Battle.SplashDamage, 6), (On(b, 4, 3).Hp, On(b, 4, 8).Hp));
+        }
+
+        [Test]
+        public void SplashReachesTheBossBesideTheMinionThatTookItsBlow()
+        {
+            var b = Awake(Boss(30, Bars(Gimmick.Proxy)), new[] { P("hunter", 2, 5) }, new[] { new Placement("skeletonHeavy", 4, 3, 2, stance: Stance.Hold) });
+            b.EndTurn();
+            var (v, proxy) = (b.Vampire, b.Struck(b.Vampire));
+            Assert.AreEqual(1, Hex.Distance(v.Pos, proxy.Pos));
+            Assert.IsTrue(b.AlsoHit(b.Allies.Single(), v).Any(x => x.unit == v));
         }
 
         [Test]

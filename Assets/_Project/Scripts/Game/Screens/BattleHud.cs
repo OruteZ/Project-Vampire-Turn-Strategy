@@ -844,10 +844,10 @@ namespace VampireSpawn.Game.Screens
             var struck = aimed ? b.Struck(st.Hover) : null;
             var (blow, tags) = aimed ? b.DamageParts(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : default;
             var cut = aimed ? tags.FirstOrDefault(t => GimmickTags.Contains(t.Key)) : default;
-            var splash = aimed ? b.Splashed(sel, st.Hover).ToList() : null;
+            var also = aimed ? b.AlsoHit(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : null;
             foreach (var u in b.Units)
             {
-                var dmg = u == struck ? blow : splash != null && splash.Contains(u) ? 1 : 0;
+                var dmg = (u == struck ? blow : 0) + (also == null ? 0 : also.Where(x => x.unit == u).Sum(x => x.damage));
                 var ready = b.Phase == Phase.Player && !st.EnemyPlaying && !u.Acted &&
                     (u.Role == Role.Ally || u.Role == Role.Escort && !u.Auto && u.MovLeft > 0);
                 Head(headLayer, b, u, st, u == sel, dmg, ready, u == struck ? cut : default);

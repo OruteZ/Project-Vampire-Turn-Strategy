@@ -38,7 +38,6 @@ namespace VampireSpawn.Game
         public static (int Moon, bool Full) Played((int Moon, bool Full) s, BattleEvent e, int max) => e.Kind switch
         {
             BattleEventKind.Died => (System.Math.Min(max, s.Moon + 1), s.Full),
-            BattleEventKind.MoonChanged => (e.Value, s.Full),
             BattleEventKind.Banner when e.BannerKind == BannerKind.FullMoon => (s.Moon, true),
             _ => s,
         };

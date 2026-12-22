@@ -163,7 +163,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var left = s.Battle.LampsLeft(u);
                 Add(5, Kit.Icon.Lamp, Ui.Candle, Loc.T(lamp ? "hud.cancelLamp" : "hud.lamp"), a.Lamp, left > 0, lamp);
-                list[list.Count - 1].Count = left + "/" + Battle.LampsCarried(u);
+                list[list.Count - 1].Count = left + "/" + Battle.LampsHeld;
             }
             else if (u.Has(Ability.Bury)) Add(5, Kit.Icon.Fang, Ui.Spawn, bury ? Loc.T("hud.cancelBury") : SkillName(Ability.Bury), a.Bury, bury || s.Battle.Corpses.Any(c => s.Battle.CanBury(u, c)), bury);
             if (u.Has(Ability.Mound))

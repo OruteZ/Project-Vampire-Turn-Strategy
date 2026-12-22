@@ -272,7 +272,7 @@ namespace VampireSpawn.Tests
 
         // A body is only ever laid by the stage now (docs/systems/spawn.md 5, #202); a skeleton's death fills the moon first.
         [Test]
-        public void BuryingRemovesTheBodyAndHolyBurialWanesTheMoon()
+        public void BuryingRemovesTheBodyAndLeavesTheMoon()
         {
             Rules(moonMax: 6, moonWake: 0);
             var victim = At(3, 3);
@@ -281,7 +281,7 @@ namespace VampireSpawn.Tests
             var swordAt = At(0, 6);
             var skeletonAt = board.Neighbors(swordAt).First(board.InBounds);
             var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 0), P(EnemyType.Corpse, victim.Col, victim.Row), P("skeleton", skeletonAt.Col, skeletonAt.Row) }),
-                new[] { "gravedigger_rite", "gravedigger_twice" }, new[] { P("sword", swordAt.Col, swordAt.Row), P("gravedigger", diggerAt.Col, diggerAt.Row) });
+                new[] { "gravedigger_twice" }, new[] { P("sword", swordAt.Col, swordAt.Row), P("gravedigger", diggerAt.Col, diggerAt.Row) });
             var digger = Ally(b, diggerAt.Col, diggerAt.Row);
             b.Start();
             Assert.IsTrue(b.Attack(Ally(b, swordAt.Col, swordAt.Row).Id, b.Enemies.Single(e => e.Kind == "skeleton").Id).Ok);
@@ -293,7 +293,7 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(r.Ok);
             Assert.IsNull(b.CorpseAt(victim));
             Assert.IsTrue(r.Events.Any(e => e.Kind == BattleEventKind.Buried));
-            Assert.AreEqual(moon - 1, b.Moon, "holy burial");
+            Assert.AreEqual(moon, b.Moon, "a burial is no death");
             Assert.IsFalse(digger.Acted, "all-night burial: one more action");
             Assert.IsTrue(b.Wait(digger.Id).Ok);
             b.EndTurn();
@@ -432,9 +432,9 @@ namespace VampireSpawn.Tests
             Unit Foe(Hex h) => b.UnitAt(h);
             var hp = Foe(near).Hp;
             var far = Foe(beyond).Hp;
-            CollectionAssert.AreEquivalent(new[] { Foe(near) }, b.Splashed(Ally(b, 3, 3), Foe(At(3, 1))).ToList());
+            CollectionAssert.AreEqual(new[] { (Foe(near), Battle.SplashDamage) }, b.AlsoHit(Ally(b, 3, 3), Foe(At(3, 1))));
             Assert.IsTrue(b.Attack(Ally(b, 3, 3).Id, Foe(At(3, 1)).Id).Ok);
-            Assert.AreEqual(hp - 1, Foe(near).Hp, "next to the target: 1, armour ignored");
+            Assert.AreEqual(hp - Battle.SplashDamage, Foe(near).Hp, "next to the target, armour ignored");
             Assert.AreEqual(far, Foe(beyond).Hp, "two away: untouched");
             Assert.IsTrue(b.Log.Any(l => Loc.Text(l.Text).Contains(Loc.T("tag.splash"))));
         }

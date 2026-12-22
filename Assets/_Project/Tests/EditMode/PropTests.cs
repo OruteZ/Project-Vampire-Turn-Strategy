@@ -46,7 +46,7 @@ namespace VampireSpawn.Tests
             var brazier = new Hex(4, 0);
             CollectionAssert.AreEquivalent(b.Board.Neighbors(brazier).Where(b.Board.Walkable).Append(brazier), s.PropRange(brazier));
             var lamp = new Hex(4, 2);
-            b.Board.SetLamp(lamp, Battle.WickRadius);
+            b.Board.SetLamp(lamp, 2);
             CollectionAssert.AreEquivalent(b.Board.Cells.Where(h => b.Board.Walkable(h) && Hex.Distance(h, lamp) <= 2), s.PropRange(lamp));
             CollectionAssert.IsEmpty(s.PropRange(null));
         }

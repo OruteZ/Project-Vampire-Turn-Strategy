@@ -113,7 +113,7 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(b.Board.Lit(spot, carried: false), "the lamplighter's own light aside");
             Assert.IsTrue(b.SetLamp(lamp.Id, spot).Ok);
             Assert.IsTrue(b.Board.Lit(spot, carried: false) && b.Board.Lit(lamp.Pos, carried: false));
-            Assert.IsFalse(b.Board.Lit(far, carried: false), "radius 1 without the oiled wick");
+            Assert.IsFalse(b.Board.Lit(far, carried: false), "radius 1");
             Assert.AreEqual(0, b.LampsLeft(lamp), "one lamp a battle");
             Assert.IsTrue(b.Board.Walkable(spot), "a lamp can be walked over");
         }
@@ -149,6 +149,51 @@ namespace VampireSpawn.Tests
                 b.EndTurn();
                 Assert.IsFalse(v.Branded, "the brand lasts one enemy phase");
             }
+        }
+
+        [Test]
+        public void ABrandMarksAMinionToo()
+        {
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", 3, 1) }, new[] { P("inquisitor", 3, 2), P("archer", 3, 4) });
+            var (foe, archer) = (At(b, 3, 1), At(b, 3, 4));
+            var before = b.Damage(archer, foe);
+            Assert.IsTrue(b.Attack(At(b, 3, 2).Id, foe.Id).Ok);
+            Assert.AreEqual(before + Battle.BrandBonus, b.Damage(archer, foe));
+        }
+
+        [Test]
+        public void ASplashHitsWhatStandsNextToTheTarget()
+        {
+            foreach (var (up, harm) in new[] { (new string[0], Battle.SplashDamage), (new[] { "hunter_bane" }, Battle.SplashDamage + Battle.BurstBonus) })
+            {
+                var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", 3, 1), P("deathKnight", 3, 0), P("deathKnight", 6, 0) }, new[] { P("hunter", 3, 3) }, up);
+                var (hunter, near, far) = (At(b, 3, 3), At(b, 3, 0), At(b, 6, 0));
+                CollectionAssert.AreEqual(new[] { (near, harm) }, b.AlsoHit(hunter, At(b, 3, 1)), "the preview tells");
+                Assert.IsTrue(b.Attack(hunter.Id, At(b, 3, 1).Id).Ok);
+                Assert.AreEqual(near.MaxHp - harm, near.Hp);
+                Assert.AreEqual(far.MaxHp, far.Hp);
+            }
+        }
+
+        [Test]
+        public void ASweepHitsEveryEnemyNextToTheSweeperAndNoAlly()
+        {
+            var d = GameData.Current;
+            var plain = d.Types.First(t => t.Key == "knight");
+            var sweeper = new UnitType(plain.Key, plain.Tier, plain.Pop, plain.Silver, plain.Hp, 6, plain.Def, plain.Mov, plain.Rng, plain.Bane, plain.Heal, plain.UnlockAt, new[] { Ability.Sweep });
+            GameData.Use(new DataSet(d.Rules, d.Types.Select(t => t == plain ? sweeper : t).ToArray(), d.Upgrades, d.Minions, d.Stages));
+            var ring = new Hex(3, 3).AllNeighbors().ToArray();
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", ring[0].Col, ring[0].Row), P("skeleton", ring[1].Col, ring[1].Row), P("skeletonArcher", ring[3].Col, ring[3].Row), P("deathKnight", 0, 0) },
+                new[] { P("knight", 3, 3), P("pspear", ring[2].Col, ring[2].Row) }, "knight_charge");
+            var (knight, friend, foe, thin, archer, far) = (At(b, 3, 3), b.UnitAt(ring[2]), b.UnitAt(ring[0]), b.UnitAt(ring[1]), b.UnitAt(ring[3]), At(b, 0, 0));
+            var harm = b.Damage(knight, foe);
+            Assert.AreEqual(2, b.AlsoHit(knight, foe).Count);
+            Assert.IsTrue(b.Attack(knight.Id, foe.Id).Ok);
+            Assert.AreEqual(foe.MaxHp - harm, foe.Hp, "the target once");
+            Assert.IsFalse(b.Units.Contains(thin) || b.Units.Contains(archer), "both others fall to the same swing");
+            Assert.AreEqual((friend.MaxHp, far.MaxHp), (friend.Hp, far.Hp));
+            Assert.AreEqual(2, b.Moon, "each death counts");
+            Assert.IsTrue(knight.Acted, "one action");
         }
 
         [Test]

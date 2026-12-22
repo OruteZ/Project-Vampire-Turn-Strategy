@@ -23,7 +23,6 @@ namespace VampireSpawn.Game
                 _ => null,
             },
             // Only the gravedigger's rite lowers the moon with an event; a kill raises it silently.
-            BattleEventKind.MoonChanged => s.moonWane,
             BattleEventKind.Rose => s.rise,
             BattleEventKind.ReinforcementCalled => s.reinforceCalled,
             _ => null,
