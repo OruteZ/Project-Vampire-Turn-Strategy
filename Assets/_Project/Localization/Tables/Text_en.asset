@@ -4272,6 +4272,65 @@ MonoBehaviour:
     m_Localized: 80
     m_Metadata:
       m_Items: []
+  - m_Id: 16651053164195840
+    m_Localized: Hornblower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916096
+    m_Localized: front shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916097
+    m_Localized: Blood demand {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916098
+    m_Localized: Raises horn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916099
+    m_Localized: Horn cut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916100
+    m_Localized: Horn sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916101
+    m_Localized: '{0} raises a horn. Next enemy phase it wakes the next pack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916102
+    m_Localized: '{0} is hurt and lowers the horn.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916103
+    m_Localized: '{0} sounds the horn. The next pack wakes!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916104
+    m_Localized: The full moon rises with no blood to drink. {0} heals nothing and
+      attacks as usual.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916105
+    m_Localized: Horn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916106
+    m_Localized: Once awake it raises a horn where it stands and sounds it next enemy
+      phase, waking the next pack. Any damage before that makes it start over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916107
+    m_Localized: Front Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916108
+    m_Localized: Attacks from the three sides it faces deal only 1. At the end of
+      the enemy phase it turns to the nearest ally.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
