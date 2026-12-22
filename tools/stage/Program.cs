@@ -176,7 +176,7 @@ namespace StagePlay
                     }
                 case "army":
                     {
-                        // army <stage,stage|all> [seed]: every set of one to three kinds taken through the whole campaign, to see whether one army beats every stage (docs/dev/stage-tools.md).
+                        // army <stage,stage|all> [seed] [kinds ...]: every set of one to three kinds taken through the whole campaign, to see whether one army beats every stage (docs/dev/stage-tools.md).
                         // Equal numbers of its kinds, leftover room filled with peasants; upgrades cheapest first with the gold of the clears so far and kept, as in the game. One game a stage for all, five new ones for the best 40 and every single kind, twenty new ones for the best 8.
                         // round, kinds, stage, games, wins, population left (0..1, a loss 0), team
                         var seed = a.Length > 2 ? int.Parse(a[2]) : 1;
@@ -185,7 +185,10 @@ namespace StagePlay
                         var sets = (from i in Enumerable.Range(0, keys.Length) from j in Enumerable.Range(i, keys.Length - i) from k in Enumerable.Range(j, keys.Length - j) where j > i || k == j select new[] { keys[i], keys[j], keys[k] }.Distinct().ToArray()).ToList();
                         // SP_FORCE=<kind>: only the sets with it, two games a stage and no later rounds, for trying other values of that kind (SP_DATA).
                         var must = Environment.GetEnvironmentVariable("SP_FORCE");
-                        if (must != null) sets = sets.Where(k => k.Contains(must)).ToList();
+                        // More arguments name the armies instead (archer,sword parcher,parcher,sword): a kind named twice comes twice as often, so two peasants stand against one unit of population 2. Four games a stage.
+                        var named = a.Skip(3).Select(x => x.Split(',')).ToList();
+                        if (named.Count > 0) sets = named;
+                        else if (must != null) sets = sets.Where(k => k.Contains(must)).ToList();
                         (Placement[] f, string[] up) Army(Stage s, string[] kinds)
                         {
                             var core = Comp(s, string.Join(" ", kinds.Select(k => k + ":*"))).GroupBy(p => p.Kind).Select(g => $"{g.Key}:{g.Count()} ");
@@ -199,7 +202,7 @@ namespace StagePlay
                             }
                             return (Comp(s, string.Concat(core) + "pspear:* parcher:*"), own.ToArray());
                         }
-                        foreach (var (round, games, keep) in must != null ? new[] { (1, 2, 0) } : new[] { (1, 1, 40), (2, 5, 8), (3, 20, 0) })
+                        foreach (var (round, games, keep) in named.Count > 0 ? new[] { (1, 4, 0) } : must != null ? new[] { (1, 2, 0) } : new[] { (1, 1, 40), (2, 5, 8), (3, 20, 0) })
                         {
                             var todo = sets.SelectMany(k => Picked(a[1]).Select(s => (k, s, b: Army(s, k)))).SelectMany(t => Enumerable.Range(0, games).Select(g => (t.k, t.s, t.b, g))).ToList();
                             var done = Each(todo, t => Mc.Play(t.s, t.b.up, t.b.f, seed * 1000000 + round * 1000 + t.g, samples));
