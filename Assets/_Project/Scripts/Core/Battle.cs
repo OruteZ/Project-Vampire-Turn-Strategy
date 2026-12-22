@@ -245,9 +245,10 @@ namespace VampireSpawn.Core
         IEnumerable<Hex> Bearers() => Allies.Where(u => u.Has(Ability.Lantern)).Select(u => u.Pos);
         // The end-turn ring's number (battle-hud.md 3-6) and the end guide's cue (tutorial.md 2).
         public int AlliesToAct => Allies.Count(u => !u.Acted);
-        public Unit Escort => units.FirstOrDefault(u => u.Role == Role.Escort);
+        public Unit Escort => First(Role.Escort);
+        Unit First(Role role) { foreach (var u in units) if (u.Role == role) return u; return null; }
         public IEnumerable<Unit> Enemies => units.Where(u => u.Side == Side.Enemy);
-        public Unit Vampire => units.FirstOrDefault(u => u.Role == Role.Vampire);
+        public Unit Vampire => First(Role.Vampire);
         // Ranged attacks (range 2 or more) need a clear line; a wall blocks it (hex-grid.md 4-1).
         public bool InRange(Unit u, Hex from, Hex to) => Hex.Distance(from, to) <= Range(u, from) && (u.Rng <= 1 || Board.Sees(from, to));
         // docs/systems/props.md 2: a tower lengthens a ranged unit's reach by one, either side.
@@ -267,22 +268,21 @@ namespace VampireSpawn.Core
             return CorpseAt(h) != null ? Occupant.Corpse : Occupant.Empty;
         }
 
-        // OccupantAt for one path search: asks a grid filled once instead of every unit for every hex. Good until the next call on this thread.
+        // OccupantAt of every hex by Board.Index, for path searches. Good until the next call on this thread.
         [ThreadStatic] static Occupant[] grid;
-        Func<Hex, Occupant> Occupants()
+        Occupant[] Occupants()
         {
             var size = Board.Cols * Board.Rows;
             if (grid == null || grid.Length < size) grid = new Occupant[size];
             else Array.Clear(grid, 0, size);
             foreach (var c in corpses) grid[Board.Index(c.Pos)] = Occupant.Corpse;
             foreach (var u in units) grid[Board.Index(u.Pos)] = u.Side == Side.Ally ? Occupant.Ally : Occupant.Enemy;
-            var (g, b) = (grid, Board);
-            return h => g[b.Index(h)];
+            return grid;
         }
 
         // docs/systems/turn.md 2: what is left of the move; rough ground's free first step is only the turn's first.
-        public Dictionary<Hex, int> Reach(Unit u) =>
-            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, Occupants(), u.MovedDist == 0).ToDictionary(r => r.hex, r => r.steps);
+        public Dictionary<Hex, int> Reach(Unit u) => ReachList(u).ToDictionary(r => r.hex, r => r.steps);
+        internal List<(Hex hex, int steps)> ReachList(Unit u) => Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, Occupants(), u.MovedDist == 0);
 
         public bool InDeploy(Hex h) => Reinforcing ? zone.Contains(h) && Board.InBounds(h) && Board.Walkable(h) : Board.InBounds(h) && Board.At(h) == Terrain.Deploy;
 
@@ -472,9 +472,10 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Find(id);
             if (u == null || u.Side != Side.Ally || u.Moved) return CommandResult.Rejected(new Message("reason.cannotMove"));
-            var reach = Reach(u);
-            if (to == u.Pos || OccupantAt(to) != Occupant.Empty || !reach.TryGetValue(to, out var steps))
-                return CommandResult.Rejected(new Message("reason.cannotReach"));
+            var steps = -1;
+            if (to != u.Pos && OccupantAt(to) == Occupant.Empty)
+                foreach (var r in ReachList(u)) if (r.hex == to) { steps = r.steps; break; }
+            if (steps < 0) return CommandResult.Rejected(new Message("reason.cannotReach"));
             u.MovedDist += steps;
             u.Moved = u.MovedDist >= u.Mov;
             var path = Walk(u, to);
@@ -761,8 +762,12 @@ namespace VampireSpawn.Core
             return Kept("EndTurn");
         }
 
+        static readonly List<Hex> NoPath = new List<Hex>();
+
         List<Hex> Walk(Unit u, Hex to)
         {
+            // Only the view and reinforcement hexes on the way (Move) ask how it got there.
+            if (quiet && (u.Side == Side.Enemy || Stage.Reinforcements.Length == 0)) { u.Pos = to; return NoPath; }
             var path = Board.PathTo(u.Pos, to, u.Side, Occupants());
             Emit(BattleEvent.Walk(u.Id, path, u.Pos));
             if (path.Count > 0) u.Pos = path[path.Count - 1];
@@ -802,8 +807,14 @@ namespace VampireSpawn.Core
         public const int ShieldWallCut = 1, BigShieldCut = 2;
 
         // Bearers do not stack: the biggest cut among the shield bearers next to def.
-        int ShieldCut(Unit def) => units.Where(o => o != def && o.Side == def.Side && o.Has(Ability.ShieldWall) && Hex.Distance(o.Pos, def.Pos) == 1)
-            .Select(o => o.Has(Ability.BigShield) ? BigShieldCut : ShieldWallCut).DefaultIfEmpty(0).Max();
+        int ShieldCut(Unit def)
+        {
+            var cut = 0;
+            foreach (var o in units)
+                if (o != def && o.Side == def.Side && Hex.Distance(o.Pos, def.Pos) == 1 && o.Has(Ability.ShieldWall))
+                    cut = Math.Max(cut, o.Has(Ability.BigShield) ? BigShieldCut : ShieldWallCut);
+            return cut;
+        }
 
         // Judged on hp before the blow so the damage preview shows it.
         static bool Beheads(Unit att, Unit def) => att.Has(Ability.Behead) && def.Role != Role.Vampire && (def.Side == att.Side || def.Hp * 2 <= def.MaxHp);
@@ -855,9 +866,12 @@ namespace VampireSpawn.Core
         void Hurt(Unit u, int d, int? by = 0)
         {
             u.Hp -= d;
-            if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d));
-            Emit(BattleEvent.HpChanged(u.Id, u.Hp));
-            Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
+            if (!quiet)
+            {
+                if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d));
+                Emit(BattleEvent.HpChanged(u.Id, u.Hp));
+                Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
+            }
             if (!u.Blowing) return;
             u.Blowing = false;
             if (u.Hp > 0) Horn(u, "Cut");
@@ -866,14 +880,22 @@ namespace VampireSpawn.Core
         // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2). True when def died.
         bool Strike(Unit att, Unit def, DeathCause cause, Message why = default)
         {
-            var (d, tags) = DamageParts(att, def);
-            if (!why.IsEmpty) tags.Add(why);
-            Hurt(def, d, att.Id);
-            Provoke(att, def);
-            var line = tags.Count == 0
-                ? new Message("log.hit", att.Name, def.Name, d)
-                : new Message("log.hitTags", att.Name, def.Name, d, new Message("tags." + tags.Count, tags.Cast<object>().ToArray()));
-            Say(line, att.Side == Side.Enemy ? "k" : "");
+            if (quiet)
+            {
+                Hurt(def, Damage(att, def), att.Id);
+                Provoke(att, def);
+            }
+            else
+            {
+                var (d, tags) = DamageParts(att, def);
+                if (!why.IsEmpty) tags.Add(why);
+                Hurt(def, d, att.Id);
+                Provoke(att, def);
+                var line = tags.Count == 0
+                    ? new Message("log.hit", att.Name, def.Name, d)
+                    : new Message("log.hitTags", att.Name, def.Name, d, new Message("tags." + tags.Count, tags.Cast<object>().ToArray()));
+                Say(line, att.Side == Side.Enemy ? "k" : "");
+            }
             if (def.Hp > 0) return false;
             if (cause == DeathCause.Execute) Emit(BattleEvent.Popup(def.Id, PopupKind.Execute, new Message("popup.execute")));
             Kill(def, att, cause);

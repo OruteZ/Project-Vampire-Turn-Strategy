@@ -10,7 +10,7 @@
 ## 결정
 | 결정 | 상태 | 날짜 | 출처(이슈) |
 |---|---|---|---|
-| 장 난이도와 강화 성능은 강화를 산 편성으로 함께 잰다: 같은 편성·같은 씨앗에서 강화만 바꿔 대량으로 둔다(`tools/stage/lab.sh`). 장은 앞 장들의 클리어 금화만큼 강화한 편성에 맞춘다(추가 목표 금화는 넣지 않음). 강화 없는 봇 승률로 맞추지 않는다 (docs/content/stages.md 5, docs/dev/stage-tools.md "강화·난이도 시험", docs/dev/stage-metrics.md 9) | 시험 중 | 2026-12-22 | #208 |
+| 장 난이도와 강화 성능은 강화를 산 편성으로 함께 잰다: 같은 편성·같은 씨앗에서 강화만 바꿔 대량으로 둔다(`tools/stage/lab.sh`). 장은 앞 장들의 클리어 금화만큼 강화한 편성에 맞춘다(추가 목표 금화는 넣지 않음). 강화 없는 봇 승률로 맞추지 않는다. 봇의 세기는 잘 두는 봇, 견주는 값은 이긴 판의 남은 인구다(사용자가 강화한 편성으로 거의 지지 않음) (docs/content/stages.md 5, docs/dev/stage-tools.md "강화·난이도 시험", docs/dev/stage-metrics.md 9) | 시험 중 | 2026-12-22 | #208 |
 | 시체는 T자로 눕히지 않고 쓰러진 죽음 클립의 마지막 프레임 자세로 남는다. 스폰은 같은 클립을 거꾸로 재생해 일어난다(1배속 1.2초) (docs/art/unit-visuals.md 4-1) | 시험 중 | 2026-11-28 | #155 |
 | 경계 중인 하수인은 시체 자세로 누워 있고(고리·체력 칸은 보임), 경계가 풀리는 순간 스폰처럼 죽음 클립을 거꾸로 재생해 일어난 뒤 움직인다. 같은 묶음은 함께 일어난다. 뱀파이어는 눕지 않는다 (docs/art/unit-visuals.md 4-2) | 시험 중 | 2026-12-21 | #206 |
 | 달은 유닛(아군·적)이 죽을 때만 1 찬다. 턴이 지나도 오르지 않는다. 다른 적이 다 쓰러지면 잠든 뱀파이어가 깬다. 보름달 값과 깨는 값은 6 → 4 (docs/systems/full-moon.md) | 확정 후보 | 2026-11-20 | #148 |
@@ -88,6 +88,7 @@
 - 함정: 데이터를 처음 한 번 읽어 두는 static readonly 를 만들지 않는다. 데이터는 `GameData.Use` 로 바뀐다.
 - 함정: 빠른 저장(#177, `Core/BattleSave.cs`)은 생성자 입력 + 성공한 명령 줄을 새 `Battle` 에 다시 돌린다. 새 공개 명령(`public CommandResult`)은 성공 return 을 `Kept(...)` 로 하고 되살리기 표에 넣는다(`QuickSaveTests` 가 잡는다). Core 에 난수·시간을 넣으면 되살린 판이 달라져 빠른 저장이 깨진다.
 - 함정: `Battle`·`Unit`·`Board` 에 전투 중 바뀌는 필드를 더하면 봇용 복제 `Battle.Fork`(`Core/BattleSave.cs`)에도 옮긴다. `QuickSaveTests` 와 봇의 재생 대조가 잡는다 (#208)
+- 함정: 봇용 복제본(`quiet`)은 맞은 문장과 적이 걸은 길을 만들지 않는다(`Strike`, `Hurt`, `Walk`). 맞거나 걸을 때 상태를 바꾸는 규칙은 `if (!quiet)` 밖에 둔다. 규칙을 고친 뒤 `sp lab all 6 9` 가 끝까지 돌면 봇의 재생 대조를 지난 것이다 (#208)
 - 함정: `Rules`, `Role`, `Side` 는 Core 타입 이름이다. Game 쪽에 같은 이름의 메서드를 만들면 CS0119 가 난다.
 - 함정: 에디터가 뒤에 있을 때 `wasPressedThisFrame` 은 에디터 입력 갱신에 속할 수 있어 놓친다. `BoardInput` 은 `isPressed` 의 바뀜으로 누름·뗌을 잡는다.
 - 함정: `VampireSpawn.Core` 는 `noEngineReferences` 다. 규칙 코드에 `UnityEngine` 을 쓰면 컴파일이 깨진다. 화면에 필요한 것은 `Game` 쪽에 둔다.

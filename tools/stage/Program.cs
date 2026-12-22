@@ -19,6 +19,16 @@ namespace StagePlay
 
         public static int Main(string[] a)
         {
+            // Runs on nearly every core for minutes: whatever the user is doing goes first.
+            System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var code = Run(a);
+            if (Environment.GetEnvironmentVariable("SP_TIME") != null) Console.Error.WriteLine($"{clock.Elapsed.TotalSeconds:0.0} s, cpu {System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds:0} s");
+            return code;
+        }
+
+        static int Run(string[] a)
+        {
             Console.OutputEncoding = Encoding.UTF8;
             var data = Environment.GetEnvironmentVariable("SP_DATA") ?? Path.Combine(Root, "..", "..", "Assets", "_Project", "Data", "GameData.json");
             GameData.Use(GameDataJson.Read(File.ReadAllText(data)));
@@ -74,7 +84,7 @@ namespace StagePlay
                         // stage, formation, upgrades, end, won, lost, turns, buries, mends, traps, ally attacks, drained, idle turns, first spawn turn (0 = none), lamps, mounds, player turns, flat turns, killer turns, longest flat run, win probability per player turn (empty without SP_CURVE), hexes stood on, enemies left untouched, enemies met, lit ally turns, ally turns
                         var n = int.Parse(a[2]);
                         var seed = a.Length > 3 ? int.Parse(a[3]) : 1;
-                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "500");
                         int.TryParse(Environment.GetEnvironmentVariable("SP_CURVE"), out var k);
                         var games = Picked(a[1]).SelectMany(s => { var rng = new Random(seed); return Enumerable.Range(0, n).Select(i => (s, i, b: Build(s, rng))).ToList(); }).ToList();
                         var done = Each(games, g => { var at = k > 0 ? new List<Battle>() : null; return (r: Mc.Play(g.s, g.b.up, g.b.f, g.i + 1, samples, null, at), at); });
@@ -106,7 +116,7 @@ namespace StagePlay
                         // arms: none | clear: bought with the gold of every earlier stage's clear | bonus: its bonus gold too | half: each upgrade by a coin toss, gold aside (for telling upgrades apart) | again: the clear game with another bot seed (late stages buy everything either way, so clear and bonus are then one and the same game).
                         var n = int.Parse(a[2]);
                         var seed = a.Length > 3 ? int.Parse(a[3]) : 1;
-                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
                         foreach (var s in Picked(a[1]))
                         {
                             var num = GameData.Current.Number(s);
@@ -121,6 +131,7 @@ namespace StagePlay
                                 string[] Buy(int gold) => shop.Where(u => { if (u.Cost > gold) return false; gold -= u.Cost; return true; }).Select(u => u.Id).ToArray();
                                 return new (int i, Placement[] f, string arm, string[] up, int gold)[] { (i, f, "none", new string[0], 0), (i, f, "clear", Buy(clear), clear), (i, f, "bonus", Buy(bonus), bonus), (i, f, "half", shop.Where(_ => rng.Next(2) == 0).Select(u => u.Id).ToArray(), 0), (i, f, "again", Buy(clear), clear) };
                             }).ToList();
+                            if (Environment.GetEnvironmentVariable("SP_ARMS") is string arms) games = games.Where(g => arms.Split(',').Contains(g.arm)).ToList();
                             var done = Each(games, g => Mc.Play(s, g.up, g.f, seed * 100000 + g.i + (g.arm == "again" ? 50000 : 0), samples));
                             for (var x = 0; x < games.Count; x++)
                             {
@@ -155,7 +166,7 @@ namespace StagePlay
                 case "trace":
                     {
                         // trace <stage> <formation|""> <upgrades|""> <seed> ... : one or more games as JSON, every turn the way the bot saw it. watch.sh makes a page of it.
-                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
                         object Units(Battle b) => b.Units.Select(u => new { id = u.Id, kind = u.Kind, side = u.Side == Side.Ally ? 0 : 1, c = u.Pos.Col, r = u.Pos.Row, hp = u.Hp, max = u.MaxHp, asleep = u.Asleep || u.Stance == Stance.Guard, marked = b.Marks.Contains(u.Id) })
                             .Concat(b.Corpses.Select(x => new { id = x.Id, kind = "corpse", side = 2, c = x.Pos.Col, r = x.Pos.Row, hp = 0, max = 1, asleep = false, marked = false })).ToList();
                         object Steps(Battle before, List<Mc.Cmd> plan)

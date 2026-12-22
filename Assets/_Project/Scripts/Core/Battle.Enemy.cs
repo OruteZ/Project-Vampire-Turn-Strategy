@@ -243,18 +243,23 @@ namespace VampireSpawn.Core
         Unit PickTarget(Unit att, List<Unit> list)
         {
             // docs/content/units.md 3-3 도발: an enemy that can reach a taunting unit strikes it and nothing else.
-            var wall = list.Where(t => t.Has(Ability.Taunt)).ToList();
-            if (wall.Count > 0) list = wall;
+            foreach (var t in list)
+                if (t.Has(Ability.Taunt)) { list = list.FindAll(x => x.Has(Ability.Taunt)); break; }
             var best = list[0];
-            foreach (var t in list.Skip(1))
-                if (TargetScore(att, t) > TargetScore(att, best)) best = t;
+            if (list.Count == 1) return best;
+            var top = TargetScore(att, best);
+            for (var i = 1; i < list.Count; i++)
+            {
+                var s = TargetScore(att, list[i]);
+                if (s > top) (best, top) = (list[i], s);
+            }
             return best;
         }
 
         void HitBest(Unit e, List<Unit> adj)
         {
             var t = PickTarget(e, adj);
-            ApplyHit(e, t, Why(e, adj, t));
+            ApplyHit(e, t, quiet ? default : Why(e, adj, t));
         }
 
         // docs/systems/ai.md 6: why t was picked, for the log line only. It never feeds back into PickTarget.
@@ -271,9 +276,9 @@ namespace VampireSpawn.Core
         }
 
         // docs/systems/ai.md 2: allies within range and in line of sight.
-        List<Unit> AlliesInReach(Unit e, Hex h)
+        List<Unit> AlliesInReach(Unit e, Hex h, List<Unit> list = null)
         {
-            var list = new List<Unit>();
+            if (list == null) list = new List<Unit>(); else list.Clear();
             foreach (var a in units) if (a.Side == Side.Ally && InRange(e, h, a.Pos)) list.Add(a);
             return list;
         }
@@ -281,7 +286,11 @@ namespace VampireSpawn.Core
         internal static bool CanAct(Unit e) => !e.Asleep && !e.JustWoke && !e.JustArrived;
 
         // docs/systems/triggers.md 2: a guard does not see through walls (same line as a shot).
-        bool DetectsAlly(Unit e) => Targets.Any(a => Hex.Distance(a.Pos, e.Pos) <= e.Alert && Board.Sees(e.Pos, a.Pos));
+        bool DetectsAlly(Unit e)
+        {
+            foreach (var a in units) if (a.Side == Side.Ally && Hex.Distance(a.Pos, e.Pos) <= e.Alert && Board.Sees(e.Pos, a.Pos)) return true;
+            return false;
+        }
 
         // A group member acting later cannot wake this guard in time for its turn.
         internal bool WaitingForAlert(Unit e)
@@ -329,7 +338,7 @@ namespace VampireSpawn.Core
 
         void MeleeAct(Unit e)
         {
-            if (!Targets.Any()) return;
+            if (First(Role.Ally) == null && First(Role.Escort) == null) return;
             // docs/systems/triggers.md 2: a guard wakes for good once an ally comes within its alert range.
             if (e.Stance == Stance.Guard)
             {
@@ -349,8 +358,8 @@ namespace VampireSpawn.Core
         Hex Destination(Unit e)
         {
             if (e.Pinned || e.Stance == Stance.Hold) return e.Pos;
-            var free = Occupants();
-            var reach = Board.Reachable(e.Pos, e.Mov, e.Side, free);
+            var grid = Occupants();
+            var reach = Board.Reachable(e.Pos, e.Mov, e.Side, grid);
             // docs/systems/goals.md 4-1: on a defence stage an enemy first takes a defended hex it can reach.
             var spot = Stage.Goal != Goal.Defense ? null : reach.Where(r => Stage.Spots.Contains(r.hex) && UnitAt(r.hex) == null)
                 .OrderBy(r => r.steps).Select(r => (Hex?)r.hex).FirstOrDefault();
@@ -358,21 +367,20 @@ namespace VampireSpawn.Core
             if (AlliesInReach(e, e.Pos).Count > 0) return e.Pos;
             Hex? best = null;
             var bestScore = -1e9;
+            var near = new List<Unit>();
             foreach (var (h, steps) in reach)
             {
-                var near = AlliesInReach(e, h);
-                if (near.Count == 0) continue;
+                if (AlliesInReach(e, h, near).Count == 0) continue;
                 var s = TargetScore(e, PickTarget(e, near)) * 10 - steps;
                 if (s > bestScore) { bestScore = s; best = h; }
             }
             if (best.HasValue) return best.Value;
-            var goals = new List<Hex>();
-            foreach (var a in Targets)
-                foreach (var n in Board.Neighbors(a.Pos))
-                    if (!Board.Blocked(n, Side.Enemy, free) && free(n) == Occupant.Empty) goals.Add(n);
-            if (Stage.Goal == Goal.Defense)
-                goals.AddRange(Stage.Spots.Where(h => !Board.Blocked(h, Side.Enemy, free) && free(h) == Occupant.Empty));
-            var field = Board.DistGrid(goals, Side.Enemy, free);
+            var goals = new List<int>();
+            void Aim(int i) { if (i >= 0 && grid[i] == Occupant.Empty && Board.Walkable(Board.HexAt(i))) goals.Add(i); }
+            foreach (var a in units)
+                if (a.Side == Side.Ally) foreach (var n in Board.Near(Board.Index(a.Pos))) Aim(n);
+            if (Stage.Goal == Goal.Defense) foreach (var h in Stage.Spots) Aim(Board.Index(h));
+            var field = Board.DistGrid(goals, Side.Enemy, grid, reach);
             var bestDist = field[Board.Index(e.Pos)];
             var bestSteps = 0;
             foreach (var (h, steps) in reach)
@@ -385,7 +393,7 @@ namespace VampireSpawn.Core
         }
 
         internal Trap TrapOnPath(Unit e, Hex to) => traps.Count == 0 ? null :
-            Board.PathTo(e.Pos, to, e.Side, OccupantAt).Where(h => h != e.Pos && UnitAt(h) == null).Select(TrapAt).FirstOrDefault(t => t != null);
+            Board.PathTo(e.Pos, to, e.Side, Occupants()).Where(h => h != e.Pos && UnitAt(h) == null).Select(TrapAt).FirstOrDefault(t => t != null);
 
         // True when a trap on the way stopped it (it then does not attack this phase).
         bool MoveEnemy(Unit e, Hex to)
