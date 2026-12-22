@@ -84,7 +84,7 @@ namespace StagePlay
                         // stage, formation, upgrades, end, won, lost, turns, buries, mends, traps, ally attacks, drained, idle turns, first spawn turn (0 = none), lamps, mounds, player turns, flat turns, killer turns, longest flat run, win probability per player turn (empty without SP_CURVE), hexes stood on, enemies left untouched, enemies met, lit ally turns, ally turns
                         var n = int.Parse(a[2]);
                         var seed = a.Length > 3 ? int.Parse(a[3]) : 1;
-                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "500");
                         int.TryParse(Environment.GetEnvironmentVariable("SP_CURVE"), out var k);
                         var games = Picked(a[1]).SelectMany(s => { var rng = new Random(seed); return Enumerable.Range(0, n).Select(i => (s, i, b: Build(s, rng))).ToList(); }).ToList();
                         var done = Each(games, g => { var at = k > 0 ? new List<Battle>() : null; return (r: Mc.Play(g.s, g.b.up, g.b.f, g.i + 1, samples, null, at), at); });
