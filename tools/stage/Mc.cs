@@ -61,8 +61,15 @@ namespace StagePlay
         // SP_CAP: the turn a game is cut off at. 30 fits the one-screen stages; the long ones (#165) aim at 20-25 turns and need room above that.
         public static readonly int Cap = int.Parse(Environment.GetEnvironmentVariable("SP_CAP") ?? "45");
 
+        // One player turn as the bot saw it (sp trace): the position, every sampled score, and the best, middle and worst turn it thought of.
+        public sealed class Look
+        {
+            public Battle Before; public double[] Scores;
+            public List<(string name, double score, List<Cmd> plan, Battle after)> Picks = new List<(string, double, List<Cmd>, Battle)>();
+        }
+
         // from: play on from this position instead of the start (its log is not known, so Log holds only what came after). states: gets the position at each player turn.
-        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, Battle from = null, List<Battle> states = null)
+        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, Battle from = null, List<Battle> states = null, List<Look> looks = null)
         {
             var rng = new Random(seed);
             var log = new List<Cmd>();
@@ -85,6 +92,7 @@ namespace StagePlay
                 }
                 if (b.Phase != Phase.Player) break;
                 states?.Add(b.Fork());
+                var tried = looks == null ? null : new List<(double score, List<Cmd> plan, Battle after)>();
                 List<Cmd> best = null; Battle after = null; var bestScore = double.MinValue;
                 var scores = new double[samples];
                 foreach (var e in b.Enemies.Where(e => e.Role != Role.Spawn)) seen.Add(e.Id);
@@ -99,10 +107,18 @@ namespace StagePlay
                     if (Cmd.End.Do(t)) plan.Add(Cmd.End); // refused when the turn itself won or lost the battle
                     var sc = Score(t) + rng.NextDouble() * 0.01;
                     if (sc > bestScore) { bestScore = sc; best = plan; after = t; }
+                    tried?.Add((sc, plan, t));
                     scores[i] = Math.Max(-1000, Math.Min(1000, sc));
                 }
                 Array.Sort(scores);
                 spread.Add(scores);
+                if (tried != null)
+                {
+                    tried = tried.OrderByDescending(x => x.score).ToList();
+                    var look = new Look { Before = b.Fork(), Scores = tried.Select(x => x.score).ToArray() };
+                    foreach (var (name, x) in new[] { ("best", tried[0]), ("middle", tried[tried.Count / 2]), ("worst", tried[tried.Count - 1]) }) look.Picks.Add((name, x.score, x.plan, x.after));
+                    looks.Add(look);
+                }
                 var before = b.Units.Select(u => u.Id).ToList();
                 var turn = b.Turn;
                 log.AddRange(best);
@@ -226,11 +242,13 @@ namespace StagePlay
 
         static int PopOf(Unit u) => GameData.Current.Types.FirstOrDefault(t => t.Key == u.Type)?.Pop ?? 3;
 
-        static double Score(Battle b)
+        // parts (sp trace): the same sum split into allies, foes, bites (corpses and the marked ally), way and goal.
+        public static double Score(Battle b, double[] parts = null)
         {
             if (b.Won == true) return 100000 - b.Turn * 10 - b.Stats.Lost * 50;
             if (b.Won == false) return -100000 + b.Turn;
-            double s = 0;
+            double s = 0, last = 0;
+            void Part(int i) { if (parts != null) parts[i] += s - last; last = s; }
             foreach (var u in b.Units)
             {
                 if (u.Role == Role.Ally)
@@ -247,10 +265,12 @@ namespace StagePlay
                 {
                     s -= u.Role == Role.Vampire ? 1.6 * u.Hp : u.Role == Role.Spawn ? 6 + 1.2 * u.Hp : 3 + 1.0 * u.Hp;
                 }
+                Part(u.Role == Role.Ally ? 0 : u.Role == Role.Escort ? 3 : 1);
             }
             s -= 12 * b.Corpses.Count;
             // A marked guide is a lost battle one turn later.
             if (b.EatTarget is int eat && b.Find(eat) is Unit prey) s -= prey.Role == Role.Escort ? 50000 : PopOf(prey) * 10;
+            Part(2);
             if (b.Stage.Goal != Goal.Defense)
             {
                 // A vampire walled into its crypt or behind a door that has not opened is no one to walk toward yet.
@@ -272,7 +292,9 @@ namespace StagePlay
             foreach (var t in b.Stage.Triggers.Where(t => t.Kind == TriggerKind.Reach && !b.Fired(t.Id) && t.Hexes.Length > 0))
                 if (b.Allies.Any()) { var far = Walk(b, t.Hexes); s -= 1.5 * b.Allies.Min(a => far(a.Pos)); }
             s += 25 * b.Stage.Triggers.Count(t => t.Kind == TriggerKind.Reach && b.Fired(t.Id));
-            return s - b.Turn * 0.5;
+            s -= b.Turn * 0.5;
+            Part(3);
+            return s;
         }
     }
 }

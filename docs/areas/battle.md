@@ -4,7 +4,7 @@
 - 기획 방향: `docs/design/` (combat, vampire, units, map, campaign, progression 등). 기획서: `docs/systems/`, `docs/content/`, `docs/ui/`
 - 코드·씬·테스트 지도: `docs/dev/architecture.md`, 전투 목표(승패) 구조 `docs/dev/battle-goals.md`
 - 데이터: `Assets/_Project/Data/GameData.json` 한 파일 (고치는 법 `docs/guides/data-editor.md`, 구조·다른 브랜치 옮기기 `docs/dev/data-json.md`)
-- 봇 측정(승률·대기 턴·스폰 판·편성 지표): `docs/dev/stage-metrics.md`, `tools/stage/*.tsv`
+- 봇 측정(승률·대기 턴·스폰 판·편성 지표·강화 성능): `docs/dev/stage-metrics.md`, `tools/stage/*.tsv`. 봇이 두는 법·돌리는 법은 `docs/dev/stage-tools.md`
 - 검증: `.claude/skills/verify-unity/`
 
 ## 결정
@@ -74,6 +74,7 @@
 - 함정: 에디터에서 Text 표 항목을 코드로 더하면 Localization 이 Addressables 에 한국어 이름 그룹(`Localization-String-Tables-한국어`)을 새로 만든다. 그 그룹과 `AddressableAssetSettings.asset` 변경은 되돌린다(#99).
 - 함정: 데이터를 처음 한 번 읽어 두는 static readonly 를 만들지 않는다. 데이터는 `GameData.Use` 로 바뀐다.
 - 함정: 빠른 저장(#177, `Core/BattleSave.cs`)은 생성자 입력 + 성공한 명령 줄을 새 `Battle` 에 다시 돌린다. 새 공개 명령(`public CommandResult`)은 성공 return 을 `Kept(...)` 로 하고 되살리기 표에 넣는다(`QuickSaveTests` 가 잡는다). Core 에 난수·시간을 넣으면 되살린 판이 달라져 빠른 저장이 깨진다.
+- 함정: `Battle`·`Unit`·`Board` 에 전투 중 바뀌는 필드를 더하면 봇용 복제 `Battle.Fork`(`Core/BattleSave.cs`)에도 옮긴다. `QuickSaveTests` 와 봇의 재생 대조가 잡는다 (#208)
 - 함정: `Rules`, `Role`, `Side` 는 Core 타입 이름이다. Game 쪽에 같은 이름의 메서드를 만들면 CS0119 가 난다.
 - 함정: 에디터가 뒤에 있을 때 `wasPressedThisFrame` 은 에디터 입력 갱신에 속할 수 있어 놓친다. `BoardInput` 은 `isPressed` 의 바뀜으로 누름·뗌을 잡는다.
 - 함정: `VampireSpawn.Core` 는 `noEngineReferences` 다. 규칙 코드에 `UnityEngine` 을 쓰면 컴파일이 깨진다. 화면에 필요한 것은 `Game` 쪽에 둔다.

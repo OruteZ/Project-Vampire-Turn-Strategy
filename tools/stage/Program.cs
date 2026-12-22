@@ -152,6 +152,52 @@ namespace StagePlay
                         }
                         return 0;
                     }
+                case "trace":
+                    {
+                        // trace <stage> <formation|""> <upgrades|""> <seed> ... : one or more games as JSON, every turn the way the bot saw it. watch.sh makes a page of it.
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
+                        object Units(Battle b) => b.Units.Select(u => new { id = u.Id, kind = u.Kind, side = u.Side == Side.Ally ? 0 : 1, c = u.Pos.Col, r = u.Pos.Row, hp = u.Hp, max = u.MaxHp, asleep = u.Asleep || u.Stance == Stance.Guard, marked = b.EatTarget == u.Id })
+                            .Concat(b.Corpses.Select(x => new { id = x.Id, kind = "corpse", side = 2, c = x.Pos.Col, r = x.Pos.Row, hp = 0, max = 1, asleep = false, marked = false })).ToList();
+                        object Steps(Battle before, List<Mc.Cmd> plan)
+                        {
+                            var b = before.Fork();
+                            var steps = new List<object>();
+                            foreach (var c in plan)
+                            {
+                                if (c.Op == "end") break;
+                                var u = b.Find(c.Id);
+                                var from = u.Pos;
+                                var (tu, body) = (b.Find(c.Target), b.Corpses.FirstOrDefault(x => x.Id == c.Target));
+                                var to = "axh".Contains(c.Op) ? tu.Pos : c.Op == "b" ? body.Pos : c.At;
+                                steps.Add(new { op = c.Op, id = c.Id, kind = u.Kind, target = tu?.Kind ?? (body != null ? "corpse" : null), fc = from.Col, fr = from.Row, tc = to.Col, tr = to.Row });
+                                c.Do(b);
+                            }
+                            return steps;
+                        }
+                        double[] Parts(Battle b) { var p = new double[4]; Mc.Score(b, p); return p.Select(x => Math.Round(x, 1)).ToArray(); }
+                        var games = new List<object>();
+                        for (var i = 1; i + 3 < a.Length; i += 4)
+                        {
+                            var s = GameData.Stages.First(x => x.Id == a[i]);
+                            var f = FormationFor(s, a[i + 1]) ?? s.Sample;
+                            var up = a[i + 2].Split(',', StringSplitOptions.RemoveEmptyEntries);
+                            var looks = new List<Mc.Look>();
+                            var r = Mc.Play(s, up, f, int.Parse(a[i + 3]), samples, looks: looks);
+                            games.Add(new
+                            {
+                                stage = s.Id, team = f.GroupBy(p => p.Kind).Select(g => new { kind = g.Key, n = g.Count() }), up, won = r.Won, end = r.End?.ToString(), turns = r.Turns, lost = r.Lost,
+                                look = looks.Select(l => new
+                                {
+                                    turn = l.Before.Turn, moon = l.Before.Moon, units = Units(l.Before), scores = l.Scores.Select(x => Math.Round(x, 1)),
+                                    map = Enumerable.Range(0, l.Before.Board.Rows).Select(y => string.Concat(Enumerable.Range(0, l.Before.Board.Cols).Select(x => ".#TSd,_XWBOP="[(int)l.Before.Board.At(new Hex(x, y))]))),
+                                    lit = l.Before.Board.Cells.Where(h => l.Before.Board.Lit(h)).Select(h => new[] { h.Col, h.Row }),
+                                    picks = l.Picks.Select(p => new { p.name, score = Math.Round(p.score, 1), parts = Parts(p.after), end = p.after.Ending?.ToString(), steps = Steps(l.Before, p.plan), after = Units(p.after) }),
+                                }),
+                            });
+                        }
+                        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(games));
+                        return 0;
+                    }
                 case "bot":
                     {
                         Console.WriteLine("stage\tend\tturns\tlost\trisen\tkilled");
