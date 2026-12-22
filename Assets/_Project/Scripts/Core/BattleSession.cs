@@ -139,12 +139,12 @@ namespace VampireSpawn.Core
             return Nothing;
         }
 
-        // docs/ui/battle-hud.md 3-4 5: the nearest hex a melee ally can still walk to and strike the foe from. Ranged allies never step in by themselves.
+        // docs/ui/battle-hud.md 3-4 5: the nearest hex a melee ally can still walk to and strike the foe from, one behind a shield first. Ranged allies never step in by themselves.
         public Hex? Approach(Unit sel, Unit foe)
         {
             if (sel == null || foe == null || foe.Side != Side.Enemy || foe.Asleep || sel.Rng > 1 || sel.Moved || sel.Acted || Battle.InRange(sel, sel.Pos, foe.Pos)) return null;
             return Battle.Reach(sel).Where(r => r.Key != sel.Pos && Battle.OccupantAt(r.Key) == Occupant.Empty && Battle.InRange(sel, r.Key, foe.Pos))
-                .OrderBy(r => r.Value).Select(r => (Hex?)r.Key).FirstOrDefault();
+                .OrderBy(r => Battle.Fends(foe, r.Key)).ThenBy(r => r.Value).Select(r => (Hex?)r.Key).FirstOrDefault();
         }
 
         CommandResult Engage(Unit sel, Unit foe)
@@ -362,14 +362,19 @@ namespace VampireSpawn.Core
             var e = b.UnitAt(h);
             if (e == null || e.Side != Side.Enemy || !Battle.CanAct(e)) return null;
             var moon = e.Role == Role.Vampire && b.MoonNext();
-            if (moon && b.EatTarget.HasValue) return null;
+            if (moon && b.Marks.Count > 0)
+            {
+                if (b.MoonActs) return null;
+                moon = false;
+            }
             var preview = new EnemyPreview();
             if (b.WaitingForAlert(e))
             {
-                preview.Alert.AddRange(b.Board.Cells.Where(c => b.Board.Walkable(c) && Hex.Distance(h, c) <= e.Alert));
+                preview.Alert.AddRange(b.Board.Cells.Where(c => b.Board.Walkable(c) && Hex.Distance(h, c) <= e.Alert && b.Board.Sees(h, c)));
                 return preview;
             }
 
+            if (b.Signals(e)) return preview;
             var origins = new List<Hex> { h };
             if (!e.Pinned && e.Stance != Stance.Hold)
                 foreach (var to in b.Reach(e).Keys)
@@ -433,9 +438,9 @@ namespace VampireSpawn.Core
             var v = b.Vampire;
             if (v == null || !b.MoonNext() || b.Phase != Phase.Player) return null;
             var t = b.EatTarget is int id ? b.Find(id) : null;
-            // battle-hud.md 3-7 2: a trap on its way means no mark next phase, so no "marking" line.
+            // battle-hud.md 3-7 2: a trap on its way or every ally in light means no mark next phase, so no "marking" line.
             var label = t != null ? new Message("moon.nextTurn") : b.EatTarget.HasValue ? new Message("moon.starving")
-                : b.Watched() != null ? new Message("moon.marking") : default;
+                : b.Watched().Count > 0 ? new Message("moon.marking") : default;
             return new MoonMark { Vampire = v.Pos, Target = t?.Pos, VampireLabel = label };
         }
     }

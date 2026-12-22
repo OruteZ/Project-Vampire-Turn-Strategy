@@ -3675,12 +3675,80 @@ MonoBehaviour:
     m_Key: rules.term.gaze.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 15912694582145024
+    m_Key: skill.lantern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15912694682808320
+    m_Key: skill.lantern.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15912694682808321
+    m_Key: battle.every
+    m_Metadata:
+      m_Items: []
   - m_Id: 16611907175510016
     m_Key: font.hand
     m_Metadata:
       m_Items: []
   - m_Id: 16611907234230272
     m_Key: font.handScale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053164195840
+    m_Key: hornblower.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916096
+    m_Key: tag.front
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916097
+    m_Key: moon.demand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916098
+    m_Key: popup.hornUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916099
+    m_Key: popup.hornCut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916100
+    m_Key: popup.hornBlown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916101
+    m_Key: log.hornUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916102
+    m_Key: log.hornCut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916103
+    m_Key: log.hornBlown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916104
+    m_Key: log.demandCut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916105
+    m_Key: state.horn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916106
+    m_Key: state.horn.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916107
+    m_Key: state.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16651053222916108
+    m_Key: state.shield.desc
     m_Metadata:
       m_Items: []
   m_Metadata:

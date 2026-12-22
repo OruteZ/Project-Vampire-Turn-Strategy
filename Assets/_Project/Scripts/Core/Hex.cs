@@ -36,6 +36,20 @@ namespace VampireSpawn.Core
             return (Math.Abs(dq) + Math.Abs(dr) + Math.Abs(dq + dr)) / 2;
         }
 
+        // Whether `to` lies within 90 degrees of the way from `at` to its neighbour `facing` (docs/systems/boss-gimmicks.md 2-2).
+        public static bool Ahead(Hex at, Hex facing, Hex to) => Dot(at, facing, to) > 0;
+
+        // Cube coordinates: proportional to the real dot product of the two directions.
+        internal static int Dot(Hex at, Hex a, Hex b)
+        {
+            var (q1, r1) = Axial(at, a);
+            var (q2, r2) = Axial(at, b);
+            return q1 * q2 + r1 * r2 + (q1 + r1) * (q2 + r2);
+        }
+
+        static (int q, int r) Axial(Hex from, Hex to) =>
+            (to.Col - from.Col, to.Row - (to.Col - (to.Col & 1)) / 2 - (from.Row - (from.Col - (from.Col & 1)) / 2));
+
         public bool Equals(Hex other) => Col == other.Col && Row == other.Row;
         public override bool Equals(object obj) => obj is Hex h && Equals(h);
         public override int GetHashCode() => Col * 397 ^ Row;

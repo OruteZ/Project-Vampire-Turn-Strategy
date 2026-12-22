@@ -125,6 +125,17 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void AGuardsAlertLeavesOutHexesBehindAWall()
+        {
+            var map = Enumerable.Repeat(".......", 7).ToArray();
+            map[3] = "...#...";
+            var alert = Field(new[] { new Placement("skeleton", 3, 2, stance: Stance.Guard, alert: 2) }, map).EnemyRange(Foe).Alert;
+            CollectionAssert.Contains(alert, new Hex(2, 2));
+            CollectionAssert.DoesNotContain(alert, new Hex(3, 3), "the wall itself");
+            CollectionAssert.DoesNotContain(alert, new Hex(3, 4), "behind the wall");
+        }
+
+        [Test]
         public void TheFirstTrapEndsMovementAndPreventsTheFollowUpAttack()
         {
             var map = Enumerable.Repeat("###.###", 7).ToArray();

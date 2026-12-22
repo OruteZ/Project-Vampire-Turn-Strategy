@@ -55,7 +55,7 @@ namespace VampireSpawn.Tests
             b.EndTurn();
             b.EndTurn();
             Assert.IsNotNull(b.EatTarget);
-            var root = Render(b, new HudState { Moon = b.Moon, EatTarget = b.EatTarget });
+            var root = Render(b, new HudState { Moon = b.Moon, Marks = b.Marks });
             Assert.IsNotNull(root.Q(className: "head-target"));
             Assert.IsNull(root.Q(className: "moon-state"));
         }

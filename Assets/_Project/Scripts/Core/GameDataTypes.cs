@@ -5,11 +5,13 @@ namespace VampireSpawn.Core
 {
     public enum Tier { Peasant, Regular, Knight, Hunter }
     public enum Ability { None, Pike, Cleave, Charge, Formation, Ward, Rite, Twice, Bury, Mend, Splash, Trap, Barbs, Satchel, Taunt,
-        ShieldWall, BigShield, Pierce, Behead, Brand, Lamp, LampTwo, Wick, Mound, Pin, Offering, Kin, Spite }
+        ShieldWall, BigShield, Pierce, Behead, Brand, Lamp, LampTwo, Wick, Mound, Pin, Offering, Kin, Spite, Lantern }
     public enum BonusType { Turns, NoEat, AllMinions, Losses }
     // What wins a battle (docs/dev/battle-goals.md).
     public enum Goal { Boss, Defense, Escort }
     public enum Stance { Charge, Guard, Hold }
+    // docs/systems/boss-gimmicks.md.
+    public enum Gimmick { None, Shield }
     public enum TriggerKind { Turn, Reach, Kills }
 
     public sealed class UnitType
@@ -84,10 +86,11 @@ namespace VampireSpawn.Core
     public sealed class Boss
     {
         public readonly int Hp, Atk, Def, Mov, Heal;
+        public readonly Gimmick Gimmick;
 
-        public Boss(int hp, int atk, int def, int mov, int heal)
+        public Boss(int hp, int atk, int def, int mov, int heal, Gimmick gimmick = Gimmick.None)
         {
-            Hp = hp; Atk = atk; Def = def; Mov = mov; Heal = heal;
+            Hp = hp; Atk = atk; Def = def; Mov = mov; Heal = heal; Gimmick = gimmick;
         }
     }
 
@@ -143,11 +146,17 @@ namespace VampireSpawn.Core
         public readonly int Alert;
         // Guards sharing a group wake together (docs/systems/triggers.md 2-5); null = none.
         public readonly string Group;
+        // A burrow comes again every this many enemy phases from Arrive on (docs/systems/waves.md 8); 0 = once.
+        public readonly int Every;
+        // The guard group this minion's horn wakes (docs/systems/triggers.md 2-6); null = no horn.
+        public readonly string Horn;
 
-        public Placement(string kind, int col, int row, int arrive = 0, string wave = null, Stance stance = Stance.Charge, int alert = 0, string group = null)
+        public Placement(string kind, int col, int row, int arrive = 0, string wave = null, Stance stance = Stance.Charge, int alert = 0, string group = null, int every = 0, string horn = null)
         {
             Kind = kind; Col = col; Row = row; Arrive = arrive; Wave = string.IsNullOrEmpty(wave) ? null : wave; Stance = stance; Alert = alert;
             Group = string.IsNullOrEmpty(group) ? null : group;
+            Every = every;
+            Horn = string.IsNullOrEmpty(horn) ? null : horn;
         }
 
         public bool Reinforcement => Arrive > 0 || Wave != null;
@@ -223,10 +232,12 @@ namespace VampireSpawn.Core
         public readonly Trigger[] Triggers;
         public readonly Door[] Doors;
         public readonly Reinforcement[] Reinforcements;
+        // Population the first full moon takes, one more each moon after (docs/systems/full-moon.md 11); 0 = one ally a moon.
+        public readonly int Demand;
 
         public Stage(string id, string[] units, int pop, int silver, int reward, Goal goal,
             Bonus bonus, Boss boss, string[] map, Placement[] enemies, Placement[] sample,
-            Hex[] spots = null, int hold = 0, EscortStats escort = null, Trigger[] triggers = null, Door[] doors = null, Reinforcement[] reinforcements = null, string[] looks = null)
+            Hex[] spots = null, int hold = 0, EscortStats escort = null, Trigger[] triggers = null, Door[] doors = null, Reinforcement[] reinforcements = null, string[] looks = null, int demand = 0)
         {
             Id = id; Units = units; Pop = pop; Silver = silver; Reward = reward; Goal = goal;
             Bonus = bonus; Boss = boss; Map = map; Enemies = enemies; Sample = sample;
@@ -234,9 +245,11 @@ namespace VampireSpawn.Core
             Triggers = triggers ?? Array.Empty<Trigger>(); Doors = doors ?? Array.Empty<Door>();
             Reinforcements = reinforcements ?? Array.Empty<Reinforcement>();
             Looks = looks ?? Array.Empty<string>();
+            Demand = demand;
         }
 
-        public Placement[] Minions => Enemies.Where(e => e.Kind != EnemyType.Vampire && e.Kind != EnemyType.Corpse).ToArray();
+        // docs/systems/waves.md 11: a burrow's endless minions are not counted.
+        public Placement[] Minions => Enemies.Where(e => e.Kind != EnemyType.Vampire && e.Kind != EnemyType.Corpse && e.Every == 0).ToArray();
 
         public Message Objective => Goal switch
         {
