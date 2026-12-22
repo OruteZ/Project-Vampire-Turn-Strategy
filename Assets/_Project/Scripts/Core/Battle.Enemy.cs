@@ -120,7 +120,7 @@ namespace VampireSpawn.Core
             TurnShield(Vampire);
             foreach (var u in units)
             {
-                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Pinned = false; u.Branded = false; u.Reeling = false; u.Danced = false; }
+                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Brand = 0; u.Reeling = false; u.Danced = false; }
                 else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; u.Swapped = false; }
             }
             if (CheckEnd(dawn: true)) return;
@@ -131,11 +131,18 @@ namespace VampireSpawn.Core
             OpenReinforcements();
         }
 
-        // docs/systems/spawn.md 7: an ally the undead fell rises where it fell, with no body in between.
-        void RiseNow(Unit dead) => risen.Add(Rise(new Corpse
+        // docs/systems/spawn.md 7: an ally the undead fell rises where it fell, or lies there until the next enemy phase beside a gravedigger (7-1).
+        void RiseNow(Unit dead)
         {
-            Id = dead.Id, Pos = dead.Pos, Name = dead.Name, Type = dead.Type, Glyph = dead.Glyph, MaxHp = dead.MaxHp, Atk = dead.Atk, Def = dead.Def, Mov = dead.Mov,
-        }));
+            var body = new Corpse
+            {
+                Id = dead.Id, Pos = dead.Pos, Name = dead.Name, Type = dead.Type, Glyph = dead.Glyph, MaxHp = dead.MaxHp, Atk = dead.Atk, Def = dead.Def, Mov = dead.Mov,
+            };
+            if (!Allies.Any(a => a.Has(Ability.Deathbed) && Hex.Distance(a.Pos, dead.Pos) == 1)) { risen.Add(Rise(body)); return; }
+            corpses.Add(body);
+            Emit(BattleEvent.Laid(body.Id, body.Pos));
+            Say(new Message("log.deathbed", dead.Name), "h");
+        }
 
         // The view finds the fallen model at the same hex when c.Id is not a corpse it shows.
         Unit Rise(Corpse c)
@@ -162,7 +169,7 @@ namespace VampireSpawn.Core
             {
                 marks.Add(t.Id);
                 Emit(BattleEvent.PreyMarked(t.Id, e.Id));
-                Say(new Message("log.moonTarget", e.Name, t.Name), "k");
+                Say(new Message(Stage.Demand > 0 ? "log.moonDemand" : "log.moonTarget", e.Name, t.Name), "k");
             }
             return marks.Count > 0;
         }
@@ -214,19 +221,11 @@ namespace VampireSpawn.Core
                     Stats.Drained++;
                     Kill(t, v, DeathCause.Drain);
                 }
-                if (v.Branded) Say(new Message("log.brandedFeed", v.Name), "h");
-                else
-                {
-                    v.Hp += v.Heal;
-                    v.MaxHp = Math.Max(v.MaxHp, v.Hp);
-                    Emit(BattleEvent.HpChanged(v.Id, v.Hp));
-                    Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
-                }
-                foreach (var t in bitten)
-                {
-                    Spite(t, v);
-                    if (t.Role == Role.Ally) RiseNow(t);
-                }
+                v.Hp += v.Heal;
+                v.MaxHp = Math.Max(v.MaxHp, v.Hp);
+                Emit(BattleEvent.HpChanged(v.Id, v.Hp));
+                Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
+                foreach (var t in bitten.Where(t => t.Role == Role.Ally)) RiseNow(t);
             }
             Moon = 0;
             moons++;
@@ -351,7 +350,6 @@ namespace VampireSpawn.Core
                 Wake(e);
             }
             if (Sound(e)) return;
-            if (e.Pinned) Say(new Message("log.pinned", e.Name), "h");
             var to = Destination(e);
             if (to != e.Pos && (MoveEnemy(e, to) || !units.Contains(e))) return;
             if (MarkPrey(e)) return;
@@ -362,7 +360,7 @@ namespace VampireSpawn.Core
         // docs/systems/ai.md 3: where e walks this phase (its own hex when it stays). Changes nothing, so the gaze preview can share it.
         Hex Destination(Unit e)
         {
-            if (e.Pinned || e.Stance == Stance.Hold) return e.Pos;
+            if (e.Stance == Stance.Hold) return e.Pos;
             var grid = Occupants();
             var reach = Board.Reachable(e.Pos, e.Mov, e.Side, grid);
             // docs/systems/goals.md 4-1: on a defence stage an enemy first takes a defended hex it can reach.

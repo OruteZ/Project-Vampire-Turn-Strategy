@@ -68,19 +68,24 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Ally(offered, 1, 1).Id, offered.EatTarget, "same distance: the offering");
         }
 
+        // docs/content/units.md 3-3 원한의 화살
         [Test]
-        public void ASpitefulArcherHurtsTheVampireAfterItFeeds()
+        public void ASpitefulArcherHurtsWhoStrikesItDownButNotWhoBitesIt()
         {
             Rules(moonMax: 0, moonWake: 0);
             var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, heal: 8), new[] { "parcher_rng" }, new[] { P("parcher", 3, 6) });
             b.Start();
-            b.EndTurn();
-            b.EndTurn();
-            var v = b.Vampire;
-            b.EndTurn();
+            for (var i = 0; i < 3; i++) b.EndTurn();
             Assert.AreEqual(1, b.Stats.Drained);
-            Assert.AreEqual(38, v.MaxHp, "the heal comes first");
-            Assert.AreEqual(38 - Battle.SpiteDamage, v.Hp);
+            Assert.AreEqual(38, b.Vampire.Hp, "the bite costs the vampire nothing");
+
+            b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 6), P(EnemyType.Spawn, 3, 1) }), new[] { "parcher_rng" }, new[] { P("parcher", 3, 2), P("knight", 0, 6) });
+            var spawn = b.Enemies.First(e => e.Role == Role.Spawn);
+            var archer = Ally(b, 3, 2);
+            b.Start();
+            for (var i = 0; i < 9 && b.Units.Contains(archer); i++) b.EndTurn();
+            Assert.IsFalse(b.Units.Contains(archer));
+            Assert.AreEqual(spawn.MaxHp - Battle.SpiteDamage, spawn.Hp);
         }
 
         [Test]

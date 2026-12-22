@@ -131,26 +131,64 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void BrandedVampireFeedsWithoutHealing()
+        public void ABrandAddsToEveryAllysBlowUntilTheEnemyPhaseEnds()
         {
             var d = GameData.Current;
-            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, 0, 0, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
-            var b = Start(new[] { P(EnemyType.Vampire, 3, 1) }, new[] { P("inquisitor", 3, 2), P("pspear", 3, 6) });
-            b.EndTurn();
-            b.EndTurn();
-            Assert.IsNotNull(b.EatTarget, "marked the phase after it woke");
-            var v = b.Vampire;
-            Assert.IsFalse(v.Asleep);
-            var inq = b.Allies.First(u => u.Type == "inquisitor");
-            if (!b.InRange(inq, inq.Pos, v.Pos)) Assert.Inconclusive("the vampire stepped away");
-            Assert.IsTrue(b.Attack(inq.Id, v.Id).Ok);
-            Assert.IsTrue(v.Branded);
-            var hp = v.Hp;
-            var drained = b.Stats.Drained;
-            b.EndTurn();
-            if (b.Stats.Drained == drained) Assert.Inconclusive("no feeding this phase");
-            Assert.LessOrEqual(v.Hp, hp, "no healing from blood");
-            Assert.IsFalse(v.Branded, "the brand lasts one enemy phase");
+            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, 9, 0, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
+            foreach (var (up, add) in new[] { (new string[0], Battle.BrandBonus), (new[] { "inquisitor_ward" }, Battle.SearingBonus) })
+            {
+                var b = Start(new[] { P(EnemyType.Vampire, 3, 1) }, new[] { P("inquisitor", 3, 2), P("archer", 3, 4) }, up);
+                b.EndTurn();
+                var (v, inq, archer) = (b.Vampire, At(b, 3, 2), At(b, 3, 4));
+                var before = b.Damage(archer, v);
+                Assert.IsTrue(b.Attack(inq.Id, v.Id).Ok);
+                Assert.IsTrue(v.Branded);
+                var parts = b.DamageParts(archer, v);
+                Assert.AreEqual(before + add, parts.damage);
+                Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.brand"));
+                b.EndTurn();
+                Assert.IsFalse(v.Branded, "the brand lasts one enemy phase");
+            }
+        }
+
+        [Test]
+        public void CoverAddsToAShotAtAnEnemyBesideAnotherAlly()
+        {
+            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeletonCaptain", 3, 1), P("skeleton", 5, 3) }, new[] { P("archer", 3, 3), P("pspear", 3, 0) }, "archer_rng");
+            var archer = At(b, 3, 3);
+            var parts = b.DamageParts(archer, At(b, 3, 1));
+            Assert.AreEqual(archer.Atk - 1 + Battle.CoverBonus, parts.damage, "defence 1");
+            Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.cover"));
+            Assert.AreEqual(archer.Atk, b.Damage(archer, At(b, 5, 3)), "no ally beside that one");
+            var alone = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 2) }, new[] { P("archer", 3, 3) }, "archer_rng", "archer_bane");
+            Assert.AreEqual(archer.Atk, alone.Damage(At(alone, 3, 3), At(alone, 3, 2)), "the archer does not cover itself");
+        }
+
+        [Test]
+        public void CloseShotKeepsItsFullDamageNextToTheTarget()
+        {
+            int Shot(params string[] up)
+            {
+                var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 2) }, new[] { P("archer", 3, 3) }, up);
+                return b.Damage(At(b, 3, 3), At(b, 3, 2));
+            }
+            Assert.AreEqual(1, Shot(), "3 halved");
+            Assert.AreEqual(3, Shot("archer_bane"));
+        }
+
+        [Test]
+        public void LongMendReachesTwoHexesFurther()
+        {
+            Battle Hurt(params string[] up)
+            {
+                var b = Start(new[] { P(EnemyType.Vampire, 6, 6) }, new[] { P("doctor", 3, 0), P("sword", 3, 5), P("pspear", 3, 6) }, up);
+                Assert.IsTrue(b.Execute(At(b, 3, 6).Id, At(b, 3, 5).Id).Ok);
+                return b;
+            }
+            var plain = Hurt();
+            Assert.IsFalse(plain.Mend(At(plain, 3, 0).Id, At(plain, 3, 5).Id).Ok, "five hexes, reach 3");
+            var far = Hurt("doctor_def");
+            Assert.IsTrue(far.Mend(At(far, 3, 0).Id, At(far, 3, 5).Id).Ok);
         }
     }
 }

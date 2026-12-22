@@ -60,6 +60,10 @@ namespace VampireSpawn.Game
         static readonly Style EnemyAttack = S(Enemy, 0.06f, Color.Lerp(Enemy, Bone, 0.15f), 1f, R - 7f, 2f, 5f, 6.5f);
         static readonly Style Hazard = S(Enemy, 0.24f, Enemy, 1f, R - 5f, 2f);
         static readonly Style Influence = S(Screens.Ui.Candle, 0.17f, Screens.Ui.Candle, 1f, R - 5f, 2f);
+        // docs/systems/boss-gimmicks.md: where the boss goes next, the ally it will trade places with, the open and shut graves.
+        static readonly Style Perch = S(Enemy, 0.08f, Enemy, 1f, R - 2f, 2f, 4f, 4f);
+        static readonly Style Dance = S(Screens.Ui.Candle, 0.12f, Screens.Ui.Candle, 1f, R - 2f, 2.5f);
+        static readonly Style GraveOpen = S(Enemy, 0.2f, Enemy, 1f, R - 5f, 2.5f), GraveShut = S(Screens.Ui.Muted, 0.08f, Screens.Ui.Muted, 1f, R - 5f, 1.5f);
         static readonly Style HoverCell = S(Bone, 0f, Bone, 1f, R - 1f, 2f);
         static readonly Style DropIn = S(Ally, 0.25f, Ally, 1f, R - 2.5f, 2.5f);
         static readonly Style DropOut = S(Enemy, 0.25f, Enemy, 1f, R - 2.5f, 2.5f);
@@ -105,7 +109,7 @@ namespace VampireSpawn.Game
             alt = false;
             Show(session);
             // The boss walks during playback; Show draws the new front once it is over.
-            shielded = null;
+            shielded = dance = null;
             Draw();
         }
 
@@ -118,8 +122,10 @@ namespace VampireSpawn.Game
         }
 
         List<MarkedHex> marks;
-        Hex? shielded;
+        Hex? shielded, perch, dance;
         List<Hex> front;
+        (Hex Boss, Hex By)? proxy;
+        readonly List<(Hex At, bool Shut)> graves = new List<(Hex, bool)>();
 
         RegionOutline range, alert;
 
@@ -132,6 +138,12 @@ namespace VampireSpawn.Game
             var boss = session.Battle.Vampire;
             shielded = boss?.Facing == null ? (Hex?)null : boss.Pos;
             front = shielded == null ? null : Battle.Front(boss).ToList();
+            var b = session.Battle;
+            perch = b.NextPerch;
+            dance = b.Phase == Phase.Player ? b.DancePartner?.Pos : null;
+            proxy = boss != null && b.Struck(boss) is Unit by && by != boss ? (boss.Pos, by.Pos) : ((Hex, Hex)?)null;
+            graves.Clear();
+            if (b.Gimmick == Gimmick.Graves) graves.AddRange(b.Stage.Boss.Graves.Select(h => (h, b.GraveShut(h))));
             board.ShowTraps(session.Battle.Traps.Select(t => t.Pos));
             if (range == null) range = RegionOutline.Create(board, "AttackRange", session.RangeCells(), RegionOutline.Look.Flow, Enemy);
             else range.Show(board, session.RangeCells());
@@ -172,7 +184,21 @@ namespace VampireSpawn.Game
                     var half = Vector3.Cross(Vector3.up, way) * (0.45f * R * Scale);
                     lines.Segment(mid - half, mid + half, 5f * Scale, Ally);
                 }
+            void Spot(Hex h, Style s, string icon, Color tint)
+            {
+                Hexagon(Center(h), s);
+                if (iconed.Add(h)) Icon(shown++, h, icon, tint, false);
+            }
+            foreach (var g in graves) Spot(g.At, g.Shut ? GraveShut : GraveOpen, g.Shut ? Screens.Kit.Icon.Lock : Screens.Kit.Icon.Dead, g.Shut ? Screens.Ui.Muted : Enemy);
+            if (perch is Hex next) Spot(next, Perch, Screens.Kit.Icon.Boss, Enemy);
+            if (dance is Hex far) Spot(far, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
             for (var i = shown; i < icons.Count; i++) icons[i].enabled = false;
+            // boss-gimmicks.md 6-4: aiming at the boss points out the minion that takes the hit for it.
+            if (proxy is (Hex Boss, Hex By) p && hover == p.Boss && marks.Exists(m => m.Mark == Mark.Atk && m.Hex == p.Boss))
+            {
+                lines.Segment(Center(p.Boss), Center(p.By), 4f * Scale, Enemy);
+                Hexagon(Center(p.By), DropOut);
+            }
             // ui-style.md 8-2: the way the selected ally would walk to the hovered move cell.
             if (session.MovePath(hover) is List<Hex> path)
                 for (var i = 1; i < path.Count; i++)

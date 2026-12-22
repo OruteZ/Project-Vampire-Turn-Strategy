@@ -170,12 +170,30 @@ namespace VampireSpawn.Tests
                 Assert.IsTrue(b.Execute(spear.Id, archer.Id).Ok);
             Assert.IsFalse(b.Allies.Contains(archer), "2 + 2 against 4 hp");
             Assert.AreEqual(1, b.Stats.Executed);
+            Assert.AreEqual(1, b.Stats.Lost, "an ally struck down by its own side is a loss too");
             Assert.AreEqual(0, b.Corpses.Count, "an ally killed by an ally leaves no corpse");
             b.EndTurn();
             Assert.IsTrue(b.Reinforcing);
             Assert.AreEqual(2, b.Used(t => t.Pop));
             Assert.IsFalse(b.Place("sword", new Hex(0, 0)).Ok, "two spearmen alive + 1: the archer's population is gone");
             Assert.IsTrue(b.Place("pspear", new Hex(0, 0)).Ok);
+        }
+
+        // docs/systems/reinforce.md 3-5
+        [Test]
+        public void SpentOrSparedSilverDoesNotComeBackWithReinforcements()
+        {
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 9, 3, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), Open,
+                new[] { new Placement(EnemyType.Vampire, 6, 6) }, new Placement[0],
+                triggers: new[] { new Trigger("t", TriggerKind.Turn, 1) },
+                reinforcements: new[] { new Reinforcement("t", 6, 1, new[] { new Hex(0, 0), new Hex(1, 0) }) });
+            var b = new Battle(stage, null, new[] { new Placement("hunter", 3, 3) });
+            b.Start();
+            b.EndTurn();
+            Assert.IsTrue(b.Reinforcing);
+            Assert.AreEqual(2, b.SilverCap, "1 alive + 1, the 2 left over at deployment are gone");
+            Assert.IsTrue(b.Place("hunter", new Hex(0, 0)).Ok);
+            Assert.IsFalse(b.Place("hunter", new Hex(1, 0)).Ok);
         }
 
         // docs/systems/triggers.md 1

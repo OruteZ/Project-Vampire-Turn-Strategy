@@ -129,6 +129,18 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void ASaveMadeOnOtherGameDataLoadsAsNothing()
+        {
+            var json = System.IO.File.ReadAllText(DataPath);
+            GameData.Use(GameDataJson.Read(json));
+            var save = new Battle(GameData.Stages[0]).Save();
+            GameData.Use(GameDataJson.Read(json));
+            Assert.IsNotNull(Battle.Load(save), "the same file read again");
+            GameData.Use(GameDataJson.Read(json.Replace("\"Hp\": 16", "\"Hp\": 17")));
+            Assert.IsNull(Battle.Load(save));
+        }
+
+        [Test]
         public void EveryCommandIsReplayable()
         {
             var commands = typeof(Battle).GetMethods(BindingFlags.Public | BindingFlags.Instance)

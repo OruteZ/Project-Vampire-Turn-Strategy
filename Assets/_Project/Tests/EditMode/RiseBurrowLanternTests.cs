@@ -82,13 +82,13 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Phase.Player, b.Phase);
         }
 
-        // docs/systems/full-moon.md 6, docs/content/units.md 3-3 원한의 화살
+        // docs/systems/full-moon.md 6
         [Test]
-        public void ABittenAllyRisesWhereItWasBittenAfterItsSpiteAndActsThatPhase()
+        public void ABittenAllyRisesWhereItWasBittenAndActsThatPhase()
         {
             Rules(moonMax: 0, moonWake: 0);
             var at = Line(3);
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, Lair) }), new[] { "parcher_rng" }, new[] { P("parcher", at[1]), P("pspear", at[2]) });
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, Lair) }), null, new[] { P("parcher", at[1]), P("pspear", at[2]) });
             var archer = b.UnitAt(at[1]);
             var spear = b.UnitAt(at[2]);
             var v = b.Vampire;
@@ -99,11 +99,51 @@ namespace VampireSpawn.Tests
             var events = b.EndTurn().Events.ToList();
             var spawn = b.UnitAt(at[1]);
             Assert.AreEqual(Role.Spawn, spawn?.Role);
-            var spite = Index(events, BattleEventKind.Popup, e => e.UnitId == v.Id && e.PopupKind == PopupKind.Damage);
             var rose = Index(events, BattleEventKind.Rose, e => e.UnitId == spawn.Id);
-            Assert.Less(Index(events, BattleEventKind.Died, e => e.UnitId == archer.Id), spite);
-            Assert.Less(spite, rose, "the spite flies before it rises");
+            Assert.Less(Index(events, BattleEventKind.Died, e => e.UnitId == archer.Id), rose);
             Assert.Less(rose, Index(events, BattleEventKind.Hit, e => e.UnitId == spear.Id && e.OtherId == spawn.Id), "it acts that phase");
+        }
+
+        // docs/systems/spawn.md 7-1
+        [Test]
+        public void AnAllyFelledBesideAGravediggerLiesThereUntilTheNextEnemyPhase()
+        {
+            Rules(moonMax: 9, moonWake: 0);
+            var at = Line(3);
+            Battle Felled(Hex digger)
+            {
+                var b = new Battle(Field(new[] { P(EnemyType.Vampire, Lair) }, bossAtk: 99), null, new[] { P("sword", at[0]), P("gravedigger", digger) });
+                b.Start();
+                b.EndTurn();
+                b.EndTurn();
+                return b;
+            }
+            Assert.AreEqual(1, Felled(at[2]).Stats.Risen, "two hexes off is not beside");
+
+            var b = Felled(at[1]);
+            var body = b.Corpses.Single();
+            Assert.AreEqual(at[0], body.Pos);
+            Assert.AreEqual(0, b.Stats.Risen);
+            Assert.AreEqual(b.Allies.Single().MaxHp, b.Allies.Single().Hp, "nothing rose to strike the gravedigger");
+            var fork = b.Fork();
+            Assert.IsTrue(fork.Bury(fork.Allies.Single().Id, body.Id).Ok);
+            fork.EndTurn();
+            Assert.AreEqual(0, fork.Stats.Risen, "buried in time");
+            var events = b.EndTurn().Events.ToList();
+            Assert.AreEqual(1, b.Stats.Risen);
+            Assert.IsTrue(events.Any(e => e.Kind == BattleEventKind.Rose && e.At == at[0]));
+        }
+
+        [Test]
+        public void ABittenAllyLiesBesideAGravediggerToo()
+        {
+            Rules(moonMax: 0, moonWake: 0);
+            var at = Line(3);
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, Lair) }, bossMov: 0), null, new[] { P("parcher", at[1]), P("gravedigger", at[2]) });
+            b.Start();
+            for (var i = 0; i < 3; i++) b.EndTurn();
+            Assert.AreEqual(1, b.Stats.Drained);
+            Assert.AreEqual(at[1], b.Corpses.Single().Pos);
         }
 
         // docs/systems/light.md 2-1

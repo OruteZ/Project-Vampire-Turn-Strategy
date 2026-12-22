@@ -115,7 +115,6 @@ namespace VampireSpawn.Game.Screens
             if (u.Has(Ability.Trap)) Add("traps", Ui.Steel, b.TrapsLeft(u), Battle.TrapsCarried(u));
             if (u.Has(Ability.Lamp)) Add("lamps", Ui.Candle, b.LampsLeft(u), Battle.LampsCarried(u));
             if (u.Has(Ability.Mound)) Add("mounds", Ui.Steel, b.MoundsLeft(u), Battle.MoundsHeld);
-            if (u.Pinned) Add("pinned", Ui.Steel);
             if (u.Branded) Add("branded", Ui.Candle);
         }
 
@@ -149,12 +148,15 @@ namespace VampireSpawn.Game.Screens
             switch (a)
             {
                 case Ability.Bury: return new object[] { Battle.BuryRange };
-                case Ability.Mend: return new object[] { Rules.MendRange, u.Heal };
+                case Ability.Mend: return new object[] { Battle.MendRange(u), u.Heal };
                 case Ability.Trap: return new object[] { Battle.TrapDamage + (u.Has(Ability.Barbs) ? Battle.BarbsDamage : 0), Battle.TrapsCarried(u) };
                 case Ability.Barbs: return new object[] { Battle.BarbsDamage };
                 case Ability.Satchel: return new object[] { Battle.SatchelHeld };
-                case Ability.ShieldWall: return new object[] { u.Has(Ability.BigShield) ? Battle.BigShieldCut : Battle.ShieldWallCut };
-                case Ability.BigShield: return new object[] { Battle.BigShieldCut };
+                case Ability.ShieldWall: return new object[] { Battle.ShieldWallCut };
+                case Ability.Brand: return new object[] { u.Has(Ability.SearingBrand) ? Battle.SearingBonus : Battle.BrandBonus };
+                case Ability.SearingBrand: return new object[] { Battle.SearingBonus };
+                case Ability.Cover: return new object[] { Battle.CoverBonus };
+                case Ability.LongMend: return new object[] { Battle.MendRange(u) };
                 case Ability.Lamp: return new object[] { u.Has(Ability.Wick) ? Battle.WickRadius : Battle.LampRadius, Battle.LampsCarried(u) };
                 case Ability.LampTwo: return new object[] { Battle.LampTwoHeld };
                 case Ability.Wick: return new object[] { Battle.WickRadius };

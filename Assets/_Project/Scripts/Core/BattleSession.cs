@@ -376,7 +376,7 @@ namespace VampireSpawn.Core
 
             if (b.Signals(e)) return preview;
             var origins = new List<Hex> { h };
-            if (!e.Pinned && e.Stance != Stance.Hold)
+            if (e.Stance != Stance.Hold)
                 foreach (var to in b.Reach(e).Keys)
                 {
                     if (to == h) continue;

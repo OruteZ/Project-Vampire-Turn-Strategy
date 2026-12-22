@@ -159,7 +159,8 @@ namespace VampireSpawn.Game
                     var e = list[i];
                     if (struck != null && !(e.UnitId == struck &&(e.Kind == BattleEventKind.HpChanged || e.Kind == BattleEventKind.Popup && e.PopupKind == PopupKind.Damage))) yield return Settle();
                     // unit-visuals.md 4-2: a group of guards woken together gets up together.
-                    var run = e.Kind == BattleEventKind.Roused ? list.Skip(i).TakeWhile(x => x.Kind == BattleEventKind.Roused).Count() : BattleEvent.WalkRun(list, i);
+                    // boss-gimmicks.md 7: the two that trade places in a dance blink at once, or one would stand in the other.
+                    var run = e.Kind is BattleEventKind.Roused or BattleEventKind.Blinked ? list.Skip(i).TakeWhile(x => x.Kind == e.Kind).Count() : BattleEvent.WalkRun(list, i);
                     if (run < 2) { yield return Play(list[i]); continue; }
                     yield return PlayTogether(list, i, run);
                     i += run - 1;
@@ -185,7 +186,7 @@ namespace VampireSpawn.Game
                 ids.Add(list[k].UnitId);
                 StartCoroutine(Then(Play(list[k], k == start), () => left--));
             }
-            if (director != null) director.FollowGroup(ids);
+            if (director != null && list[start].Kind != BattleEventKind.Blinked) director.FollowGroup(ids);
             while (left > 0) yield return null;
         }
 
@@ -265,6 +266,18 @@ namespace VampireSpawn.Game
                     Bear(e.UnitId, null);
                     // vfx.md 4-3·4: the prey's fall is seen, then the vampire blinks home at once.
                     if (biter != null && e.UnitId == bitten) { yield return Delay(FallShownSeconds); yield return BlinkHome(); }
+                    break;
+                case BattleEventKind.Laid:
+                    if (!models.TryGetValue(e.UnitId, out var laid)) break;
+                    AddCorpse(e.UnitId, laid.Type, e.At);
+                    // The falling model is dropped once its death clip ends; the body takes its place then.
+                    if (falling.TryGetValue(e.At, out var lying) && lying.done > Time.time)
+                    {
+                        corpses[e.UnitId].transform.rotation = lying.view.transform.rotation;
+                        corpses[e.UnitId].gameObject.SetActive(false);
+                        StartCoroutine(Reveal(corpses[e.UnitId].gameObject, lying.done - Time.time));
+                    }
+                    falling.Remove(e.At);
                     break;
                 case BattleEventKind.Buried:
                     BattleFx.Earth(Ground(e.At));
@@ -352,6 +365,16 @@ namespace VampireSpawn.Game
                         BattleFx.Sear(prey.transform.position);
                     }
                     prey.Brand(speed > 0f);
+                    break;
+                case BattleEventKind.Blinked:
+                    if (!units.TryGetValue(e.UnitId, out var blinker)) break;
+                    if (bearers.ContainsKey(e.UnitId)) Bear(e.UnitId, e.At);
+                    yield return Blink(blinker, Ground(e.At), Ground(e.At) + (models[e.UnitId].Side == Side.Ally ? Vector3.forward : Vector3.back));
+                    break;
+                case BattleEventKind.BarBroken:
+                    // The bar stays empty for a moment, so the full one after it reads as the next bar and not as a heal.
+                    if (units.TryGetValue(e.UnitId, out var broken)) broken.BarsLeft = e.Value;
+                    yield return Delay(StrikeSeconds);
                     break;
                 case BattleEventKind.Faced:
                     if (units.TryGetValue(e.UnitId, out var shielded)) shielded.TurnTo(Ground(e.At), 0.3f);
@@ -444,7 +467,10 @@ namespace VampireSpawn.Game
             striker = e.OtherId;
             if (def == null) { BattleFx.MeleeHit(body); return; }
             if (att.Side == def.Side) { BattleFx.Execute(body); return; }
-            if (Hex.Distance(att.Pos, def.Pos) > 1) BattleFx.RangedHit(body);
+            // Where they stand on screen: the model may already have blinked away. The second ring starts at 3 hex sizes, neighbours are 1.73 apart.
+            var gap = units.TryGetValue(e.OtherId, out var from) ? from.transform.position - target.transform.position : Vector3.zero;
+            gap.y = 0f;
+            if (gap.magnitude > 2.4f * Art.hexSize) BattleFx.RangedHit(body);
             else BattleFx.MeleeHit(body);
             if (att.Bane > 0 && def.IsUndead) BattleFx.SilverHit(body);
             if (e.Value >= BattleCamera.BigDamage) BattleFx.Wound(body, def.Role == Role.Minion);
@@ -463,6 +489,7 @@ namespace VampireSpawn.Game
                 PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f, false),
                 PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f, false),
                 PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f, false),
+                PopupKind.BarBroken => (Loc.Text(e.Text), Screens.Ui.Candle, 56f, false),
                 PopupKind.Horn => (Loc.Text(e.Text), Screens.Ui.Candle, 48f, false),
                 _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f, false),
             };
@@ -504,6 +531,7 @@ namespace VampireSpawn.Game
             var view = UnitView.Create(Art, look, layer, u.Id, Ground(at ?? u.Pos), yaw, u.Role != Role.Spawn, u.Asleep);
             view.Ring(u.Role == Role.Spawn ? Screens.Ui.Spawn : u.Side == Side.Ally ? Screens.Ui.Steel : Screens.Ui.Blood);
             view.SetHp(u.Hp, u.MaxHp);
+            if (u.Role == Role.Vampire) view.BarsLeft = Battle.BarsLeft;
             if (u.Facing is Hex ahead) view.Face(Ground(ahead));
             view.Sounds = u.Role == Role.Spawn ? Art.sound?.spawn : look.sounds;
             if (u.Role == Role.Minion && u.Stance == Stance.Guard) view.FeignDeath();
@@ -517,6 +545,12 @@ namespace VampireSpawn.Game
             view.name = "Corpse " + id;
             view.LieDown();
             corpses[id] = view;
+        }
+
+        static IEnumerator Reveal(GameObject body, float after)
+        {
+            yield return new WaitForSeconds(after);
+            if (body != null) body.SetActive(true);
         }
 
         static void Remove(Dictionary<int, UnitView> from, int id, float after)

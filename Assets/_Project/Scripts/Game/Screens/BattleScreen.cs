@@ -51,7 +51,7 @@ namespace VampireSpawn.Game.Screens
         public string Count;
     }
 
-    public enum WaveWhen { Soon, Turn, Reach, Kills }
+    public enum WaveWhen { Soon, Turn, Reach, Kills, Shut }
 
     // docs/systems/waves.md 4, docs/art/ui-style.md 8-7: when one wave of reinforcements comes, as its cell badge and the brief's row show it.
     public sealed class Wave
@@ -76,6 +76,9 @@ namespace VampireSpawn.Game.Screens
             if (p.Every <= 0) return When(b, p.Wave, p.Arrive);
             var w = Turns(b, $"burrow {p.Col},{p.Row} {p.Arrive}/{p.Every}", b.NextArrival(p));
             w.Every = p.Every;
+            // docs/systems/boss-gimmicks.md 4-3: nothing comes out of a shut grave.
+            var at = new Hex(p.Col, p.Row);
+            if (b.Stage.Boss.Graves.Contains(at) && b.GraveShut(at)) w.When = WaveWhen.Shut;
             return w;
         }
 
@@ -119,6 +122,7 @@ namespace VampireSpawn.Game.Screens
             {
                 case WaveWhen.Soon: return Loc.T(ally ? "trigger.soonAlly" : "trigger.soon") + every;
                 case WaveWhen.Turn: return Loc.T("battle.turnsLeft", w.Left) + every;
+                case WaveWhen.Shut: return Loc.T("trigger.shut") + every;
                 case WaveWhen.Kills: return Loc.T("trigger.kills", w.Need);
             }
             return Loc.T("trigger.reach");

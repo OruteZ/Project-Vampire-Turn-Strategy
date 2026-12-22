@@ -40,9 +40,9 @@ namespace VampireSpawn.Core
         public int LampsSet { get; internal set; }
         public int MoundsHeaped { get; internal set; }
         public bool Swapped { get; internal set; }
-        // Until the end of the next enemy phase (docs/content/units.md 3-1 낙인).
-        public bool Branded { get; internal set; }
-        public bool Pinned { get; internal set; }
+        // What a brand adds to every ally's attack on it, until the end of the next enemy phase (docs/content/units.md 3-1 낙인).
+        public int Brand { get; internal set; }
+        public bool Branded => Brand > 0;
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
         // The guard group its horn wakes, and whether the horn is up (docs/systems/triggers.md 2-6).
@@ -92,6 +92,7 @@ namespace VampireSpawn.Core
 
     public sealed class BattleStats
     {
+        // Every ally gone, the ones in Executed too (docs/systems/goals.md 1-6).
         public int Lost { get; internal set; }
         public int Executed { get; internal set; }
         public int Risen { get; internal set; }
@@ -147,7 +148,7 @@ namespace VampireSpawn.Core
         public bool Fired(string trigger) => fired.Contains(trigger);
         public int MinionsKilled { get; private set; }
 
-        // docs/systems/reinforce.md 3: a reinforcement brings a fixed population on top of the allies alive, lost population never comes back.
+        // docs/systems/reinforce.md 3: a reinforcement brings a fixed population and silver on top of the allies alive, what was lost never comes back.
         public int PopCap { get; private set; }
         public int SilverCap { get; private set; }
         public bool Reinforcing { get; private set; }
@@ -165,10 +166,10 @@ namespace VampireSpawn.Core
             foreach (var r in due)
             {
                 opened.Add(r);
-                SilverCap += r.Silver;
                 foreach (var h in r.Hexes) zone.Add(h);
             }
             PopCap = Used(t => t.Pop) + due.Sum(r => r.Pop);
+            SilverCap = Used(t => t.Silver) + due.Sum(r => r.Silver);
             newcomers.Clear();
             Reinforcing = true;
             Phase = Phase.Deploy;
@@ -588,7 +589,10 @@ namespace VampireSpawn.Core
         }
 
         public bool CanMend(Unit u, Unit t) => u != null && t != null && u != t && u.Side == Side.Ally && t.Side == Side.Ally && !u.Acted
-            && u.Has(Ability.Mend) && t.Hp < t.MaxHp && Hex.Distance(u.Pos, t.Pos) <= Rules.MendRange;
+            && u.Has(Ability.Mend) && t.Hp < t.MaxHp && Hex.Distance(u.Pos, t.Pos) <= MendRange(u);
+
+        public const int LongMendReach = 2;
+        public static int MendRange(Unit u) => Rules.MendRange + (u.Has(Ability.LongMend) ? LongMendReach : 0);
 
         public int MendAmount(Unit u, Unit t) => Math.Min(u.Heal, t.MaxHp - t.Hp);
 
@@ -796,18 +800,18 @@ namespace VampireSpawn.Core
             var d = att.Atk;
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags?.Add(new Message("tag.bane")); }
             if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags?.Add(new Message("tag.kin")); }
+            if (def.Branded && att.Side != def.Side) { d += def.Brand; tags?.Add(new Message("tag.brand")); }
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags?.Add(new Message("tag.charge")); }
+            if (Covers(att, def)) { d += CoverBonus; tags?.Add(new Message("tag.cover")); }
             var armor = def.Def;
-            if (att.Has(Ability.Pierce)) { if (tags != null && (armor > 0 || InFormation(def))) tags.Add(new Message("tag.pierce")); armor = 0; }
-            else if (InFormation(def)) { armor += 1; tags?.Add(new Message("tag.formation")); }
+            if (att.Has(Ability.Pierce)) { if (armor > 0) tags?.Add(new Message("tag.pierce")); armor = 0; }
             var shield = att.Rng >= 2 ? ShieldCut(def) : 0;
             if (shield > 0) tags?.Add(new Message("tag.shield"));
             var dealt = Math.Max(1, d - armor - shield);
-            if (att.Rng >= 2 && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags?.Add(new Message("tag.pointBlank")); }
+            if (att.Rng >= 2 && !att.Has(Ability.CloseShot) && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags?.Add(new Message("tag.pointBlank")); }
             var graves = boss ? GravesCut() : 0;
             if (graves > 0) { dealt = Math.Max(1, dealt - graves); tags?.Add(new Message("tag.graves")); }
             if (Beheads(att, def) && dealt < def.Hp) { dealt = def.Hp; tags?.Add(new Message("tag.behead")); }
-            if (tags != null && Pins(att, def)) tags.Add(new Message("tag.pin"));
             return dealt;
         }
 
@@ -815,39 +819,34 @@ namespace VampireSpawn.Core
         public static bool Fends(Unit def, Hex from) => def.Facing is Hex f && Hex.Ahead(def.Pos, f, from);
         public static IEnumerable<Hex> Front(Unit u) => u.Pos.AllNeighbors().Where(n => Fends(u, n));
 
-        public const int ShieldWallCut = 1, BigShieldCut = 2;
+        public const int ShieldWallCut = 1, CoverBonus = 1, BrandBonus = 1, SearingBonus = 2;
 
-        // Bearers do not stack: the biggest cut among the shield bearers next to def.
+        // Bearers do not stack.
         int ShieldCut(Unit def)
         {
-            var cut = 0;
             foreach (var o in units)
-                if (o != def && o.Side == def.Side && Hex.Distance(o.Pos, def.Pos) == 1 && o.Has(Ability.ShieldWall))
-                    cut = Math.Max(cut, o.Has(Ability.BigShield) ? BigShieldCut : ShieldWallCut);
-            return cut;
+                if (o != def && o.Side == def.Side && Hex.Distance(o.Pos, def.Pos) == 1 && o.Has(Ability.ShieldWall)) return ShieldWallCut;
+            return 0;
         }
+
+        // docs/content/units.md 3-1 엄호.
+        bool Covers(Unit att, Unit def) => att.Has(Ability.Cover) && def.Side != att.Side
+            && units.Any(o => o != att && o.Side == att.Side && Hex.Distance(o.Pos, def.Pos) == 1);
 
         // Judged on hp before the blow so the damage preview shows it.
         static bool Beheads(Unit att, Unit def) => att.Has(Ability.Behead) && def.Role != Role.Vampire && (def.Side == att.Side || def.Hp * 2 <= def.MaxHp);
-
-        static bool Pins(Unit att, Unit def) => att.Has(Ability.Pin) && def.Side != att.Side && def.Role != Role.Vampire;
-
-        bool InFormation(Unit u) => u.Has(Ability.Formation)
-            && units.Any(o => o != u && o.Role == Role.Ally && o.Type == u.Type && Hex.Distance(o.Pos, u.Pos) == 1);
 
         public int Damage(Unit att, Unit def) => Damage(att, def, null);
 
         void ApplyHit(Unit att, Unit def, Message why = default)
         {
             var hit = Struck(def);
-            var pin = Pins(att, hit);
             // Taken before the blow: the boss may flee from it.
             var splashed = Splashed(att, def).ToList();
             var killed = Strike(att, def, DeathCause.Blow, why);
-            if (!killed && pin) hit.Pinned = true;
             if (!killed && att.Has(Ability.Brand) && hit.Role == Role.Vampire && !hit.Branded)
             {
-                hit.Branded = true;
+                hit.Brand = att.Has(Ability.SearingBrand) ? SearingBonus : BrandBonus;
                 Say(new Message("log.brand", hit.Name), "h");
             }
             foreach (var o in splashed)
@@ -933,7 +932,7 @@ namespace VampireSpawn.Core
 
         public const int SpiteDamage = 2;
 
-        // docs/content/units.md 3-3 원한의 화살: an archer slain by the undead hurts its killer; after a bite, the heal comes first.
+        // docs/content/units.md 3-3 원한의 화살: an archer struck down by the undead hurts its killer. A bite is no blow.
         void Spite(Unit u, Unit killer)
         {
             if (!u.Has(Ability.Spite) || killer == null || !killer.IsUndead || !units.Contains(killer)) return;
@@ -965,18 +964,20 @@ namespace VampireSpawn.Core
                 Say(new Message("log.escortFell", u.Name), "k");
                 return;
             }
+            Stats.Lost++;
             if (cause == DeathCause.Execute)
             {
                 Stats.Executed++;
                 Say(new Message("log.executed", killer.Name, u.Name), "h");
                 return;
             }
-            Stats.Lost++;
-            if (cause == DeathCause.Blow) Spite(u, killer);
             if (!killer.IsUndead) { Say(new Message("log.diedToMinion", u.Name), "sys"); return; }
-            if (lit && cause != DeathCause.Drain) { Say(new Message("log.diedInLight", u.Name), "h"); return; }
-            // A drained ally rises once the vampire has fed and the spite has flown (FullMoonAct).
-            if (cause != DeathCause.Drain) RiseNow(u);
+            // A drained ally rises once the vampire has fed (FullMoonAct).
+            if (cause == DeathCause.Drain) return;
+            if (lit) Say(new Message("log.diedInLight", u.Name), "h");
+            else RiseNow(u);
+            // After the rise: a boss it drives to its next perch must not land on the hex the ally rises on.
+            Spite(u, killer);
         }
 
         // The one place a battle is won or lost (docs/dev/battle-goals.md). Null while it goes on.

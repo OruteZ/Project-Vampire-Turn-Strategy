@@ -22,6 +22,8 @@ namespace VampireSpawn.Core
         public readonly Upgrade[] Upgrades;
         public readonly EnemyType[] Minions;
         public readonly Stage[] Stages;
+        // Fingerprint of the file it was read from; 0 for a set put together in code.
+        public int Stamp { get; internal set; }
 
         public DataSet(RuleSet rules, UnitType[] types, Upgrade[] upgrades, EnemyType[] minions, Stage[] stages)
         {

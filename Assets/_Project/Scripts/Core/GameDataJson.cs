@@ -13,7 +13,15 @@ namespace VampireSpawn.Core
     {
         const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public;
 
-        public static DataSet Read(string json) => Read(Parse(json));
+        public static DataSet Read(string json)
+        {
+            var data = Read(Parse(json));
+            // Not string.GetHashCode: that changes from run to run on some runtimes, and saves keep this.
+            var stamp = 17;
+            foreach (var c in json) stamp = unchecked(stamp * 31 + c);
+            data.Stamp = stamp;
+            return data;
+        }
 
         // A missing key takes its type's empty value (0, null, empty list); an unknown key is an error, so a typo never passes silently.
         public static DataSet Read(object tree) => (DataSet)Build(tree, typeof(DataSet), "");

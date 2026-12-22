@@ -8,6 +8,8 @@ namespace VampireSpawn.Core
     [Serializable]
     public sealed class BattleSave
     {
+        // DataSet.Stamp: the orders replay into another battle once the game data has changed.
+        public int data;
         public string stage;
         public string[] upgrades;
         public string[] kinds;
@@ -86,6 +88,7 @@ namespace VampireSpawn.Core
 
         public BattleSave Save() => new BattleSave
         {
+            data = GameData.Current.Stamp,
             stage = Stage.Id,
             upgrades = upgrades.ToArray(),
             kinds = Kinds.ToArray(),
@@ -93,13 +96,13 @@ namespace VampireSpawn.Core
             orders = orders.ToArray(),
         };
 
-        // Null when the save no longer fits the game data or rules (a stage, upgrade or order went away or changed).
+        // Null when the save was made on other game data or no longer fits the rules.
         public static Battle Load(BattleSave s)
         {
             try
             {
                 var stage = GameData.Stages.FirstOrDefault(x => x.Id == s.stage);
-                if (stage == null) return null;
+                if (stage == null || s.data != GameData.Current.Stamp) return null;
                 var formation = s.formation.Select(l => l.Split(' ')).Select(a => new Placement(a[0], int.Parse(a[1]), int.Parse(a[2]))).ToArray();
                 var b = new Battle(stage, s.upgrades, formation, s.kinds?.Length > 0 ? s.kinds : null);
                 foreach (var a in s.orders.Select(l => l.Split(' ')))

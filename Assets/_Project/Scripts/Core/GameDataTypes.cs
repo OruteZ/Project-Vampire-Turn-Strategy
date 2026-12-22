@@ -4,8 +4,8 @@ using System.Linq;
 namespace VampireSpawn.Core
 {
     public enum Tier { Peasant, Regular, Knight, Hunter }
-    public enum Ability { None, Pike, Cleave, Charge, Formation, Ward, Rite, Twice, Bury, Mend, Splash, Trap, Barbs, Satchel, Taunt,
-        ShieldWall, BigShield, Pierce, Behead, Brand, Lamp, LampTwo, Wick, Mound, Pin, Offering, Kin, Spite, Lantern }
+    public enum Ability { None, Pike, Cleave, Charge, Ward, Rite, Twice, Bury, Mend, Splash, Trap, Barbs, Satchel, Taunt,
+        ShieldWall, Pierce, Behead, Brand, SearingBrand, Lamp, LampTwo, Wick, Mound, Offering, Kin, Spite, Lantern, Deathbed, Cover, CloseShot, LongMend }
     public enum BonusType { Turns, NoEat, AllMinions, Losses }
     // What wins a battle (docs/dev/battle-goals.md).
     public enum Goal { Boss, Defense, Escort }

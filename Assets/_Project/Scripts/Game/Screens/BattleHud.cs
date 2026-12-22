@@ -49,7 +49,7 @@ namespace VampireSpawn.Game.Screens
         sealed class HeadMark
         {
             public VisualElement Root;
-            public VisualElement[] Cells;
+            public VisualElement[] Cells, Pips;
             public VisualElement Fill;
             public int MaxHp, Lost;
             public Color Color;
@@ -209,6 +209,7 @@ namespace VampireSpawn.Game.Screens
                 if (h.Fill != null)
                 {
                     h.Fill.style.width = BossBarW * Mathf.Clamp01(v.HpFraction - (float)h.Lost / h.MaxHp);
+                    for (var i = 0; i < h.Pips.Length; i++) h.Pips[i].EnableInClassList("spent", i >= v.BarsLeft);
                     continue;
                 }
                 if (h.Cells == null) continue;
@@ -643,6 +644,7 @@ namespace VampireSpawn.Game.Screens
                 var chip = E(chips, "wave-chip" + (cond ? " cond" : "") + (w.When == WaveWhen.Soon ? " soon" : ""), true);
                 chip.name = "Wave " + w.Key;
                 if (w.When == WaveWhen.Reach) Icon(chip, Kit.Icon.Star, Ui.Candle);
+                else if (w.When == WaveWhen.Shut) Icon(chip, Kit.Icon.Lock, Ui.Muted);
                 else L(chip, w.When == WaveWhen.Kills ? w.Done + "/" + w.Need : w.Left.ToString(), cond ? "wave-chip-num cond" : "wave-chip-num");
                 if (w.Every > 0) Icon(chip, Kit.Icon.Loop, Ui.Bone, "icon wave-loop");
                 L(chip, "×" + w.Who.Count, "wave-chip-count");
@@ -669,7 +671,7 @@ namespace VampireSpawn.Game.Screens
                 var e = WaveBadge(layer, cell.Key, Kit.Icon.Skulls, ws[0], false, ws[0].Key == hot);
                 if (ws.Count < 2) continue;
                 var next = ws[1].When == WaveWhen.Turn || ws[1].When == WaveWhen.Soon ? L(e, "·" + ws[1].Left, "wave-next")
-                    : Icon(e, ws[1].When == WaveWhen.Reach ? Kit.Icon.Star : Kit.Icon.Skulls, Ui.Candle, "icon wave-next-icon");
+                    : Icon(e, ws[1].When == WaveWhen.Reach ? Kit.Icon.Star : ws[1].When == WaveWhen.Shut ? Kit.Icon.Lock : Kit.Icon.Skulls, Ui.Candle, "icon wave-next-icon");
                 next.style.marginLeft = 8f;
             }
             foreach (var d in b.Stage.Doors)
@@ -694,12 +696,14 @@ namespace VampireSpawn.Game.Screens
             var cond = w.When == WaveWhen.Reach || w.When == WaveWhen.Kills;
             var e = E(layer, "wave" + (ally ? " ally" : cond ? " cond" : "") + (soon ? " soon" : "") + (hot ? " hot" : ""));
             e.style.display = DisplayStyle.None;
-            var tint = soon ? Ui.Bone : ally ? Ui.Steel : cond ? Ui.Candle : Ui.Blood;
+            var shut = w.When == WaveWhen.Shut;
+            if (shut) icon = Kit.Icon.Lock;
+            var tint = shut ? Ui.Muted : soon ? Ui.Bone : ally ? Ui.Steel : cond ? Ui.Candle : Ui.Blood;
             // A cell that only waits on a marked hex shows the star alone, the same picture as the trigger cells (8-7 3).
             if (w.When != WaveWhen.Reach || icon != Kit.Icon.Skulls) Icon(e, icon, tint, "icon wave-icon");
             if (w.When == WaveWhen.Reach) Icon(e, Kit.Icon.Star, Ui.Candle, "icon wave-star");
             else if (w.When == WaveWhen.Kills) L(e, w.Done + "/" + w.Need, "wave-num frac");
-            else if (!ally || !soon) L(e, w.Left.ToString(), "wave-num");
+            else if (!shut && (!ally || !soon)) L(e, w.Left.ToString(), "wave-num");
             if (w.Every > 0) Icon(e, Kit.Icon.Loop, Ui.Bone, "icon wave-loop");
             for (var i = 1; i < e.childCount; i++) e[i].style.marginLeft = 8f;
             if (soon && !ally) e.schedule.Execute(() => e.style.backgroundColor = Fx.Bright(Ui.Blood, Fx.PulseK())).Every(16);
@@ -713,7 +717,7 @@ namespace VampireSpawn.Game.Screens
         {
             var b = s.Battle;
             foreach (var enemy in b.Enemies)
-                Head(headLayer, enemy, st, false, 0, false);
+                Head(headLayer, b, enemy, st, false, 0, false);
             var ins = s.InspectUnit is int id ? b.Find(id) : null;
             var show = st.Hover ?? (st.HoverTile == null ? ins : null);
             if (show == null)
@@ -837,16 +841,21 @@ namespace VampireSpawn.Game.Screens
 
             var atk = new HashSet<Hex>(s.Overlay().Where(m => m.Mark == Mark.Atk).Select(m => m.Hex));
             var aimed = sel != null && st.Hover != null && atk.Contains(st.Hover.Pos);
+            var struck = aimed ? b.Struck(st.Hover) : null;
+            var cut = aimed ? b.DamageParts(sel, st.Hover).tags.FirstOrDefault(t => GimmickTags.Contains(t.Key)) : default;
             var splash = aimed ? b.Splashed(sel, st.Hover).ToList() : null;
             foreach (var u in b.Units)
             {
-                var dmg = aimed && st.Hover == u ? b.Damage(sel, u) : splash != null && splash.Contains(u) ? 1 : 0;
+                var dmg = u == struck ? b.Damage(sel, st.Hover) : splash != null && splash.Contains(u) ? 1 : 0;
                 var ready = b.Phase == Phase.Player && !st.EnemyPlaying && !u.Acted &&
                     (u.Role == Role.Ally || u.Role == Role.Escort && u.MovLeft > 0);
-                Head(headLayer, u, st, u == sel, dmg, ready);
+                Head(headLayer, b, u, st, u == sel, dmg, ready, u == struck ? cut : default);
             }
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
         }
+
+        // docs/systems/boss-gimmicks.md: why the number over the boss is so small.
+        static readonly HashSet<string> GimmickTags = new HashSet<string> { "tag.reeling", "tag.front", "tag.veil", "tag.graves" };
 
         static readonly Dictionary<string, (string icon, Color color)> LogIcon = new Dictionary<string, (string, Color)>
         {
@@ -1155,7 +1164,7 @@ namespace VampireSpawn.Game.Screens
             return row;
         }
 
-        void Head(VisualElement layer, Unit u, HudState st, bool selected, int damage, bool ready)
+        void Head(VisualElement layer, Battle b, Unit u, HudState st, bool selected, int damage, bool ready, Message why = default)
         {
             // A coffin has no standing UnitView to anchor a health bar.
             if (u.Asleep)
@@ -1180,7 +1189,20 @@ namespace VampireSpawn.Game.Screens
             E(rt, "head-back");
             VisualElement[] imgs = null;
             VisualElement fill = null;
-            if (boss) fill = BossBar(rt, u, lost);
+            var pips = Array.Empty<VisualElement>();
+            var kills = damage >= u.Hp && (!boss || b.BarsLeft == 1);
+            if (boss)
+            {
+                fill = BossBar(rt, u, lost);
+                // docs/systems/boss-gimmicks.md 1-1: one diamond per hp bar, the one being emptied included.
+                if (b.Stage.Boss.Bars.Length > 1) pips = b.Stage.Boss.Bars.Select((_, i) => E(rt, "boss-pip")).ToArray();
+                for (var i = 0; i < pips.Length; i++)
+                {
+                    pips[i].style.left = PipsLeft + PipStep * i;
+                    pips[i].EnableInClassList("spent", i >= b.BarsLeft);
+                }
+                if (pips.Length > 0 && lost > 0 && lost >= u.Hp) blink.Add(pips[b.BarsLeft - 1]);
+            }
             else
             {
                 imgs = new VisualElement[cells];
@@ -1210,8 +1232,10 @@ namespace VampireSpawn.Game.Screens
             if (damage > 0)
             {
                 var at = E(rt, "damage");
-                if (damage >= u.Hp) Icon(at, "ICON_DarkFantasy_Status_Dead_01_Stroke", Color.white);
+                if (pips.Length > 0) at.style.left = PipsLeft + PipStep * pips.Length;
+                if (kills) Icon(at, "ICON_DarkFantasy_Status_Dead_01_Stroke", Color.white);
                 else L(at, "−" + damage, "outline", u.Side == Side.Ally ? Ui.Blood : Ui.Bone);
+                if (!why.IsEmpty) L(at, Loc.Text(why), "damage-why outline", Ui.Steel);
             }
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
             if (showHp) Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
@@ -1232,9 +1256,8 @@ namespace VampireSpawn.Game.Screens
             }
             if (st.Marks.Contains(u.Id)) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
             if (st.Watched.Contains(u.Id)) { Gaze(rt, u.Id, st.WatchSure).style.bottom = y; y += 24f; }
-            if (u.Pinned) { Icon(rt, Kit.Icon.Pinned, Ui.Steel, "icon head-target").style.bottom = y; y += 24f; }
             if (u.Branded) Icon(rt, Kit.Icon.Branded, Ui.Candle, "icon head-target").style.bottom = y;
-            heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
+            heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, Pips = pips, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
         }
 
         // ui-style.md 8-9 1: on the full-moon beat once the moon is full, dim one death short of it.
@@ -1248,7 +1271,7 @@ namespace VampireSpawn.Game.Screens
             return eye;
         }
 
-        const float BossBarW = 120f;
+        const float BossBarW = 120f, PipsLeft = 130f, PipStep = 16f;
 
         // ui-style.md 8-5: boss hp runs to 42, too many cells for a bar, so one fill with a tick every 5 and the number inside.
         VisualElement BossBar(VisualElement rt, Unit u, int lost)

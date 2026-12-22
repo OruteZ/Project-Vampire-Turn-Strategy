@@ -63,6 +63,15 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void ABossDrivenOffBySpiteDoesNotLandOnTheAllyItJustFelled()
+        {
+            var b = Awake(new Boss(2, 9, 0, 0, 5, Bars(Gimmick.Bats, Gimmick.Bats), At(4, 5), null), new[] { P("parcher", 4, 5), P("knight", 4, 6) }, upgrades: new[] { "parcher_rng" });
+            b.EndTurn();
+            Assert.AreEqual(1, b.BarsLeft, "the arrow of spite emptied a bar");
+            Assert.AreEqual(b.Units.Count(), b.Units.Select(u => u.Pos).Distinct().Count());
+        }
+
+        [Test]
         public void SplashFallsAroundTheHexTheBossWasHitOn()
         {
             var late = new[] { new Placement("skeletonHeavy", 4, 3, 2, stance: Stance.Hold), new Placement("skeletonHeavy", 4, 8, 2, stance: Stance.Hold) };

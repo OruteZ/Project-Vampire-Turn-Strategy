@@ -8,6 +8,8 @@ namespace VampireSpawn.Game
     {
         public int Id { get; private set; }
         public float HpFraction { get; private set; } = 1f;
+        // The vampire's hp bars still to empty as playback shows them (docs/systems/boss-gimmicks.md 1-1).
+        public int BarsLeft { get; set; }
         public bool Lying { get; private set; }
         // A guard lying in its corpse pose; unlike a corpse it keeps its ring and hp (docs/art/unit-visuals.md 4-2).
         public bool Feigning { get; private set; }

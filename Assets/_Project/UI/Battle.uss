@@ -316,6 +316,7 @@
 .damage { position: absolute; left: 86px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; }
 .damage > Label { font-size: 26px; -unity-font-style: bold; }
 .damage > .icon { width: 24px; height: 24px; }
+.damage > .damage-why { position: absolute; left: 0; top: 26px; font-size: 22px; white-space: nowrap; }
 .head-hp { position: absolute; left: -24px; right: -24px; white-space: nowrap; top: 50%; height: 24px; margin-top: -12px; padding: 0; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
 .head-mov, .head-stance { position: absolute; left: 50%; translate: -50% 0; padding: 0 5px; margin: 0; background-color: rgba(18, 19, 26, 0.92); border-radius: 6px; }
 .head-stance { height: 30px; justify-content: center; font-size: 26px; -unity-font-style: bold; white-space: nowrap; -unity-text-align: middle-center; }
@@ -344,6 +345,9 @@
 .boss-skull { position: absolute; left: -18px; top: -6px; width: 28px; height: 28px; }
 .boss-head > .shields { left: 4px; top: -16px; }
 .boss-head > .damage { left: 124px; top: -6px; }
+/* boss-gimmicks.md 1-1: hp bars left, right of the bar; the spent ones are hollow. */
+.boss-pip { position: absolute; top: 3px; width: 10px; height: 10px; rotate: 45deg; background-color: #c8304a; border-width: 1px; border-color: #ebe3d2; transition-property: background-color; transition-duration: 0.3s; }
+.boss-pip.spent { background-color: rgba(18, 19, 26, 0.85); border-color: #c8304a; }
 
 /* ---------- result window (battle-hud.md 5) ---------- */
 .over { display: none; }
