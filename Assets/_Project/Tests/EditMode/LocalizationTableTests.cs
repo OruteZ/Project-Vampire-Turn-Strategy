@@ -29,6 +29,8 @@ namespace VampireSpawn.Tests
                 var table = (StringTable)LocalizationSettings.StringDatabase.GetTable(Loc.Table, locale);
                 Assert.That(table.GetEntry("font.body")?.Value, Is.Not.Empty, locale.Identifier.Code + " font.body");
                 Assert.That(table.GetEntry("font.display")?.Value, Is.Not.Empty, locale.Identifier.Code + " font.display");
+                Assert.That(table.GetEntry("font.hand")?.Value, Is.Not.Empty, locale.Identifier.Code + " font.hand");
+                Assert.That(int.TryParse(table.GetEntry("font.handScale")?.Value, out var percent) && percent > 0, locale.Identifier.Code + " font.handScale");
             }
         }
     }

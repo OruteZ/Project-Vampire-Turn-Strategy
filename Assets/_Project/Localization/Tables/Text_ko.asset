@@ -1247,7 +1247,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332004
   - m_Id: 9846568841305
-    m_Localized: "{0} \u300C{1}\u300D\uC774 \uC5F4\uB838\uC2B5\uB2C8\uB2E4."
+    m_Localized: "{0} \xB7 {1:josa(\uC774|\uAC00)} \uC5F4\uB838\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -4622,6 +4622,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 15912694682808321
     m_Localized: "{0}\uD134\uB9C8\uB2E4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16611907175510016
+    m_Localized: EastSeaDokdo-Regular, Hahmlet-Medium, SourceHanSerifK-VF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16611907234230272
+    m_Localized: 100
     m_Metadata:
       m_Items: []
   references:

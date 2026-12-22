@@ -41,6 +41,25 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Shot(b), Shot(loaded));
         }
 
+        // The bot (tools/stage) looks ahead on forks, so a field Fork forgets would bend every measurement.
+        [Test]
+        public void AForkPlaysOnLikeItsBattleAndLeavesItAlone()
+        {
+            foreach (var s in GameData.Current.CampaignStages)
+            {
+                var b = new Battle(s);
+                for (var turn = 0; turn < 8 && b.Phase != Phase.Over; turn++)
+                {
+                    var before = Shot(b);
+                    var fork = b.Fork();
+                    PlayATurn(fork);
+                    Assert.AreEqual(before, Shot(b), s.Id);
+                    PlayATurn(b);
+                    Assert.AreEqual(Shot(b), Shot(fork), s.Id);
+                }
+            }
+        }
+
         [Test]
         public void ReplayingAnOldCampCrossingDoesNotOpenAnExtraDeployStep()
         {

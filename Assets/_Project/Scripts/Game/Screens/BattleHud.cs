@@ -1280,72 +1280,55 @@ namespace VampireSpawn.Game.Screens
             var burst = E(veil, "over-burst");
             burst.generateVisualContent += ctx => Stamp(ctx, o.Won, Time.unscaledTime - t0);
             var title = L(veil, Loc.T(o.Won ? "over.won" : "over.lost"), "over-title display enter", hue);
-            var titleTip = Loc.Text(o.Line);
 
-            var box = E(veil, "window over-box col enter", true);
-            Frame(box, art, o.Won ? Ui.Steel : Ui.Blood);
-            var lines = new List<VisualElement>();
-            void Line(string icon, Color iconColor, string name, string text, string value, Color valueColor)
-            {
-                var row = E(box, "over-line row hidden");
-                E(row, "over-flash");
-                Icon(row, icon, iconColor);
-                L(row, name, "over-line-name", Ui.Muted);
-                L(row, text, "over-line-text", Ui.Bone);
-                L(row, value, "over-line-value", valueColor);
-                lines.Add(row);
-            }
-            var ok = o.Won && o.BonusOk;
-            Line(Kit.Icon.Boss, Ui.Blood, Loc.T("battle.objective"), Loc.Text(stg.Objective), o.Won ? "✓" : "✕", o.Won ? Ui.Candle : Ui.Dim);
-            Line(Kit.Icon.Star, Ui.Candle, Loc.T("battle.bonus"), Loc.Text(stg.Bonus.Text), ok ? "✓" : "✕", ok ? Ui.Candle : Ui.Dim);
-            Line(Kit.Icon.Skulls, Ui.Muted, Loc.T("skeleton.name"), "", o.Kills.ToString(), Ui.Bone);
-            Line(Kit.Icon.Dead, Ui.Blood, Loc.T("over.execs"), "", o.Stats.Executed.ToString(), o.Stats.Executed > 0 ? Ui.Blood : Ui.Dim);
+            var nxt = Array.IndexOf(Campaign.Stages, stg) + 1;
+            var next = nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null;
+            var first = o.Won && o.Camp && o.Result.FirstClear;
+            if (first && next == null) Tip(title, Loc.T("over.campaignDone"), 300);
 
-            Label gold = null;
-            var total = 0;
-            var tail = E(box, "over-tail col enter");
-            if (o.Won && o.Camp)
-            {
-                var r = o.Result;
-                total = r.ClearGold + r.BonusGold;
-                E(box, "over-rule");
-                var rew = E(box, "over-reward row", true);
-                L(rew, Loc.T("camp.reward"), "over-reward-name", Ui.Muted);
-                Icon(rew, Kit.Icon.Gold, Ui.Candle);
-                gold = L(rew, "0", "over-gold", Ui.Candle);
-                Tip(rew, (r.FirstClear ? Loc.T("over.firstClear") : Loc.T("over.replayClear")) + "\n"
-                    + Loc.T("over.bonus", Loc.Text(stg.Bonus.Text)) + " · " + (ok ? Loc.T("over.done") : Loc.T("over.failed")), 300);
-                box.Add(tail);
-                var nxt = Array.IndexOf(Campaign.Stages, stg) + 1;
-                var next = nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null;
-                if (r.FirstClear && next != null)
-                {
-                    var news = E(tail, "unlocked row", true);
-                    Icon(news, Kit.Icon.Flag, Ui.Sun);
-                    L(news, Loc.Text(next.Title));
-                    foreach (var u in Campaign.UnlocksAt(nxt))
-                        Tip(Icon(news, art.Icon(u), Ui.Candle, "icon new"), Loc.T("camp.new", GameData.Type(u).Name), 200);
-                    Tip(news, Loc.T("over.nextOpen", next.Label, next.Title), 400);
-                }
-                if (r.FirstClear && next == null) titleTip += "\n" + Loc.T("over.campaignDone");
-            }
-            Tip(title, titleTip, 300);
+            // battle-hud.md 5: from here on px are screen px, so this layer undoes the HUD zoom.
+            var stage = E(veil, "over-stage");
+            // Tips open below: above, a two-line tip would cover the row it explains.
+            var paper = new ReportPaper(stage, art, (e, text, ms) => ToolkitKit.Tip(e, text, tip, ms, true), o, first ? next : null);
 
             // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last.
-            var acts = E(tail, "over-acts row");
-            var onward = o.Camp || o.Intro;
-            var w = onward ? 320f : 400f;
-            var first = o.Camp || (o.Intro && o.Won);
-            if (first) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Primary).style.width = w;
-            Btn(acts, Loc.T("over.retry"), a.Retry, first ? BtnKind.Normal : BtnKind.Primary).style.width = w;
-            Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Normal).style.width = w;
-            if (onward && !first) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Normal).style.width = w;
+            var acts = E(stage, "over-acts row");
+            var toCamp = o.Camp || (o.Intro && o.Won);
+            if (toCamp) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Primary);
+            Btn(acts, Loc.T("over.retry"), a.Retry, toCamp ? BtnKind.Normal : BtnKind.Primary);
+            Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Normal);
+            if (o.Intro && !toCamp) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Normal);
             UseFonts(root);
+            foreach (var l in acts.Query<Label>().ToList()) l.style.unityFontDefinition = Weight("Hahmlet-SemiBold");
+            paper.Track(ReportPaper.ActsAt, 0.15f, k =>
+            {
+                acts.style.visibility = k > 0f ? Visibility.Visible : Visibility.Hidden;
+                acts.style.opacity = k;
+                acts.style.translate = new Translate(0f, 8f * (1f - k));
+            });
+
+            var up = false;
+            void Fit()
+            {
+                var z = veil.layout.width / PanelSize().x;
+                if (!(z > 0f)) return;
+                stage.style.scale = new Scale(Vector3.one * z);
+                if (!up) return;
+                title.style.top = Length.Percent(50f - 43000f * z / veil.layout.height);
+                title.style.scale = new Scale(Vector3.one * (72f * z / 140f));
+            }
+            void Rise()
+            {
+                up = true;
+                title.RemoveFromClassList("enter");
+                title.AddToClassList("up");
+                burst.AddToClassList("gone");
+                Fit();
+            }
+            veil.RegisterCallback<GeometryChangedEvent>(_ => Fit());
 
             var steps = new List<IVisualElementScheduledItem>();
             var playing = true;
-            void At(long ms, Action act) => steps.Add(veil.schedule.Execute(act).StartingIn(ms));
-            const long LineAt = 1700, Gap = 450;
             Fx.Later(veil, () => { veil.AddToClassList("lit"); title.RemoveFromClassList("enter"); });
             steps.Add(veil.schedule.Execute(burst.MarkDirtyRepaint).Every(16).ForDuration(2200));
             void Shake(float dx, float dy) { foreach (var e in new[] { title, burst }) { e.style.marginLeft = dx; e.style.marginTop = dy; } }
@@ -1355,31 +1338,9 @@ namespace VampireSpawn.Game.Screens
                 var amp = k <= 0f || k >= 1f ? 0f : 14f * (1f - k);
                 Shake(amp * Mathf.Sin(k * 60f), amp * Mathf.Cos(k * 47f));
             }).StartingIn(120).Every(16).ForDuration(500));
-            At(1200, () => { title.AddToClassList("up"); burst.AddToClassList("gone"); box.RemoveFromClassList("enter"); });
-            for (var i = 0; i < lines.Count; i++)
-            {
-                var row = lines[i];
-                var flash = row.Q(className: "over-flash");
-                At(LineAt + Gap * i, () =>
-                {
-                    row.RemoveFromClassList("hidden");
-                    row.AddToClassList("enter");
-                    flash.AddToClassList("on");
-                    Fx.Later(row, () => { row.RemoveFromClassList("enter"); flash.RemoveFromClassList("on"); });
-                    Sound.Play(x => x.playerTurn);
-                });
-            }
-            var countMs = Gap * (lines.Count - 1);
-            if (gold != null && total > 0)
-            {
-                steps.Add(veil.schedule.Execute(() =>
-                {
-                    var k = Mathf.Clamp01((Time.unscaledTime - t0 - LineAt / 1000f) / (countMs / 1000f));
-                    gold.text = Mathf.RoundToInt(total * (1f - Mathf.Pow(1f - k, 3f))).ToString();
-                }).StartingIn(LineAt).Every(16).ForDuration(LineAt + countMs)); // ForDuration counts from scheduling, not from the first run
-                At(LineAt + countMs, () => { gold.text = total.ToString(); Fx.Flash(gold); Sound.Play(x => x.purchase); });
-            }
-            At(LineAt + countMs + 300, () => { tail.RemoveFromClassList("enter"); playing = false; });
+            steps.Add(veil.schedule.Execute(Rise).StartingIn(1200));
+            paper.Play(0f);
+            steps.Add(veil.schedule.Execute(() => { if (playing) playing = paper.Play(Time.unscaledTime - t0); }).Every(16).Until(() => !playing));
 
             veil.RegisterCallback<ClickEvent>(e =>
             {
@@ -1389,14 +1350,9 @@ namespace VampireSpawn.Game.Screens
                     foreach (var s in steps) s.Pause();
                     veil.AddToClassList("instant");
                     veil.AddToClassList("lit");
-                    title.RemoveFromClassList("enter");
-                    title.AddToClassList("up");
-                    burst.AddToClassList("gone");
+                    Rise();
                     Shake(0f, 0f);
-                    box.RemoveFromClassList("enter");
-                    tail.RemoveFromClassList("enter");
-                    foreach (var row in lines) row.RemoveFromClassList("hidden");
-                    if (gold != null) gold.text = total.ToString();
+                    paper.Finish();
                 }
                 else if (e.target == veil) a.CloseOver?.Invoke();
             });

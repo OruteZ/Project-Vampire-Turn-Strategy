@@ -21,8 +21,34 @@ namespace VampireSpawn.Core
         readonly List<string> orders = new List<string>();
         public IReadOnlyList<string> Orders => orders;
 
+        // A copy for looking ahead (tools/stage): it plays on by the same rules but keeps no events, log or orders.
+        // A new field on Battle or Unit that changes in play must be copied here. The bot replays every game it played on a plain Battle and stops when the two differ.
+        public Battle Fork() => new Battle(this);
+        readonly bool quiet;
+
+        Battle(Battle o)
+        {
+            quiet = true;
+            Stage = o.Stage; Kinds = o.Kinds; Board = new Board(o.Board) { Bearers = Bearers }; upgrades = o.upgrades; savedFormation = o.savedFormation; StartFormation = o.StartFormation;
+            Phase = o.Phase; Turn = o.Turn; moon = o.moon; EatTarget = o.EatTarget; Won = o.Won; Ending = o.Ending; MinionsKilled = o.MinionsKilled; nextId = o.nextId;
+            PopCap = o.PopCap; SilverCap = o.SilverCap; Reinforcing = o.Reinforcing;
+            Stats = new BattleStats { Lost = o.Stats.Lost, Executed = o.Stats.Executed, Risen = o.Stats.Risen, Drained = o.Stats.Drained };
+            units.Capacity = o.units.Count + 4;
+            foreach (var u in o.units) units.Add(u.Copy());
+            corpses.AddRange(o.corpses);
+            traps.AddRange(o.traps);
+            pending.AddRange(o.pending);
+            owed.AddRange(o.owed);
+            fired.UnionWith(o.fired);
+            zone.UnionWith(o.zone);
+            newcomers.UnionWith(o.newcomers);
+            opened.UnionWith(o.opened);
+            foreach (var n in o.numbered) numbered[n.Key] = n.Value;
+        }
+
         CommandResult Kept(params object[] parts)
         {
+            if (quiet) return Done();
             orders.Add(string.Join(" ", parts.Where(p => p != null)));
             return Done();
         }

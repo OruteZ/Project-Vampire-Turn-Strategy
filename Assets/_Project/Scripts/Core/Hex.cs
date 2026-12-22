@@ -18,6 +18,8 @@ namespace VampireSpawn.Core
             new[] { (1, 1), (1, 0), (0, -1), (-1, 0), (-1, 1), (0, 1) },
         };
 
+        internal static (int dc, int dr)[] Around(int col) => Offsets[col & 1];
+
         public Hex[] AllNeighbors()
         {
             var o = Offsets[Col & 1];

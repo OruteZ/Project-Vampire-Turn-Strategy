@@ -55,6 +55,7 @@ namespace VampireSpawn.Core
         public string Kind => Role == Role.Ally ? Type : Role == Role.Minion ? Minion : Role.ToString().ToLowerInvariant();
         public bool IsUndead => Role == Role.Vampire || Role == Role.Spawn;
         public bool Has(Ability a) => abil.Contains(a);
+        internal Unit Copy() => (Unit)MemberwiseClone();
     }
 
     // A scout's trap (docs/content/units.md 3-2 함정). Enemies do not see it.
@@ -203,7 +204,7 @@ namespace VampireSpawn.Core
         {
             Stage = stage;
             Kinds = (kinds ?? GameData.Current.Roster(stage, 0)).ToArray();
-            Board = new Board(stage.Map) { Bearers = () => Allies.Where(u => u.Has(Ability.Lantern)).Select(u => u.Pos) };
+            Board = new Board(stage.Map) { Bearers = Bearers };
             upgrades = new HashSet<string>(ownedUpgrades ?? Array.Empty<string>());
             foreach (var id in upgrades)
                 if (GameData.Upgrades.All(u => u.Id != id)) throw new ArgumentException("unknown upgrade " + id);
@@ -228,6 +229,7 @@ namespace VampireSpawn.Core
 
         // The allies the player placed; the escort is not one of them (docs/systems/goals.md 1-2).
         public IEnumerable<Unit> Allies => units.Where(u => u.Role == Role.Ally);
+        IEnumerable<Hex> Bearers() => Allies.Where(u => u.Has(Ability.Lantern)).Select(u => u.Pos);
         // The end-turn ring's number (battle-hud.md 3-6) and the end guide's cue (tutorial.md 2).
         public int AlliesToAct => Allies.Count(u => !u.Acted);
         public Unit Escort => units.FirstOrDefault(u => u.Role == Role.Escort);
@@ -237,9 +239,10 @@ namespace VampireSpawn.Core
         public bool InRange(Unit u, Hex from, Hex to) => Hex.Distance(from, to) <= Range(u, from) && (u.Rng <= 1 || Board.Sees(from, to));
         // docs/systems/props.md 2: a tower lengthens a ranged unit's reach by one, either side.
         public int Range(Unit u, Hex from) => u.Rng + (u.Rng >= 2 && Board.At(from) == Terrain.Tower ? TowerReach : 0);
-        public Unit UnitAt(Hex h) => units.FirstOrDefault(u => u.Pos == h);
-        public Corpse CorpseAt(Hex h) => corpses.FirstOrDefault(c => c.Pos == h);
-        public Unit Find(int id) => units.FirstOrDefault(u => u.Id == id);
+        // Plain loops: the bot asks these millions of times a game (docs/dev/stage-tools.md).
+        public Unit UnitAt(Hex h) { foreach (var u in units) if (u.Pos == h) return u; return null; }
+        public Corpse CorpseAt(Hex h) { foreach (var c in corpses) if (c.Pos == h) return c; return null; }
+        public Unit Find(int id) { foreach (var u in units) if (u.Id == id) return u; return null; }
         public int Used(Func<UnitType, int> cost) => Allies.Sum(u => cost(GameData.Type(u.Type)));
         // docs/systems/waves.md 11: minions a burrow has yet to send do not count.
         public bool BonusMet => Stage.Bonus.IsMet(Turn, Stats.Drained, units.Any(u => u.Role == Role.Minion) || pending.Any(p => p.Every == 0), Stats.Lost);
@@ -251,9 +254,22 @@ namespace VampireSpawn.Core
             return CorpseAt(h) != null ? Occupant.Corpse : Occupant.Empty;
         }
 
+        // OccupantAt for one path search: asks a grid filled once instead of every unit for every hex. Good until the next call on this thread.
+        [ThreadStatic] static Occupant[] grid;
+        Func<Hex, Occupant> Occupants()
+        {
+            var size = Board.Cols * Board.Rows;
+            if (grid == null || grid.Length < size) grid = new Occupant[size];
+            else Array.Clear(grid, 0, size);
+            foreach (var c in corpses) grid[Board.Index(c.Pos)] = Occupant.Corpse;
+            foreach (var u in units) grid[Board.Index(u.Pos)] = u.Side == Side.Ally ? Occupant.Ally : Occupant.Enemy;
+            var (g, b) = (grid, Board);
+            return h => g[b.Index(h)];
+        }
+
         // docs/systems/turn.md 2: what is left of the move; rough ground's free first step is only the turn's first.
         public Dictionary<Hex, int> Reach(Unit u) =>
-            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, OccupantAt, u.MovedDist == 0).ToDictionary(r => r.hex, r => r.steps);
+            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, Occupants(), u.MovedDist == 0).ToDictionary(r => r.hex, r => r.steps);
 
         public bool InDeploy(Hex h) => Reinforcing ? zone.Contains(h) && Board.InBounds(h) && Board.Walkable(h) : Board.InBounds(h) && Board.At(h) == Terrain.Deploy;
 
@@ -323,10 +339,11 @@ namespace VampireSpawn.Core
                 units.Remove(Allies.Last());
         }
 
-        void Emit(BattleEvent e) => events.Add(e);
+        void Emit(BattleEvent e) { if (!quiet) events.Add(e); }
 
         void Say(Message text, string style = "")
         {
+            if (quiet) return;
             log.Insert(0, new LogEntry(text, style));
             if (log.Count > LogCap) log.RemoveAt(log.Count - 1);
             Emit(BattleEvent.Log(text, style));
@@ -733,7 +750,7 @@ namespace VampireSpawn.Core
 
         List<Hex> Walk(Unit u, Hex to)
         {
-            var path = Board.PathTo(u.Pos, to, u.Side, OccupantAt);
+            var path = Board.PathTo(u.Pos, to, u.Side, Occupants());
             Emit(BattleEvent.Walk(u.Id, path, u.Pos));
             if (path.Count > 0) u.Pos = path[path.Count - 1];
             return path;
@@ -741,21 +758,27 @@ namespace VampireSpawn.Core
 
         public (int damage, List<Message> tags) DamageParts(Unit att, Unit def)
         {
-            var d = att.Atk;
             var tags = new List<Message>();
-            if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags.Add(new Message("tag.bane")); }
-            if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags.Add(new Message("tag.kin")); }
-            if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags.Add(new Message("tag.charge")); }
+            return (Damage(att, def, tags), tags);
+        }
+
+        // tags null: the number alone.
+        int Damage(Unit att, Unit def, List<Message> tags)
+        {
+            var d = att.Atk;
+            if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags?.Add(new Message("tag.bane")); }
+            if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags?.Add(new Message("tag.kin")); }
+            if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags?.Add(new Message("tag.charge")); }
             var armor = def.Def;
-            if (att.Has(Ability.Pierce)) { if (armor > 0 || InFormation(def)) tags.Add(new Message("tag.pierce")); armor = 0; }
-            else if (InFormation(def)) { armor += 1; tags.Add(new Message("tag.formation")); }
+            if (att.Has(Ability.Pierce)) { if (tags != null && (armor > 0 || InFormation(def))) tags.Add(new Message("tag.pierce")); armor = 0; }
+            else if (InFormation(def)) { armor += 1; tags?.Add(new Message("tag.formation")); }
             var shield = att.Rng >= 2 ? ShieldCut(def) : 0;
-            if (shield > 0) tags.Add(new Message("tag.shield"));
+            if (shield > 0) tags?.Add(new Message("tag.shield"));
             var dealt = Math.Max(1, d - armor - shield);
-            if (att.Rng >= 2 && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags.Add(new Message("tag.pointBlank")); }
-            if (Beheads(att, def) && dealt < def.Hp) { dealt = def.Hp; tags.Add(new Message("tag.behead")); }
-            if (Pins(att, def)) tags.Add(new Message("tag.pin"));
-            return (dealt, tags);
+            if (att.Rng >= 2 && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags?.Add(new Message("tag.pointBlank")); }
+            if (Beheads(att, def) && dealt < def.Hp) { dealt = def.Hp; tags?.Add(new Message("tag.behead")); }
+            if (tags != null && Pins(att, def)) tags.Add(new Message("tag.pin"));
+            return dealt;
         }
 
         public const int ShieldWallCut = 1, BigShieldCut = 2;
@@ -772,7 +795,7 @@ namespace VampireSpawn.Core
         bool InFormation(Unit u) => u.Has(Ability.Formation)
             && units.Any(o => o != u && o.Role == Role.Ally && o.Type == u.Type && Hex.Distance(o.Pos, u.Pos) == 1);
 
-        public int Damage(Unit att, Unit def) => DamageParts(att, def).damage;
+        public int Damage(Unit att, Unit def) => Damage(att, def, null);
 
         void ApplyHit(Unit att, Unit def, Message why = default)
         {
