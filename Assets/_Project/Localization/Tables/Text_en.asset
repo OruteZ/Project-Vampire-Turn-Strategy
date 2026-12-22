@@ -537,8 +537,8 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 5832187899940
     m_Localized: 'A beak-masked alchemist. Hurls seething flasks that burst: every
-      enemy next to the target is hurt too. Cannot throw through walls or at an enemy
-      next to it.'
+      enemy next to the target is hurt too. Cannot throw through walls, and deals
+      half damage point-blank.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2933,8 +2933,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258186
-    m_Localized: An executioner's axe. Finishes foes at half HP in one blow, and
-      bitten allies too, however big.
+    m_Localized: An executioner's axe. Finishes foes at two thirds HP in one blow,
+      and bitten allies too, however big.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258187
@@ -2991,7 +2991,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258200
-    m_Localized: Padded Coat
+    m_Localized: Quilted Vest
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258201
@@ -3092,8 +3092,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258227
-    m_Localized: Kills outright any foe (not the vampire) at <b>half HP or less</b>.
-      Attacking an ally always kills outright.
+    m_Localized: Kills outright any foe (not the vampire) at <b>two thirds HP or
+      less</b>. Attacking an ally always kills outright.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258228
@@ -3257,7 +3257,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499846
-    m_Localized: Finishes foes at half HP, and bitten allies, in one blow.
+    m_Localized: Finishes foes at two thirds HP, and bitten allies, in one blow.
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499847

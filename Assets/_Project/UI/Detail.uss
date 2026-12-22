@@ -40,7 +40,7 @@
 
 .detail-stat { flex-direction: row; align-items: center; height: 34px; }
 .detail-stat > .icon { width: 24px; height: 24px; margin-right: 8px; }
-.detail-stat-label { width: 170px; font-size: 16px; color: var(--muted); }
+.detail-stat-label { width: 190px; white-space: nowrap; font-size: 16px; color: var(--muted); }
 .detail-stat-value { font-size: 20px; -unity-font-style: bold; color: var(--bone); }
 
 /* unit-detail.md 7: a state is a term chip; its description is the tooltip. */
