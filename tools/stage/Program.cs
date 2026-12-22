@@ -141,6 +141,72 @@ namespace StagePlay
                         }
                         return 0;
                     }
+                case "pick":
+                    {
+                        // pick <stage,stage|all> <pool> [seed]: the bot chooses its own kinds, places and upgrades (docs/dev/stage-tools.md).
+                        // Five rounds of two games for each of <pool> builds: the best quarter stays, the rest become small changes of it. The last eight play 20 new games, and the best of those 60 more, which the picking never saw.
+                        // stage, what (random = the first pool | last = one of the eight | best = its 60 new games), games, wins, population left (0..1, a loss 0), population left in won games, turns, team, places, upgrades bought
+                        var n = int.Parse(a[2]);
+                        var seed = a.Length > 3 ? int.Parse(a[3]) : 1;
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
+                        var pools = Picked(a[1]).Select(s => new Pool(s, n, seed)).ToList();
+                        void Rate(Func<Pool, IEnumerable<Pick>> who, int games, int from)
+                        {
+                            var todo = pools.SelectMany(p => who(p).SelectMany(c => Enumerable.Range(0, games).Select(g => (p, c, g)))).ToList();
+                            var done = Each(todo, t => Mc.Play(t.p.Stage, t.p.Bought(t.c), t.c.F, seed * 1000000 + from + t.g, samples));
+                            for (var i = 0; i < todo.Count; i++) todo[i].c.Games.Add(done[i]);
+                        }
+                        void Print(Pool p, string what, IReadOnlyList<Pick> cs)
+                        {
+                            var gs = cs.SelectMany(c => c.Games).ToList();
+                            var c0 = cs[0];
+                            Console.WriteLine($"{p.Stage.Id}\t{what}\t{gs.Count}\t{gs.Count(g => g.Won)}\t{gs.Average(g => g.Left):0.000}\t{gs.Where(g => g.Won).Select(g => g.Left).DefaultIfEmpty().Average():0.000}\t{gs.Average(g => g.Turns):0.0}\t" + (cs.Count > 1 ? "\t\t" : $"{Team(c0.F)}\t{string.Join(" ", c0.F.Select(x => $"{x.Kind}@{x.Col},{x.Row}"))}\t{string.Join(",", p.Bought(c0))}"));
+                        }
+                        for (var round = 0; round < 5; round++)
+                        {
+                            Rate(p => p.All, 2, round * 2);
+                            foreach (var p in pools) { if (round == 0) Print(p, "random", p.All); p.Next(n, round < 4); }
+                        }
+                        foreach (var p in pools) { p.All = p.All.Take(8).ToList(); foreach (var c in p.All) c.Games.Clear(); }
+                        Rate(p => p.All, 20, 100);
+                        foreach (var p in pools) { p.All = p.All.OrderByDescending(c => c.Games.Average(g => g.Left)).ToList(); foreach (var c in p.All) Print(p, "last", new[] { c }); p.All[0].Games.Clear(); }
+                        Rate(p => p.All.Take(1), 60, 200);
+                        foreach (var p in pools) Print(p, "best", new[] { p.All[0] });
+                        return 0;
+                    }
+                case "army":
+                    {
+                        // army <stage,stage|all> [seed]: every set of one to three kinds taken through the whole campaign, to see whether one army beats every stage (docs/dev/stage-tools.md).
+                        // Equal numbers of its kinds, leftover room filled with peasants; upgrades cheapest first with the gold of the clears so far and kept, as in the game. One game a stage for all, five new ones for the best 40 and every single kind, twenty new ones for the best 8.
+                        // round, kinds, stage, games, wins, population left (0..1, a loss 0), team
+                        var seed = a.Length > 2 ? int.Parse(a[2]) : 1;
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
+                        var keys = GameData.Types.Where(t => t.Pop > 0).Select(t => t.Key).ToArray();
+                        var sets = (from i in Enumerable.Range(0, keys.Length) from j in Enumerable.Range(i, keys.Length - i) from k in Enumerable.Range(j, keys.Length - j) where j > i || k == j select new[] { keys[i], keys[j], keys[k] }.Distinct().ToArray()).ToList();
+                        (Placement[] f, string[] up) Army(Stage s, string[] kinds)
+                        {
+                            var core = Comp(s, string.Join(" ", kinds.Select(k => k + ":*"))).GroupBy(p => p.Kind).Select(g => $"{g.Key}:{g.Count()} ");
+                            var own = new List<string>();
+                            var gold = 0;
+                            foreach (var past in GameData.Current.CampaignStages.Take(GameData.Current.Number(s) - 1))
+                            {
+                                gold += past.Reward;
+                                foreach (var u in kinds.Where(k => GameData.Type(k).UnlockAt <= GameData.Current.Number(past)).SelectMany(GameData.Branches).OrderBy(u => u.Cost))
+                                    if (u.Cost <= gold && !own.Contains(u.Id)) { gold -= u.Cost; own.Add(u.Id); }
+                            }
+                            return (Comp(s, string.Concat(core) + "pspear:* parcher:*"), own.ToArray());
+                        }
+                        foreach (var (round, games, keep) in new[] { (1, 1, 40), (2, 5, 8), (3, 20, 0) })
+                        {
+                            var todo = sets.SelectMany(k => Picked(a[1]).Select(s => (k, s, b: Army(s, k)))).SelectMany(t => Enumerable.Range(0, games).Select(g => (t.k, t.s, t.b, g))).ToList();
+                            var done = Each(todo, t => Mc.Play(t.s, t.b.up, t.b.f, seed * 1000000 + round * 1000 + t.g, samples));
+                            foreach (var g in todo.Select((t, i) => (t, r: done[i])).GroupBy(x => (x.t.k, x.t.s)))
+                                Console.WriteLine($"{round}\t{string.Join("+", g.Key.k)}\t{g.Key.s.Id}\t{games}\t{g.Count(x => x.r.Won)}\t{g.Average(x => x.r.Left):0.000}\t{Team(g.First().t.b.f)}");
+                            var best = todo.Select((t, i) => (t.k, done[i].Left)).GroupBy(x => x.k).OrderByDescending(g => g.Average(x => x.Left)).Take(keep).Select(g => g.Key).ToList();
+                            sets = round == 1 ? best.Union(sets.Where(k => k.Length == 1)).ToList() : best;
+                        }
+                        return 0;
+                    }
                 case "mc":
                     {
                         // mc <stage|all> [formation] [upgrades] ; env SP_SEEDS (8), SP_SAMPLES (200), SP_SAVE (play-file prefix for the first win)
@@ -237,6 +303,83 @@ namespace StagePlay
             // One by one, not in ranges: a long stage takes ten times a short one.
             Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, items.Count), EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = cores }, i => done[i] = run(items[i]));
             return done;
+        }
+
+        sealed class Pick { public Placement[] F; public List<string> Wish; public List<Mc.Result> Games = new List<Mc.Result>(); }
+
+        sealed class Pool
+        {
+            public readonly Stage Stage;
+            public List<Pick> All;
+            readonly Random rng;
+            readonly int num, gold;
+            readonly UnitType[] kinds;
+            readonly List<Hex> cells;
+
+            public Pool(Stage s, int n, int seed)
+            {
+                Stage = s; num = GameData.Current.Number(s); rng = new Random(seed * 1000 + num);
+                gold = GameData.Current.CampaignStages.Take(num - 1).Sum(x => x.Reward);
+                kinds = GameData.Current.Roster(s, 0).Select(GameData.Type).ToArray();
+                var b = new Battle(s, null, new Placement[0]);
+                cells = b.Board.Cells.Where(h => b.InDeploy(h) && b.UnitAt(h) == null).ToList();
+                var ups = kinds.Where(t => t.UnlockAt < num).SelectMany(t => GameData.Branches(t.Key)).Select(u => u.Id).ToList();
+                All = Enumerable.Range(0, n).Select(_ => new Pick { F = Build(s, rng).f, Wish = ups.OrderBy(x => rng.Next()).ToList() }).ToList();
+            }
+
+            // Down the wish list, only for kinds it fields, whatever the gold still pays for.
+            public string[] Bought(Pick c)
+            {
+                var left = gold;
+                return c.Wish.Select(id => GameData.Upgrades.First(u => u.Id == id)).Where(u => { if (u.Cost > left || !c.F.Any(p => p.Kind == u.Unit)) return false; left -= u.Cost; return true; }).Select(u => u.Id).ToArray();
+            }
+
+            // Best first. A build with few games counts as partly average, so one lucky game does not carry it.
+            public void Next(int n, bool grow)
+            {
+                var avg = All.SelectMany(c => c.Games).Average(g => g.Left);
+                All = All.OrderByDescending(c => (c.Games.Sum(g => g.Left) + 4 * avg) / (c.Games.Count + 4)).DistinctBy(c => string.Join(" ", c.F.Select(p => $"{p.Kind}@{p.Col},{p.Row}").Concat(Bought(c)).OrderBy(x => x, StringComparer.Ordinal))).ToList();
+                if (!grow) return;
+                All = All.Take(n / 4).ToList(); var keep = All.Count;
+                for (var i = 0; All.Count < n; i++) All.Add(Change(All[i % keep]));
+            }
+
+            Pick Change(Pick old)
+            {
+                var f = old.F.ToList();
+                var wish = old.Wish.ToList();
+                for (var edits = 1 + rng.Next(3); edits > 0; edits--)
+                {
+                    var what = rng.Next(4);
+                    if (what < 2) { f.RemoveAt(rng.Next(f.Count)); Fill(f); }
+                    else if (what == 2)
+                    {
+                        int i = rng.Next(f.Count); var to = cells[rng.Next(cells.Count)]; var j = f.FindIndex(p => p.Col == to.Col && p.Row == to.Row); var was = f[i];
+                        f[i] = new Placement(was.Kind, to.Col, to.Row);
+                        if (j >= 0 && j != i) f[j] = new Placement(f[j].Kind, was.Col, was.Row);
+                    }
+                    else if (wish.Count > 0)
+                    {
+                        var mine = wish.Where(id => f.Any(p => p.Kind == GameData.Upgrades.First(u => u.Id == id).Unit)).ToList();
+                        if (mine.Count == 0) continue;
+                        var up = mine[rng.Next(mine.Count)]; wish.Remove(up); wish.Insert(0, up);
+                    }
+                }
+                return new Pick { F = f.ToArray(), Wish = wish };
+            }
+
+            void Fill(List<Placement> f)
+            {
+                while (true)
+                {
+                    int pop = Stage.Pop - f.Sum(p => GameData.Type(p.Kind).Pop), silver = Stage.Silver - f.Sum(p => GameData.Type(p.Kind).Silver);
+                    var fit = kinds.Where(t => t.Pop <= pop && t.Silver <= silver).ToList();
+                    var free = cells.Where(h => !f.Any(p => p.Col == h.Col && p.Row == h.Row)).ToList();
+                    if (fit.Count == 0 || free.Count == 0) return;
+                    var at = free[rng.Next(free.Count)];
+                    f.Add(new Placement(fit[rng.Next(fit.Count)].Key, at.Col, at.Row));
+                }
+            }
         }
 
         // Two to four kinds in random numbers, and for half of them one upgrade.
