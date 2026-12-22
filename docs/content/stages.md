@@ -184,6 +184,8 @@ docs/design/map.md 의 "방이 있고 좁은 골목"·"단계마다 콤팩트한
 
 봇 승률·이긴 판 턴·손실과 통과 기준(버티기 봇 승률이 센 봇보다 0.2 이상 낮음)은 docs/dev/stage-metrics.md, 도구는 docs/dev/stage-tools.md 와 `tools/stage`(`sp`, `loop.sh`, `doc.py`). 리뷰는 `.claude/agents/stage-reviewer.md` → `docs/content/stage-reviews/<id>.md`. 이 문서에는 숫자를 적지 않는다.
 
+난이도를 맞추는 편성(#208): **앞 장들의 클리어 금화만큼 강화한 편성**. 추가 목표 금화는 넣지 않고, 금화는 출전 병종에 다 쓴 것으로 본다. 봇으로는 `lab.sh` 의 `clear` 판이다(docs/dev/stage-tools.md "강화·난이도 시험"). 강화 없는 판은 참고로만 본다.
+
 ## 정한 세부 (docs/design 에 없는 것)
 
 - **장마다 고민 하나를 앞에 둔다.** 근거: combat.md "거의 모든 턴에 깊은 생각". 옛 한 화면 지도는 모두 "구멍을 막고 기다린다" 였다(#113). 고민이 장마다 달라야 같은 병종으로도 다른 편성이 나온다(overview.md 핵심 경험).
