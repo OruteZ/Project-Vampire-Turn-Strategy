@@ -49,6 +49,8 @@ namespace VampireSpawn.Game.Screens
             // Drawn from the start, only see-through: the first draw of the page builds its glyphs, and that must not land on the moment it appears.
             Track(PaperAt, 0.001f, k => sheet.style.opacity = k);
             if (won)
+            {
+                At(PaperAt, () => Sound.Play(x => x.reportUnroll));
                 Track(PaperAt, Unroll, k =>
                 {
                     unrolled = k;
@@ -56,6 +58,7 @@ namespace VampireSpawn.Game.Screens
                     clip.style.height = k <= 0f ? 1020f : Mathf.Clamp(960f - rollY, 0f, 1020f) + (k >= 1f ? 90f : 0f);
                     Place();
                 });
+            }
             else
                 Track(PaperAt, Slide, k =>
                 {
@@ -82,7 +85,8 @@ namespace VampireSpawn.Game.Screens
             if (!won)
             {
                 Knock(BloodAt, 0.25f, new Vector2(5f, -4f), 5f);
-                At(BloodAt, () => Sound.Play((UnitSounds)null, x => x.hurt));
+                At(BurnAt, () => Sound.Play(x => x.reportBurn));
+                At(BloodAt, () => Sound.Play(x => x.reportBlood));
                 Track(BloodAt, 1.7f, _ => { });
             }
 
