@@ -438,6 +438,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `table-moon.png`, `table-candle.png` | 테이블에 닿는 달빛만, 촛불만. 셰이더가 더하고 일렁이게 한다 | 2560×1440 |
 | `rod-lo.png`, `rod-hi.png` | 승리 종이(축 없음). 촛불이 약할 때와 셀 때, 겹쳐서 일렁인다 | 1532×1560 |
 | `torn-lo.png`, `torn-hi.png` | 패배 종이와 위쪽 축. 〃 | 1532×1560 |
+| `torn-mask.png` | 패배 종이의 모양만. 불씨는 이 안에만 그린다 | 512×520 |
 | `blood-0.png` ~ `blood-5.png` | 5-5 2 의 피 여섯. 테이블 결이 비쳐 있고, 그림 가운데가 떨어지는 자리다 | 자리마다 다름, 화면 크기의 1.5배 |
 | `seal-win.png` (`Assets/_Project/UI/Report/`) | 리본과 인장 (5-6) | 380×400 |
 

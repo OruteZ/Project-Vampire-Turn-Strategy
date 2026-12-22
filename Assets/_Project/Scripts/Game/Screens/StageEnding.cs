@@ -42,8 +42,8 @@ namespace VampireSpawn.Game.Screens
             var clip = won ? E(sheet, "rp-clip") : sheet;
             page = E(clip, "report hand " + (won ? "win" : "lose"), true);
             if (won) { Paper("rod-lo"); lit = Paper("rod-hi"); }
-            else { torn = new[] { Load("torn-lo"), Load("torn-hi") }; Canvas(page, Glow); Canvas(page, BurntPaper); Canvas(page, Fire); }
-            var paper = new ReportPaper(this, page, art, tip, o, first, next);
+            else { torn = new[] { Load("torn-lo"), Load("torn-hi"), Load("torn-mask") }; Canvas(page, Glow); Canvas(page, BurntPaper); Canvas(page, Fire); }
+            new ReportPaper(this, page, art, tip, o, first, next);
             if (won) Canvas(sheet, RollInFront);
 
             // Drawn from the start, only see-through: the first draw of the page builds its glyphs, and that must not land on the moment it appears.
@@ -200,7 +200,7 @@ namespace VampireSpawn.Game.Screens
         {
             var wipe = Mathf.Clamp01((t - 0.06f) / 0.18f);
             table.style.visibility = wipe > 0f ? Visibility.Visible : Visibility.Hidden;
-            if (wipe <= 0f || Screen.width <= 0 || Screen.height <= 0) return;
+            if (Screen.width <= 0 || Screen.height <= 0) return;
             if (material == null)
             {
                 material = new Material(Resources.Load<Shader>("Shaders/EndingTable"));
@@ -265,14 +265,14 @@ namespace VampireSpawn.Game.Screens
             public void Quad(float x0, float a0, float b0, float x1, float a1, float b1, Color left, Color right) => Quad(x0, a0, b0, x1, a1, b1, left, left, right, right);
 
             // A soft dark patch: full strength inside, gone `soft` px outside.
-            public void Shadow(float x0, float x1, float y0, float y1, float soft, Color color, bool left = true, bool right = true)
+            public void Shadow(float x0, float x1, float y0, float y1, float soft, Color color)
             {
                 var none = Ui.Alpha(color, 0f);
                 Quad(x0, y0 - soft, y0, x1, y0 - soft, y0, none, color, none, color);
                 Quad(x0, y0, y1, x1, y0, y1, color, color);
                 Quad(x0, y1, y1 + soft, x1, y1, y1 + soft, color, none, color, none);
-                if (left) Quad(x0 - soft, y0, y1, x0, y0, y1, none, color);
-                if (right) Quad(x1, y0, y1, x1 + soft, y0, y1, color, none);
+                Quad(x0 - soft, y0, y1, x0, y0, y1, none, color);
+                Quad(x1, y0, y1, x1 + soft, y0, y1, color, none);
             }
 
             void Corner(float x, float y, Color color) => corners.Add(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = color, uv = new Vector2((x + 190f) / 1020f, 1f - (y + 70f) / 1040f) });
@@ -314,7 +314,11 @@ namespace VampireSpawn.Game.Screens
             for (var i = 0; i < 4 && shade > 0f; i++)
             {
                 Color At(int n) => new Color(0.149f, 0.078f, 0.031f, Dark(shade * (1f - n / 4f)));
-                f.Quad(14f, y + 14.5f * i, y + 14.5f * (i + 1), 626f, y + 14.5f * i, y + 14.5f * (i + 1), At(i), At(i + 1), At(i), At(i + 1));
+                float a = y + 14.5f * i, b = a + 14.5f;
+                Color dark = At(i), next = At(i + 1), none = At(4);
+                f.Quad(4f, a, b, 636f, a, b, dark, next, dark, next);
+                f.Quad(-8f, a, b, 4f, a, b, none, none, dark, next);
+                f.Quad(636f, a, b, 648f, a, b, dark, next, none, none);
             }
             // Rolled true it would turn more than a face a frame and seem to spin backwards, hence 0.3 of it.
             Rod(f, rollY, RollR, (rollY - 12f) / RollR * 0.3f);
@@ -323,11 +327,19 @@ namespace VampireSpawn.Game.Screens
 
         void Rod(Faces f, float y, float r, float turn)
         {
+            // The shadow of the handles, down and right of them. It starts at the roll, not 6 px on, or it would fall on the paper.
+            Color dark = Ui.Alpha(Night, Dark(0.55f)), none = Ui.Alpha(Night, 0f);
             for (var side = -1; side <= 1; side += 2)
-                for (var i = 0; i + 1 < Handle.Length; i++)
+                for (var i = 0; i < Handle.Length; i++)
                 {
-                    Vector2 a = Handle[i], b = Handle[i + 1];
-                    f.Shadow(326f + Mathf.Min(side * a.x, side * b.x), 326f + Mathf.Max(side * a.x, side * b.x), y + 10f - (a.y + b.y) / 2f + 6f, y + 10f + (a.y + b.y) / 2f - 6f, 12f, Ui.Alpha(Night, Dark(0.55f)), side < 0 && i + 2 == Handle.Length, side > 0 && i + 2 == Handle.Length);
+                    Vector2 a = Handle[i], b = i + 1 < Handle.Length ? Handle[i + 1] : a + new Vector2(12f, 0f);
+                    float x0 = 320f + side * a.x + (i > 0 ? 6f : 0f), x1 = 326f + side * b.x, r0 = a.y - 6f, r1 = b.y - 6f, mid = y + 10f;
+                    var end = i + 1 < Handle.Length ? dark : none;
+                    if (side < 0) (x0, x1, r0, r1) = (x1, x0, r1, r0);
+                    Color cl = side < 0 ? end : dark, cr = side < 0 ? dark : end;
+                    f.Quad(x0, mid - r0 - 12f, mid - r0, x1, mid - r1 - 12f, mid - r1, none, cl, none, cr);
+                    f.Quad(x0, mid - r0, mid + r0, x1, mid - r1, mid + r1, cl, cr);
+                    f.Quad(x0, mid + r0, mid + r0 + 12f, x1, mid + r1, mid + r1 + 12f, cl, none, cr, none);
                 }
             for (var side = -1; side <= 1; side += 2)
                 for (var i = 0; i + 1 < Handle.Length; i++)
@@ -339,23 +351,26 @@ namespace VampireSpawn.Game.Screens
             for (var i = 0; i < 4; i++) Prism(f, -322f + 161f * i, r, -161f + 161f * i, r, y, turn, Sheet);
         }
 
-        // The faces of a six-sided rod that look up, with a faded px past the outer edges: UI Toolkit does not smooth mesh edges.
+        // The faces of a six-sided rod that look up, from the top down, each with a faded px over the one above: UI Toolkit does not smooth mesh edges.
         void Prism(Faces f, float x0, float r0, float x1, float r1, float y, float turn, Color color)
         {
-            float top = 1f, bottom = -1f, first = 0f, final = 0f;
-            for (var j = 0; j < 6; j++)
+            const float Side = Mathf.PI / 3f;
+            x0 += 320f;
+            x1 += 320f;
+            float bottom = 0f;
+            Color l = default, r = default;
+            for (var p = Mathf.Repeat(turn, Side) - Side; p < Mathf.PI; p += Side)
             {
-                float p = turn + j * Mathf.PI / 3f, q = p + Mathf.PI / 3f, m = (p + q) / 2f, a = -Mathf.Cos(p), b = -Mathf.Cos(q);
+                var m = p + Side / 2f;
                 if (Mathf.Sin(m) <= 0.01f) continue;
-                f.Quad(320f + x0, y + a * r0, y + b * r0, 320f + x1, y + a * r1, y + b * r1, Hue(color, m, 320f + x0, y), Hue(color, m, 320f + x1, y));
-                if (a < top) { top = a; first = m; }
-                if (b > bottom) { bottom = b; final = m; }
+                var top = -Mathf.Cos(p);
+                bottom = -Mathf.Cos(p + Side);
+                l = Hue(color, m, x0, y);
+                r = Hue(color, m, x1, y);
+                f.Quad(x0, y + top * r0, y + bottom * r0, x1, y + top * r1, y + bottom * r1, l, r);
+                f.Quad(x0, y + top * r0 - 1f, y + top * r0, x1, y + top * r1 - 1f, y + top * r1, Ui.Alpha(l, 0f), l, Ui.Alpha(r, 0f), r);
             }
-            Color l = Hue(color, first, 320f + x0, y), r = Hue(color, first, 320f + x1, y);
-            f.Quad(320f + x0, y + top * r0 - 1f, y + top * r0, 320f + x1, y + top * r1 - 1f, y + top * r1, Ui.Alpha(l, 0f), l, Ui.Alpha(r, 0f), r);
-            l = Hue(color, final, 320f + x0, y);
-            r = Hue(color, final, 320f + x1, y);
-            f.Quad(320f + x0, y + bottom * r0, y + bottom * r0 + 1f, 320f + x1, y + bottom * r1, y + bottom * r1 + 1f, l, Ui.Alpha(l, 0f), r, Ui.Alpha(r, 0f));
+            f.Quad(x0, y + bottom * r0, y + bottom * r0 + 1f, x1, y + bottom * r1, y + bottom * r1 + 1f, l, Ui.Alpha(l, 0f), r, Ui.Alpha(r, 0f));
         }
 
         // Candle and moon on a face that leans m around the rod; the same sum as light() in tools/ui/ending/make.py, or rod and paper would not match.
@@ -413,6 +428,7 @@ namespace VampireSpawn.Game.Screens
             }
             Picture(torn[0], 1f);
             Picture(torn[1], Lit);
+            Embers(c);
 
             void Picture(Texture2D picture, float alpha)
             {
@@ -428,6 +444,29 @@ namespace VampireSpawn.Game.Screens
                 }
                 faces.Draw(c, picture);
             }
+        }
+
+        // The glowing rim. The mask is the paper's own outline: the edge runs on past the tears, where there is nothing left to glow.
+        void Embers(MeshGenerationContext c)
+        {
+            var heat = Heat(t - BurnAt);
+            if (heat <= 0f) return;
+            for (var i = 0; i + 1 < Teeth; i++)
+            {
+                Vector2 a = edge[i], b = edge[i + 1];
+                float la = Lean(i), lb = Lean(i + 1), wa = Wide(i) * la, wb = Wide(i + 1) * lb;
+                Color ca = Tint(i), cb = Tint(i + 1), na = Ui.Alpha(ca, 0f), nb = Ui.Alpha(cb, 0f);
+                faces.Quad(a.x, a.y - wa - la, a.y - wa, b.x, b.y - wb - lb, b.y - wb, na, ca, nb, cb);
+                faces.Quad(a.x, a.y - wa, a.y, b.x, b.y - wb, b.y, ca, cb);
+                faces.Quad(a.x, a.y, a.y + la, b.x, b.y, b.y + lb, ca, na, cb, nb);
+            }
+            faces.Draw(c, torn[2]);
+
+            float Glow(int i) { var s = Mathf.Sin(Time.unscaledTime * (2f + Rnd(i, 4) * 3f) + i * 1.7f); return heat * (0.45f + 0.55f * s * s); }
+            float Wide(int i) => 1.5f + 2.5f * Glow(i);
+            Color Tint(int i) => new Color(1f, (90f + 60f * Glow(i)) / 255f, 0.12f, Bright(Glow(i)));
+            // Widths are across the edge but quads grow straight up, so a steep edge needs taller ones.
+            float Lean(int i) => Mathf.Min(3f, (edge[Mathf.Min(i + 1, Teeth - 1)] - edge[Mathf.Max(i - 1, 0)]).magnitude / (i == 0 || i == Teeth - 1 ? 25f : 50f));
         }
 
         // The firelight on the table behind the paper.
@@ -468,18 +507,6 @@ namespace VampireSpawn.Game.Screens
             if (s <= 0f) return;
             var p = c.painter2D;
             var now = Time.unscaledTime;
-            p.lineCap = LineCap.Round;
-            for (var i = 2; i < 27; i++)
-            {
-                var glow = Mathf.Sin(now * (2f + Rnd(i, 4) * 3f) + i * 1.7f);
-                var f = Heat(s) * (0.45f + 0.55f * glow * glow);
-                p.strokeColor = new Color(1f, (90f + 60f * f) / 255f, 0.12f, Bright(f));
-                p.lineWidth = 3f + 5f * f;
-                p.BeginPath();
-                p.MoveTo(edge[i]);
-                p.LineTo(edge[i + 1]);
-                p.Stroke();
-            }
             var blaze = Blaze(s);
             for (var i = 3; i < 27 && blaze > 0f; i++)
             {

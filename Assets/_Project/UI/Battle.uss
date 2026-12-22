@@ -365,7 +365,7 @@
 .rp-wipe { position: absolute; left: 80px; width: 0; overflow: hidden; }
 .rp-text { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-left; }
 .rp-mid { -unity-text-align: middle-center; }
-.rp-verdict { position: absolute; left: 0; right: 0; top: 58px; height: 122px; }
+.rp-verdict { position: absolute; left: 50%; top: 58px; height: 122px; translate: -50% 0; }
 .rp-ring { position: absolute; left: 88px; top: 190px; width: 52px; height: 52px; }
 .rp-title { position: absolute; left: 156px; top: 186px; width: 396px; height: 61px; }
 .rp-title.alone { left: 88px; width: 464px; }

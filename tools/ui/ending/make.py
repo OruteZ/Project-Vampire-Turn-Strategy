@@ -82,7 +82,7 @@ def scroll():
     PAPER = np.array([1.0, .875, .66]); pane0 = Image.open(f'{TMP}/ending-pane.png')
 
     def light(alb, n, px, py, fire):
-        # Ending.cs 의 Hue 와 같은 식이어야 축과 종이 색이 맞는다
+        # StageEnding.cs 의 Hue 와 같은 식이어야 축과 종이 색이 맞는다
         d = np.stack([-499 - px, np.full_like(px, 330.), py - 26], -1); r = np.linalg.norm(d, axis=-1)
         warm = np.clip((n * d).sum(-1) / r, 0, 1) * np.clip(1.5 - r / 1500, .35, 1.2) * fire
         moon = np.clip(n @ (np.array([.46, .62, .52]) / .933), 0, 1)
@@ -103,6 +103,8 @@ def scroll():
         for f, v in (('lo', .3), ('hi', 1.15)):
             rgb = light(col[np.maximum(who, 0)], n, xx / (OS * SS) + X0, yy / (OS * SS) + Y0, v) * (1 - .07 * pane[..., None])
             im = Image.fromarray((np.clip(np.dstack([rgb, who >= 0]), 0, 1) * 255).astype(np.uint8), 'RGBA').resize((1532, 1560), Image.LANCZOS)  # 4의 배수여야 압축된다
+            if name == 'torn' and f == 'lo':   # 종이 모양만: 불씨를 이 안에만 그린다
+                m = Image.new('RGBA', im.size, (255, 255, 255, 0)); m.putalpha(im.getchannel('A')); m.resize((512, 520), Image.BOX).save(f'{OUT}/torn-mask.png', optimize=True)
             s = Image.new('L', im.size); s.paste(im.getchannel('A').filter(ImageFilter.GaussianBlur(13)), (15, 21))
             s = dark(np.asarray(s, np.float64) / 255 * .62); q = np.asarray(im, np.float64) / 255; p = q[..., 3]; a = p + s * (1 - p)
             lin = (q[..., :3] ** 2.2 * p[..., None] + (np.array([8, 9, 20]) / 255) ** 2.2 * (s * (1 - p))[..., None]) / np.maximum(a, 1e-4)[..., None]
