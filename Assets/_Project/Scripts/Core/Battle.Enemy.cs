@@ -15,8 +15,8 @@ namespace VampireSpawn.Core
             return v != null && !v.Asleep && (marks.Count > 0 || Moon >= Rules.MoonMax);
         }
 
-        // docs/systems/full-moon.md 16: with a demand and every mark cut, the vampire acts as usual instead.
-        public bool MoonActs => marks.Count > 0 && (Stage.Demand == 0 || marks.Any(id => Find(id) != null));
+        // docs/systems/full-moon.md 15-16: with a demand and any mark cut, the vampire acts as usual after the bite.
+        public bool MoonActs => marks.Count > 0 && (Stage.Demand == 0 || marks.All(id => Find(id) != null));
 
         // docs/systems/waves.md 8-9: minions a burrow is due to send and has not placed yet; they pile up while it is blocked.
         readonly List<Placement> owed = new List<Placement>();
@@ -41,7 +41,8 @@ namespace VampireSpawn.Core
                 }
             }
             // A burrow stays in pending for the whole battle (waves.md 10).
-            owed.AddRange(pending.Where(p => p.Every > 0 && Turn >= p.Arrive && (Turn - p.Arrive) % p.Every == 0));
+            owed.AddRange(pending.Where(p => p.Every > 0 && Turn >= p.Arrive && (Turn - p.Arrive) % p.Every == 0
+                && !(OnGrave(p) && GraveShut(new Hex(p.Col, p.Row)))));
             foreach (var p in pending.ToList())
             {
                 var due = p.Every > 0 ? owed.Count(o => o.Equals(p)) : (p.Wave != null ? fired.Contains(p.Wave) : p.Arrive <= Turn) ? 1 : 0;
@@ -57,7 +58,11 @@ namespace VampireSpawn.Core
                     Say(new Message("log.arrive", e.Name), "k");
                 }
             }
+            owed.RemoveAll(OnGrave);
         }
+
+        // docs/systems/boss-gimmicks.md 4-3: a shut grave sends nothing, and what it held back is not owed.
+        bool OnGrave(Placement p) => Stage.Boss.Graves.Contains(new Hex(p.Col, p.Row));
 
         Hex? ArrivalHex(Hex h)
         {
@@ -115,7 +120,7 @@ namespace VampireSpawn.Core
             TurnShield(Vampire);
             foreach (var u in units)
             {
-                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Pinned = false; u.Branded = false; }
+                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Pinned = false; u.Branded = false; u.Reeling = false; u.Danced = false; }
                 else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; u.Swapped = false; }
             }
             if (CheckEnd(dawn: true)) return;
@@ -330,7 +335,7 @@ namespace VampireSpawn.Core
         // docs/systems/boss-gimmicks.md 2-3: at the end of the enemy phase the shield turns to the nearest ally.
         void TurnShield(Unit v)
         {
-            if (v == null || v.Asleep || Stage.Boss.Gimmick != Gimmick.Shield || !Targets.Any()) return;
+            if (v == null || v.Asleep || Gimmick != Gimmick.Shield || !Targets.Any()) return;
             var near = Targets.OrderBy(u => Hex.Distance(v.Pos, u.Pos)).First().Pos;
             v.Facing = v.Pos.AllNeighbors().OrderByDescending(n => Hex.Dot(v.Pos, n, near)).First();
             Emit(BattleEvent.Faced(v.Id, v.Facing.Value));
@@ -399,11 +404,12 @@ namespace VampireSpawn.Core
         bool MoveEnemy(Unit e, Hex to)
         {
             var trap = TrapOnPath(e, to);
+            var bar = e.Bar;
             Walk(e, trap != null ? trap.Pos : to);
             if (trap != null) Spring(trap, e);
             // docs/content/units.md 3-3 창벽: pike walls do not stack.
             var pike = Allies.FirstOrDefault(a => a.Has(Ability.Pike) && Hex.Distance(a.Pos, e.Pos) == 1);
-            if (pike != null && units.Contains(e))
+            if (pike != null && units.Contains(e) && e.Bar == bar)
             {
                 Hurt(e, 1, null);
                 Say(new Message("log.pike", pike.Name, e.Name), "h");

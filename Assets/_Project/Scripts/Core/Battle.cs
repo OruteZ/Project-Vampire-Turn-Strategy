@@ -50,6 +50,11 @@ namespace VampireSpawn.Core
         public bool Blowing { get; internal set; }
         // The neighbour a shielded boss looks at (docs/systems/boss-gimmicks.md 2); null = no shield up.
         public Hex? Facing { get; internal set; }
+        // Health bars emptied so far; Reeling: one emptied since the last enemy phase ended, so all damage is 1 (boss-gimmicks.md 1-1).
+        public int Bar { get; internal set; }
+        public bool Reeling { get; internal set; }
+        // It has traded places this turn (boss-gimmicks.md 7).
+        public bool Danced { get; internal set; }
         public Stance Stance { get; internal set; }
         public int Alert { get; internal set; }
         public string Group { get; internal set; }
@@ -526,10 +531,11 @@ namespace VampireSpawn.Core
             var t = Find(targetId);
             if (u == null || t == null || t.Side != Side.Enemy || t.Asleep || !InRange(u, u.Pos, t.Pos))
                 return CommandResult.Rejected(new Message("reason.cannotAttack"));
+            var hit = Struck(t);
             ApplyHit(u, t);
             Spend(u);
             if (CheckEnd()) return Kept("Attack", id, targetId);
-            if (!units.Contains(t)) ActAgain(u, Ability.Cleave, "log.cleave");
+            if (!units.Contains(hit)) ActAgain(u, Ability.Cleave, "log.cleave");
             return Kept("Attack", id, targetId);
         }
 
@@ -731,7 +737,7 @@ namespace VampireSpawn.Core
         void Crush(Unit by, Unit t, int damage)
         {
             if (t == null || !units.Contains(t)) return;
-            Hurt(t, damage);
+            damage = Hurt(t, damage);
             if (t.Side == Side.Enemy) Provoke(by, t);
             Say(new Message("log.prop.hurt", t.Name, damage), "h");
             if (t.Hp <= 0) Kill(t, by, t.Role == Role.Ally ? DeathCause.Execute : DeathCause.Blow);
@@ -741,8 +747,8 @@ namespace VampireSpawn.Core
         void Spring(Trap t, Unit e)
         {
             traps.Remove(t);
-            Hurt(e, t.Damage);
-            Say(new Message("log.trapSprung", e.Name, t.Damage), "h");
+            var d = Hurt(e, t.Damage);
+            Say(new Message("log.trapSprung", e.Name, d), "h");
             if (e.Hp <= 0) Kill(e, Find(t.Owner), DeathCause.Blow);
         }
 
@@ -783,7 +789,10 @@ namespace VampireSpawn.Core
         // tags null: the number alone.
         int Damage(Unit att, Unit def, List<Message> tags)
         {
+            var boss = def.Role == Role.Vampire;
+            if (def.Reeling) { tags?.Add(new Message("tag.reeling")); return 1; }
             if (Fends(def, att.Pos)) { tags?.Add(new Message("tag.front")); return 1; }
+            if (boss && Veiled(att, def)) { tags?.Add(new Message("tag.veil")); return 1; }
             var d = att.Atk;
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags?.Add(new Message("tag.bane")); }
             if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags?.Add(new Message("tag.kin")); }
@@ -795,6 +804,8 @@ namespace VampireSpawn.Core
             if (shield > 0) tags?.Add(new Message("tag.shield"));
             var dealt = Math.Max(1, d - armor - shield);
             if (att.Rng >= 2 && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags?.Add(new Message("tag.pointBlank")); }
+            var graves = boss ? GravesCut() : 0;
+            if (graves > 0) { dealt = Math.Max(1, dealt - graves); tags?.Add(new Message("tag.graves")); }
             if (Beheads(att, def) && dealt < def.Hp) { dealt = def.Hp; tags?.Add(new Message("tag.behead")); }
             if (tags != null && Pins(att, def)) tags.Add(new Message("tag.pin"));
             return dealt;
@@ -828,21 +839,25 @@ namespace VampireSpawn.Core
 
         void ApplyHit(Unit att, Unit def, Message why = default)
         {
-            var pin = Pins(att, def);
+            var hit = Struck(def);
+            var pin = Pins(att, hit);
+            // Taken before the blow: the boss may flee from it.
+            var splashed = Splashed(att, def).ToList();
             var killed = Strike(att, def, DeathCause.Blow, why);
-            if (!killed && pin) def.Pinned = true;
-            if (!killed && att.Has(Ability.Brand) && def.Role == Role.Vampire && !def.Branded)
+            if (!killed && pin) hit.Pinned = true;
+            if (!killed && att.Has(Ability.Brand) && hit.Role == Role.Vampire && !hit.Branded)
             {
-                def.Branded = true;
-                Say(new Message("log.brand", def.Name), "h");
+                hit.Branded = true;
+                Say(new Message("log.brand", hit.Name), "h");
             }
-            foreach (var o in Splashed(att, def).ToList())
+            foreach (var o in splashed)
             {
                 Hurt(o, 1);
                 Provoke(att, o);
                 Say(new Message("log.hitTags", att.Name, o.Name, 1, new Message("tags.1", new Message("tag.splash"))));
                 if (o.Hp <= 0) Kill(o, att, DeathCause.Blow);
             }
+            if (!killed && hit.Role == Role.Vampire) Dance(hit);
         }
 
         // A guard charges once hit. A unit told to hold its ground does too when hit from where it cannot hit back (docs/systems/triggers.md 3).
@@ -862,9 +877,10 @@ namespace VampireSpawn.Core
             }
         }
 
-        // Takes the damage and shows it. by: the attacker's id, 0 when nobody swings (trap, splash), null for no Hit event at all (a pike's jab).
-        void Hurt(Unit u, int d, int? by = 0)
+        // Takes the damage and shows it. by: the attacker's id, 0 when nobody swings (trap, splash), null for no Hit event at all (a pike's jab). Returns what it took.
+        int Hurt(Unit u, int d, int? by = 0)
         {
+            if (u.Reeling) d = 1;
             u.Hp -= d;
             if (!quiet)
             {
@@ -872,39 +888,46 @@ namespace VampireSpawn.Core
                 Emit(BattleEvent.HpChanged(u.Id, u.Hp));
                 Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
             }
-            if (!u.Blowing) return;
+            if (!u.Blowing) return d;
             u.Blowing = false;
             if (u.Hp > 0) Horn(u, "Cut");
+            return d;
         }
 
-        // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2). True when def died.
+        // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2). True when whoever it landed on died.
         bool Strike(Unit att, Unit def, DeathCause cause, Message why = default)
         {
+            var hit = Struck(def);
             if (quiet)
             {
-                Hurt(def, Damage(att, def), att.Id);
-                Provoke(att, def);
+                Hurt(hit, Damage(att, def), att.Id);
+                Provoke(att, hit);
             }
             else
             {
                 var (d, tags) = DamageParts(att, def);
                 if (!why.IsEmpty) tags.Add(why);
-                Hurt(def, d, att.Id);
-                Provoke(att, def);
+                if (hit != def) Say(new Message("log.proxy", hit.Name, def.Name), "k");
+                Hurt(hit, d, att.Id);
+                Provoke(att, hit);
                 var line = tags.Count == 0
-                    ? new Message("log.hit", att.Name, def.Name, d)
-                    : new Message("log.hitTags", att.Name, def.Name, d, new Message("tags." + tags.Count, tags.Cast<object>().ToArray()));
+                    ? new Message("log.hit", att.Name, hit.Name, d)
+                    : new Message("log.hitTags", att.Name, hit.Name, d, new Message("tags." + tags.Count, tags.Cast<object>().ToArray()));
                 Say(line, att.Side == Side.Enemy ? "k" : "");
             }
-            if (def.Hp > 0) return false;
-            if (cause == DeathCause.Execute) Emit(BattleEvent.Popup(def.Id, PopupKind.Execute, new Message("popup.execute")));
-            Kill(def, att, cause);
-            return true;
+            if (hit.Hp > 0) return false;
+            if (cause == DeathCause.Execute) Emit(BattleEvent.Popup(hit.Id, PopupKind.Execute, new Message("popup.execute")));
+            Kill(hit, att, cause);
+            return !units.Contains(hit);
         }
 
         // docs/content/units.md 3-1 비산: the other enemies next to the target take 1.
-        public IEnumerable<Unit> Splashed(Unit att, Unit def) => !att.Has(Ability.Splash) ? Enumerable.Empty<Unit>()
-            : units.Where(o => o != def && o.Side != att.Side && !o.Asleep && Hex.Distance(o.Pos, def.Pos) == 1);
+        public IEnumerable<Unit> Splashed(Unit att, Unit def)
+        {
+            if (!att.Has(Ability.Splash)) return Enumerable.Empty<Unit>();
+            var hit = Struck(def);
+            return units.Where(o => o != hit && o.Side != att.Side && !o.Asleep && Hex.Distance(o.Pos, hit.Pos) == 1);
+        }
 
         enum DeathCause { Blow, Execute, Drain }
 
@@ -914,13 +937,14 @@ namespace VampireSpawn.Core
         void Spite(Unit u, Unit killer)
         {
             if (!u.Has(Ability.Spite) || killer == null || !killer.IsUndead || !units.Contains(killer)) return;
-            Hurt(killer, SpiteDamage);
-            Say(new Message("log.spite", u.Name, killer.Name, SpiteDamage), "h");
+            var d = Hurt(killer, SpiteDamage);
+            Say(new Message("log.spite", u.Name, killer.Name, d), "h");
             if (killer.Hp <= 0) Kill(killer, u, DeathCause.Blow);
         }
 
         void Kill(Unit u, Unit killer, DeathCause cause)
         {
+            if (u.Role == Role.Vampire && BarsLeft > 1) { BreakBar(u); return; }
             // Taken while u still stands: a lamplighter is struck in its own light (units.md 3-2 등불 든 이).
             var lit = Board.Lit(u.Pos);
             units.Remove(u);
@@ -1006,7 +1030,7 @@ namespace VampireSpawn.Core
             {
                 var flags = u.Side == Side.Ally
                     ? $"m{B(u.Moved)}a{B(u.Acted)}d{u.MovedDist}c{B(u.ActedAgain)}"
-                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}";
+                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}{(u.Bar > 0 ? "b" + u.Bar : "")}{(u.Reeling ? "x" : "")}{(u.Danced ? "d" : "")}";
                 var side = u.Side == Side.Ally ? "ally" : "enemy";
                 var abil = string.Join("+", u.abil.Select(a => a.ToString().ToLowerInvariant()));
                 lines.Add($"U {u.Id}:{side}:{u.Kind}:{text(u.Name)}:{text(u.Glyph)}:{text(u.Origin)}:{u.Pos}:{u.Hp}/{u.MaxHp}:{u.Atk},{u.Def},{u.Mov},{u.Rng},{u.Bane},{u.Heal}:{abil}:{flags}");

@@ -9,10 +9,10 @@ namespace VampireSpawn.Tests
     {
         static readonly string[] Open = Enumerable.Repeat(".........", 11).ToArray();
 
-        static Battle Fight(Placement[] enemies, Placement[] allies, int demand = 0, Gimmick gimmick = Gimmick.None, int bossMov = 0, int bossAtk = 1)
+        static Battle Fight(Placement[] enemies, Placement[] allies, int demand = 0, Gimmick[] bars = null, int bossMov = 0, int bossAtk = 1)
         {
             var b = new Battle(new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
-                new Boss(60, bossAtk, 0, bossMov, 5, gimmick), Open, enemies, new Placement[0], demand: demand), null, allies);
+                new Boss(60, bossAtk, 0, bossMov, 5, bars), Open, enemies, new Placement[0], demand: demand), null, allies);
             b.Start();
             return b;
         }
@@ -21,7 +21,7 @@ namespace VampireSpawn.Tests
         static Unit At(Battle b, int col, int row) => b.UnitAt(new Hex(col, row));
 
         // Four deaths by the players' own hand fill the moon; the phase after that opens the coffin, the next one marks.
-        static Battle Marked(int demand, int bossMov = 0)
+        internal static Battle Marked(int demand, int bossMov = 0)
         {
             var fodder = new[] { P("knight", 7, 9), P("pspear", 7, 10), P("pspear", 8, 10), P("pspear", 8, 9), P("pspear", 6, 10) };
             var b = Fight(new[] { P(EnemyType.Vampire, 0, 0) }, new[] { P("pspear", 0, 3), P("pspear", 0, 5), P("archer", 1, 7), P("archer", 0, 7), P("archer", 2, 7) }.Concat(fodder).ToArray(), demand, bossMov: bossMov);
@@ -73,7 +73,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void TheFrontOfAShieldedBossTakesOne()
         {
-            var b = Fight(new[] { P(EnemyType.Vampire, 4, 5) }, new[] { P("knight", 4, 6), P("sword", 4, 4), P("archer", 4, 9), P("archer", 4, 2) }, gimmick: Gimmick.Shield);
+            var b = Fight(new[] { P(EnemyType.Vampire, 4, 5) }, new[] { P("knight", 4, 6), P("sword", 4, 4), P("archer", 4, 9), P("archer", 4, 2) }, bars: new[] { Gimmick.Shield });
             Assert.IsNull(b.Vampire.Facing, "no shield while asleep");
             b.EndTurn();
             var v = b.Vampire;

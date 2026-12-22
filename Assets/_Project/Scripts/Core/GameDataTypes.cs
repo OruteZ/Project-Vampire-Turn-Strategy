@@ -11,7 +11,7 @@ namespace VampireSpawn.Core
     public enum Goal { Boss, Defense, Escort }
     public enum Stance { Charge, Guard, Hold }
     // docs/systems/boss-gimmicks.md.
-    public enum Gimmick { None, Shield }
+    public enum Gimmick { None, Shield, Bats, Graves, Veil, Proxy, Dance }
     public enum TriggerKind { Turn, Reach, Kills }
 
     public sealed class UnitType
@@ -86,11 +86,15 @@ namespace VampireSpawn.Core
     public sealed class Boss
     {
         public readonly int Hp, Atk, Def, Mov, Heal;
-        public readonly Gimmick Gimmick;
+        // One gimmick a health bar, Hp is one bar's; empty = one bar, no gimmick.
+        public readonly Gimmick[] Bars;
+        // Where it flees as each bar empties, in order.
+        public readonly Hex[] Perches, Graves;
 
-        public Boss(int hp, int atk, int def, int mov, int heal, Gimmick gimmick = Gimmick.None)
+        public Boss(int hp, int atk, int def, int mov, int heal, Gimmick[] bars = null, Hex[] perches = null, Hex[] graves = null)
         {
-            Hp = hp; Atk = atk; Def = def; Mov = mov; Heal = heal; Gimmick = gimmick;
+            Hp = hp; Atk = atk; Def = def; Mov = mov; Heal = heal;
+            Bars = bars ?? Array.Empty<Gimmick>(); Perches = perches ?? Array.Empty<Hex>(); Graves = graves ?? Array.Empty<Hex>();
         }
     }
 

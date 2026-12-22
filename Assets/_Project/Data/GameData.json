@@ -645,7 +645,7 @@
       "Reward": 60,
       "Goal": "Boss",
       "Bonus": {"Type": "Turns", "Value": 25, "Gold": 25},
-      "Boss": {"Hp": 20, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5, "Gimmick": "Shield"},
+      "Boss": {"Hp": 20, "Atk": 5, "Def": 0, "Mov": 3, "Heal": 5, "Bars": ["Shield"]},
       "Demand": 2,
       "Map": [
         "...........",

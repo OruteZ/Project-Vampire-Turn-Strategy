@@ -115,7 +115,7 @@ namespace StagePlay
             if (from == null) Verify(s, up, f, log, b);
             return new Result { End = b.Ending, Won = b.Won == true, Turns = b.Turn, Lost = b.Stats.Lost, Risen = b.Stats.Risen, Drained = b.Stats.Drained, Bonus = b.Won == true && b.BonusMet, Again = again, Idle = idle, FirstSpawn = firstSpawn, Log = log, Spread = spread,
                 Left = b.Won == true ? b.Allies.Sum(PopOf) / (double)Math.Max(1, start) : 0,
-                Seen = seen.Count, Untouched = b.Enemies.Count(e => seen.Contains(e.Id) && e.Hp == e.MaxHp), LitTurns = lit, AllyTurns = allyTurns };
+                Seen = seen.Count, Untouched = b.Enemies.Count(e => seen.Contains(e.Id) && e.Bar == 0 && e.Hp == e.MaxHp), LitTurns = lit, AllyTurns = allyTurns };
         }
 
         sealed class Try { public double Score; public bool Fresh; public List<Cmd> Plan = new List<Cmd>(); public List<int> Order; public Battle After; }
@@ -320,7 +320,7 @@ namespace StagePlay
                 }
                 else
                 {
-                    s -= u.Role == Role.Vampire ? 1.6 * u.Hp : u.Role == Role.Spawn ? 6 + 1.2 * u.Hp : 3 + 1.0 * u.Hp;
+                    s -= u.Role == Role.Vampire ? 1.6 * (u.Hp + (b.BarsLeft - 1) * b.Stage.Boss.Hp) : u.Role == Role.Spawn ? 6 + 1.2 * u.Hp : 3 + 1.0 * u.Hp;
                 }
                 Part(u.Role == Role.Ally ? 0 : u.Role == Role.Escort ? 3 : 1);
             }

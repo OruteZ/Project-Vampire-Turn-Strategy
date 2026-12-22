@@ -78,6 +78,14 @@ namespace VampireSpawn.Core
             var board = new Board(s.Map);
             if (s.Spots.Any(h => !board.Walkable(h))) p.Add($"{at}: 목표는 걸을 수 있는 칸에만 둘 수 있다");
             if (s.Escort != null && !board.Walkable(s.Escort.Start)) p.Add($"{at}: 호위 대상은 걸을 수 있는 칸에서 시작해야 한다");
+            var perches = s.Boss.Perches;
+            var bars = Math.Max(1, s.Boss.Bars.Length);
+            if (perches.Length > 0 && perches.Length != bars - 1) p.Add($"{at}: 물러날 자리 {perches.Length}개는 체력 칸 {bars}개보다 하나 적어야 한다");
+            if (perches.Length == 0 && s.Boss.Bars.Contains(Gimmick.Bats)) p.Add($"{at}: 박쥐 기믹은 물러날 자리(Perches)가 있어야 한다");
+            if (s.Boss.Bars.Contains(Gimmick.Graves) != s.Boss.Graves.Length > 0) p.Add($"{at}: 무덤 자리(Graves)는 무덤 기믹과 함께 하나 이상");
+            var posts = perches.Concat(s.Boss.Graves).ToList();
+            foreach (var h in posts.Where(h => !board.Walkable(h))) p.Add($"{at}: 물러날 자리·무덤 {h} 은(는) 걸을 수 있는 칸이어야 한다");
+            foreach (var d in posts.GroupBy(h => h).Where(g => g.Count() > 1)) p.Add($"{at}: 물러날 자리·무덤 {d.Key} 이(가) 겹친다");
             foreach (var d in s.Triggers.GroupBy(t => t.Id).Where(g => g.Count() > 1)) p.Add($"{at}: 트리거 id {d.Key} 가 겹친다");
             foreach (var t in s.Triggers)
             {

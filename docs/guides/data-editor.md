@@ -34,7 +34,7 @@
 | `Pop` `Silver` `Reward` | 인구, 은, 클리어 금화 |
 | `Goal` | `Boss` `Defense` `Escort` (docs/systems/goals.md). `Spots` 지킬 칸·목적지, `Hold` 버틸 턴, `Escort` 호위 유닛(`Hp` `Def` `Mov` `Start`) |
 | `Bonus` | 추가 목표 `Type`(`Turns` `NoEat` `AllMinions` `Losses`), `Value`, `Gold` 금화 |
-| `Boss` | 뱀파이어 `Hp` `Atk` `Def` `Mov` `Heal`, 기믹 `Gimmick`(`None` 기본, `Shield`. docs/systems/boss-gimmicks.md) |
+| `Boss` | 뱀파이어 `Hp` `Atk` `Def` `Mov` `Heal`, 체력 칸마다 기믹 하나 `Bars`(예: `["Shield", "Shield"]`, `Hp` 는 한 칸의 체력. 비면 한 칸에 기믹 없음), 칸이 빌 때 물러날 자리 `Perches`, 무덤 자리 `Graves` (docs/systems/boss-gimmicks.md) |
 | `Demand` | 피의 요구량, 첫 보름달의 인구. 비우면 한 명 (docs/systems/full-moon.md 11) |
 | `Map` | 지도. 한 행에 한 줄. `.` 평지, `#` 벽(이동·사격 막음), `_` 틈(이동만 막음), `X` 전장 밖(울타리·경계벽 너머의 배경), `T` 화톳불, `S` 햇빛, `d` 배치 구역, `,` 거친 땅 |
 | `Looks` | 틈 칸의 꾸미기 모습(`.` 기본, `~` 물, `_` 낭떠러지, `=` 낮은 담, `-` 평지). 비우면 모두 기본. 규칙은 안 바뀐다 (docs/art/stage-dressing.md 8) |

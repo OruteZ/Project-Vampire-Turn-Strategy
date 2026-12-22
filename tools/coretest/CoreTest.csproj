@@ -11,7 +11,7 @@
     <Compile Include="Shim.cs" />
     <Compile Include="../../Assets/_Project/Scripts/Core/*.cs" />
     <Compile Include="$(T)RuleTest.cs;$(T)PropTests.cs;$(T)RiseBurrowLanternTests.cs;$(T)SwapTests.cs;$(T)AimTests.cs;$(T)SplitMoveTests.cs;$(T)TargetReasonTests.cs" />
-    <Compile Include="$(T)OverhaulPilotTests.cs;$(T)NewUnitsTests.cs;$(T)BattleRulesTests.cs;$(T)WavesTerrainTests.cs;$(T)ExpansionRulesTests.cs;$(T)QuickSaveTests.cs" />
+    <Compile Include="$(T)OverhaulPilotTests.cs;$(T)BossGimmickTests.cs;$(T)NewUnitsTests.cs;$(T)BattleRulesTests.cs;$(T)WavesTerrainTests.cs;$(T)ExpansionRulesTests.cs;$(T)QuickSaveTests.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />

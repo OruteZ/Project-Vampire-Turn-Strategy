@@ -2,12 +2,12 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused, Faced }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused, Faced, BarBroken, Blinked }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
     // Feed is the vampire's own heal after a drain, kept apart from a Mend heal so the view can tell them apart.
-    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed, Horn }
+    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed, Horn, BarBroken }
 
     public readonly struct BattleEvent
     {
@@ -43,6 +43,10 @@ namespace VampireSpawn.Core
         public static BattleEvent PreyMarked(int targetId, int vampireId) => new BattleEvent(BattleEventKind.PreyMarked, targetId, otherId: vampireId);
         // at: the neighbour it turned toward (docs/systems/boss-gimmicks.md 2-3).
         public static BattleEvent Faced(int unitId, Hex at) => new BattleEvent(BattleEventKind.Faced, unitId, at: at);
+        // value: the health bars the boss has left, the fresh one included.
+        public static BattleEvent BarBroken(int unitId, int left) => new BattleEvent(BattleEventKind.BarBroken, unitId, value: left);
+        // Moved to at without walking there (docs/systems/boss-gimmicks.md 1-1, 7).
+        public static BattleEvent Blinked(int unitId, Hex at) => new BattleEvent(BattleEventKind.Blinked, unitId, at: at);
         public static BattleEvent HpChanged(int unitId, int hp) => new BattleEvent(BattleEventKind.HpChanged, unitId, value: hp);
         public static BattleEvent Buried(int corpseId, Hex at) => new BattleEvent(BattleEventKind.Buried, corpseId, at: at);
         public static BattleEvent Opened(Hex at) => new BattleEvent(BattleEventKind.Opened, at: at);
@@ -125,6 +129,8 @@ namespace VampireSpawn.Core
             BattleEventKind.Woke => "woke|" + UnitId,
             BattleEventKind.Roused => "roused|" + UnitId,
             BattleEventKind.Faced => "faced|" + UnitId + "|" + At,
+            BattleEventKind.BarBroken => "bar|" + UnitId + "|" + Value,
+            BattleEventKind.Blinked => "blinked|" + UnitId + "|" + At,
             BattleEventKind.PreyMarked => "prey|" + UnitId + "|" + OtherId,
             BattleEventKind.Buried => "buried|" + UnitId + "|" + At,
             BattleEventKind.MoonChanged => "moon|" + Value,

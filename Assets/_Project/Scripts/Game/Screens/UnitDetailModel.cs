@@ -106,7 +106,7 @@ namespace VampireSpawn.Game.Screens
             if (ally && lit) Add("lit", Ui.Candle);
             if (u.JustRisen) Add("risen", Ui.Spawn);
             if (u.Role == Role.Vampire && u.Asleep) Add("coffin", Ui.Candle, Rules.MoonWake);
-            if (u.Role == Role.Vampire && b.Stage.Boss.Gimmick == Gimmick.Shield) Add("shield", Ui.Steel);
+            if (u.Role == Role.Vampire && b.Gimmick != Gimmick.None) Add(b.Gimmick.ToString().ToLowerInvariant(), Ui.Steel);
             if (b.Signals(u)) Add("horn", Ui.Candle);
             if (!ally && u.Stance == Stance.Guard)
                 m.States.Add(new State { Id = "guard", Name = Loc.T("state.guard", u.Alert), Desc = GuardText(u), Color = Ui.Candle });
