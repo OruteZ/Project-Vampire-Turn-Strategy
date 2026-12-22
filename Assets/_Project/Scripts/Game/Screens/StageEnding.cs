@@ -395,10 +395,11 @@ namespace VampireSpawn.Game.Screens
             return (float)(v - Math.Floor(v));
         }
 
+        // The low corner on the left is as wide as the paper above the tear: any wider and scraps of paper are left burning under it.
         static float Tooth(int i)
         {
-            float x = -40f + 25f * i, a = (x - 95f) / 70f, b = (x - 520f) / 60f;
-            return 386f + (Rnd(i, 1) - 0.5f) * 46f + 62f * Mathf.Exp(-a * a) + 34f * Mathf.Exp(-b * b);
+            float x = -40f + 25f * i, a = (x - 70f) / 45f, b = (x - 520f) / 60f;
+            return 386f + (Rnd(i, 1) - 0.5f) * 46f + 50f * Mathf.Exp(-a * a) + 34f * Mathf.Exp(-b * b);
         }
 
         // Where the paper ends once a part b of the fire has passed; it starts on the candle's side.
