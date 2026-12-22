@@ -15,6 +15,7 @@ namespace StagePlay
             public Ending? End; public bool Won; public int Turns, Lost, Risen, Drained, Idle, FirstSpawn; public bool Bonus; public List<Cmd> Log;
             public List<double[]> Spread = new List<double[]>(); // per player turn, the sampled turn scores, sorted
             public double Left; // population alive at the end over all that was fielded, reinforcements too; 0 for a lost game
+            public int Again; // second actions taken (Cleave, Twice): zero means the bot never found a use for them
             public int Seen, Untouched, LitTurns, AllyTurns; // enemies met (spawns aside), those left at full health, ally turns begun on a lit hex, ally turns
         }
 
@@ -72,7 +73,7 @@ namespace StagePlay
             int idle = 0, firstSpawn = 0;
             var spread = new List<double[]>();
             var seen = new HashSet<int>();
-            int lit = 0, allyTurns = 0;
+            int lit = 0, allyTurns = 0, again = 0;
             while (b.Phase != Phase.Over && b.Turn <= Cap)
             {
                 if (b.Reinforcing)
@@ -88,10 +89,13 @@ namespace StagePlay
                 var scores = new double[samples];
                 foreach (var e in b.Enemies.Where(e => e.Role != Role.Spawn)) seen.Add(e.Id);
                 foreach (var a in b.Allies) { allyTurns++; if (b.Board.Lit(a.Pos)) lit++; }
+                // The same for every sample of the turn: no prop appears in play, and the turn's start is one position.
+                var ahead = Ahead(b);
+                var props = b.Board.Cells.Where(h => b.Board.At(h) == Terrain.Brazier || b.Board.At(h) >= Terrain.Boulder).ToList();
                 for (var i = 0; i < samples; i++)
                 {
                     var t = b.Fork();
-                    var plan = Plan(t, rng, i == 0);
+                    var plan = Plan(t, rng, i == 0, ahead, props);
                     if (Cmd.End.Do(t)) plan.Add(Cmd.End); // refused when the turn itself won or lost the battle
                     var sc = Score(t) + rng.NextDouble() * 0.01;
                     if (sc > bestScore) { bestScore = sc; best = plan; after = t; }
@@ -102,27 +106,32 @@ namespace StagePlay
                 var before = b.Units.Select(u => u.Id).ToList();
                 var turn = b.Turn;
                 log.AddRange(best);
+                again += best.Where(c => c.Op != "m" && c.Op != "end").GroupBy(c => c.Id).Sum(g => g.Count() - 1);
                 b = after;
                 // Idle: no one died over this ally turn and the enemy turn after it, and no ally attacked.
                 if (!best.Any(c => c.Op == "a") && before.All(id => b.Find(id) != null)) idle++;
                 if (firstSpawn == 0 && b.Stats.Risen > 0) firstSpawn = turn;
             }
             if (from == null) Verify(s, up, f, log, b);
-            return new Result { End = b.Ending, Won = b.Won == true, Turns = b.Turn, Lost = b.Stats.Lost, Risen = b.Stats.Risen, Drained = b.Stats.Drained, Bonus = b.Won == true && b.BonusMet, Idle = idle, FirstSpawn = firstSpawn, Log = log, Spread = spread,
+            return new Result { End = b.Ending, Won = b.Won == true, Turns = b.Turn, Lost = b.Stats.Lost, Risen = b.Stats.Risen, Drained = b.Stats.Drained, Bonus = b.Won == true && b.BonusMet, Again = again, Idle = idle, FirstSpawn = firstSpawn, Log = log, Spread = spread,
                 Left = b.Won == true ? b.Allies.Sum(PopOf) / (double)Math.Max(1, start) : 0,
                 Seen = seen.Count, Untouched = b.Enemies.Count(e => seen.Contains(e.Id) && e.Hp == e.MaxHp), LitTurns = lit, AllyTurns = allyTurns };
         }
 
+        // Where the party is headed (#165): random steps alone cross a one-screen stage, but not a road two or three screens long.
+        static Func<Hex, int> Ahead(Battle b)
+        {
+            var ward = b.Units.FirstOrDefault(u => u.Role == Role.Escort);
+            var awake = b.Enemies.Where(e => !e.Asleep).Select(e => e.Pos).ToList();
+            return b.Stage.Goal == Goal.Defense ? Walk(b, b.Stage.Spots) : ward != null ? Walk(b, new[] { ward.Pos }) : awake.Count > 0 ? Walk(b, awake) : null;
+        }
+
         // One random turn, applied to b as it is built so every order is legal.
-        static List<Cmd> Plan(Battle b, Random rng, bool plain)
+        static List<Cmd> Plan(Battle b, Random rng, bool plain, Func<Hex, int> ahead, List<Hex> props)
         {
             var plan = new List<Cmd>();
             void Do(Cmd c) { if (c.Do(b)) plan.Add(c); }
             var order = b.Units.Where(u => u.Side == Side.Ally).OrderBy(_ => rng.Next()).ToList();
-            // Where the party is headed (#165): random steps alone cross a one-screen stage, but not a road two or three screens long.
-            var ward = b.Units.FirstOrDefault(u => u.Role == Role.Escort);
-            var awake = b.Enemies.Where(e => !e.Asleep).Select(e => e.Pos).ToList();
-            var ahead = b.Stage.Goal == Goal.Defense ? Walk(b, b.Stage.Spots) : ward != null ? Walk(b, new[] { ward.Pos }) : awake.Count > 0 ? Walk(b, awake) : null;
             foreach (var u in order)
             {
                 if (b.Phase != Phase.Player || !b.Units.Contains(u)) break;
@@ -152,35 +161,38 @@ namespace StagePlay
                     else if (roll < 9 && ahead != null) to = reach.OrderBy(ahead).First();
                     if (to != u.Pos) Do(Cmd.To("m", u.Id, to));
                 }
-                if (b.Phase != Phase.Player || !b.Units.Contains(u) || u.Acted) continue;
-                var acts = new List<Cmd>();
-                foreach (var e in b.Enemies.Where(e => !e.Asleep && b.InRange(u, u.Pos, e.Pos) && (Persona != "nokill" || e.Role == Role.Vampire)).OrderBy(e => e.Hp).Take(3)) acts.Add(Cmd.On("a", u.Id, e.Id));
-                foreach (var c in b.Corpses.Where(c => b.CanBury(u, c))) { acts.Insert(0, Cmd.On("b", u.Id, c.Id)); }
-                foreach (var t in b.Units.Where(t => b.CanMend(u, t) && t.Hp < t.MaxHp).OrderBy(t => t.Hp).Take(2)) acts.Add(Cmd.On("h", u.Id, t.Id));
-                if (b.EatTarget is int eat && b.Find(eat) is Unit prey && prey != u && b.InRange(u, u.Pos, prey.Pos) && b.Damage(u, prey) >= prey.Hp && rng.Next(4) == 0)
-                    acts.Add(Cmd.On("x", u.Id, prey.Id));
-                if (u.Has(Ability.Trap))
+                // Twice at most: some upgrades give a second action after a kill or a burial (Battle.ActAgain).
+                for (var n = 0; n < 2 && b.Phase == Phase.Player && b.Units.Contains(u) && !u.Acted; n++)
                 {
-                    var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
-                    var spot = foe == null ? (Hex?)null : b.Board.Neighbors(u.Pos).Where(h => b.CanTrap(u, h)).OrderBy(h => Hex.Distance(h, foe.Pos)).Select(h => (Hex?)h).FirstOrDefault();
-                    if (spot.HasValue) acts.Add(Cmd.To("t", u.Id, spot.Value));
+                    var acts = new List<Cmd>();
+                    foreach (var e in b.Enemies.Where(e => !e.Asleep && b.InRange(u, u.Pos, e.Pos) && (Persona != "nokill" || e.Role == Role.Vampire)).OrderBy(e => e.Hp).Take(3)) acts.Add(Cmd.On("a", u.Id, e.Id));
+                    foreach (var c in b.Corpses.Where(c => b.CanBury(u, c))) { acts.Insert(0, Cmd.On("b", u.Id, c.Id)); }
+                    foreach (var t in b.Units.Where(t => b.CanMend(u, t) && t.Hp < t.MaxHp).OrderBy(t => t.Hp).Take(2)) acts.Add(Cmd.On("h", u.Id, t.Id));
+                    if (b.EatTarget is int eat && b.Find(eat) is Unit prey && prey != u && b.InRange(u, u.Pos, prey.Pos) && b.Damage(u, prey) >= prey.Hp && rng.Next(4) == 0)
+                        acts.Add(Cmd.On("x", u.Id, prey.Id));
+                    if (u.Has(Ability.Trap))
+                    {
+                        var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
+                        var spot = foe == null ? (Hex?)null : b.Board.Neighbors(u.Pos).Where(h => b.CanTrap(u, h)).OrderBy(h => Hex.Distance(h, foe.Pos)).Select(h => (Hex?)h).FirstOrDefault();
+                        if (spot.HasValue) acts.Add(Cmd.To("t", u.Id, spot.Value));
+                    }
+                    if (u.Has(Ability.Lamp))
+                    {
+                        // The spot next to the most allies.
+                        var best = b.Board.Neighbors(u.Pos).Where(h => b.CanLamp(u, h))
+                            .OrderByDescending(h => b.Allies.Count(a => Hex.Distance(a.Pos, h) <= Battle.LampRadius)).Select(h => (Hex?)h).FirstOrDefault();
+                        if (best.HasValue) acts.Add(Cmd.To("l", u.Id, best.Value));
+                    }
+                    if (u.Has(Ability.Mound))
+                    {
+                        var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
+                        var spot = foe == null ? (Hex?)null : b.Board.Neighbors(u.Pos).Where(h => b.CanMound(u, h)).OrderBy(h => Hex.Distance(h, foe.Pos)).Select(h => (Hex?)h).FirstOrDefault();
+                        if (spot.HasValue) acts.Add(Cmd.To("g", u.Id, spot.Value));
+                    }
+                    foreach (var h in props.Where(h => b.CanUse(u, h))) acts.Add(Cmd.To("u", u.Id, h));
+                    if (acts.Count == 0) break;
+                    Do(plain || rng.Next(10) < 6 ? acts[0] : acts[rng.Next(acts.Count)]);
                 }
-                if (u.Has(Ability.Lamp))
-                {
-                    // The spot next to the most allies.
-                    var best = b.Board.Neighbors(u.Pos).Where(h => b.CanLamp(u, h))
-                        .OrderByDescending(h => b.Allies.Count(a => Hex.Distance(a.Pos, h) <= Battle.LampRadius)).Select(h => (Hex?)h).FirstOrDefault();
-                    if (best.HasValue) acts.Add(Cmd.To("l", u.Id, best.Value));
-                }
-                if (u.Has(Ability.Mound))
-                {
-                    var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
-                    var spot = foe == null ? (Hex?)null : b.Board.Neighbors(u.Pos).Where(h => b.CanMound(u, h)).OrderBy(h => Hex.Distance(h, foe.Pos)).Select(h => (Hex?)h).FirstOrDefault();
-                    if (spot.HasValue) acts.Add(Cmd.To("g", u.Id, spot.Value));
-                }
-                foreach (var h in b.Board.Cells.Where(h => b.CanUse(u, h))) acts.Add(Cmd.To("u", u.Id, h));
-                if (acts.Count == 0) continue;
-                Do(plain || rng.Next(10) < 6 ? acts[0] : acts[rng.Next(acts.Count)]);
             }
             return plan;
         }
@@ -191,27 +203,26 @@ namespace StagePlay
             var board = b.Board;
             var dist = new int[board.Cols * board.Rows];
             Array.Fill(dist, Board.Far);
-            var q = new Queue<Hex>();
-            foreach (var h in from) { dist[board.Index(h)] = 0; q.Enqueue(h); }
+            var q = queue ??= new Queue<int>();
+            foreach (var h in from) { dist[board.Index(h)] = 0; q.Enqueue(board.Index(h)); }
             while (q.Count > 0)
             {
-                var h = q.Dequeue();
-                var d = dist[board.Index(h)];
-                foreach (var (dc, dr) in Hex.Around(h.Col))
+                var i = q.Dequeue();
+                foreach (var n in board.Near(i))
                 {
-                    var n = new Hex(h.Col + dc, h.Row + dr);
-                    if (!board.InBounds(n)) continue;
+                    if (n < 0) continue;
                     var t = board.At(n);
-                    if (t == Terrain.Rock || t == Terrain.Gap) continue;
-                    var nd = d + (t >= Terrain.Boulder ? 3 : 1);
-                    var i = board.Index(n);
-                    if (dist[i] <= nd) continue;
-                    dist[i] = nd;
+                    if (t == Terrain.Rock || t == Terrain.Gap || t == Terrain.Outside) continue;
+                    var nd = dist[i] + (t >= Terrain.Boulder ? 3 : 1);
+                    if (dist[n] <= nd) continue;
+                    dist[n] = nd;
                     q.Enqueue(n);
                 }
             }
             return h => dist[board.Index(h)] is var d && d != Board.Far ? d : 30;
         }
+
+        [ThreadStatic] static Queue<int> queue;
 
         static int PopOf(Unit u) => GameData.Current.Types.FirstOrDefault(t => t.Key == u.Type)?.Pop ?? 3;
 

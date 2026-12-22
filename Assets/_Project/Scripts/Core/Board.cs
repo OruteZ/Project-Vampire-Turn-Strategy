@@ -13,22 +13,35 @@ namespace VampireSpawn.Core
     public sealed class Board
     {
         public readonly int Cols, Rows;
-        readonly Terrain[,] terrain;
+        readonly Terrain[] terrain; // by Index
+        // Six indexes a hex in Hex.Around order, -1 off the rectangle. Never changes, so copies share it.
+        readonly int[] near;
 
         public Board(string[] map)
         {
             Rows = map.Length;
             Cols = map[0].Length;
-            terrain = new Terrain[Cols, Rows];
+            terrain = new Terrain[Cols * Rows];
+            near = new int[Cols * Rows * 6];
             for (var r = 0; r < Rows; r++)
                 for (var c = 0; c < Cols; c++)
-                    terrain[c, r] = Parse(map[r][c]);
+                {
+                    var at = Index(new Hex(c, r));
+                    terrain[at] = Parse(map[r][c]);
+                    for (var i = 0; i < 6; i++)
+                    {
+                        var (dc, dr) = Hex.Around(c)[i];
+                        var n = new Hex(c + dc, r + dr);
+                        near[at * 6 + i] = InRectangle(n) ? Index(n) : -1;
+                    }
+                }
         }
 
         internal Board(Board o)
         {
             Cols = o.Cols; Rows = o.Rows;
-            terrain = (Terrain[,])o.terrain.Clone();
+            terrain = (Terrain[])o.terrain.Clone();
+            near = o.near;
             foreach (var l in o.lamps) lamps[l.Key] = l.Value;
         }
 
@@ -51,14 +64,14 @@ namespace VampireSpawn.Core
         };
 
         // docs/systems/triggers.md 1-4: a door becomes plain ground when its trigger takes effect.
-        public void Open(Hex h) => terrain[h.Col, h.Row] = Terrain.Plain;
-        public void Kindle(Hex h) => terrain[h.Col, h.Row] = Terrain.Torch;
+        public void Open(Hex h) => terrain[Index(h)] = Terrain.Plain;
+        public void Kindle(Hex h) => terrain[Index(h)] = Terrain.Torch;
 
         // docs/content/units.md 3-2: a lamplighter's lamp lights hexes within its radius; a mound is a gap.
         readonly Dictionary<Hex, int> lamps = new Dictionary<Hex, int>();
         public IReadOnlyDictionary<Hex, int> Lamps => lamps;
         public void SetLamp(Hex h, int radius) => lamps[h] = radius;
-        public void Heap(Hex h) => terrain[h.Col, h.Row] = Terrain.Gap;
+        public void Heap(Hex h) => terrain[Index(h)] = Terrain.Gap;
 
         // Row by row; callers that break ties by order (nearest cell, first free deploy cell) rely on it.
         public IEnumerable<Hex> Cells
@@ -67,13 +80,13 @@ namespace VampireSpawn.Core
             {
                 for (var r = 0; r < Rows; r++)
                     for (var c = 0; c < Cols; c++)
-                        if (terrain[c, r] != Terrain.Outside) yield return new Hex(c, r);
+                        if (terrain[r * Cols + c] != Terrain.Outside) yield return new Hex(c, r);
             }
         }
 
         bool InRectangle(Hex h) => h.Col >= 0 && h.Col < Cols && h.Row >= 0 && h.Row < Rows;
         public bool InBounds(Hex h) => InRectangle(h) && At(h) != Terrain.Outside;
-        public Terrain At(Hex h) => terrain[h.Col, h.Row];
+        public Terrain At(Hex h) => terrain[Index(h)];
         public bool Walkable(Hex h) => InBounds(h) && At(h) != Terrain.Rock && At(h) != Terrain.Gap && At(h) < Terrain.Boulder;
 
         public List<Hex> Neighbors(Hex h)
@@ -88,11 +101,8 @@ namespace VampireSpawn.Core
         {
             if (!InBounds(h)) return false;
             if (At(h) == Terrain.Sun || At(h) == Terrain.Torch) return true;
-            foreach (var (dc, dr) in Hex.Around(h.Col))
-            {
-                var n = new Hex(h.Col + dc, h.Row + dr);
-                if (InRectangle(n) && At(n) == Terrain.Torch) return true;
-            }
+            foreach (var n in Near(Index(h)))
+                if (n >= 0 && terrain[n] == Terrain.Torch) return true;
             foreach (var l in lamps)
                 if (Hex.Distance(l.Key, h) <= l.Value) return true;
             return false;
@@ -149,11 +159,11 @@ namespace VampireSpawn.Core
         // An unreachable goal returns just the goal.
         public List<Hex> PathTo(Hex from, Hex to, Side side, Func<Hex, Occupant> occupant)
         {
-            var prev = new int[Cols * Rows];
+            var prev = Scratch(ref prevs, Cols * Rows);
             var dist = Flood(new[] { from }, int.MaxValue, side, occupant, false, null, prev, true, to);
             if (!InRectangle(to) || dist[Index(to)] == Far) return new List<Hex> { to };
             var path = new List<Hex>();
-            for (var k = Index(to); k != Index(from); k = prev[k]) path.Add(new Hex(k % Cols, k / Cols));
+            for (var k = Index(to); k != Index(from); k = prev[k]) path.Add(HexAt(k));
             path.Reverse();
             return path;
         }
@@ -171,6 +181,14 @@ namespace VampireSpawn.Core
 
         internal const int Far = int.MaxValue;
         internal int Index(Hex h) => h.Row * Cols + h.Col;
+        internal Hex HexAt(int i) => new Hex(i % Cols, i / Cols);
+        internal ReadOnlySpan<int> Near(int i) => new ReadOnlySpan<int>(near, i * 6, 6);
+        internal Terrain At(int i) => terrain[i];
+
+        // Working arrays kept between calls, one set a thread: the bot runs games side by side. Contents are left over from the last call.
+        [ThreadStatic] static int[] prevs, queue;
+        [ThreadStatic] static sbyte[] asked;
+        static T[] Scratch<T>(ref T[] a, int size) => a != null && a.Length >= size ? a : a = new T[size];
 
         // Costs are 1 or 2, so FIFO buckets by cost (Dial) keep the old BFS tie order when there is no rough ground.
         // Three buckets are enough, and a hex enters a bucket at most once.
@@ -179,9 +197,10 @@ namespace VampireSpawn.Core
             var size = Cols * Rows;
             var dist = new int[size];
             Array.Fill(dist, Far);
-            var closed = new sbyte[size]; // 0 not asked yet, 1 blocked, -1 free
-            var buckets = new int[size * 3];
-            var count = new int[3];
+            var closed = Scratch(ref asked, size); // 0 not asked yet, 1 blocked, -1 free
+            Array.Clear(closed, 0, size);
+            var buckets = Scratch(ref queue, size * 3);
+            Span<int> count = stackalloc int[3];
             foreach (var s in starts)
             {
                 var i = Index(s);
@@ -198,17 +217,13 @@ namespace VampireSpawn.Core
                 {
                     var i = buckets[b * size + q];
                     if (dist[i] != d) continue;
-                    var h = new Hex(i % Cols, i / Cols);
-                    order?.Add((h, d));
+                    order?.Add((HexAt(i), d));
                     if (i == goal) return dist;
-                    foreach (var (dc, dr) in Hex.Around(h.Col))
+                    foreach (var j in Near(i))
                     {
-                        var n = new Hex(h.Col + dc, h.Row + dr);
-                        if (!InRectangle(n)) continue;
-                        var j = Index(n);
-                        if (closed[j] == 0) closed[j] = (sbyte)(Blocked(n, side, occupant) ? 1 : -1);
-                        if (closed[j] == 1) continue;
-                        var nd = d + Cost(toStarts ? h : n);
+                        if (j < 0 || closed[j] == 1) continue;
+                        if (closed[j] == 0 && (closed[j] = (sbyte)(Blocked(HexAt(j), side, occupant) ? 1 : -1)) == 1) continue;
+                        var nd = d + (terrain[toStarts ? i : j] == Terrain.Rough ? 2 : 1);
                         // Most units move 1, so the first step is always allowed or rough ground would wall them in (hex-grid.md 1).
                         if (freeStep && d == 0 && nd > limit && limit > 0) nd = limit;
                         if (nd > limit || dist[j] <= nd) continue;

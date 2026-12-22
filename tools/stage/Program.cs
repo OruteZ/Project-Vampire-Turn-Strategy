@@ -99,6 +99,37 @@ namespace StagePlay
                         }
                         return 0;
                     }
+                case "lab":
+                    {
+                        // lab <stage,stage|all> <n> [seed]: n random formations a stage, each played four times with the same bot seed and only the upgrades different (docs/dev/stage-tools.md).
+                        // stage, build, arm, formation, upgrades, end, won, population left (0..1), lost, turns, drained, risen, gold, second actions
+                        // arms: none | clear: bought with the gold of every earlier stage's clear | bonus: its bonus gold too | half: each upgrade by a coin toss, gold aside (for telling upgrades apart).
+                        var n = int.Parse(a[2]);
+                        var seed = a.Length > 3 ? int.Parse(a[3]) : 1;
+                        var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "100");
+                        foreach (var s in Picked(a[1]))
+                        {
+                            var num = GameData.Current.Number(s);
+                            var before = GameData.Current.CampaignStages.Take(num - 1).ToList();
+                            int clear = before.Sum(x => x.Reward), bonus = clear + before.Sum(x => x.Bonus.Gold);
+                            var rng = new Random(seed * 1000 + num);
+                            var games = Enumerable.Range(0, n).SelectMany(i =>
+                            {
+                                var f = Build(s, rng).f;
+                                // All gold goes to the kinds fielded, in a random order: a player who raises the units they use.
+                                var shop = f.Select(p => p.Kind).Distinct().Where(k => GameData.Type(k).UnlockAt < num).SelectMany(GameData.Branches).OrderBy(_ => rng.Next()).ToList();
+                                string[] Buy(int gold) => shop.Where(u => { if (u.Cost > gold) return false; gold -= u.Cost; return true; }).Select(u => u.Id).ToArray();
+                                return new (int i, Placement[] f, string arm, string[] up, int gold)[] { (i, f, "none", new string[0], 0), (i, f, "clear", Buy(clear), clear), (i, f, "bonus", Buy(bonus), bonus), (i, f, "half", shop.Where(_ => rng.Next(2) == 0).Select(u => u.Id).ToArray(), 0) };
+                            }).ToList();
+                            var done = Each(games, g => Mc.Play(s, g.up, g.f, seed * 100000 + g.i, samples));
+                            for (var x = 0; x < games.Count; x++)
+                            {
+                                var (g, r) = (games[x], done[x]);
+                                Console.WriteLine($"{s.Id}\t{seed}-{g.i}\t{g.arm}\t{Team(g.f)}\t{string.Join(",", g.up)}\t{(r.End?.ToString() ?? "cap")}\t{(r.Won ? 1 : 0)}\t{r.Left:0.000}\t{r.Lost}\t{r.Turns}\t{r.Drained}\t{r.Risen}\t{g.gold}\t{r.Again}");
+                            }
+                        }
+                        return 0;
+                    }
                 case "mc":
                     {
                         // mc <stage|all> [formation] [upgrades] ; env SP_SEEDS (8), SP_SAMPLES (200), SP_SAVE (play-file prefix for the first win)
@@ -141,11 +172,11 @@ namespace StagePlay
 
         static string Team(Placement[] f) => string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count()));
 
-        // Runs every item over all cores (SP_CORES for fewer), results in the items' order.
+        // Runs every item over the cores, two left for the machine's other work (SP_CORES sets the number), results in the items' order.
         static TOut[] Each<TIn, TOut>(IReadOnlyList<TIn> items, Func<TIn, TOut> run)
         {
             var done = new TOut[items.Count];
-            var cores = int.TryParse(Environment.GetEnvironmentVariable("SP_CORES"), out var c) ? c : Environment.ProcessorCount;
+            var cores = int.TryParse(Environment.GetEnvironmentVariable("SP_CORES"), out var c) ? c : Math.Max(1, Environment.ProcessorCount - 2);
             // One by one, not in ranges: a long stage takes ten times a short one.
             Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, items.Count), EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = cores }, i => done[i] = run(items[i]));
             return done;

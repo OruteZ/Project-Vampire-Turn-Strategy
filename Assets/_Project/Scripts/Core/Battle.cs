@@ -252,9 +252,22 @@ namespace VampireSpawn.Core
             return CorpseAt(h) != null ? Occupant.Corpse : Occupant.Empty;
         }
 
+        // OccupantAt for one path search: asks a grid filled once instead of every unit for every hex. Good until the next call on this thread.
+        [ThreadStatic] static Occupant[] grid;
+        Func<Hex, Occupant> Occupants()
+        {
+            var size = Board.Cols * Board.Rows;
+            if (grid == null || grid.Length < size) grid = new Occupant[size];
+            else Array.Clear(grid, 0, size);
+            foreach (var c in corpses) grid[Board.Index(c.Pos)] = Occupant.Corpse;
+            foreach (var u in units) grid[Board.Index(u.Pos)] = u.Side == Side.Ally ? Occupant.Ally : Occupant.Enemy;
+            var (g, b) = (grid, Board);
+            return h => g[b.Index(h)];
+        }
+
         // docs/systems/turn.md 2: what is left of the move; rough ground's free first step is only the turn's first.
         public Dictionary<Hex, int> Reach(Unit u) =>
-            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, OccupantAt, u.MovedDist == 0).ToDictionary(r => r.hex, r => r.steps);
+            Board.Reachable(u.Pos, u.Mov - u.MovedDist, u.Side, Occupants(), u.MovedDist == 0).ToDictionary(r => r.hex, r => r.steps);
 
         public bool InDeploy(Hex h) => Reinforcing ? zone.Contains(h) && Board.InBounds(h) && Board.Walkable(h) : Board.InBounds(h) && Board.At(h) == Terrain.Deploy;
 
@@ -735,7 +748,7 @@ namespace VampireSpawn.Core
 
         List<Hex> Walk(Unit u, Hex to)
         {
-            var path = Board.PathTo(u.Pos, to, u.Side, OccupantAt);
+            var path = Board.PathTo(u.Pos, to, u.Side, Occupants());
             Emit(BattleEvent.Walk(u.Id, path, u.Pos));
             if (path.Count > 0) u.Pos = path[path.Count - 1];
             return path;

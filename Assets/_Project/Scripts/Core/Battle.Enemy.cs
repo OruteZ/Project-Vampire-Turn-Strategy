@@ -211,7 +211,12 @@ namespace VampireSpawn.Core
         }
 
         // docs/systems/ai.md 2: allies within range and in line of sight.
-        List<Unit> AlliesInReach(Unit e, Hex h) => Targets.Where(a => InRange(e, h, a.Pos)).ToList();
+        List<Unit> AlliesInReach(Unit e, Hex h)
+        {
+            var list = new List<Unit>();
+            foreach (var a in units) if (a.Side == Side.Ally && InRange(e, h, a.Pos)) list.Add(a);
+            return list;
+        }
 
         internal static bool CanAct(Unit e) => !e.Asleep && !e.JustWoke && !e.JustArrived;
 
@@ -246,7 +251,8 @@ namespace VampireSpawn.Core
         Hex Destination(Unit e)
         {
             if (e.Pinned || e.Stance == Stance.Hold) return e.Pos;
-            var reach = Board.Reachable(e.Pos, e.Mov, e.Side, OccupantAt);
+            var free = Occupants();
+            var reach = Board.Reachable(e.Pos, e.Mov, e.Side, free);
             // docs/systems/goals.md 4-1: on a defence stage an enemy first takes a defended hex it can reach.
             var spot = Stage.Goal != Goal.Defense ? null : reach.Where(r => Stage.Spots.Contains(r.hex) && UnitAt(r.hex) == null)
                 .OrderBy(r => r.steps).Select(r => (Hex?)r.hex).FirstOrDefault();
@@ -265,10 +271,10 @@ namespace VampireSpawn.Core
             var goals = new List<Hex>();
             foreach (var a in Targets)
                 foreach (var n in Board.Neighbors(a.Pos))
-                    if (!Board.Blocked(n, Side.Enemy, OccupantAt) && UnitAt(n) == null) goals.Add(n);
+                    if (!Board.Blocked(n, Side.Enemy, free) && free(n) == Occupant.Empty) goals.Add(n);
             if (Stage.Goal == Goal.Defense)
-                goals.AddRange(Stage.Spots.Where(h => !Board.Blocked(h, Side.Enemy, OccupantAt) && UnitAt(h) == null));
-            var field = Board.DistGrid(goals, Side.Enemy, OccupantAt);
+                goals.AddRange(Stage.Spots.Where(h => !Board.Blocked(h, Side.Enemy, free) && free(h) == Occupant.Empty));
+            var field = Board.DistGrid(goals, Side.Enemy, free);
             var bestDist = field[Board.Index(e.Pos)];
             var bestSteps = 0;
             foreach (var (h, steps) in reach)
