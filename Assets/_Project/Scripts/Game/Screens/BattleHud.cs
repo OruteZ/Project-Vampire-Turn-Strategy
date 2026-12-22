@@ -35,9 +35,9 @@ namespace VampireSpawn.Game.Screens
         public Hex? Ring;
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
-        public int? EatTarget;
-        // battle-hud.md 3-7 11: the ally the vampire would mark next enemy phase, and whether the moon is already full.
-        public int? Watched;
+        public IReadOnlyList<int> Marks = System.Array.Empty<int>();
+        // battle-hud.md 3-7 11: the allies the vampire would mark next enemy phase, and whether the moon is already full.
+        public IReadOnlyList<int> Watched = System.Array.Empty<int>();
         public bool WatchSure;
         public bool Deploying(Battle b) => b.Phase == Phase.Deploy && !EnemyPlaying;
     }
@@ -70,8 +70,7 @@ namespace VampireSpawn.Game.Screens
         readonly List<VisualElement> smoke = new List<VisualElement>();
         float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, shadeF = -1f, lastTick;
         // ui-style.md 8-9 1: the eye fades in when the watched ally changes; kept across rebuilds.
-        int? gazeId;
-        float gazeT0;
+        readonly Dictionary<int, float> gazeT0 = new Dictionary<int, float>();
         bool moonHot;
         BattleActions acts;
 
@@ -159,7 +158,7 @@ namespace VampireSpawn.Game.Screens
         {
             blink.Clear();
             heads.Clear();
-            if (st.Watched == null) gazeId = null;
+            foreach (var id in gazeT0.Keys.Where(id => !st.Watched.Contains(id)).ToList()) gazeT0.Remove(id);
             acts = a;
             infoOn = !st.EnemyPlaying;
             (lastPanels, panels) = (panels, lastPanels);
@@ -285,6 +284,8 @@ namespace VampireSpawn.Game.Screens
             lastTick = Time.unscaledTime;
             var label = E(root, "moon-label col");
             moonCount = L(label, "", "moon-count");
+            // docs/systems/full-moon.md 17.
+            if (b.Demand > 0) L(label, Loc.T("moon.demand", b.Demand), "moon-state", Ui.MoonBlood);
             if (moonHot && !mark.Target.HasValue && !mark.VampireLabel.IsEmpty) L(label, Loc.Text(mark.VampireLabel), "moon-state hot", Ui.MoonBlood);
             ShowMoonValue(full ? max : played);
         }
@@ -1004,8 +1005,8 @@ namespace VampireSpawn.Game.Screens
 
         static (string, Color) Warning(Battle b, Unit o)
         {
-            if (o.Side == Side.Ally && b.EatTarget == o.Id) return (Loc.T("hud.warn.target"), Ui.Blood);
-            if (o.Side == Side.Ally && b.Phase == Phase.Player && b.Watched() == o) return (Loc.T("hud.warn.gaze"), Ui.Blood);
+            if (o.Side == Side.Ally && b.Marks.Contains(o.Id)) return (Loc.T("hud.warn.target"), Ui.Blood);
+            if (o.Side == Side.Ally && b.Phase == Phase.Player && b.Watched().Contains(o)) return (Loc.T("hud.warn.gaze"), Ui.Blood);
             if (o.Side == Side.Ally && b.Board.Lit(o.Pos)) return (Loc.T("hud.warn.lit"), Ui.Candle);
             if (o.JustRisen) return (Loc.T("hud.warn.risen"), Ui.Spawn);
             if (o.Role == Role.Vampire && o.Asleep) return (Loc.T("hud.warn.coffin", Rules.MoonWake), Ui.Candle);
@@ -1136,6 +1137,7 @@ namespace VampireSpawn.Game.Screens
             };
             if (!st.Alt)
             {
+                if (u.Blowing) return L(parent, Loc.T("state.horn"), "head-stance", Ui.Candle);
                 if (u.Stance == Stance.Hold) return L(parent, Loc.T("state.hold"), "head-stance", tint);
                 var badge = E(parent, "head-stance");
                 BarIcon(badge, u.Stance == Stance.Guard ? "guard" : "charge", tint);
@@ -1228,8 +1230,8 @@ namespace VampireSpawn.Game.Screens
                 if (u.Role == Role.Ally) Icon(left, Kit.Icon.Atk, Ui.Steel);
                 y += 34f;
             }
-            if (st.EatTarget == u.Id) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
-            if (st.Watched == u.Id) { Gaze(rt, u.Id, st.WatchSure).style.bottom = y; y += 24f; }
+            if (st.Marks.Contains(u.Id)) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
+            if (st.Watched.Contains(u.Id)) { Gaze(rt, u.Id, st.WatchSure).style.bottom = y; y += 24f; }
             if (u.Pinned) { Icon(rt, Kit.Icon.Pinned, Ui.Steel, "icon head-target").style.bottom = y; y += 24f; }
             if (u.Branded) Icon(rt, Kit.Icon.Branded, Ui.Candle, "icon head-target").style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
@@ -1238,9 +1240,9 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 8-9 1: on the full-moon beat once the moon is full, dim one death short of it.
         VisualElement Gaze(VisualElement rt, int id, bool sure)
         {
-            if (gazeId != id) { gazeId = id; gazeT0 = Time.unscaledTime; }
+            if (!gazeT0.TryGetValue(id, out var t0)) gazeT0[id] = t0 = Time.unscaledTime;
             var eye = Icon(rt, Kit.Icon.Gaze, Ui.Blood, "icon head-target");
-            void Beat() { eye.style.opacity = Mathf.Clamp01((Time.unscaledTime - gazeT0) / 0.15f) * (sure ? 0.8f + (Fx.PulseK() - 1f) * 2f : 0.55f); }
+            void Beat() { eye.style.opacity = Mathf.Clamp01((Time.unscaledTime - t0) / 0.15f) * (sure ? 0.8f + (Fx.PulseK() - 1f) * 2f : 0.55f); }
             Beat();
             eye.schedule.Execute(Beat).Every(16);
             return eye;

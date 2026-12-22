@@ -208,13 +208,13 @@ namespace VampireSpawn.Tests
             var near = new Hex(3, 2);
             var b = Marked(P("pspear", near), P("lamp", 3, 3), P("pspear", 3, 6));
             Assert.IsTrue(b.Board.Lit(near));
-            Assert.AreEqual(b.UnitAt(new Hex(3, 6)).Id, b.Watched()?.Id, "one out of every light goes first, though farther");
+            Assert.AreEqual(b.UnitAt(new Hex(3, 6)).Id, b.Watched().Single().Id, "one out of every light goes first, though farther");
             b.EndTurn();
             Assert.AreEqual(b.UnitAt(new Hex(3, 6)).Id, b.EatTarget);
 
             var lit = Marked(P("pspear", near), P("lamp", 3, 3));
             Assert.IsTrue(lit.Allies.All(u => lit.Board.Lit(u.Pos)));
-            Assert.AreEqual(lit.UnitAt(near).Id, lit.Watched()?.Id, "all lit only by the lamplighter: it still marks");
+            Assert.AreEqual(lit.UnitAt(near).Id, lit.Watched().Single().Id, "all lit only by the lamplighter: it still marks");
             lit.EndTurn();
             Assert.AreEqual(lit.UnitAt(near).Id, lit.EatTarget);
         }

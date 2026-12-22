@@ -203,13 +203,13 @@ namespace VampireSpawn.Tests
             b.Start();
             b.EndTurn();
             Assert.IsTrue(b.Board.Lit(spear.Pos) && b.Board.Lit(sword.Pos));
-            Assert.IsNull(b.Watched(), "no gaze while everyone is lit");
+            Assert.IsEmpty(b.Watched(), "no gaze while everyone is lit");
             b.EndTurn();
             Assert.IsNull(b.EatTarget, "every ally in the light: no mark");
             Assert.Less(spear.Hp, spear.MaxHp, "it attacks as usual instead");
             Assert.IsTrue(b.Move(sword.Id, At(1, 5)).Ok);
             Assert.IsFalse(b.Board.Lit(sword.Pos));
-            Assert.AreEqual(sword.Id, b.Watched()?.Id);
+            Assert.AreEqual(sword.Id, b.Watched().Single().Id);
             b.EndTurn();
             Assert.AreEqual(sword.Id, b.EatTarget, "one steps out of the light and is marked");
         }
@@ -226,15 +226,15 @@ namespace VampireSpawn.Tests
                 w.EndTurn();
                 return w;
             }
-            Assert.IsNull(Woken(2).Watched(), "two deaths short of full: no gaze");
+            Assert.IsEmpty(Woken(2).Watched(), "two deaths short of full: no gaze");
             var b = Woken(0);
             var v = b.Vampire;
-            var (from, watched) = (v.Pos, b.Watched());
+            var (from, watched) = (v.Pos, b.Watched().Single());
             Assert.IsNotNull(watched);
             b.EndTurn();
             Assert.AreNotEqual(from, v.Pos, "it walked before marking");
             Assert.AreEqual(watched.Id, b.EatTarget);
-            Assert.IsNull(b.Watched(), "no gaze once someone is marked");
+            Assert.IsEmpty(b.Watched(), "no gaze once someone is marked");
         }
 
         // docs/systems/full-moon.md 2, 4

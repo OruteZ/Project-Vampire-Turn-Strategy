@@ -81,7 +81,8 @@ namespace VampireSpawn.Game
             foreach (var u in battle.Units) AddUnit(u);
             foreach (var c in battle.Corpses) AddCorpse(c.Id, c.Type, c.Pos);
             BearAll();
-            if (battle.EatTarget is int prey && units.TryGetValue(prey, out var marked)) marked.Brand(false);
+            foreach (var prey in battle.Marks)
+                if (units.TryGetValue(prey, out var marked)) marked.Brand(false);
             if (director == null)
             {
                 director = gameObject.AddComponent<BattleCamera>();
@@ -352,6 +353,9 @@ namespace VampireSpawn.Game
                     }
                     prey.Brand(speed > 0f);
                     break;
+                case BattleEventKind.Faced:
+                    if (units.TryGetValue(e.UnitId, out var shielded)) shielded.TurnTo(Ground(e.At), 0.3f);
+                    break;
                 case BattleEventKind.MoonChanged:
                     if (units.TryGetValue(riteBy, out var rite)) BattleFx.Rite(rite.transform.position);
                     break;
@@ -459,6 +463,7 @@ namespace VampireSpawn.Game
                 PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f, false),
                 PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f, false),
                 PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f, false),
+                PopupKind.Horn => (Loc.Text(e.Text), Screens.Ui.Candle, 48f, false),
                 _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f, false),
             };
             Popup.Spawn(e.UnitId, at.transform.position + Vector3.up * (at.Height + 0.6f), text, color, size, number, big, speed);
@@ -499,6 +504,7 @@ namespace VampireSpawn.Game
             var view = UnitView.Create(Art, look, layer, u.Id, Ground(at ?? u.Pos), yaw, u.Role != Role.Spawn, u.Asleep);
             view.Ring(u.Role == Role.Spawn ? Screens.Ui.Spawn : u.Side == Side.Ally ? Screens.Ui.Steel : Screens.Ui.Blood);
             view.SetHp(u.Hp, u.MaxHp);
+            if (u.Facing is Hex ahead) view.Face(Ground(ahead));
             view.Sounds = u.Role == Role.Spawn ? Art.sound?.spawn : look.sounds;
             if (u.Role == Role.Minion && u.Stance == Stance.Guard) view.FeignDeath();
             units[u.Id] = view;

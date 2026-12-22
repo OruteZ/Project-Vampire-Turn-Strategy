@@ -12,8 +12,11 @@ namespace VampireSpawn.Core
         public bool MoonNext()
         {
             var v = Vampire;
-            return v != null && !v.Asleep && (EatTarget.HasValue || Moon >= Rules.MoonMax);
+            return v != null && !v.Asleep && (marks.Count > 0 || Moon >= Rules.MoonMax);
         }
+
+        // docs/systems/full-moon.md 16: with a demand and every mark cut, the vampire acts as usual instead.
+        public bool MoonActs => marks.Count > 0 && (Stage.Demand == 0 || marks.Any(id => Find(id) != null));
 
         // docs/systems/waves.md 8-9: minions a burrow is due to send and has not placed yet; they pile up while it is blocked.
         readonly List<Placement> owed = new List<Placement>();
@@ -74,7 +77,8 @@ namespace VampireSpawn.Core
             foreach (var c in corpses.ToList()) Rise(c);
 
             var v = Vampire;
-            var full = v != null && EatTarget.HasValue;
+            var full = v != null && marks.Count > 0;
+            var fed = MoonActs;
             if (full) Say(new Message("log.fullMoon"), "k");
             if (v != null && v.Asleep && (Moon >= Rules.MoonWake || units.All(u => u == v || u.Side != Side.Enemy)))
             {
@@ -95,7 +99,7 @@ namespace VampireSpawn.Core
                 foreach (var e in units.Where(x => x.Role == kind && !risen.Contains(x)).ToList())
                 {
                     if (!units.Contains(e) || !CanAct(e)) continue;
-                    if (kind == Role.Vampire && full) continue;
+                    if (kind == Role.Vampire && fed) continue;
                     MeleeAct(e);
                     if (CheckEnd()) return;
                 }
@@ -108,6 +112,7 @@ namespace VampireSpawn.Core
                 if (CheckEnd()) return;
             }
 
+            TurnShield(Vampire);
             foreach (var u in units)
             {
                 if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Pinned = false; u.Branded = false; }
@@ -147,44 +152,63 @@ namespace VampireSpawn.Core
         // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit and warded ones last, none when all stand lit (a lamplighter's own light aside).
         bool MarkPrey(Unit e)
         {
-            if (e.Role != Role.Vampire || EatTarget.HasValue || Moon < Rules.MoonMax) return false;
-            var t = Prey(e.Pos);
-            if (t == null) return false;
-            EatTarget = t.Id;
-            Emit(BattleEvent.PreyMarked(t.Id, e.Id));
-            Say(new Message("log.moonTarget", e.Name, t.Name), "k");
-            return true;
+            if (e.Role != Role.Vampire || marks.Count > 0 || Moon < Rules.MoonMax) return false;
+            foreach (var t in Prey(e.Pos))
+            {
+                marks.Add(t.Id);
+                Emit(BattleEvent.PreyMarked(t.Id, e.Id));
+                Say(new Message("log.moonTarget", e.Name, t.Name), "k");
+            }
+            return marks.Count > 0;
         }
 
-        Unit Prey(Hex from) => Targets.All(u => Board.Lit(u.Pos, carried: false)) ? null : Targets.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
-            .ThenBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))).FirstOrDefault();
+        // One ally, or with a demand as many as fill it (docs/systems/full-moon.md 13).
+        List<Unit> Prey(Hex from)
+        {
+            var prey = new List<Unit>();
+            var all = Targets.Where(u => Stage.Demand == 0 || u.Role != Role.Escort).ToList();
+            if (all.All(u => Board.Lit(u.Pos, carried: false))) return prey;
+            var need = Demand;
+            foreach (var u in all.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
+                .ThenBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))))
+            {
+                prey.Add(u);
+                need -= Pop(u);
+                if (need <= 0) break;
+            }
+            return prey;
+        }
 
         // docs/ui/battle-hud.md 3-7 11: who the vampire would mark next enemy phase, on this board with it moving alone.
-        public Unit Watched()
+        public List<Unit> Watched()
         {
+            var none = new List<Unit>();
             var v = Vampire;
-            if (v == null || v.Asleep || EatTarget.HasValue || Moon < Rules.MoonMax - 1 || !Targets.Any()) return null;
+            if (v == null || v.Asleep || marks.Count > 0 || Moon < Rules.MoonMax - 1 || !Targets.Any()) return none;
             var at = WaitingForAlert(v) ? v.Pos : Destination(v);
-            if (at != v.Pos && TrapOnPath(v, at) != null) return null;
+            if (at != v.Pos && TrapOnPath(v, at) != null) return none;
             return Prey(at);
         }
 
         void FullMoonAct(Unit v)
         {
-            var t = Find(EatTarget.Value);
+            var bitten = marks.Select(Find).Where(t => t != null).ToList();
             Emit(BattleEvent.Banner(BannerKind.FullMoon, new Message("banner.fullMoon")));
-            if (t == null)
+            if (bitten.Count == 0)
             {
-                Say(new Message("log.drainFailed", v.Name), "h");
+                Say(new Message(Stage.Demand > 0 ? "log.demandCut" : "log.drainFailed", v.Name), "h");
                 Emit(BattleEvent.Popup(v.Id, PopupKind.DrainFailed, new Message("popup.drainFailed")));
             }
             else
             {
-                Say(new Message("log.drained", v.Name, t.Name), "k");
-                Emit(BattleEvent.Popup(t.Id, PopupKind.Drain, new Message("popup.drain")));
-                Emit(BattleEvent.Hit(t.Id, v.Id));
-                Stats.Drained++;
-                Kill(t, v, DeathCause.Drain);
+                foreach (var t in bitten)
+                {
+                    Say(new Message("log.drained", v.Name, t.Name), "k");
+                    Emit(BattleEvent.Popup(t.Id, PopupKind.Drain, new Message("popup.drain")));
+                    Emit(BattleEvent.Hit(t.Id, v.Id));
+                    Stats.Drained++;
+                    Kill(t, v, DeathCause.Drain);
+                }
                 if (v.Branded) Say(new Message("log.brandedFeed", v.Name), "h");
                 else
                 {
@@ -193,11 +217,15 @@ namespace VampireSpawn.Core
                     Emit(BattleEvent.HpChanged(v.Id, v.Hp));
                     Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
                 }
-                Spite(t, v);
-                if (t.Role == Role.Ally) RiseNow(t);
+                foreach (var t in bitten)
+                {
+                    Spite(t, v);
+                    if (t.Role == Role.Ally) RiseNow(t);
+                }
             }
             Moon = 0;
-            EatTarget = null;
+            moons++;
+            marks.Clear();
             Say(new Message("log.moonSet"), "sys");
         }
 
@@ -263,6 +291,38 @@ namespace VampireSpawn.Core
                 .TakeWhile(u => u != e).Any(u => u.Stance == Stance.Guard && u.Group == e.Group && CanAct(u) && DetectsAlly(u));
         }
 
+        IEnumerable<Unit> Unwoken(string group) => units.Where(u => u.Stance == Stance.Guard && u.Group == group);
+
+        // docs/systems/triggers.md 2-6: it still has a pack to wake, so it stands and sounds its horn instead of fighting.
+        public bool Signals(Unit e) => e.Horn != null && Unwoken(e.Horn).Any();
+
+        bool Sound(Unit e)
+        {
+            if (!Signals(e)) { e.Blowing = false; return false; }
+            e.Blowing = !e.Blowing;
+            Horn(e, e.Blowing ? "Up" : "Blown");
+            if (e.Blowing) return true;
+            var pack = Unwoken(e.Horn).ToList();
+            Wake(pack[0]);
+            foreach (var u in pack) u.JustWoke = true;
+            return true;
+        }
+
+        void Horn(Unit u, string what)
+        {
+            Emit(BattleEvent.Popup(u.Id, PopupKind.Horn, new Message("popup.horn" + what)));
+            Say(new Message("log.horn" + what, u.Name), "k");
+        }
+
+        // docs/systems/boss-gimmicks.md 2-3: at the end of the enemy phase the shield turns to the nearest ally.
+        void TurnShield(Unit v)
+        {
+            if (v == null || v.Asleep || Stage.Boss.Gimmick != Gimmick.Shield || !Targets.Any()) return;
+            var near = Targets.OrderBy(u => Hex.Distance(v.Pos, u.Pos)).First().Pos;
+            v.Facing = v.Pos.AllNeighbors().OrderByDescending(n => Hex.Dot(v.Pos, n, near)).First();
+            Emit(BattleEvent.Faced(v.Id, v.Facing.Value));
+        }
+
         void MeleeAct(Unit e)
         {
             if (!Targets.Any()) return;
@@ -272,6 +332,7 @@ namespace VampireSpawn.Core
                 if (!DetectsAlly(e)) { MarkPrey(e); return; }
                 Wake(e);
             }
+            if (Sound(e)) return;
             if (e.Pinned) Say(new Message("log.pinned", e.Name), "h");
             var to = Destination(e);
             if (to != e.Pos && (MoveEnemy(e, to) || !units.Contains(e))) return;

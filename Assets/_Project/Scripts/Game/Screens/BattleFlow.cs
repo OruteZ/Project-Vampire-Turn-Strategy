@@ -29,7 +29,7 @@ namespace VampireSpawn.Game.Screens
         int askSlot;
         readonly SlotPicker slots = new SlotPicker();
         static BattleFlow live;
-        int? eatBefore;
+        IReadOnlyList<int> eatBefore = System.Array.Empty<int>();
         Vector2Int fittedSize;
         Stage stage;
         PlayLog playLog;
@@ -407,7 +407,7 @@ namespace VampireSpawn.Game.Screens
             StepTutorial();
             var st = HudNow();
             hud.Build(hudRoot, Session, st, actions);
-            TurnVampire(st.Watched);
+            TurnVampire(st.Watched.Count > 0 ? st.Watched[0] : (int?)null);
             SyncHowto();
         }
 
@@ -420,7 +420,8 @@ namespace VampireSpawn.Game.Screens
             turnedTo = watched;
             var v = Session.Battle.Vampire;
             var prey = watched is int id ? View.ViewOf(id) : null;
-            if (v != null && prey != null) View.ViewOf(v.Id)?.TurnTo(prey.transform.position, 0.3f);
+            // A shielded boss looks where its shield is (docs/systems/boss-gimmicks.md 2-5).
+            if (v != null && prey != null && v.Facing == null) View.ViewOf(v.Id)?.TurnTo(prey.transform.position, 0.3f);
         }
 
         HudState HudNow()
@@ -439,8 +440,8 @@ namespace VampireSpawn.Game.Screens
                 Slots = slots, AskSlot = askSlot,
                 AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
                 FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
-                EatTarget = enemyPlaying ? eatBefore : b.EatTarget,
-                Watched = enemyPlaying || b.Phase != Phase.Player ? null : b.Watched()?.Id,
+                Marks = enemyPlaying ? eatBefore : b.Marks,
+                Watched = enemyPlaying || b.Phase != Phase.Player ? System.Array.Empty<int>() : b.Watched().Select(u => u.Id).ToArray(),
                 WatchSure = b.Moon >= Rules.MoonMax,
                 Upgrades = Upgrades,
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,
@@ -636,7 +637,7 @@ namespace VampireSpawn.Game.Screens
             if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); }
             else if (b.Phase == Phase.Player)
             {
-                eatBefore = b.EatTarget;
+                eatBefore = b.Marks.ToArray();
                 enemyPlaying = true;
                 playLog.EnemyBegins();
                 input.overlay.EndSelection(Session);

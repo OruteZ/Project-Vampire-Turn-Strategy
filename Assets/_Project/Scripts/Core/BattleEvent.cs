@@ -2,12 +2,12 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, MoonChanged, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused, Faced }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
     // Feed is the vampire's own heal after a drain, kept apart from a Mend heal so the view can tell them apart.
-    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed }
+    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed, Horn }
 
     public readonly struct BattleEvent
     {
@@ -41,6 +41,8 @@ namespace VampireSpawn.Core
         public static BattleEvent Woke(int unitId) => new BattleEvent(BattleEventKind.Woke, unitId);
         public static BattleEvent Roused(int unitId) => new BattleEvent(BattleEventKind.Roused, unitId);
         public static BattleEvent PreyMarked(int targetId, int vampireId) => new BattleEvent(BattleEventKind.PreyMarked, targetId, otherId: vampireId);
+        // at: the neighbour it turned toward (docs/systems/boss-gimmicks.md 2-3).
+        public static BattleEvent Faced(int unitId, Hex at) => new BattleEvent(BattleEventKind.Faced, unitId, at: at);
         public static BattleEvent HpChanged(int unitId, int hp) => new BattleEvent(BattleEventKind.HpChanged, unitId, value: hp);
         public static BattleEvent Buried(int corpseId, Hex at) => new BattleEvent(BattleEventKind.Buried, corpseId, at: at);
         public static BattleEvent Opened(Hex at) => new BattleEvent(BattleEventKind.Opened, at: at);
@@ -122,6 +124,7 @@ namespace VampireSpawn.Core
             BattleEventKind.Rose => "rose|" + UnitId + "|" + OtherId + "|" + At,
             BattleEventKind.Woke => "woke|" + UnitId,
             BattleEventKind.Roused => "roused|" + UnitId,
+            BattleEventKind.Faced => "faced|" + UnitId + "|" + At,
             BattleEventKind.PreyMarked => "prey|" + UnitId + "|" + OtherId,
             BattleEventKind.Buried => "buried|" + UnitId + "|" + At,
             BattleEventKind.MoonChanged => "moon|" + Value,

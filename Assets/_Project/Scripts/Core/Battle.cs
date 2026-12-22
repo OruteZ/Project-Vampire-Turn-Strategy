@@ -45,6 +45,11 @@ namespace VampireSpawn.Core
         public bool Pinned { get; internal set; }
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
+        // The guard group its horn wakes, and whether the horn is up (docs/systems/triggers.md 2-6).
+        public string Horn { get; internal set; }
+        public bool Blowing { get; internal set; }
+        // The neighbour a shielded boss looks at (docs/systems/boss-gimmicks.md 2); null = no shield up.
+        public Hex? Facing { get; internal set; }
         public Stance Stance { get; internal set; }
         public int Alert { get; internal set; }
         public string Group { get; internal set; }
@@ -107,7 +112,14 @@ namespace VampireSpawn.Core
         public int Turn { get; private set; } = 1;
         int moon;
         public int Moon { get => moon; private set => moon = value; }
-        public int? EatTarget { get; private set; }
+        // Allies marked for the coming full moon, in the order they are bitten (docs/systems/full-moon.md 13); fallen ones stay listed.
+        readonly List<int> marks = new List<int>();
+        public IReadOnlyList<int> Marks => marks;
+        // The first mark still standing, else the first one.
+        public int? EatTarget => marks.Count == 0 ? (int?)null : marks.Where(id => Find(id) != null).DefaultIfEmpty(marks[0]).First();
+        int moons;
+        // docs/systems/full-moon.md 12: the population the next full moon takes; 0 = the stage has no demand.
+        public int Demand => Stage.Demand == 0 ? 0 : Stage.Demand + moons;
         public bool? Won { get; private set; }
         public Ending? Ending { get; private set; }
         public IReadOnlyList<Placement> StartFormation { get; private set; } = Array.Empty<Placement>();
@@ -181,6 +193,7 @@ namespace VampireSpawn.Core
             u.Stance = p.Stance;
             u.Alert = p.Alert;
             u.Group = p.Group;
+            if (p.Horn != null) { u.Horn = p.Horn; u.Name = new Message("hornblower.name"); u.Mov = 1; }
             return u;
         }
 
@@ -765,6 +778,7 @@ namespace VampireSpawn.Core
         // tags null: the number alone.
         int Damage(Unit att, Unit def, List<Message> tags)
         {
+            if (Fends(def, att.Pos)) { tags?.Add(new Message("tag.front")); return 1; }
             var d = att.Atk;
             if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags?.Add(new Message("tag.bane")); }
             if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags?.Add(new Message("tag.kin")); }
@@ -780,6 +794,10 @@ namespace VampireSpawn.Core
             if (tags != null && Pins(att, def)) tags.Add(new Message("tag.pin"));
             return dealt;
         }
+
+        // docs/systems/boss-gimmicks.md 2: a blow from the front of a shielded boss does 1.
+        public static bool Fends(Unit def, Hex from) => def.Facing is Hex f && Hex.Ahead(def.Pos, f, from);
+        public static IEnumerable<Hex> Front(Unit u) => u.Pos.AllNeighbors().Where(n => Fends(u, n));
 
         public const int ShieldWallCut = 1, BigShieldCut = 2;
 
@@ -840,6 +858,9 @@ namespace VampireSpawn.Core
             if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d));
             Emit(BattleEvent.HpChanged(u.Id, u.Hp));
             Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
+            if (!u.Blowing) return;
+            u.Blowing = false;
+            if (u.Hp > 0) Horn(u, "Cut");
         }
 
         // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2). True when def died.
@@ -957,13 +978,13 @@ namespace VampireSpawn.Core
             var won = Won.HasValue ? B(Won.Value).ToString() : "-";
             var lines = new List<string>
             {
-                $"t={Turn} ph={Phase.ToString().ToLowerInvariant()} moon={Moon} eat={(EatTarget.HasValue ? EatTarget.Value.ToString() : "-")} won={won} st={Stats.Lost},{Stats.Executed},{Stats.Risen},{Stats.Drained}",
+                $"t={Turn} ph={Phase.ToString().ToLowerInvariant()} moon={Moon} eat={(marks.Count > 0 ? string.Join("+", marks) : "-")}{(Stage.Demand > 0 ? " dm=" + Demand : "")} won={won} st={Stats.Lost},{Stats.Executed},{Stats.Risen},{Stats.Drained}",
             };
             foreach (var u in units)
             {
                 var flags = u.Side == Side.Ally
                     ? $"m{B(u.Moved)}a{B(u.Acted)}d{u.MovedDist}c{B(u.ActedAgain)}"
-                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}";
+                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}";
                 var side = u.Side == Side.Ally ? "ally" : "enemy";
                 var abil = string.Join("+", u.abil.Select(a => a.ToString().ToLowerInvariant()));
                 lines.Add($"U {u.Id}:{side}:{u.Kind}:{text(u.Name)}:{text(u.Glyph)}:{text(u.Origin)}:{u.Pos}:{u.Hp}/{u.MaxHp}:{u.Atk},{u.Def},{u.Mov},{u.Rng},{u.Bane},{u.Heal}:{abil}:{flags}");

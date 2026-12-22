@@ -30,9 +30,10 @@ namespace VampireSpawn.Core
         {
             quiet = true;
             Stage = o.Stage; Kinds = o.Kinds; Board = new Board(o.Board) { Bearers = Bearers }; upgrades = o.upgrades; savedFormation = o.savedFormation; StartFormation = o.StartFormation;
-            Phase = o.Phase; Turn = o.Turn; moon = o.moon; EatTarget = o.EatTarget; Won = o.Won; Ending = o.Ending; MinionsKilled = o.MinionsKilled; nextId = o.nextId;
+            Phase = o.Phase; Turn = o.Turn; moon = o.moon; moons = o.moons; Won = o.Won; Ending = o.Ending; MinionsKilled = o.MinionsKilled; nextId = o.nextId;
             PopCap = o.PopCap; SilverCap = o.SilverCap; Reinforcing = o.Reinforcing;
             Stats = new BattleStats { Lost = o.Stats.Lost, Executed = o.Stats.Executed, Risen = o.Stats.Risen, Drained = o.Stats.Drained };
+            marks.AddRange(o.marks);
             units.Capacity = o.units.Count + 4;
             foreach (var u in o.units) units.Add(u.Copy());
             corpses.AddRange(o.corpses);

@@ -132,6 +132,7 @@ namespace VampireSpawn.Core
             var roster = Roster(s, 0);
             var vampires = s.Enemies.Count(e => e.Kind == EnemyType.Vampire);
             if (vampires > 1 || (s.Goal == Goal.Boss && vampires != 1)) p.Add(at + ": 뱀파이어는 보스 처치 장에 하나, 다른 목표의 장엔 없거나 하나");
+            if (s.Demand < 0 || (s.Demand > 0 && vampires == 0)) p.Add($"{at}: 요구량 {s.Demand} 은(는) 0 이상, 뱀파이어가 있는 장만");
             var taken = new HashSet<(int, int)>();
             foreach (var e in s.Enemies)
             {
@@ -147,6 +148,7 @@ namespace VampireSpawn.Core
                 if (e.Every > 0 && s.Goal == Goal.Defense) p.Add($"{at}: 방어전에는 굴을 두지 않는다 ({e.Kind} {e.Col},{e.Row})");
                 if (e.Stance == Stance.Guard && e.Alert < 1) p.Add($"{at}: 경계 {e.Kind} {e.Col},{e.Row} 의 깨는 거리는 1 이상");
                 if (e.Group != null && e.Stance != Stance.Guard) p.Add($"{at}: 묶음 {e.Group} 의 {e.Kind} {e.Col},{e.Row} 은(는) 경계가 아니다");
+                if (e.Horn != null && (e.Kind == EnemyType.Vampire || e.Horn == e.Group || s.Enemies.All(x => x.Group != e.Horn))) p.Add($"{at}: 나팔수 {e.Kind} {e.Col},{e.Row} 의 깨울 묶음 {e.Horn} 은(는) 이 장에 있는 다른 묶음이어야 한다");
             }
             foreach (var a in s.Sample)
             {
