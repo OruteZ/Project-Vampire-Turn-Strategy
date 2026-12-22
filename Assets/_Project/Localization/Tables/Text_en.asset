@@ -603,8 +603,8 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 5832187899953
     m_Localized: A straight village road runs to the mill. Skeletons hold each broken
-      fence, and the first vampire will not leave its coffin at the far end. Reach
-      the brazier halfway and reinforcements join you.
+      fence, and the first vampire leaves its coffin at the far end when the moon
+      is full. Reach the brazier halfway and reinforcements join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -669,10 +669,11 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094213
-    m_Localized: The pass bends twice, and the vampire will not leave its lair at
-      the far end. Reach the brazier at the crest and the villagers behind you join
-      in. Linger, and skeletons climb up at your back. An archer standing on a tower
-      shoots one hex farther.
+    m_Localized: The pass bends twice, and the vampire waits at its neck. Each time
+      a health bar empties it falls back, to the slope and then to its lair. Reach
+      the brazier at the crest and the villagers behind you join in. Linger, and
+      skeletons climb up at your back. An archer standing on a tower shoots one hex
+      farther.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -715,10 +716,11 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832192094221
-    m_Localized: Bring the guide to a drain at the end of the alley. The near drain
-      lies before the vampire's lair; the north drain is the long way round behind
-      the wall. Reach the brazier in the east room and villagers join you. Only your
-      people can break a fence.
+    m_Localized: Bring the guide to a drain at the end of the alley. The vampire
+      sleeps behind you in the far east room and gives chase when the moon is full.
+      A pack holds the near southwest drain; the north drain is the long way round
+      behind the wall. Reach the brazier in the east room and villagers join you.
+      Only your people can break a fence.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -740,8 +742,9 @@ MonoBehaviour:
   - m_Id: 5832192094225
     m_Localized: The manor yard sits in the middle of the road, open on every side.
       Get there before the dead do and hold it for sixteen nights. They come from
-      both ends of the road. Reach the chapel beside the way and the villagers hiding
-      there come out. Hit an oil keg and everyone around it is hurt, allies too.
+      both ends of the road, and a vampire sleeps in a coffin in the west yard. Reach
+      the chapel beside the way and the villagers hiding there come out. Hit an oil
+      keg and everyone around it is hurt, allies too.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1903,9 +1906,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144705
-    m_Localized: Hold the gate threshold in the middle of the moat bridge for sixteen
-      nights. The dead come from both ends of the bridge. Reach the spot beside the
-      way and those hiding there come out.
+    m_Localized: The battering ram must cross the moat bridge and reach the castle
+      gate. It moves one hex on its own each turn and stops when the way is blocked.
+      Once you pass the statue gate, the dead come from behind as well. Reach the
+      side paths and those hiding there come out, but archers on pedestals watch
+      the way.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144706
@@ -1913,7 +1918,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144707
-    m_Localized: the gate threshold
+    m_Localized: the castle gate
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144708
@@ -1986,9 +1991,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144724
-    m_Localized: Hold the altar in the middle of the chapel for sixteen nights. The
-      dead come from both ends of the hall. Reach the spot beside the way and those
-      hiding there come out.
+    m_Localized: Hold the altar in the middle of the chapel for fourteen nights.
+      The dead come from both ends of the hall. Reach the spot beside the way and
+      those hiding there come out.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144725
@@ -2026,9 +2031,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144733
-    m_Localized: The bell tower stair turns as it climbs. A pack holds every landing,
-      and the vampire waits at the top. Reach the brazier halfway and reinforcements
-      join you.
+    m_Localized: The bell tower stair turns as it climbs. The vampire waits on the
+      first landing and falls back a floor each time a health bar empties. A pack
+      holds every landing. Reach the brazier halfway and reinforcements join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144734
@@ -2062,9 +2067,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144741
-    m_Localized: Hold the landing for eighteen nights. The stair bends twice and
-      the dead come from both ends. Reach the spot beside the way and those hiding
-      there come out.
+    m_Localized: Hold the landing for fifteen nights. If an enemy sets foot on it,
+      you lose. The stair bends twice and the dead come from both ends. Rough steps
+      cost double movement. Reach the spot beside the way and those hiding there
+      come out.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144742
@@ -2084,8 +2090,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144746
-    m_Localized: The last road to the throne bends once. The count will not leave
-      his throne. Reach the brazier halfway and reinforcements join you.
+    m_Localized: The last road to the throne bends once. The count waits in the guard
+      hall and falls back each time a health bar empties, to the gallery and then
+      to the throne. Reach the brazier halfway and reinforcements join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144747
@@ -4427,6 +4434,48 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 16733415222865953
     m_Localized: '{0} lies beside the gravedigger and will rise next enemy turn.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934581219328
+    m_Localized: Advancing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939584
+    m_Localized: Moves one hex toward its destination when you end your turn. Stops
+      while a unit or corpse is in the hex ahead. Cannot be selected or moved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939585
+    m_Localized: "{0} hexes to go \xB7 moves one when you end the turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939586
+    m_Localized: Blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939587
+    m_Localized: On a Pedestal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939588
+    m_Localized: Does not move. Only attacks with range 2 or more can reach it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939589
+    m_Localized: "On a pedestal \xB7 needs range 2 or more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939590
+    m_Localized: Reeling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939591
+    m_Localized: Just lost a health bar. Takes only 1 damage per hit until this enemy
+      turn ends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939592
+    m_Localized: the battering ram
     m_Metadata:
       m_Items: []
   references:

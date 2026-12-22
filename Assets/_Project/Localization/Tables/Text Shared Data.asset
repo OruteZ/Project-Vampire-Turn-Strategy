@@ -3843,6 +3843,46 @@ MonoBehaviour:
     m_Key: log.deathbed
     m_Metadata:
       m_Items: []
+  - m_Id: 16756934581219328
+    m_Key: state.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939584
+    m_Key: state.auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939585
+    m_Key: hud.warn.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939586
+    m_Key: hud.warn.autoBlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939587
+    m_Key: state.perched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939588
+    m_Key: state.perched.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939589
+    m_Key: aim.perched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939590
+    m_Key: state.reeling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939591
+    m_Key: state.reeling.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16756934639939592
+    m_Key: stage.s11.escort
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

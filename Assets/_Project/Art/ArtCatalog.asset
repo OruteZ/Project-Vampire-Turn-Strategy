@@ -87,6 +87,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: db630d667aa7cc04a994c33f339d6403, type: 2}
   - {fileID: 11400000, guid: c7a41ea716806f74d8b06f4ed8ff7038, type: 2}
   - {fileID: 11400000, guid: b08ac768cd520c8419d6d736dc0a4ecf, type: 2}
+  - {fileID: 11400000, guid: c5956025a302715469ed96b22623a852, type: 2}
   minionLooks:
   - {fileID: 11400000, guid: bda20e5804f236b4487296b250518250, type: 2}
   - {fileID: 11400000, guid: 01e4528811aa25c4b907fb3cb7746203, type: 2}
