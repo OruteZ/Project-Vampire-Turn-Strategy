@@ -86,7 +86,6 @@ namespace VampireSpawn.Game.Screens
             {
                 Knock(BloodAt, 0.25f, new Vector2(5f, -4f), 5f);
                 At(BurnAt, () => Sound.Play(x => x.reportBurn));
-                At(BloodAt, () => Sound.Play(x => x.reportBlood));
                 Track(BloodAt, 1.7f, _ => { });
             }
 
