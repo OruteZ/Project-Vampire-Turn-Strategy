@@ -19,6 +19,9 @@ namespace VampireSpawn.Tests
             return root;
         }
 
+        static Stage Field(params Placement[] enemies) => new Stage("demo", new[] { "pspear", "parcher" }, 99, 0, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0),
+            Enumerable.Repeat(".........", 11).ToArray(), enemies.Append(new Placement(EnemyType.Vampire, 4, 0)).ToArray(), new Placement[0]);
+
         [Test]
         public void TheMoonAndCountTurnRedImmediatelyOnReachingTheMaximum()
         {
@@ -91,7 +94,8 @@ namespace VampireSpawn.Tests
         [Test]
         public void EnemyStancesAreReadableBeforeHoverAndChangeWhenThePackWakes()
         {
-            var b = new Battle(GameData.Stages.Single(s => s.Id == "s1"), null, new[] { new Placement("parcher", 2, 10) });
+            var b = new Battle(Field(new Placement("skeleton", 2, 9, stance: Stance.Guard, group: "fence"), new Placement("skeleton", 6, 9, stance: Stance.Guard, group: "fence"),
+                new Placement("skeleton", 4, 2, stance: Stance.Guard, group: "lair"), new Placement("skeleton", 8, 4)), null, new[] { new Placement("parcher", 2, 10) });
             var state = new HudState();
             var deploy = Render(b, state);
             Assert.AreEqual(b.Enemies.Count(), deploy.Query(className: "head-stance").ToList().Count);
@@ -137,9 +141,9 @@ namespace VampireSpawn.Tests
         [Test]
         public void AltUsesOneRowForBothValuesAboveAdjacentArchers()
         {
-            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            var b = new Battle(Field(new Placement("skeletonArcher", 4, 4, stance: Stance.Hold), new Placement("skeletonArcher", 4, 5, stance: Stance.Hold)), null, new[] { new Placement("pspear", 4, 10) });
             b.Start();
-            var archer = b.UnitAt(new Hex(12, 8));
+            var archer = b.UnitAt(new Hex(4, 5));
             var hud = Render(b, new HudState { Hover = archer, Alt = true });
             var head = hud.Q(className: "head-hp").parent;
             var move = head.Q(className: "head-mov");

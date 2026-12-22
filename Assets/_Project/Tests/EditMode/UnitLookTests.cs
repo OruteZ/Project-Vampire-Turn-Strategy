@@ -15,7 +15,8 @@ namespace VampireSpawn.Tests
 
         static IEnumerable<UnitLook> All => Art.allyLooks.Concat(Art.minionLooks).Append(Art.vampireLook);
 
-        static IEnumerable<string> Looks() => All.Select(l => l.name);
+        // The battering ram has no bones to pose.
+        static IEnumerable<string> Looks() => All.Where(l => l.key != "ram").Select(l => l.name);
 
         static UnitLook Look(string name) => All.First(l => l.name == name);
 

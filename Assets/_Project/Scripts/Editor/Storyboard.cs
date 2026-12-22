@@ -191,7 +191,7 @@ namespace VampireSpawn.Editor
         const string Wake = Killed + "; end; a 4 9; m 5 3,2; a 5 9; m 6 1,3; a 6 9; end; m 6 2,5; a 4 10; m 5 5,3; m 7 4,4; end; m 4 1,3; a 4 10; m 7 3,3; a 7 11; a 5 11; m 8 3,5",
             Prey = Wake + "; end; m 5 4,4; end";
         // The lookahead bot's s1 game (tools/stage sp mc s1, 8 seeds, 200 samples) up to the camp reinforcement opening on turn 8.
-        const string Camp = "go; m 11 4,14; a 11 9; m 15 5,14; a 15 9; m 16 2,15; a 16 8; m 12 4,16; m 14 3,14; a 14 8; end; m 12 5,15; m 15 6,13; a 15 10; m 13 5,14; a 13 10; m 11 4,13; a 11 10; m 16 3,13; m 14 5,13; end; m 13 5,12; m 11 4,11; a 11 7; m 16 4,12; a 16 7; m 12 4,14; m 15 4,13; m 14 3,12; end; m 16 6,12; m 11 5,9; a 11 6; m 14 4,11; a 14 6; m 12 4,12; m 13 3,12; m 15 2,13; end; m 15 4,13; m 14 3,10; x 14 11; end; m 12 5,10; a 12 6; m 15 4,11; m 14 3,8; m 13 4,13; m 16 4,12; end; m 13 2,13; m 16 4,10; m 15 6,10; m 12 6,9; m 14 4,7; a 14 5; end";
+        const string Camp = "go; m 10 4,14; a 10 8; m 14 6,14; a 14 9; m 13 2,14; m 15 3,15; a 15 8; m 11 3,14; m 12 5,14; a 12 9; end; m 13 3,12; a 13 9; m 14 5,12; m 10 4,12; m 11 2,13; m 15 4,14; m 12 4,13; end; m 10 5,10; a 10 7; m 11 4,12; m 13 4,11; a 13 7; m 15 3,12; end; m 10 5,8; m 13 5,9; a 13 7; m 11 4,10; m 14 4,11; m 15 4,12; end; m 10 4,7; a 10 5; m 15 5,10; m 14 3,9; m 12 6,14; m 13 4,8; a 13 5; m 11 5,8; end; p pspear 3,5";
 
         static readonly Storyboard[] all =
         {
@@ -208,9 +208,9 @@ namespace VampireSpawn.Editor
                 Go(0.1f, 0.7f, Target.Ui("Roster pspear")), Left(0.9f),
                 Go(1.4f, 0.5f, Cell(4, 5)), Left(2.0f),
                 Go(2.5f, 0.6f, Target.Ui("Roster parcher")), Left(3.2f),
-                Go(3.7f, 0.5f, Cell(4, 7)), Left(4.3f),
+                Go(3.7f, 0.5f, Cell(5, 6)), Left(4.3f),
                 Beat.Hold(5.0f, "Space", 0.6f),
-            }, new[] { "Place pspear 4 5", "Place parcher 4 7", "Start" }),
+            }, new[] { "Place pspear 4 5", "Place parcher 5 6", "Start" }),
             // The swap is (4,5) with the archer at (5,5): nothing stands next to (3,6) in the example line-up.
             new Storyboard("move", Intro, "go", 7f, Target.Screen(0.6f, 0.35f), new[]
             {

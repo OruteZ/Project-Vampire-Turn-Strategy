@@ -167,7 +167,9 @@ namespace VampireSpawn.Tests
                     {
                         var water = go.transform.Find("Dressing/Water");
                         Assert.IsNotNull(water);
-                        Assert.Less(at.y, water.position.y, "Riverbed above water " + h);
+                        // A pedestal rises out of the water (docs/systems/triggers.md 2).
+                        if (stage.Enemies.Any(e => e.Col == h.Col && e.Row == h.Row)) Assert.Greater(at.y, water.position.y, "Pedestal under water " + h);
+                        else Assert.Less(at.y, water.position.y, "Riverbed above water " + h);
                         continue;
                     }
                     var prop = props.FirstOrDefault(p => Vector3.ProjectOnPlane(p.position - at, Vector3.up).magnitude < 0.5f * art.hexSize);

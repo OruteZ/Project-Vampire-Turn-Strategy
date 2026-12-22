@@ -38,7 +38,8 @@ namespace VampireSpawn.Tests
                 b.EndTurn();
                 Assert.AreEqual(new Hex(4, 4 + left), b.Escort.Pos);
             }
-            Assert.AreEqual((Ending.Arrived, 3), (b.Ending, b.Turn), "it arrives before the third enemy phase");
+            Assert.AreEqual(Ending.Arrived, b.Ending);
+            Assert.AreEqual(3, b.Turn, "it arrives before the third enemy phase");
         }
 
         [Test]
