@@ -122,6 +122,7 @@ namespace VampireSpawn.Core
         public static string Reach(int id)
         {
             var u = B.Find(id);
+            if (u == null) return "no unit " + id;
             return string.Join(" ", B.Reach(u).Where(k => B.OccupantAt(k.Key) == Occupant.Empty || k.Key == u.Pos).OrderBy(k => k.Key.Row).ThenBy(k => k.Key.Col).Select(k => k.Key + ":" + k.Value));
         }
 

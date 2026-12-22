@@ -1,4 +1,0 @@
-s8|sword@4,20 sword@6,20 archer@5,21 archer@4,21 scout@5,20 pspear@3,20|sword_atk,archer_atk,sword_def,archer_bane
-go; m 18 4,19; a 18 1; m 15 4,18; m 16 6,18; m 19 5,18; m 20 4,20; end
-a 16 2
-m 15 4,17; a 15 13; m 19 6,16; m 17 5,20; m 18 5,18; m 20 4,18; end
