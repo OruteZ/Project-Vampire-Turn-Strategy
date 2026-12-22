@@ -5,7 +5,7 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // docs/systems/turn.md 2 (#163).
-    public class SplitMoveTests
+    public class SplitMoveTests : RuleTest
     {
         static Battle Start(string[] map, params Placement[] allies)
         {

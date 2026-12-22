@@ -5,9 +5,9 @@ using VampireSpawn.Game;
 
 namespace VampireSpawn.Tests
 {
-    public class BattleRulesTests
+    public class BattleRulesTests : RuleTest
     {
-        static Battle Demo() => new Battle(GameData.Stages.First(s => s.Id == "demo"));
+        static Battle Demo(params string[] upgrades) => new Battle(GameData.Stages.First(s => s.Id == "demo"), upgrades);
 
         [Test]
         public void CommandOutsideItsPhaseIsRejectedAndChangesNothing()
@@ -26,7 +26,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void DamageIsAtLeastOne()
         {
-            var b = new Battle(GameData.Stages.First(s => s.Id == "s12"), new[] { "knight_def" });
+            var b = Demo("knight_def");
             var knight = b.Allies.First(u => u.Kind == "knight");
             var skeleton = b.Enemies.First(u => u.Kind == "skeleton");
             Assert.AreEqual(2, knight.Def, "knight 1 + plate armour 1");

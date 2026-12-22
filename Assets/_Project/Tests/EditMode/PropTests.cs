@@ -5,7 +5,7 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // docs/systems/props.md
-    public class PropTests
+    public class PropTests : RuleTest
     {
         static Stage Field(string[] map, params Placement[] enemies) =>
             new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss,

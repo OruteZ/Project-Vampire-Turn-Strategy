@@ -6,10 +6,8 @@ using VampireSpawn.Game;
 namespace VampireSpawn.Tests
 {
     // #99 rules: docs/content/units.md 3, docs/systems/ai.md 2 and 5, docs/systems/progression.md 5-17.
-    public class ExpansionRulesTests
+    public class ExpansionRulesTests : RuleTest
     {
-        [TearDown] public void BackToShipped() => GameData.Use(null);
-
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
 
         static Stage Field(Placement[] enemies, int bossAtk = 1, int bossMov = 0, int heal = 0, string[] map = null) =>

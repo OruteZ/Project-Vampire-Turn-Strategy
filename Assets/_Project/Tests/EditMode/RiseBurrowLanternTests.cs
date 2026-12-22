@@ -6,10 +6,8 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // #202: docs/systems/spawn.md 7, docs/systems/waves.md 8-11, docs/content/units.md 3-2 (등불 든 이, 흙더미).
-    public class RiseBurrowLanternTests
+    public class RiseBurrowLanternTests : RuleTest
     {
-        [TearDown] public void BackToShipped() => GameData.Use(null);
-
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
 
         static Stage Field(Placement[] enemies, int bossAtk = 1, int bossMov = 0, string[] map = null) =>

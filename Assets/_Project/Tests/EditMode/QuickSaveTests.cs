@@ -7,10 +7,8 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // docs/ui/battle-hud.md 6-4 (#177).
-    public class QuickSaveTests
+    public class QuickSaveTests : RuleTest
     {
-        [TearDown] public void BackToShipped() => GameData.Use(null);
-
         static Battle RoundTrip(Battle b) => Battle.Load(JsonUtility.FromJson<BattleSave>(JsonUtility.ToJson(b.Save())));
 
         static string Shot(Battle b) => $"{b.Phase} {b.Turn} {b.Moon}\n" + b.Snapshot(m => m.ToString());
@@ -45,6 +43,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void AForkPlaysOnLikeItsBattleAndLeavesItAlone()
         {
+            Shipped();
             foreach (var s in GameData.Current.CampaignStages)
             {
                 var b = new Battle(s);

@@ -7,10 +7,8 @@ using VampireSpawn.Game.Screens;
 namespace VampireSpawn.Tests
 {
     // #113: docs/systems/hex-grid.md (rough ground) and docs/systems/waves.md (reinforcements).
-    public class WavesTerrainTests
+    public class WavesTerrainTests : RuleTest
     {
-        [TearDown] public void BackToShipped() => GameData.Use(null);
-
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
 
         static Stage Field(Placement[] enemies, BonusType bonus = BonusType.AllMinions) => new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss,
@@ -52,6 +50,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void MillCampFitsBothReinforcementsWithoutLeavingTheTrigger()
         {
+            Shipped();
             var stage = GameData.Stages.Single(s => s.Id == "s2");
             var camp = stage.Reinforcements.Single(r => r.Trigger == "camp");
             CollectionAssert.AreEquivalent(stage.Triggers.Single(t => t.Id == camp.Trigger).Hexes, camp.Hexes);
@@ -234,6 +233,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void EveryShippedStageEndsUnderTheBot()
         {
+            Shipped();
             foreach (var s in GameData.Stages)
             {
                 var r = StageSim.Play(s);

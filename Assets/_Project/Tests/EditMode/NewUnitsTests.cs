@@ -5,10 +5,8 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // #159: docs/content/units.md 3.
-    public class NewUnitsTests
+    public class NewUnitsTests : RuleTest
     {
-        [TearDown] public void BackToShipped() => GameData.Use(null);
-
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
 
         static Stage Field(params Placement[] enemies) => new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss,
@@ -36,6 +34,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void CampaignStagesFieldEveryTypeUnlockedSoFar()
         {
+            Shipped();
             string[] By(int n) => GameData.Types.Where(t => t.UnlockAt >= 1 && t.UnlockAt <= n).Select(t => t.Key).ToArray();
             var c = new Campaign();
             var s3 = Campaign.Stages[2];
@@ -44,8 +43,9 @@ namespace VampireSpawn.Tests
 
             foreach (var s in Campaign.Stages.Take(10)) c.Finish(s, true, false);
             CollectionAssert.AreEquivalent(By(11), c.Roster(s3), "back at stage 3 after reaching 11");
+            var later = GameData.Types.First(t => t.UnlockAt > 3 && t.UnlockAt <= 11 && t.Silver == 0);
             var b = c.NewBattle(s3, new Placement[0]);
-            Assert.IsTrue(b.Place("doctor", b.Board.Cells.First(b.InDeploy)).Ok, "a type unlocked at 10 fields at 3");
+            Assert.IsTrue(b.Place(later.Key, b.Board.Cells.First(b.InDeploy)).Ok, later.Key + " unlocks after 3 and fields there");
             CollectionAssert.AreEquivalent(b.Kinds, Battle.Load(b.Save()).Kinds, "a save keeps the roster it was played with");
 
             var intro = Campaign.IntroStage;

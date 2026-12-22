@@ -5,7 +5,7 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // docs/systems/ai.md 6: the enemy's hit line says why it picked that ally.
-    public class TargetReasonTests
+    public class TargetReasonTests : RuleTest
     {
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
         static readonly Hex Foe = new Hex(3, 2);

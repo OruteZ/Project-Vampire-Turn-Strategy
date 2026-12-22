@@ -5,7 +5,7 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // docs/systems/turn.md 1 (#121).
-    public class SwapTests
+    public class SwapTests : RuleTest
     {
         static readonly string[] Open = Enumerable.Repeat(".......", 7).ToArray();
 

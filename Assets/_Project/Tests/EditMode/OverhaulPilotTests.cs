@@ -5,7 +5,7 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // #202 pilot: docs/systems/full-moon.md 11-16, boss-gimmicks.md 2, triggers.md 2-6.
-    public class OverhaulPilotTests
+    public class OverhaulPilotTests : RuleTest
     {
         static readonly string[] Open = Enumerable.Repeat(".........", 11).ToArray();
 

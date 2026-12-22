@@ -5,7 +5,7 @@ using VampireSpawn.Core;
 namespace VampireSpawn.Tests
 {
     // docs/art/ui-style.md 8-6: the aim arrow from a selected ranged ally to the hovered enemy.
-    public class AimTests
+    public class AimTests : RuleTest
     {
         static BattleSession Field(string ally, bool wall = false)
         {
