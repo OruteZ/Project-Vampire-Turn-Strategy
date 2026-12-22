@@ -183,6 +183,9 @@ namespace StagePlay
                         var samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
                         var keys = GameData.Types.Where(t => t.Pop > 0).Select(t => t.Key).ToArray();
                         var sets = (from i in Enumerable.Range(0, keys.Length) from j in Enumerable.Range(i, keys.Length - i) from k in Enumerable.Range(j, keys.Length - j) where j > i || k == j select new[] { keys[i], keys[j], keys[k] }.Distinct().ToArray()).ToList();
+                        // SP_FORCE=<kind>: only the sets with it, two games a stage and no later rounds, for trying other values of that kind (SP_DATA).
+                        var must = Environment.GetEnvironmentVariable("SP_FORCE");
+                        if (must != null) sets = sets.Where(k => k.Contains(must)).ToList();
                         (Placement[] f, string[] up) Army(Stage s, string[] kinds)
                         {
                             var core = Comp(s, string.Join(" ", kinds.Select(k => k + ":*"))).GroupBy(p => p.Kind).Select(g => $"{g.Key}:{g.Count()} ");
@@ -196,7 +199,7 @@ namespace StagePlay
                             }
                             return (Comp(s, string.Concat(core) + "pspear:* parcher:*"), own.ToArray());
                         }
-                        foreach (var (round, games, keep) in new[] { (1, 1, 40), (2, 5, 8), (3, 20, 0) })
+                        foreach (var (round, games, keep) in must != null ? new[] { (1, 2, 0) } : new[] { (1, 1, 40), (2, 5, 8), (3, 20, 0) })
                         {
                             var todo = sets.SelectMany(k => Picked(a[1]).Select(s => (k, s, b: Army(s, k)))).SelectMany(t => Enumerable.Range(0, games).Select(g => (t.k, t.s, t.b, g))).ToList();
                             var done = Each(todo, t => Mc.Play(t.s, t.b.up, t.b.f, seed * 1000000 + round * 1000 + t.g, samples));
