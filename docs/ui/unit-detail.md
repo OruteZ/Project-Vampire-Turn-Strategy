@@ -80,7 +80,7 @@
 2. 줄 순서: 체력, 공격, 은탄(0 이면 줄 없음), 방어, 이동, 사거리, 치료량(0 이면 줄 없음). 이름은 지금 툴팁 키(`unit.card.hp` 등)를 쓴다. 은탄 줄 이름은 `detail.bane` "뱀파이어·스폰에게", 숫자는 "+{n}", 아이콘 `Status_Vampiric_01`.
 3. 체력: 유닛 판은 "{지금} / {최대}", 최대의 1/3 이하면 지금 값을 `enemy`. 병종 판은 최대만.
 4. 강화로 바뀐 능력치는 숫자를 `light` 로 쓴다. 기본값은 줄에 쓰지 않고, 그 줄을 호버하면 툴팁에 `detail.base` "기본 {n}" 과 출처를 한 줄씩("백전노장 +6") 보인다.
-5. 조건이 맞을 때만 바뀌는 값(밀집 대형의 방어 +1, 돌격의 피해)은 능력치에 넣지 않는다. 기술 설명이 말한다.
+5. 조건이 맞을 때만 바뀌는 값(엄호·돌격의 피해)은 능력치에 넣지 않는다. 기술 설명이 말한다.
 6. 스폰·하수인·뱀파이어도 같은 줄이다(체력·공격·방어·이동·사거리). ui.md "적 유닛의 스펙을 제공한다. 이동력도 들어간다".
 
 ### 7. 지금 상태 (유닛 판만)
@@ -102,7 +102,6 @@
 | traps | `ally` | 함정 기술이 있는 아군 | 이름 {0} 남은 수 / {1} 최대 |
 | lamps | `light` | 등불 기술이 있는 아군 | 이름 {0}/{1} 같음 |
 | mounds | `ally` | 흙더미 기술이 있는 아군 | 이름 {0}/{1} 같음 |
-| pinned | `text.2` | 발 묶기 화살에 맞은 적 | |
 | branded | `light` | 심문관에게 맞은 뱀파이어 | |
 
 
@@ -129,11 +128,8 @@
 | 종류 | id (인자) |
 |---|---|
 | 행동 | bury ({0} `BuryRange`), mend ({0} `MendRange`, {1} 치료량 = 병종 값 + 산 강화), trap ({0} `TrapDamage` + 톱니 덫, {1} `TrapsHeld`), lamp ({0} 빛 거리, {1} 등불 수), mound ({0} 흙더미 수) |
-| 지속, 인자 없음 | taunt, pike, formation, offering, kin, pin, cleave, charge, ward, rite, twice, splash, pierce, behead, brand |
-| 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} 방패), bigShield ({0} `BigShield`), lampTwo ({0} 등불 수), wick ({0} 빛 거리) |
-| 문장 표에 없음 | searingBrand (달군 낙인) |
-
-- 밀집 대형·발 묶기 화살과 발 묶임 상태는 이제 어느 병종도 갖지 않지만(units.md 3-4) 코드가 남아 있어 키를 둔다.
+| 지속, 인자 없음 | taunt, pike, offering, kin, cleave, charge, ward, rite, twice, splash, pierce, behead, deathbed, closeShot |
+| 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} `ShieldWallCut`), cover ({0} `CoverBonus`), longMend ({0} `MendRange`), brand ({0} `BrandBonus`, 달군 낙인이 있으면 `SearingBonus`), searingBrand ({0} `SearingBonus`), lampTwo ({0} 등불 수), wick ({0} 빛 거리) |
 
 ### 10. 강화 (아군만)
 
