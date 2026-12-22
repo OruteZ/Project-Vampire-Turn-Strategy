@@ -510,6 +510,7 @@ namespace VampireSpawn.Game.Screens
             var blaze = Blaze(s);
             for (var i = 3; i < 27 && blaze > 0f; i++)
             {
+                if (torn[2].GetPixelBilinear((edge[i].x + 190f) / 1020f, 1f - (edge[i].y + 66f) / 1040f).a < 0.5f) continue; // a tear: nothing to burn
                 float h = (34f + Rnd(i, 5) * 52f) * blaze * (0.65f + 0.35f * Mathf.Sin(now * 17f + i * 2.3f)), w = (9f + Rnd(i, 6) * 8f) * Mathf.Min(1f, blaze * 1.4f), lean = Mathf.Sin(now * 9f + i) * 9f;
                 foreach (var (k, color) in Tongue)
                     Shape(p, color, edge[i], new Vector2(-w * k * 0.5f, 3f), new Vector2(-w * k, -h * k * 0.32f), new Vector2(lean * k, -h * k), new Vector2(w * k, -h * k * 0.38f), new Vector2(w * k * 0.5f, 3f));
