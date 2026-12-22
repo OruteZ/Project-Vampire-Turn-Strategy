@@ -1742,7 +1742,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1626683207380995
-    m_Localized: Doors open; the dead pour in.
+    m_Localized: The dead pour in.
     m_Metadata:
       m_Items: []
   - m_Id: 1626683207380996
@@ -1844,7 +1844,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1851480008880128
-    m_Localized: Lose no more than {0} allies (those you fell yourself count)
+    m_Localized: Lose no more than {0} allies (your own kills count)
     m_Metadata:
       m_Items: []
   - m_Id: 1911882184978440
@@ -2322,8 +2322,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701914
-    m_Localized: Any enemy able to attack this unit attacks <b>only this unit</b>,
-      melee or ranged. Does not change the full moon's prey.
+    m_Localized: An enemy that can reach this unit from where it stands attacks <b>only
+      this unit</b>, melee or ranged. Does not change the full moon's prey.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701915
