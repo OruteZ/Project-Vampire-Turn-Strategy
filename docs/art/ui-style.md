@@ -50,9 +50,10 @@
 | 토큰 | 값 | 쓰는 곳 |
 |---|---|---|
 | `paper.ink1` | `#2e231b` | 1단계 글(장 이름, 줄 내용, 숫자), 아이콘, 서명, ✕ |
-| `paper.ink2` | `#5b4836` | 2단계 글(이름표, 결과 한 줄, 해금), 0 인 수 |
-| `paper.blood` | `#8e1f2c` | ✓, 목표 아이콘, 직접 처치한 아군, 핏방울 |
-| `paper.gold` | `#7d5212` | 보상 숫자와 금화 아이콘 |
+| `paper.ink2` | `#4a3828` | 2단계 글(이름표, 결과 한 줄, 해금), 0 인 수 |
+| `paper.blood` | `#8e1f2c` | ✓, 목표 아이콘, 직접 처치한 아군 |
+| `paper.gold` | `#6a410a` | 승리 글자, 보상 숫자와 금화 아이콘 |
+| `paper.doom` | `#7a1522` | 패배 글자 |
 
 ## 3. 중요도 3단계 (ui.md "중요도 차등")
 
@@ -77,7 +78,7 @@
 | `num.2` | Hahmlet Medium | 20 | SemiBold | 2단계 숫자 |
 | `body` | Hahmlet Medium | 17 | Regular | 본문, 버튼 글자 |
 | `small` | Hahmlet Medium | 14 | Regular | 3단계, 단축키, 아이콘 밑 이름 |
-| `hand` | East Sea Dokdo | 화면 기획서에 적은 크기(27 이상) | Regular | 결과 창의 양피지 보고서 위 글만 (battle-hud.md 5-3, #207) |
+| `hand` | East Sea Dokdo | 화면 기획서에 적은 크기(27 이상) | Regular | 결과 창의 양피지 보고서 위 글만 (battle-hud.md 5-4, #207) |
 
 1. 가장 작은 글자는 **14px**. 더 작게 쓰지 않는다.
 2. 줄 간격 1.35, 패널 제목 아래 여백 8px.
@@ -99,7 +100,7 @@
 | `frame.menu` | `Frame_Box_Large_01` + `_Background` | `ally` | 메뉴 화면만 `Crest_DarkFantasyMenus_*` 를 위 가운데에 | 32 |
 | `frame.popup` | `Frame_Box_Large_01` + `_Background` | `ally` / 위험한 확인은 `enemy` | 없음 | 32 |
 | `frame.tip` | 틀 없음, `bg.panelDeep` 사각 + 1px `line` 테두리 | — | 없음 | 10 |
-| `frame.paper` (#207) | 9-slice 가 아닌 그림 한 장 `UI/Report/paper-win.png`·`paper-lose.png`, 고정 640×800 (battle-hud.md 5-2) | 물들이지 않는다 | 서명·인장 (battle-hud.md 5-4) | 가로 88, 위 86 |
+| `frame.paper` (#207) | 9-slice 가 아닌 두루마리 그림 `UI/Report/rod-*.png`·`torn-*.png`, 고정 640×900 (battle-hud.md 5-3) | 물들이지 않는다 | 나무 축, 서명·인장 (battle-hud.md 5-6) | 가로 88, 위 58 |
 
 1. 틀 굵기는 화면에서 **6~10px** 로 보이게 USS `-unity-slice-scale` 을 맞춘다 (스프라이트의 9-slice 테두리가 180~380px 라 그대로 쓰면 너무 두껍다, docs/areas/ui.md 함정).
 2. `_Background` 스프라이트는 `bg.panel` 로 물들인다.
@@ -382,7 +383,7 @@
 | 떠오르는 글 (8-8) | 1.0초 |
 
 - 이보다 긴 연출은 넣지 않는다. 한 전투 10~20분 동안 거의 모든 턴에 깊게 생각해야 하므로(combat.md), UI 가 생각을 끊지 않게 한다.
-- 예외: 전투 결과 창(battle-hud.md 5, #195, #207). 한 판에 한 번 보고 누르면 건너뛰므로 약 5.4초 연출을 둔다. 버튼은 3.85초에 뜬다.
+- 예외: 전투 결과 창(battle-hud.md 5, #195, #207). 한 판에 한 번 보고 누르면 건너뛰므로 승리 약 5.5초, 패배 약 4.7초 연출을 둔다. 버튼은 3.99초, 3.40초에 뜬다.
 
 ## 14. 글보다 그림 (#33)
 
