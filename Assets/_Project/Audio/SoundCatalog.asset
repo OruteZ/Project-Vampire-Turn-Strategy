@@ -105,6 +105,15 @@ MonoBehaviour:
   defeat:
     clip: {fileID: 8300000, guid: 98d4fe1055444308b2f064ec37604b04, type: 3}
     volume: 0.98
+  reportUnroll:
+    clip: {fileID: 8300000, guid: faef4e17cdbd59744a4a8ddb25a43e00, type: 3}
+    volume: 0.79
+  reportBurn:
+    clip: {fileID: 8300000, guid: da7bd13f748722d4a8975e69a1e8e826, type: 3}
+    volume: 0.79
+  reportBlood:
+    clip: {fileID: 8300000, guid: 1d714c6979da97c40b069dda2611f409, type: 3}
+    volume: 0.79
   bats:
     clip: {fileID: 8300000, guid: 694be3a4f08412a4080e8332d4dcdd02, type: 3}
     volume: 0.58

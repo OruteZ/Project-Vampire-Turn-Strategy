@@ -1,6 +1,9 @@
 ﻿guid	path	material	action	intensity	by
 9ffbb0b0ad9044f6bb7b478d199f6382	Assets/_Project/Audio/Edited/bones_and_thud.wav	뼈	타격		이름
 28b1e1a51f28456792ad18b32321bac6	Assets/_Project/Audio/Edited/crunch_quick_dark.wav		타격	약	이름
+1d714c6979da97c40b069dda2611f409	Assets/_Project/Audio/Edited/ending_blood.wav	물			사람
+da7bd13f748722d4a8975e69a1e8e826	Assets/_Project/Audio/Edited/ending_burn.wav	종이·천			사람
+faef4e17cdbd59744a4a8ddb25a43e00	Assets/_Project/Audio/Edited/ending_unroll.wav	종이·천			사람
 ca23e6cd83094028bf8f2da1cc7766fc	Assets/_Project/Audio/Edited/heavy_object_impact_4_short.wav		타격	강	이름
 2d947f46d66c44178359239340660ff5	Assets/_Project/Audio/Edited/metal_impact_5_short.wav	금속	타격		이름
 98d4fe1055444308b2f064ec37604b04	Assets/_Project/Audio/Edited/suno_defeat_quiet.wav	악기	알림		사람
