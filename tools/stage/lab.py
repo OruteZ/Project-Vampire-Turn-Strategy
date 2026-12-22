@@ -1,6 +1,6 @@
 # lab.py <tag>... [--json file]: reads scratch/<tag>.tsv written by lab.sh and prints stage difficulty by upgrades owned, and what each upgrade is worth.
 #   Stage: win rate of the same formations with no upgrades / those a player could have bought by then / with every bonus gold too.
-#     good quarter: the best quarter of the formations, picked by their "clear" games and scored on their "bonus" games, so luck does not pick them.
+#     good quarter: the best quarter of the formations, picked by their "clear" games and scored on "again" (the same upgrades, another bot seed), so luck does not pick them.
 #   Upgrade: from the "half" games (each upgrade by a coin toss) minus the same formation's game without upgrades, least squares over all upgrades at once.
 #     left = population alive at the end, 0 for a loss. It still moves on stages the bot always wins, where the win rate cannot.
 import sys, os, json, collections
@@ -20,7 +20,7 @@ for tag in args:
         c = l.rstrip('\r\n').split('\t')
         if len(c) < 13: continue
         builds[c[0], tag, c[1]][c[2]] = dict(team=c[3], ups=[x for x in c[4].split(',') if x], won=int(c[6]), left=float(c[7]), turns=int(c[9]), drained=int(c[10]))
-builds = {k: v for k, v in builds.items() if len(v) == 4}
+builds = {k: v for k, v in builds.items() if len(v) == 5}
 stages = sorted({k[0] for k in builds}, key=lambda s: int(s[1:]))
 mean = lambda xs: float(np.mean(xs)) if len(xs) else float('nan')
 err = lambda xs: float(np.std(xs) / max(1, len(xs)) ** 0.5)  # standard error
@@ -36,14 +36,14 @@ def fit(rows, y):
     se = np.sqrt(np.diag(inv @ (X.T * e ** 2) @ X @ inv))  # each game its own spread: a stage always won or lost has none
     return {u: (float(b[i]), float(se[i]), int(X[:, i].sum())) for i, u in enumerate(ids)}
 
-res = dict(games=4 * len(builds), stages=[], upgrades=[])
+res = dict(games=5 * len(builds), stages=[], upgrades=[])
 print(f'games {res["games"]}, formations {len(builds)}\n')
 print('| 장 | 편성 수 | 승률: 강화 없음 | 클리어 금화만큼 | 추가 목표 금화까지 | 오차(±) | 좋은 편성 1/4 | 남은 인구: 없음 | 클리어 | 추가 목표 | 이긴 턴 |\n' + '|---' * 11 + '|')
 for s in stages:
     rs = [v for k, v in builds.items() if k[0] == s]
     top = sorted(rs, key=lambda r: -r['clear']['left'])[:max(1, len(rs) // 4)]
     r = dict(id=s, n=len(rs), win=[mean([x[a]['won'] for x in rs]) for a in ARMS], left=[mean([x[a]['left'] for x in rs]) for a in ARMS],
-             err=max(err([x[a]['won'] for x in rs]) for a in ARMS), good=mean([x['bonus']['won'] for x in top]), goodLeft=mean([x['bonus']['left'] for x in top]),
+             err=max(err([x[a]['won'] for x in rs]) for a in ARMS), good=mean([x['again']['won'] for x in top]), goodLeft=mean([x['again']['left'] for x in top]),
              turns=mean([x['bonus']['turns'] for x in rs if x['bonus']['won']]))
     res['stages'].append(r)
     print(f'| {s} | {r["n"]} | ' + ' | '.join(f'{w:.2f}' for w in r['win']) + f' | {r["err"]:.2f} | {r["good"]:.2f} | ' + ' | '.join(f'{w:.2f}' for w in r['left']) + f' | {r["turns"]:.0f} |')
