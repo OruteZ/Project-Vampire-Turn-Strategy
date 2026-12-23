@@ -83,7 +83,8 @@ namespace VampireSpawn.Tests
         public void JosaFollowsTheFinalConsonant()
         {
             Assert.AreEqual("기사가", Josa("기사", "이", "가"));
-            Assert.AreEqual("검사 2이", Josa("검사 2", "이", "가"));
+            Assert.AreEqual("검사 2가", Josa("검사 2", "이", "가"));
+            Assert.AreEqual("검사 3이", Josa("검사 3", "이", "가"));
             Assert.AreEqual("스폰(궁수)을", Josa("스폰(궁수)", "을", "를"));
             Assert.AreEqual("뱀파이어 백작을", Josa("뱀파이어 백작", "을", "를"));
         }

@@ -20,6 +20,17 @@ namespace VampireSpawn.Tests
             Assert.That(missing, Is.Empty, "empty cells: " + string.Join(", ", missing));
         }
 
+        // Without the Smart flag "{0:josa(이|가)}" prints the name and drops the particle.
+        [Test]
+        public void EveryTextWithAParticleIsSmart()
+        {
+            var plain = (from locale in LocalizationSettings.AvailableLocales.Locales
+                         from e in ((StringTable)LocalizationSettings.StringDatabase.GetTable(Loc.Table, locale)).Values
+                         where e.Value != null && e.Value.Contains(":josa(") && !e.IsSmart
+                         select locale.Identifier.Code + ":" + e.Key).ToArray();
+            Assert.That(plain, Is.Empty, string.Join(", ", plain));
+        }
+
         [Test]
         public void EveryLocaleNamesItselfAndListsFonts()
         {

@@ -28,7 +28,7 @@ namespace VampireSpawn.Game
     {
         public override string[] DefaultNames => new[] { "josa" };
 
-        // {0:josa(이|가)}: the particle after a final consonant first, then the one after a vowel. Non-Hangul endings take the first.
+        // {0:josa(이|가)}: the particle after a final consonant first, then the one after a vowel. A digit goes by how it is read (2 이, 4 사, 5 오, 9 구 end in a vowel); any other ending takes the first.
         public override bool TryEvaluateFormat(IFormattingInfo info)
         {
             var pair = info.FormatterOptions.Split('|');
@@ -42,6 +42,7 @@ namespace VampireSpawn.Game
         {
             if (word.Length == 0) return withoutFinal;
             var ch = word[word.Length - 1];
+            if (ch >= '0' && ch <= '9') return "2459".IndexOf(ch) < 0 ? withFinal : withoutFinal;
             if (ch < 0xAC00 || ch > 0xD7A3) return withFinal;
             return (ch - 0xAC00) % 28 != 0 ? withFinal : withoutFinal;
         }
