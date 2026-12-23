@@ -262,6 +262,7 @@ namespace VampireSpawn.Game
                 case BattleEventKind.Died:
                     if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); if (!dead.Feigning) dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = (dead, Time.time + dead.DeathSeconds); Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
                     Bear(e.UnitId, null);
+                    if (Battle.Vampire == null) foreach (var spared in units.Values) spared.Unbrand(0.3f);
                     // vfx.md 4-3·4: the prey's fall is seen, then the vampire blinks home at once.
                     if (biter != null && e.UnitId == bitten) { yield return Delay(FallShownSeconds); yield return BlinkHome(); }
                     break;

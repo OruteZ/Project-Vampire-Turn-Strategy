@@ -14,7 +14,7 @@ namespace VampireSpawn.Game.Screens
     }
 
     // battle-hud.md 6-6: what the centre confirm dialog is asking about; Overwrite and Load also carry a save slot.
-    public enum Ask { None, Restart, Redeploy, Leave, Overwrite, Load }
+    public enum Ask { None, Restart, Redeploy, Leave, Overwrite, Load, EndTurn }
 
     public sealed class OverInfo
     {

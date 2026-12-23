@@ -258,6 +258,7 @@ namespace VampireSpawn.Game.Screens
                 case Ask.Leave: if (demo) App.GoMenu(); else ToCamp(); break;
                 case Ask.Overwrite: Overwrite(askSlot); break;
                 case Ask.Load: Load(askSlot); break;
+                case Ask.EndTurn: EndTurn(); break;
             }
         }
 
@@ -637,13 +638,19 @@ namespace VampireSpawn.Game.Screens
             if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); }
             else if (b.Phase == Phase.Player)
             {
-                eatBefore = b.Marks.ToArray();
-                enemyPlaying = true;
-                playLog.EnemyBegins();
-                input.overlay.EndSelection(Session);
-                input.Run(s => s.EndTurn());
+                if (b.HoldLeft || b.HoldPrey != null) AskFor(Ask.EndTurn);
+                else EndTurn();
             }
             else if (b.Phase == Phase.Over && over != null) overRoot.AddToClassList("shown");
+        }
+
+        void EndTurn()
+        {
+            eatBefore = Session.Battle.Marks.ToArray();
+            enemyPlaying = true;
+            playLog.EnemyBegins();
+            input.overlay.EndSelection(Session);
+            input.Run(s => s.EndTurn());
         }
 
 

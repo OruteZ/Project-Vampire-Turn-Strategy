@@ -15,8 +15,8 @@ namespace VampireSpawn.Core
             return v != null && !v.Asleep && (marks.Count > 0 || Moon >= Rules.MoonMax);
         }
 
-        // docs/systems/full-moon.md 15-16: with a demand and any mark cut, the vampire acts as usual after the bite.
-        public bool MoonActs => marks.Count > 0 && (Stage.Demand == 0 || marks.All(id => Find(id) != null));
+        // docs/systems/full-moon.md 7, 16: with any mark cut, the vampire acts as usual after the bite.
+        public bool MoonActs => marks.Count > 0 && marks.All(id => Find(id) != null);
 
         // docs/systems/waves.md 8-9: minions a burrow is due to send and has not placed yet; they pile up while it is blocked.
         readonly List<Placement> owed = new List<Placement>();
@@ -125,9 +125,7 @@ namespace VampireSpawn.Core
             }
             if (CheckEnd(dawn: true)) return;
             Turn++;
-            Phase = Phase.Player;
-            Say(new Message("log.playerTurn", Turn), "t");
-            Emit(BattleEvent.Banner(BannerKind.PlayerTurn, new Message("banner.playerTurn", Turn)));
+            AllyTurn(new Message("log.playerTurn", Turn));
             OpenReinforcements();
         }
 
@@ -138,11 +136,13 @@ namespace VampireSpawn.Core
             {
                 Id = dead.Id, Pos = dead.Pos, Name = dead.Name, Type = dead.Type, Glyph = dead.Glyph, MaxHp = dead.MaxHp, Atk = dead.Atk, Def = dead.Def, Mov = dead.Mov,
             };
-            if (!Allies.Any(a => a.Has(Ability.Deathbed) && Hex.Distance(a.Pos, dead.Pos) == 1)) { risen.Add(Rise(body)); return; }
+            if (!Attended(dead.Pos)) { risen.Add(Rise(body)); return; }
             corpses.Add(body);
             Emit(BattleEvent.Laid(body.Id, body.Pos));
             Say(new Message("log.deathbed", dead.Name), "h");
         }
+
+        bool Attended(Hex h) => Allies.Any(a => a.Has(Ability.Deathbed) && Hex.Distance(a.Pos, h) == 1);
 
         // The view finds the fallen model at the same hex when c.Id is not a corpse it shows.
         Unit Rise(Corpse c)
@@ -208,7 +208,7 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.Banner(BannerKind.FullMoon, new Message("banner.fullMoon")));
             if (bitten.Count == 0)
             {
-                Say(new Message(Stage.Demand > 0 ? "log.demandCut" : "log.drainFailed", v.Name), "h");
+                Say(new Message("log.demandCut", v.Name), "h");
                 Emit(BattleEvent.Popup(v.Id, PopupKind.DrainFailed, new Message("popup.drainFailed")));
             }
             else

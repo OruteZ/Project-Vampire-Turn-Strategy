@@ -233,12 +233,12 @@ namespace VampireSpawn.Editor
                 Right(3.0f),
             }, new[] { "Attack 5 2" }),
             // Enemy turns at x2 from BattleView's delays (speed 2 = 1x seconds): the drain fails in about 1.5 s (three banners of 0.5).
-            new Storyboard("target", Intro, Prey, 7.6f, Target.Screen(0.6f, 0.35f), new[]
+            new Storyboard("target", Intro, Prey, 8f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Go(0.1f, 0.7f, Cell(2, 5)), Left(0.9f),
                 Beat.Hold(1.6f, "Digit3", 0.6f),
                 Go(2.4f, 0.6f, Cell(1, 3)), Left(3.2f),
-                Beat.Hold(5.0f, "Space", 0.5f),
+                Beat.Hold(4.9f, "Space", 0.5f),
             }, new[] { "Execute 6 4", "EndTurn" }, speed: 2f, idle: true),
             // 200-2: waking plays out at 4.43 s and the marking turn takes over 2.6 s (the mark's own beat, 7433f8c3), so a move between
             // them cannot fit in 8 s. The gaze eye shows who will be marked instead of a move into the light.

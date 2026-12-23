@@ -158,6 +158,7 @@ namespace VampireSpawn.Core
         readonly HashSet<int> newcomers = new HashSet<int>();
         readonly HashSet<Reinforcement> opened = new HashSet<Reinforcement>();
         readonly Dictionary<string, int> numbered = new Dictionary<string, int>();
+        readonly HashSet<Hex> guarded = new HashSet<Hex>();
         public IEnumerable<Reinforcement> Upcoming => Stage.Reinforcements.Where(r => !opened.Contains(r));
         public bool IsNewcomer(Unit u) => u != null && newcomers.Contains(u.Id);
 
@@ -461,11 +462,31 @@ namespace VampireSpawn.Core
                 u.Name = new Message("name.numbered", GameData.Type(u.Type).Name, index[u.Type]);
             }
             StartFormation = Allies.Select(u => new Placement(u.Type, u.Pos.Col, u.Pos.Row)).ToArray();
-            Phase = Phase.Player;
-            Say(Stage.Goal == Goal.Boss ? new Message("log.start", Stage.BossName) : new Message("log.startGoal", Stage.Objective), "t");
-            Emit(BattleEvent.Banner(BannerKind.PlayerTurn, new Message("banner.playerTurn", 1)));
+            AllyTurn(Stage.Goal == Goal.Boss ? new Message("log.start", Stage.BossName) : new Message("log.startGoal", Stage.Objective));
             return Kept("Start");
         }
+
+        void AllyTurn(Message line)
+        {
+            Phase = Phase.Player;
+            guarded.Clear();
+            var last = false;
+            if (Stage.Goal == Goal.Defense)
+            {
+                guarded.UnionWith(Stage.Spots.Where(h => UnitAt(h)?.Side == Side.Ally));
+                last = Turn == Stage.Hold;
+            }
+            Say(line, "t");
+            if (last) Say(new Message("log.lastTurn", Stage.Place), "h");
+            Emit(BattleEvent.Banner(BannerKind.PlayerTurn, last ? new Message("banner.lastTurn") : new Message("banner.playerTurn", Turn)));
+        }
+
+        // docs/systems/goals.md 2-6: ending the turn now would leave open a hold hex an ally stood on when the turn began.
+        public bool HoldLeft => guarded.Any(h => UnitAt(h) == null);
+
+        // docs/systems/goals.md 2-6: the prey that would rise as a spawn on a hold hex, or null.
+        public Unit HoldPrey => Stage.Goal != Goal.Defense || Vampire == null ? null
+            : marks.Select(Find).FirstOrDefault(u => u != null && Stage.Spots.Contains(u.Pos) && !Attended(u.Pos));
 
         Unit Ready(int id)
         {
@@ -983,6 +1004,7 @@ namespace VampireSpawn.Core
             // Taken while u still stands: a lamplighter is struck in its own light (units.md 3-2 등불 든 이).
             var lit = Board.Lit(u.Pos);
             units.Remove(u);
+            if (u.Role == Role.Vampire) marks.Clear();
             Moon = Math.Min(Rules.MoonMax, Moon + 1);
             Emit(BattleEvent.Died(u.Id, u.Pos));
             if (u.Side == Side.Enemy)
@@ -1049,7 +1071,7 @@ namespace VampireSpawn.Core
             Core.Ending.Slain => new Message("over.wonLine", Turn, Stage.BossName),
             Core.Ending.Held => new Message("over.held", Stage.Hold, Stage.Place),
             Core.Ending.Arrived => new Message("over.arrived", Turn, Stage.EscortName, Stage.Place),
-            Core.Ending.Overrun => new Message("over.overrun", Stage.Place),
+            Core.Ending.Overrun => new Message("over.overrun", Stage.Place, Stage.Spots.Select(UnitAt).First(u => u?.Side == Side.Enemy).Name),
             Core.Ending.EscortFell => new Message("over.escortFell", Stage.EscortName),
             Core.Ending.Wiped => new Message("over.lostLine"),
             _ => default,

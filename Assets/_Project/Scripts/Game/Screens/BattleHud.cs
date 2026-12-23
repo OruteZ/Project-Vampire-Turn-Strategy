@@ -510,6 +510,8 @@ namespace VampireSpawn.Game.Screens
                 Ask.Leave => (LeaveText(b, st), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
                 Ask.Overwrite => (Loc.T("save.save"), Loc.T("save.overwriteConfirm", st.AskSlot),
                     Loc.T("save.overwriteWarn", row == null ? "" : row.Stage + " · " + row.Step + " · " + row.Time), Loc.T("save.overwriteOk")),
+                Ask.EndTurn when b.HoldPrey is Unit prey => (Loc.T("battle.endTurn"), Loc.T("battle.holdPreyConfirm", prey.Name), Loc.T("battle.holdPreyWarn"), Loc.T("battle.endTurn")),
+                Ask.EndTurn => (Loc.T("battle.endTurn"), Loc.T("battle.holdLeftConfirm", b.Stage.Place), Loc.T("battle.holdLeftWarn"), Loc.T("battle.endTurn")),
                 _ => (Loc.T("save.load"), Loc.T("save.loadConfirm"), Loc.T("battle.leaveWarn"), Loc.T("save.loadOk")),
             };
         }

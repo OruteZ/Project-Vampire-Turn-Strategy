@@ -166,9 +166,9 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(38, v.MaxHp);
         }
 
-        // docs/systems/full-moon.md 4, 6
+        // docs/systems/full-moon.md 4, 7
         [Test]
-        public void TheVampireMarksInPlaceOfItsAttackAndRestsWhenItsPreyIsAlreadyDead()
+        public void TheVampireMarksInPlaceOfItsAttackAndActsOnWhenItsPreyIsAlreadyDead()
         {
             Rules(moonMax: 0, moonWake: 0);
             var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }, bossMov: 2, heal: 8), null, new[] { P("parcher", 3, 3), P("sword", 3, 4) });
@@ -184,13 +184,11 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Execute(sword.Id, archer.Id).Ok);
             Assert.IsNull(b.UnitAt(At(3, 3)));
             Assert.IsNull(b.CorpseAt(At(3, 3)), "an ally felled by its own side leaves no body");
-            var (at, hp) = (v.Pos, sword.Hp);
             b.EndTurn();
             Assert.AreEqual(0, b.Stats.Drained);
-            Assert.IsNull(b.EatTarget);
             Assert.AreEqual(30, v.Hp, "no blood, no healing");
-            Assert.AreEqual(at, v.Pos, "it rests that phase");
-            Assert.AreEqual(hp, sword.Hp);
+            Assert.AreEqual(1, Hex.Distance(v.Pos, sword.Pos), "it does not rest that phase");
+            Assert.AreEqual(sword.Id, b.EatTarget, "with a moon of 0 its next act is a mark again");
         }
 
         // docs/systems/full-moon.md 4, ai.md 5-1
@@ -361,10 +359,10 @@ namespace VampireSpawn.Tests
             Assert.IsNotNull(b.Vampire);
         }
 
-        static Stage GoalStage(Goal g, Placement[] enemies, Hex[] spots, int hold = 0, EscortStats escort = null)
+        static Stage GoalStage(Goal g, Placement[] enemies, Hex[] spots, int hold = 0, EscortStats escort = null, Boss boss = null)
         {
             var s = Field(enemies);
-            return new Stage(s.Id, s.Units, s.Pop, s.Silver, s.Reward, g, s.Bonus, s.Boss, s.Map, s.Enemies, s.Sample, spots, hold, escort);
+            return new Stage(s.Id, s.Units, s.Pop, s.Silver, s.Reward, g, s.Bonus, boss ?? s.Boss, s.Map, s.Enemies, s.Sample, spots, hold, escort);
         }
 
         [Test]
@@ -386,6 +384,37 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(At(3, 3), lost.Enemies.First(e => e.Kind == "skeleton").Pos, "the skeleton takes the spot before chasing the knight");
             Assert.AreEqual(Ending.Overrun, lost.Ending);
             Assert.AreEqual(false, lost.Won);
+        }
+
+        // docs/systems/goals.md 2-6, 5-3, 5-5
+        [Test]
+        public void EndingATurnThatCanLoseTheHoldIsAskedOnlyForAHexLeftThisTurnOrAPreyOnIt()
+        {
+            Rules(moonMax: 9, moonWake: 9);
+            var b = new Battle(GoalStage(Goal.Defense, new[] { P(EnemyType.Vampire, 6, 6) }, new[] { At(3, 3), At(0, 0) }, hold: 2), null, new[] { P("knight", 3, 3) });
+            var knight = Ally(b, 3, 3);
+            b.Start();
+            Assert.IsFalse(b.HoldLeft, "a hold hex that was open all along is not asked about");
+            Assert.IsTrue(b.Move(knight.Id, At(3, 4)).Ok);
+            Assert.IsTrue(b.HoldLeft);
+            Assert.IsFalse(b.Log.Any(l => l.Text.Key == "log.lastTurn"));
+            b.EndTurn();
+            Assert.IsFalse(b.HoldLeft, "it was already open when this turn began");
+            Assert.IsTrue(b.Log.Any(l => l.Text.Key == "log.lastTurn"), "turn 2 of 2");
+
+            Rules(moonMax: 0, moonWake: 0);
+            var m = new Battle(GoalStage(Goal.Defense, new[] { P(EnemyType.Vampire, 3, 2) }, new[] { At(3, 3) }, hold: 9, boss: new Boss(1, 1, 0, 0, 0)), null, new[] { P("sword", 3, 3) });
+            m.Start();
+            for (var i = 0; i < 3 && m.EatTarget == null; i++) { Assert.IsNull(m.HoldPrey); m.EndTurn(); }
+            Assert.AreEqual(Ally(m, 3, 3).Id, m.HoldPrey?.Id);
+            var slain = m.Fork();
+            Assert.IsTrue(slain.Attack(m.HoldPrey.Id, slain.Vampire.Id).Ok);
+            Assert.IsNull(slain.Vampire);
+            Assert.AreEqual(0, slain.Marks.Count, "nobody is left to bite the prey");
+            Assert.IsNull(slain.Ending, "a defense goes on");
+            m.EndTurn();
+            Assert.AreEqual(Ending.Overrun, m.Ending, "it rose on the hold hex");
+            Assert.AreEqual("name.spawn", ((Message)m.EndLine.Args[1]).Key, "the loss names who stands there");
         }
 
         [Test]

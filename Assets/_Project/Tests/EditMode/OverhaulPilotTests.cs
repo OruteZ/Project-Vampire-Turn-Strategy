@@ -52,10 +52,10 @@ namespace VampireSpawn.Tests
         [Test]
         public void NoDemandStillMarksOne() => Assert.AreEqual(1, Marked(0).Marks.Count);
 
-        [Test]
-        public void WithEveryMarkCutTheVampireActsInsteadOfResting()
+        [TestCase(0), TestCase(1)]
+        public void WithEveryMarkCutTheVampireActsInsteadOfResting(int demand)
         {
-            var b = Marked(1, bossMov: 3);
+            var b = Marked(demand, bossMov: 3);
             var v = b.Vampire;
             var prey = b.Find(b.Marks.Single());
             foreach (var u in b.Allies.Where(u => u != prey).ToList())
@@ -66,7 +66,7 @@ namespace VampireSpawn.Tests
             b.EndTurn();
             Assert.AreEqual(hp, v.Hp, "no heal");
             Assert.AreEqual(0, b.Marks.Count);
-            Assert.AreEqual(2, b.Demand, "a cut moon counts too");
+            Assert.AreEqual(demand * 2, b.Demand, "a cut moon counts too");
             Assert.IsTrue(v.Pos != at || b.Allies.Sum(u => u.Hp) < health, "it moved or struck");
         }
 
