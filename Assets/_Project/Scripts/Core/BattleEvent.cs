@@ -20,6 +20,7 @@ namespace VampireSpawn.Core
 
         public BannerKind BannerKind => (BannerKind)Value;
         public PopupKind PopupKind => (PopupKind)Value;
+        bool Abreast => Kind == BattleEventKind.Walk && Value == 1;
 
         BattleEvent(BattleEventKind kind, int unitId = 0, Message text = default, string style = null, IReadOnlyList<Hex> path = null,
             int otherId = 0, int value = 0, Hex at = default)
@@ -30,7 +31,9 @@ namespace VampireSpawn.Core
         public static BattleEvent Log(Message text, string style) => new BattleEvent(BattleEventKind.Log, text: text, style: style);
         public static BattleEvent Banner(BannerKind kind, Message text) =>
             new BattleEvent(BattleEventKind.Banner, text: text, style: kind == BannerKind.PlayerTurn ? "player" : "enemy", value: (int)kind);
-        public static BattleEvent Walk(int unitId, IReadOnlyList<Hex> path, Hex from) => new BattleEvent(BattleEventKind.Walk, unitId, path: path, at: from);
+        // abreast: sent together with the walk before it, so the two play at once even over shared hexes (docs/ui/battle-hud.md 3-11 6).
+        public static BattleEvent Walk(int unitId, IReadOnlyList<Hex> path, Hex from, bool abreast = false) =>
+            new BattleEvent(BattleEventKind.Walk, unitId, path: path, at: from, value: abreast ? 1 : 0);
         public static BattleEvent Popup(int unitId, PopupKind kind, Message text) =>
             new BattleEvent(BattleEventKind.Popup, unitId, text, kind == PopupKind.Damage ? "dmg" : kind == PopupKind.Drain ? "blood" : "heal", value: (int)kind);
         public static BattleEvent Hit(int unitId, int attackerId, int damage = 0) => new BattleEvent(BattleEventKind.Hit, unitId, otherId: attackerId, value: damage);
@@ -63,7 +66,7 @@ namespace VampireSpawn.Core
             for (var i = start; i < events.Count && events[i].Kind == BattleEventKind.Walk; i++, n++)
             {
                 var hexes = new List<Hex>(events[i].Path) { events[i].At };
-                if (n > 0 && hexes.Exists(used.Contains)) break;
+                if (n > 0 && !events[i].Abreast && hexes.Exists(used.Contains)) break;
                 used.UnionWith(hexes);
             }
             return n;

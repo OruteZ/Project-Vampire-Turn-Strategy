@@ -284,7 +284,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
    - 감지 구역(turn.md 3 의 6) 때문에 도착 칸이 달라졌으면, 그 까닭이 된 적의 감지 구역 윤곽(ui-style.md 8-4 3)을 Alt 없이도 함께 그린다.
 6. **재생.** 모두 같은 때 출발해 같은 빠르기로 걷는다. 앞 아군이 비우는 칸에 뒤 아군이 들어가는 것도 기다리지 않는다. 그래서 한 명이 걷는 시간에 끝난다. 적의 묶음 이동(battle-camera.md 4-1)은 이런 걷기를 따로 끊지만, 그 규칙은 적에게 그대로 두고 함께 이동에만 끊지 않는다. 발소리는 한 명만 내고, 카메라는 따라가지 않는다(battle-camera.md 4).
 7. **걸은 뒤.** 고르기를 모두 푼다. 움직이지 못한 아군도 풀린다.
-8. **튜토리얼.** 안내 창을 새로 만들지 않는다. 알리는 곳은 고른 아군이 없을 때의 안내 문구 `hint.select` 다.
+8. **튜토리얼.** 안내 창을 새로 만들지 않는다. `hint.select` 로도 알리지 않는다: 아군 턴의 안내 문구는 대상 모드, 함께 고른 상태, 거절·저장 알림 때만 떠서 아무도 고르지 않았을 때는 보이지 않는다(#33). 끌어서 고르기를 게임 안에서 알리는 글은 아직 없고, 넣는다면 사용자가 쓰는 튜토리얼 글(`howto.*`)이다.
 
 ## 4. 적 턴
 
@@ -747,7 +747,6 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `hint.attackMode` | 칠 적을 왼쪽 클릭하세요. 오른쪽 클릭으로 취소. (#180, 공격 모드) |
 | `hint.strikeMode` | 칠 아군을 왼쪽 클릭하세요. 오른쪽 클릭으로 취소. (#180, 아군 공격 모드) |
 | `hint.buryMode` | 수습할 시신을 왼쪽 클릭하세요. 오른쪽 클릭으로 취소. (#180, 수습 모드) |
-| `hint.select` (고침, #211) | 첫 문장 뒤에 "끌면 여럿을 함께 고릅니다." 를 더한다. English "Drag to select several." |
 | `hint.group` | 갈 곳을 오른쪽 클릭하면 함께 이동합니다. 한 명만 고르려면 왼쪽 클릭. (#211, English "Right-click where to go and they move together. Left-click to select just one.") |
 | `hint.groupMoveOnly` | 함께 고른 아군은 이동만 합니다. 공격하려면 한 명을 고르세요. (#211, English "Allies selected together can only move. Select one to attack.") |
 | `hud.group` | 아군 {0}명 (#211, English "{0} allies", 유닛 탭) |

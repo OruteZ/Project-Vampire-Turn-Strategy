@@ -249,7 +249,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         // ui-style.md 14-1-6: the guide line stays only where it is the sole feedback for a mode (placing units, execute).
-        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.None || !s.Flash.IsEmpty);
+        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.None || s.Group.Count > 0 || !s.Flash.IsEmpty);
 
         public static string Hint(BattleSession s, bool enemyPlaying) => Loc.Text(enemyPlaying ? new Message("hint.enemyActing") : s.Hint);
 

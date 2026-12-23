@@ -60,6 +60,7 @@ namespace VampireSpawn.Game
         static readonly Style EnemyAttack = S(Enemy, 0.06f, Color.Lerp(Enemy, Bone, 0.15f), 1f, R - 7f, 2f, 5f, 6.5f);
         static readonly Style Hazard = S(Enemy, 0.24f, Enemy, 1f, R - 5f, 2f);
         static readonly Style Influence = S(Screens.Ui.Candle, 0.17f, Screens.Ui.Candle, 1f, R - 5f, 2f);
+        static readonly Style GroupStop = S(Ally, 0f, Ally, 1f, R - 3f, 2f);
         static readonly Style HoverCell = S(Bone, 0f, Bone, 1f, R - 1f, 2f);
         static readonly Style DropIn = S(Ally, 0.25f, Ally, 1f, R - 2.5f, 2.5f);
         static readonly Style DropOut = S(Enemy, 0.25f, Enemy, 1f, R - 2.5f, 2.5f);
@@ -117,6 +118,16 @@ namespace VampireSpawn.Game
             if (last != null) Draw();
         }
 
+        List<Hex> swept = new List<Hex>();
+
+        // The allies inside the box being dragged, ringed like the selection they are about to become.
+        public void Sweep(List<Hex> cells)
+        {
+            if (swept.SequenceEqual(cells)) return;
+            swept = cells;
+            if (last != null) Draw();
+        }
+
         List<MarkedHex> marks;
         Hex? shielded;
         List<Hex> front;
@@ -144,7 +155,8 @@ namespace VampireSpawn.Game
             var session = last;
             var drop = lastDrop;
             lines.Clear();
-            DrawEnemyRange(alt && !drop.HasValue ? session.EnemyRange(hover) : null);
+            var group = session.GroupPath(hover);
+            DrawEnemyRange(alt && !drop.HasValue ? session.EnemyRange(hover) : null, group?.Alert);
             if (!drop.HasValue && hover is Hex at && session.Battle.Board.InBounds(at))
             {
                 var harmful = session.Battle.Board.At(at) is Core.Terrain.Keg or Core.Terrain.Boulder;
@@ -157,6 +169,13 @@ namespace VampireSpawn.Game
                 Hexagon(Center(m.Hex), Styles[m.Mark]);
                 if (Icons.TryGetValue(m.Mark, out var ic) && iconed.Add(m.Hex)) Icon(shown++, m.Hex, ic.Icon, ic.Tint, System.Array.IndexOf(Zones, m.Mark) >= 0);
             }
+            foreach (var h in swept) Hexagon(Center(h), Styles[Mark.Sel]);
+            if (group != null)
+                foreach (var (unit, to) in group.Stops)
+                {
+                    Hexagon(Center(to), GroupStop);
+                    Icon(shown++, to, board.art.Icon(unit.Type), Ally, false);
+                }
             foreach (var z in Zones)
             {
                 var cells = marks.Where(m => m.Mark == z).Select(m => m.Hex);
@@ -186,15 +205,16 @@ namespace VampireSpawn.Game
             Aim(session.AimAt(hover));
         }
 
-        void DrawEnemyRange(EnemyPreview preview)
+        void DrawEnemyRange(EnemyPreview preview, List<Hex> turned)
         {
-            if (alert != null) alert.gameObject.SetActive(preview?.Alert.Count > 0);
-            if (preview == null) return;
-            if (preview.Alert.Count > 0)
+            var watched = preview?.Alert.Count > 0 ? preview.Alert : turned;
+            if (alert != null) alert.gameObject.SetActive(watched?.Count > 0);
+            if (watched?.Count > 0)
             {
-                if (alert == null) alert = RegionOutline.Create(board, "GuardAlert", preview.Alert, RegionOutline.Look.Solid, Screens.Ui.Candle);
-                else alert.Show(board, preview.Alert);
+                if (alert == null) alert = RegionOutline.Create(board, "GuardAlert", watched, RegionOutline.Look.Solid, Screens.Ui.Candle);
+                else alert.Show(board, watched);
             }
+            if (preview == null) return;
             foreach (var h in preview.Moves) Hexagon(Center(h), EnemyMove);
             foreach (var h in preview.Attacks) Hexagon(Center(h), EnemyAttack);
         }

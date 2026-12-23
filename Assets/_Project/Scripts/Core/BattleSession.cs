@@ -30,6 +30,13 @@ namespace VampireSpawn.Core
         public readonly List<Hex> Alert = new List<Hex>();
     }
 
+    // docs/ui/battle-hud.md 3-11 5: where each ally sent together would stop, and the watched hexes that turned one of them aside.
+    public sealed class GroupPreview
+    {
+        public List<(Unit Unit, Hex To)> Stops;
+        public List<Hex> Alert;
+    }
+
     public sealed class BattleSession
     {
         public readonly Battle Battle;
@@ -48,6 +55,10 @@ namespace VampireSpawn.Core
             DeployType = battle.Kinds[0];
         }
 
+        // docs/ui/battle-hud.md 3-11: allies picked together. Selected is null while there are any.
+        readonly List<int> group = new List<int>();
+        public IReadOnlyList<int> Group => group;
+
         public Unit SelectedUnit => Selected is int id ? Battle.Find(id) : null;
 
         public Message Hint => Flash.IsEmpty ? HintText() : Flash;
@@ -57,7 +68,55 @@ namespace VampireSpawn.Core
 
         void Inspect(Unit u) { InspectUnit = u?.Id; InspectCorpse = null; }
 
-        void Deselect() { Selected = null; Inspect(null); Mode = SelectMode.None; }
+        void Deselect() { Selected = null; group.Clear(); Inspect(null); Mode = SelectMode.None; }
+
+        public CommandResult Gather(IEnumerable<int> ids)
+        {
+            var able = ids.Where(id => Battle.CanMarch(Battle.Find(id))).ToList();
+            if (Battle.Phase != Phase.Player || Mode != SelectMode.None || able.Count == 0) return Nothing;
+            if (able.Count == 1) return Click(Battle.Find(able[0]).Pos);
+            Flash = default;
+            Deselect();
+            group.AddRange(able);
+            return Nothing;
+        }
+
+        public GroupPreview GroupPath(Hex? hover)
+        {
+            if (group.Count == 0 || !(hover is Hex h) || Battle.Phase != Phase.Player) return null;
+            var watched = Battle.Enemies.Where(Battle.WaitingForAlert)
+                .Select(e => EnemyRange(e.Pos)?.Alert).Where(a => a != null).ToList();
+            var stops = Battle.GroupPlan(group, h, new HashSet<Hex>(watched.SelectMany(w => w)));
+            var turned = watched.Count == 0 ? new List<Hex>() : Battle.GroupPlan(group, h, new Hex[0]).Except(stops).Select(s => s.to).ToList();
+            return new GroupPreview { Stops = stops, Alert = watched.Where(w => w.Any(turned.Contains)).SelectMany(w => w).Distinct().ToList() };
+        }
+
+        // docs/systems/turn.md 3-9: one Move each, so triggers, saves and replays see nothing new.
+        CommandResult March(Hex h)
+        {
+            if (Battle.UnitAt(h) is Unit foe && foe.Side == Side.Enemy) return Refuse("hint.groupMoveOnly");
+            if (!Battle.Board.Walkable(h)) return Nothing;
+            var stops = GroupPath(h).Stops;
+            if (stops.Count == 0) return Refuse("reason.groupStuck");
+            var walks = new List<BattleEvent>();
+            var rest = new List<BattleEvent>();
+            foreach (var (unit, to) in stops)
+            {
+                if (Battle.Phase != Phase.Player) break;
+                foreach (var e in Battle.Move(unit.Id, to).Events)
+                    if (e.Kind == BattleEventKind.Walk) walks.Add(BattleEvent.Walk(e.UnitId, e.Path, e.At, abreast: true));
+                    else rest.Add(e);
+            }
+            Deselect();
+            walks.AddRange(rest);
+            return After(CommandResult.Done(walks));
+        }
+
+        CommandResult Refuse(string why)
+        {
+            Flash = new Message(why);
+            return CommandResult.Rejected(Flash);
+        }
 
         CommandResult After(CommandResult r)
         {
@@ -90,6 +149,7 @@ namespace VampireSpawn.Core
             }
             if (u != null && u.Side == Side.Ally)
             {
+                group.Clear();
                 if (u.Acted) { Selected = null; Mode = SelectMode.None; }
                 else if (Selected != u.Id) { Selected = u.Id; Mode = SelectMode.None; }
                 Inspect(u);
@@ -126,6 +186,7 @@ namespace VampireSpawn.Core
         public CommandResult Order(Hex h)
         {
             Flash = default;
+            if (Battle.Phase == Phase.Player && group.Count > 0) return March(h);
             var sel = SelectedUnit;
             if (Battle.Phase != Phase.Player || sel == null || sel.Acted) return Nothing;
             if (Mode != SelectMode.None) { Mode = SelectMode.None; return Nothing; }
@@ -253,6 +314,7 @@ namespace VampireSpawn.Core
                 case Phase.Over: return new Message("hint.over");
             }
             var sel = SelectedUnit;
+            if (group.Count > 0) return new Message("hint.group");
             if (sel == null) return new Message("hint.select");
             if (Mode == SelectMode.Move) return new Message("hint.moveMode");
             if (Mode == SelectMode.Attack) return new Message("hint.attackMode");
@@ -277,6 +339,7 @@ namespace VampireSpawn.Core
             o.AddRange(b.Stage.Doors.SelectMany(d => d.Hexes).Where(h => b.Board.At(h) == Terrain.Rock).Select(h => new MarkedHex(Mark.Arrive, h)));
             if (b.Phase == Phase.Deploy) o.AddRange(b.Board.Cells.Where(b.InDeploy).Select(h => new MarkedHex(Mark.Deploy, h)));
             var sel = SelectedUnit;
+            if (b.Phase == Phase.Player) o.AddRange(b.Units.Where(u => group.Contains(u.Id)).Select(u => new MarkedHex(Mark.Sel, u.Pos)));
             if (sel != null && b.Phase == Phase.Player)
             {
                 if (!sel.Acted)

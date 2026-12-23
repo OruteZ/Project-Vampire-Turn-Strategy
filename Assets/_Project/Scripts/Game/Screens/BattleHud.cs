@@ -822,7 +822,8 @@ namespace VampireSpawn.Game.Screens
             if (!st.EnemyPlaying)
             {
                 var ally = sel ?? (st.Hover != null && st.Hover.Side == Side.Ally ? st.Hover : null);
-                if (ally != null) BarUnit(root, b, ally);
+                if (s.Group.Count > 0) L(E(E(root, "bar-tab", true), "bar-tab-row row"), Loc.T("hud.group", s.Group.Count), "bar-name");
+                else if (ally != null) BarUnit(root, b, ally);
                 if (sel != null && b.Phase == Phase.Player && !sel.Acted) Actions(root, s, a);
             }
             var mendTarget = sel != null && s.Mode == SelectMode.Mend && b.CanMend(sel, st.Hover) ? st.Hover : null;
@@ -843,7 +844,7 @@ namespace VampireSpawn.Game.Screens
                 var dmg = aimed && st.Hover == u ? b.Damage(sel, u) : splash != null && splash.Contains(u) ? 1 : 0;
                 var ready = b.Phase == Phase.Player && !st.EnemyPlaying && !u.Acted &&
                     (u.Role == Role.Ally || u.Role == Role.Escort && u.MovLeft > 0);
-                Head(headLayer, u, st, u == sel, dmg, ready);
+                Head(headLayer, u, st, u == sel || s.Group.Contains(u.Id), dmg, ready);
             }
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
         }

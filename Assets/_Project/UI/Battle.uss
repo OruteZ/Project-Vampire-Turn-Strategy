@@ -106,6 +106,8 @@
 .roster-room > .howto-line { margin-top: 0; margin-bottom: 16px; }
 .roster-gap { flex-grow: 1; }
 /* docs/ui/tutorial.md 4-5: the guide line's pulse ring on its cell. */
+/* ui-style.md 8-2: the drag-select box. 3.6 px here is about 2 on screen. */
+.sweep { position: absolute; display: none; border-width: 3.6px; border-color: var(--steel); background-color: rgba(143, 176, 204, 0.08); }
 .guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
 /* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
 .rule-card { width: 640px; height: 496px; padding: 0; }

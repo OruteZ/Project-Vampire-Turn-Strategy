@@ -519,6 +519,53 @@ namespace VampireSpawn.Core
             return Kept("Swap", id, otherId);
         }
 
+        public static bool CanMarch(Unit u) => u != null && u.Side == Side.Ally && !u.Moved;
+
+        // docs/systems/turn.md 3: where allies sent together to goal stop, in the order they walk; those that stay are left out.
+        // Every stop is a legal Move once the ones before it are made. shun: hexes nobody stops on.
+        public List<(Unit unit, Hex to)> GroupPlan(IEnumerable<int> ids, Hex goal, ICollection<Hex> shun)
+        {
+            var plan = new List<(Unit, Hex)>();
+            var group = ids.Select(Find).Where(CanMarch).ToList();
+            if (group.Count == 0 || !Board.Walkable(goal) || OccupantAt(goal) == Occupant.Enemy) return plan;
+            Dictionary<Hex, int> Field(Hex to) => Board.DistField(new[] { to }, Side.Ally, OccupantAt);
+            static int Cost(Dictionary<Hex, int> field, Hex h) => field.TryGetValue(h, out var n) ? n : Board.Far;
+            var toGoal = Field(goal);
+            var step = group.Min(u => u.MovLeft);
+            var occupied = (Occupant[])Occupants().Clone();
+            var placed = new List<(int was, int now)>();
+            Hex start = default, stop = default;
+            Dictionary<Hex, int> toStart = null, toStop = null;
+            foreach (var u in group.OrderBy(u => Cost(toGoal, u.Pos)).ThenBy(u => u.Id))
+            {
+                var was = Cost(toGoal, u.Pos);
+                var open = Board.Reachable(u.Pos, step, u.Side, occupied, u.MovedDist == 0).Select(r => r.hex).Where(h => h != u.Pos && !shun.Contains(h)).ToList();
+                var to = u.Pos;
+                // OrderBy keeps the search order among equals.
+                if (toStart == null)
+                {
+                    if (was == Board.Far) return plan;
+                    to = open.Where(h => Cost(toGoal, h) < was).OrderBy(h => Cost(toGoal, h)).DefaultIfEmpty(u.Pos).First();
+                    (start, stop) = (u.Pos, to);
+                    (toStart, toStop) = (Field(start), Field(stop));
+                }
+                else if (Cost(toStart, u.Pos) != Board.Far)
+                {
+                    var ahead = placed.Where(p => p.was < was).Select(p => p.now).DefaultIfEmpty(0).Max();
+                    open.RemoveAll(h => Cost(toGoal, h) < ahead);
+                    var abreast = Hex.Shift(u.Pos, start, stop);
+                    to = open.Contains(abreast) && Cost(toStop, abreast) <= Cost(toStart, u.Pos) ? abreast
+                        : open.Where(h => Cost(toStop, h) < Cost(toStop, u.Pos)).OrderBy(h => Cost(toStop, h)).ThenBy(h => Hex.Distance(h, abreast)).DefaultIfEmpty(u.Pos).First();
+                }
+                placed.Add((was, Cost(toGoal, to)));
+                if (to == u.Pos) continue;
+                occupied[Board.Index(u.Pos)] = Occupant.Empty;
+                occupied[Board.Index(to)] = Occupant.Ally;
+                plan.Add((u, to));
+            }
+            return plan;
+        }
+
         public CommandResult Attack(int id, int targetId)
         {
             if (!Begin(Phase.Player, out var no)) return no;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -27,7 +28,13 @@ namespace VampireSpawn.Game
         // docs/ui/tutorial.md 3-2: a press made while the guide window was up never lands on the board, even if the window closed before the release.
         bool pressFrozen;
 
-        public bool Dragging => drag != null;
+        // docs/ui/battle-hud.md 3-11 1: a left drag in the ally turn picks every ally standing inside it. Screen pixels, y up.
+        Vector2? sweepFrom;
+        public Rect? Sweep { get; private set; }
+
+        public bool Dragging => drag != null || Sweep != null;
+
+        bool CanSweep => !battle.IsBusy && !Screens.BattleFlow.Frozen && Session.Battle.Phase == Phase.Player && Session.Mode == SelectMode.None;
 
         BoardView Board => battle.board;
 
@@ -35,6 +42,7 @@ namespace VampireSpawn.Game
         {
             Session = session;
             drag = null;
+            EndSweep();
             battle.Begin(session.Battle);
             Redraw();
         }
@@ -78,7 +86,15 @@ namespace VampireSpawn.Game
             }
             var kb = Keyboard.current;
             var esc = kb != null && kb.escapeKey.isPressed;
-            if (esc && !escDown && !battle.IsBusy && !EscapeFirst()) { Session.Escape(); Redraw(); }
+            var right = Mouse.current != null && Mouse.current.rightButton.isPressed;
+            var dropped = Sweep != null && (!CanSweep || esc && !escDown || right && !wasRight);
+            if (dropped)
+            {
+                EndSweep();
+                // The button is still down; its release is not a click.
+                pressFrozen = true;
+            }
+            else if (esc && !escDown && !battle.IsBusy && !EscapeFirst()) { Session.Escape(); Redraw(); }
             escDown = esc;
             var m = Mouse.current;
             if (m == null) return;
@@ -87,9 +103,10 @@ namespace VampireSpawn.Game
             var down = m.leftButton.isPressed;
             if (down && !wasDown) { pressFrozen = Screens.BattleFlow.Frozen; Press(pos); }
             else if (down && drag != null) DragTo(pos);
+            else if (down) SweepTo(pos);
             if (!down && wasDown) Release(pos);
             wasDown = down;
-            var right = m.rightButton.isPressed;
+            if (dropped) { wasRight = right; return; }
             if (right && !wasRight && drag == null && !battle.IsBusy && !PointerBlocked() && Session.Mode != SelectMode.None && HexAt(pos) == null) Act(s => s.ClearMode());
             else if (right && !wasRight && drag == null && !battle.IsBusy && !PointerBlocked() && HexAt(pos) is Hex rh)
             {
@@ -101,7 +118,9 @@ namespace VampireSpawn.Game
 
         void Press(Vector2 pos)
         {
-            if (battle.IsBusy || PointerBlocked() || Session.Battle.Phase != Phase.Deploy) return;
+            if (battle.IsBusy || PointerBlocked()) return;
+            if (CanSweep) sweepFrom = pos;
+            if (Session.Battle.Phase != Phase.Deploy) return;
             var h = HexAt(pos);
             var u = h is Hex at ? Session.Battle.UnitAt(at) : null;
             // reinforce.md 2-3: allies already fighting stay put; the drag is still taken so the release is a denied drop, not a click elsewhere.
@@ -120,8 +139,39 @@ namespace VampireSpawn.Game
             overlay.Show(Session, drag.Target);
         }
 
+        void SweepTo(Vector2 pos)
+        {
+            if (!(sweepFrom is Vector2 from) || !CanSweep || Sweep == null && Vector2.Distance(pos, from) < DragPixels) return;
+            Sweep = Rect.MinMaxRect(Mathf.Min(from.x, pos.x), Mathf.Min(from.y, pos.y), Mathf.Max(from.x, pos.x), Mathf.Max(from.y, pos.y));
+            overlay.Sweep(Swept().Select(u => u.Pos).ToList());
+        }
+
+        List<Unit> Swept()
+        {
+            if (!(Sweep is Rect box)) return new List<Unit>();
+            var cam = viewCamera != null ? viewCamera : Camera.main;
+            return Session.Battle.Units.Where(u => Core.Battle.CanMarch(u) && cam.WorldToScreenPoint(Board.Stand(u.Pos)) is var at && at.z > 0f && box.Contains(at)).ToList();
+        }
+
+        void EndSweep()
+        {
+            sweepFrom = null;
+            Sweep = null;
+            overlay.Sweep(new List<Hex>());
+        }
+
         void Release(Vector2 pos)
         {
+            // A quick flick can end before a frame saw it move.
+            SweepTo(pos);
+            var swept = Swept();
+            EndSweep();
+            if (swept.Count > 0)
+            {
+                Run(s => s.Gather(swept.Select(u => u.Id)));
+                if (Session.Group.Count > 0) Sound.Play(s => s.select);
+                return;
+            }
             var d = drag;
             drag = null;
             if (d != null && d.Moved)

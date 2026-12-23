@@ -33,7 +33,7 @@
 | Core/`Battle.Enemy.cs` | 적 단계 AI, 흡혈·부활·보름달·증원 도착 | `TargetReasonTests`, `docs/systems/ai.md` |
 | Core/`BattleSave.cs` | 저장 = 입력 + 받은 명령 문자열, `Replay` 표로 다시 두기 | `QuickSaveTests` |
 | Core/`BattleEvent.cs` | `BattleEvent`(뷰가 재생), `CommandResult` | `BattleView`, `BattleSounds`, `SoundTests` |
-| Core/`BattleSession.cs` | 전투 화면 클릭·선택 상태, 칸 표시(`Mark`), 조준(`AimAt`) | `AimTests` `SplitMoveTests` `SwapTests` `ActionBarTests` |
+| Core/`BattleSession.cs` | 전투 화면 클릭·선택 상태, 여럿 고르기(`Gather`)와 함께 이동(`GroupPath`, 도착 칸은 `Battle.GroupPlan`), 칸 표시(`Mark`), 조준(`AimAt`) | `GroupMoveTests` `AimTests` `SplitMoveTests` `SwapTests` `ActionBarTests` |
 | Core/`Campaign.cs` | 은화·클리어·강화·본 규칙 카드, `Finish`, JSON 저장 모양 | `RuleCardTests` `DebugCheatsTests` |
 | Core/`CampNav.cs` | 원정 화면 상태 기계(`CampLayer`·`CampKey`·`CampDo`) | `CampNavTests` |
 | Core/`GameDataTypes.cs` `DataSet.cs` `GameDataJson.cs` `Rules.cs` | 데이터 타입, `GameData.Current`·검사, JSON 읽기, 규칙 수치 바로가기 | `Data/GameData.json`, `GameDataAssetTests` |

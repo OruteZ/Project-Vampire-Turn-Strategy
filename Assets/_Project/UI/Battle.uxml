@@ -3,6 +3,7 @@
     <Style src="Battle.uss" />
     <ui:VisualElement name="battle" class="battle" picking-mode="Ignore">
         <ui:VisualElement name="board-area" class="board-area" picking-mode="Ignore" />
+        <ui:VisualElement name="sweep" class="sweep" picking-mode="Ignore" />
         <ui:VisualElement name="hud" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="banner" class="turn-band" picking-mode="Ignore">
             <ui:Label name="banner-old" class="turn-band-text" picking-mode="Ignore" />

@@ -35,7 +35,7 @@ namespace VampireSpawn.Game.Screens
         PlayLog playLog;
         OverInfo over;
         UIDocument doc;
-        VisualElement overRoot, hudRoot;
+        VisualElement overRoot, hudRoot, sweepBox;
         BattleHud hud;
         UnitDetail detail;
         int? hoverId, hoverCorpse;
@@ -72,6 +72,7 @@ namespace VampireSpawn.Game.Screens
             var root = doc.rootVisualElement;
             banner = new TurnBand(root.Q("banner"));
             hudRoot = root.Q("hud");
+            sweepBox = root.Q("sweep");
             Popup.Layer = root.Q("floaters");
             overRoot = root.Q("over");
             hud = new BattleHud(View.board.art, root.Q<Label>("tip"));
@@ -495,7 +496,7 @@ namespace VampireSpawn.Game.Screens
                 return true;
             }
             // battle-hud.md 6 Esc: with nothing left to close, cancel or deselect, Esc opens the menu.
-            if (Session.Mode == SelectMode.None && (Session.Selected != null || Session.Battle.Phase == Phase.Over)) return false;
+            if (Session.Mode == SelectMode.None && (Session.Selected != null || Session.Group.Count > 0 || Session.Battle.Phase == Phase.Over)) return false;
             if (Session.Mode == SelectMode.None) { menuOpen = true; RenderBattle(); return true; }
             input.Act(x => x.ClearMode());
             return true;
@@ -627,7 +628,16 @@ namespace VampireSpawn.Game.Screens
 
         void LateUpdate()
         {
-            if (hud != null) hud.Tick(viewCamera != null ? viewCamera : Camera.main, View);
+            if (hud == null) return;
+            hud.Tick(viewCamera != null ? viewCamera : Camera.main, View);
+            sweepBox.style.display = input.Sweep.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!(input.Sweep is Rect box)) return;
+            var from = RuntimePanelUtils.ScreenToPanel(sweepBox.panel, new Vector2(box.xMin, Screen.height - box.yMax));
+            var to = RuntimePanelUtils.ScreenToPanel(sweepBox.panel, new Vector2(box.xMax, Screen.height - box.yMin));
+            sweepBox.style.left = from.x;
+            sweepBox.style.top = from.y;
+            sweepBox.style.width = to.x - from.x;
+            sweepBox.style.height = to.y - from.y;
         }
 
         void Primary()

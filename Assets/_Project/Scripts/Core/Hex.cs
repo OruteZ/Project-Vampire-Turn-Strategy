@@ -50,6 +50,14 @@ namespace VampireSpawn.Core
         static (int q, int r) Axial(Hex from, Hex to) =>
             (to.Col - from.Col, to.Row - (to.Col - (to.Col & 1)) / 2 - (from.Row - (from.Col - (from.Col & 1)) / 2));
 
+        // h moved the way `from` moved to `to`; plain column and row differences slip a row on odd columns.
+        public static Hex Shift(Hex h, Hex from, Hex to)
+        {
+            var (q, r) = Axial(from, to);
+            var col = h.Col + q;
+            return new Hex(col, h.Row - (h.Col - (h.Col & 1)) / 2 + r + (col - (col & 1)) / 2);
+        }
+
         public bool Equals(Hex other) => Col == other.Col && Row == other.Row;
         public override bool Equals(object obj) => obj is Hex h && Equals(h);
         public override int GetHashCode() => Col * 397 ^ Row;
