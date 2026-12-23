@@ -60,7 +60,6 @@ namespace VampireSpawn.Game
         static readonly Style EnemyAttack = S(Enemy, 0.06f, Color.Lerp(Enemy, Bone, 0.15f), 1f, R - 7f, 2f, 5f, 6.5f);
         static readonly Style Hazard = S(Enemy, 0.24f, Enemy, 1f, R - 5f, 2f);
         static readonly Style Influence = S(Screens.Ui.Candle, 0.17f, Screens.Ui.Candle, 1f, R - 5f, 2f);
-        static readonly Style GroupStop = S(Ally, 0f, Ally, 1f, R - 3f, 2f);
         static readonly Style HoverCell = S(Bone, 0f, Bone, 1f, R - 1f, 2f);
         static readonly Style DropIn = S(Ally, 0.25f, Ally, 1f, R - 2.5f, 2.5f);
         static readonly Style DropOut = S(Enemy, 0.25f, Enemy, 1f, R - 2.5f, 2.5f);
@@ -166,6 +165,8 @@ namespace VampireSpawn.Game
             var iconed = new HashSet<Hex>();
             foreach (var m in marks)
             {
+                // The rings show the line-up after the click, so one that walks gives up the ring it stands in.
+                if (m.Mark == Mark.Sel && group != null && group.Stops.Exists(x => x.Unit.Pos == m.Hex)) continue;
                 Hexagon(Center(m.Hex), Styles[m.Mark]);
                 if (Icons.TryGetValue(m.Mark, out var ic) && iconed.Add(m.Hex)) Icon(shown++, m.Hex, ic.Icon, ic.Tint, System.Array.IndexOf(Zones, m.Mark) >= 0);
             }
@@ -173,7 +174,7 @@ namespace VampireSpawn.Game
             if (group != null)
                 foreach (var (unit, to) in group.Stops)
                 {
-                    Hexagon(Center(to), GroupStop);
+                    Hexagon(Center(to), Styles[Mark.Sel]);
                     Icon(shown++, to, board.art.Icon(unit.Type), Ally, false);
                 }
             foreach (var z in Zones)

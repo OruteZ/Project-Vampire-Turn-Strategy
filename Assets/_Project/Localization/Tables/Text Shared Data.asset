@@ -3751,6 +3751,22 @@ MonoBehaviour:
     m_Key: state.shield.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 17040536829227008
+    m_Key: hint.group
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17040536879558656
+    m_Key: hint.groupMoveOnly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17040536879558657
+    m_Key: hud.group
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17040536879558658
+    m_Key: reason.groupStuck
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -4331,6 +4331,23 @@ MonoBehaviour:
       the enemy phase it turns to the nearest ally.
     m_Metadata:
       m_Items: []
+  - m_Id: 17040536829227008
+    m_Localized: Right-click where to go and they move together. Left-click to select
+      just one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17040536879558656
+    m_Localized: Allies selected together can only move. Select one to attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17040536879558657
+    m_Localized: '{0} allies'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17040536879558658
+    m_Localized: No one can get any closer.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
