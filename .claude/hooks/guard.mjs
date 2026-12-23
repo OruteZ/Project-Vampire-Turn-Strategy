@@ -1,7 +1,7 @@
 // PreToolUse: blocks what CLAUDE.md forbids. Exit 2 sends the message back to the session.
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, statfsSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, isAbsolute, resolve } from 'node:path';
 
 const VU = 'bash .claude/skills/verify-unity/scripts/vu.sh';
 // 작업 트리 하나가 Unity Library 로 1~9GB. 크기 합은 du 가 몇 분 걸려 훅에서 못 재니 개수와 디스크 남은 양으로 막는다.
@@ -43,20 +43,21 @@ function checkDesk(cmd, sid) {
   if (owner !== sid) return `Unity 에디터는 확인 담당 세션만 쓴다 (verify-desk 스킬). 컴파일·시험·스윕·스크린샷이 필요하면 커밋을 push 하고 ${desk.replace(/\\/g, '/')}/<주제>-<차수>/request.md 를 쓴 뒤 담당 세션에 "[확인 요청] <id> <경로>" 한 줄을 보낸다. 형식은 .claude/skills/verify-desk/SKILL.md. 담당 세션이 없거나 알림에 답이 없으면 기다리지 말고 사용자에게 "확인 담당 세션 응답 없음(_desk/OWNER)" 이라고 알리고 그 단계는 체크하지 않는다.`;
 }
 
-function checkCommand(cmd, sid) {
-  if (/^\s*git\s+commit\b/.test(cmd)) return;
-  const desk = checkDesk(cmd, sid);
-  if (desk) return desk;
-  if (/\bgit\b.*\bworktree\s+add\b/s.test(cmd)) { const w = checkNewTree(); if (w) return w; }
-  if (!/vu\.sh/.test(cmd)) {
-    const cliLaunch = /(^|[\s;&|(`])unity(\.exe)?\s+(--?[\w-]+\s+)*(open|test|build)\b/i.test(cmd);
-    const rawLaunch = /-batchmode\b/i.test(cmd) ||
-      (/Unity\.exe/i.test(cmd) && /-projectpath/i.test(cmd) && !/Win32_Process|Get-CimInstance|Get-Process|tasklist/i.test(cmd));
-    if (cliLaunch || rawLaunch) return EDITOR;
-  }
-  const rm = cmd.match(/git\s+(?:-C\s+("[^"]+"|\S+)\s+)?worktree\s+remove\s+(?:--?\w+\s+)*("[^"]+"|\S+)/);
-  if (rm) {
-    const tree = resolve(rm[2].replace(/"/g, ''));
+// Quoted words and heredocs (commit messages, greps) are not commands. Same length, so places still match cmd.
+const mask = s => '_'.repeat(s.length);
+const unquoted = cmd => cmd.replace(/<<-?\s*(['"]?)(\w+)\1[\s\S]*?\n\s*\2(?=\s|$)/g, mask).replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, mask);
+
+// On 2026-12-09 the tree was in a shell variable, so the junction went unseen and the main tree's paid assets were deleted: a path that can't be looked at is refused.
+function checkRemove(cmd) {
+  const bare = unquoted(cmd);
+  const nested = /\b(eval|powershell|pwsh|cmd)\b|\b(ba)?sh\s+(-\w*c\b|<<)/.test(bare);
+  for (const m of (nested ? cmd : bare).matchAll(/\bworktree\s+remove\b/g)) {
+    const from = m.index + m[0].length, end = bare.slice(from).search(/[;&|\n)]/);
+    const arg = cmd.slice(from, end < 0 ? undefined : from + end).match(/^\s*(?:--?[\w-]*\s+)*("[^"]*"|'[^']*'|\S+)/)?.[1] ?? '';
+    const path = arg.replace(/["']/g, '').replace(/^\/([a-zA-Z])(?=\/)/, '$1:');
+    if (!isAbsolute(path) || !existsSync(path))
+      return `git worktree remove 에는 지금 있는 작업 트리의 절대 경로를 따옴표로 그대로 적는다 (변수·상대 경로·반복문·xargs 는 안 됨). 훅이 유료 에셋 junction 이 남았는지 볼 수 있어야 한다. 폴더가 이미 없으면 git worktree prune.`;
+    const tree = resolve(path);
     const linked = ['Assets/Synty', 'UPackage'].filter(j => { try { return lstatSync(resolve(tree, j)).isSymbolicLink(); } catch { return false; } });
     if (linked.length) return `worktree 를 지우기 전에 junction 부터 끊는다. Windows 의 git worktree remove 는 junction 을 따라가 메인 트리의 유료 에셋을 지운다.
 ${linked.map(j => `cmd //c rmdir "${resolve(tree, j)}"`).join('\n')}`;
@@ -67,6 +68,21 @@ ${linked.map(j => `cmd //c rmdir "${resolve(tree, j)}"`).join('\n')}`;
                     new RegExp(`push\\s+\\S+\\s+(--delete|-d)\\s+(\\S+\\s+)*${b}(\\s|$)`).test(cmd)))
       return `worktree 를 지울 때 그 브랜치(${branch})도 같은 명령에서 로컬·원격 모두 지운다. 먼저 git merge-base --is-ancestor ${branch} origin/dev 로 dev 에 다 들어갔는지 보고, 아니면 사용자에게 알린다.
 git worktree remove "${tree}" && git branch -d ${branch} && git push origin --delete ${branch}`;
+  }
+}
+
+function checkCommand(cmd, sid) {
+  const remove = checkRemove(cmd);
+  if (remove) return remove;
+  if (/^\s*git\s+commit\b/.test(cmd)) return;
+  const desk = checkDesk(cmd, sid);
+  if (desk) return desk;
+  if (/\bgit\b.*\bworktree\s+add\b/s.test(cmd)) { const w = checkNewTree(); if (w) return w; }
+  if (!/vu\.sh/.test(cmd)) {
+    const cliLaunch = /(^|[\s;&|(`])unity(\.exe)?\s+(--?[\w-]+\s+)*(open|test|build)\b/i.test(cmd);
+    const rawLaunch = /-batchmode\b/i.test(cmd) ||
+      (/Unity\.exe/i.test(cmd) && /-projectpath/i.test(cmd) && !/Win32_Process|Get-CimInstance|Get-Process|tasklist/i.test(cmd));
+    if (cliLaunch || rawLaunch) return EDITOR;
   }
   const other = cmd.match(/git\s+-C\s+("[^"]+"|\S+)\s+(checkout|switch)\b/);
   if (other && resolve(other[1].replace(/"/g, '')).toLowerCase() !== resolve(process.env.CLAUDE_PROJECT_DIR ?? '.').toLowerCase())
