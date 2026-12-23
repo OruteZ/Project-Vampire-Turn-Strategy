@@ -323,8 +323,11 @@ namespace VampireSpawn.Game.Screens
             RenderBattle();
         }
 
+        // battle-hud.md 6-3 4: the windows that cover the board. The log is not one: it unfolds in place.
+        bool VeilOpen => menuOpen || rulesOpen || settingsOpen;
+
         // tutorial.md 1-3: the screen is the player's and nothing plays.
-        bool Quiet => !View.IsBusy && !View.Staging && !enemyPlaying && !finished && !OverShown && !CardOpen && !rulesOpen && !menuOpen && !settingsOpen
+        bool Quiet => !View.IsBusy && !View.Staging && !enemyPlaying && !finished && !OverShown && !CardOpen && !VeilOpen
             && !slots.Open && asking == Ask.None && !UnitDetail.IsOpen && !banner.Shown && !input.Dragging
             && Session.Battle.Phase is Phase.Deploy or Phase.Player;
 
@@ -456,7 +459,7 @@ namespace VampireSpawn.Game.Screens
         IEnumerable<string> Upgrades => (demo ? App.DemoUpgrades : Campaign.Upgrades) ?? Enumerable.Empty<string>();
 
         // unit-detail.md 2-3: only while the player can act, and not over another window.
-        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !rulesOpen && !menuOpen && !settingsOpen && !slots.Open && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
+        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !VeilOpen && !slots.Open && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
 
         public void ShowDetail(int unitId)
         {
@@ -577,7 +580,7 @@ namespace VampireSpawn.Game.Screens
             if (Window != null) { if (space || enter) TurnHowto(false); return; }
             if (asking != Ask.None) { if (enter) ConfirmAsk(); return; }
             if (slots.Open) { SlotKeys(rowStep, enter); return; }
-            if (settingsOpen) return;
+            if (VeilOpen) return;
             if (f5) QuickSaveNow();
             if (f8) { QuickLoad(); return; }
             if (CardOpen)
@@ -682,11 +685,11 @@ namespace VampireSpawn.Game.Screens
         {
             finished = true;
             over = OverInfo.From(Session.Battle, demo, Campaign);
+            if (over.Won && intro) Campaign.SeeRule(Guide.Intro);
+            if (over.Won && !demo) CampaignStore.Save(Campaign);
             Debug.Log("플레이 기록: " + playLog.Finish(Session.Battle, over.Won));
             Sound.Music(null);
             if (over.Won) Sound.Play(x => x.victory); else Sound.Play(x => x.defeat);
-            if (over.Won && intro) Campaign.SeeRule(Guide.Intro);
-            if (over.Won && !demo) CampaignStore.Save(Campaign);
             hud.Over(overRoot, over, actions);
             overRoot.AddToClassList("shown");
         }

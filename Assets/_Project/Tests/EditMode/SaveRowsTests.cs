@@ -167,5 +167,22 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Loc.Text(S.Label) + " · 5턴", SaveRows.Latest(rows));
             Assert.AreEqual("", SaveRows.Latest(Rows()));
         }
+
+        [Test]
+        public void APlayLogThatCannotBeWrittenDoesNotThrow()
+        {
+            var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vs-playlog-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(root);
+            try
+            {
+                var written = PlayLog.Write(System.IO.Path.Combine(root, "logs"), "s1.json", "{}");
+                Assert.AreEqual("{}", System.IO.File.ReadAllText(written));
+                // A file stands where the folder should be.
+                var blocked = System.IO.Path.Combine(root, "blocked");
+                System.IO.File.WriteAllText(blocked, "");
+                Assert.DoesNotThrow(() => PlayLog.Write(blocked, "s1.json", "{}"));
+            }
+            finally { System.IO.Directory.Delete(root, true); }
+        }
     }
 }
