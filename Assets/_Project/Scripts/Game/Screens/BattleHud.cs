@@ -745,11 +745,11 @@ namespace VampireSpawn.Game.Screens
             var col = E(row, "roster-info col");
             var top = E(col, "row");
             var name = L(top, Loc.Text(t.Name), "roster-name");
-            // An English name outgrows the row, and -unity-text-auto-size needs the Advanced Text Generator (docs/areas/ui.md).
+            // An English name outgrows the row. Step by step, because text is drawn in whole pixels: one scaled step can round back up (docs/areas/ui.md).
             name.RegisterCallback<GeometryChangedEvent>(_ =>
             {
-                float room = name.contentRect.width, need = name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
-                if (room > 0f && need > room) name.style.fontSize = Mathf.Floor(name.resolvedStyle.fontSize * room / need);
+                float Need() => name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+                for (var size = name.resolvedStyle.fontSize; size > 24f && Need() > name.contentRect.width; ) name.style.fontSize = --size;
             });
             Value(top, Kit.Icon.Pop, t.Pop.ToString(), can ? Ui.Candle : Ui.Blood, can ? Ui.Muted : Ui.Blood, Loc.T("battle.pop"));
             if (t.Silver > 0) Value(top, Kit.Icon.Silver, t.Silver.ToString(), can ? Ui.Candle : Ui.Blood, can ? Ui.Muted : Ui.Blood, Loc.T("battle.silver"));
