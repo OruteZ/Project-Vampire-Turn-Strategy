@@ -1,0 +1,20 @@
+s19|inquisitor@6,14 scout@7,14 shield@7,15 lamp@6,15 doctor@5,14 scout@1,14|knight_hp,knight_def,knight_charge,bell_hp,bell_far,inquisitor_hp,inquisitor_bane,inquisitor_ward,crossbow_atk,crossbow_rng,crossbow_reload,scout_mov,scout_barbs,shield_hp,shield_def,pspear_hp,pspear_pike,lamp_two,parcher_mov
+go; m 6 6,12; a 6 3; m 7 11,11; m 11 1,12; t 11 1,11; m 8 8,14; m 9 7,13; m 10 7,14; end
+m 11 1,8; m 7 15,8; m 6 7,10; m 8 9,12; m 9 8,13; m 10 7,13; end
+p shield 1,7; go; m 11 6,7; m 7 16,8; m 7 13,6; m 6 9,8; m 8 9,10; m 9 9,11; m 10 9,12
+m 13 3,7; end
+p doctor 15,8; p archer 15,7; go
+m 11 9,4; t 11 10,4; m 7 13,5; t 7 13,4; m 17 13,7; m 16 13,8; m 13 5,7; m 6 9,6; m 8 9,8; m 9 9,9; m 10 9,10; end
+m 9 8,8; l 9 9,7; m 13 7,7; m 17 11,7; m 16 11,8; end
+m 6 9,5; m 17 9,6; a 17 14; t 11 10,4; m 7 11,6; t 7 11,5; m 13 9,7; m 16 9,9; end
+m 17 10,8; m 6 9,6; m 11 8,7; m 7 10,10
+end
+m 7 9,11; t 7 9,12; m 11 8,10; end
+s 8 17; end
+a 7 25; a 17 21; m 9 8,7; m 16 8,8; m 6 9,9; s 10 11; end
+a 6 5; a 8 4; a 17 4; s 7 11; a 11 24; h 16 7; h 10 6; end
+m 7 9,6; a 7 26; a 17 26; m 11 9,10; m 6 9,11; a 6 24; h 16 11; h 10 9; end
+s 7 13; a 13 28; a 17 28; a 6 30; h 16 7; h 10 6; end
+a 13 29; a 17 29; h 16 13; h 10 8; m 6 9,9; end
+a 13 29; a 17 29; m 6 10,7; v 6 32
+end
