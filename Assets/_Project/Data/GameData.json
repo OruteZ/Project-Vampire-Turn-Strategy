@@ -51,7 +51,7 @@
     {"Unit": "crossbow", "Id": "crossbow_reload", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
     {"Unit": "bell", "Id": "bell_hp", "Cost": 50, "Mod": {"Hp": 4, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "bell", "Id": "bell_far", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "LongBell"},
-    {"Unit": "bell", "Id": "bell_close", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
+    {"Unit": "bell", "Id": "bell_close", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
     {"Unit": "inquisitor", "Id": "inquisitor_hp", "Cost": 90, "Mod": {"Hp": 4, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "inquisitor", "Id": "inquisitor_bane", "Cost": 100, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "inquisitor", "Id": "inquisitor_ward", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "LongChain"}

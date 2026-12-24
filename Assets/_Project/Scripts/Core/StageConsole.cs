@@ -74,7 +74,7 @@ namespace VampireSpawn.Core
             foreach (var t in s.Triggers) sb.Append($"trigger {t.Id} {t.Kind} {t.Value} [{string.Join(" ", t.Hexes)}] fired={B.Fired(t.Id)}\n");
             foreach (var d in s.Doors) sb.Append($"door [{string.Join(" ", d.Hexes)}] on {d.Trigger}\n");
             foreach (var r in B.Upcoming) sb.Append($"ally reinforcement +{r.Pop}pop{(r.Silver > 0 ? " +" + r.Silver + "silver" : "")} on {r.Trigger} at [{string.Join(" ", r.Hexes)}]\n");
-            foreach (var p in B.Pending) sb.Append($"enemy wave {p.Kind} {p.Col},{p.Row} {(p.Wave ?? "turn " + B.NextArrival(p))}{(p.Every > 0 ? " every " + p.Every : "")} {p.Stance}\n");
+            foreach (var p in B.Pending) sb.Append($"enemy wave {p.Kind} {p.Col},{p.Row} {(p.Wave ?? "turn " + B.NextArrival(p))}{(p.Every > 0 ? " every " + p.Every : "")} {p.Stance}{(p.Horn != null ? " horn:" + p.Horn : "")}\n");
             return sb.ToString();
         }
 

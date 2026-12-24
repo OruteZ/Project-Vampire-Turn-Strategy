@@ -364,6 +364,9 @@ namespace VampireSpawn.Core
         public static Unit Preview(string kind, IEnumerable<string> ownedUpgrades) =>
             new Battle(GameData.Stages[0], ownedUpgrades).MakeAlly(kind, default);
 
+        // An enemy still on its way, as it will stand on the board.
+        public static Unit Preview(Placement p) => new Battle(GameData.Stages[0]).Placed(p, default);
+
         void TrimToCaps()
         {
             while (Used(t => t.Pop) > PopCap || Used(t => t.Silver) > SilverCap)
@@ -582,7 +585,7 @@ namespace VampireSpawn.Core
         // docs/content/units.md 3-4: a bolt is the unit's action; a bell and a chain take silver alone, so they may also follow it.
         public bool CanSilver(Unit u, Unit t) => u != null && t != null && u != t && Silver > 0 && u.Role == Role.Ally && (
             u.Has(Ability.Bolt) && !u.Acted && t.IsUndead && !t.Asleep && InRange(u, u.Pos, t.Pos)
-            || u.Has(Ability.Bell) && t.Role == Role.Ally && !t.Rung && (t.MovedDist > 0 || t.Acted)
+            || u.Has(Ability.Bell) && t.Role == Role.Ally && !t.Rung && (t.MovedDist > 0 || t.Moved)
                 && Hex.Distance(u.Pos, t.Pos) <= (u.Has(Ability.LongBell) ? LongBellRange : BellRange)
             || u.Has(Ability.Chain) && Caught(u).Contains(t));
 

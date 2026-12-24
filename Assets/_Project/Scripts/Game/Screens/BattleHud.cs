@@ -1070,7 +1070,7 @@ namespace VampireSpawn.Game.Screens
         // docs/systems/waves.md 4: a reinforcement not on the board yet.
         void ArrivalPanel(VisualElement root, Battle b, Placement a)
         {
-            var m = GameData.Minion(a.Kind);
+            var m = Battle.Preview(a);
             var p = PanelFrame(root, "Arrival " + a.Col + "," + a.Row, "other-side", Ui.Blood);
             AtPointer(p);
             var col = E(p, "unit-body col");
@@ -1078,7 +1078,7 @@ namespace VampireSpawn.Game.Screens
             L(head, Loc.Text(m.Name), "unit-name display");
             L(head, BattleScreen.WhenText(BattleScreen.When(b, a)), "unit-tag");
             StatRows(col, Ui.Blood, m.Hp.ToString(), m.Mov.ToString(), m.Atk.ToString(), m.Def, m.Rng);
-            L(col, Loc.Text(m.Note), "warn", Ui.Blood);
+            L(col, Loc.Text(GameData.Minion(a.Kind).Note), "warn", Ui.Blood);
         }
 
         // battle-hud.md 3-10 (#156): the rules window's term rows, for one cell.
