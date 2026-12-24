@@ -20,7 +20,7 @@
 | 칸 | 내용 |
 |---|---|
 | `Rules` | 흡혈 회복 `DrainHeal`, 보름달 `MoonMax`, 관 열림 `MoonWake`, 치료 거리 `MendRange` |
-| `Types` | 병종. 한 줄에 하나. 목록 순서가 병영 탭·편성 목록 순서. `Tier`(`Peasant` `Regular` `Knight` `Hunter`), `Pop` 인구, `Silver` 은, `Hp` `Atk` `Def` `Mov` `Rng`, `Bane` 언데드 추가 공격, `Heal` 치료량, `UnlockAt` 처음 쓰는 장 번호, `Skills` 처음부터 가진 기술 이름 목록 |
+| `Types` | 병종. 한 줄에 하나. 목록 순서가 병영 탭·편성 목록 순서. `Tier`(`Peasant` `Regular` `Knight` `Hunter`), `Pop` 인구, `Silver` 은(부르는 값), `Hp` `Atk` `Def` `Mov` `Rng`, `Bane` 은탄(`Bolt`)을 쏠 때 더하는 공격, `Heal` 치료량, `UnlockAt` 처음 쓰는 장 번호, `Skills` 처음부터 가진 기술 이름 목록 |
 | `Upgrades` | 강화. `Unit` 병종 key, `Id`, `Cost`, `Mod`(더하는 능력치), `Ability`(주는 기술, 없으면 `None`). 한 병종의 강화 순서가 갈래 순서 |
 | `Minions` | 하수인. `Key`, `Hp` `Atk` `Def` `Mov` `Rng` |
 | `Stages` | 장. 목록 순서가 캠페인 순서, 0번은 데모. 아래 표 |
@@ -40,7 +40,7 @@
 | `Looks` | 틈 칸의 꾸미기 모습(`.` 기본, `~` 물, `_` 낭떠러지, `=` 낮은 담, `-` 평지). 비우면 모두 기본. 규칙은 안 바뀐다 (docs/art/stage-dressing.md 8) |
 | `Enemies` | 적. `{"Kind": "skeleton", "Col": 2, "Row": 1}`. `Kind` 는 하수인 key 또는 `vampire`. 목록 순서가 하수인 행동 순서. 더 쓸 수 있는 칸: `Arrive` 증원 턴, `Wave` 트리거 id, `Stance`(`Charge` 기본, `Guard` 경계, `Hold`), `Alert` 깨는 거리, `Group` 경계 묶음, `Horn` 나팔로 깨울 묶음 (docs/systems/waves.md, triggers.md) |
 | `Sample` | 배치 화면의 예시 편성 `{"Kind": "sword", "Col": 4, "Row": 6}`. 배치 구역 안 |
-| `Triggers` `Doors` `Reinforcements` | 트리거(`Id`, `Kind` `Turn`/`Reach`/`Kills`, `Value`, `Hexes`), 문(`Hexes`, `Trigger`), 증원 배치(`Trigger`, `Pop`, `Silver`, `Hexes`). 칸은 `{"Col": 3, "Row": 5}` (docs/systems/triggers.md, reinforce.md) |
+| `Triggers` `Doors` `Reinforcements` | 트리거(`Id`, `Kind` `Turn`/`Reach`/`Kills`, `Value`, `Hexes`), 문(`Hexes`, `Trigger`), 증원 배치(`Trigger`, `Pop`, `Silver` 가져오는 은, `Hexes`). 칸은 `{"Col": 3, "Row": 5}` (docs/systems/triggers.md, reinforce.md) |
 
 검사(`Core/DataSet.cs` `Validate`)가 보는 것: 지도 행 길이·모르는 칸, 뱀파이어 수, 벽·틈 위의 적, 모습 칸, 없는 병종·적 key, 배치 구역 밖이나 못 쓰는 병종의 예시 편성, 겹치는 칸·id·key, 첫 장 데모, 체력 0, 관 열림 > 보름달, 치료 거리 0, 경계가 아닌 묶음 적, 지도 연결·트리거·문·증원(docs/dev/stage-tools.md "지도 검증기").
 

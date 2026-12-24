@@ -13,7 +13,7 @@
 | 사람 몸 바탕 | Assets/Synty/SidekickCharacters/Characters/HumanSpecies | SIDEKICK 둘 다 | `HumanSpecies_01`~`04` |
 | 웨어울프 캐릭터 | Assets/Synty/PolygonWerewolf | POLYGON_Werewolf | `SM_Chr_Werewolf_01`·`SM_Chr_Werewolf_Undead_01`, 꼬리 부착물. 사람 모습 캐릭터는 없다. 웨어울프 병종은 없앴고(#132) 모습 에셋도 지웠다(#190). 이제 `PolygonWerewolf` 폴더의 에셋은 아무 데도 쓰지 않는다(`required.tsv` 에 이 팩으로 잡힌 것은 여러 팩에 같이 든 PolygonGeneric 공용 파일) |
 | 어두운 성 소품 | Assets/Synty/PolygonDarkFortress | POLYGON_Dark_Fortress | 심문관 `SM_Chr_Inquisitor_01`, 바닥 함정 `SM_Prop_Trap_Floor_01`. 데모 씬 `Scenes/Demo_Buildings` 의 방(`Keep/*`)을 장 꾸밈에 통째로 옮겨 쓸 수 있다. `SM_Prop_Rug_0*`·`SM_Prop_Chandelier_01` 등은 PolygonDarkFantasy 와 이름이 같아 경로로 고른다 |
-| 왕국 성 건물 | Assets/Synty/PolygonFantasyKingdom | POLYGON_Fantasy_Kingdom | 성 벽 `SM_Bld_Castle_Wall_*`, 스테인드글라스 창 `SM_Bld_Castle_Wall_Window_Fancy_Tall_01`, 둥근 기둥 `SM_Bld_Castle_Pillar_Stone_Round_01`, 돌바닥 5m `SM_Bld_Castle_Floor_Stone_01`. 캐릭터 `SM_Chr_Headsman_01`(Headsman)·`SM_Chr_Peasant_Female_01`+`SM_Item_Candlestick_01`(Lamp)·`SM_Chr_Soldier_Male_01`(Shield) |
+| 왕국 성 건물 | Assets/Synty/PolygonFantasyKingdom | POLYGON_Fantasy_Kingdom | 성 벽 `SM_Bld_Castle_Wall_*`, 스테인드글라스 창 `SM_Bld_Castle_Wall_Window_Fancy_Tall_01`, 둥근 기둥 `SM_Bld_Castle_Pillar_Stone_Round_01`, 돌바닥 5m `SM_Bld_Castle_Floor_Stone_01`. 캐릭터 `SM_Chr_Peasant_Female_01`+`SM_Item_Candlestick_01`(Lamp)·`SM_Chr_Soldier_Male_01`(Shield) |
 | 활·석궁 무기 | Assets/Synty/PolygonBowCrossbow | POLYGON_Bow_Crossbow | 리깅된 활 `SM_Wep_Rigged_Bow_01`·`_NativeAmerican_01`(시위 뼈 `bowString`), 화살 `SM_Prop_Arrow_01`, 리깅된 석궁 `SM_Wep_Rigged_CrossBow_01`, 석궁 화살 |
 | 기본 이동 애니메이션 | Assets/Synty/AnimationBaseLocomotion | ANIMATION_Base_Locomotion | |
 | 활 전투 애니메이션 | Assets/Synty/AnimationBowCombat | ANIMATION_Bow_Combat | |
@@ -43,7 +43,7 @@
 | 주상절리(`SM_Env_Basalt_*`, `SM_Env_Cliff_Basalt_*`)는 협곡 벽 같은 대형 오브젝트로만 쓴다. 한 칸 막힌 칸·작은 둘레 소품으로 줄여 쓰지 않는다 | 확정 후보 | 2026-11-17 | #143 |
 | 무기는 쥐는 법(`Hold`: 칼날·창·자루·그대로)으로 붙이고, 루트 모션은 모델만 움직인다(칸 자리·걷기는 코드) | 확정 후보 | 2026-11-07 | #42 |
 | 배치 때 아군은 북쪽, 적은 남쪽을 본다. 잠든 뱀파이어는 관만 보인다 | 확정 후보 | 2026-11-07 | #42 |
-| 검사·기사·궁수·농민은 그대로, 특수 직업만 판타지로: 역병 의사 → 성녀, 사냥꾼 → 연금술사(약병 투척), 웨어울프는 새 병종. key 는 그대로 | 확정 후보 | 2026-11-11 | #111 |
+| 검사·기사·궁수·농민은 그대로, 특수 직업만 판타지로: 역병 의사 → 성녀, 사냥꾼 → 연금술사(2026-12-25 #202 에서 종지기로 바꿈), 웨어울프는 새 병종(#132 에서 뺌). key 는 그대로 | 확정 후보 | 2026-11-11 | #111 |
 | 관은 석관 `SM_Prop_Tomb_01`, 색칠 없이 | 확정 후보 | 2026-11-08 | #82 |
 | 원정 지도 풍경 `Assets/_Project/Scenes/World.unity` 와 원정 길·성 안의 지형 데이터는 git 에 올린다. 지도에는 각 장의 Synty 프리팹을 배치하고 메인 메뉴는 원본 `Demo_Cathedral_01` 을 그대로 쓴다 | 시험 중 | 2026-12-12 | #152 |
 

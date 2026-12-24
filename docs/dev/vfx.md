@@ -4,7 +4,7 @@
 
 ## 구조
 
-- `Game/BattleFx.cs`: 몸 높이·먼지·연기 이펙트. 이벤트마다 정적 함수 하나(`MeleeHit`, `RangedHit`, `Wound`, `SilverHit`, `Splash`, `Execute`, `Earth`, `Rise`, `Shift`, `Rite`, `Trap`, `Heal`, `Repel`, `Wake`). 이펙트 = `Burst` 값(개수·퍼짐·속도·수명·크기·중력·색·메쉬) 몇 개. 코드로 `ParticleSystem` 을 만들어 한 번 터뜨리고(`stopAction = Destroy`) 시드를 고정한다(vfx.md 1 무작위 없음). 메쉬는 정이십면체(연기·먼지·섬광, 코드에서 만듦)와 내장 정육면체(파편·불티), 셰이더 `Resources/Shaders/FxUnlit`(입자색 × 고정 빛, 면이 보이게).
+- `Game/BattleFx.cs`: 몸 높이·먼지·연기 이펙트. 이벤트마다 정적 함수 하나(`MeleeHit`, `RangedHit`, `Wound`, `SilverHit`, `Execute`, `Earth`, `Rise`, `Shift`, `Rite`, `Trap`, `Heal`, `Repel`, `Ring`, `Chain`, `Wake`). 이펙트 = `Burst` 값(개수·퍼짐·속도·수명·크기·중력·색·메쉬) 몇 개. 코드로 `ParticleSystem` 을 만들어 한 번 터뜨리고(`stopAction = Destroy`) 시드를 고정한다(vfx.md 1 무작위 없음). 메쉬는 정이십면체(연기·먼지·섬광, 코드에서 만듦)와 내장 정육면체(파편·불티), 셰이더 `Resources/Shaders/FxUnlit`(입자색 × 고정 빛, 면이 보이게).
 - `Burst` 숫자만 고치면 모양이 바뀐다. 새 이펙트는 `Burst` 하나와 함수 한 줄.
 - Synty 프리팹을 빌릴 때는 `Play(burst, at, prefab)`: 프리팹을 띄우고 뿜는 법만 `Burst` 로 덮어쓴다(반복·prewarm·범위를 끔). 지금은 박쥐 `ArtCatalog.bats` = `FX_Bats_01` 하나.
 - 흡혈 순간이동 박쥐: `BattleFx.BatsOut`(연기 + 박쥐 10마리 위로 흩어짐), `BattleFx.BatsIn`(반지름 1.2 공 표면에서 속도 -반지름/시간·수명 = 시간으로 쏴서 모두 같은 순간 가운데에 닿음, `Burst.Gather`). 박쥐 프리팹 버스트는 모두 날갯짓을 프레임 속도(16 fps)로 고정한다(프리팹은 수명 20초에 맞춘 반복이라 짧은 수명에선 너무 빠르다). 모여듦은 프리팹의 월드 충돌을 끈다(가운데 닿기 전에 멈추지 않게).
@@ -19,14 +19,15 @@
 |---|---|
 | `Popup Drain` 다음 같은 표적의 `Hit` | `BattleView.Bite`: `Blink`(= `Vanish` 박쥐 흩어짐 + 뷰 끄기, 동시에 `Appear` 표적 옆에 박쥐 모여듦 → 뷰 켜기 + 연기, 0.25 × Pace) → 공격 동작 → 0.15 × Pace 뒤 표적 맞음·피 튐·`GroundFx.Drain`(0.5 × Pace). 표적 `Died` 에서 0.4 × Pace 쓰러짐을 보인 뒤 `BlinkHome`(같은 `Blink` 로 제자리) |
 | `Popup Feed` / `Heal` / `DrainFailed` | `GroundFx.Feed` / `BattleFx.Heal` / `BattleFx.Repel` (0.5 × Pace) |
-| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산·휩쓸기 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
+| `Popup Bell` / `Chain` | `BattleFx.Ring` / `BattleFx.Chain` (0.5 × Pace) |
+| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 휩쓸기 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(이벤트 `Silver`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |
 | `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |
 | `PreyMarked` | 찍기 동작 → `BattleFx.MarkPrey`(0.5 × Pace) → `BattleFx.Sear` 불티 + `Brand(true)`. 배속 0(불러오기 따라잡기)이면 `Brand(false)` 만. 물기(`Bite`)에서 0.15초, `Died` 에서 0.3초에 `Unbrand`. 불러온 판은 `BattleView.Begin` 이 `EatTarget` 에 바로 `Brand(false)` |
 
 - 죽은 유닛도 공격자·표적의 편·칸·종류를 알아야 해서 `BattleView.models` 에 뷰를 만들 때의 `Unit` 을 둔다(죽어도 지우지 않음).
-- 공격자 없는 `Hit` 판정: `striker` = 마지막으로 친 유닛, 걷기가 나오면 0. `striker` 가 비산(`Ability.Splash`)이면 비산, 휩쓸기(`Ability.Sweep`)면 근접 섬광, 아니면 함정.
+- 공격자 없는 `Hit` 판정: `striker` = 마지막으로 친 유닛, 걷기가 나오면 0. `striker` 가 휩쓸기(`Ability.Sweep`)면 근접 섬광, 아니면 함정.
 - 입자는 실시간 초로 돈다(재생 배속 `speed`·`Pace` 를 따르지 않는다). 바닥 판은 `Wait()` 로 늘어난다.
 
 ## 확인하는 법

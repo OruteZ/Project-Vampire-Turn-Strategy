@@ -77,7 +77,7 @@
 ### 6. 능력치
 
 1. 줄(높이 34): 아이콘 24 진영 색 + 이름 `body` `text.2` + 숫자 `num.2` `text.1`(x 150 에서 시작).
-2. 줄 순서: 체력, 공격, 은탄(0 이면 줄 없음), 방어, 이동, 사거리, 치료량(0 이면 줄 없음). 이름은 지금 툴팁 키(`unit.card.hp` 등)를 쓴다. 은탄 줄 이름은 `detail.bane` "뱀파이어·스폰에게", 숫자는 "+{n}", 아이콘 `Status_Vampiric_01`.
+2. 줄 순서: 체력, 공격, 은탄(0 이면 줄 없음), 방어, 이동, 사거리, 치료량(0 이면 줄 없음). 이름은 지금 툴팁 키(`unit.card.hp` 등)를 쓴다. 은탄 줄 이름은 `detail.bane` "은탄을 쏠 때", 숫자는 "+{n}", 아이콘 `Status_Vampiric_01`.
 3. 체력: 유닛 판은 "{지금} / {최대}", 최대의 1/3 이하면 지금 값을 `enemy`. 병종 판은 최대만.
 4. 강화로 바뀐 능력치는 숫자를 `light` 로 쓴다. 기본값은 줄에 쓰지 않고, 그 줄을 호버하면 툴팁에 `detail.base` "기본 {n}" 과 출처를 한 줄씩("백전노장 +6") 보인다.
 5. 조건이 맞을 때만 바뀌는 값(엄호·돌격의 피해)은 능력치에 넣지 않는다. 기술 설명이 말한다.
@@ -102,7 +102,9 @@
 | traps | `ally` | 함정 기술이 있는 아군 | 이름 {0} 남은 수 / {1} 최대 |
 | lamps | `light` | 등불 기술이 있는 아군 | 이름 {0}/{1} 같음 |
 | mounds | `ally` | 흙더미 기술이 있는 아군 | 이름 {0}/{1} 같음 |
-| branded | `light` | 심문관에게 맞은 적 | |
+| chained | `light` | 은사슬에 묶여 다음 적 페이즈를 쉬는 적 (units.md 3-4) | |
+| bound | `text.2` | 이번 판에 이미 묶였다가 풀린 적. 다시 묶이지 않는다 | |
+| rung | `light` | 이번 턴에 은종을 들은 아군. 이 턴에는 다시 듣지 않는다 | |
 | reeling | `light` | 이번 턴에 체력 한 칸이 빈 뱀파이어 (boss-gimmicks.md 1-1) | |
 | auto | `ally` | 저절로 가는 목표 유닛 (goals.md 3-6) | |
 | perched | `text.2` | 받침 위의 적 (triggers.md 2). hold 대신 | |
@@ -121,7 +123,7 @@
 
 1. 그 유닛(병종)이 지금 가진 기술을 모두 한 줄씩: 기본 기술 먼저, 그다음 산 강화의 기술(강화 순서).
 2. 줄: 아이콘 칸 40×40(`bg.panelDeep`, 아이콘 28: 행동 바에 칸이 있는 기술은 그 칸의 아이콘·색, 나머지는 `Status_Up_01` `text.2`) + 이름 `body` Bold `text.1` + 오른쪽 꼬리표 `small` `text.3` "{종류} · {출처}" + 아래 설명 `body` `text.2` (줄바꿈, 줄 수 제한 없음). 줄 사이 14.
-3. 종류: `detail.kind.action` "행동"(눌러서 쓰고 그 턴의 행동을 쓴다. 행동 바 단축키가 있으면 꼬리표 앞에 단축키 칸) / `detail.kind.passive` "지속"(조건이 맞으면 저절로 듣는다). 출처: `detail.src.base` "기본" / `detail.src.upgrade` "강화".
+3. 종류: `detail.kind.action` "행동"(눌러서 쓰고 그 턴의 행동을 쓴다. 행동 바 단축키가 있으면 꼬리표 앞에 단축키 칸) / `detail.kind.passive` "지속"(조건이 맞으면 저절로 듣는다) / `detail.kind.silver` "은 1"(은 기술, units.md 3-4. 행동 바 단축키 칸도 붙는다). 출처: `detail.src.base` "기본" / `detail.src.upgrade` "강화".
 4. 설명 안의 숫자와 조건 낱말은 `text.1` Bold 로 쓴다(리치 텍스트 `<b>`). 숫자는 문장에 박지 않고 데이터·규칙 값에서 채운다(아래 표의 {…}).
 5. 기술이 없으면 `detail.noSkill` "기술 없음" `small` `text.3` 한 줄.
 6. 유닛 패널의 "기술: 이름들" 줄과 행동 바 칸 툴팁은 그대로 이름만 쓴다. 긴 설명은 이 창에만 있다.
@@ -131,8 +133,9 @@
 | 종류 | id (인자) |
 |---|---|
 | 행동 | bury ({0} `BuryRange`), mend ({0} `MendRange`, {1} 치료량 = 병종 값 + 산 강화), trap ({0} `TrapDamage` + 톱니 덫, {1} `TrapsHeld`), lamp ({0} 빛 거리, {1} 등불 수), mound ({0} 흙더미 수) |
-| 지속, 인자 없음 | taunt, pike, offering, kin, cleave, sweep, charge, ward, twice, pierce, behead, deathbed, closeShot |
-| 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} `ShieldWallCut`), cover ({0} `CoverBonus`), longMend ({0} `MendRange`), brand ({0} `BrandBonus`, 달군 낙인이 있으면 `SearingBonus`), searingBrand ({0} `SearingBonus`), splash ({0} `SplashDamage`, 진한 약병이 있으면 + `BurstBonus`), burst ({0} `BurstBonus`) |
+| 은 | bolt ({0} 은탄 = 병종 값 + 산 강화), bell ({0} `BellRange`, 긴 종소리가 있으면 `LongBellRange`), chain ({0} `ChainRange`, 긴 사슬이 있으면 + 1) |
+| 지속, 인자 없음 | taunt, pike, offering, kin, cleave, sweep, charge, twice, pierce, deathbed, closeShot |
+| 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} `ShieldWallCut`), cover ({0} `CoverBonus`), longMend ({0} `MendRange`), longBell ({0} `LongBellRange`), longChain ({0} `ChainRange` + 1) |
 
 ### 10. 강화 (아군만)
 
@@ -176,7 +179,7 @@
 | `detail.sec.stats` / `.state` / `.spawn` / `.skills` / `.upgrades` / `.traits` | 구역 제목 |
 | `detail.base` ({0} 기본값), `detail.bane` | 능력치 툴팁·은탄 줄 (6절) |
 | `detail.ifSpawn` | 스폰이 되면 툴팁 (8절) |
-| `detail.noSkill`, `detail.kind.action` / `.passive`, `detail.src.base` / `.upgrade` | 기술 구역 (9절) |
+| `detail.noSkill`, `detail.kind.action` / `.passive` / `.silver`, `detail.src.base` / `.upgrade` | 기술 구역 (9절) |
 | `role.<key>` | 5절 |
 | `state.<id>` / `.desc` | 7절 |
 | `skill.<id>.desc` | 9절 |
