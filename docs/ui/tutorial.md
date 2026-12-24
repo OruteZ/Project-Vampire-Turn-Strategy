@@ -164,11 +164,11 @@
 | `rock` | 5장, 아군이 바위 곁, 바위 앞 줄에 적 둘 | 0~1.5 아군 [LMB]. 1.5~5 바위 [RMB], 반대쪽으로 굴러 적 둘에 피해 4, 바위 칸이 길이 됨 | 마우스 |
 | `fence` | 6장, 아군이 방책에 닿는 자리 | 0~1.5 아군 [LMB]. 1.5~3.5 방책 [RMB], 부서져 길이 열림 | 마우스 |
 | `barrel` | 7장, 기름통 둘레에 적 셋, 궁수 | 0~1.5 궁수 [LMB]. 1.5~4.5 기름통 [RMB], 터져 둘레 적에게 피해 3 | 마우스 |
-| `bury` | 6장, 장의사에서 2칸 떨어진 시신 | 0~1.5 장의사 [LMB], 4 칸이 밝음. 1.5~4 시신 [RMB], 시신이 묻혀 사라짐 | 마우스 |
-| `mound` | 흙더미 강화를 산 6장 다시 하기, 장의사 곁에 빈 칸, 그 너머 적 | 0~1.5 장의사 [LMB]. 1.5~2.5 키 5. 2.5~4.5 빈 칸 [RMB], 흙더미가 섬, 딱지 2/2 → 1/2 | 마우스, 키 5 |
-| `trap` | 8장, 정찰병, 적이 오는 길 | 0~1.5 정찰병 [LMB]. 1.5~2.5 키 4. 2.5~4 곁의 빈 칸 [RMB], 함정. 4~7.5 적 차례: 적이 밟고 멈춰 피해 | 마우스, 키 4 |
-| `mend` | 10장, 성녀, 다친 아군 | 0~1.5 성녀 [LMB]. 1.5~2.5 키 4, 다친 아군에 `ally` 점선. 2.5~4 그 아군에 커서, 체력 줄에 "+{회복량}". 4~5.5 [RMB], 체력이 오름 | 마우스, 키 4 |
-| `lamp` | 등불 강화를 산 11장 다시 하기, 등불지기, 어두운 길목 | 0~1.5 등불지기 [LMB]. 1.5~2.5 키 4. 2.5~5 곁의 칸 [RMB], 등불이 서고 둘레에 빛 테두리 | 마우스, 키 4 |
+| `bury` | 6장, 장의사에서 2칸 떨어진 시신 | 0~1.5 장의사 [LMB], 5 칸이 밝음. 1.5~4 시신 [RMB], 시신이 묻혀 사라짐 | 마우스 |
+| `mound` | 흙더미 강화를 산 6장 다시 하기, 장의사 곁에 빈 칸, 그 너머 적 | 0~1.5 장의사 [LMB]. 1.5~2.5 키 6. 2.5~4.5 빈 칸 [LMB], 흙더미가 섬, 딱지 2/2 → 1/2 | 마우스, 키 6 |
+| `trap` | 8장, 정찰병, 적이 오는 길 | 0~1.5 정찰병 [LMB]. 1.5~2.5 키 5. 2.5~4 곁의 빈 칸 [LMB], 함정. 4~7.5 적 차례: 적이 밟고 멈춰 피해 | 마우스, 키 5 |
+| `mend` | 10장, 성녀, 다친 아군 | 0~1.5 성녀 [LMB]. 1.5~2.5 키 5, 다친 아군에 `ally` 점선. 2.5~4 그 아군에 커서, 체력 줄에 "+{회복량}". 4~5.5 [LMB], 체력이 오름 | 마우스, 키 5 |
+| `lamp` | 등불 강화를 산 11장 다시 하기, 등불지기, 어두운 길목 | 0~1.5 등불지기 [LMB]. 1.5~2.5 키 5. 2.5~5 곁의 칸 [LMB], 등불이 서고 둘레에 빛 테두리 | 마우스, 키 5 |
 
 ### 6. 글
 
@@ -253,7 +253,7 @@
 | `howto.moon.now` | 쓰러질 때마다 <b>달</b>이 찬다 | Every death fills the <b>Moon</b> |
 | `howto.end.title` | 턴 종료 | Ending the Turn |
 | `howto.end.1` | 할 일을 마쳤으면 <b>턴 종료</b> [Space] | When you are done, <b>End Turn</b> [Space]. |
-| `howto.end.2` | 아직 행동할 아군 수가 원 위 <b>숫자</b>로 보인다. [3]은 한 아군을 쉬게 한다 | The <b>badge</b> counts allies yet to act. [3] makes one ally wait. |
+| `howto.end.2` | 아직 행동할 아군 수가 원 위 <b>숫자</b>로 보인다. [4]는 한 아군을 쉬게 한다 | The <b>badge</b> counts allies yet to act. [4] makes one ally wait. |
 | `howto.end.3` | 적 차례는 [F]로 빠르게 본다 | Press [F] to speed up the enemy turn. |
 | `howto.end.now` | 할 일을 마쳤으면 <b>턴 종료</b> [Space] | Done? <b>End Turn</b> [Space] |
 | `howto.look.title` | 적 살피기 | Reading the Enemy |
@@ -294,28 +294,28 @@
 | `howto.bury.title` | 수습 | Bury |
 | `howto.bury.1` | <b>2칸</b> 안의 <b>시신</b>을 [RMB]하면 묻는다. 행동을 쓴다 | [RMB] a <b>body</b> within <b>2 hexes</b> to bury it. Uses the action. |
 | `howto.bury.2` | 묻은 시신은 <b>스폰</b>으로 일어나지 않는다 | A buried body never rises as <b>spawn</b>. |
-| `howto.bury.3` | [4] 칸이 밝으면 묻을 수 있는 시신이 2칸 안에 있다 | When slot [4] is lit, a body is within 2 hexes. |
+| `howto.bury.3` | [5] 칸이 밝으면 묻을 수 있는 시신이 2칸 안에 있다 | When slot [5] is lit, a body is within 2 hexes. |
 | `howto.bury.now` | 시신을 [RMB]: 수습 | [RMB] the body to bury it |
 | `howto.mound.title` | 흙더미 | Earth Mound |
-| `howto.mound.1` | [5]를 누르고 곁의 빈 칸을 [RMB]하면 <b>흙더미</b>를 쌓는다 | Press [5], then [RMB] an adjacent empty hex to heap an <b>earth mound</b>. |
+| `howto.mound.1` | [6]을 누르고 곁의 빈 칸을 [LMB]하면 <b>흙더미</b>를 쌓는다 | Press [6], then [LMB] an adjacent empty hex to heap an <b>earth mound</b>. |
 | `howto.mound.2` | 아무도 지나가지 못하고 원거리 공격은 <b>넘어간다</b> | No one can pass, but shots <b>fly over</b>. |
 | `howto.mound.3` | 한 판에 쓸 수 있는 수는 칸 아래 <b>숫자</b>다. 행동을 쓴다 | The <b>count</b> under the slot is all you get per battle. Uses the action. |
-| `howto.mound.now` | [5] 하고 빈 칸 [RMB]: 흙더미 | [5], then [RMB] a hex: mound |
+| `howto.mound.now` | [6] 하고 빈 칸 [LMB]: 흙더미 | [6], then [LMB] a hex: mound |
 | `howto.trap.title` | 함정 | Trap |
-| `howto.trap.1` | [4]를 누르고 곁의 빈 칸을 [RMB]하면 <b>함정</b>을 깐다 | Press [4], then [RMB] an adjacent empty hex to lay a <b>trap</b>. |
+| `howto.trap.1` | [5]를 누르고 곁의 빈 칸을 [LMB]하면 <b>함정</b>을 깐다 | Press [5], then [LMB] an adjacent empty hex to lay a <b>trap</b>. |
 | `howto.trap.2` | 밟은 적은 멈춰 피해를 입고 그 차례에 <b>더 아무것도 못 한다</b> | An enemy that steps on it stops, takes damage and <b>can do nothing more</b> that turn. |
 | `howto.trap.3` | 적은 함정을 보지 못한다. 수는 칸 아래 <b>숫자</b>만큼이다 | Enemies cannot see traps. You have only the <b>count</b> under the slot. |
-| `howto.trap.now` | [4] 하고 빈 칸 [RMB]: 함정 | [4], then [RMB] a hex: trap |
+| `howto.trap.now` | [5] 하고 빈 칸 [LMB]: 함정 | [5], then [LMB] a hex: trap |
 | `howto.mend.title` | 치료 | Treat |
-| `howto.mend.1` | [4]를 누르고 다친 아군을 [RMB]하면 <b>치료</b>한다 | Press [4], then [RMB] a wounded ally to <b>treat</b> it. |
+| `howto.mend.1` | [5]를 누르고 다친 아군을 [LMB]하면 <b>치료</b>한다 | Press [5], then [LMB] a wounded ally to <b>treat</b> it. |
 | `howto.mend.2` | 고칠 수 있는 아군은 <b>푸른 점선</b>으로 보인다. 자기 자신은 못 고친다 | Allies you can treat show a <b>blue dotted</b> outline. Never yourself. |
 | `howto.mend.3` | 커서를 올리면 되찾을 <b>체력</b>을 미리 본다. 행동을 쓴다 | Hover to preview the <b>HP</b> restored. Uses the action. |
-| `howto.mend.now` | [4] 하고 다친 아군 [RMB] | [4], then [RMB] a wounded ally |
+| `howto.mend.now` | [5] 하고 다친 아군 [LMB] | [5], then [LMB] a wounded ally |
 | `howto.lamp.title` | 등불 | Lamp |
-| `howto.lamp.1` | [4]를 누르고 곁의 칸을 [RMB]하면 <b>등불</b>을 놓는다 | Press [4], then [RMB] an adjacent hex to set a <b>lamp</b>. |
+| `howto.lamp.1` | [5]를 누르고 곁의 칸을 [LMB]하면 <b>등불</b>을 놓는다 | Press [5], then [LMB] an adjacent hex to set a <b>lamp</b>. |
 | `howto.lamp.2` | 등불 둘레가 <b>빛</b>이 된다. 판이 끝날 때까지 남는다 | The hexes around it become <b>light</b> for the rest of the battle. |
 | `howto.lamp.3` | 빛 속에서 맞아 쓰러진 아군은 일어나지 않는다. 빛 속 아군은 표적으로 <b>맨 나중에</b> 찍힌다 | Allies struck down in light never rise, and allies in light are marked <b>last</b>. |
-| `howto.lamp.now` | [4] 하고 칸 [RMB]: 등불 | [4], then [RMB] a hex: lamp |
+| `howto.lamp.now` | [5] 하고 칸 [LMB]: 등불 | [5], then [LMB] a hex: lamp |
 
 - 바위 3칸·피해 4, 기름통 피해 3 은 props.md 의 값이다. 데이터로 옮겨지면 `{0}` 자리로 바꾼다.
 

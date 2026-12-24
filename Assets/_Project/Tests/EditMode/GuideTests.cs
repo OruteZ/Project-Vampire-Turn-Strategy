@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
@@ -618,6 +619,31 @@ namespace VampireSpawn.Tests
                 }
             }
             Assert.That(bad, Is.Empty, string.Join(", ", bad));
+        }
+
+        // docs/ui/tutorial.md 6: a text that names a slot gives the key the action bar shows. A slot's target takes the left button, the right one only turns the slot off.
+        [TestCase("doctor", null, Kit.Icon.Wait, "end.2")]
+        [TestCase("doctor", null, Kit.Icon.Dead, "target.2 target.now")]
+        [TestCase("doctor", null, Kit.Icon.Heal, "mend.1 mend.now")]
+        [TestCase("scout", null, Kit.Icon.Trap, "trap.1 trap.now")]
+        [TestCase("lamp", "lamp_two", Kit.Icon.Lamp, "lamp.1 lamp.now")]
+        [TestCase("gravedigger", null, Kit.Icon.Fang, "bury.3")]
+        [TestCase("gravedigger", "gravedigger_rite", Kit.Icon.Mound, "mound.1 mound.now")]
+        public void AGuideTextNamesTheKeyOfItsSlot(string kind, string upgrade, string icon, string texts)
+        {
+            var ally = Ally(kind, 3, 3);
+            var s = Picked(upgrade == null ? Fight(ally) : Trained(upgrade, ally), 3, 3);
+            var key = BattleScreen.Slots(s, new BattleActions()).Single(x => x.Icon == icon).Key.ToString();
+            foreach (var code in new[] { "ko", "en" })
+            {
+                var table = (StringTable)LocalizationSettings.StringDatabase.GetTable(Loc.Table, LocalizationSettings.AvailableLocales.GetLocale(code));
+                foreach (var part in texts.Split(' '))
+                {
+                    var text = table.GetEntry("howto." + part).Value;
+                    CollectionAssert.AreEqual(new[] { key }, Regex.Matches(text, @"\[(\d)\]").Cast<Match>().Select(m => m.Groups[1].Value), code + ": " + text);
+                    StringAssert.DoesNotContain("[RMB]", text);
+                }
+            }
         }
     }
 }
