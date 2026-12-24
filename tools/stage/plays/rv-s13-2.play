@@ -1,0 +1,19 @@
+s13|knight@2,17 crossbow@3,17 doctor@1,17|sword_atk,sword_def,sword_cleave,shield_def,shield_hp,doctor_heal,doctor_def,doctor_mov,gravedigger_mov,pspear_hp,pspear_formation,parcher_mov,parcher_ambush,knight_hp
+go; m 13 2,14; m 14 3,15; m 15 1,14; end
+m 13 2,11; m 14 3,13; m 15 1,11; end
+m 13 2,8; m 14 3,11; m 15 2,10; end
+m 13 3,6; a 13 6; m 14 3,9; m 15 2,7; end
+p crossbow 3,7; p pspear 2,6; go; m 13 4,4; m 16 3,5; m 17 3,6
+m 14 3,7; m 15 2,6; end
+m 13 6,3; m 16 4,4; m 17 3,4; m 14 3,5; m 15 3,6; end
+m 13 8,4; a 13 5; m 17 5,3; m 16 5,4; a 16 4; m 14 4,4
+m 15 3,4; h 15 13; end
+m 16 7,4; a 16 4; m 17 7,3; m 14 6,4; m 13 9,2; a 13 12; m 15 6,3; h 15 13; end
+m 17 9,3; m 16 9,4; m 14 8,4; m 15 8,3
+end
+m 17 11,3; m 13 11,4; x 13 17; m 16 11,3; m 14 10,4; m 15 10,3; end
+m 13 14,4; m 16 13,3; m 14 12,4; m 15 12,3; end
+m 13 15,3; a 13 8; m 14 14,4; a 14 8
+m 16 14,3; a 16 8; m 15 13,3; end
+a 13 8; v 14 8; a 16 8; h 15 13; end
+a 14 8; a 16 8; a 13 8
