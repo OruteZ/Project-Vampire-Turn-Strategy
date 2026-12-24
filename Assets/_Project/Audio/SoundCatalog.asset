@@ -102,6 +102,12 @@ MonoBehaviour:
   defeat:
     clip: {fileID: 8300000, guid: 98d4fe1055444308b2f064ec37604b04, type: 3}
     volume: 0.98
+  bell:
+    clip: {fileID: 8300000, guid: 53a4f6f65d454a7d99641c8b6325cff5, type: 3}
+    volume: 0.59
+  chain:
+    clip: {fileID: 8300000, guid: 7b0b58268913e0a4d837a5dac64e594e, type: 3}
+    volume: 0.56
   reportUnroll:
     clip: {fileID: 8300000, guid: faef4e17cdbd59744a4a8ddb25a43e00, type: 3}
     volume: 0.79

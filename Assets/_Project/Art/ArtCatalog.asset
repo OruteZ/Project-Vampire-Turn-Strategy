@@ -85,7 +85,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bcac05fbecd393d46a8226dd3dcf75d9, type: 2}
   - {fileID: 11400000, guid: 8de458782a718044e9d72870f97e3a44, type: 2}
   - {fileID: 11400000, guid: db630d667aa7cc04a994c33f339d6403, type: 2}
-  - {fileID: 11400000, guid: c7a41ea716806f74d8b06f4ed8ff7038, type: 2}
   - {fileID: 11400000, guid: b08ac768cd520c8419d6d736dc0a4ecf, type: 2}
   - {fileID: 11400000, guid: c5956025a302715469ed96b22623a852, type: 2}
   minionLooks:
@@ -152,7 +151,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 721eb28b67d216a42b85f09b273c65fd, type: 3}
   - {fileID: 21300000, guid: 344440301ba583b44923d2f7575e62ba, type: 3}
   - {fileID: 21300000, guid: b3fa69947e6b2f54697740ed52182a3d, type: 3}
-  - {fileID: 21300000, guid: 78101950704d07b4aa1db6c6162dfcc6, type: 3}
   - {fileID: 21300000, guid: eaed669fa71fa1d48a84ede3b7b4d910, type: 3}
   - {fileID: 21300000, guid: 9d3580451f55dc04186af64f59897507, type: 3}
   - {fileID: 21300000, guid: e3b3869912be6244db74f835e3adacaa, type: 3}
@@ -165,15 +163,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 05ff4ce158f6915439f423da41096ce2, type: 3}
   - {fileID: 21300000, guid: 3eb23cb968618fa4b954fc2ef99a949a, type: 3}
   - {fileID: 21300000, guid: eb021101e40c0d649b546e9bfa853739, type: 3}
-  - {fileID: 21300000, guid: 22364d5032ed53045a41e822b6e0f6ab, type: 3}
   - {fileID: 21300000, guid: 8216deb3a8133cf4e89437b189164965, type: 3}
   - {fileID: 21300000, guid: e91bede7bac419340ac24e98ddddc497, type: 3}
   - {fileID: 21300000, guid: 9811114b1404c1645ac358b29da82e62, type: 3}
-  - {fileID: 21300000, guid: 59f3270490dc9b04184881d7716fe842, type: 3}
-  - {fileID: 21300000, guid: 42fe1b584163a584682bba36e6565f29, type: 3}
   - {fileID: 21300000, guid: e6108c946fb6341409243ccb10f3218c, type: 3}
   - {fileID: 21300000, guid: a49b1ac69a780384b8ec196fd85de07b, type: 3}
   - {fileID: 21300000, guid: 1fbab03812cc6244ab49543e1793a7e7, type: 3}
+  - {fileID: 21300000, guid: e2db1403ada142a396b3c22f97893408, type: 3}
+  - {fileID: 21300000, guid: fcb31384f6e24565bae695fe911313f7, type: 3}
+  - {fileID: 21300000, guid: c33e43dc6482430c819716041a1b67d7, type: 3}
   cursor: {fileID: 2800000, guid: a6651af174e5a7146b52d069c0c272d2, type: 3}
   uiPrefabs:
   - {fileID: 4654971216602336425, guid: 8a6d5f97315c9a04f9ceb0e8317bb261, type: 3}

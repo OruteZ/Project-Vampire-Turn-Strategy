@@ -10,18 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1c50f19bfd6484047b0aa7aeac3dcfae, type: 3}
-  m_Name: Hunter
+  m_Name: Bell
   m_EditorClassIdentifier: VampireSpawn.Game::VampireSpawn.Game.UnitLook
-  key: hunter
-  icon: ICON_SM_Item_Potion_01_Dungeon
+  key: bell
+  icon: ICON_Hand_Bell
   recipe: 
-  model: {fileID: 6711451649947656021, guid: 6f84430900ee9f246aa877a58c0085a0, type: 3}
+  model: {fileID: 1807343888332558, guid: 989e70245d7d4924d8758338bd26804a, type: 3}
   rig: 1
   scale: 1
   weapons:
-  - prefab: {fileID: 294619393721293448, guid: c89e883dd5067694e85eee551e513140, type: 3}
+  - prefab: {fileID: 315189872621906795, guid: 4bffd7fdc8b7cdc42abdf9b1263bd927, type: 3}
     hand: 0
-    hold: 0
+    hold: 1
     position: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
   animator: {fileID: 22100000, guid: df70526b63d281b4b8a562ec70988bd3, type: 2}
@@ -36,5 +36,8 @@ MonoBehaviour:
       clip: {fileID: 0}
       volume: 1
     step:
+      clip: {fileID: 0}
+      volume: 1
+    impact:
       clip: {fileID: 0}
       volume: 1
