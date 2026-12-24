@@ -41,11 +41,12 @@ namespace VampireSpawn.Core
             if (index < 0 || index >= Stages.Length) return new string[0];
             var s = Stages[index];
             var before = Stages.Take(index).ToArray();
+            var silver = s.Silver > 0 && before.All(b => b.Silver == 0) ? new[] { "rule:silver" } : new string[0];
             var units = UnlocksAt(index).Select(k => "unit:" + k);
             var foes = s.Enemies.Select(e => e.Kind).Where(k => k != EnemyType.Corpse && k != EnemyType.Spawn && k != EnemyType.Vampire).Distinct()
                 .Where(k => !before.Any(b => b.Enemies.Any(e => e.Kind == k))).Select(k => "foe:" + k);
             var goal = s.Goal != Goal.Boss && !before.Any(b => b.Goal == s.Goal) ? new[] { "goal:" + s.Goal.ToString().ToLowerInvariant() } : new string[0];
-            return units.Concat(foes).Concat(goal).ToArray();
+            return silver.Concat(units).Concat(foes).Concat(goal).ToArray();
         }
 
         public string[] UnseenRules(int index) => NewRules(index).Where(id => !seen.Contains(id)).ToArray();
@@ -128,9 +129,16 @@ namespace VampireSpawn.Core
             return c;
         }
 
+        // docs/systems/progression.md 17: what the upgrades of the two types taken out in #202 cost.
+        static readonly Dictionary<string, int> Retired = new Dictionary<string, int>
+        {
+            ["hunter_mov"] = 50, ["hunter_bane"] = 90, ["hunter_ward"] = 70, ["headsman_atk"] = 80, ["headsman_cleave"] = 90, ["headsman_ward"] = 60,
+        };
+
         void DropUnknownUpgrades()
         {
             var kept = upgrades.Where(id => GameData.Upgrades.Any(u => u.Id == id)).Distinct().ToList();
+            Gold += upgrades.Except(kept).Sum(id => Retired.TryGetValue(id, out var paid) ? paid : 0);
             Repaired = kept.Count != upgrades.Count;
             upgrades.Clear();
             upgrades.AddRange(kept);

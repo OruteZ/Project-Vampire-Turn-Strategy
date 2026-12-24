@@ -25,6 +25,9 @@ namespace VampireSpawn.Tests
                 foreach (var id in cards.Where(c => c.StartsWith("foe:")))
                     Assert.IsFalse(stages.Take(i).Any(s => s.Enemies.Any(e => "foe:" + e.Kind == id)), id + " already met before " + stages[i].Id);
             }
+            var silver = System.Array.FindIndex(stages, s => s.Silver > 0);
+            Assert.AreEqual("rule:silver", Campaign.NewRules(silver)[0]);
+            Assert.AreEqual(1, Enumerable.Range(0, stages.Length).Count(i => Campaign.NewRules(i).Contains("rule:silver")), "silver is new only once");
             var defense = System.Array.FindIndex(stages, s => s.Goal == Goal.Defense);
             CollectionAssert.Contains(Campaign.NewRules(defense), "goal:defense");
             Assert.IsFalse(Enumerable.Range(defense + 1, stages.Length - defense - 1).Any(i => Campaign.NewRules(i).Contains("goal:defense")), "a goal is new only once");

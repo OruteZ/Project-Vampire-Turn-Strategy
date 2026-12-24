@@ -47,7 +47,7 @@
 ### 5. 검사
 
 - `tools/ui-audit/sweep.sh` 의 `2z-cards` 단계가 문장이 가장 긴 카드를 띄워 6개 화면비를 보고, `3-deploy` 단계가 카드를 닫는다 (docs/dev/ui-audit.md).
-- EditMode `RuleCardTests`: 1장 셋, 뒤 장의 계산, 모든 카드 문장, 본 카드 저장, 옛 저장(`seen` 없음)이 그대로 읽힘.
+- EditMode `RuleCardTests`: 1장 셋, 뒤 장의 계산, 모든 카드 문장, 은 카드는 13장 맨 앞에 한 번, 본 카드 저장, 옛 저장(`seen` 없음)이 그대로 읽힘.
 
 ## 정한 세부 (docs/design 에 없는 것)
 

@@ -308,6 +308,19 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(Campaign.Parse(old.ToJson()).Repaired);
         }
 
+        // docs/systems/progression.md 17
+        [Test]
+        public void UpgradesOfTheTypesTakenOutArePaidBackOnce()
+        {
+            var kept = GameData.Upgrades[0].Id;
+            var c = Campaign.Parse("{\"gold\":5,\"cleared\":{},\"bonus\":{},\"ups\":{\"hunter_mov\":true,\"hunter_bane\":true,\"hunter_ward\":true,\"" + kept
+                + "\":true,\"headsman_atk\":true,\"headsman_cleave\":true,\"headsman_ward\":true}}");
+            Assert.AreEqual((5 + 210 + 230, true), (c.Gold, c.Repaired));
+            CollectionAssert.AreEqual(new[] { kept }, c.Upgrades);
+            var again = Campaign.Parse(c.ToJson());
+            Assert.AreEqual((c.Gold, false), (again.Gold, again.Repaired));
+        }
+
         [Test]
         public void BossGoalIsWonOnceNoVampireIsLeft()
         {
