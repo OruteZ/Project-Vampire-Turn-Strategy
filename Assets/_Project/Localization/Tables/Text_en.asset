@@ -2386,8 +2386,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896206
-    m_Localized: Shoots within <b>{0} hexes</b>. Half damage at point-blank. Cannot
-      shoot past rocks.
+    m_Localized: Attacks within <b>{0} hexes</b>. Half damage at point-blank. Cannot
+      attack past rocks.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -4220,7 +4220,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16733415222865943
-    m_Localized: Close Shot
+    m_Localized: Close Quarters
     m_Metadata:
       m_Items: []
   - m_Id: 16733415222865944
@@ -4395,7 +4395,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603719
-    m_Localized: Spend <b>1 silver</b> to chain <b>every enemy within {0} hexes</b>.
+    m_Localized: Spend <b>1 silver</b> to chain <b>every enemy within range {0}</b>.
       They <b>neither move nor attack next enemy turn</b>. It does not stop a drain,
       does not reach through walls, and holds each enemy only once per battle. Does
       not use this unit's action.

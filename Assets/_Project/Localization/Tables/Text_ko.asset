@@ -2557,9 +2557,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896206
-    m_Localized: "<b>{0}\uCE78</b> \uC548\uC744 \uC3DC\uB2E4. \uBC14\uB85C \uC606
-      \uCE78\uC740 \uD53C\uD574\uAC00 \uC808\uBC18\uC774\uB2E4. \uBC14\uC704\uC5D0
-      \uAC00\uB9B0 \uB300\uC0C1\uC740 \uC3D8\uC9C0 \uBABB\uD55C\uB2E4."
+    m_Localized: "<b>{0}\uCE78</b> \uC548\uC744 \uACF5\uACA9\uD55C\uB2E4. \uBC14\uB85C
+      \uC606 \uCE78\uC740 \uD53C\uD574\uAC00 \uC808\uBC18\uC774\uB2E4. \uBC14\uC704\uC5D0
+      \uAC00\uB9B0 \uB300\uC0C1\uC740 \uACF5\uACA9\uD558\uC9C0 \uBABB\uD55C\uB2E4."
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -4600,11 +4600,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16733415222865943
-    m_Localized: "\uCF54\uC55E \uC0AC\uACA9"
+    m_Localized: "\uCF54\uC55E \uACF5\uACA9"
     m_Metadata:
       m_Items: []
   - m_Id: 16733415222865944
-    m_Localized: "<b>\uBC14\uB85C \uC606 \uCE78</b>\uC744 \uC3F4\uB3C4 \uD53C\uD574\uAC00
+    m_Localized: "<b>\uBC14\uB85C \uC606 \uCE78</b>\uC744 \uCCD0\uB3C4 \uD53C\uD574\uAC00
       \uC904\uC9C0 \uC54A\uB294\uB2E4."
     m_Metadata:
       m_Items: []
