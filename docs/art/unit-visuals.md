@@ -11,27 +11,52 @@
 
 ## 2. 동작 묶음
 
-상태 이름은 모두 같다: 대기 `Idle`, 이동 `Walk`, 공격 `Attack`, 맞음 `Hit`, 죽음 `Death`, 시체·일어남 `Rise`(죽음 클립, 4-1) (`Art/Unit.controller`). 묶음은 클립만 바꾼다.
+상태 이름은 모두 같다: 대기 `Idle`, 이동 `Walk`, 공격 `Attack`(전조부터 휘두름 끝까지), 공격 뒤 되돌아옴 `Recover`, 맞음 `Hit`, 죽음 `Death`, 시체·일어남 `Rise`(죽음 클립, 4-1) (`Art/Unit.controller`). 묶음은 클립만 바꾼다.
 
-| 묶음 | 대기 | 이동 | 공격 | 맞음 | 죽음 |
+| 묶음 | 대기 | 이동 | 공격 → 되돌아옴 | 맞음 | 죽음 |
 |---|---|---|---|---|---|
-| 창 | `A_MOD_BL_Idle_Standing_Masc` | `A_MOD_BL_Walk_F_Masc` | `A_MOD_SWD_Attack_HeavyStab01_ReturnToIdle_Neut` | `A_MOD_SWD_Hit_F_React_Neut` | `A_MOD_SWD_Death_B_Neut` |
-| 검·방패 | 같음 | 같음 | `A_MOD_SWD_Attack_LightCombo01A_ReturnToIdle_Neut` | 같음 | 같음 |
-| 활 | `A_MOD_BOW_Stand_Idle_BowDown_Neut` | `A_MOD_BL_Walk_F_Masc` | `A_MOD_BOW_Stand_Shoot_ToBowDown_Neut` | `A_MOD_BOW_Hit_Head_F_React_Masc` | `A_MOD_BOW_Death_Stomach_F_Masc` |
-| Polygon 활 (#99, 원거리 Polygon 유닛) | `A_POLY_BOW_Stand_Idle_BowDown_Neut` | Polygon 기본 | `A_POLY_BOW_Stand_Shoot_ToBowDown_Neut` | `A_POLY_BOW_Hit_Head_F_React_Masc` | `A_POLY_BOW_Death_Stomach_F_Masc` (파일 이름) |
-| Sidekick 맨손 (스폰) | 창과 같음 | 같음 | `A_MOD_SWD_Attack_LightCombo01A_ReturnToIdle_Neut` | 같음 | 같음 |
-| Polygon 기본 | 지금 `Unit.controller` 그대로 (Polygon 판 클립) | | | | |
+| 창 | `A_MOD_BL_Idle_Standing_Masc` | `A_MOD_BL_Walk_F_Masc` | `A_MOD_SWD_Attack_HeavyStab01_RM_Neut` → `A_MOD_SWD_Attack_HeavyStab01_ReturnToIdle_RM_Neut` | `A_MOD_SWD_Hit_F_React_Neut` | `A_MOD_SWD_Death_B_Neut` |
+| 검·방패 | 같음 | 같음 | `A_MOD_SWD_Attack_LightCombo01A_RM_Neut` → `A_MOD_SWD_Attack_LightCombo01A_ReturnToIdle_RM_Neut` | 같음 | 같음 |
+| 무거운 검·방패 (`SwordHeavy`, #210) | 같음 | 같음 | `A_MOD_SWD_Attack_HeavyCombo01A_RM_Neut` → `A_MOD_SWD_Attack_HeavyCombo01A_ReturnToIdle_RM_Neut` | 같음 | 같음 |
+| 활 | `A_MOD_BOW_Stand_Idle_BowDown_Neut` | `A_MOD_BL_Walk_F_Masc` | `A_MOD_BOW_Stand_Aiming_ToDrawn_Neut` → `A_MOD_BOW_Stand_Shoot_ToBowDown_Neut` | `A_MOD_BOW_Hit_Head_F_React_Masc` | `A_MOD_BOW_Death_Stomach_F_Masc` |
+| Polygon 활 (#99, 원거리 Polygon 유닛) | `A_POLY_BOW_Stand_Idle_BowDown_Neut` | Polygon 기본 | `A_POLY_BOW_Stand_Aiming_ToDrawn_Neut` → `A_POLY_BOW_Stand_Shoot_ToBowDown_Neut` | `A_POLY_BOW_Hit_Head_F_React_Masc` | `A_POLY_BOW_Death_Stomach_F_Masc` (파일 이름) |
+| Sidekick 맨손 (스폰) | 창과 같음 | 같음 | 검·방패와 같음 | 같음 | 같음 |
+| Polygon 기본 (가벼운 휘두르기) | `Unit.controller` 그대로 (Polygon 판 클립) | 같음 | `A_Attack_LightCombo01A_RootMotion_Sword` → `A_Attack_LightCombo01A_ReturnToIdle_RootMotion_Sword` | 같음 | 같음 |
+| Polygon 무거운 휘두르기 (`PolygonHeavy`, #210) | 같음 | 같음 | `A_Attack_HeavyCombo01A_RootMotion_Sword` → `A_Attack_HeavyCombo01A_ReturnToIdle_RootMotion_Sword` | 같음 | 같음 |
+| Polygon 찌르기 (`PolygonSpear`, #210) | 같음 | 같음 | `A_Attack_HeavyStab01_RootMotion_Sword` → `A_Attack_HeavyStab01_ReturnToIdle_RootMotion_Sword` | 같음 | 같음 |
 
 - 화살은 날리지 않는다. 공격 동작과 맞는 쪽 반응으로 충분하다. 날리게 되면 이 문서에 더한다.
-- 공격 클립은 루트 모션판을 쓴다: Sidekick 은 `_RM_` 이 붙은 같은 클립(`A_MOD_SWD_Attack_HeavyStab01_ReturnToIdle_RM_Neut`, `A_MOD_SWD_Attack_LightCombo01A_ReturnToIdle_RM_Neut`), Polygon 은 `A_Attack_LightCombo01A_ReturnToIdle_RootMotion_Sword`. 활 쏘기·맞음·죽음은 루트 모션판이 없어 지금 클립 그대로다.
+- 공격 클립은 둘 다 루트 모션판을 쓴다(Sidekick 은 `_RM_`, Polygon 은 `_RootMotion_`). 활 쏘기·맞음·죽음은 루트 모션판이 없다.
+- 어느 병종이 어느 공격을 하는지와 박자는 2-2.
 
 ### 2-1. 루트 모션
 
 1. Animator 는 루트 모션을 켠다. 클립이 몸을 앞으로 내딛거나 뒤로 밀리면 모델이 그만큼 실제로 움직인다(제자리에서 미끄러지지 않는다).
 2. 움직이는 것은 **모델**이고 유닛 자리(칸)는 그대로다. 규칙상 유닛은 늘 칸 가운데에 있다.
 3. 걷기는 예외다. 칸 사이 이동은 프로토타입 속도(칸마다 0.12초)로 코드가 옮긴다. 걷는 동안 클립의 루트 이동은 버린다(걷기 클립 보폭으로는 이 속도를 낼 수 없다).
-4. 동작이 끝나고 대기로 돌아오면 모델은 0.25초 동안 칸 가운데로 돌아온다. 그래서 공격을 여러 번 해도 모델이 칸에서 벗어나 쌓이지 않는다.
+4. 동작이 끝나고 대기로 돌아오거나 걷기 시작하면 모델은 0.25초 동안 칸 가운데로 돌아온다. 그래서 공격을 여러 번 해도 모델이 칸에서 벗어나 쌓이지 않는다.
 5. 루트 회전은 버린다. 바라보는 방향은 게임이 정한다(4절).
+
+### 2-2. 공격 박자 (#210)
+
+1. 공격은 **전조 → 닿는 순간 → 되돌아옴**이다. 전조와 휘두름이 든 클립(`Attack`)을 처음부터 재생하고, 짝 클립(`Recover`)으로 대기 자세에 돌아온다.
+2. **닿는 순간**에 맞는 쪽 동작, 맞는 이펙트, 파열음, 피해 숫자와 체력, 흔들림·멈춤·느린 화면이 함께 난다. 공격이 시작될 때 하는 것은 상대를 바라보는 것과 카메라 당김뿐이다.
+3. 병종은 무기와 몸집에 따라 네 갈래로 나눈다. 전조 시간은 갈래가 정한다(연출 배율 2 를 곱해 1배속 시간이 된다).
+
+| 갈래 | 전조 (배율 전 → 1배속) | 누가 |
+|---|---|---|
+| 가벼운 휘두르기 | 0.2 → 0.4초 | 검사, 방패병, 정찰병, 등불지기, 연금술사, 스켈레톤, 구울, 스폰 |
+| 무거운 휘두르기 | 0.3 → 0.6초 | 기사, 집행인, 심문관, 스켈레톤 중갑병, 해골 대장, 가고일, 검은 기사, 뱀파이어 |
+| 찌르기 | 0.3 → 0.6초 | 농민 창병, 장의사, 성녀 |
+| 활·석궁 | 0.3 → 0.6초 | 농민 궁수, 궁수, 석궁병, 스켈레톤 궁수 |
+
+4. 닿은 뒤 다음 일까지 기다림은 0.2 → 1배속 0.4초다. 공격자가 없는 타격(함정·비산)도 같다.
+5. 무기는 닿는 순간의 자세로 0.06초 멈췄다가(1배속, 배속만큼 짧아진다) 나머지 휘두름을 잇는다. 활은 멈추지 않고 그 순간 놓는다.
+6. 전조는 닿는 프레임이 전조 시간에 오도록 클립 속도를 맞춘다. 닿은 뒤에는 클립 원래 속도다(배속이 있으면 그만큼 빠르게).
+7. 되돌아오는 중에 걷기 시작하면 되돌아옴을 끊고 걷는다. 다시 공격하면 전조부터 새로 시작한다.
+8. 흡혈의 물기(vfx.md 4), 흡혈 표적 지정, 방책 부수기도 그 유닛의 같은 전조를 쓴다.
+9. 재생을 건너뛸 때(배속 0)는 전조를 기다리지 않는다.
+10. 클립마다 닿는 프레임의 정본은 코드 표 `UnitView.Blows` 다. 새 공격 클립을 들이면 그 표에 한 줄 더한다. 표에 없는 클립은 활 당기기로 보고 마지막 프레임에 쏜다. 시험 `UnitLookTests.AttackWindsUpAndReachesOutAtTheBlow` 가 모든 모습을 본다.
 
 ## 3. 모델을 바꾸기 쉬운 구조
 
@@ -89,7 +114,7 @@
 
 ## 6. 한눈에 보기 (UnitLineup)
 
-`VampireSpawn.Editor.UnitLineup.Capture(<png 경로>)` 가 모든 `UnitLook`(아군 6, 해골, 뱀파이어)을 게임과 같은 코드(`UnitView.Create`)로 만들어 세 줄로 찍는다: 앞에서 본 대기, 옆에서 본 대기, 옆에서 본 공격. 도구 모음 (Tools) 의 "유닛 모습 한눈에" 버튼도 같은 것을 `verify-artifacts/unit-lineup.png` 에 찍는다.
+`VampireSpawn.Editor.UnitLineup.Capture(<png 경로>)` 가 모든 `UnitLook`(아군 6, 해골, 뱀파이어)을 게임과 같은 코드(`UnitView.Create`)로 만들어 세 줄로 찍는다: 앞에서 본 대기, 옆에서 본 대기, 옆에서 본 공격(무기가 닿는 순간, 2-2). 도구 모음 (Tools) 의 "유닛 모습 한눈에" 버튼도 같은 것을 `verify-artifacts/unit-lineup.png` 에 찍는다.
 
 ## 정한 세부 (docs/design 에 없는 것)
 
@@ -97,6 +122,9 @@
 - **연금술사(key `hunter`)는 약병.** 던지는 동작이 없어 휘두르기로 대신하고 약병은 날리지 않는다(units.md). 석궁은 `Crossbow` 가 든다.
 - **뱀파이어는 낫, 스켈레톤은 검.** UI 아이콘(낫, 뼈)과 맞추되 스켈레톤은 키트에 뼈 무기 모델이 없어 검.
 - **화살 없음.** 연출 비용 대비 정보가 늘지 않는다(누가 누구를 쳤는지는 맞음 동작과 피해 숫자가 보인다).
+- **공격은 전조부터 (#210).** 전에는 되돌아오는 짝 클립만 재생해, 이미 휘두른 자세에서 서는 동작만 보이고 맞음이 공격 시작과 함께 났다.
+- **갈래를 나눈 기준 (#210).** 망치·철퇴·큰 도끼·낫, 정예와 보스, 몸이 무거운 기사는 무거운 휘두르기, 자루 끝으로 겨누는 삽·십자가·쇠스랑은 찌르기, 나머지 근접은 가벼운 휘두르기다. 낫은 창처럼 쥐지만 베는 무기라 휘두른다.
+- **전조 시간 (#210).** 공격 한 번이 전(0.76초)과 크게 다르지 않게 가벼운 쪽 0.8초, 무거운 쪽 1초로 잡은 첫 값이다.
 - **루트 모션은 모델만, 걷기는 코드 (#42).** 칸 규칙과 프로토타입 이동 속도를 지키려고 칸 자리는 코드가, 몸짓은 클립이 맡는다.
 - **쥐는 법 네 가지 (#42).** 앞으로 들일 유닛·무기에도 그대로 쓰려고 무기마다 숫자를 맞추는 대신 쥐는 법을 고른다. 자루 35%, 칼날 55도는 6절 사진으로 맞춘 값이다(55도보다 곧으면 Dark Fantasy 검 끝이 바닥을 뚫는다). 창을 세워 들면 찌르기 동작에서 자루 끝으로 뒤를 찔러 창과 자루를 나눴다.
 - **장창류는 칼처럼 겨누고 가운데를 쥔다 (#191).** 창 쥐는 지점을 자루 35% 에서 가운데로 옮기고, 긴 자루 도끼(집행인)도 창으로 쥔다. 망치(심문관)·촛대(등불지기)는 칼처럼 기준점(손잡이·촛대 밑동)을 쥔다. 세워 들던 낫(뱀파이어)·삽(장의사)·십자 지팡이(역병 의사)도 장창류로 창처럼 쥔다.
