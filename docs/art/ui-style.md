@@ -49,7 +49,7 @@
 
 | 토큰 | 값 | 쓰는 곳 |
 |---|---|---|
-| `paper.ink1` | `#2e231b` | 1단계 글(장 이름, 줄 내용, 숫자), 아이콘, 서명, ✕ |
+| `paper.ink1` | `#2e231b` | 1단계 글(장 이름, 줄 내용, 숫자), 아이콘, 서명, 표시 칸 |
 | `paper.ink2` | `#4a3828` | 2단계 글(이름표, 결과 한 줄, 해금), 0 인 수 |
 | `paper.blood` | `#8e1f2c` | ✓, 목표 아이콘, 직접 처치한 아군 |
 | `paper.gold` | `#6a410a` | 승리 글자, 보상 숫자와 금화 아이콘 |
@@ -85,7 +85,7 @@
 3. 숫자 옆 단위·이름은 숫자의 절반 크기, `text.2`.
 4. 키트 글꼴 LT Museum 은 영문 장식(메뉴 제목의 로마 숫자 장 번호 등)에만. 한글이 섞이는 자리에는 쓰지 않는다.
 5. 글꼴 파일은 사용자가 들인 Hahmlet(9굵기)과 Source Han Serif K(가변)를 `Assets/_Project/Resources/Fonts` 에 둔다(#118, 2026-11-13). 본문은 Hahmlet-Medium, 제목은 Hahmlet-Bold. Hahmlet 에 없는 글자(▾·★·한자 등)는 Source Han Serif K 가 그리고, 그 뒤에 OS 글꼴이 남는다. 두 글꼴 모두 SIL OFL.
-6. **손글씨 `hand` (#207).** 양피지 위에 적힌 글에만 쓴다. 화면 제목("승리"·"패배"), 버튼, 툴팁은 종이가 떠 있어도 Hahmlet 이다. 굵기가 하나뿐이라 중요도는 크기와 색(2-3)으로만 가른다. 없는 글자는 Hahmlet 이 그린다. 파일은 East Sea Dokdo(동해 독도, 구글 폰트, SIL OFL)이고 5 와 같은 폴더에 둔다. 언어별 목록과 크기 배율은 docs/ui/localization.md 19.
+6. **손글씨 `hand` (#207).** 양피지 위에 적힌 글에만 쓴다. 버튼, 툴팁은 종이가 떠 있어도 Hahmlet 이다. 굵기가 하나뿐이라 중요도는 크기와 색(2-3)으로만 가른다. 없는 글자는 Hahmlet 이 그린다. 파일은 East Sea Dokdo(동해 독도, 구글 폰트, SIL OFL)이고 5 와 같은 폴더에 둔다. 언어별 목록과 크기 배율은 docs/ui/localization.md 19.
 
 ## 5. 틀
 
@@ -100,7 +100,7 @@
 | `frame.menu` | `Frame_Box_Large_01` + `_Background` | `ally` | 메뉴 화면만 `Crest_DarkFantasyMenus_*` 를 위 가운데에 | 32 |
 | `frame.popup` | `Frame_Box_Large_01` + `_Background` | `ally` / 위험한 확인은 `enemy` | 없음 | 32 |
 | `frame.tip` | 틀 없음, `bg.panelDeep` 사각 + 1px `line` 테두리 | — | 없음 | 10 |
-| `frame.paper` (#207) | 9-slice 가 아닌 두루마리 그림 `UI/Report/rod-*.png`·`torn-*.png`, 고정 640×900 (battle-hud.md 5-3) | 물들이지 않는다 | 나무 축, 서명·인장 (battle-hud.md 5-6) | 가로 88, 위 58 |
+| `frame.paper` (#207) | 9-slice 가 아닌 두루마리 그림 `Resources/Ending/rod.png`·`torn.png`, 고정 640×900 (battle-hud.md 5-3) | 물들이지 않는다 | 나무 축, 서명·인장 (battle-hud.md 5-6) | 가로 88, 위 58 |
 
 1. 틀 굵기는 화면에서 **6~10px** 로 보이게 USS `-unity-slice-scale` 을 맞춘다 (스프라이트의 9-slice 테두리가 180~380px 라 그대로 쓰면 너무 두껍다, docs/areas/ui.md 함정).
 2. `_Background` 스프라이트는 `bg.panel` 로 물들인다.
@@ -117,6 +117,8 @@
 | `btn.ghost` | 틀 없음 | `body`, `text.1` | 나가기, 접기·펼치기, 취소 | `Ghost` |
 | `btn.danger` | `Frame_Box_Medium_02` + `_Background`, `bg.panel` 채움 + 틀(원래 색 + `enemy` 20%, 켜짐은 `enemy` 그대로) | `body`, `text.1` | 아군 직접 처치 | `Danger`, 켜짐 `DangerOn` |
 | `btn.slot` | `UI/Bar/slot.svg`(#153 기획안 HTML 의 팔각 칸: 단색 테두리 + 단색 안, 그러데이션은 빌드에서 깨져 쓰지 않음), 호버 `slot-hover.svg`, 켜진 모드 `slot-on.svg`. 아이콘은 `UI/Bar/<이름>.svg` 칸의 60% (battle-hud.md 3-4, #166) | 왼쪽 위 단축키 딱지, 이름은 호버 툴팁 | 행동 줄 | — |
+| `btn.report` (#207) | 단색 `#14131a` 92% + 2px `#7a6a55` 테두리. Synty 틀 없음 | `#e8d7b4` SemiBold | 결과 창 버튼만 (battle-hud.md 5-8) | `Ghost` + USS `.over-acts` |
+| `btn.report.main` (#207) | 종이색 `#dcc08c` + 2px `#f0dcb0` 테두리 | `paper.ink1` SemiBold | 결과 창에서 강조하는 버튼 하나 | 〃 `.main` |
 | `btn.roster` | `frame.ally` 축소판, 초상 + 이름 | `small` | 배치 화면 유닛 목록 | — |
 
 ### 상태
@@ -129,7 +131,7 @@
 | 선택됨 (`DangerOn` 등) | 틀이 강조 색 + 바깥 2px 빛(같은 색 40%) |
 | 비활성 | 전체 불투명도 40%, 글자 `text.3`, 호버 반응 없음. 왜 비활성인지 호버 툴팁으로 (예: "인구가 모자랍니다") |
 
-- 누를 수 있는 버튼의 글은 종류와 상관없이 늘 `text.1`(흰색)이다. 종류는 바탕·틀 색으로만 가른다. 글이 흐려지는 것은 비활성(누를 수 없음)뿐이다 (#178).
+- 누를 수 있는 버튼의 글은 종류와 상관없이 늘 `text.1`(흰색)이다. 종류는 바탕·틀 색으로만 가른다. 글이 흐려지는 것은 비활성(누를 수 없음)뿐이다 (#178). 예외: 결과 창 버튼은 보고서와 어울리게 종이색 계열을 쓴다(`btn.report`, #207).
 - 키보드 단축키가 있는 버튼은 버튼 오른쪽 아래에 18×18 `frame.tip` 칸을 두고 키를 `small` 로 쓴다 (ui.md 조작 환경: 키보드·마우스). 키트에 단축키 스프라이트는 없다.
 - 행동 줄 슬롯의 단축키는 왼쪽부터 숫자 `1`~`N`. 턴 종료는 `Space`.
 
@@ -385,7 +387,7 @@
 | 떠오르는 글 (8-8) | 1.0초 |
 
 - 이보다 긴 연출은 넣지 않는다. 한 전투 10~20분 동안 거의 모든 턴에 깊게 생각해야 하므로(combat.md), UI 가 생각을 끊지 않게 한다.
-- 예외: 전투 결과 창(battle-hud.md 5, #195, #207). 한 판에 한 번 보고 누르면 건너뛰므로 승리 약 5.5초, 패배 약 4.7초 연출을 둔다. 버튼은 3.99초, 3.40초에 뜬다.
+- 예외: 전투 결과 창(battle-hud.md 5, #195, #207). 한 판에 한 번 보고 누르면 건너뛰므로 1.9초 연출을 둔다. 버튼은 승리 1.55초, 패배 1.30초에 뜬다.
 
 ## 14. 글보다 그림 (#33)
 
