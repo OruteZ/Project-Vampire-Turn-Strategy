@@ -36,6 +36,7 @@ Label {
     -unity-font-style: bold;
     padding: 0;
     margin: 0;
+    white-space: nowrap;
 }
 
 .tip {
@@ -114,6 +115,14 @@ Label {
 /* docs/ui/battle-hud.md 6-5 6, 7 and main-menu.md 14: the save and load window rows (SaveWindowView); sizes are in Battle.uss and Menu.uss. */
 .btn.save-row { flex-direction: row; justify-content: flex-start; align-items: center; flex-shrink: 0; border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
 .btn.save-row.picked { border-left-color: var(--steel); }
+
+/* ui-style.md 15-2: a list's scroll bar. Unity's default theme draws a white one with arrow buttons. Battle.uss sizes it for the HUD. */
+.unity-scroll-view .unity-scroller--vertical { width: 14px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.unity-scroll-view .unity-scroller--vertical .unity-scroller__low-button, .unity-scroll-view .unity-scroller--vertical .unity-scroller__high-button { display: none; }
+.unity-scroll-view .unity-scroller--vertical .unity-scroller__slider { width: 14px; min-width: 0; margin: 0; }
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger { left: 6px; width: 8px; border-width: 0; border-radius: 4px; background-color: var(--dim); }
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--muted); }
 
 /* settings.md 10-1: the volume slider's look; each screen's USS sizes it. Unity's default theme draws a grey bar and a bordered handle. */
 .settings-slider { margin: 0; padding: 0; }

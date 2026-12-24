@@ -109,7 +109,7 @@
 .guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
 /* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
 .rule-card { width: 640px; height: 496px; padding: 0; }
-.card-count { position: absolute; right: 36px; top: 28px; font-size: 26px; color: var(--dim); padding: 0; margin: 0; }
+.card-count { position: absolute; right: 36px; top: 28px; white-space: nowrap; font-size: 26px; color: var(--dim); padding: 0; margin: 0; }
 .card-icon { position: absolute; left: 256px; top: 44px; width: 128px; height: 128px; }
 .card-icon > .icon { width: 128px; height: 128px; }
 .card-name { position: absolute; left: 48px; top: 188px; width: 544px; height: 52px; font-size: 36px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
@@ -317,7 +317,7 @@
 .shields { position: absolute; left: -20px; top: -11px; width: 112px; height: 16px; flex-direction: row; justify-content: center; }
 .shield { width: 16px; height: 16px; margin: 0 -1.5px; }
 .damage { position: absolute; left: 86px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; }
-.damage > Label { font-size: 26px; -unity-font-style: bold; }
+.damage > Label { font-size: 26px; -unity-font-style: bold; white-space: nowrap; }
 .damage > .icon { width: 24px; height: 24px; }
 .damage > .damage-why { position: absolute; left: 0; top: 26px; font-size: 22px; white-space: nowrap; }
 .head-hp { position: absolute; left: -24px; right: -24px; white-space: nowrap; top: 50%; height: 24px; margin-top: -12px; padding: 0; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
@@ -404,6 +404,8 @@
 
 /* battle-hud.md 1: the HUD draws at 0.55 (BattleFlow.HudZoom); 26 px here is the 14 px floor on screen, also for the Theme.uss text classes. */
 .value-text, .tip, .btn-text, .key, .ring-text { font-size: 26px; }
+.unity-scroll-view .unity-scroller--vertical, .unity-scroll-view .unity-scroller--vertical .unity-scroller__slider { width: 25px; }
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger { left: 11px; width: 14px; border-radius: 7px; }
 
 /* battle-hud.md 6-5 5, 6 (board px): window 1360, one-line rows 1296x64, a 16 gap after the quick save and after slot 8. */
 .save-window { width: 1360px; }

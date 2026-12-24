@@ -43,15 +43,15 @@
 | 농민 창병 | `pspear_hp` 체력 | `pspear_pike` 창벽 | `pspear_formation` 제물 |
 | 농민 궁수 | `parcher_mov` 이동 | `parcher_ambush` 이웃의 화살 | `parcher_rng` 원한의 화살 |
 | 검사 | `sword_atk` 공격 | `sword_def` 방어 | `sword_cleave` 관통 |
-| 궁수 | `archer_atk` 공격 | `archer_rng` 엄호 | `archer_bane` 코앞 사격 |
+| 궁수 | `archer_atk` 공격 | `archer_rng` 엄호 | `archer_bane` 코앞 공격 |
 | 기사 | `knight_hp` 체력 | `knight_def` 방어 | `knight_charge` 돌격 |
 | 장의사 | `gravedigger_mov` 이동 | `gravedigger_rite` 흙더미 | `gravedigger_twice` 밤샘 수습 |
 | 성녀 | `doctor_mov` 이동 | `doctor_heal` 치료량 | `doctor_def` 치료 거리 |
 | 정찰병 | `scout_mov` 이동 | `scout_barbs` 톱니 덫 | `scout_satchel` 덫 꾸러미 |
 | 방패병 | `shield_hp` 체력 | `shield_big` 방패벽 | `shield_def` 방어 |
 | 등불지기 | `lamp_hp` 체력 | `lamp_two` 등불(놓는 등불 하나) | `lamp_wick` 방어 |
-| 석궁병 | `crossbow_atk` 공격 | `crossbow_rng` 은탄 | `crossbow_reload` 코앞 사격 |
-| 종지기 | `bell_hp` 체력 | `bell_far` 긴 종소리 | `bell_close` 코앞 사격 |
+| 석궁병 | `crossbow_atk` 공격 | `crossbow_rng` 은탄 | `crossbow_reload` 코앞 공격 |
+| 종지기 | `bell_hp` 체력 | `bell_far` 긴 종소리 | `bell_close` 코앞 공격 |
 | 심문관 | `inquisitor_hp` 체력 | `inquisitor_bane` 방어 | `inquisitor_ward` 긴 사슬 |
 
 ### 3. 기술 규칙
@@ -67,7 +67,7 @@
 - **관통** (`Pierce`): 표적의 방어를 0 으로 친다. 방패벽은 그대로 깎는다.
 - **방패벽** (`ShieldWall`): 사거리 2 이상인 공격자가 친 표적이, 표적과 같은 편이고 표적이 아닌 방패벽 유닛의 바로 옆(거리 1)이면 피해 −1. 여럿이어도 겹치지 않는다. 방패병의 강화다.
 - **엄호** (`Cover`): 치는 적의 바로 옆(거리 1)에 **다른 아군**(호위 대상 포함)이 하나 이상 있으면 공격 값 +1. 여럿이어도 +1. 자기 자신은 세지 않고, 아군 공격에는 없다. 꼬리표 `tag.cover`.
-- **코앞 사격** (`CloseShot`): 바로 옆 칸을 쏴도 피해가 절반이 되지 않는다(hex-grid.md 4-2 의 예외). 아군 공격도 같다.
+- **코앞 공격** (`CloseShot`): 바로 옆 칸을 쳐도 피해가 절반이 되지 않는다(hex-grid.md 4-2 의 예외). 아군 공격도 같다.
 - **휩쓸기** (`Sweep`): 적을 공격하면 치는 유닛의 바로 옆(거리 1)에 있는 **다른 적 모두**(잠든 뱀파이어 제외)도 같은 공격을 받는다. 피해는 적마다 따로 셈한다(방어·정면 방패·장막·제물·돌격 모두 그 적을 혼자 칠 때와 같다). 행동은 한 번이고, 아군은 맞지 않는다. 아군 공격에는 없다. 받침 위의 적(triggers.md 2)은 안 맞는다. 제물(boss-gimmicks.md 6)인 보스가 함께 휩쓸리면 대신 맞는 하수인이 제 몫과 보스 몫을 모두 받는다. 보스가 휩쓸려도 춤(boss-gimmicks.md 7)이 난다.
 - 휩쓸기로 옆 적이 받을 피해도 미리 보기에 적마다 숫자로 보인다(`Battle.AlsoHit`). 꼬리표 `tag.sweep`.
 - **베어 넘기기** (`Cleave`): 공격으로 표적을 쓰러뜨렸고 전투가 끝나지 않았으면 한 번 더 행동(공격)할 수 있다. 이동은 못 한다. 밤샘 수습과 합쳐 턴당 1회.
@@ -148,7 +148,7 @@
 - 병종: `unit.<key>.name` · `.glyph`(보드 글자) · `.desc`(카드 설명), `role.<key>`.
 - 강화: `upgrade.<id>.name` · `.desc`(병영 줄).
 - 기술: `skill.<name>`(카드 "기술:" 줄, name 은 `Ability` 의 첫 글자 소문자. 예 `skill.shieldWall`), 설명 `skill.<name>.desc` 는 docs/ui/unit-detail.md.
-- 기록 꼬리표: `tag.bane` `tag.kin` `tag.ambush` `tag.cover` `tag.charge` `tag.pierce` `tag.shield` `tag.pointBlank` `tag.sweep`.
+- 기록 꼬리표: `tag.bane` `tag.kin` `tag.cover` `tag.charge` `tag.pierce` `tag.shield` `tag.pointBlank` `tag.sweep`.
 - 전투 기록: `log.cleave` `log.pike` `log.bury` `log.buryAgain` `log.mend` `log.trapSet` `log.trapSprung` `log.lampSet` `log.moundSet` `log.deathbed` `log.spite` `log.bell` `log.chain`.
 - 팝업·거절: `popup.bury`, `popup.heal`, `reason.cannotBury` `reason.cannotMend` `reason.cannotTrap` `reason.cannotLamp` `reason.cannotMound` `reason.noSilver` `reason.cannotSilver`.
 - 조사 서식은 `{0:josa(이|가)}`.
@@ -162,7 +162,7 @@
 - **장 인구는 줄이지 않는다.** 한 판에 많아야 5~7명(2~4명도 괜찮다)인 규모는 병종 값이 올라서 나온다. 장 인구를 줄이면 농민 궁수만 쌓은 편성이 더 세진다.
 - **베어 넘기기는 검사, 휩쓸기는 기사.** 하나씩 이어 베는 몸과 둘러싸여 치는 몸으로 가른다. 기사도 베어 넘기기를 가지면 검사 셋보다 못한 검사가 된다.
 - **도발은 방패병(#202. 전에는 방패벽으로 화살 막기).** 도발이 12장이 아니라 7장에 생겨 8장 정면 방패의 "앞에서 눈길 끌기" 를 맡는다. 방어는 1 이다: 도발에 방어 2 까지 주면 하수인 피해가 거의 1 이 된다. 방패벽은 강화로 남긴다.
-- **궁수에게 사거리·은탄 강화가 없다(#202).** 이동 2 인 적은 세 칸 안을 친다. 사거리 4 면 물러서며 쏘기를 되풀이해 한 대도 안 맞는다. 대신 앞줄과 함께 설 때(엄호)와 붙잡혔을 때(코앞 사격)를 돕는다.
+- **궁수에게 사거리·은탄 강화가 없다(#202).** 이동 2 인 적은 세 칸 안을 친다. 사거리 4 면 물러서며 쏘기를 되풀이해 한 대도 안 맞는다. 대신 앞줄과 함께 설 때(엄호)와 붙잡혔을 때(코앞 공격)를 돕는다.
 - **석궁병은 은을 쓴다(#160, #202).** 궁수보다 한 칸 짧은 대신 방어를 뚫고 은탄이 있다. **은탄은 은을 내는 한 발이다**(2026-12-25): 늘 붙어 있으면 공격에 저절로 섞여, 언제 쏠지 정할 일이 없었다.
 - **넣지 않은 것(#202).** 처음 몸 수 제한(편성 제한은 인구와 은 둘뿐), 넘친 피를 다음 보름달로 넘기기, 은을 날에 바르기, 체력과 상관없이 쓰러뜨리는 은 기술(찍힌 기사를 은 하나로 끊으면 회복과 스폰이 함께 사라진다), 궁수도 은탄을 쏘기(은 병종을 데려올 까닭이 없어진다).
 - **해금은 검사 → 궁수 → 장의사 → 방패병 → 정찰병 → 성녀 → 등불지기 → 기사 → 석궁병 → 종지기 → 심문관**(2026-11-17 순서에 #159 새 병종을 끼우고, 2026-12-25 에 연금술사 자리를 종지기로 바꾸고 집행인을 뺐다). 1막(1~10장) 8종, 2막(11~20장) 5종, 17~20장은 모은 병종으로 치른다.

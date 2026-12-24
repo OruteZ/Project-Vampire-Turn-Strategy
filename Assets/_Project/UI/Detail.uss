@@ -32,7 +32,7 @@
 .detail-break { position: absolute; left: 32px; top: 112px; width: 896px; height: 24px; }
 
 /* ---------- columns ---------- */
-.detail-col { position: absolute; top: 148px; height: 468px; }
+.detail-col { position: absolute; top: 148px; height: 480px; }
 .detail-left { left: 32px; width: 336px; }
 .detail-right { left: 396px; width: 532px; }
 .detail-sec { margin-bottom: 20px; flex-shrink: 0; }
