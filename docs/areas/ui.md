@@ -117,6 +117,7 @@
 - 함정: 전투 HUD 는 상태가 바뀌면 통째로 다시 짓는다. 호버(칸·유닛·시체)만 바뀌면 `BattleHud.RebuildHover` 로 `Hover`·`Heads` 층만 다시 짓는다. 호버에 따라 달라지는 것(유닛·시체 패널, 머리 위 표시, 행동 막대)은 `DeployHover`/`FightHover` 에 둔다. 다른 곳에 두면 호버 때 갱신되지 않는다 (#104)
 - 함정: 적 턴은 모델이 먼저 끝나고 화면이 나중에 재생된다. 재생 중 상태(보름달 턴)는 `BattleView.Played` 배너로 안다 (`BattleFlow.OnPlayed`)
 - 함정: 결과 창의 `.over-stage` 안은 판 px 가 아니라 화면 px 이다(HUD 배율을 되돌린다). 종이·버튼의 움직임과 HUD 걷기·카메라 비켜섬은 `StageEnding.Track` 에 넣는다. 스케줄러나 USS transition 으로 따로 움직이면 건너뛰기가 끝 상태로 못 데려간다 (#207)
+- 함정: UI 는 빛의 양(Linear)으로 섞어서 그림 편집기에서 고른 알파가 그대로 나오지 않는다. 어둡게 덮는 면은 알파를 올리고(`StageEnding.Dark`), 옅은 빛은 알파를 낮추지 말고 색을 어둡게 한다(`StageEnding.Lit`). 알파는 1/255 로 끊겨서 밝은 색을 알파 0.01~0.05 로 깔면 동심원 띠가 보인다 (#207)
 - 함정: HUD 를 다시 지어도 끊기면 안 되는 것(떠오르는 글, 턴 띠)은 `hud` 층이 아니라 Battle.uxml 의 형제 층(`floaters`, `banner`)에 둔다. 주시 눈처럼 `hud` 안에 있으면서 시작 시각이 필요한 것은 `BattleHud` 필드(`gazeId`·`gazeT0`)에 둔다 (#200)
 - 함정: 주시(`Battle.Watched`)는 적 차례와 같은 함수(`Destination`·`Prey`)로 센다. 뱀파이어 이동·찍기 규칙을 바꾸면 `MeleeAct` 와 같이 바뀌니 따로 맞추지 않는다 (battle-hud.md 3-7 11)
 - 함정: Synty 틀 스프라이트에는 붉은·녹색 기가 구워져 있다. 색(tint)으로 물들이면 곱해져 남는다

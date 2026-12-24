@@ -130,9 +130,14 @@ namespace VampireSpawn.Game.Screens
 
         static readonly Color Night = Ui.Rgb(0x0b0c12);
 
-        // Alphas are picked for how they look, but the UI mixes in linear light: a dark layer needs more, a glow less.
+        // Picked as a picture mixes them, but the UI mixes light: a dark layer needs more alpha, a glow a darker colour (less alpha would show rings, ui.md).
         static float Dark(float a) => 1f - Mathf.Pow(1f - a, 2.2f);
-        static float Bright(float a) => Mathf.Pow(a, 2.2f);
+        static Color Lit(float r, float g, float b, float a) => new Color(Lit(r, 0.08f, a), Lit(g, 0.09f, a), Lit(b, 0.12f, a), a);
+        static float Lit(float c, float under, float a)
+        {
+            a = Mathf.Max(a, 0.01f);
+            return Mathf.LinearToGammaSpace((Mathf.GammaToLinearSpace(Mathf.Lerp(under, c, a)) - Mathf.GammaToLinearSpace(under) * (1f - a)) / a);
+        }
 
         // Low-poly faces with a colour per corner, which Painter2D has no way to fill. One instance is filled and drawn over and over: this runs every frame.
         readonly Faces faces = new Faces();
@@ -356,7 +361,7 @@ namespace VampireSpawn.Game.Screens
 
             float Glow(int i) { var s = Mathf.Sin(Time.unscaledTime * (2f + Rnd(i, 4) * 3f) + i * 1.7f); return heat * (0.45f + 0.55f * s * s); }
             float Wide(int i) => 1.5f + 2.5f * Glow(i);
-            Color Tint(int i) => new Color(1f, (90f + 60f * Glow(i)) / 255f, 0.12f, Bright(Glow(i)));
+            Color Tint(int i) => Lit(1f, (90f + 60f * Glow(i)) / 255f, 0.12f, Glow(i));
             // Widths are across the edge but quads grow straight up, so a steep edge needs taller ones.
             float Lean(int i) => Mathf.Min(3f, (edge[Mathf.Min(i + 1, Teeth - 1)] - edge[Mathf.Max(i - 1, 0)]).magnitude / (i == 0 || i == Teeth - 1 ? 25f : 50f));
         }
@@ -370,7 +375,7 @@ namespace VampireSpawn.Game.Screens
             const int Rings = 5, Sides = 28;
             var mesh = c.Allocate(Rings * Sides + 1, (Rings * 2 - 1) * Sides * 3);
             var centre = new Vector2(320f, edge[14].y);
-            Vertex At(Vector2 p, float k) => new Vertex { position = new Vector3(p.x, p.y, Vertex.nearZ), tint = new Color(1f, Mathf.Lerp(0.35f, 0.47f, k), 0.12f, Bright(strength * k)) };
+            Vertex At(Vector2 p, float k) => new Vertex { position = new Vector3(p.x, p.y, Vertex.nearZ), tint = Lit(1f, Mathf.Lerp(0.35f, 0.47f, k), 0.12f, strength * k) };
             mesh.SetNextVertex(At(centre, 1f));
             for (var r = 1; r <= Rings; r++)
                 for (var i = 0; i < Sides; i++) mesh.SetNextVertex(At(centre + 430f * r / Rings * new Vector2(Mathf.Cos(i * Mathf.PI * 2f / Sides), Mathf.Sin(i * Mathf.PI * 2f / Sides)), 1f - r / (float)Rings));
