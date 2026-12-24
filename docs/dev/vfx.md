@@ -19,7 +19,7 @@
 |---|---|
 | `Popup Drain` 다음 같은 표적의 `Hit` | `BattleView.Bite`: `Blink`(= `Vanish` 박쥐 흩어짐 + 뷰 끄기, 동시에 `Appear` 표적 옆에 박쥐 모여듦 → 뷰 켜기 + 연기, 0.25 × Pace) → `Swing`(공격 동작, 뱀파이어의 전조 `UnitView.WindUp` × Pace) → 닿는 순간 표적 맞음·피 튐·`GroundFx.Drain`(0.5 × Pace). 표적 `Died` 에서 0.4 × Pace 쓰러짐을 보인 뒤 `BlinkHome`(같은 `Blink` 로 제자리) |
 | `Popup Feed` / `Heal` / `DrainFailed` | `GroundFx.Feed` / `BattleFx.Heal` / `BattleFx.Repel` (0.5 × Pace) |
-| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
+| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루). 자리는 `Body(표적)` 에서 때린 쪽으로 `FrontOfBody` 만큼 나온 곳 |
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |
 | `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |

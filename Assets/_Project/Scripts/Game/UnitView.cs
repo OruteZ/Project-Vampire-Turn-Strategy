@@ -18,8 +18,8 @@ namespace VampireSpawn.Game
             AttackState = Animator.StringToHash("Attack"), AttackSpeed = Animator.StringToHash("AttackSpeed");
         // The Any State → Death blend in Unit.controller; rising blends back to Idle as fast.
         const float Blend = 0.05f;
-        // docs/art/unit-visuals.md 2-2: how long the weapon sticks at the blow at 1x, and the share of the wind-up spent blending into it.
-        const float StickSeconds = 0.06f, SwingBlend = 0.25f;
+        // docs/art/unit-visuals.md 2-2: how long the weapon sticks at the blow at 1x, the share of the wind-up spent blending into it, and the blend to rest out of a cut swing.
+        const float StickSeconds = 0.06f, SwingBlend = 0.25f, RestBlend = 0.3f;
 
         Animator animator;
         UnitMotion motion;
@@ -192,16 +192,16 @@ namespace VampireSpawn.Game
             if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(name);
         }
 
-        // docs/art/unit-visuals.md 2-2, 30 fps: when the blow lands in each attack clip, and the wind-up it is given (before pace). A clip not listed is a bow draw, loosed on its last frame.
-        static readonly (string clip, float lands, float windUp)[] Blows =
+        // docs/art/unit-visuals.md 2-2, 30 fps: when the blow lands in each attack clip, when its swing is cut because the clip goes on to raise the weapon for another blow (0: never), and the wind-up it is given (before pace). A clip not listed is a bow draw, loosed on its last frame.
+        static readonly (string clip, float lands, float cut, float windUp)[] Blows =
         {
-            ("LightCombo01A", 12f / 30f, 0.2f),
-            ("HeavyCombo01A", 31f / 30f, 0.3f),
-            ("HeavyStab01", 28f / 30f, 0.3f),
+            ("LightCombo01A", 12f / 30f, 0f, 0.2f),
+            ("HeavyCombo01A", 33f / 30f, 39f / 30f, 0.3f),
+            ("HeavyStab01", 30f / 30f, 0f, 0.3f),
         };
 
         AnimationClip swing;
-        float lands;
+        float lands, cut;
         Coroutine attacking;
 
         public float WindUp { get; private set; }
@@ -213,7 +213,7 @@ namespace VampireSpawn.Game
             swing = System.Array.Find(animator.runtimeAnimatorController.animationClips, IsSwing);
             if (swing == null) return;
             var blow = System.Array.Find(Blows, b => swing.name.Contains(b.clip));
-            (lands, WindUp) = blow.clip != null ? (blow.lands, blow.windUp) : (swing.length, 0.3f);
+            (lands, cut, WindUp) = blow.clip != null ? (blow.lands, blow.cut, blow.windUp) : (swing.length, 0f, 0.3f);
         }
 
         static bool IsSwing(AnimationClip c) => c != null && !c.name.Contains("ReturnToIdle") && (c.name.Contains("Attack_") || c.name.Contains("ToDrawn"));
@@ -240,7 +240,14 @@ namespace VampireSpawn.Game
                 animator.SetFloat(AttackSpeed, 0f);
                 yield return new WaitForSeconds(StickSeconds / speed);
             }
-            animator.SetFloat(AttackSpeed, Mathf.Max(1f, speed));
+            var pace = Mathf.Max(1f, speed);
+            animator.SetFloat(AttackSpeed, pace);
+            if (cut > 0f)
+            {
+                yield return new WaitForSeconds((windUp > 0f ? cut - lands : cut) / pace);
+                // A hit, a fall or a walk may have ended the swing already.
+                if (!animator.IsInTransition(0) && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == AttackState) animator.CrossFadeInFixedTime(IdleState, RestBlend / pace);
+            }
             attacking = null;
         }
 

@@ -21,6 +21,8 @@ namespace VampireSpawn.Game
         const float BlinkSeconds = 0.25f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
         // vfx.md 4-1: the vampire lands this many hex radii from its prey, on the side it came from.
         const float BiteReach = 1f;
+        // docs/art/vfx.md 3: how far toward the attacker a hit bursts, in hex sizes. In the body's middle the victim doubles over and hides it.
+        const float FrontOfBody = 0.35f;
         // Model of every view, kept after death: a hit's effect needs the sides, range and kind of both units (docs/art/vfx.md 3).
         readonly Dictionary<int, Unit> models = new Dictionary<int, Unit>();
         // docs/art/battle-camera.md 1-2: every playback delay is twice the prototype's so the camera can be followed.
@@ -447,6 +449,7 @@ namespace VampireSpawn.Game
                 return;
             }
             striker = e.OtherId;
+            if (units.TryGetValue(e.OtherId, out var from)) body += Vector3.ProjectOnPlane(from.transform.position - target.transform.position, Vector3.up).normalized * (Art.hexSize * FrontOfBody);
             if (def == null) { BattleFx.MeleeHit(body); return; }
             if (att.Side == def.Side) { BattleFx.Execute(body); return; }
             if (Hex.Distance(att.Pos, def.Pos) > 1) BattleFx.RangedHit(body);

@@ -56,7 +56,7 @@
 - 함정: `TerrainData` 는 `heightmapResolution` 을 먼저 정하고 `size` 를 정한다. 거꾸로 하면 크기가 되돌아간다
 - 함정: `POLYGON_Prototype` 패키지에는 이미 있는 `PolygonGeneric`·`SyntyPackageHelper` 1303개가 같은 GUID 로 들어 있어 통째로 임포트하면 다른 판으로 덮인다. #138 은 `PolygonPrototype` 1073개만 남긴 패키지로 다시 묶어 임포트했다
 - 함정: 꾸미기 프리팹 굽기는 프리팹이 없는 장만 짓는다(손맞춤 보존). 한 장을 규칙대로 다시 보려면 그 프리팹을 지우고 누른다. 맵 칸을 바꾸면 `StageDressingTests` 가 그 장을 잡는다 (docs/art/stage-dressing.md 4)
-- 함정: 애니메이션 팩마다 Sidekick 전용판 클립(`A_MOD_*`)이 따로 있다. Sidekick 캐릭터에는 그쪽을 쓴다. 무기 자리 뼈는 Sidekick `prop_r`/`prop_l`, Polygon 캐릭터 `Hand_R`/`Hand_L`
+- 함정: 애니메이션 팩마다 Sidekick 전용판 클립(`A_MOD_*`)이 따로 있다. Sidekick 캐릭터에는 그쪽을 쓴다. 무기 자리 뼈는 Sidekick `prop_r`/`prop_l`, Polygon 캐릭터 `Hand_R`/`Hand_L`. 단 Sidekick 판 검 클립은 `prop_r` 도 움직여서, 찌르기(`HeavyStab01`)는 비스듬히 쥔 무기가 뒤로 뒤집힌다. 그 클립만 Polygon 판을 쓴다(대기·걷기는 그 뼈를 안 움직인다, #210)
 - 함정: `SM_Chr_PlagueDoctor_01` 은 죽마(`Stilt`) 부착물이 발밑으로 뻗어 키 맞추기(`FitHeight`)에서 몸이 작아지고 죽마가 바닥 아래로 내려간다 (#111 확인 목록)
 - 함정: Sidekick 프리셋은 메시 하나라 모자 같은 부품만 끌 수 없다. 부품을 고르려면 Sidekick 도구로 새로 만든다 (`.claude/skills/synty-reload`)
 - 함정: Synty `Sidekick Character Tool` 창(ModularCharacterWindow)이 열려 있으면 플레이 중 에디터 창 갱신(`HostView.SendUpdate`)이 한 프레임 8~10초 멈춘다(보름달 적 턴 끝 무렵에 잘 걸림). 게임이 아니라 에디터 문제라 빌드엔 없다. 도구를 다 쓰면 창을 닫는다. 확인 도구는 플레이 전에 닫는다 (#197)

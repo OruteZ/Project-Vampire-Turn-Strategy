@@ -119,7 +119,10 @@ namespace VampireSpawn.Tests
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 Assert.IsTrue(animator.HasState(0, Animator.StringToHash("Recover")), name + " goes back to idle through Recover");
                 if (Shoots(look)) return;
-                Assert.Greater(Reach(view, animator, look, view.BlowAt), Reach(view, animator, look, view.BlowAt * 0.6f) + 0.2f, name + " reaches further ahead at the blow than while winding up");
+                var blow = Reach(view, animator, look, view.BlowAt);
+                Assert.Greater(blow, Reach(view, animator, look, view.BlowAt * 0.6f) + 0.2f, name + " reaches further ahead at the blow than while winding up");
+                // The Sidekick stab clip turns the weapon bone over, which had the pitchfork strike with its butt.
+                Assert.Greater(blow, 0.5f, name + " strikes with the head of its weapon");
             }
             finally { Object.DestroyImmediate(view.gameObject); }
         }
