@@ -856,7 +856,7 @@ namespace VampireSpawn.Game.Screens
                     (u.Role == Role.Ally || u.Role == Role.Escort && !u.Auto && u.MovLeft > 0);
                 Head(headLayer, b, u, st, u == sel, dmg, ready, u == struck ? cut : default);
             }
-            if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
+            foreach (var u in new[] { st.Hover, struck }) if (u != null && heads.TryGetValue(u.Id, out var top)) top.Root.BringToFront();
         }
 
         // docs/systems/boss-gimmicks.md: why the number over the boss is so small; and that it is a silver bolt's (battle-hud.md 3-4 9).
