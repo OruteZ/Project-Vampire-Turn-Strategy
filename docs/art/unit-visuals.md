@@ -15,7 +15,7 @@
 
 | 묶음 | 대기 | 이동 | 공격 → 되돌아옴 | 맞음 | 죽음 |
 |---|---|---|---|---|---|
-| 창 | `A_MOD_BL_Idle_Standing_Masc` | `A_MOD_BL_Walk_F_Masc` | `A_MOD_SWD_Attack_HeavyStab01_RM_Neut` → `A_MOD_SWD_Attack_HeavyStab01_ReturnToIdle_RM_Neut` | `A_MOD_SWD_Hit_F_React_Neut` | `A_MOD_SWD_Death_B_Neut` |
+| 창 | `A_MOD_BL_Idle_Standing_Masc` | `A_MOD_BL_Walk_F_Masc` | Polygon 판 `A_Attack_HeavyStab01_RootMotion_Sword` → `A_Attack_HeavyStab01_ReturnToIdle_RootMotion_Sword` | `A_MOD_SWD_Hit_F_React_Neut` | `A_MOD_SWD_Death_B_Neut` |
 | 검·방패 | 같음 | 같음 | `A_MOD_SWD_Attack_LightCombo01A_RM_Neut` → `A_MOD_SWD_Attack_LightCombo01A_ReturnToIdle_RM_Neut` | 같음 | 같음 |
 | 무거운 검·방패 (`SwordHeavy`, #210) | 같음 | 같음 | `A_MOD_SWD_Attack_HeavyCombo01A_RM_Neut` → `A_MOD_SWD_Attack_HeavyCombo01A_ReturnToIdle_RM_Neut` | 같음 | 같음 |
 | 활 | `A_MOD_BOW_Stand_Idle_BowDown_Neut` | `A_MOD_BL_Walk_F_Masc` | `A_MOD_BOW_Stand_Aiming_ToDrawn_Neut` → `A_MOD_BOW_Stand_Shoot_ToBowDown_Neut` | `A_MOD_BOW_Hit_Head_F_React_Masc` | `A_MOD_BOW_Death_Stomach_F_Masc` |
@@ -26,6 +26,7 @@
 | Polygon 찌르기 (`PolygonSpear`, #210) | 같음 | 같음 | `A_Attack_HeavyStab01_RootMotion_Sword` → `A_Attack_HeavyStab01_ReturnToIdle_RootMotion_Sword` | 같음 | 같음 |
 
 - 화살은 날리지 않는다. 공격 동작과 맞는 쪽 반응으로 충분하다. 날리게 되면 이 문서에 더한다.
+- 창 묶음의 찌르기만 Sidekick 캐릭터에 Polygon 판을 쓴다. Sidekick 판은 무기 뼈(`prop_r`)를 뒤집어 움직여 쇠스랑 자루 끝으로 찌른다 (#210).
 - 공격 클립은 둘 다 루트 모션판을 쓴다(Sidekick 은 `_RM_`, Polygon 은 `_RootMotion_`). 활 쏘기·맞음·죽음은 루트 모션판이 없다.
 - 어느 병종이 어느 공격을 하는지와 박자는 2-2.
 
@@ -34,8 +35,9 @@
 1. Animator 는 루트 모션을 켠다. 클립이 몸을 앞으로 내딛거나 뒤로 밀리면 모델이 그만큼 실제로 움직인다(제자리에서 미끄러지지 않는다).
 2. 움직이는 것은 **모델**이고 유닛 자리(칸)는 그대로다. 규칙상 유닛은 늘 칸 가운데에 있다.
 3. 걷기는 예외다. 칸 사이 이동은 프로토타입 속도(칸마다 0.12초)로 코드가 옮긴다. 걷는 동안 클립의 루트 이동은 버린다(걷기 클립 보폭으로는 이 속도를 낼 수 없다).
-4. 동작이 끝나고 대기로 돌아오거나 걷기 시작하면 모델은 0.25초 동안 칸 가운데로 돌아온다. 그래서 공격을 여러 번 해도 모델이 칸에서 벗어나 쌓이지 않는다.
-5. 루트 회전은 버린다. 바라보는 방향은 게임이 정한다(4절).
+4. 모델은 칸 가운데에서 0.7 넘게 나가지 않는다. 더 나가면 이웃 칸(거리 1.73)에 선 상대와 몸이 겹친다.
+5. 되돌아옴이나 대기로 넘어가면 0.5초, 걷기 시작하면 0.25초에 걸쳐 칸 가운데로 돌아온다. 되돌아옴 클립의 루트 이동은 버린다(앞으로 한 걸음 더 나간다). 그래서 공격을 여러 번 해도 모델이 칸에서 벗어나 쌓이지 않는다.
+6. 루트 회전은 버린다. 바라보는 방향은 게임이 정한다(4절).
 
 ### 2-2. 공격 박자 (#210)
 
@@ -53,10 +55,11 @@
 4. 닿은 뒤 다음 일까지 기다림은 0.2 → 1배속 0.4초다. 공격자가 없는 타격(함정·비산)도 같다.
 5. 무기는 닿는 순간의 자세로 0.06초 멈췄다가(1배속, 배속만큼 짧아진다) 나머지 휘두름을 잇는다. 활은 멈추지 않고 그 순간 놓는다.
 6. 전조는 닿는 프레임이 전조 시간에 오도록 클립 속도를 맞춘다. 닿은 뒤에는 클립 원래 속도다(배속이 있으면 그만큼 빠르게).
-7. 되돌아오는 중에 걷기 시작하면 되돌아옴을 끊고 걷는다. 다시 공격하면 전조부터 새로 시작한다.
-8. 흡혈의 물기(vfx.md 4), 흡혈 표적 지정, 방책 부수기도 그 유닛의 같은 전조를 쓴다.
-9. 재생을 건너뛸 때(배속 0)는 전조를 기다리지 않는다.
-10. 클립마다 닿는 프레임의 정본은 코드 표 `UnitView.Blows` 다. 새 공격 클립을 들이면 그 표에 한 줄 더한다. 표에 없는 클립은 활 당기기로 보고 마지막 프레임에 쏜다. 시험 `UnitLookTests.AttackWindsUpAndReachesOutAtTheBlow` 가 모든 모습을 본다.
+7. 무거운 휘두르기 클립은 내려친 뒤 무기를 다시 치켜든 채 끝나, 그대로 두면 한 번 더 때리려는 것처럼 보인다. 닿고 0.2초 뒤에 휘두름을 끊고 0.3초에 걸쳐 대기 자세로 섞는다. 짝 클립은 쓰지 않는다.
+8. 되돌아오는 중에 걷기 시작하면 되돌아옴을 끊고 걷는다. 다시 공격하면 전조부터 새로 시작한다.
+9. 흡혈의 물기(vfx.md 4), 흡혈 표적 지정, 방책 부수기도 그 유닛의 같은 전조를 쓴다.
+10. 재생을 건너뛸 때(배속 0)는 전조를 기다리지 않는다.
+11. 클립마다 닿는 프레임과 끊는 프레임의 정본은 코드 표 `UnitView.Blows` 다. 닿는 프레임은 무기 끝이 상대 쪽으로 다 뻗은 때를 재서 정한다(찌르기는 뻗은 채 천천히 더 나가므로 빠르게 뻗기가 끝난 때). 새 공격 클립을 들이면 그 표에 한 줄 더한다. 표에 없는 클립은 활 당기기로 보고 마지막 프레임에 쏜다. 시험 `UnitLookTests.AttackWindsUpAndReachesOutAtTheBlow` 가 모든 모습에서 무기 머리가 닿는 순간 몸 앞 0.5 넘게 나가는지 본다.
 
 ## 3. 모델을 바꾸기 쉬운 구조
 
