@@ -35,8 +35,9 @@ namespace VampireSpawn.Editor
             var found = new List<string>();
             foreach (var doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) Toolkit(doc, found);
             var board = Object.FindFirstObjectByType<VampireSpawn.Game.BoardView>();
-            // A long board is scrolled by the player (stages.md 2-1), so only a board shown whole is checked for cropping.
-            if (board != null && board.Board != null && board.Board.Rows <= VampireSpawn.Game.BoardView.WholeRows && board.viewCamera != null && board.viewCamera.targetTexture == null)
+            // A long board is scrolled by the player (stages.md 2-1), so only a board shown whole is checked for cropping, and not beside the result, which moves it aside (battle-hud.md 5-1).
+            var over = Object.FindFirstObjectByType<VampireSpawn.Game.Screens.BattleFlow>();
+            if (board != null && board.Board != null && (over == null || !over.OverShown) && board.Board.Rows <= VampireSpawn.Game.BoardView.WholeRows && board.viewCamera != null && board.viewCamera.targetTexture == null)
             {
                 var b = board.Board;
                 foreach (var h in new[] { new Core.Hex(0, 0), new Core.Hex(b.Cols - 1, 0), new Core.Hex(0, b.Rows - 1), new Core.Hex(b.Cols - 1, b.Rows - 1) })

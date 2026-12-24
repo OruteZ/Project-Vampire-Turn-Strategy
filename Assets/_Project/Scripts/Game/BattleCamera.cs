@@ -60,6 +60,10 @@ namespace VampireSpawn.Game
         float previewUntil, openingUntil, saturation, saturationVelocity, vignetteAmount, vignetteVelocity, orbit, orbitVelocity, low, lowVelocity;
         float shakeUntil, shakeStart = -1f, stopUntil, slowUntil;
 
+        // battle-camera.md 9-5: how far the view has made room for the report, 0 to 1, and where that leaves the last blow across the screen.
+        public float Aside;
+        const float AsideAt = 0.22f;
+
         Battle Battle => view.Battle;
         BoardView Board => view.board;
         float Speed => view.speed;
@@ -424,7 +428,7 @@ namespace VampireSpawn.Game
             }
             var kb = Keyboard.current;
             var steered = false;
-            if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.SlotsOpen && !Screens.BattleFlow.Frozen)
+            if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.ViewHeld && !Screens.BattleFlow.Frozen)
             {
                 if (kb.rKey.isPressed)
                 {
@@ -443,7 +447,7 @@ namespace VampireSpawn.Game
             }
             var m = Mouse.current;
             if (m != null && m.middleButton.wasPressedThisFrame) turning = !(input != null && input.PointerBlocked());
-            if (m == null || !m.middleButton.isPressed || Screens.BattleFlow.Frozen) turning = false;
+            if (m == null || !m.middleButton.isPressed || Screens.BattleFlow.ViewHeld || Screens.BattleFlow.Frozen) turning = false;
             if (turning) viewYaw += m.delta.ReadValue().x * DragDegrees;
             steered |= turning;
             var wheel = m != null ? m.scroll.ReadValue().y : 0f;
@@ -559,12 +563,20 @@ namespace VampireSpawn.Game
             if (!wakeShot.enabled)
             {
                 var (eye, turn) = Angled(Eye + at, (Look - Eye).normalized, Look.y, orbit, low);
+                if (Aside > 0f && Speed > 0f && GameSettings.CameraFx) eye += turn * Vector3.right * (Beside(cam.projectionMatrix, eye, turn, finished ? focus : Look, AsideAt) * Aside);
                 baseShot.transform.SetPositionAndRotation(eye, turn);
             }
             brain.ManualUpdate();
             cam.transform.position += shake;
             color.saturation.Override(saturation);
             vignette.intensity.Override(vignetteAmount);
+        }
+
+        // How far to slide the eye to its right so that a point lands x (0 left, 1 right) across the screen.
+        public static float Beside(Matrix4x4 lens, Vector3 eye, Quaternion turn, Vector3 point, float x)
+        {
+            var at = Quaternion.Inverse(turn) * (point - eye);
+            return at.x - (2f * x - 1f + lens[0, 2]) * at.z / lens[0, 0];
         }
 
         // battle-camera.md 14: angle shots turn about the ground point at screen center, so the shot's target stays framed.

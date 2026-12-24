@@ -95,7 +95,23 @@ namespace VampireSpawn.Game
             x1.sortingOrder = x2.sortingOrder = 1;
         }
 
-        void OnDestroy() => BoardView.Kill(aimMaterial);
+        void OnDestroy()
+        {
+            BoardView.Kill(aimMaterial);
+            Shader.SetGlobalFloat(MarksHidden, 0f);
+        }
+
+        static readonly int MarksHidden = Shader.PropertyToID("_MarksHidden");
+        bool hidden;
+
+        // battle-hud.md 5-1: every mark on the floor is drawn by the overlay shader, so one number fades them all. The icons are sprites and go at once.
+        public void Hide(float k)
+        {
+            Shader.SetGlobalFloat(MarksHidden, k);
+            if (hidden == k > 0f) return;
+            hidden = k > 0f;
+            if (last != null) Draw();
+        }
 
         // Redraw before the turn advances. During playback the model is already on the next turn.
         public void EndSelection(BattleSession session)
@@ -335,7 +351,7 @@ namespace VampireSpawn.Game
             var sr = icons[i];
             sr.sprite = board.art.Ui(name);
             sr.color = Screens.Ui.Alpha(tint, zone ? 0.4f : 0.85f);
-            sr.enabled = sr.sprite != null;
+            sr.enabled = sr.sprite != null && !hidden;
             if (!sr.enabled) return;
             var size = (zone ? 0.45f : 0.9f) * board.art.hexSize;
             var t = sr.transform;

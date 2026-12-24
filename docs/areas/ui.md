@@ -149,7 +149,7 @@
 - `Expedition` 과 `Stronghold` 는 같은 좌표 공간을 쓴다. `CampaignMapView.ApplyFace` 가 선택한 면의 풍경과 클리어 화로만 켠다. 잠금 안개는 Camp 씬에 있고 색과 걷히는 속도는 `CampaignMapView` 에서 조정한다 (campaign-map.md 3·6-1). 안개 알갱이는 깊이 검사를 받아 건물보다 뒤에 있으면 가리지 못하니, 안개 높이는 덮을 건물 지붕까지 쌓는다(`RoadFogLayers`). 굽기는 안개를 매번 다시 지으므로 안개 값은 코드를 고치고 굽는다 (#199).
 - 장 자리의 y 는 화로가 놓이는 바닥 높이에 맞춘다. 다리와 계단에서는 지형 위에 깐 발판 높이까지 포함한다 (campaign-map.md 4).
 - 함정: 저장 창 줄은 판을 되살리지 않고 파일의 줄 값만 그린다. 망가진 저장은 누를 때(`SlotPicker.Load`) 알게 되고 그 자리를 지운다. 저장을 새로 넣거나 F5·F8 을 바꿀 때 파일을 따로 쓰지 말고 `SaveSlots` 하나로 쓴다
-- 함정: 저장 창이 열린 동안 ↑/↓ 는 창 것이다. `BattleCamera` 는 `BattleFlow.SlotsOpen` 이면 키 이동을 멈춘다(`UnitDetail.IsOpen` 과 같은 자리)
+- 함정: 저장 창이 열린 동안 ↑/↓ 는 창 것이다. `BattleCamera` 는 `BattleFlow.ViewHeld`(저장 창·확인 창·결과 창) 이면 키 이동을 멈춘다(`UnitDetail.IsOpen` 과 같은 자리)
 - 함정: UI 스윕의 저장 창 단계는 `SaveSlots.Folder` 를 임시 폴더로 돌려 모든 자리를 채우고 끝에 되돌린다. 에디터의 `persistentDataPath` 는 같은 컴퓨터의 작업 트리 에디터가 함께 쓰니 검증으로 진짜 자리에 쓰지 않는다
 - 함정: 메인 메뉴 `App.MenuSel` 은 위에서부터 0 캠페인·1 불러오기·2 데모다
 - 함정: 같은 크기 값에서 UI Toolkit(TextCore) 글자가 uGUI 보다 약 10% 크게 나온다

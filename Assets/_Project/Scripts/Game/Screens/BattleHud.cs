@@ -1281,13 +1281,19 @@ namespace VampireSpawn.Game.Screens
             // Tips open below: above, a two-line tip would cover the row it explains.
             var ending = new StageEnding(veil, art, (e, text, ms) => ToolkitKit.Tip(e, text, tip, ms, true), o, o.Won && o.Camp && o.Result.FirstClear, nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null);
 
-            // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last.
+            ending.Track(0f, 0.2f, a.FadeBattle);
+            ending.Track(0.14f, 0.41f, k => a.StepAside(k * k * (3f - 2f * k)));
+
+            // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last. A defeat stresses the retry.
             var acts = E(ending.Layer, "over-acts row");
+            // A press must not also skip: a retry has already rebuilt the battle by then, and the skip would fade its HUD.
+            acts.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             var toCamp = o.Camp || (o.Intro && o.Won);
-            if (toCamp) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Primary);
-            Btn(acts, Loc.T("over.retry"), a.Retry, toCamp ? BtnKind.Normal : BtnKind.Primary);
-            Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Normal);
-            if (o.Intro && !toCamp) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Normal);
+            var onward = toCamp && o.Won;
+            if (toCamp) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Ghost, classes: onward ? "main" : null);
+            Btn(acts, Loc.T("over.retry"), a.Retry, BtnKind.Ghost, classes: onward ? null : "main");
+            Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Ghost);
+            if (o.Intro && !toCamp) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Ghost);
             UseFonts(root);
             foreach (var l in acts.Query<Label>().ToList()) l.style.unityFontDefinition = Weight("Hahmlet-SemiBold");
             ending.Track(ending.ActsAt, 0.15f, k =>

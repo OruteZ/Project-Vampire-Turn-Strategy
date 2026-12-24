@@ -350,23 +350,20 @@
 /* ---------- result window (battle-hud.md 5) ---------- */
 .over { display: none; }
 .over.shown { display: flex; }
-/* Screen px at 1920x1080: StageEnding scales these layers by 1 / HUD zoom. StageEnding and ReportPaper animate, this places (battle-hud.md 5). */
+/* Screen px at 1920x1080: StageEnding scales this layer by 1 / HUD zoom. StageEnding and ReportPaper animate, this places (battle-hud.md 5). */
 .over > .veil { background-color: rgba(18, 19, 26, 0); }
 .over-stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; }
-.over-title { position: absolute; left: 0; right: 0; top: 440px; height: 200px; font-size: 140px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; text-shadow: 0 5px 10px rgba(12, 8, 8, 0.9); }
-.over-blood { position: absolute; }
-.over-sheet { position: absolute; left: 640px; top: 36px; width: 640px; height: 900px; }
-/* The roll uncovers the page from below, so the clip box and the page in it both stand on their bottom edge. */
-.rp-clip { position: absolute; left: -200px; bottom: -60px; width: 1040px; overflow: hidden; }
+.over-sheet { position: absolute; left: 1150px; top: 36px; width: 640px; height: 900px; rotate: -0.8deg; }
+.over-sheet.lose { top: 140px; }
+.rp-clip { position: absolute; left: -200px; top: -80px; width: 1040px; overflow: hidden; }
 .report { position: absolute; left: 0; top: 0; width: 640px; height: 900px; }
-.rp-clip > .report { left: 200px; top: auto; bottom: 60px; }
-/* Below this the paper is burnt away, and a click there closes the window like one on the table. */
+.rp-clip > .report { left: 200px; top: 80px; }
+/* Below this the paper is burnt away, and a click there closes the window like one beside the paper. */
 .report.lose { height: 400px; }
 .rp-paper { position: absolute; left: -190px; top: -70px; width: 1020px; height: 1040px; }
 .rp-seal { position: absolute; left: 416px; top: 730px; width: 190px; height: 200px; background-image: url("Report/seal-win.png"); -unity-background-image-tint-color: rgb(224, 224, 224); }
 .rp-sign { position: absolute; left: 78px; top: 728px; width: 300px; height: 120px; }
-/* The text column is x 88..552; clip boxes and rows stand 8 px wider on each side so brush ends are not cut. */
-.rp-wipe { position: absolute; left: 80px; width: 0; overflow: hidden; }
+/* The text column is x 88..552; rows stand 8 px wider on each side. */
 .rp-text { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-left; }
 .rp-mid { -unity-text-align: middle-center; }
 .rp-verdict { position: absolute; left: 50%; top: 58px; height: 122px; translate: -50% 0; }
@@ -380,22 +377,25 @@
 .rp-row.r1 { top: 387px; }
 .rp-row.r2 { top: 460px; height: 64px; }
 .rp-row.r3 { top: 524px; height: 64px; }
-.rp-row > .rp-wipe { left: 0; top: 0; bottom: 0; }
 .rp-dots { position: absolute; left: 8px; bottom: 0; width: 464px; height: 2px; }
 .rp-icon { position: absolute; left: 8px; top: 50%; width: 40px; height: 40px; margin-top: -20px; }
 .rp-label { position: absolute; left: 64px; top: 4px; width: 352px; height: 28px; }
 .rp-what { position: absolute; left: 64px; top: 32px; width: 352px; height: 37px; }
 .rp-solo { position: absolute; left: 64px; top: 0; bottom: 0; width: 352px; }
 .rp-mark { position: absolute; right: 8px; top: 50%; width: 44px; height: 40px; margin-top: -20px; }
-.rp-value { position: absolute; right: 8px; top: 0; bottom: 0; width: 80px; -unity-text-align: middle-right; transform-origin: 100% 50%; }
+.rp-value { position: absolute; right: 8px; top: 0; bottom: 0; width: 80px; -unity-text-align: middle-right; }
 .rp-centre { position: absolute; left: 0; right: 0; flex-direction: row; justify-content: center; }
 .rp-reward { top: 599px; height: 76px; }
 .rp-coin { width: 50px; height: 50px; margin: 0 8px 0 16px; }
 .rp-unlock { top: 679px; height: 30px; }
 .rp-unlock .icon { width: 30px; height: 30px; margin: 0 5px; }
-.over-acts { position: absolute; left: 0; right: 0; top: 986px; height: 58px; justify-content: center; }
-.over-acts > .btn { width: 300px; height: 58px; margin: 0 9px; }
-.over-acts > .btn > .btn-text { font-size: 20px; -unity-font-style: normal; }
+.over-acts { position: absolute; left: 1044px; top: 986px; width: 852px; height: 58px; justify-content: center; }
+.over-acts > .btn { width: 270px; height: 58px; margin: 0 7px; background-color: rgba(20, 19, 26, 0.92); border-width: 2px; border-color: #7a6a55; }
+.over-acts > .btn:hover { background-color: rgba(44, 40, 46, 0.96); border-color: #b29a78; }
+.over-acts > .btn > .btn-text { font-size: 20px; -unity-font-style: normal; color: #e8d7b4; }
+.over-acts > .btn.main { background-color: #dcc08c; border-color: #f0dcb0; }
+.over-acts > .btn.main:hover { background-color: #ebd3a4; border-color: #fff1cf; }
+.over-acts > .btn.main > .btn-text { color: #2e231b; }
 
 /* battle-hud.md 1: the HUD draws at 0.55 (BattleFlow.HudZoom); 26 px here is the 14 px floor on screen, also for the Theme.uss text classes. */
 .value-text, .tip, .btn-text, .key, .ring-text { font-size: 26px; }

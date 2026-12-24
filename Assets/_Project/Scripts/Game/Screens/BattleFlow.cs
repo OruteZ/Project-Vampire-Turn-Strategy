@@ -53,8 +53,8 @@ namespace VampireSpawn.Game.Screens
 
         public bool CardOpen => cardAt < cards.Count;
 
-        // BattleCamera leaves the arrow keys to the save and load window (battle-hud.md 6-5 8) and the confirm dialog (6-6).
-        public static bool SlotsOpen => live != null && (live.slots.Open || live.asking != Ask.None);
+        // BattleCamera stays put under the save and load window (battle-hud.md 6-5 8), the confirm dialog (6-6) and the result (5-8 4).
+        public static bool ViewHeld => live != null && (live.slots.Open || live.asking != Ask.None || live.OverShown);
 
         BattleSession Session => input.Session;
         BattleView View => input.battle;
@@ -117,7 +117,9 @@ namespace VampireSpawn.Game.Screens
                 Retry = () => StartBattle(stage, Session.Battle.StartFormation, true),
                 Redeploy = () => StartBattle(stage, Session.Battle.StartFormation, false),
                 ToCamp = ToCamp,
-                CloseOver = () => overRoot.RemoveFromClassList("shown"),
+                CloseOver = () => ShowOver(false),
+                FadeBattle = FadeBattle,
+                StepAside = k => View.StepAside(k),
                 Detail = ShowDetail,
                 DetailKind = ShowDetailOf,
                 NextCard = () => NextCard(),
@@ -165,7 +167,7 @@ namespace VampireSpawn.Game.Screens
             banner.Hide();
             hudRoot.Clear();
             overRoot.Clear();
-            overRoot.RemoveFromClassList("shown");
+            ShowOver(false);
             FitCameraRect();
             input.Begin(new BattleSession(battle));
             playLog = new PlayLog(stage.Id);
@@ -656,9 +658,22 @@ namespace VampireSpawn.Game.Screens
                 input.overlay.EndSelection(Session);
                 input.Run(s => s.EndTurn());
             }
-            else if (b.Phase == Phase.Over && over != null) overRoot.AddToClassList("shown");
+            else if (b.Phase == Phase.Over && over != null) ShowOver(true);
         }
 
+        // battle-hud.md 5-8 3: closing the result gives the battle back at once, and it opens again as it ended.
+        void ShowOver(bool on)
+        {
+            overRoot.EnableInClassList("shown", on);
+            FadeBattle(on ? 1f : 0f);
+            View.StepAside(on ? 1f : 0f);
+        }
+
+        void FadeBattle(float k)
+        {
+            hudRoot.style.opacity = 1f - k;
+            input.overlay.Hide(k);
+        }
 
         void Leave()
         {
@@ -695,7 +710,7 @@ namespace VampireSpawn.Game.Screens
         }
     }
 
-    // battle-hud.md 4-1: the turn band, the result window's brush stroke made small and short, on the HUD's zoomed panel.
+    // battle-hud.md 4-1: the turn band, a short rough brush stroke on the HUD's zoomed panel.
     sealed class TurnBand
     {
         // The prototype's 1300 ms phase banner.

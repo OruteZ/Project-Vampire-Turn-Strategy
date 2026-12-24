@@ -318,5 +318,18 @@ namespace VampireSpawn.Tests
             Assert.Less(Vector3.Angle(turn * Vector3.forward, pivot - moved), 0.01f);
             Assert.AreEqual(25f, Vector3.Angle(moved - pivot, Vector3.ProjectOnPlane(moved - pivot, Vector3.up)), 0.01f);
         }
+
+        [Test]
+        public void LastBlowLandsBesideTheReport()
+        {
+            var turn = Quaternion.LookRotation(new Vector3(0.3f, -1f, 1f));
+            Vector3 eye = new Vector3(2f, 10f, -5f), blow = new Vector3(6f, 0f, 3f);
+            var lens = Matrix4x4.Perspective(40f, 16f / 9f, 0.1f, 100f);
+            lens[0, 2] = 0.1f;
+            eye += turn * Vector3.right * BattleCamera.Beside(lens, eye, turn, blow, 0.22f);
+            var seen = Quaternion.Inverse(turn) * (blow - eye);
+            var clip = lens * new Vector4(seen.x, seen.y, -seen.z, 1f);
+            Assert.AreEqual(0.22f, clip.x / clip.w * 0.5f + 0.5f, 1e-4f);
+        }
     }
 }
