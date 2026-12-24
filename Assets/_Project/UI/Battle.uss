@@ -107,13 +107,13 @@
 .roster-gap { flex-grow: 1; }
 /* docs/ui/tutorial.md 4-5: the guide line's pulse ring on its cell. */
 .guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
-/* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
+/* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. Four lines take 158px on a 1280 wide screen. */
 .rule-card { width: 640px; height: 496px; padding: 0; }
 .card-count { position: absolute; right: 36px; top: 28px; white-space: nowrap; font-size: 26px; color: var(--dim); padding: 0; margin: 0; }
-.card-icon { position: absolute; left: 256px; top: 44px; width: 128px; height: 128px; }
+.card-icon { position: absolute; left: 256px; top: 36px; width: 128px; height: 128px; }
 .card-icon > .icon { width: 128px; height: 128px; }
-.card-name { position: absolute; left: 48px; top: 188px; width: 544px; height: 52px; font-size: 36px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
-.card-line { position: absolute; left: 48px; top: 248px; width: 544px; height: 144px; font-size: 26px; color: var(--muted); white-space: normal; -unity-text-align: upper-center; padding: 0; margin: 0; }
+.card-name { position: absolute; left: 48px; top: 176px; width: 544px; height: 52px; font-size: 36px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
+.card-line { position: absolute; left: 48px; top: 232px; width: 544px; height: 160px; font-size: 26px; color: var(--muted); white-space: normal; -unity-text-align: upper-center; padding: 0; margin: 0; }
 .card-next { position: absolute; left: 200px; top: 408px; width: 240px; height: 56px; }
 .card-next > .btn { position: absolute; left: 0; top: 0; width: 240px; height: 56px; }
 .rules-close { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
