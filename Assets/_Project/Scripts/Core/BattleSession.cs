@@ -3,9 +3,9 @@ using System.Linq;
 
 namespace VampireSpawn.Core
 {
-    public enum SelectMode { None, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound }
+    public enum SelectMode { None, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Silver }
 
-    public enum Mark { Deploy, Move, Atk, Exec, Sel, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot }
+    public enum Mark { Deploy, Move, Atk, Exec, Sel, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot, Silver }
 
     public enum AimBlock { None, Wall, Range, Asleep, Perched }
 
@@ -66,6 +66,14 @@ namespace VampireSpawn.Core
             return r;
         }
 
+        // The one silver skill a unit has, None for most (docs/content/units.md 3-4).
+        public static Ability SilverSkill(Unit u) => u == null ? Ability.None : u.Abil.FirstOrDefault(a => a is Ability.Bolt or Ability.Bell or Ability.Chain);
+
+        // battle-hud.md 3-4 9: a bell and a chain may follow the unit's action, so it stays pickable while this holds.
+        public bool CanSilver(Unit u) => Battle.Units.Any(t => Battle.CanSilver(u, t));
+
+        public bool Bolting => Mode == SelectMode.Silver && SilverSkill(SelectedUnit) == Ability.Bolt;
+
         // docs/ui/battle-hud.md 3-4 5 (#180): with no slot on the left button picks and inspects; with one on it acts on that mode's target.
         public CommandResult Click(Hex h)
         {
@@ -83,14 +91,14 @@ namespace VampireSpawn.Core
                 return placed;
             }
             var sel = SelectedUnit;
-            if (Mode != SelectMode.None && sel != null && !sel.Acted)
+            if (Mode != SelectMode.None && sel != null && (!sel.Acted || Mode == SelectMode.Silver))
             {
                 if (Aimed(sel, h, u, co) is CommandResult r) { if (r.Ok) Mode = SelectMode.None; return r; }
                 if (u == null && co == null) return Nothing;
             }
             if (u != null && u.Side == Side.Ally && !u.Auto)
             {
-                if (u.Acted) { Selected = null; Mode = SelectMode.None; }
+                if (u.Acted && !CanSilver(u)) { Selected = null; Mode = SelectMode.None; }
                 else if (Selected != u.Id) { Selected = u.Id; Mode = SelectMode.None; }
                 Inspect(u);
             }
@@ -118,6 +126,7 @@ namespace VampireSpawn.Core
                 case SelectMode.Trap: return Battle.CanTrap(sel, h) ? After(Battle.SetTrap(sel.Id, h)) : null;
                 case SelectMode.Lamp: return Battle.CanLamp(sel, h) ? After(Battle.SetLamp(sel.Id, h)) : null;
                 case SelectMode.Mound: return Battle.CanMound(sel, h) ? After(Battle.HeapMound(sel.Id, h)) : null;
+                case SelectMode.Silver: return Battle.CanSilver(sel, u) ? After(Battle.UseSilver(sel.Id, u.Id)) : null;
             }
             return null;
         }
@@ -127,8 +136,9 @@ namespace VampireSpawn.Core
         {
             Flash = default;
             var sel = SelectedUnit;
-            if (Battle.Phase != Phase.Player || sel == null || sel.Acted) return Nothing;
+            if (Battle.Phase != Phase.Player || sel == null) return Nothing;
             if (Mode != SelectMode.None) { Mode = SelectMode.None; return Nothing; }
+            if (sel.Acted) return Nothing;
             var u = Battle.UnitAt(h);
             var co = Battle.CorpseAt(h);
             if (co != null && Battle.CanBury(sel, co)) return After(Battle.Bury(sel.Id, co.Id));
@@ -194,7 +204,7 @@ namespace VampireSpawn.Core
             var s = SelectedUnit;
             if (s == null) return Nothing;
             var r = Battle.Wait(s.Id);
-            Selected = null;
+            if (!CanSilver(s)) Selected = null;
             Mode = SelectMode.None;
             return r;
         }
@@ -262,6 +272,7 @@ namespace VampireSpawn.Core
             if (Mode == SelectMode.Trap) return new Message("hint.trap");
             if (Mode == SelectMode.Lamp) return new Message("hint.lamp");
             if (Mode == SelectMode.Mound) return new Message("hint.mound");
+            if (Mode == SelectMode.Silver) return new Message("hint." + SilverSkill(sel).ToString().ToLowerInvariant());
             if (sel.Acted) return new Message("hint.acted");
             return new Message(sel.Moved ? "hint.attack" : "hint.moveAttack");
         }
@@ -301,12 +312,13 @@ namespace VampireSpawn.Core
                     else if (Mode == SelectMode.Mend)
                         o.AddRange(b.Units.Where(a => b.CanMend(sel, a)).Select(a => new MarkedHex(Mark.Mend, a.Pos)));
                 }
+                if (Mode == SelectMode.Silver) o.AddRange(b.Units.Where(t => b.CanSilver(sel, t)).Select(t => new MarkedHex(Mark.Silver, t.Pos)));
                 o.Add(new MarkedHex(Mark.Sel, sel.Pos));
             }
             return o;
         }
 
-        bool Aiming => Mode == SelectMode.None || Mode == SelectMode.Attack;
+        bool Aiming => Mode == SelectMode.None || Mode == SelectMode.Attack || Bolting;
 
         // One push direction when the pusher is known, all possible approach sides otherwise.
         public IEnumerable<Hex> PropRange(Hex? hover)
@@ -360,7 +372,7 @@ namespace VampireSpawn.Core
             var b = Battle;
             if (!(hover is Hex h) || b.Phase is not (Phase.Deploy or Phase.Player)) return null;
             var e = b.UnitAt(h);
-            if (e == null || e.Side != Side.Enemy || !Battle.CanAct(e)) return null;
+            if (e == null || e.Side != Side.Enemy || e.Chained || !Battle.CanAct(e)) return null;
             var moon = e.Role == Role.Vampire && b.MoonNext();
             if (moon && b.Marks.Count > 0)
             {
@@ -405,7 +417,7 @@ namespace VampireSpawn.Core
             var sel = SelectedUnit;
             if (!(hover is Hex h) || sel == null || sel.Acted || !Aiming || Battle.Phase != Phase.Player) return null;
             var t = Battle.UnitAt(h);
-            if (t == null || t.Side != Side.Enemy) return null;
+            if (t == null || t.Side != Side.Enemy || Bolting && !t.IsUndead) return null;
             if (sel.Rng < 2) return Battle.Perched(t) ? (sel.Pos, h, AimBlock.Perched, null) : ((Hex, Hex, AimBlock, Hex?)?)null;
             if (t.Asleep) return (sel.Pos, h, AimBlock.Asleep, null);
             if (Hex.Distance(sel.Pos, h) > Battle.Range(sel, sel.Pos)) return (sel.Pos, h, AimBlock.Range, null);
@@ -419,7 +431,7 @@ namespace VampireSpawn.Core
             var sel = SelectedUnit;
             if (!(hover is Hex h) || sel == null || sel.Moved || !(Aiming || Mode == SelectMode.Move) || Battle.Phase != Phase.Player) return null;
             if (Mode != SelectMode.Move && Approach(sel, Battle.UnitAt(h)) is Hex step) h = step;
-            else if (Mode == SelectMode.Attack || h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
+            else if (Mode is SelectMode.Attack or SelectMode.Silver || h == sel.Pos || Battle.OccupantAt(h) != Occupant.Empty || !Battle.Reach(sel).ContainsKey(h)) return null;
             var path = Battle.Board.PathTo(sel.Pos, h, sel.Side, Battle.OccupantAt);
             path.Insert(0, sel.Pos);
             return path;

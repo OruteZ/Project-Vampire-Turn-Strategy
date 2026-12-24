@@ -45,7 +45,7 @@ namespace VampireSpawn.Game
         UnitView biter;
         Vector3 biterHome;
         int bitten;
-        // Last unit that swung, cleared by a walk: a hit with no attacker right after an alchemist is its splash, otherwise a trap.
+        // Last unit that swung, cleared by a walk: a hit with no attacker right after a sweeper is its sweep, otherwise a trap.
         int striker;
         // ui-style.md 8-8 6: a hit's hp and number play on its blow; the strike's wait comes after them.
         int? struck;
@@ -157,9 +157,10 @@ namespace VampireSpawn.Game
                 {
                     var e = list[i];
                     if (struck != null && !(e.UnitId == struck &&(e.Kind == BattleEventKind.HpChanged || e.Kind == BattleEventKind.Popup && e.PopupKind == PopupKind.Damage))) yield return Settle();
-                    // unit-visuals.md 4-2: a group of guards woken together gets up together.
+                    // unit-visuals.md 4-2: a group of guards woken together gets up together; one chain holds all its foes at once.
                     // boss-gimmicks.md 7: the two that trade places in a dance blink at once, or one would stand in the other.
-                    var run = e.Kind is BattleEventKind.Roused or BattleEventKind.Blinked ? list.Skip(i).TakeWhile(x => x.Kind == e.Kind).Count() : BattleEvent.WalkRun(list, i);
+                    var run = e.Kind is BattleEventKind.Roused or BattleEventKind.Blinked ? list.Skip(i).TakeWhile(x => x.Kind == e.Kind).Count()
+                        : Chains(e) ? list.Skip(i).TakeWhile(Chains).Count() : BattleEvent.WalkRun(list, i);
                     if (run < 2) { yield return Play(list[i]); continue; }
                     yield return PlayTogether(list, i, run);
                     i += run - 1;
@@ -168,6 +169,8 @@ namespace VampireSpawn.Game
             }
             playing = false;
         }
+
+        static bool Chains(BattleEvent e) => e.Kind == BattleEventKind.Popup && e.PopupKind == PopupKind.Chain;
 
         IEnumerator Settle()
         {
@@ -185,7 +188,7 @@ namespace VampireSpawn.Game
                 ids.Add(list[k].UnitId);
                 StartCoroutine(Then(Play(list[k], k == start), () => left--));
             }
-            if (director != null && list[start].Kind != BattleEventKind.Blinked) director.FollowGroup(ids);
+            if (director != null && list[start].Kind is BattleEventKind.Walk or BattleEventKind.Roused) director.FollowGroup(ids);
             while (left > 0) yield return null;
         }
 
@@ -251,6 +254,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Popup:
                     if (e.PopupKind == PopupKind.Drain) drained = e.UnitId;
+                    if (e.PopupKind is PopupKind.Bell or PopupKind.Chain) yield return Ring(e, steps);
                     if (units.TryGetValue(e.UnitId, out var popped))
                     {
                         if (e.PopupKind == PopupKind.Feed) GroundFx.Feed(popped.transform.position, Wait(FeedSeconds));
@@ -415,6 +419,22 @@ namespace VampireSpawn.Game
             yield return Delay(BiteSeconds);
         }
 
+        // vfx.md 3 #9, #16: the hand bell or the chain is swung as in an attack, and the silver ring opens as the swing lands. first: one swing and one sound for all a chain holds.
+        IEnumerator Ring(BattleEvent e, bool first)
+        {
+            if (!units.TryGetValue(e.UnitId, out var target)) yield break;
+            if (first && units.TryGetValue(e.OtherId, out var by))
+            {
+                by.Face(target.transform.position);
+                by.Trigger("Attack");
+            }
+            yield return Delay(SwingSeconds);
+            var bell = e.PopupKind == PopupKind.Bell;
+            if (first) Sound.Play(s => bell ? s.bell : s.chain);
+            if (bell) BattleFx.Ring(target.transform.position, Wait(FeedSeconds));
+            else BattleFx.Chain(target.transform.position, Wait(FeedSeconds));
+        }
+
         IEnumerator BlinkHome()
         {
             var vampire = biter;
@@ -449,15 +469,14 @@ namespace VampireSpawn.Game
             BattleFx.Shift(Body(who));
         }
 
-        // docs/art/vfx.md 3 #4·#5·#7·#8·#9·#12·#19.
+        // docs/art/vfx.md 3 #4·#5·#7·#8·#12·#19.
         void HitFx(BattleEvent e, UnitView target)
         {
             var body = Body(target);
             models.TryGetValue(e.UnitId, out var def);
             if (!models.TryGetValue(e.OtherId, out var att))
             {
-                if (models.TryGetValue(striker, out var s) && s.Has(Ability.Splash)) BattleFx.Splash(body);
-                else if (s != null && s.Has(Ability.Sweep)) BattleFx.MeleeHit(body);
+                if (models.TryGetValue(striker, out var s) && s.Has(Ability.Sweep)) BattleFx.MeleeHit(body);
                 else { BattleFx.Trap(target.transform.position); if (board != null) board.SpringTrap(target.transform.position); }
                 return;
             }
@@ -469,7 +488,7 @@ namespace VampireSpawn.Game
             gap.y = 0f;
             if (gap.magnitude > 2.4f * Art.hexSize) BattleFx.RangedHit(body);
             else BattleFx.MeleeHit(body);
-            if (att.Bane > 0 && def.IsUndead) BattleFx.SilverHit(body);
+            if (e.Silver) BattleFx.SilverHit(body);
             if (e.Value >= BattleCamera.BigDamage) BattleFx.Wound(body, def.Role == Role.Minion);
         }
 
@@ -487,7 +506,7 @@ namespace VampireSpawn.Game
                 PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f, false),
                 PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f, false),
                 PopupKind.BarBroken => (Loc.Text(e.Text), Screens.Ui.Candle, 56f, false),
-                PopupKind.Horn => (Loc.Text(e.Text), Screens.Ui.Candle, 48f, false),
+                PopupKind.Horn or PopupKind.Bell or PopupKind.Chain => (Loc.Text(e.Text), Screens.Ui.Candle, 48f, false),
                 _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f, false),
             };
             Popup.Spawn(e.UnitId, at.transform.position + Vector3.up * (at.Height + 0.6f), text, color, size, number, big, speed);

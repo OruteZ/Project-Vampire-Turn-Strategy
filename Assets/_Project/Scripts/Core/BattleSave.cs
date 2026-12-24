@@ -33,7 +33,7 @@ namespace VampireSpawn.Core
             quiet = true;
             Stage = o.Stage; Kinds = o.Kinds; Board = new Board(o.Board) { Bearers = Bearers }; upgrades = o.upgrades; savedFormation = o.savedFormation; StartFormation = o.StartFormation;
             Phase = o.Phase; Turn = o.Turn; moon = o.moon; moons = o.moons; Won = o.Won; Ending = o.Ending; MinionsKilled = o.MinionsKilled; nextId = o.nextId;
-            PopCap = o.PopCap; SilverCap = o.SilverCap; Reinforcing = o.Reinforcing;
+            PopCap = o.PopCap; SilverCap = o.SilverCap; Silver = o.Silver; Reinforcing = o.Reinforcing;
             Stats = new BattleStats { Lost = o.Stats.Lost, Executed = o.Stats.Executed, Risen = o.Stats.Risen, Drained = o.Stats.Drained };
             marks.AddRange(o.marks);
             units.Capacity = o.units.Count + 4;
@@ -81,6 +81,7 @@ namespace VampireSpawn.Core
             ["SetLamp"] = (b, a) => b.SetLamp(ArgId(a, 1), ArgHex(a, 2)),
             ["HeapMound"] = (b, a) => b.HeapMound(ArgId(a, 1), ArgHex(a, 2)),
             ["Use"] = (b, a) => b.Use(ArgId(a, 1), ArgHex(a, 2)),
+            ["UseSilver"] = (b, a) => b.UseSilver(ArgId(a, 1), ArgId(a, 2)),
             ["Wait"] = (b, a) => b.Wait(ArgId(a, 1)),
             ["EndTurn"] = (b, a) => b.EndTurn(),
         };

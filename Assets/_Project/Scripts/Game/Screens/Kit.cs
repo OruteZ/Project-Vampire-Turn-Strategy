@@ -18,7 +18,7 @@ namespace VampireSpawn.Game.Screens
                 Up = "ICON_DarkFantasy_Status_Up_01_Clean", Wait = "ICON_DarkFantasy_Status_Down_01_Clean", Flag = "ICON_DarkFantasy_Map_Flag_01_Clean", Home = "ICON_DarkFantasy_Map_Home_01_Clean", Sword = "ICON_SM_Wep_Sword_01_DarkFantasy",
                 Heal = "ICON_DarkFantasy_Status_Health_01_Clean", Restart = "ICON_DarkFantasyMenus_Menu_Refresh_01_Clean", Loop = Restart, Settings = "ICON_DarkFantasyMenus_Menu_Settings_01_Clean",
                 Lamp = "ICON_DarkFantasy_Element_Fire_01_Clean", Trap = "ICON_Trap_Top", Mound = "ICON_DarkFantasy_Element_Earth_01_Clean",
-                Pinned = "ICON_DarkFantasy_Status_Entangled_01_Clean", Branded = "ICON_DarkFantasy_Status_Burninating_01_Clean";
+                Bolt = "ICON_Silver_Bolt", Bell = "ICON_Hand_Bell", Chain = "ICON_Silver_Chain";
         }
 
         // docs/content/enemies.md 6: "Minions n, boss" then the count of each minion kind present.

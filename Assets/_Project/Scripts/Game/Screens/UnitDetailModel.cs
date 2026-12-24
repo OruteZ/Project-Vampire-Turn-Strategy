@@ -118,13 +118,16 @@ namespace VampireSpawn.Game.Screens
             if (u.Has(Ability.Trap)) Add("traps", Ui.Steel, b.TrapsLeft(u), Battle.TrapsCarried(u));
             if (u.Has(Ability.Lamp)) Add("lamps", Ui.Candle, b.LampsLeft(u), Battle.LampsHeld);
             if (u.Has(Ability.Mound)) Add("mounds", Ui.Steel, b.MoundsLeft(u), Battle.MoundsHeld);
-            if (u.Branded) Add("branded", Ui.Candle);
+            if (u.Chained) Add("chained", Ui.Candle);
+            else if (u.Bound) Add("bound", Ui.Muted);
+            if (u.Rung) Add("rung", Ui.Candle);
         }
 
         static readonly Dictionary<Ability, (string icon, Color color)> Acts = new Dictionary<Ability, (string, Color)>
         {
             [Ability.Mend] = (Kit.Icon.Heal, Ui.Steel), [Ability.Trap] = (Kit.Icon.Trap, Ui.Steel), [Ability.Bury] = (Kit.Icon.Fang, Ui.Spawn),
             [Ability.Lamp] = (Kit.Icon.Lamp, Ui.Candle), [Ability.Mound] = (Kit.Icon.Mound, Ui.Steel),
+            [Ability.Bolt] = (Kit.Icon.Bolt, Ui.Candle), [Ability.Bell] = (Kit.Icon.Bell, Ui.Candle), [Ability.Chain] = (Kit.Icon.Chain, Ui.Candle),
         };
 
         static void AddSkills(DetailModel m, Unit u, UnitType type)
@@ -137,7 +140,7 @@ namespace VampireSpawn.Game.Screens
                 m.Skills.Add(new Skill
                 {
                     Icon = act ? look.icon : Kit.Icon.Up, Color = act ? look.color : Ui.Muted, Name = BattleScreen.SkillName(a), Key = !act ? null : a == Ability.Mound ? "6" : "5",
-                    Tag = Loc.T(act ? "detail.kind.action" : "detail.kind.passive") + " · " + Loc.T(innate.Contains(a) ? "detail.src.base" : "detail.src.upgrade"),
+                    Tag = Loc.T(a is Ability.Bolt or Ability.Bell or Ability.Chain ? "detail.kind.silver" : act ? "detail.kind.action" : "detail.kind.passive") + " · " + Loc.T(innate.Contains(a) ? "detail.src.base" : "detail.src.upgrade"),
                     Desc = Loc.T("skill." + id + ".desc", SkillArgs(a, u)),
                 });
             }
@@ -156,13 +159,14 @@ namespace VampireSpawn.Game.Screens
                 case Ability.Barbs: return new object[] { Battle.BarbsDamage };
                 case Ability.Satchel: return new object[] { Battle.SatchelHeld };
                 case Ability.ShieldWall: return new object[] { Battle.ShieldWallCut };
-                case Ability.Brand: return new object[] { u.Has(Ability.SearingBrand) ? Battle.SearingBonus : Battle.BrandBonus };
-                case Ability.SearingBrand: return new object[] { Battle.SearingBonus };
+                case Ability.Bolt: return new object[] { u.Bane };
+                case Ability.Bell: return new object[] { u.Has(Ability.LongBell) ? Battle.LongBellRange : Battle.BellRange };
+                case Ability.LongBell: return new object[] { Battle.LongBellRange };
+                case Ability.Chain: return new object[] { Battle.ChainRange + (u.Has(Ability.LongChain) ? 1 : 0) };
+                case Ability.LongChain: return new object[] { Battle.ChainRange + 1 };
                 case Ability.Cover: return new object[] { Battle.CoverBonus };
                 case Ability.LongMend: return new object[] { Battle.MendRange(u) };
                 case Ability.Lamp: return new object[] { Battle.LampRadius, Battle.LampsHeld };
-                case Ability.Splash: return new object[] { Battle.SplashDamage + (u.Has(Ability.Burst) ? Battle.BurstBonus : 0) };
-                case Ability.Burst: return new object[] { Battle.BurstBonus };
                 case Ability.Mound: return new object[] { Battle.MoundsHeld };
                 case Ability.Spite: return new object[] { Battle.SpiteDamage };
             }

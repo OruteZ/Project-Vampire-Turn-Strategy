@@ -26,15 +26,6 @@ namespace VampireSpawn.Tests
             GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, moonMax, moonWake, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
         }
 
-        // A neighbour of h, and a hex next to that neighbour but two away from h.
-        static (Hex near, Hex beyond) Line(Hex h)
-        {
-            var board = new Board(Open);
-            var near = board.Neighbors(h).First(n => board.InBounds(n));
-            var beyond = board.Neighbors(near).First(n => board.InBounds(n) && Hex.Distance(n, h) == 2);
-            return (near, beyond);
-        }
-
         // #181: docs/content/units.md 3-3 창벽.
         [Test]
         public void PikeWallsDoNotStack()
@@ -101,23 +92,6 @@ namespace VampireSpawn.Tests
             b.EndTurn();
             Assert.AreEqual(At(3, 1), archer.Pos, "in reach, so it does not move");
             Assert.AreEqual(hp - b.Damage(archer, knight), knight.Hp);
-        }
-
-        [Test]
-        public void HolyWaterIsMarkedOnlyWhenNoOneElseIsLeft()
-        {
-            Rules(moonMax: 0, moonWake: 0);
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 0) }), new[] { "hunter_ward" }, new[] { P("hunter", 3, 2), P("pspear", 3, 6) });
-            var hunter = Ally(b, 3, 2);
-            b.Start();
-            b.EndTurn();
-            Assert.IsNull(b.EatTarget, "the phase it wakes it does nothing");
-            b.EndTurn();
-            Assert.AreEqual(Ally(b, 3, 6).Id, b.EatTarget, "the far spearman, not the warded hunter next to the vampire");
-            b.EndTurn();
-            Assert.IsNull(b.UnitAt(At(3, 6)), "bitten six hexes away");
-            b.EndTurn();
-            Assert.AreEqual(hunter.Id, b.EatTarget, "no one else is left");
         }
 
         // docs/systems/full-moon.md 4, 5
@@ -448,24 +422,6 @@ namespace VampireSpawn.Tests
             for (var i = 0; i < 20 && alone.Phase != Phase.Over; i++) alone.EndTurn();
             Assert.AreEqual(Ending.Wiped, alone.Ending);
             Assert.IsNotNull(alone.Escort);
-        }
-
-        // docs/content/units.md 3-1 비산.
-        [Test]
-        public void AlchemistFlaskSplashesTheOtherEnemiesNextToTheTarget()
-        {
-            var (near, beyond) = Line(At(3, 1));
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 1), P("skeleton", near.Col, near.Row), P("skeleton", beyond.Col, beyond.Row) }),
-                null, new[] { P("hunter", 3, 3) });
-            b.Start();
-            Unit Foe(Hex h) => b.UnitAt(h);
-            var hp = Foe(near).Hp;
-            var far = Foe(beyond).Hp;
-            CollectionAssert.AreEqual(new[] { (Foe(near), Battle.SplashDamage) }, b.AlsoHit(Ally(b, 3, 3), Foe(At(3, 1))));
-            Assert.IsTrue(b.Attack(Ally(b, 3, 3).Id, Foe(At(3, 1)).Id).Ok);
-            Assert.AreEqual(hp - Battle.SplashDamage, Foe(near).Hp, "next to the target, armour ignored");
-            Assert.AreEqual(far, Foe(beyond).Hp, "two away: untouched");
-            Assert.IsTrue(b.Log.Any(l => Loc.Text(l.Text).Contains(Loc.T("tag.splash"))));
         }
 
         // docs/content/units.md 3-3 도발.

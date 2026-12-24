@@ -38,7 +38,7 @@ for s in CAMPAIGN:
 out.append('')
 out.append('한 수 앞 봇(`tools/stage/sp mc`, 4판·턴마다 100가지 수)이 편성별로 이긴 판 수 / 이긴 판의 평균 손실:')
 out.append('')
-out.append('| 장 | 예시 편성 | 검사 쌓기 | 궁수 쌓기 | 기사 쌓기 | 연금술사 둘 + 섞기 | 고르게 섞기 |')
+out.append('| 장 | 예시 편성 | 검사 쌓기 | 궁수 쌓기 | 기사 쌓기 | 종지기 둘 + 섞기 | 고르게 섞기 |')
 out.append('|---|---|---|---|---|---|---|')
 for s in CAMPAIGN:
     r = res.get(s['Id'], {})

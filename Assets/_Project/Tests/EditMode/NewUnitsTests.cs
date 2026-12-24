@@ -75,24 +75,6 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void HeadsmanFinishesAFoeAtTwoThirdsHealthAndAnAllyAtOnce()
-        {
-            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", 3, 2) },
-                new[] { P("sword", 2, 2), P("parcher", 3, 4), P("parcher", 5, 2), P("headsman", 4, 2), P("pspear", 4, 3) });
-            var knight = b.Enemies.First(e => e.Kind == "deathKnight");
-            Assert.IsFalse(b.DamageParts(At(b, 4, 2), knight).tags.Any(t => t.Key == "tag.behead"), "full health: an ordinary blow");
-            Assert.IsTrue(b.Attack(At(b, 2, 2).Id, knight.Id).Ok && b.Attack(At(b, 3, 4).Id, knight.Id).Ok);
-            Assert.AreEqual((13, 18), (knight.Hp, knight.MaxHp));
-            Assert.IsFalse(b.DamageParts(At(b, 4, 2), knight).tags.Any(t => t.Key == "tag.behead"), "one above two thirds");
-            Assert.IsTrue(b.Attack(At(b, 5, 2).Id, knight.Id).Ok);
-            var parts = b.DamageParts(At(b, 4, 2), knight);
-            Assert.AreEqual((12, 12), (knight.Hp, parts.damage));
-            Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.behead"));
-            var spear = At(b, 4, 3);
-            Assert.AreEqual(spear.Hp, b.Damage(At(b, 4, 2), spear), "an ally goes in one blow");
-        }
-
-        [Test]
         public void ASweepMissesAPerchedFoe()
         {
             SweepingKnight();
@@ -141,51 +123,6 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(b.Board.Walkable(spot));
             Assert.AreEqual(Terrain.Gap, b.Board.At(spot));
             Assert.AreEqual(1, b.MoundsLeft(g), "two mounds a battle");
-        }
-
-        [Test]
-        public void ABrandAddsToEveryAllysBlowUntilTheEnemyPhaseEnds()
-        {
-            var d = GameData.Current;
-            GameData.Use(new DataSet(new RuleSet(d.Rules.DrainHeal, 9, 0, d.Rules.MendRange), d.Types, d.Upgrades, d.Minions, d.Stages));
-            foreach (var (up, add) in new[] { (new string[0], Battle.BrandBonus), (new[] { "inquisitor_ward" }, Battle.SearingBonus) })
-            {
-                var b = Start(new[] { P(EnemyType.Vampire, 3, 1) }, new[] { P("inquisitor", 3, 2), P("archer", 3, 4) }, up);
-                b.EndTurn();
-                var (v, inq, archer) = (b.Vampire, At(b, 3, 2), At(b, 3, 4));
-                var before = b.Damage(archer, v);
-                Assert.IsTrue(b.Attack(inq.Id, v.Id).Ok);
-                Assert.IsTrue(v.Branded);
-                var parts = b.DamageParts(archer, v);
-                Assert.AreEqual(before + add, parts.damage);
-                Assert.IsTrue(parts.tags.Any(t => t.Key == "tag.brand"));
-                b.EndTurn();
-                Assert.IsFalse(v.Branded, "the brand lasts one enemy phase");
-            }
-        }
-
-        [Test]
-        public void ABrandMarksAMinionToo()
-        {
-            var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", 3, 1) }, new[] { P("inquisitor", 3, 2), P("archer", 3, 4) });
-            var (foe, archer) = (At(b, 3, 1), At(b, 3, 4));
-            var before = b.Damage(archer, foe);
-            Assert.IsTrue(b.Attack(At(b, 3, 2).Id, foe.Id).Ok);
-            Assert.AreEqual(before + Battle.BrandBonus, b.Damage(archer, foe));
-        }
-
-        [Test]
-        public void ASplashHitsWhatStandsNextToTheTarget()
-        {
-            foreach (var (up, harm) in new[] { (new string[0], Battle.SplashDamage), (new[] { "hunter_bane" }, Battle.SplashDamage + Battle.BurstBonus) })
-            {
-                var b = Start(new[] { P(EnemyType.Vampire, 6, 6), P("deathKnight", 3, 1), P("deathKnight", 3, 0), P("deathKnight", 6, 0) }, new[] { P("hunter", 3, 3) }, up);
-                var (hunter, near, far) = (At(b, 3, 3), At(b, 3, 0), At(b, 6, 0));
-                CollectionAssert.AreEqual(new[] { (near, harm) }, b.AlsoHit(hunter, At(b, 3, 1)), "the preview tells");
-                Assert.IsTrue(b.Attack(hunter.Id, At(b, 3, 1).Id).Ok);
-                Assert.AreEqual(near.MaxHp - harm, near.Hp);
-                Assert.AreEqual(far.MaxHp, far.Hp);
-            }
         }
 
         [Test]

@@ -262,6 +262,9 @@
 .bi-trap { background-image: url("Bar/trap.svg"); }
 .bi-lamp { background-image: url("Bar/lamp.svg"); }
 .bi-mound { background-image: url("Bar/mound.svg"); }
+.bi-bolt { background-image: url("Bar/bolt.svg"); }
+.bi-bell { background-image: url("Bar/bell.svg"); }
+.bi-chain { background-image: url("Bar/chain.svg"); }
 .bi-bury { background-image: url("Bar/bury.svg"); }
 .bi-hp { background-image: url("Bar/hp.svg"); }
 .bi-def { background-image: url("Bar/def.svg"); }

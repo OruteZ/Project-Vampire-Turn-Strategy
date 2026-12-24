@@ -26,7 +26,7 @@ namespace VampireSpawn.Game
         // vfx.md 1 colour promise: blood dark red, silver/heal white and pale gold, earth grey-brown.
         static readonly Color White = new Color(1f, 1f, 1f, 0.9f), Spark = new Color(1f, 0.85f, 0.45f), Grit = new Color(0.3f, 0.25f, 0.2f), Soil = new Color(0.45f, 0.4f, 0.33f, 0.75f),
             Blood = new Color(0.45f, 0.03f, 0.05f), BloodFog = new Color(0.32f, 0.02f, 0.05f, 0.8f), Bone = new Color(0.85f, 0.82f, 0.72f, 0.85f),
-            Silver = new Color(0.88f, 0.93f, 1f, 0.95f), Gold = new Color(1f, 0.88f, 0.55f), Acid = new Color(0.5f, 0.65f, 0.12f),
+            Silver = new Color(0.88f, 0.93f, 1f, 0.95f), Gold = new Color(1f, 0.88f, 0.55f),
             Soot = new Color(0.15f, 0.12f, 0.15f, 0.7f), Ash = new Color(0.55f, 0.55f, 0.58f, 0.75f),
             Iron = new Color(0.5f, 0.5f, 0.53f);
 
@@ -37,13 +37,13 @@ namespace VampireSpawn.Game
         static readonly Burst BoneDust = new Burst(7, Spread.Ball, 0.15f, 1.2f, 0.6f, 0.35f, 0.2f, Bone, true);
         static readonly Burst SilverFlash = new Burst(4, Spread.Ball, 0.05f, 1.2f, 0.22f, 0.7f, 0f, Silver, true);
         static readonly Burst SilverSparks = new Burst(10, Spread.Up, 0.15f, 3.5f, 0.6f, 0.1f, -0.3f, Gold, false);
-        static readonly Burst Droplets = new Burst(10, Spread.Ball, 0.1f, 2.5f, 0.5f, 0.2f, 2f, Acid, true, 0.5f);
         static readonly Burst DarkSmoke = new Burst(8, Spread.Ball, 0.2f, 0.9f, 0.9f, 0.55f, -0.1f, Soot, true);
         static readonly Burst Dust = new Burst(9, Spread.Ground, 0.3f, 1.4f, 0.7f, 0.38f, 0f, Soil, true);
         static readonly Burst BigDust = new Burst(14, Spread.Ground, 0.5f, 2f, 0.9f, 0.5f, 0f, Soil, true);
         static readonly Burst Smoke = new Burst(10, Spread.Ball, 0.3f, 1f, 0.8f, 0.6f, -0.1f, Ash, true);
         static readonly Burst Mist = new Burst(12, Spread.Ground, 0.3f, 0.5f, 1.2f, 0.55f, -0.35f, BloodFog, true);
         static readonly Burst Motes = new Burst(8, Spread.Up, 0.35f, 0.8f, 1f, 0.14f, -0.4f, Gold, true, 1f);
+        static readonly Burst SilverMotes = new Burst(8, Spread.Up, 0.35f, 0.8f, 1f, 0.14f, -0.4f, Silver, true, 1f);
         static readonly Burst Shards = new Burst(7, Spread.Up, 0.1f, 3f, 0.45f, 0.13f, 2f, Iron, false);
         static readonly Burst Bats = new Burst(8, Spread.Up, 0.3f, 2.5f, 1.4f, 0.6f, -0.2f, Color.white, false, 1f);
 
@@ -53,13 +53,14 @@ namespace VampireSpawn.Game
         public static void RangedHit(Vector3 body) => Play(Chips, body);
         public static void Wound(Vector3 body, bool bones) => Play(bones ? BoneDust : Gore, body);
         public static void SilverHit(Vector3 body) { Play(SilverFlash, body); Play(SilverSparks, body); }
-        public static void Splash(Vector3 body) => Play(Droplets, body);
         public static void Execute(Vector3 body) => Play(DarkSmoke, body);
         public static void Earth(Vector3 feet) => Play(Dust, feet);
         public static void Rise(Vector3 feet) => Play(Mist, feet);
         public static void Shift(Vector3 body) => Play(Smoke, body);
         public static void Trap(Vector3 feet) { Play(Shards, feet + Vector3.up * 0.2f); Play(Dust, feet); }
         public static void Heal(Vector3 feet, float seconds) { GroundFx.Ring(feet, RingSize, seconds, Gold); Play(Motes, feet); }
+        public static void Ring(Vector3 feet, float seconds) { GroundFx.Ring(feet, RingSize, seconds, Silver); Play(SilverMotes, feet); }
+        public static void Chain(Vector3 feet, float seconds) { GroundFx.Ring(feet, RingSize, seconds, Silver); Play(Shards, feet + Vector3.up * 0.2f); }
         public static void Repel(Vector3 feet, float seconds) => GroundFx.Ring(feet, RepelSize, seconds, Silver);
 
         // docs/art/ui-style.md 8-9 2 새겨짐: embers thrown up off the brand as it sears in.

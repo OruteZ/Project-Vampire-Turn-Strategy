@@ -178,19 +178,24 @@ namespace VampireSpawn.Tests
 
         // docs/systems/reinforce.md 3-5
         [Test]
-        public void SpentOrSparedSilverDoesNotComeBackWithReinforcements()
+        public void AReinforcementBringsItsSilverOnTopOfTheUnspent()
         {
-            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 9, 3, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), Open,
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 10, 3, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), Open,
                 new[] { new Placement(EnemyType.Vampire, 6, 6) }, new Placement[0],
                 triggers: new[] { new Trigger("t", TriggerKind.Turn, 1) },
                 reinforcements: new[] { new Reinforcement("t", 6, 1, new[] { new Hex(0, 0), new Hex(1, 0) }) });
-            var b = new Battle(stage, null, new[] { new Placement("hunter", 3, 3) });
+            var b = new Battle(stage, null, new[] { new Placement("bell", 3, 3), new Placement("bell", 3, 5), new Placement("sword", 3, 4), new Placement("sword", 2, 5) });
             b.Start();
+            Assert.AreEqual(1, b.Silver, "3 less two ringers");
+            var lost = b.UnitAt(new Hex(3, 5));
+            foreach (var sword in b.Allies.Where(u => u.Type == "sword").ToList()) Assert.IsTrue(b.Execute(sword.Id, lost.Id).Ok);
+            Assert.IsFalse(b.Allies.Contains(lost));
             b.EndTurn();
             Assert.IsTrue(b.Reinforcing);
-            Assert.AreEqual(2, b.SilverCap, "1 alive + 1, the 2 left over at deployment are gone");
-            Assert.IsTrue(b.Place("hunter", new Hex(0, 0)).Ok);
-            Assert.IsFalse(b.Place("hunter", new Hex(1, 0)).Ok);
+            Assert.AreEqual(3, b.SilverCap, "1 alive, 1 unspent, 1 brought; the lost one is gone");
+            Assert.IsTrue(b.Place("bell", new Hex(0, 0)).Ok);
+            Assert.IsTrue(b.Start().Ok);
+            Assert.AreEqual(1, b.Silver);
         }
 
         // docs/systems/triggers.md 1

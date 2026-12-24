@@ -252,7 +252,7 @@ namespace StagePlay
                                 var u = b.Find(c.Id);
                                 var from = u.Pos;
                                 var (tu, body) = (b.Find(c.Target), b.Corpses.FirstOrDefault(x => x.Id == c.Target));
-                                var to = "axh".Contains(c.Op) ? tu.Pos : c.Op == "b" ? body.Pos : c.At;
+                                var to = "axhv".Contains(c.Op) ? tu.Pos : c.Op == "b" ? body.Pos : c.At;
                                 steps.Add(new { op = c.Op, id = c.Id, kind = u.Kind, target = tu?.Kind ?? (body != null ? "corpse" : null), fc = from.Col, fr = from.Row, tc = to.Col, tr = to.Row });
                                 c.Do(b);
                             }

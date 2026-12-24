@@ -7,7 +7,7 @@ namespace VampireSpawn.Core
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
     // Feed is the vampire's own heal after a drain, kept apart from a Mend heal so the view can tell them apart.
-    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed, Horn, BarBroken }
+    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed, Horn, BarBroken, Bell, Chain }
 
     public readonly struct BattleEvent
     {
@@ -17,23 +17,26 @@ namespace VampireSpawn.Core
         public readonly string Style;
         public readonly IReadOnlyList<Hex> Path;
         public readonly Hex At;
+        // A Hit by a silver bolt (docs/content/units.md 3-4).
+        public readonly bool Silver;
 
         public BannerKind BannerKind => (BannerKind)Value;
         public PopupKind PopupKind => (PopupKind)Value;
 
         BattleEvent(BattleEventKind kind, int unitId = 0, Message text = default, string style = null, IReadOnlyList<Hex> path = null,
-            int otherId = 0, int value = 0, Hex at = default)
+            int otherId = 0, int value = 0, Hex at = default, bool silver = false)
         {
-            Kind = kind; UnitId = unitId; Text = text; Style = style; Path = path; OtherId = otherId; Value = value; At = at;
+            Kind = kind; UnitId = unitId; Text = text; Style = style; Path = path; OtherId = otherId; Value = value; At = at; Silver = silver;
         }
 
         public static BattleEvent Log(Message text, string style) => new BattleEvent(BattleEventKind.Log, text: text, style: style);
         public static BattleEvent Banner(BannerKind kind, Message text) =>
             new BattleEvent(BattleEventKind.Banner, text: text, style: kind == BannerKind.PlayerTurn ? "player" : "enemy", value: (int)kind);
         public static BattleEvent Walk(int unitId, IReadOnlyList<Hex> path, Hex from) => new BattleEvent(BattleEventKind.Walk, unitId, path: path, at: from);
-        public static BattleEvent Popup(int unitId, PopupKind kind, Message text) =>
-            new BattleEvent(BattleEventKind.Popup, unitId, text, kind == PopupKind.Damage ? "dmg" : kind == PopupKind.Drain ? "blood" : "heal", value: (int)kind);
-        public static BattleEvent Hit(int unitId, int attackerId, int damage = 0) => new BattleEvent(BattleEventKind.Hit, unitId, otherId: attackerId, value: damage);
+        // by: who rang the bell or threw the chain.
+        public static BattleEvent Popup(int unitId, PopupKind kind, Message text, int by = 0) =>
+            new BattleEvent(BattleEventKind.Popup, unitId, text, kind == PopupKind.Damage ? "dmg" : kind == PopupKind.Drain ? "blood" : "heal", otherId: by, value: (int)kind);
+        public static BattleEvent Hit(int unitId, int attackerId, int damage = 0, bool silver = false) => new BattleEvent(BattleEventKind.Hit, unitId, otherId: attackerId, value: damage, silver: silver);
         public static BattleEvent Hint(Message text) => new BattleEvent(BattleEventKind.Hint, text: text);
         public static BattleEvent Died(int unitId, Hex at) => new BattleEvent(BattleEventKind.Died, unitId, at: at);
         // corpseId: the stage's corpse, or the id of the ally that fell there and rose at once (docs/systems/spawn.md 7).

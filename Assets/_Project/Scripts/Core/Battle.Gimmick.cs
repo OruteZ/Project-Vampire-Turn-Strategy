@@ -22,7 +22,7 @@ namespace VampireSpawn.Core
         bool Veiled(Unit att, Unit def) => Gimmick == Gimmick.Veil && Hex.Distance(att.Pos, def.Pos) >= VeilReach && !Board.Lit(def.Pos);
 
         // Who an attack on def lands on: def, or the minion that takes it in the boss's place.
-        public Unit Struck(Unit def) => def.Role != Role.Vampire || Gimmick != Gimmick.Proxy ? def
+        public Unit Struck(Unit def) => bolt || def.Role != Role.Vampire || Gimmick != Gimmick.Proxy ? def
             : units.Where(u => u.Role == Role.Minion && !Perched(u) && Hex.Distance(u.Pos, def.Pos) <= ProxyReach).OrderBy(u => Hex.Distance(u.Pos, def.Pos)).FirstOrDefault() ?? def;
 
         // The ally the boss trades places with once an attack hits it; null when it will not.

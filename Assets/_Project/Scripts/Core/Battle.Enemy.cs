@@ -120,8 +120,8 @@ namespace VampireSpawn.Core
             TurnShield(Vampire);
             foreach (var u in units)
             {
-                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Brand = 0; u.Reeling = false; u.Danced = false; }
-                else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; u.Swapped = false; }
+                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Chained = false; u.Reeling = false; u.Danced = false; }
+                else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; u.Swapped = false; u.Rung = false; }
             }
             if (CheckEnd(dawn: true)) return;
             Turn++;
@@ -161,7 +161,7 @@ namespace VampireSpawn.Core
             return spawn;
         }
 
-        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit and warded ones last, none when all stand lit (a lamplighter's own light aside).
+        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit ones last, none when all stand lit (a lamplighter's own light aside).
         bool MarkPrey(Unit e)
         {
             if (e.Role != Role.Vampire || marks.Count > 0 || Moon < Rules.MoonMax) return false;
@@ -181,7 +181,7 @@ namespace VampireSpawn.Core
             var all = Targets.Where(u => Stage.Demand == 0 || u.Role != Role.Escort).ToList();
             if (all.All(u => Board.Lit(u.Pos, carried: false))) return prey;
             var need = Demand;
-            foreach (var u in all.OrderBy(u => Board.Lit(u.Pos) || u.Has(Ability.Ward))
+            foreach (var u in all.OrderBy(u => Board.Lit(u.Pos))
                 .ThenBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))))
             {
                 prey.Add(u);
@@ -349,6 +349,7 @@ namespace VampireSpawn.Core
                 if (!DetectsAlly(e)) { MarkPrey(e); return; }
                 Wake(e);
             }
+            if (e.Chained) { MarkPrey(e); return; }
             if (Sound(e)) return;
             var to = Destination(e);
             if (to != e.Pos && (MoveEnemy(e, to) || !units.Contains(e))) return;
@@ -360,7 +361,7 @@ namespace VampireSpawn.Core
         // docs/systems/ai.md 3: where e walks this phase (its own hex when it stays). Changes nothing, so the gaze preview can share it.
         Hex Destination(Unit e)
         {
-            if (e.Stance == Stance.Hold) return e.Pos;
+            if (e.Stance == Stance.Hold || e.Chained) return e.Pos;
             var grid = Occupants();
             var reach = Board.Reachable(e.Pos, e.Mov, e.Side, grid);
             // docs/systems/goals.md 4-1: on a defence stage an enemy first takes a defended hex it can reach.

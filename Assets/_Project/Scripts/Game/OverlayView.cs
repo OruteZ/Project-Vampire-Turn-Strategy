@@ -35,6 +35,7 @@ namespace VampireSpawn.Game
             [Mark.Bury] = S(Spawn, 0f, Spawn, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.Mend] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.TrapSpot] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
+            [Mark.Silver] = S(Screens.Ui.Candle, 0f, Screens.Ui.Candle, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.Sel] = S(Ally, 0f, Ally, 1f, R - 3f, 3f),
             [Mark.Hold] = S(Screens.Ui.Candle, 0.12f, Screens.Ui.Candle, 1f, R - 1f, 2f),
             [Mark.Goal] = S(Ally, 0.12f, Ally, 1f, R - 1f, 2f),

@@ -117,47 +117,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(b.Vampire, b.Struck(b.Vampire));
         }
 
-        [Test]
-        public void SplashFallsAroundTheHexTheBossWasHitOn()
-        {
-            var late = new[] { new Placement("skeletonHeavy", 4, 3, 2, stance: Stance.Hold), new Placement("skeletonHeavy", 4, 8, 2, stance: Stance.Hold) };
-            var b = Awake(Boss(4, Bars(Gimmick.Bats, Gimmick.Bats), At(4, 9)), new[] { P("hunter", 2, 5) }, late);
-            b.EndTurn();
-            Hit(b, b.Allies.Single());
-            Assert.AreEqual(new Hex(4, 9), b.Vampire.Pos);
-            Assert.AreEqual((6 - Battle.SplashDamage, 6), (On(b, 4, 3).Hp, On(b, 4, 8).Hp));
-        }
-
-        [Test]
-        public void SplashReachesTheBossBesideTheMinionThatTookItsBlow()
-        {
-            var b = Awake(Boss(30, Bars(Gimmick.Proxy)), new[] { P("hunter", 2, 5) }, new[] { new Placement("skeletonHeavy", 4, 3, 2, stance: Stance.Hold) });
-            b.EndTurn();
-            var (v, proxy) = (b.Vampire, b.Struck(b.Vampire));
-            Assert.AreEqual(1, Hex.Distance(v.Pos, proxy.Pos));
-            Assert.IsTrue(b.AlsoHit(b.Allies.Single(), v).Any(x => x.unit == v));
-        }
-
         static Placement Holding(string kind, int col, int row) => new Placement(kind, col, row, 2, stance: Stance.Hold);
-
-        [Test]
-        public void SplashOnAReelingBossIsOneAndNoSplashMakesItDance()
-        {
-            var b = Awake(Boss(5, Bars(Gimmick.None, Gimmick.None)), new[] { P("sword", 4, 5), P("hunter", 4, 1) }, new[] { Holding("deathKnight", 4, 3) });
-            b.EndTurn();
-            var (v, hunter, beside) = (b.Vampire, On(b, 4, 1), On(b, 4, 3));
-            Hit(b, On(b, 4, 5));
-            Assert.IsTrue(v.Reeling);
-            var hp = v.Hp;
-            Assert.AreEqual(1, b.AlsoHit(hunter, beside).Single(x => x.unit == v).damage);
-            Assert.IsTrue(b.Attack(hunter.Id, beside.Id).Ok);
-            Assert.AreEqual(hp - 1, v.Hp);
-
-            b = Awake(Boss(30, Bars(Gimmick.Dance)), new[] { P("hunter", 4, 1), P("pspear", 0, 10) }, new[] { Holding("deathKnight", 4, 3) });
-            b.EndTurn();
-            Assert.IsTrue(b.Attack(On(b, 4, 1).Id, On(b, 4, 3).Id).Ok);
-            Assert.AreEqual((Home, 28), (b.Vampire.Pos, b.Vampire.Hp));
-        }
 
         [Test]
         public void ASweepBesideAProxyIsTheSameWhicheverOfTheTwoIsAimedAt()

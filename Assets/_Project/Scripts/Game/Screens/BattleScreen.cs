@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Silver, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
@@ -135,7 +135,9 @@ namespace VampireSpawn.Game.Screens
         {
             var list = new List<ActionSlot>();
             var u = s.SelectedUnit;
-            if (u == null || u.Acted || s.Battle.Phase != Phase.Player) return list;
+            if (u == null || s.Battle.Phase != Phase.Player) return list;
+            var silver = s.CanSilver(u);
+            if (u.Acted && !silver) return list;
             var move = s.Mode == SelectMode.Move;
             var attack = s.Mode == SelectMode.Attack;
             var strike = s.Mode == SelectMode.StrikeAlly;
@@ -145,7 +147,7 @@ namespace VampireSpawn.Game.Screens
             var lamp = s.Mode == SelectMode.Lamp;
             var mound = s.Mode == SelectMode.Mound;
             void Add(int key, string icon, UnityEngine.Color c, string label, Action act, bool ready, bool on = false) =>
-                list.Add(new ActionSlot { Key = key, Icon = icon, Color = c, Label = label, Act = act, Ready = ready, On = on });
+                list.Add(new ActionSlot { Key = key, Icon = icon, Color = c, Label = label, Act = act, Ready = ready && !u.Acted, On = on });
             Add(1, Kit.Icon.Mov, Ui.Steel, Loc.T(move ? "hud.cancelMove" : "hud.act.move"), a.Move, !u.Moved, move);
             Add(2, Kit.Icon.Atk, Ui.Steel, Loc.T(attack ? "hud.cancelAttack" : "hud.act.attack"), a.Attack,
                 attack || s.Battle.Enemies.Any(e => s.CanEngage(u, e)), attack);
@@ -166,6 +168,13 @@ namespace VampireSpawn.Game.Screens
                 list[list.Count - 1].Count = left + "/" + Battle.LampsHeld;
             }
             else if (u.Has(Ability.Bury)) Add(5, Kit.Icon.Fang, Ui.Spawn, bury ? Loc.T("hud.cancelBury") : SkillName(Ability.Bury), a.Bury, bury || s.Battle.Corpses.Any(c => s.Battle.CanBury(u, c)), bury);
+            else if (BattleSession.SilverSkill(u) is var skill && skill != Ability.None)
+            {
+                var on = s.Mode == SelectMode.Silver;
+                Add(5, SilverIcon(skill), Ui.Candle, on ? Loc.T("hud.cancelSilver", SkillName(skill)) : SkillName(skill), a.Silver, false, on);
+                list[list.Count - 1].Ready = silver;
+                list[list.Count - 1].Count = s.Battle.Silver.ToString();
+            }
             if (u.Has(Ability.Mound))
             {
                 var left = s.Battle.MoundsLeft(u);
@@ -175,9 +184,11 @@ namespace VampireSpawn.Game.Screens
             return list;
         }
 
+        public static string SilverIcon(Ability a) => a == Ability.Bolt ? Kit.Icon.Bolt : a == Ability.Bell ? Kit.Icon.Bell : Kit.Icon.Chain;
+
         // battle-hud.md 3-4 8: skills that work by themselves are not actions; the unit block shows them as small rounds.
-        public static IEnumerable<string> Passives(Unit u) =>
-            u.Abil.Where(k => k != Ability.Mend && k != Ability.Bury && k != Ability.Trap && k != Ability.Lamp && k != Ability.Mound && k != Ability.None).Distinct().Select(SkillName);
+        public static IEnumerable<string> Passives(Unit u) => u.Abil.Where(k => !(k is Ability.None or Ability.Mend or Ability.Bury or Ability.Trap or Ability.Lamp
+            or Ability.Mound or Ability.Bolt or Ability.Bell or Ability.Chain)).Distinct().Select(SkillName);
 
         // battle-hud.md 3-7 5 (#156): why the hovered enemy cannot be shot from here, or null.
         public static string AimWhy(BattleSession s, Unit hover)
@@ -260,8 +271,6 @@ namespace VampireSpawn.Game.Screens
 
         public static string SkillName(Ability a) => Loc.T("skill." + char.ToLowerInvariant(a.ToString()[0]) + a.ToString().Substring(1));
 
-        public static string Atk(Unit u) => u.Atk + (u.Bane > 0 ? "+" + u.Bane : "");
-
         public static string Skills(Unit o) => o.Abil.Count == 0 ? null : Loc.T("unit.card.skills", string.Join(", ", o.Abil.Select(SkillName)));
 
         public static string Note(Unit o)
@@ -290,6 +299,7 @@ namespace VampireSpawn.Game.Screens
             Term("light", Kit.Icon.Star, Ui.Candle),
             Term("spawn", Kit.Icon.Pop, Ui.Spawn),
             Term("damage", Kit.Icon.Atk, Ui.Steel),
+            Term("silver", Kit.Icon.Silver, Ui.Candle),
         };
 
         public sealed class RuleCard { public string Icon, Name, Line; public UnityEngine.Color Color; }

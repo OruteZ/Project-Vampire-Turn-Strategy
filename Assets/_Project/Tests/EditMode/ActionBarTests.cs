@@ -15,7 +15,7 @@ namespace VampireSpawn.Tests
         {
             var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss,
                 new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), Open, new[] { new Placement(EnemyType.Vampire, 6, 6) }, new Placement[0]);
-            var b = new Battle(stage, null, new[] { new Placement("doctor", 1, 1), new Placement("hunter", 3, 1), new Placement("gravedigger", 5, 1) }.Concat(more).ToArray());
+            var b = new Battle(stage, null, new[] { new Placement("doctor", 1, 1), new Placement("shield", 3, 1), new Placement("gravedigger", 5, 1) }.Concat(more).ToArray());
             b.Start();
             return new BattleSession(b);
         }
@@ -46,10 +46,10 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(BattleScreen.Slots(s, a)[0].Ready, "moved already");
 
             s.Click(new Hex(3, 1));
-            var hunter = BattleScreen.Slots(s, a);
-            Assert.IsFalse(hunter.Any(x => x.Key == 5));
-            Assert.IsFalse(hunter.Any(x => x.Key == 0), "skills that work by themselves are not action cells (#153)");
-            CollectionAssert.Contains(BattleScreen.Passives(s.SelectedUnit), BattleScreen.SkillName(Ability.Splash), "splash shows in the unit block");
+            var shield = BattleScreen.Slots(s, a);
+            Assert.IsFalse(shield.Any(x => x.Key == 5));
+            Assert.IsFalse(shield.Any(x => x.Key == 0), "skills that work by themselves are not action cells (#153)");
+            CollectionAssert.Contains(BattleScreen.Passives(s.SelectedUnit), BattleScreen.SkillName(Ability.ShieldWall), "the shield wall shows in the unit block");
 
             s.Click(new Hex(5, 1));
             var digger = BattleScreen.Slots(s, a).First(x => x.Key == 5);
@@ -71,6 +71,30 @@ namespace VampireSpawn.Tests
             var trap = BattleScreen.Slots(s, a).First(x => x.Key == 5);
             Assert.AreEqual("2/3", trap.Count);
             Assert.IsTrue(trap.Ready);
+        }
+
+        // battle-hud.md 3-4 9 (#202); what a click does with it is in SilverTests.
+        [Test]
+        public void OnlyTheSilverSlotStaysLitAfterTheAction()
+        {
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 2, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
+                new Boss(30, 1, 0, 0, 0), Open, new[] { new Placement(EnemyType.Vampire, 6, 6) }, new Placement[0]);
+            var b = new Battle(stage, null, new[] { new Placement("bell", 1, 1), new Placement("knight", 1, 2) });
+            b.Start();
+            var s = new BattleSession(b);
+            var a = new BattleActions();
+            ActionSlot Slot() => BattleScreen.Slots(s, a).First(x => x.Key == 5);
+
+            s.Click(new Hex(1, 1));
+            Assert.AreEqual((BattleScreen.SkillName(Ability.Bell), "1", false), (Slot().Label, Slot().Count, Slot().Ready), "2 less the ringer's own; nobody has moved yet");
+            Assert.IsEmpty(BattleScreen.Passives(s.SelectedUnit), "an action, not a skill that works by itself");
+            b.Wait(b.UnitAt(new Hex(1, 2)).Id);
+            s.Wait();
+            CollectionAssert.AreEqual(new[] { 5 }, BattleScreen.Slots(s, a).Where(x => x.Ready).Select(x => x.Key));
+            s.Toggle(SelectMode.Silver);
+            Assert.IsTrue(Slot().On);
+            s.Click(new Hex(1, 2));
+            Assert.IsEmpty(BattleScreen.Slots(s, a), "the silver is gone");
         }
 
         [Test]

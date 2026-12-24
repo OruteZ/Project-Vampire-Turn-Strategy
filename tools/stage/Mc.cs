@@ -38,14 +38,14 @@ namespace StagePlay
             public bool Do(Battle b) => (Op switch
             {
                 "m" => b.Move(Id, At), "a" => b.Attack(Id, Target), "x" => b.Execute(Id, Target), "b" => b.Bury(Id, Target), "h" => b.Mend(Id, Target),
-                "t" => b.SetTrap(Id, At), "l" => b.SetLamp(Id, At), "g" => b.HeapMound(Id, At), "u" => b.Use(Id, At),
+                "t" => b.SetTrap(Id, At), "l" => b.SetLamp(Id, At), "g" => b.HeapMound(Id, At), "u" => b.Use(Id, At), "v" => b.UseSilver(Id, Target),
                 "p" => b.Place(Kind, At), "go" => b.Start(), "end" => b.EndTurn(), _ => throw new ArgumentException(Op),
             }).Ok;
 
             public override string ToString() => Op switch
             {
                 "go" => Op, "end" => Op, "p" => $"p {Kind} {At}",
-                "a" => $"a {Id} {Target}", "x" => $"x {Id} {Target}", "b" => $"b {Id} {Target}", "h" => $"h {Id} {Target}",
+                "a" => $"a {Id} {Target}", "x" => $"x {Id} {Target}", "b" => $"b {Id} {Target}", "h" => $"h {Id} {Target}", "v" => $"v {Id} {Target}",
                 _ => $"{Op} {Id} {At}",
             };
         }
@@ -154,7 +154,9 @@ namespace StagePlay
         static void Plan(Try into, Random rng, bool plain, Func<Hex, int> ahead, List<Hex> props, Try like)
         {
             var (b, plan) = (into.After, into.Plan);
-            bool Do(Cmd c) { if (!c.Do(b)) return false; plan.Add(c); return true; }
+            var queue = new List<int>();
+            // An ally that hears the bell takes its turn again after everyone else.
+            bool Do(Cmd c) { if (!c.Do(b)) return false; plan.Add(c); if (c.Op == "v" && b.Find(c.Target)?.Role == Role.Ally) queue.Add(c.Target); return true; }
             var order = like?.Order.ToList() ?? b.Units.Where(u => u.Side == Side.Ally && !u.Auto).Select(u => u.Id).OrderBy(_ => rng.Next()).ToList();
             var again = new List<int>();
             if (like != null)
@@ -165,16 +167,21 @@ namespace StagePlay
                     if (rng.Next(2) == 0) { order.Remove(id); order.Insert(rng.Next(order.Count + 1), id); }
                 }
             into.Order = order;
-            foreach (var id in order)
+            queue.AddRange(order);
+            for (var q = 0; q < queue.Count; q++)
             {
                 if (b.Phase != Phase.Player) break;
+                var (id, late) = (queue[q], q >= order.Count);
                 var u = b.Find(id);
                 if (u == null) continue;
                 // Keeps to the other turn's orders until one is refused, because someone before it did something else.
-                if (like != null && !again.Contains(id))
+                // What it did before the bell belongs to its first turn, the rest to its second.
+                var rang = like == null ? -1 : like.Plan.FindIndex(c => c.Op == "v" && c.Target == id);
+                if (like != null && !again.Contains(id) && (!late || rang >= 0))
                 {
                     var kept = true;
-                    foreach (var c in like.Plan) if (c.Id == id && c.Op != "p" && !(kept = Do(c))) break;
+                    for (var i = late ? rang + 1 : 0; i < (late || rang < 0 ? like.Plan.Count : rang); i++)
+                        if (like.Plan[i] is var c && c.Id == id && c.Op != "p" && !(kept = Do(c))) break;
                     if (kept) continue;
                     if (b.Phase != Phase.Player || u.Acted) continue;
                 }
@@ -202,8 +209,8 @@ namespace StagePlay
                     else if (roll < 9 && ahead != null) to = Nearest(reach, ahead);
                     if (to != u.Pos) Do(Cmd.To("m", u.Id, to));
                 }
-                // Twice at most: some upgrades give a second action after a kill or a burial (Battle.ActAgain).
-                for (var n = 0; n < 2 && b.Phase == Phase.Player && b.Units.Contains(u) && !u.Acted; n++)
+                // Twice at most: some upgrades give a second action after a kill or a burial (Battle.ActAgain). A bell and a chain do not take the action, so one more.
+                for (var n = 0; n < (u.Has(Ability.Chain) || u.Has(Ability.Bell) ? 3 : 2) && b.Phase == Phase.Player && b.Units.Contains(u) && !u.Acted; n++)
                 {
                     var acts = new List<Cmd>();
                     var marks = new List<Unit>();
@@ -234,11 +241,17 @@ namespace StagePlay
                         if (spot.HasValue) acts.Add(Cmd.To("g", u.Id, spot.Value));
                     }
                     foreach (var h in props.Where(h => b.CanUse(u, h))) acts.Add(Cmd.To("u", u.Id, h));
+                    // First or last at even odds. A chain takes everyone around whichever foe is named.
+                    if (b.Silver > 0) foreach (var t in b.Units.Where(t => b.CanSilver(u, t)).OrderBy(_ => rng.Next()).Take(u.Has(Ability.Chain) ? 1 : 3).ToList())
+                        acts.Insert(rng.Next(2) * acts.Count, Cmd.On("v", u.Id, t.Id));
                     if (acts.Count == 0) break;
                     Do(plain || rng.Next(10) < 6 ? acts[0] : acts[rng.Next(acts.Count)]);
                 }
             }
         }
+
+        // The bot sees one turn ahead, so it has to be told that silver is worth keeping. In Score points; 0, 1, 3 and 6 tried on s17-s20 on 2026-12-24 (#202).
+        const double SilverWorth = 3;
 
         static bool Strikes(Battle b, Unit u, Hex from) { foreach (var e in b.Units) if (e.Side == Side.Enemy && !e.Asleep && b.InRange(u, from, e.Pos)) return true; return false; }
 
@@ -325,6 +338,7 @@ namespace StagePlay
                 Part(u.Role == Role.Ally ? 0 : u.Role == Role.Escort ? 3 : 1);
             }
             s -= 12 * b.Corpses.Count;
+            if (b.Silver > 0 && b.Allies.Any(u => u.Has(Ability.Bolt) || u.Has(Ability.Bell) || u.Has(Ability.Chain))) s += SilverWorth * b.Silver;
             // A marked guide is a lost battle one turn later.
             foreach (var prey in b.Marks.Select(b.Find).Where(p => p != null)) s -= prey.Role == Role.Escort ? 50000 : PopOf(prey) * 10;
             Part(2);

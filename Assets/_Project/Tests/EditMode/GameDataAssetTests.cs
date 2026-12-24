@@ -73,7 +73,7 @@ namespace VampireSpawn.Tests
             var grouped = Spot("skeleton", 2, 0);
             grouped["Group"] = "g";
             enemies.Add(grouped);
-            L(s["Sample"]).Add(Spot("hunter", 0, 1));
+            L(s["Sample"]).Add(Spot("bell", 0, 1));
             s["Units"] = new List<object> { "dragoon" };
             var ups = L(t["Upgrades"]);
             D(ups[0])["Id"] = D(ups[1])["Id"];

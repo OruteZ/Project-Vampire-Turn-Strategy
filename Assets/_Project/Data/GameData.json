@@ -6,15 +6,14 @@
     {"Key": "sword", "Tier": "Regular", "Pop": 4, "Silver": 0, "Hp": 14, "Atk": 5, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 3, "Skills": ["Cleave"]},
     {"Key": "archer", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 4, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 3, "Bane": 0, "Heal": 0, "UnlockAt": 4, "Skills": []},
     {"Key": "knight", "Tier": "Knight", "Pop": 10, "Silver": 0, "Hp": 34, "Atk": 10, "Def": 0, "Mov": 3, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 12, "Skills": ["Sweep"]},
-    {"Key": "hunter", "Tier": "Hunter", "Pop": 3, "Silver": 1, "Hp": 7, "Atk": 3, "Def": 0, "Mov": 3, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 14, "Skills": ["Splash"]},
     {"Key": "gravedigger", "Tier": "Peasant", "Pop": 2, "Silver": 0, "Hp": 9, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 6, "Skills": ["Deathbed", "Bury"]},
     {"Key": "doctor", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 5, "Atk": 1, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 4, "UnlockAt": 10, "Skills": ["Mend"]},
     {"Key": "scout", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 6, "Atk": 2, "Def": 0, "Mov": 4, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 8, "Skills": ["Trap"]},
     {"Key": "shield", "Tier": "Regular", "Pop": 4, "Silver": 0, "Hp": 20, "Atk": 3, "Def": 1, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 7, "Skills": ["Taunt"]},
     {"Key": "lamp", "Tier": "Peasant", "Pop": 2, "Silver": 0, "Hp": 8, "Atk": 1, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 11, "Skills": ["Lantern"]},
-    {"Key": "crossbow", "Tier": "Regular", "Pop": 4, "Silver": 1, "Hp": 9, "Atk": 5, "Def": 0, "Mov": 2, "Rng": 2, "Bane": 3, "Heal": 0, "UnlockAt": 13, "Skills": ["Pierce"]},
-    {"Key": "headsman", "Tier": "Regular", "Pop": 5, "Silver": 1, "Hp": 16, "Atk": 7, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 16, "Skills": ["Behead"]},
-    {"Key": "inquisitor", "Tier": "Hunter", "Pop": 6, "Silver": 2, "Hp": 22, "Atk": 7, "Def": 1, "Mov": 3, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 17, "Skills": ["Brand"]}
+    {"Key": "crossbow", "Tier": "Regular", "Pop": 4, "Silver": 1, "Hp": 9, "Atk": 5, "Def": 0, "Mov": 2, "Rng": 2, "Bane": 5, "Heal": 0, "UnlockAt": 13, "Skills": ["Pierce", "Bolt"]},
+    {"Key": "bell", "Tier": "Hunter", "Pop": 3, "Silver": 1, "Hp": 8, "Atk": 3, "Def": 0, "Mov": 3, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 14, "Skills": ["Bell"]},
+    {"Key": "inquisitor", "Tier": "Hunter", "Pop": 6, "Silver": 2, "Hp": 22, "Atk": 7, "Def": 1, "Mov": 3, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 16, "Skills": ["Chain"]}
   ],
   "Upgrades": [
     {"Unit": "pspear", "Id": "pspear_hp", "Cost": 20, "Mod": {"Hp": 2, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
@@ -32,9 +31,6 @@
     {"Unit": "knight", "Id": "knight_hp", "Cost": 60, "Mod": {"Hp": 6, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "knight", "Id": "knight_def", "Cost": 110, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "knight", "Id": "knight_charge", "Cost": 50, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Charge"},
-    {"Unit": "hunter", "Id": "hunter_mov", "Cost": 50, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 1, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "hunter", "Id": "hunter_bane", "Cost": 90, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Burst"},
-    {"Unit": "hunter", "Id": "hunter_ward", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Ward"},
     {"Unit": "gravedigger", "Id": "gravedigger_mov", "Cost": 40, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 1, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "gravedigger", "Id": "gravedigger_rite", "Cost": 80, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Mound"},
     {"Unit": "gravedigger", "Id": "gravedigger_twice", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Twice"},
@@ -53,12 +49,12 @@
     {"Unit": "crossbow", "Id": "crossbow_atk", "Cost": 80, "Mod": {"Hp": 0, "Atk": 1, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "crossbow", "Id": "crossbow_rng", "Cost": 90, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 2, "Heal": 0}, "Ability": "None"},
     {"Unit": "crossbow", "Id": "crossbow_reload", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
-    {"Unit": "headsman", "Id": "headsman_atk", "Cost": 80, "Mod": {"Hp": 0, "Atk": 1, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "headsman", "Id": "headsman_cleave", "Cost": 90, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "Charge"},
-    {"Unit": "headsman", "Id": "headsman_ward", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
+    {"Unit": "bell", "Id": "bell_hp", "Cost": 50, "Mod": {"Hp": 4, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
+    {"Unit": "bell", "Id": "bell_far", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "LongBell"},
+    {"Unit": "bell", "Id": "bell_close", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
     {"Unit": "inquisitor", "Id": "inquisitor_hp", "Cost": 90, "Mod": {"Hp": 4, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "inquisitor", "Id": "inquisitor_bane", "Cost": 100, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "inquisitor", "Id": "inquisitor_ward", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "SearingBrand"}
+    {"Unit": "inquisitor", "Id": "inquisitor_ward", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "LongChain"}
   ],
   "Minions": [
     {"Key": "skeleton", "Hp": 5, "Atk": 2, "Def": 0, "Mov": 2, "Rng": 1},
@@ -73,7 +69,7 @@
   "Stages": [
     {
       "Id": "demo",
-      "Units": ["pspear", "parcher", "sword", "archer", "knight", "hunter", "gravedigger", "doctor"],
+      "Units": ["pspear", "parcher", "sword", "archer", "knight", "bell", "gravedigger", "doctor"],
       "Pop": 16,
       "Silver": 2,
       "Reward": 0,
@@ -1149,10 +1145,10 @@
         {
           "Trigger": "camp",
           "Pop": 5,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 3, "Row": 6}, {"Col": 3, "Row": 7}]
         },
-        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 15, "Row": 3}]}
+        {"Trigger": "camp2", "Pop": 3, "Silver": 1, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 15, "Row": 3}]}
       ],
       "Demand": 1
     },
@@ -1225,7 +1221,7 @@
         {"Kind": "sword", "Col": 12, "Row": 15},
         {"Kind": "pspear", "Col": 11, "Row": 16},
         {"Kind": "pspear", "Col": 12, "Row": 16},
-        {"Kind": "hunter", "Col": 13, "Row": 15},
+        {"Kind": "bell", "Col": 13, "Row": 15},
         {"Kind": "doctor", "Col": 14, "Row": 15},
         {"Kind": "parcher", "Col": 16, "Row": 15}
       ],
@@ -1240,10 +1236,10 @@
         {
           "Trigger": "camp",
           "Pop": 5,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}, {"Col": 0, "Row": 5}, {"Col": 0, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 6}]
         },
-        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}, {"Col": 16, "Row": 8}]}
+        {"Trigger": "camp2", "Pop": 3, "Silver": 1, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}, {"Col": 16, "Row": 8}]}
       ],
       "Demand": 2
     },
@@ -1319,8 +1315,8 @@
       ],
       "Doors": [],
       "Reinforcements": [
-        {"Trigger": "camp", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 0, "Row": 13}, {"Col": 0, "Row": 14}, {"Col": 0, "Row": 12}, {"Col": 0, "Row": 15}, {"Col": 1, "Row": 13}, {"Col": 1, "Row": 15}]},
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 10, "Row": 6}, {"Col": 10, "Row": 9}, {"Col": 9, "Row": 7}, {"Col": 9, "Row": 9}]}
+        {"Trigger": "camp", "Pop": 4, "Silver": 1, "Hexes": [{"Col": 0, "Row": 13}, {"Col": 0, "Row": 14}, {"Col": 0, "Row": 12}, {"Col": 0, "Row": 15}, {"Col": 1, "Row": 13}, {"Col": 1, "Row": 15}]},
+        {"Trigger": "camp2", "Pop": 4, "Silver": 1, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 10, "Row": 6}, {"Col": 10, "Row": 9}, {"Col": 9, "Row": 7}, {"Col": 9, "Row": 9}]}
       ],
       "Demand": 2
     },
@@ -1378,11 +1374,12 @@
       ],
       "Sample": [
         {"Kind": "shield", "Col": 4, "Row": 24},
-        {"Kind": "headsman", "Col": 3, "Row": 24},
+        {"Kind": "sword", "Col": 3, "Row": 24},
         {"Kind": "pspear", "Col": 2, "Row": 24},
         {"Kind": "crossbow", "Col": 8, "Row": 24},
         {"Kind": "doctor", "Col": 5, "Row": 24},
-        {"Kind": "parcher", "Col": 6, "Row": 24}
+        {"Kind": "parcher", "Col": 6, "Row": 24},
+        {"Kind": "pspear", "Col": 7, "Row": 24}
       ],
       "Spots": [],
       "Hold": 0,
@@ -1395,13 +1392,13 @@
         {
           "Trigger": "camp",
           "Pop": 4,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 5, "Row": 12}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 13}, {"Col": 4, "Row": 13}]
         },
         {
           "Trigger": "camp2",
           "Pop": 5,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 0, "Row": 6}, {"Col": 0, "Row": 7}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}]
         }
       ],
@@ -1415,7 +1412,7 @@
       "Reward": 85,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 3, "Gold": 30},
-      "Boss": {"Hp": 13, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Bats"], "Perches": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 2}]},
+      "Boss": {"Hp": 15, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Bats"], "Perches": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 2}]},
       "Map": [
         "...................",
         ".......B....T......",
@@ -1474,10 +1471,10 @@
         {
           "Trigger": "camp",
           "Pop": 5,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 3, "Row": 13}, {"Col": 2, "Row": 12}, {"Col": 2, "Row": 13}, {"Col": 4, "Row": 12}, {"Col": 4, "Row": 13}]
         },
-        {"Trigger": "camp2", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 17, "Row": 7}, {"Col": 17, "Row": 6}, {"Col": 16, "Row": 7}, {"Col": 18, "Row": 7}, {"Col": 16, "Row": 6}, {"Col": 18, "Row": 6}]}
+        {"Trigger": "camp2", "Pop": 3, "Silver": 1, "Hexes": [{"Col": 17, "Row": 7}, {"Col": 17, "Row": 6}, {"Col": 16, "Row": 7}, {"Col": 18, "Row": 7}, {"Col": 16, "Row": 6}, {"Col": 18, "Row": 6}]}
       ],
       "Demand": 3
     },
@@ -1575,13 +1572,13 @@
         {
           "Trigger": "camp",
           "Pop": 5,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 1, "Row": 10}, {"Col": 1, "Row": 11}, {"Col": 0, "Row": 11}, {"Col": 0, "Row": 10}, {"Col": 2, "Row": 10}, {"Col": 2, "Row": 11}, {"Col": 1, "Row": 9}]
         },
         {
           "Trigger": "camp2",
           "Pop": 4,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 12, "Row": 15}, {"Col": 11, "Row": 15}, {"Col": 12, "Row": 16}, {"Col": 12, "Row": 14}, {"Col": 11, "Row": 16}, {"Col": 12, "Row": 17}]
         }
       ],
@@ -1656,8 +1653,8 @@
       ],
       "Doors": [],
       "Reinforcements": [
-        {"Trigger": "camp", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 0, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 0, "Row": 7}, {"Col": 1, "Row": 7}]},
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 16, "Row": 7}, {"Col": 16, "Row": 8}, {"Col": 17, "Row": 7}, {"Col": 15, "Row": 7}, {"Col": 15, "Row": 8}, {"Col": 17, "Row": 8}]}
+        {"Trigger": "camp", "Pop": 4, "Silver": 1, "Hexes": [{"Col": 0, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 0, "Row": 7}, {"Col": 1, "Row": 7}]},
+        {"Trigger": "camp2", "Pop": 4, "Silver": 1, "Hexes": [{"Col": 16, "Row": 7}, {"Col": 16, "Row": 8}, {"Col": 17, "Row": 7}, {"Col": 15, "Row": 7}, {"Col": 15, "Row": 8}, {"Col": 17, "Row": 8}]}
       ],
       "Demand": 2
     },
@@ -1756,13 +1753,13 @@
         {
           "Trigger": "camp",
           "Pop": 5,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 1, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 0, "Row": 8}, {"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 10}]
         },
         {
           "Trigger": "camp2",
           "Pop": 5,
-          "Silver": 0,
+          "Silver": 1,
           "Hexes": [{"Col": 15, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 11}, {"Col": 16, "Row": 12}, {"Col": 14, "Row": 11}, {"Col": 14, "Row": 12}, {"Col": 17, "Row": 11}]
         }
       ],

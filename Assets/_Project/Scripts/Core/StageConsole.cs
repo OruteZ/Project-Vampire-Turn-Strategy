@@ -27,7 +27,7 @@ namespace VampireSpawn.Core
 
         static Hex ParseHex(string s) { var a = s.Split(','); return new Hex(int.Parse(a[0]), int.Parse(a[1])); }
 
-        // m id c,r | a id target | x id target | b id corpse | h id target | w id | t id c,r | l id c,r (lamp) | g id c,r (mound) | u id c,r (use a prop) | s id other (swap) | p kind c,r | r id (recall) | go | end
+        // m id c,r | a id target | x id target | b id corpse | h id target | w id | t id c,r | l id c,r (lamp) | g id c,r (mound) | u id c,r (use a prop) | s id other (swap) | v id target (silver) | p kind c,r | r id (recall) | go | end
         public static string Do(string commands)
         {
             var sb = new StringBuilder();
@@ -49,6 +49,7 @@ namespace VampireSpawn.Core
                     case "l": r = B.SetLamp(int.Parse(c[1]), ParseHex(c[2])); break;
                     case "g": r = B.HeapMound(int.Parse(c[1]), ParseHex(c[2])); break;
                     case "u": r = B.Use(int.Parse(c[1]), ParseHex(c[2])); break;
+                    case "v": r = B.UseSilver(int.Parse(c[1]), int.Parse(c[2])); break;
                     case "p": r = B.Place(c[1], ParseHex(c[2])); break;
                     case "r": r = B.Recall(int.Parse(c[1])); break;
                     case "go": r = B.Start(); break;
@@ -72,7 +73,7 @@ namespace VampireSpawn.Core
             sb.Append($"{s.Id} {B.Board.Cols}x{B.Board.Rows} goal={s.Goal} hold={s.Hold} spots=[{string.Join(" ", s.Spots)}] bonus={s.Bonus.Type}:{s.Bonus.Value}\n");
             foreach (var t in s.Triggers) sb.Append($"trigger {t.Id} {t.Kind} {t.Value} [{string.Join(" ", t.Hexes)}] fired={B.Fired(t.Id)}\n");
             foreach (var d in s.Doors) sb.Append($"door [{string.Join(" ", d.Hexes)}] on {d.Trigger}\n");
-            foreach (var r in B.Upcoming) sb.Append($"ally reinforcement +{r.Pop}pop on {r.Trigger} at [{string.Join(" ", r.Hexes)}]\n");
+            foreach (var r in B.Upcoming) sb.Append($"ally reinforcement +{r.Pop}pop{(r.Silver > 0 ? " +" + r.Silver + "silver" : "")} on {r.Trigger} at [{string.Join(" ", r.Hexes)}]\n");
             foreach (var p in B.Pending) sb.Append($"enemy wave {p.Kind} {p.Col},{p.Row} {(p.Wave ?? "turn " + B.NextArrival(p))}{(p.Every > 0 ? " every " + p.Every : "")} {p.Stance}\n");
             return sb.ToString();
         }
@@ -111,7 +112,7 @@ namespace VampireSpawn.Core
         {
             var sb = new StringBuilder();
             var v = B.Vampire;
-            sb.Append($"turn {B.Turn} phase {B.Phase}{(B.Reinforcing ? "(reinforce)" : "")} moon {B.Moon}/{Rules.MoonMax} eat={string.Join("+", B.Marks)}{(B.Demand > 0 ? " demand " + B.Demand : "")} watched={string.Join("+", B.Watched().Select(u => u.Id))} pop {B.Used(t => t.Pop)}/{B.PopCap} killed {B.MinionsKilled} lost {B.Stats.Lost} risen {B.Stats.Risen} end={B.Ending}\n");
+            sb.Append($"turn {B.Turn} phase {B.Phase}{(B.Reinforcing ? "(reinforce)" : "")} moon {B.Moon}/{Rules.MoonMax} eat={string.Join("+", B.Marks)}{(B.Demand > 0 ? " demand " + B.Demand : "")} watched={string.Join("+", B.Watched().Select(u => u.Id))} pop {B.Used(t => t.Pop)}/{B.PopCap}{(B.SilverCap > 0 ? B.Phase == Phase.Deploy ? $" silver {B.Used(t => t.Silver)}/{B.SilverCap}" : " silver left " + B.Silver : "")} killed {B.MinionsKilled} lost {B.Stats.Lost} risen {B.Stats.Risen} end={B.Ending}\n");
             if (v != null && B.Stage.Boss.Bars.Length > 0)
                 sb.Append($"BOSS {v.Id} {B.Gimmick} bars left {B.BarsLeft}/{B.Stage.Boss.Bars.Length}{(v.Reeling ? " reeling" : "")}{(B.NextPerch is Hex next ? " next perch " + next : "")}" +
                     $"{string.Concat(B.Stage.Boss.Graves.Select(h => " grave " + h + (B.GraveShut(h) ? " shut" : " open")))}{(B.Struck(v) is Unit hit && hit != v ? " proxy " + hit.Id : "")}{(B.DancePartner is Unit far ? " dances with " + far.Id : "")}\n");
@@ -122,7 +123,7 @@ namespace VampireSpawn.Core
             }
             foreach (var u in B.Units.OrderBy(u => u.Side).ThenBy(u => u.Id))
                 sb.Append($"{(u.Side == Side.Ally ? "ALLY " : "ENEMY")} {u.Id,3} {u.Kind,-14} {u.Pos,-6} hp {u.Hp}/{u.MaxHp} atk {u.Atk} def {u.Def} mov {u.Mov} rng {u.Rng}" +
-                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (B.Perched(u) ? " perched" : "") + (u.JustArrived ? " arrived" : "") + (B.Signals(u) ? (u.Blowing ? " HORN-UP " : " horn ") + u.Horn : "") + (u.Facing is Hex f ? " faces " + f + " shield " + string.Join("/", Battle.Front(u)) : "") + (u.JustRisen ? " risen" : ""))}\n");
+                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (u.Rung ? " rung" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (B.Perched(u) ? " perched" : "") + (u.JustArrived ? " arrived" : "") + (B.Signals(u) ? (u.Blowing ? " HORN-UP " : " horn ") + u.Horn : "") + (u.Facing is Hex f ? " faces " + f + " shield " + string.Join("/", Battle.Front(u)) : "") + (u.JustRisen ? " risen" : "") + (u.Chained ? " CHAINED" : u.Bound ? " was chained" : ""))}\n");
             foreach (var c in B.Corpses) sb.Append($"CORPSE {c.Id} {c.Type} {c.Pos} hp {c.MaxHp} atk {c.Atk}\n");
             return sb.ToString();
         }
@@ -138,7 +139,7 @@ namespace VampireSpawn.Core
         public static string Threat()
         {
             var hits = new Dictionary<Hex, (int n, int atk)>();
-            foreach (var e in B.Enemies.Where(e => !e.Asleep && e.Stance != Stance.Guard))
+            foreach (var e in B.Enemies.Where(e => !e.Asleep && !e.Chained && e.Stance != Stance.Guard))
             {
                 var from = e.Stance == Stance.Hold ? new[] { e.Pos } : B.Reach(e).Keys.Where(h => h == e.Pos || B.OccupantAt(h) == Occupant.Empty).ToArray();
                 var seen = new HashSet<Hex>();

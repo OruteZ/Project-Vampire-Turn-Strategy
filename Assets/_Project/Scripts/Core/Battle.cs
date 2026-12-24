@@ -40,9 +40,10 @@ namespace VampireSpawn.Core
         public int LampsSet { get; internal set; }
         public int MoundsHeaped { get; internal set; }
         public bool Swapped { get; internal set; }
-        // What a brand adds to every ally's attack on it, until the end of the next enemy phase (docs/content/units.md 3-1 낙인).
-        public int Brand { get; internal set; }
-        public bool Branded => Brand > 0;
+        // Heard the bell this turn; sits out the next enemy phase; was chained once this battle, which is all it can be (docs/content/units.md 3-4).
+        public bool Rung { get; internal set; }
+        public bool Chained { get; internal set; }
+        public bool Bound { get; internal set; }
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
         // The guard group its horn wakes, and whether the horn is up (docs/systems/triggers.md 2-6).
@@ -150,9 +151,11 @@ namespace VampireSpawn.Core
         public bool Fired(string trigger) => fired.Contains(trigger);
         public int MinionsKilled { get; private set; }
 
-        // docs/systems/reinforce.md 3: a reinforcement brings a fixed population and silver on top of the allies alive, what was lost never comes back.
+        // docs/systems/reinforce.md 3: a reinforcement brings a fixed population and silver on top of the allies alive and the silver unspent, what was lost never comes back.
         public int PopCap { get; private set; }
         public int SilverCap { get; private set; }
+        // What deployment left of the silver, to spend in battle (docs/content/units.md 3-4).
+        public int Silver { get; private set; }
         public bool Reinforcing { get; private set; }
         readonly HashSet<Hex> zone = new HashSet<Hex>();
         readonly HashSet<int> newcomers = new HashSet<int>();
@@ -172,12 +175,14 @@ namespace VampireSpawn.Core
                 foreach (var h in r.Hexes) zone.Add(h);
             }
             PopCap = Used(t => t.Pop) + due.Sum(r => r.Pop);
-            SilverCap = Used(t => t.Silver) + due.Sum(r => r.Silver);
+            var silver = due.Sum(r => r.Silver);
+            SilverCap = Used(t => t.Silver) + Silver + silver;
             newcomers.Clear();
             Reinforcing = true;
             Phase = Phase.Deploy;
             Emit(BattleEvent.Banner(BannerKind.Reinforce, new Message("banner.reinforce")));
-            Say(new Message("log.reinforce", due.Sum(r => r.Pop)), "t");
+            var pop = due.Sum(r => r.Pop);
+            Say(silver > 0 ? new Message("log.reinforceSilver", pop, silver) : new Message("log.reinforce", pop), "t");
         }
 
         CommandResult FinishReinforcing()
@@ -192,6 +197,7 @@ namespace VampireSpawn.Core
             newcomers.Clear();
             zone.Clear();
             Reinforcing = false;
+            Silver = SilverCap - Used(t => t.Silver);
             Phase = Phase.Player;
             return Done();
         }
@@ -461,6 +467,7 @@ namespace VampireSpawn.Core
                 index[u.Type] = index.TryGetValue(u.Type, out var n) ? n + 1 : 1;
                 u.Name = new Message("name.numbered", GameData.Type(u.Type).Name, index[u.Type]);
             }
+            Silver = SilverCap - Used(t => t.Silver);
             StartFormation = Allies.Select(u => new Placement(u.Type, u.Pos.Col, u.Pos.Row)).ToArray();
             AllyTurn(Stage.Goal == Goal.Boss ? new Message("log.start", Stage.BossName) : new Message("log.startGoal", Stage.Objective));
             return Kept("Start");
@@ -564,6 +571,63 @@ namespace VampireSpawn.Core
             if (CheckEnd()) return Kept("Attack", id, targetId);
             if (!units.Contains(hit)) ActAgain(u, Ability.Cleave, "log.cleave");
             return Kept("Attack", id, targetId);
+        }
+
+        public const int BellRange = 3, LongBellRange = 5, ChainRange = 1;
+
+        // Every foe a chain thrown now would hold.
+        public IEnumerable<Unit> Caught(Unit u) => Enemies.Where(e => !e.Asleep && !e.Bound
+            && Hex.Distance(u.Pos, e.Pos) <= ChainRange + (u.Has(Ability.LongChain) ? 1 : 0) && Board.Sees(u.Pos, e.Pos));
+
+        // docs/content/units.md 3-4: a bolt is the unit's action; a bell and a chain take silver alone, so they may also follow it.
+        public bool CanSilver(Unit u, Unit t) => u != null && t != null && u != t && Silver > 0 && u.Role == Role.Ally && (
+            u.Has(Ability.Bolt) && !u.Acted && t.IsUndead && !t.Asleep && InRange(u, u.Pos, t.Pos)
+            || u.Has(Ability.Bell) && t.Role == Role.Ally && !t.Rung && (t.MovedDist > 0 || t.Acted)
+                && Hex.Distance(u.Pos, t.Pos) <= (u.Has(Ability.LongBell) ? LongBellRange : BellRange)
+            || u.Has(Ability.Chain) && Caught(u).Contains(t));
+
+        // The blow being struck or previewed is a silver bolt.
+        bool bolt;
+
+        public CommandResult UseSilver(int id, int targetId)
+        {
+            if (!Begin(Phase.Player, out var no)) return no;
+            var u = Find(id);
+            var t = Find(targetId);
+            if (!CanSilver(u, t)) return CommandResult.Rejected(new Message(Silver == 0 ? "reason.noSilver" : "reason.cannotSilver"));
+            Silver--;
+            if (u.Has(Ability.Bolt))
+            {
+                bolt = true;
+                ApplyHit(u, t);
+                bolt = false;
+                Spend(u);
+            }
+            else if (u.Has(Ability.Bell))
+            {
+                t.Rung = true;
+                t.Moved = t.Acted = t.ActedAgain = t.Swapped = false;
+                t.MovedDist = 0;
+                Emit(BattleEvent.Popup(t.Id, PopupKind.Bell, new Message("popup.bell"), u.Id));
+                Say(new Message("log.bell", u.Name, t.Name), "h");
+            }
+            else
+            {
+                var caught = Caught(u).ToList();
+                Say(new Message("log.chain", u.Name, caught.Count), "h");
+                foreach (var e in caught)
+                {
+                    e.Chained = e.Bound = true;
+                    Emit(BattleEvent.Popup(e.Id, PopupKind.Chain, new Message("popup.chain"), u.Id));
+                }
+                foreach (var e in caught)
+                {
+                    LowerHorn(e);
+                    Provoke(u, e);
+                }
+            }
+            CheckEnd();
+            return Kept("UseSilver", id, targetId);
         }
 
         // The one extra action a turn: Cleave after a kill, Twice after a burial.
@@ -831,6 +895,13 @@ namespace VampireSpawn.Core
             return (Damage(att, def, tags), tags);
         }
 
+        public (int damage, List<Message> tags) BoltParts(Unit att, Unit def)
+        {
+            bolt = true;
+            try { return DamageParts(att, def); }
+            finally { bolt = false; }
+        }
+
         // The blow as it lands once att has walked to from (docs/ui/battle-hud.md 3-4 5).
         public (int damage, List<Message> tags) DamageParts(Unit att, Unit def, Hex from) => StandingAt(att, from, () => DamageParts(att, def));
         public List<(Unit unit, int damage)> AlsoHit(Unit att, Unit def, Hex from) => StandingAt(att, from, () => AlsoHit(att, def));
@@ -848,12 +919,11 @@ namespace VampireSpawn.Core
         {
             var boss = def.Role == Role.Vampire;
             if (def.Reeling) { tags?.Add(new Message("tag.reeling")); return 1; }
-            if (Fends(def, att.Pos)) { tags?.Add(new Message("tag.front")); return 1; }
-            if (boss && Veiled(att, def)) { tags?.Add(new Message("tag.veil")); return 1; }
+            if (!bolt && Fends(def, att.Pos)) { tags?.Add(new Message("tag.front")); return 1; }
+            if (!bolt && boss && Veiled(att, def)) { tags?.Add(new Message("tag.veil")); return 1; }
             var d = att.Atk;
-            if (att.Bane > 0 && def.IsUndead) { d += att.Bane; tags?.Add(new Message("tag.bane")); }
+            if (bolt) { d += att.Bane; tags?.Add(new Message("tag.bane")); }
             if (att.Has(Ability.Kin) && def.Role == Role.Spawn) { d += 1; tags?.Add(new Message("tag.kin")); }
-            if (def.Branded && att.Side != def.Side) { d += def.Brand; tags?.Add(new Message("tag.brand")); }
             if (att.Has(Ability.Charge) && att.MovedDist >= 2) { d += 2; tags?.Add(new Message("tag.charge")); }
             if (Covers(att, def)) { d += CoverBonus; tags?.Add(new Message("tag.cover")); }
             var armor = def.Def;
@@ -862,9 +932,8 @@ namespace VampireSpawn.Core
             if (shield > 0) tags?.Add(new Message("tag.shield"));
             var dealt = Math.Max(1, d - armor - shield);
             if (att.Rng >= 2 && !att.Has(Ability.CloseShot) && Hex.Distance(att.Pos, def.Pos) == 1) { dealt = Math.Max(1, dealt / 2); tags?.Add(new Message("tag.pointBlank")); }
-            var graves = boss ? GravesCut() : 0;
+            var graves = boss && !bolt ? GravesCut() : 0;
             if (graves > 0) { dealt = Math.Max(1, dealt - graves); tags?.Add(new Message("tag.graves")); }
-            if (Beheads(att, def) && dealt < def.Hp) { dealt = def.Hp; tags?.Add(new Message("tag.behead")); }
             return dealt;
         }
 
@@ -872,7 +941,7 @@ namespace VampireSpawn.Core
         public static bool Fends(Unit def, Hex from) => def.Facing is Hex f && Hex.Ahead(def.Pos, f, from);
         public static IEnumerable<Hex> Front(Unit u) => u.Pos.AllNeighbors().Where(n => Fends(u, n));
 
-        public const int ShieldWallCut = 1, CoverBonus = 1, BrandBonus = 2, SearingBonus = 3, SplashDamage = 2, BurstBonus = 1;
+        public const int ShieldWallCut = 1, CoverBonus = 1;
 
         // Bearers do not stack.
         int ShieldCut(Unit def)
@@ -886,9 +955,6 @@ namespace VampireSpawn.Core
         bool Covers(Unit att, Unit def) => att.Has(Ability.Cover) && def.Side != att.Side
             && units.Any(o => o != att && o.Side == att.Side && Hex.Distance(o.Pos, def.Pos) == 1);
 
-        // Judged on hp before the blow so the damage preview shows it.
-        static bool Beheads(Unit att, Unit def) => att.Has(Ability.Behead) && def.Role != Role.Vampire && (def.Side == att.Side || def.Hp * 3 <= def.MaxHp * 2);
-
         public int Damage(Unit att, Unit def) => Damage(att, def, null);
 
         void ApplyHit(Unit att, Unit def, Message why = default)
@@ -896,21 +962,16 @@ namespace VampireSpawn.Core
             var hit = Struck(def);
             // Taken before the blow: the boss may flee from it.
             var also = AlsoHit(att, def);
-            var killed = Strike(att, def, DeathCause.Blow, why);
-            if (!killed && att.Has(Ability.Brand) && hit.Side != att.Side && !hit.Branded)
-            {
-                hit.Brand = att.Has(Ability.SearingBrand) ? SearingBonus : BrandBonus;
-                Say(new Message("log.brand", hit.Name), "h");
-            }
+            Strike(att, def, DeathCause.Blow, why);
             foreach (var (o, d) in also)
             {
                 if (!units.Contains(o)) continue;
                 Hurt(o, d);
                 Provoke(att, o);
-                Say(new Message("log.hitTags", att.Name, o.Name, d, new Message("tags.1", new Message(att.Has(Ability.Sweep) ? "tag.sweep" : "tag.splash"))));
+                Say(new Message("log.hitTags", att.Name, o.Name, d, new Message("tags.1", new Message("tag.sweep"))));
                 if (o.Hp <= 0) Kill(o, att, DeathCause.Blow);
             }
-            if (Vampire is Unit v && (v == hit || att.Has(Ability.Sweep) && also.Any(x => x.unit == v))) Dance(v);
+            if (Vampire is Unit v && (v == hit || also.Any(x => x.unit == v))) Dance(v);
         }
 
         // A guard charges once hit. A unit told to hold its ground does too when hit from where it cannot hit back (docs/systems/triggers.md 3).
@@ -930,25 +991,30 @@ namespace VampireSpawn.Core
             }
         }
 
-        // Takes the damage and shows it. by: the attacker's id, 0 when nobody swings (trap, splash), null for no Hit event at all (a pike's jab). Returns what it took.
+        // Takes the damage and shows it. by: the attacker's id, 0 when nobody swings (trap, sweep), null for no Hit event at all (a pike's jab). Returns what it took.
         int Hurt(Unit u, int d, int? by = 0)
         {
             if (u.Reeling) d = 1;
             u.Hp -= d;
             if (!quiet)
             {
-                if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d));
+                if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d, bolt));
                 Emit(BattleEvent.HpChanged(u.Id, u.Hp));
                 Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
             }
-            if (!u.Blowing) return d;
-            u.Blowing = false;
-            if (u.Hp > 0) Horn(u, "Cut");
+            LowerHorn(u);
             return d;
         }
 
-        // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2). True when whoever it landed on died.
-        bool Strike(Unit att, Unit def, DeathCause cause, Message why = default)
+        void LowerHorn(Unit u)
+        {
+            if (!u.Blowing) return;
+            u.Blowing = false;
+            if (u.Hp > 0) Horn(u, "Cut");
+        }
+
+        // The damage half of an attack, shared with attacking an ally (docs/systems/spawn.md 2).
+        void Strike(Unit att, Unit def, DeathCause cause, Message why = default)
         {
             var hit = Struck(def);
             if (quiet)
@@ -968,21 +1034,16 @@ namespace VampireSpawn.Core
                     : new Message("log.hitTags", att.Name, hit.Name, d, new Message("tags." + tags.Count, tags.Cast<object>().ToArray()));
                 Say(line, att.Side == Side.Enemy ? "k" : "");
             }
-            if (hit.Hp > 0) return false;
+            if (hit.Hp > 0) return;
             if (cause == DeathCause.Execute) Emit(BattleEvent.Popup(hit.Id, PopupKind.Execute, new Message("popup.execute")));
             Kill(hit, att, cause);
-            return !units.Contains(hit);
         }
 
-        // docs/content/units.md 3-1 비산·휩쓸기: who else the blow at def lands on, and for how much.
+        // docs/content/units.md 3-1 휩쓸기: who else the blow at def lands on, and for how much.
         public List<(Unit unit, int damage)> AlsoHit(Unit att, Unit def)
         {
-            var foes = units.Where(o => o.Side != att.Side && !o.Asleep);
-            if (att.Has(Ability.Sweep)) return foes.Where(o => o != def && InRange(att, att.Pos, o.Pos)).Select(o => (Struck(o), Damage(att, o))).ToList();
-            var hit = Struck(def);
-            if (att.Has(Ability.Splash)) return foes.Where(o => o != hit && Hex.Distance(o.Pos, hit.Pos) == 1)
-                .Select(o => (o, o.Reeling ? 1 : SplashDamage + (att.Has(Ability.Burst) ? BurstBonus : 0))).ToList();
-            return new List<(Unit, int)>();
+            if (!att.Has(Ability.Sweep)) return new List<(Unit, int)>();
+            return units.Where(o => o.Side != att.Side && !o.Asleep && o != def && InRange(att, att.Pos, o.Pos)).Select(o => (Struck(o), Damage(att, o))).ToList();
         }
 
         enum DeathCause { Blow, Execute, Drain }
@@ -1083,13 +1144,13 @@ namespace VampireSpawn.Core
             var won = Won.HasValue ? B(Won.Value).ToString() : "-";
             var lines = new List<string>
             {
-                $"t={Turn} ph={Phase.ToString().ToLowerInvariant()} moon={Moon} eat={(marks.Count > 0 ? string.Join("+", marks) : "-")}{(Stage.Demand > 0 ? " dm=" + Demand : "")} won={won} st={Stats.Lost},{Stats.Executed},{Stats.Risen},{Stats.Drained}",
+                $"t={Turn} ph={Phase.ToString().ToLowerInvariant()} moon={Moon} eat={(marks.Count > 0 ? string.Join("+", marks) : "-")}{(Stage.Demand > 0 ? " dm=" + Demand : "")}{(Silver > 0 ? " ag=" + Silver : "")} won={won} st={Stats.Lost},{Stats.Executed},{Stats.Risen},{Stats.Drained}",
             };
             foreach (var u in units)
             {
                 var flags = u.Side == Side.Ally
-                    ? $"m{B(u.Moved)}a{B(u.Acted)}d{u.MovedDist}c{B(u.ActedAgain)}"
-                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}{(u.Bar > 0 ? "b" + u.Bar : "")}{(u.Reeling ? "x" : "")}{(u.Danced ? "d" : "")}";
+                    ? $"m{B(u.Moved)}a{B(u.Acted)}d{u.MovedDist}c{B(u.ActedAgain)}{(u.Rung ? "r" : "")}"
+                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}{(u.Bar > 0 ? "b" + u.Bar : "")}{(u.Reeling ? "x" : "")}{(u.Danced ? "d" : "")}{(u.Chained ? "c" : u.Bound ? "o" : "")}";
                 var side = u.Side == Side.Ally ? "ally" : "enemy";
                 var abil = string.Join("+", u.abil.Select(a => a.ToString().ToLowerInvariant()));
                 lines.Add($"U {u.Id}:{side}:{u.Kind}:{text(u.Name)}:{text(u.Glyph)}:{text(u.Origin)}:{u.Pos}:{u.Hp}/{u.MaxHp}:{u.Atk},{u.Def},{u.Mov},{u.Rng},{u.Bane},{u.Heal}:{abil}:{flags}");

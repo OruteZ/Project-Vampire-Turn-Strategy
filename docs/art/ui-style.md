@@ -343,7 +343,8 @@
 | 흡혈 주시 (8-9) | `Icons_Status/ICON_DarkFantasy_Status_Cursed_02` |
 | 스폰·변이 | `Icons_Status/ICON_DarkFantasy_Status_Vampiric_01` |
 | 처치 | `Icons_Status/ICON_DarkFantasy_Status_Dead_01` |
-| 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수·궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 사냥꾼 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
+| 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수·궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 석궁병 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 종지기 `ICON_Hand_Bell`(아래 줄), 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
+| 은 기술 (#202) | 직접 그린 `Assets/_Project/Art/Icons/ICON_Silver_Bolt` · `ICON_Hand_Bell` · `ICON_Silver_Chain`. 행동 바의 `UI/Bar/bolt` · `bell` · `chain.svg` 와 같은 모양(팩에는 종 아이콘이 없고 `Status_Entangled_01` 은 가시덩굴이다) |
 
 - 크기: 패널 안 수치 옆 24px, 행동 줄 40px, 보드 위 20~32px.
 - 색: 아이콘은 그 수치의 진영 색으로 물들인다. 광원·재화 아이콘만 `light`.

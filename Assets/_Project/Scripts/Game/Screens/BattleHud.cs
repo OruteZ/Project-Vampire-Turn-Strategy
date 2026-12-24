@@ -35,7 +35,7 @@ namespace VampireSpawn.Game.Screens
         public Hex? Ring;
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
-        public IReadOnlyList<int> Marks = System.Array.Empty<int>();
+        public IReadOnlyList<int> Marks = System.Array.Empty<int>(), Chained = System.Array.Empty<int>();
         // battle-hud.md 3-7 11: the allies the vampire would mark next enemy phase, and whether the moon is already full.
         public IReadOnlyList<int> Watched = System.Array.Empty<int>();
         public bool WatchSure;
@@ -756,7 +756,7 @@ namespace VampireSpawn.Game.Screens
         {
             var row = E(parent, "unit-stats row");
             Value(row, Kit.Icon.Hp, u.Hp.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.hp"));
-            Value(row, Kit.Icon.Atk, BattleScreen.Atk(u), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.atk"));
+            Value(row, Kit.Icon.Atk, u.Atk.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.atk"));
             Value(row, Kit.Icon.Def, u.Def.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.def"));
             Value(row, Kit.Icon.Mov, u.Mov.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.mov"));
             Value(row, Kit.Icon.Rng, u.Rng.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.rng"));
@@ -810,6 +810,7 @@ namespace VampireSpawn.Game.Screens
             Value(stats, Kit.Icon.Pop, b.Allies.Count().ToString(), Ui.Steel, Ui.Steel, Loc.T("battle.allies"));
             Value(stats, Kit.Icon.Skulls, b.Enemies.Count(e => e.Role != Role.Spawn).ToString(), Ui.Blood, Ui.Blood, Loc.T("battle.enemies"));
             Value(stats, Kit.Icon.Fang, spawns + (b.Corpses.Count > 0 ? " +" + b.Corpses.Count : ""), Ui.Spawn, Ui.Spawn, Loc.T("unit.card.spawn"));
+            if (b.Stage.Silver > 0 || b.Stage.Reinforcements.Any(r => r.Silver > 0)) Value(stats, Kit.Icon.Silver, b.Silver.ToString(), Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
             // Keep the shortcut for comparing all enemies on screen.
             var alt = E(stats, "row", true);
             L(alt, "Alt", st.Alt ? "alt-key on" : "alt-key");
@@ -829,7 +830,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var ally = sel ?? (st.Hover != null && st.Hover.Side == Side.Ally ? st.Hover : null);
                 if (ally != null) BarUnit(root, b, ally);
-                if (sel != null && b.Phase == Phase.Player && !sel.Acted) Actions(root, s, a);
+                if (sel != null) Actions(root, s, a);
             }
             var mendTarget = sel != null && s.Mode == SelectMode.Mend && b.CanMend(sel, st.Hover) ? st.Hover : null;
             if (st.HoverCorpse != null) CorpsePanel(root, st.HoverCorpse);
@@ -842,10 +843,11 @@ namespace VampireSpawn.Game.Screens
             if (why != null) L(root, why, "hint aim");
 
             var atk = new HashSet<Hex>(s.Overlay().Where(m => m.Mark == Mark.Atk).Select(m => m.Hex));
-            var aimed = sel != null && st.Hover != null && atk.Contains(st.Hover.Pos);
-            var struck = aimed ? b.Struck(st.Hover) : null;
-            var (blow, tags) = aimed ? b.DamageParts(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : default;
-            var cut = aimed ? tags.FirstOrDefault(t => GimmickTags.Contains(t.Key)) : default;
+            var bolt = s.Bolting && b.CanSilver(sel, st.Hover);
+            var aimed = bolt || sel != null && st.Hover != null && atk.Contains(st.Hover.Pos);
+            var struck = bolt ? st.Hover : aimed ? b.Struck(st.Hover) : null;
+            var (blow, tags) = bolt ? b.BoltParts(sel, st.Hover) : aimed ? b.DamageParts(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : default;
+            var cut = aimed ? tags.FirstOrDefault(t => NumberTags.Contains(t.Key)) : default;
             var also = aimed ? b.AlsoHit(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : null;
             foreach (var u in b.Units)
             {
@@ -857,8 +859,8 @@ namespace VampireSpawn.Game.Screens
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
         }
 
-        // docs/systems/boss-gimmicks.md: why the number over the boss is so small.
-        static readonly HashSet<string> GimmickTags = new HashSet<string> { "tag.reeling", "tag.front", "tag.veil", "tag.graves" };
+        // docs/systems/boss-gimmicks.md: why the number over the boss is so small; and that it is a silver bolt's (battle-hud.md 3-4 9).
+        static readonly HashSet<string> NumberTags = new HashSet<string> { "tag.reeling", "tag.front", "tag.veil", "tag.graves", "tag.bane" };
 
         static readonly Dictionary<string, (string icon, Color color)> LogIcon = new Dictionary<string, (string, Color)>
         {
@@ -940,7 +942,7 @@ namespace VampireSpawn.Game.Screens
             if (o.Type != null && art.Icon(o.Type) is string wi) Icon(title, wi, color, "icon unit-weapon");
             L(title, spawn ? Loc.T("hud.spawnOf", o.Origin) : Loc.Text(o.Name), "unit-name display");
             if (o.Role == Role.Escort) L(head, Loc.T("unit.card.escort"), "unit-tag");
-            var hp = StatRows(col, color, o.Hp + "/" + o.MaxHp, MovText(o), BattleScreen.Atk(o), o.Def, o.Rng, o.Side == Side.Ally && o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, o.Id.ToString());
+            var hp = StatRows(col, color, o.Hp + "/" + o.MaxHp, MovText(o), o.Atk.ToString(), o.Def, o.Rng, o.Side == Side.Ally && o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, o.Id.ToString());
             if (heal > 0) L(hp, "+" + heal, "stat-value stat-heal");
             var (warn, wc) = Warning(b, o);
             if (warn != null) L(col, warn, "warn", wc);
@@ -964,7 +966,7 @@ namespace VampireSpawn.Game.Screens
             BarStat(big, "hp", o.Hp + "/" + o.MaxHp, Loc.T("unit.card.hp"), o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, "hp" + o.Id);
             BarStat(big, "mov", MovText(o), Loc.T("unit.card.mov"), Ui.Bone, "mov" + o.Id);
             var small = E(row, "bar-stats small row");
-            BarStat(small, "atk", BattleScreen.Atk(o), Loc.T("unit.card.atk"), Ui.Muted);
+            BarStat(small, "atk", o.Atk.ToString(), Loc.T("unit.card.atk"), Ui.Muted);
             BarStat(small, "def", o.Def.ToString(), Loc.T("unit.card.def"), Ui.Muted);
             BarStat(small, "rng", o.Rng.ToString(), Loc.T("unit.card.rng"), Ui.Muted);
             // Skills that work by themselves: small rounds after the small numbers, their names in the tooltip.
@@ -1013,6 +1015,7 @@ namespace VampireSpawn.Game.Screens
         {
             [Kit.Icon.Mov] = "mov", [Kit.Icon.Atk] = "atk", [Kit.Icon.Wait] = "wait", [Kit.Icon.Dead] = "skull", [Kit.Icon.Heal] = "heal",
             [Kit.Icon.Target] = "trap", [Kit.Icon.Trap] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound",
+            [Kit.Icon.Bolt] = "bolt", [Kit.Icon.Bell] = "bell", [Kit.Icon.Chain] = "chain",
         };
 
         static (string, Color) Warning(Battle b, Unit o)
@@ -1060,7 +1063,7 @@ namespace VampireSpawn.Game.Screens
             AtPointer(p);
             var col = E(p, "unit-body col");
             var head = E(col, "unit-head row");
-            L(head, Loc.T("unit.card.reinforce", r.Pop), "unit-name display");
+            L(head, Loc.T(r.Silver > 0 ? "unit.card.reinforceSilver" : "unit.card.reinforce", r.Pop, r.Silver), "unit-name display");
             L(col, BattleScreen.WhenText(BattleScreen.When(b, r.Trigger), true), "warn", Ui.Steel);
         }
 
@@ -1122,14 +1125,16 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 3-4: the selected unit's actions as icons in one row inside the bar, left of the round button.
         void Actions(VisualElement root, BattleSession s, BattleActions a)
         {
+            var slots = BattleScreen.Slots(s, a);
+            if (slots.Count == 0) return;
             var row = E(root, "action-row");
-            foreach (var x in BattleScreen.Slots(s, a))
+            foreach (var x in slots)
             {
                 var slot = E(row, x.On ? "slot on" : "slot", true);
                 BarIcon(slot, BarIcons[x.Icon], x.Color);
                 Tip(slot, x.Label, 200);
                 L(slot, x.Key.ToString(), "slot-key");
-                if (x.Count != null) L(slot, x.Count, x.Ready ? "slot-count" : "slot-count empty");
+                if (x.Count != null) L(slot, x.Count, x.Count[0] == '0' ? "slot-count empty" : "slot-count");
                 Click(slot, x.Act, x.Ready);
             }
         }
@@ -1143,6 +1148,13 @@ namespace VampireSpawn.Game.Screens
 
         VisualElement EnemyBadge(VisualElement parent, Battle b, Unit u, HudState st)
         {
+            // battle-hud.md 3-7 15: held until the end of the enemy phase, so it neither moves nor strikes and Alt has nothing to tell.
+            if (st.Chained.Contains(u.Id))
+            {
+                var held = E(parent, "head-stance");
+                BarIcon(held, "chain", Ui.Candle);
+                return held;
+            }
             var tint = u.Stance switch
             {
                 Stance.Guard => Ui.Candle,
@@ -1245,7 +1257,7 @@ namespace VampireSpawn.Game.Screens
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
             if (showHp) Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
             // One row per enemy keeps Alt clear of the next unit's bar at the far zoom.
-            if (enemy && (!st.EnemyPlaying || st.Alt))
+            if (enemy && (!st.EnemyPlaying || st.Alt || st.Chained.Contains(u.Id)))
             {
                 EnemyBadge(rt, b, u, st).style.bottom = y + 4f;
                 y += 38f;
@@ -1260,8 +1272,7 @@ namespace VampireSpawn.Game.Screens
                 y += 34f;
             }
             if (st.Marks.Contains(u.Id)) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
-            if (st.Watched.Contains(u.Id)) { Gaze(rt, u.Id, st.WatchSure).style.bottom = y; y += 24f; }
-            if (u.Branded) Icon(rt, Kit.Icon.Branded, Ui.Candle, "icon head-target").style.bottom = y;
+            if (st.Watched.Contains(u.Id)) Gaze(rt, u.Id, st.WatchSure).style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, Pips = pips, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
         }
 
