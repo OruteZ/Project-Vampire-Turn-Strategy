@@ -744,7 +744,13 @@ namespace VampireSpawn.Game.Screens
             Icon(row, art.Icon(k), on ? Ui.Steel : Ui.Muted, "icon roster-icon");
             var col = E(row, "roster-info col");
             var top = E(col, "row");
-            L(top, Loc.Text(t.Name), "roster-name");
+            var name = L(top, Loc.Text(t.Name), "roster-name");
+            // An English name outgrows the row, and the engine's -unity-text-auto-size leaves this label as it was (docs/areas/ui.md).
+            name.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float room = name.contentRect.width, need = name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+                if (room > 0f && need > room) name.style.fontSize = Mathf.Floor(name.resolvedStyle.fontSize * room / need);
+            });
             Value(top, Kit.Icon.Pop, t.Pop.ToString(), can ? Ui.Candle : Ui.Blood, can ? Ui.Muted : Ui.Blood, Loc.T("battle.pop"));
             if (t.Silver > 0) Value(top, Kit.Icon.Silver, t.Silver.ToString(), can ? Ui.Candle : Ui.Blood, can ? Ui.Muted : Ui.Blood, Loc.T("battle.silver"));
             Stats(col, Battle.Preview(k, upgrades));

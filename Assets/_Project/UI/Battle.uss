@@ -143,7 +143,7 @@
 .roster-row { margin-top: 10px; min-height: 92px; padding: 8px 14px; -unity-slice-scale: 0.0714px; }
 .roster-icon { width: 60px; height: 60px; margin-right: 14px; flex-shrink: 0; }
 .roster-info { flex-grow: 1; flex-shrink: 1; }
-.roster-name { flex-grow: 1; flex-basis: 0; font-size: 36px; -unity-text-auto-size: best-fit 28px 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-font-style: bold; color: var(--bone); }
+.roster-name { flex-grow: 1; flex-basis: 0; font-size: 36px; white-space: nowrap; -unity-font-style: bold; color: var(--bone); }
 .roster-info .value { flex-shrink: 0; margin-left: 12px; }
 .roster-info .value-icon { width: 30px; height: 30px; }
 .roster-info .value-text { font-size: 34px; }
