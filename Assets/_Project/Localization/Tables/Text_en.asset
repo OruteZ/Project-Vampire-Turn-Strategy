@@ -237,8 +237,8 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 3991484035114
     m_Localized: The moon is full. {0} marks {1}. Next enemy turn it is drained wherever
-      it stands. Fell it yourself first and the drain fails, and the vampire rests
-      that turn.
+      it stands. Fell it yourself first and the drain fails, but the vampire still
+      attacks.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -259,12 +259,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 3991484035118
     m_Localized: The moon sets.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 3991484035122
-    m_Localized: The full moon rises, but the prey is already gone. The drain fails.
-      {0} rests this turn.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1096,7 +1090,7 @@ MonoBehaviour:
       the nearest unlit ally in place of its attack (no one while every ally is lit),
       and on the next enemy turn devours it wherever it stands (instant kill, restores
       {2} HP, any excess raises its max HP). If the prey is already dead, the drain
-      fails and it rests that turn. Either way, the moon sets.
+      fails but it moves and attacks as usual. Either way, the moon sets.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1700,7 +1694,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 1604117986078730
-    m_Localized: The night took {0}.
+    m_Localized: '{1} took {0}.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2486,7 +2480,8 @@ MonoBehaviour:
     m_Localized: At Moon <b>{0}</b> it marks the nearest unlit ally in place of its
       attack (if every ally is lit, it attacks instead), and next enemy phase drains
       it <b>wherever it stands</b>, restoring <b>{1}</b> HP; any excess raises its
-      max HP. If the prey dies first, it rests that phase.
+      max HP. If the prey dies first, the drain fails and it moves and attacks as
+      usual.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2609,8 +2604,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100534366220
     m_Localized: Press 3 for ally strike, then left-click an ally. An ally you fell
-      yourself rests without a body. If it was the prey, the drain fails and the
-      vampire rests that turn.
+      yourself rests without a body. If it was the prey, the drain fails, but the
+      vampire still attacks.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366221
@@ -3792,8 +3787,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057948
-    m_Localized: 'Press [2] and [RMB] the prey to fell it <b>yourself</b>: the drain
-      fails and the vampire rests.'
+    m_Localized: 'Press [3] and [LMB] the prey to fell it <b>yourself</b>: the drain
+      fails, but the vampire still <b>attacks</b>.'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057949
@@ -3801,7 +3796,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057950
-    m_Localized: Let the <b>prey</b> be bitten, or strike it with [2]?
+    m_Localized: Let the <b>prey</b> be bitten, or strike it with [3]?
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057951
@@ -3897,7 +3892,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057973
-    m_Localized: The <b>badge</b> counts allies yet to act. [3] makes one ally wait.
+    m_Localized: The <b>badge</b> counts allies yet to act. [4] makes one ally wait.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057974
@@ -4066,7 +4061,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252257
-    m_Localized: When slot [4] is lit, a body is within 2 hexes.
+    m_Localized: When slot [5] is lit, a body is within 2 hexes.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252258
@@ -4078,7 +4073,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252260
-    m_Localized: Press [5], then [RMB] an adjacent empty hex to heap an <b>earth
+    m_Localized: Press [6], then [LMB] an adjacent empty hex to heap an <b>earth
       mound</b>.
     m_Metadata:
       m_Items: []
@@ -4092,7 +4087,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252263
-    m_Localized: '[5], then [RMB] a hex: mound'
+    m_Localized: '[6], then [LMB] a hex: mound'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252264
@@ -4100,7 +4095,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252265
-    m_Localized: Press [4], then [RMB] an adjacent empty hex to lay a <b>trap</b>.
+    m_Localized: Press [5], then [LMB] an adjacent empty hex to lay a <b>trap</b>.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252266
@@ -4114,7 +4109,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252268
-    m_Localized: '[4], then [RMB] a hex: trap'
+    m_Localized: '[5], then [LMB] a hex: trap'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252269
@@ -4122,7 +4117,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252270
-    m_Localized: Press [4], then [RMB] a wounded ally to <b>treat</b> it.
+    m_Localized: Press [5], then [LMB] a wounded ally to <b>treat</b> it.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252271
@@ -4134,7 +4129,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252273
-    m_Localized: '[4], then [RMB] a wounded ally'
+    m_Localized: '[5], then [LMB] a wounded ally'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252274
@@ -4142,7 +4137,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252275
-    m_Localized: Press [4], then [RMB] an adjacent hex to set a <b>lamp</b>.
+    m_Localized: Press [5], then [LMB] an adjacent hex to set a <b>lamp</b>.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252276
@@ -4155,7 +4150,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252278
-    m_Localized: '[4], then [RMB] a hex: lamp'
+    m_Localized: '[5], then [LMB] a hex: lamp'
     m_Metadata:
       m_Items: []
   - m_Id: 14402228391309312
@@ -4469,6 +4464,30 @@ MonoBehaviour:
     m_Localized: the battering ram
     m_Metadata:
       m_Items: []
+  - m_Id: 17508369283477504
+    m_Localized: "Last Turn \xB7 Hold to Win"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974976
+    m_Localized: Hold {0} through this enemy turn to win.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974977
+    m_Localized: End the turn with {0} on a hold point?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974978
+    m_Localized: The prey will be bitten and rise there as a spawn. You lose.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974979
+    m_Localized: End the turn and leave {0} open?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974980
+    m_Localized: If an enemy stands on a hold point, you lose.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -4525,7 +4544,6 @@ MonoBehaviour:
         - id: 3991484035116
         - id: 3991484035117
         - id: 3991484035118
-        - id: 3991484035122
         - id: 3991484035123
         - id: 3991484035124
         - id: 3991484035125

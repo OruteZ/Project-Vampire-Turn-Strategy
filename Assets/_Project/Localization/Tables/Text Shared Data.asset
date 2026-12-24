@@ -207,10 +207,6 @@ MonoBehaviour:
     m_Key: log.moonSet
     m_Metadata:
       m_Items: []
-  - m_Id: 3991484035122
-    m_Key: log.drainFailed
-    m_Metadata:
-      m_Items: []
   - m_Id: 3991484035123
     m_Key: popup.drainFailed
     m_Metadata:
@@ -3873,6 +3869,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 16954825803362307
     m_Key: skill.burst.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369283477504
+    m_Key: banner.lastTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974976
+    m_Key: log.lastTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974977
+    m_Key: battle.holdPreyConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974978
+    m_Key: battle.holdPreyWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974979
+    m_Key: battle.holdLeftConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17508369358974980
+    m_Key: battle.holdLeftWarn
     m_Metadata:
       m_Items: []
   m_Metadata:
