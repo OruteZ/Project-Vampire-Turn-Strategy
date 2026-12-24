@@ -14,9 +14,12 @@ namespace VampireSpawn.Game
         public float Height => art.unitHeight * art.hexSize * (look != null && look.scale > 0f ? look.scale : 1f);
         public UnitSounds Sounds { get; set; }
 
-        static readonly int WalkParam = Animator.StringToHash("Walk"), RiseState = Animator.StringToHash("Rise"), RiseTime = Animator.StringToHash("RiseTime"), IdleState = Animator.StringToHash("Idle");
+        static readonly int WalkParam = Animator.StringToHash("Walk"), RiseState = Animator.StringToHash("Rise"), RiseTime = Animator.StringToHash("RiseTime"), IdleState = Animator.StringToHash("Idle"),
+            AttackState = Animator.StringToHash("Attack"), AttackSpeed = Animator.StringToHash("AttackSpeed");
         // The Any State → Death blend in Unit.controller; rising blends back to Idle as fast.
         const float Blend = 0.05f;
+        // docs/art/unit-visuals.md 2-2: how long the weapon sticks at the blow at 1x, the share of the wind-up spent blending into it, and the blend to rest out of a cut swing.
+        const float StickSeconds = 0.06f, SwingBlend = 0.25f, RestBlend = 0.3f;
 
         Animator animator;
         UnitMotion motion;
@@ -65,6 +68,7 @@ namespace VampireSpawn.Game
             animator.runtimeAnimatorController = !armed && look.rig == Rig.Sidekick && art.spawnAnimator != null ? Unarmed(art, look)
                 : look.animator != null ? look.animator : art.unitAnimator;
             animator.applyRootMotion = true;
+            if (animator.runtimeAnimatorController != null) LearnSwing();
             motion = animator.gameObject.AddComponent<UnitMotion>();
             motion.model = model;
         }
@@ -186,6 +190,73 @@ namespace VampireSpawn.Game
         public void Trigger(string name)
         {
             if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(name);
+        }
+
+        // docs/art/unit-visuals.md 2-2, 30 fps: when the blow lands in each attack clip, when its swing is cut because the clip goes on to raise the weapon for another blow (0: never), and the wind-up it is given (before pace). A clip not listed is a bow draw, loosed on its last frame.
+        static readonly (string clip, float lands, float cut, float windUp)[] Blows =
+        {
+            ("LightCombo01A", 12f / 30f, 0f, 0.2f),
+            ("HeavyCombo01A", 33f / 30f, 39f / 30f, 0.3f),
+            ("HeavyStab01", 30f / 30f, 0f, 0.3f),
+        };
+
+        AnimationClip swing;
+        float lands, cut;
+        Coroutine attacking;
+
+        public float WindUp { get; private set; }
+        // Where in the Attack state (0..1) the blow lands.
+        public float BlowAt => swing != null ? lands / swing.length : 0f;
+
+        void LearnSwing()
+        {
+            swing = System.Array.Find(animator.runtimeAnimatorController.animationClips, IsSwing);
+            if (swing == null) return;
+            var blow = System.Array.Find(Blows, b => swing.name.Contains(b.clip));
+            (lands, cut, WindUp) = blow.clip != null ? (blow.lands, blow.cut, blow.windUp) : (swing.length, 0f, 0.3f);
+        }
+
+        static bool IsSwing(AnimationClip c) => c != null && !c.name.Contains("ReturnToIdle") && (c.name.Contains("Attack_") || c.name.Contains("ToDrawn"));
+
+        // The clip runs at whatever speed lands the blow windUp seconds from now, then recovers at the playback speed.
+        public void Attack(float windUp, float speed)
+        {
+            if (swing == null) return;
+            if (attacking != null) StopCoroutine(attacking);
+            attacking = StartCoroutine(Attacking(windUp, speed));
+        }
+
+        IEnumerator Attacking(float windUp, float speed)
+        {
+            animator.SetFloat(AttackSpeed, windUp > 0f ? lands / windUp : 1f);
+            // Not a trigger: one set while still in Attack would wait and swing late.
+            animator.CrossFadeInFixedTime(AttackState, windUp * SwingBlend, 0, 0f);
+            if (windUp > 0f) yield return new WaitForSeconds(windUp);
+            // A bow looses here instead of sticking.
+            if (windUp > 0f && BlowAt < 1f)
+            {
+                // Whole frames run past the blow, most at high playback speeds.
+                animator.Play(AttackState, 0, BlowAt);
+                animator.SetFloat(AttackSpeed, 0f);
+                yield return new WaitForSeconds(StickSeconds / speed);
+            }
+            var pace = Mathf.Max(1f, speed);
+            animator.SetFloat(AttackSpeed, pace);
+            if (cut > 0f)
+            {
+                yield return new WaitForSeconds((windUp > 0f ? cut - lands : cut) / pace);
+                // A hit, a fall or a walk may have ended the swing already.
+                if (!animator.IsInTransition(0) && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == AttackState) animator.CrossFadeInFixedTime(IdleState, RestBlend / pace);
+            }
+            attacking = null;
+        }
+
+        // Moves the unit but leaves its body where it stands; the step in the next swing brings it along.
+        public void StepTo(Vector3 spot)
+        {
+            var body = model != null ? model.position : spot;
+            transform.position = spot;
+            if (model != null) model.position = body;
         }
 
         public void Face(Vector3 worldTarget)

@@ -17,14 +17,14 @@
 
 | 이벤트 | 이펙트 |
 |---|---|
-| `Popup Drain` 다음 같은 표적의 `Hit` | `BattleView.Bite`: `Blink`(= `Vanish` 박쥐 흩어짐 + 뷰 끄기, 동시에 `Appear` 표적 옆에 박쥐 모여듦 → 뷰 켜기 + 연기, 0.25 × Pace) → 공격 동작 → 0.15 × Pace 뒤 표적 맞음·피 튐·`GroundFx.Drain`(0.5 × Pace). 표적 `Died` 에서 0.4 × Pace 쓰러짐을 보인 뒤 `BlinkHome`(같은 `Blink` 로 제자리) |
+| `Popup Drain` 다음 같은 표적의 `Hit` | `BattleView.Bite`: `Blink`(= `Vanish` 박쥐 흩어짐 + 뷰 끄기, 동시에 `Appear` 표적 옆에 박쥐 모여듦 → 뷰 켜기 + 연기, 0.25 × Pace) → `Swing`(공격 동작, 뱀파이어의 전조 `UnitView.WindUp` × Pace) → 닿는 순간 표적 맞음·피 튐·`GroundFx.Drain`(0.5 × Pace). 표적 `Died` 에서 0.4 × Pace 쓰러짐을 보인 뒤 `BlinkHome`(같은 `Blink` 로 제자리) |
 | `Popup Feed` / `Heal` / `DrainFailed` | `GroundFx.Feed` / `BattleFx.Heal` / `BattleFx.Repel` (0.5 × Pace) |
-| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
+| `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 비산 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(`Bane > 0` 이고 표적 `IsUndead`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루). 자리는 `Body(표적)` 에서 때린 쪽으로 `FrontOfBody` 만큼 나온 곳 |
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |
 | `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |
 | `MoonChanged` | 바로 앞 `Popup Bury` 의 장의사에 `BattleFx.Rite` |
-| `PreyMarked` | 찍기 동작 → `BattleFx.MarkPrey`(0.5 × Pace) → `BattleFx.Sear` 불티 + `Brand(true)`. 배속 0(불러오기 따라잡기)이면 `Brand(false)` 만. 물기(`Bite`)에서 0.15초, `Died` 에서 0.3초에 `Unbrand`. 불러온 판은 `BattleView.Begin` 이 `EatTarget` 에 바로 `Brand(false)` |
+| `PreyMarked` | 찍기 동작(`Swing`) → `BattleFx.MarkPrey`(0.5 × Pace) → `BattleFx.Sear` 불티 + `Brand(true)`. 배속 0(불러오기 따라잡기)이면 `Brand(false)` 만. 물기(`Bite`)에서 0.15초, `Died` 에서 0.3초에 `Unbrand`. 불러온 판은 `BattleView.Begin` 이 `EatTarget` 에 바로 `Brand(false)` |
 
 - 죽은 유닛도 공격자·표적의 편·칸·종류를 알아야 해서 `BattleView.models` 에 뷰를 만들 때의 `Unit` 을 둔다(죽어도 지우지 않음).
 - 공격자 없는 `Hit` 판정: `striker` = 마지막으로 친 유닛, 걷기가 나오면 0. `striker` 가 비산(`Ability.Splash`)이면 비산, 아니면 함정.
@@ -35,7 +35,7 @@
 - 디버그 창(도구 모음 > 디버그 창) "VFX" > 이펙트 고르고, 플레이 중 전투에서 "VFX 보기". 표적은 뱀파이어와 가장 가까운 아군.
 - 에이전트 스크린샷: 이펙트가 0.2~1.4초라 eval 한 번(약 1.7초)이면 끝난다. 게임이 `Time.timeScale` 을 1 로 되돌리므로 느리게 할 수 없다. 이펙트를 띄우는 eval 안에서 `WaitForSeconds(t)` 뒤 `EditorApplication.isPaused = true` 하는 코루틴을 걸고, 멈춘 뒤 `vu.sh shot`, 다시 `isPaused = false`.
 - 이벤트 재생 경로는 리플렉션으로 `BattleView.Play(BattleEvent, true)` 를 코루틴으로 부른다.
-- 흡혈 순간이동은 모두 `Play` 안에서 기다린다(`IsBusy` 에 따로 더하지 않음). 뱀파이어가 표적 옆에 있는 동안(`biter`) 표적의 체력·쓰러짐 말고 다른 이벤트가 오면 그 전에 `BlinkHome`. 카메라: `BattleCamera.BiteShot`(Cinemachine 흡혈 샷 켜기, 섞는 시간 = 순간이동) → `Bite`(흔들기·멈춤) → `EndBiteShot`.
+- 흡혈 순간이동은 모두 `Play` 안에서 기다린다(`IsBusy` 에 따로 더하지 않음). 뱀파이어가 표적 옆에 있는 동안(`biter`) 표적의 체력·쓰러짐 말고 다른 이벤트가 오면 그 전에 `BlinkHome`. 카메라: `BattleCamera.BiteShot`(Cinemachine 흡혈 샷 켜기, 섞는 시간 = 순간이동) → `Blow`(흔들기·멈춤) → `EndBiteShot`.
 
 ## 함정
 

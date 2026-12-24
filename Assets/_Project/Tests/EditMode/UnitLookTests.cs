@@ -86,7 +86,7 @@ namespace VampireSpawn.Tests
             {
                 var animator = view.GetComponentInChildren<Animator>();
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                animator.Play("Attack", 0, 0.25f);
+                animator.Play("Recover", 0, 0.25f);
                 animator.Update(0f);
                 var g = look.weapons.First(x => x.prefab != null);
                 var w = view.GetComponentsInChildren<Transform>(true).First(t => t.name == g.prefab.name + "(Clone)");
@@ -103,6 +103,40 @@ namespace VampireSpawn.Tests
                 Assert.Less(Vector3.Dot(bulk, arm), -0.5f, name + " " + g.prefab.name + " faces backwards at the shot");
             }
             finally { Object.DestroyImmediate(view.gameObject); }
+        }
+
+        // docs/art/unit-visuals.md 2-2: until #210 every attack played only the clip's way back to idle, so nobody ever struck.
+        [TestCaseSource(nameof(Looks))]
+        public void AttackWindsUpAndReachesOutAtTheBlow(string name)
+        {
+            var look = Look(name);
+            var view = UnitView.Create(Art, look, null, 0, new Vector3(0f, -500f, 0f), 0f, true);
+            try
+            {
+                Assert.Greater(view.WindUp, 0f, name + " has an attack clip with a wind-up");
+                Assert.That(view.BlowAt, Is.GreaterThan(0.2f).And.LessThanOrEqualTo(1f), name + " blow falls inside its clip, after the wind-up");
+                var animator = view.GetComponentInChildren<Animator>();
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                Assert.IsTrue(animator.HasState(0, Animator.StringToHash("Recover")), name + " goes back to idle through Recover");
+                if (Shoots(look)) return;
+                var blow = Reach(view, animator, look, view.BlowAt);
+                Assert.Greater(blow, Reach(view, animator, look, view.BlowAt * 0.6f) + 0.2f, name + " reaches further ahead at the blow than while winding up");
+                // The Sidekick stab clip turns the weapon bone over, which had the pitchfork strike with its butt.
+                Assert.Greater(blow, 0.5f, name + " strikes with the head of its weapon");
+            }
+            finally { Object.DestroyImmediate(view.gameObject); }
+        }
+
+        // How far ahead of the unit its weapon's far end is, or its right hand when unarmed.
+        static float Reach(UnitView view, Animator animator, UnitLook look, float at)
+        {
+            animator.Play("Attack", 0, Mathf.Min(at, 0.99f));
+            animator.Update(0f);
+            var bones = view.GetComponentsInChildren<Transform>(true);
+            var g = look.weapons?.FirstOrDefault(x => x.prefab != null) ?? default;
+            if (g.prefab == null) return bones.First(t => t.name == UnitLook.Bone(look.rig, Hand.Right)).position.z;
+            var w = bones.First(t => t.name == g.prefab.name + "(Clone)");
+            return w.TransformPoint(Vector3.up * MeshBounds(w).max.y).z;
         }
 
         static Bounds MeshBounds(Transform w)

@@ -14,6 +14,18 @@ namespace VampireSpawn.Tests
         static IEnumerable<int> StageIndexes() => Enumerable.Range(0, GameData.Stages.Length);
 
         [Test]
+        public void TheVampireBitesFromTheOpenHexNearestItsOwn()
+        {
+            Hex prey = new Hex(2, 2), home = new Hex(2, 0), ahead = new Hex(2, 1), next = new Hex(3, 1), back = new Hex(2, 3);
+            var board = new Board(new[] { ".....", ".....", ".....", "....." });
+            Assert.AreEqual(ahead, board.Beside(prey, home, h => false));
+            Assert.AreEqual(next, board.Beside(prey, home, h => h == ahead), "an ally stands on the way");
+            Assert.AreEqual(next, new Board(new[] { ".....", "..=..", ".....", "....." }).Beside(prey, home, h => false), "a fence stands on the way");
+            Assert.AreEqual(back, board.Beside(prey, home, h => h != back), "only the far side is open");
+            Assert.IsNull(board.Beside(prey, home, h => true));
+        }
+
+        [Test]
         public void CemeteryFenceCanBePickedButTheSceneryBeyondItCannot()
         {
             var go = new GameObject("CemeteryPickTest");
