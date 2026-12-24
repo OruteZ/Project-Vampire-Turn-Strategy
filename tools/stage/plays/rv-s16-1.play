@@ -1,40 +1,27 @@
-s16|headsman@4,24 shield@5,24 crossbow@6,24 doctor@5,25 pspear@3,24 pspear@7,24|sword_atk,sword_def,sword_cleave,shield_hp,shield_def,crossbow_atk,crossbow_rng,doctor_heal,doctor_def,pspear_hp,pspear_formation,knight_hp,knight_def
-go
-m 10 3,22; m 12 5,23; m 15 7,22; end
-m 11 5,22; m 12 6,22; m 13 5,23; m 14 4,23; m 15 8,22
+s16|shield@5,24 sword@6,24 inquisitor@4,24 pspear@3,24 pspear@7,24 pspear@5,25|sword_atk,sword_def,sword_cleave,shield_hp,shield_def,pspear_pike,pspear_formation,crossbow_atk,crossbow_rng,crossbow_reload,doctor_heal,doctor_def,bell_hp,bell_far
+go; m 10 5,22; m 11 6,22; m 12 4,22; m 13 3,22; m 14 7,22; m 15 5,23; end
+m 10 5,20; m 11 6,20; m 12 4,20; m 13 3,20; m 14 7,20; m 15 5,21; end
+m 10 5,18; m 11 6,19; m 13 3,19; m 14 7,19; m 15 5,20; end
+a 10 1; m 13 4,18; a 13 1; m 11 6,17; a 11 1; m 14 6,18; a 14 1; m 12 4,17; a 12 1
+m 15 6,19; end
+m 12 7,15; a 12 2; m 10 5,16; m 13 4,17; m 15 5,18; end
+m 12 4,16; m 13 4,15; m 11 4,17; m 14 6,17; m 15 5,17; end
+m 12 7,15; a 12 3; m 13 6,15; a 13 3; m 11 5,15; a 11 3; a 14 3
+m 10 6,16; m 15 5,16; end
+m 12 8,13; m 13 8,15; m 11 7,15; m 15 6,15; end
+m 12 7,12; m 12 6,12; m 12 5,11; a 12 4; m 13 8,13; m 11 8,14; m 15 7,15; end
+p crossbow 4,12; go
+m 17 2,12; a 17 4; m 11 9,15; a 11 6; m 13 6,12; m 15 8,14; m 14 5,15
+m 12 3,11; end
+a 10 16; m 14 5,16; a 14 16; m 12 2,10; m 17 2,11; m 15 8,12; m 11 8,15; m 13 5,12
 end
-m 10 3,20; m 12 5,21; m 13 4,22; m 15 8,20
-m 11 5,20; m 14 4,21
+m 10 6,15; m 14 7,15
+x 11 14; m 10 7,15; m 15 6,11; m 12 5,11; x 12 15; m 17 3,12; x 17 13
 end
-m 11 4,19; m 10 5,19; m 12 5,20; m 13 4,20; m 15 8,18; m 14 6,20
-end
-m 11 4,18; m 14 6,19
-end
-m 10 5,17; m 12 4,19; a 12 1; a 10 1; h 13 11; m 14 6,18
-m 11 5,16; m 15 8,17
-end
-m 11 6,16; m 10 5,16; m 12 5,17; m 13 5,18; m 15 8,18; m 14 6,17
-end
-a 12 3; m 10 6,15; a 10 3; h 13 11; m 11 7,15; a 11 2; m 15 10,18
-m 14 6,19
-end
-a 11 2; m 12 6,16; m 13 6,17
-m 10 8,15
-end
-a 14 16; m 10 8,13; m 11 8,14; m 12 7,15; m 13 6,16; h 13 14
-end
-a 14 16; m 15 10,16; a 15 6; m 10 6,12; m 11 7,12; m 12 8,14; m 13 8,15; h 13 14
-end
-p pspear 4,12; p pspear 5,12; p pspear 6,11; p pspear 5,13; go
-m 20 6,9; m 18 3,10; a 18 4; m 21 5,11; a 21 4; m 10 4,12; a 10 4; m 11 7,11; m 12 8,12; m 13 8,13; h 13 10; m 15 8,15; m 14 6,17
-m 19 6,11
-end
-m 20 5,7; a 20 5; m 18 5,9; m 11 6,10; m 19 7,10; m 10 6,11; h 13 11; m 15 8,14; m 14 7,15
-end
-s 11 10; m 12 8,10; a 12 8; a 10 8; a 11 24; h 13 11; m 15 8,12; m 21 5,12; m 14 8,14
-end
-m 21 5,11; u 21 5,10; s 11 10; a 10 24; m 12 7,11; m 15 6,12; h 13 10
-end
-a 12 7; a 10 7; a 11 7; a 21 7; m 15 4,11; a 15 7; h 13 11
-end
-a 12 7; a 10 7; a 11 7; a 21 7
+m 11 8,13; m 10 8,14; m 17 4,11; end
+m 12 5,9; m 11 6,12; m 10 8,12; m 17 4,10; end
+m 12 5,8; m 11 6,10; m 10 7,10; end
+m 12 4,9; m 11 5,9; m 10 6,9; end
+v 17 7; a 12 7; a 11 7; a 10 7; end
+a 12 7; a 11 7; a 17 7; a 10 7; end
+a 12 7
