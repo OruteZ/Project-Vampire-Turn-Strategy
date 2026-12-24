@@ -251,6 +251,14 @@ namespace VampireSpawn.Game
             attacking = null;
         }
 
+        // Moves the unit but leaves its body where it stands; the step in the next swing brings it along.
+        public void StepTo(Vector3 spot)
+        {
+            var body = model != null ? model.position : spot;
+            transform.position = spot;
+            if (model != null) model.position = body;
+        }
+
         public void Face(Vector3 worldTarget)
         {
             if (model == null) return;

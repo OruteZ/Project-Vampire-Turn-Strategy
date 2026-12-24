@@ -19,8 +19,8 @@ namespace VampireSpawn.Game
         const float FallSeconds = 1.2f;
         // docs/art/vfx.md 4, before pace: blink 0.5 s, bite 1 s, fall shown 0.8 s at 1x.
         const float BlinkSeconds = 0.25f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
-        // vfx.md 4-1: the vampire lands this many hex radii from its prey, on the side it came from.
-        const float BiteReach = 1f;
+        // vfx.md 4-1: the vampire strikes this many hex radii from its prey, on the side it came from. It appears one step further back, the step its swing takes.
+        const float BiteReach = 1f, BiteStep = 0.6f;
         // docs/art/vfx.md 3: how far toward the attacker a hit bursts, in hex sizes. In the body's middle the victim doubles over and hides it.
         const float FrontOfBody = 0.35f;
         // Model of every view, kept after death: a hit's effect needs the sides, range and kind of both units (docs/art/vfx.md 3).
@@ -388,15 +388,17 @@ namespace VampireSpawn.Game
                 bitten = prey.Id;
                 var side = biterHome - at;
                 side.y = 0f;
-                var spot = board.OnGround(at + (side.sqrMagnitude > 0.0001f ? side.normalized : Vector3.back) * (Art.hexSize * BiteReach));
+                var away = (side.sqrMagnitude > 0.0001f ? side.normalized : Vector3.back) * Art.hexSize;
+                var spot = board.OnGround(at + away * BiteReach);
                 if (director != null) director.BiteShot(spot, at, prey.Height * 0.6f, Wait(BlinkSeconds));
-                yield return Blink(vampire, spot, at);
+                yield return Blink(vampire, spot + away * BiteStep, at);
+                vampire.StepTo(spot);
                 yield return Swing(vampire, at, prey);
             }
             else HitSounds(null, prey);
             prey.Trigger("Hit");
             Sound.Play(s => s.drain);
-            BattleFx.Wound(Body(prey), false);
+            BattleFx.Wound(Front(prey, vampire), false);
             GroundFx.Drain(at, Wait(BiteSeconds));
             prey.Unbrand(0.15f);
             if (director != null) director.Blow(true);
@@ -437,6 +439,9 @@ namespace VampireSpawn.Game
             BattleFx.Shift(Body(who));
         }
 
+        Vector3 Front(UnitView target, UnitView from) =>
+            Body(target) + Vector3.ProjectOnPlane(from.transform.position - target.transform.position, Vector3.up).normalized * (Art.hexSize * FrontOfBody);
+
         // docs/art/vfx.md 3 #4·#5·#7·#8·#9·#12·#19.
         void HitFx(BattleEvent e, UnitView target)
         {
@@ -449,7 +454,7 @@ namespace VampireSpawn.Game
                 return;
             }
             striker = e.OtherId;
-            if (units.TryGetValue(e.OtherId, out var from)) body += Vector3.ProjectOnPlane(from.transform.position - target.transform.position, Vector3.up).normalized * (Art.hexSize * FrontOfBody);
+            if (units.TryGetValue(e.OtherId, out var from)) body = Front(target, from);
             if (def == null) { BattleFx.MeleeHit(body); return; }
             if (att.Side == def.Side) { BattleFx.Execute(body); return; }
             if (Hex.Distance(att.Pos, def.Pos) > 1) BattleFx.RangedHit(body);
