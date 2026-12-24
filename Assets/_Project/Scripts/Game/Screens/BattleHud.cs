@@ -745,7 +745,7 @@ namespace VampireSpawn.Game.Screens
             var col = E(row, "roster-info col");
             var top = E(col, "row");
             var name = L(top, Loc.Text(t.Name), "roster-name");
-            // An English name outgrows the row, and the engine's -unity-text-auto-size leaves this label as it was (docs/areas/ui.md).
+            // An English name outgrows the row, and -unity-text-auto-size needs the Advanced Text Generator (docs/areas/ui.md).
             name.RegisterCallback<GeometryChangedEvent>(_ =>
             {
                 float room = name.contentRect.width, need = name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
