@@ -1373,13 +1373,12 @@
         {"Kind": "ghoul", "Col": 7, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "lair"}
       ],
       "Sample": [
-        {"Kind": "shield", "Col": 4, "Row": 24},
-        {"Kind": "sword", "Col": 3, "Row": 24},
-        {"Kind": "pspear", "Col": 2, "Row": 24},
-        {"Kind": "crossbow", "Col": 8, "Row": 24},
-        {"Kind": "doctor", "Col": 5, "Row": 24},
-        {"Kind": "parcher", "Col": 6, "Row": 24},
-        {"Kind": "pspear", "Col": 7, "Row": 24}
+        {"Kind": "sword", "Col": 4, "Row": 24},
+        {"Kind": "inquisitor", "Col": 5, "Row": 24},
+        {"Kind": "pspear", "Col": 6, "Row": 24},
+        {"Kind": "archer", "Col": 4, "Row": 25},
+        {"Kind": "doctor", "Col": 5, "Row": 25},
+        {"Kind": "archer", "Col": 6, "Row": 25}
       ],
       "Spots": [],
       "Hold": 0,

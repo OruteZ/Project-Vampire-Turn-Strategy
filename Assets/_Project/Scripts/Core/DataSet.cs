@@ -171,6 +171,7 @@ namespace VampireSpawn.Core
                 if (!taken.Add((a.Col, a.Row))) p.Add($"{at}: {a.Col},{a.Row} 에 유닛이 겹친다");
                 if (!roster.Contains(a.Kind)) p.Add($"{at}: 예시 편성의 {a.Kind} 은(는) 이 장에서 쓸 수 없는 병종");
             }
+            foreach (var t in Types.Where(t => t.Pop > 0 && t.UnlockAt == Number(s) && s.Sample.All(a => a.Kind != t.Key))) p.Add($"{at}: 이 장에서 열리는 {t.Key} 이(가) 예시 편성에 없다");
             // Board throws on an unknown tile; that tile is already reported above.
             if (s.Map.All(row => row.Length == cols && row.All(ch => Tiles.IndexOf(ch) >= 0))) ValidateLayout(s, p, Tile);
             if (roster.Length == 0) p.Add(at + ": 쓸 수 있는 병종이 없다");
