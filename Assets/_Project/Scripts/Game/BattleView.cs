@@ -19,7 +19,7 @@ namespace VampireSpawn.Game
         const float FallSeconds = 1.2f;
         // docs/art/vfx.md 4, before pace: blink 0.5 s, bite 1 s, fall shown 0.8 s at 1x.
         const float BlinkSeconds = 0.25f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
-        // vfx.md 4-1: the vampire strikes this many hex radii from its prey, on the side it came from. It appears one step further back, the step its swing takes.
+        // vfx.md 4-1: the vampire strikes this many hex radii from its prey. It appears one step further back, the step its swing takes.
         const float BiteReach = 1f, BiteStep = 0.6f;
         // docs/art/vfx.md 3: how far toward the attacker a hit bursts, in hex sizes. In the body's middle the victim doubles over and hides it.
         const float FrontOfBody = 0.35f;
@@ -386,7 +386,9 @@ namespace VampireSpawn.Game
                 biter = vampire;
                 biterHome = vampire.transform.position;
                 bitten = prey.Id;
-                var side = biterHome - at;
+                Hex Under(Vector3 p) => Battle.Board.Cells.OrderBy(h => (board.HexToWorld(h) - p).sqrMagnitude).First();
+                var taken = new HashSet<Hex>(units.Values.Where(u => u != vampire).Select(u => Under(u.transform.position)));
+                var side = (Battle.Board.Beside(Under(at), Under(biterHome), taken.Contains) is Hex open ? Ground(open) : biterHome) - at;
                 side.y = 0f;
                 var away = (side.sqrMagnitude > 0.0001f ? side.normalized : Vector3.back) * Art.hexSize;
                 var spot = board.OnGround(at + away * BiteReach);
