@@ -143,8 +143,8 @@
 .roster-row { margin-top: 10px; min-height: 92px; padding: 8px 14px; -unity-slice-scale: 0.0714px; }
 .roster-icon { width: 60px; height: 60px; margin-right: 14px; flex-shrink: 0; }
 .roster-info { flex-grow: 1; flex-shrink: 1; }
-.roster-name { flex-grow: 1; font-size: 36px; -unity-font-style: bold; color: var(--bone); }
-.roster-info .value { margin-left: 12px; }
+.roster-name { flex-grow: 1; flex-basis: 0; font-size: 36px; -unity-text-auto-size: best-fit 28px 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-font-style: bold; color: var(--bone); }
+.roster-info .value { flex-shrink: 0; margin-left: 12px; }
 .roster-info .value-icon { width: 30px; height: 30px; }
 .roster-info .value-text { font-size: 34px; }
 .roster .unit-stats .value-icon { width: 28px; height: 28px; }
@@ -316,7 +316,7 @@
 .divider { position: absolute; top: 0; width: 1px; height: 12px; margin-left: -0.5px; background-color: rgba(18, 19, 26, 0.55); }
 .shields { position: absolute; left: -20px; top: -11px; width: 112px; height: 16px; flex-direction: row; justify-content: center; }
 .shield { width: 16px; height: 16px; margin: 0 -1.5px; }
-.damage { position: absolute; left: 86px; top: -8px; min-height: 30px; padding: 0 5px; align-items: flex-start; justify-content: center; background-color: rgba(18, 19, 26, 0.92); border-width: 2px; border-color: var(--steel-dim); border-radius: 6px; }
+.damage { position: absolute; left: 86px; top: -8px; min-height: 30px; padding: 0 5px; align-items: flex-start; justify-content: center; background-color: rgb(18, 19, 26); border-width: 2px; border-color: var(--steel-dim); border-radius: 6px; }
 .damage > Label { font-size: 26px; -unity-font-style: bold; white-space: nowrap; padding: 0; margin: 0; }
 .damage > .icon { width: 24px; height: 24px; }
 .damage > .damage-why { font-size: 22px; }
