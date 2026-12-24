@@ -257,19 +257,14 @@ namespace VampireSpawn.Game
         {
             drainOn = drainNext;
             drainNext = false;
-            // A drain shakes when its blow lands (Bite), not when the vampire blinks away (battle-camera.md 5).
-            var big = !drainOn && e.Value >= BigDamage;
-            if (big) StartShake();
             if (IsFinalBlow(e.UnitId))
             {
                 finished = true;
                 followId = null;
                 focus = Where(e.UnitId);
                 shot = drainOn ? new Shot(Final.Pan, Final.Zoom, 0f, Drain.Vignette, Final.Orbit, Final.Low) : Final;
-                if (!drainOn) slowUntil = Now + SlowSeconds / Speed;
                 return;
             }
-            if (big) Stop(BigStop);
             if (!IsEnemy(e.OtherId)) return;
             riseOn = false;
             followId = null;
@@ -329,12 +324,13 @@ namespace VampireSpawn.Game
 
         void Blend(float seconds) => brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, seconds);
 
-        public void Bite()
+        // The hit event only starts the wind-up; shake, stop and slow motion wait for the blow (battle-camera.md 6, 9).
+        public void Blow(bool big)
         {
             if (Battle == null || cam == null || Speed <= 0f) return;
-            StartShake();
+            if (big) StartShake();
             if (finished) slowUntil = Now + SlowSeconds / Speed;
-            else Stop(BigStop);
+            else if (big) Stop(BigStop);
         }
 
         // The battle state is already final while playback runs, so a target missing from it dies within this command.

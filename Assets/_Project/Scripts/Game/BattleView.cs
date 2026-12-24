@@ -13,12 +13,12 @@ namespace VampireSpawn.Game
         [Tooltip("Playback speed multiplier; 1 uses the prototype's delays.")]
         public float speed = 1f;
 
-        // Delays copied from the prototype's wait() calls (ms): one walk step 120, strike 380, rise batch 600, coffin opens 700, phase banner 500.
-        const float StepSeconds = 0.12f, StrikeSeconds = 0.38f, RiseSeconds = 0.6f, WakeSeconds = 0.7f, BannerSeconds = 0.5f;
+        // Delays copied from the prototype's wait() calls (ms): one walk step 120, rise batch 600, coffin opens 700, phase banner 500. AfterBlow: docs/art/unit-visuals.md 2-2.
+        const float StepSeconds = 0.12f, AfterBlowSeconds = 0.2f, RiseSeconds = 0.6f, WakeSeconds = 0.7f, BannerSeconds = 0.5f;
         // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s); a slow clip plays out in full.
         const float FallSeconds = 1.2f;
-        // docs/art/vfx.md 4, before pace: blink 0.5 s, swing lands 0.3 s, bite 1 s, fall shown 0.8 s at 1x.
-        const float BlinkSeconds = 0.25f, SwingSeconds = 0.15f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
+        // docs/art/vfx.md 4, before pace: blink 0.5 s, bite 1 s, fall shown 0.8 s at 1x.
+        const float BlinkSeconds = 0.25f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
         // vfx.md 4-1: the vampire lands this many hex radii from its prey, on the side it came from.
         const float BiteReach = 1f;
         // Model of every view, kept after death: a hit's effect needs the sides, range and kind of both units (docs/art/vfx.md 3).
@@ -173,7 +173,7 @@ namespace VampireSpawn.Game
         {
             if (struck == null) yield break;
             struck = null;
-            yield return Delay(StrikeSeconds);
+            yield return Delay(AfterBlowSeconds);
         }
 
         IEnumerator PlayTogether(IReadOnlyList<BattleEvent> list, int start, int count)
@@ -236,14 +236,10 @@ namespace VampireSpawn.Game
                         break;
                     }
                     drained = null;
-                    if (attacker != null && target != null && attacker != target)
-                    {
-                        attacker.Face(target.transform.position);
-                        attacker.Trigger("Attack");
-                        Sound.Play(attacker.Sounds, s => s.attack, l => l.attackMs);
-                    }
-                    if (target != null) { if (!target.Feigning) target.Trigger("Hit"); Sound.Play(target.Sounds, s => s.impact, l => l.impactMs); Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs); }
-                    if (target != null) HitFx(e, target);
+                    if (attacker != null && target != null && attacker != target) yield return Swing(attacker, target.transform.position, target);
+                    else if (target != null) HitSounds(null, target);
+                    if (target != null) { if (!target.Feigning) target.Trigger("Hit"); HitFx(e, target); }
+                    if (director != null) director.Blow(e.Value >= BattleCamera.BigDamage);
                     struck = e.UnitId;
                     break;
                 case BattleEventKind.HpChanged:
@@ -300,15 +296,10 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.PropUsed:
                     var fence = e.Value == (int)Core.Terrain.Fence;
-                    if (fence && speed > 0f && units.TryGetValue(e.UnitId, out var breaker))
-                    {
-                        breaker.Face(Ground(e.At));
-                        breaker.Trigger("Attack");
-                        yield return Delay(SwingSeconds);
-                    }
+                    if (fence && speed > 0f && units.TryGetValue(e.UnitId, out var breaker)) yield return Swing(breaker, Ground(e.At));
                     if (board != null) board.UseProp(e.At);
                     if (e.Value != (int)Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
-                    if (fence) yield return Delay(StrikeSeconds - SwingSeconds);
+                    if (fence) yield return Delay(AfterBlowSeconds);
                     break;
                 case BattleEventKind.Rolled:
                     if (board != null) yield return board.Roll(e.At, e.Path);
@@ -344,9 +335,7 @@ namespace VampireSpawn.Game
                     if (speed > 0f && units.TryGetValue(e.OtherId, out var caster))
                     {
                         if (director != null) yield return Delay(director.LeadFor(e));
-                        caster.Face(prey.transform.position);
-                        caster.Trigger("Attack");
-                        yield return Delay(SwingSeconds);
+                        yield return Swing(caster, prey.transform.position);
                         BattleFx.MarkPrey(prey.transform.position, Body(prey), Wait(FeedSeconds));
                         yield return Delay(FeedSeconds);
                         BattleFx.Sear(prey.transform.position);
@@ -367,6 +356,25 @@ namespace VampireSpawn.Game
             if (director != null) yield return Delay(director.HoldFor(e));
         }
 
+        // docs/art/unit-visuals.md 2-2: winds up and returns as the blow lands. The hit's layers start early by the burst's own delay, so the burst is heard on the blow (docs/audio/sounds.md 1).
+        IEnumerator Swing(UnitView who, Vector3 at, UnitView victim = null)
+        {
+            who.Face(at);
+            var windUp = Wait(who.WindUp);
+            who.Attack(windUp, speed);
+            var lead = victim != null ? Mathf.Min(windUp, Sound.BurstDelay) : 0f;
+            if (windUp > lead) yield return new WaitForSeconds(windUp - lead);
+            if (victim != null) HitSounds(who, victim);
+            if (lead > 0f) yield return new WaitForSeconds(lead);
+        }
+
+        static void HitSounds(UnitView attacker, UnitView target)
+        {
+            if (attacker != null) Sound.Play(attacker.Sounds, s => s.attack, l => l.attackMs);
+            Sound.Play(target.Sounds, s => s.impact, l => l.impactMs);
+            Sound.Play(target.Sounds, s => s.hurt, l => l.hurtMs);
+        }
+
         // docs/art/vfx.md 4: the vampire blinks beside its prey with its bats and strikes; it blinks home once the prey has fallen.
         IEnumerator Bite(UnitView vampire, UnitView prey)
         {
@@ -381,18 +389,15 @@ namespace VampireSpawn.Game
                 var spot = board.OnGround(at + (side.sqrMagnitude > 0.0001f ? side.normalized : Vector3.back) * (Art.hexSize * BiteReach));
                 if (director != null) director.BiteShot(spot, at, prey.Height * 0.6f, Wait(BlinkSeconds));
                 yield return Blink(vampire, spot, at);
-                vampire.Trigger("Attack");
-                Sound.Play(vampire.Sounds, s => s.attack, l => l.attackMs);
-                yield return Delay(SwingSeconds);
+                yield return Swing(vampire, at, prey);
             }
+            else HitSounds(null, prey);
             prey.Trigger("Hit");
             Sound.Play(s => s.drain);
-            Sound.Play(prey.Sounds, s => s.impact, l => l.impactMs);
-            Sound.Play(prey.Sounds, s => s.hurt, l => l.hurtMs);
             BattleFx.Wound(Body(prey), false);
             GroundFx.Drain(at, Wait(BiteSeconds));
             prey.Unbrand(0.15f);
-            if (director != null) director.Bite();
+            if (director != null) director.Blow(true);
             yield return Delay(BiteSeconds);
         }
 

@@ -21,7 +21,7 @@ bash tools/guide/record.sh <출력 폴더> move end camera
 - 끝 조건: 영상이 더한 명령(`Orders`), 끝 배속(`speedAfter`), 카메라가 움직였다가 맞춤 시점으로 돌아왔는지(`cameraHome`). 안 맞으면 FAIL
 - 끝 조건 셋을 더했다(#192 1차). `shown`: 이름(없으면 클래스)의 HUD 요소가 어느 한 프레임에라도 보였는지(`Corpse 3`, `Panel 9`, `head-mov`). `detail`: 유닛 상세 창이 열렸다가 끝에 닫혀 있는지. `idle`: 마지막 프레임에 적 차례 재생이 끝나 아군 턴인지(적 차례가 든 영상)
 - 편성 줄은 `Ui("Roster <병종>")` 으로 가리킨다(편성 줄 요소 이름이 `Roster pspear` 꼴이다)
-- 적 차례가 든 영상은 배속 2(`speed: 2f`)로 찍는다. 그때 `BattleView` 의 지연은 1배 초와 같다: 배너 0.5, 걸음 칸당 0.12, 타격 0.38, 일어남 0.6, 관이 열림 0.6+0.7+카메라 1.3
+- 적 차례가 든 영상은 배속 2(`speed: 2f`)로 찍는다. 그때 `BattleView` 의 지연은 1배 초와 같다: 배너 0.5, 걸음 칸당 0.12, 타격 전조 0.2~0.3 + 닿은 뒤 0.2, 일어남 0.6, 관이 열림 0.6+0.7+카메라 1.3
 - 시험: `StoryboardTests`(4~8초, 최소 누름, 커서가 튀지 않음, 클릭은 멈춘 커서에서, Core 로 판을 두고 클릭·끌기·Space·3·편성 줄을 재생하면 기대 명령이 나옴, 1차 13개 순간에 영상이 하나씩)
 
 ## 녹화기 (`Assets/_Project/Scripts/Editor/HowtoRecorder.cs`)

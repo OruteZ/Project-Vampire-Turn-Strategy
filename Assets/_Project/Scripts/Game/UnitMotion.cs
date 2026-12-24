@@ -20,11 +20,14 @@ namespace VampireSpawn.Game
 
         void OnAnimatorMove()
         {
-            if (animator == null || model == null || walking) return;
-            var d = animator.deltaPosition;
-            d.y = 0f;
-            model.position += d;
-            if (animator.IsInTransition(0) || animator.GetCurrentAnimatorStateInfo(0).shortNameHash != IdleState) return;
+            if (animator == null || model == null) return;
+            if (!walking)
+            {
+                var d = animator.deltaPosition;
+                d.y = 0f;
+                model.position += d;
+                if (animator.IsInTransition(0) || animator.GetCurrentAnimatorStateInfo(0).shortNameHash != IdleState) return;
+            }
             model.localPosition = Vector3.SmoothDamp(model.localPosition, Vector3.zero, ref velocity, Settle);
         }
     }

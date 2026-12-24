@@ -11,7 +11,8 @@ namespace VampireSpawn.Editor
     {
         const float Gap = 1.7f, RowGap = 2.3f;
 
-        static readonly (string state, float time, float yaw)[] Rows = { ("Idle", 0.4f, 180f), ("Idle", 0.4f, 90f), ("Attack", 0.25f, 90f) };
+        // A negative time is the moment the blow lands.
+        static readonly (string state, float time, float yaw)[] Rows = { ("Idle", 0.4f, 180f), ("Idle", 0.4f, 90f), ("Attack", -1f, 90f) };
 
         public static string Capture(string path)
         {
@@ -31,7 +32,7 @@ namespace VampireSpawn.Editor
                     var animator = view.GetComponentInChildren<Animator>();
                     if (animator == null || animator.runtimeAnimatorController == null) continue;
                     animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                    animator.Play(Rows[row].state, 0, Rows[row].time);
+                    animator.Play(Rows[row].state, 0, Rows[row].time < 0f ? Mathf.Min(view.BlowAt, 0.99f) : Rows[row].time);
                     animator.Update(0f);
                 }
 
