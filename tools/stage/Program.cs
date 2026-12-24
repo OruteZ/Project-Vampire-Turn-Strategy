@@ -48,13 +48,14 @@ namespace StagePlay
                     {
                         var b = Open(a[1], out var path);
                         var done = new List<string>();
-                        var sb = new StringBuilder();
+                        var sb = new StringBuilder(); var halt = false;
                         foreach (var raw in (a.Length > 2 ? a[2] : "").Split(';').Select(x => x.Trim()).Where(x => x.Length > 0))
                             foreach (var c in raw == "auto" ? Auto(b) : new[] { raw })
                             {
+                                if (halt) { sb.Append("(not played) ").Append(c).Append('\n'); continue; }
                                 var r = StageConsole.Do(c);
                                 var ok = r.Contains(" -> ok");
-                                if (ok) done.Add(c);
+                                if (ok) done.Add(c); else halt = true;
                                 sb.Append("> ").Append(Short(r)).Append('\n');
                             }
                         if (done.Count > 0) File.AppendAllText(path, string.Join("; ", done) + "\n");
