@@ -1130,8 +1130,9 @@
         {"Kind": "sword", "Col": 8, "Row": 17},
         {"Kind": "pspear", "Col": 10, "Row": 17},
         {"Kind": "pspear", "Col": 9, "Row": 17},
-        {"Kind": "crossbow", "Col": 11, "Row": 17},
         {"Kind": "crossbow", "Col": 8, "Row": 18},
+        {"Kind": "archer", "Col": 11, "Row": 17},
+        {"Kind": "archer", "Col": 9, "Row": 18},
         {"Kind": "doctor", "Col": 7, "Row": 17}
       ],
       "Spots": [],
@@ -1556,8 +1557,9 @@
         {"Kind": "inquisitor", "Col": 4, "Row": 22},
         {"Kind": "pspear", "Col": 6, "Row": 22},
         {"Kind": "pspear", "Col": 5, "Row": 22},
-        {"Kind": "crossbow", "Col": 4, "Row": 23},
-        {"Kind": "crossbow", "Col": 3, "Row": 22},
+        {"Kind": "pspear", "Col": 7, "Row": 22},
+        {"Kind": "bell", "Col": 4, "Row": 23},
+        {"Kind": "sword", "Col": 3, "Row": 22},
         {"Kind": "doctor", "Col": 2, "Row": 22}
       ],
       "Spots": [],

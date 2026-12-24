@@ -116,8 +116,10 @@ namespace VampireSpawn.Core
             var field = board.DistField(deploy, Side.Ally, h => Occupant.Empty);
             var cut = cells.Count(h => board.Walkable(h) && !field.ContainsKey(h));
             if (cut > 0) p.Add($"{at}: 배치 구역과 이어지지 않은 칸 {cut}개");
-            var cost = s.Sample.Where(a => Types.Any(t => t.Key == a.Kind)).Sum(a => Type(a.Kind).Pop);
+            var team = s.Sample.Where(a => Types.Any(t => t.Key == a.Kind)).Select(a => Type(a.Kind)).ToList();
+            int cost = team.Sum(t => t.Pop), silver = team.Sum(t => t.Silver);
             if (s.Sample.Length > 0 && cost != s.Pop) p.Add($"{at}: 예시 편성 인구 {cost} 이(가) 장 인구 {s.Pop} 와 다르다");
+            if (s.Silver > 0 && silver >= s.Silver) p.Add($"{at}: 예시 편성이 은 {silver}/{s.Silver} 을(를) 써서 은 기술에 쓸 은이 안 남는다");
         }
 
         void ValidateStage(Stage s, List<string> p)
