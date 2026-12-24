@@ -16,7 +16,9 @@ Assets/_Project/Art/Units/SkeletonHeavy.asset	sounds.attack.volume	0.19	Skeleton
 Assets/_Project/Art/Units/SkeletonHeavy.asset	sounds.death.volume	0.68	SkeletonHeavy.death
 Assets/_Project/Art/Units/SkeletonHeavy.asset	sounds.hurt.volume	0.32	SkeletonHeavy.hurt
 Assets/_Project/Audio/SoundCatalog.asset	bats.volume	0.58	SoundCatalog.bats
+Assets/_Project/Audio/SoundCatalog.asset	bell.volume	0.59	SoundCatalog.bell
 Assets/_Project/Audio/SoundCatalog.asset	bury.volume	0.54	SoundCatalog.bury
+Assets/_Project/Audio/SoundCatalog.asset	chain.volume	0.56	SoundCatalog.chain
 Assets/_Project/Audio/SoundCatalog.asset	click.volume	0.64	SoundCatalog.click
 Assets/_Project/Audio/SoundCatalog.asset	defeat.volume	0.98	SoundCatalog.defeat
 Assets/_Project/Audio/SoundCatalog.asset	denied.volume	0.83	SoundCatalog.denied

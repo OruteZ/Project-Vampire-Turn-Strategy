@@ -45,7 +45,7 @@ namespace VampireSpawn.Tests
                     else
                     {
                         Assert.Greater(Vector3.Dot(blade, Vector3.forward), 0.3f, name + " " + g.prefab.name + " points ahead, not behind (reverse grip), got " + blade);
-                        var tip = w.TransformPoint(Vector3.up * w.GetComponentsInChildren<MeshFilter>().Max(m => m.sharedMesh.bounds.max.y));
+                        var tip = w.TransformPoint(Vector3.up * MeshBounds(w).max.y);
                         Assert.Greater(tip.y, view.transform.position.y - 0.02f, name + " " + g.prefab.name + " tip above the floor");
                     }
                 }
@@ -106,12 +106,14 @@ namespace VampireSpawn.Tests
             finally { Object.DestroyImmediate(view.gameObject); }
         }
 
+        // In the weapon's own space: the hand bell is a bell and a handle, each turned and scaled on its own.
         static Bounds MeshBounds(Transform w)
         {
-            var meshes = w.GetComponentsInChildren<MeshFilter>(true).Select(m => m.sharedMesh)
-                .Concat(w.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(s => s.sharedMesh)).Where(m => m != null).ToList();
-            var b = meshes[0].bounds;
-            foreach (var m in meshes) b.Encapsulate(m.bounds);
+            var parts = w.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => s.sharedMesh != null).Select(s => s.sharedMesh.bounds)
+                .Concat(w.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh != null)
+                    .Select(m => GeometryUtility.CalculateBounds(m.sharedMesh.vertices, w.worldToLocalMatrix * m.transform.localToWorldMatrix))).ToList();
+            var b = parts[0];
+            foreach (var p in parts) b.Encapsulate(p);
             return b;
         }
 
@@ -124,10 +126,7 @@ namespace VampireSpawn.Tests
         // World direction from the weapon's pivot to the far end of its longest axis.
         static Vector3 LongEnd(Transform w)
         {
-            var meshes = w.GetComponentsInChildren<MeshFilter>(true).Select(m => m.sharedMesh)
-                .Concat(w.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(s => s.sharedMesh)).Where(m => m != null).ToList();
-            var b = meshes[0].bounds;
-            foreach (var m in meshes) b.Encapsulate(m.bounds);
+            var b = MeshBounds(w);
             var axis = b.size.x >= b.size.y && b.size.x >= b.size.z ? 0 : b.size.y >= b.size.z ? 1 : 2;
             var local = Vector3.zero;
             local[axis] = Mathf.Abs(b.max[axis]) >= Mathf.Abs(b.min[axis]) ? 1f : -1f;
