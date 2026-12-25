@@ -38,10 +38,6 @@ namespace VampireSpawn.Game.Screens
 
         public static Color Bright(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
 
-        // Tints the element's picture; pause the returned item before recolouring it.
-        public static IVisualElementScheduledItem Pulse(VisualElement e, Color c, float period = 1.2f) =>
-            e.schedule.Execute(() => e.style.unityBackgroundImageTintColor = Bright(c, PulseK(period))).Every(16);
-
         public static void Flash(Label l, float seconds = 0.2f)
         {
             var c = l.style.color.keyword == StyleKeyword.Undefined ? l.style.color.value : l.resolvedStyle.color;

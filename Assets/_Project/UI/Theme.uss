@@ -9,15 +9,16 @@
     --candle: #e3a84b;
     --steel: #8fb0cc;
     --steel-dim: #4a5d6e;
+    /* 2-3, on paper only. */
+    --ink1: #2e231b;
+    --ink2: #38281b;
+    --doom: #7a1522;
+    --paper-gold: #553205;
 }
 
 /* Unity's default theme draws a Label on one line, so text longer than its box ran out of it (#129, docs/areas/ui.md). Wrap by default; a label that cuts says nowrap with its ellipsis. */
 Label {
     white-space: normal;
-}
-
-.display {
-    -unity-font-style: bold;
 }
 
 .value {
@@ -42,7 +43,7 @@ Label {
     position: absolute;
     max-width: 420px;
     padding: 8px 12px;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--muted);
     background-color: rgba(15, 16, 22, 0.95);
     border-width: 1px;
@@ -56,15 +57,15 @@ Label {
 .btn { justify-content: center; align-items: center; -unity-slice-scale: 0.111px; }
 .btn-frame, .panel-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-scale: 0.111px; }
 .thin, .thin > .panel-frame { -unity-slice-scale: 0.0714px; }
-.btn-text { font-size: 15px; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
+.btn-text { font-size: 16px; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
 .btn.primary .btn-text { color: var(--bone); -unity-font-style: bold; }
 .btn:hover { -unity-background-image-tint-color: rgba(38, 41, 54, 0.96); }
 .btn.primary:hover { -unity-background-image-tint-color: #5d7488; }
 .btn.disabled { opacity: 0.4; }
 .btn.disabled .btn-text { color: var(--dim); }
 .key {
-    position: absolute; right: 6px; bottom: 6px; height: 18px; padding: 0 4px; margin: 0;
-    font-size: 12px; color: var(--muted); background-color: rgba(15, 16, 22, 0.85);
+    position: absolute; right: 6px; bottom: 6px; height: 22px; padding: 0 4px; margin: 0;
+    font-size: 16px; color: var(--muted); background-color: rgba(15, 16, 22, 0.85);
     border-width: 1px; border-color: var(--line); -unity-text-align: middle-center;
 }
 .icon { -unity-background-scale-mode: scale-to-fit; }
@@ -72,6 +73,25 @@ Label {
 .icon-btn > .icon { position: absolute; left: 6px; top: 6px; right: 6px; bottom: 6px; -unity-background-image-tint-color: var(--muted); }
 .icon-btn:hover > .icon { -unity-background-image-tint-color: var(--bone); }
 .icon-btn.disabled { opacity: 0.35; }
+
+/* ui-style.md 6 (#213): the corner tag, the seal and the ribbon. Every alpha over the 3D world is 1 - (1 - a)^2.2 of the spec's a (5-2 5). */
+.tag { height: 44px; padding: 0 16px; flex-direction: row; align-items: center; background-color: rgba(14, 14, 20, 0.971); border-radius: 3px; transition-property: background-color, scale; transition-duration: 0.08s; }
+.tag:hover { background-color: rgba(38, 41, 54, 0.994); }
+.tag > .icon { width: 20px; height: 20px; margin-right: 10px; -unity-background-image-tint-color: var(--steel); }
+.tag > Label { margin: 0; padding: 0; font-size: 19px; color: var(--bone); white-space: nowrap; }
+.tag > .key-box { height: 26px; min-width: 26px; padding: 0 7px; margin-left: 10px; font-size: 16px; color: var(--muted); background-color: rgba(10, 11, 16, 0.985); border-radius: 4px; -unity-text-align: middle-center; }
+.tag.on { padding-top: 3px; border-bottom-width: 3px; border-bottom-color: var(--candle); }
+.tag.on > Label { color: var(--candle); }
+/* The seal and ribbon pictures (.pic) carry their own shadow, so they are larger than the button. */
+.seal { width: 172px; height: 172px; justify-content: center; align-items: center; }
+.seal > .pic { position: absolute; left: -33.8px; top: -33.8px; width: 239.6px; height: 239.6px; background-image: url("Paper/seal.png"); -unity-background-scale-mode: stretch-to-fill; }
+.seal > Label { height: 35px; margin: 0; padding: 0; font-size: 31px; color: #f6e3cf; text-shadow: 0 2px 0 rgba(60, 8, 16, 0.994); white-space: nowrap; -unity-text-align: middle-center; }
+.ribbon { width: 72px; height: 138px; }
+.ribbon > .pic { position: absolute; left: -24px; top: -24px; width: 120px; height: 186px; background-image: url("Paper/ribbon.png"); -unity-background-scale-mode: stretch-to-fill; }
+.ribbon > Label { position: absolute; left: 0; right: 0; top: 71px; height: 28px; margin: 0; padding: 0; font-size: 19px; color: #e9ecb2; -unity-text-align: middle-center; }
+.seal, .ribbon { transition-property: scale; transition-duration: 0.08s; }
+.seal:hover, .ribbon:hover { scale: 1.04 1.04; }
+.seal:active, .ribbon:active, .tag:active { scale: 0.97 0.97; }
 
 .chip { width: 56px; height: 56px; margin-right: 6px; justify-content: center; align-items: center; -unity-slice-scale: 0.0714px; }
 .chip-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-scale: 0.0714px; }
@@ -95,6 +115,17 @@ Label {
 .mouse-mmb { background-image: url("Guide/mmb.svg"); }
 .mouse-wheel { background-image: url("Guide/wheel.svg"); }
 
+/* ui-style.md 6 confirm window (upgrade.md 6-1): one centre anchor over a 60% night veil. */
+.dialog-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.6); }
+.dialog { position: absolute; left: 50%; top: 50%; width: 480px; height: 264px; margin-left: -240px; margin-top: -132px; -unity-slice-scale: 0.111px; transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic; }
+.dialog.enter { opacity: 0; translate: 0 8px; }
+.dialog-name { position: absolute; left: 32px; top: 28px; width: 416px; height: 32px; font-size: 22px; color: var(--bone); -unity-text-align: middle-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; margin: 0; }
+.dialog-ask { position: absolute; left: 32px; top: 64px; width: 416px; height: 24px; font-size: 16px; color: var(--muted); -unity-text-align: middle-center; padding: 0; margin: 0; }
+.dialog-warn { position: absolute; left: 24px; top: 96px; width: 432px; height: 48px; font-size: 16px; color: #c8304a; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
+.dialog > .btn { position: absolute; top: 196px; width: 180px; height: 44px; }
+.dialog > .dialog-cancel { left: 48px; }
+.dialog > .dialog-ok { left: 252px; }
+
 /* stage-dressing.md 1-6 edge shade and ui-style.md 12 fades. */
 .shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -108,7 +139,7 @@ Label {
 .info-btn { width: 40px; height: 40px; }
 .info-btn > .icon { position: absolute; left: 9px; top: 6px; right: 9px; bottom: 12px; -unity-background-image-tint-color: var(--muted); }
 .info-btn:hover > .icon { -unity-background-image-tint-color: var(--bone); }
-.info-btn > .key { right: 1px; bottom: 1px; height: 15px; padding: 0 3px; font-size: 11px; }
+.info-btn > .key { right: 1px; bottom: 1px; height: 18px; padding: 0 3px; font-size: 16px; }
 .info-btn.disabled { opacity: 0.35; }
 
 /* docs/ui/battle-hud.md 6-5 6, 7 and main-menu.md 14: the save and load window rows (SaveWindowView); sizes are in Battle.uss and Menu.uss. */

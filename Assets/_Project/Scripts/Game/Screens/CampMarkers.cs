@@ -6,26 +6,22 @@ using VampireSpawn.Core;
 
 namespace VampireSpawn.Game.Screens
 {
-    // docs/ui/stage-select.md 4: region markers are screen UI pinned to the map's 3D points. Built once; each frame only moves them.
+    // docs/ui/stage-select.md 4: region markers are screen UI pinned to the map's 3D points. Built once; Fill sets the state classes (Camp.uss .marker), each frame only moves them.
     // After CinemachineBrain (LateUpdate) has placed the camera, so markers never trail it by a frame.
     [DefaultExecutionOrder(1000)]
     public sealed class CampMarkers : MonoBehaviour
     {
-        const float Badge = 44f, Picked = 56f;
-
         sealed class Marker
         {
-            public VisualElement Root, Badge, Ring, Fill, Star;
-            public Label Number, Name;
-            public IVisualElementScheduledItem Pulse;
-            public bool Hover;
-            public float Size = CampMarkers.Badge;
+            public VisualElement Root, Badge;
+            public Label Number;
+            public bool Open, Pulse;
         }
 
+        static Texture2D glow;
+
         Marker[] markers;
-        bool[] open;
         CampaignMapView map;
-        ArtCatalog art;
         VisualElement layer;
         Rect empty;
         CampLayer shownLayer;
@@ -36,25 +32,23 @@ namespace VampireSpawn.Game.Screens
         {
             var view = host.gameObject.AddComponent<CampMarkers>();
             view.map = map;
-            view.art = art;
             view.layer = layer;
             view.markers = new Marker[Campaign.Stages.Length];
+            // 45% at the badge fading to nothing at the rim. Light adds in linear space, so the seen a needs a^2.2; FadeTexture squares what it gets.
+            glow ??= ToolkitKit.FadeTexture(170, (u, v) => Mathf.Pow(0.45f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12f, 85f, 170f * new Vector2(u - 0.5f, v - 0.5f).magnitude))), 1.1f));
             for (var i = 0; i < view.markers.Length; i++)
             {
-                var m = new Marker { Root = ToolkitKit.E(layer, "marker", true) };
+                var m = new Marker { Root = ToolkitKit.E(layer, i == view.markers.Length - 1 ? "marker last" : "marker", true) };
                 m.Root.name = "Marker " + (i + 1);
-                m.Badge = ToolkitKit.RingBadge(m.Root, art, (i + 1).ToString(), Badge, Ui.Line, Ui.Deep, Ui.Bone);
-                m.Badge.AddToClassList("marker-badge");
-                m.Fill = m.Badge.Q(className: "ring-fill");
-                m.Ring = m.Badge.Q(className: "ring");
-                m.Number = m.Badge.Q<Label>();
-                m.Star = ToolkitKit.E(m.Root, "marker-star");
-                m.Name = ToolkitKit.L(m.Root, Loc.Text(Campaign.Stages[i].Title), "marker-name");
-                ToolkitKit.Frame(m.Name, art, Ui.Steel);
+                var light = ToolkitKit.E(m.Root, "marker-glow");
+                light.style.backgroundImage = new StyleBackground(glow);
+                light.style.unityBackgroundImageTintColor = Ui.Rgb(0xffd682);
+                m.Badge = ToolkitKit.E(m.Root, "marker-badge");
+                m.Number = ToolkitKit.L(m.Badge, (i + 1).ToString(), "display");
+                ToolkitKit.Picture(ToolkitKit.E(m.Root, "marker-star"), art.Ui(Kit.Icon.Star));
+                ToolkitKit.L(m.Root, Loc.Text(Campaign.Stages[i].Title), "marker-name semi");
                 var index = i;
                 ToolkitKit.Click(m.Root, () => pick(index));
-                m.Root.RegisterCallback<PointerEnterEvent>(_ => { m.Hover = true; view.Restyle(); });
-                m.Root.RegisterCallback<PointerLeaveEvent>(_ => { m.Hover = false; view.Restyle(); });
                 view.markers[i] = m;
             }
             return view;
@@ -67,60 +61,47 @@ namespace VampireSpawn.Game.Screens
             focus = nav.Stage;
             this.empty = empty;
             floor = nav.Floor;
-            open = Enumerable.Range(0, markers.Length).Select(i => c.StageOpen(i)).ToArray();
             for (var i = 0; i < markers.Length; i++)
             {
                 var m = markers[i];
-                var last = i == markers.Length - 1;
                 var s = Campaign.Stages[i];
-                m.Pulse?.Pause();
-                m.Pulse = null;
-                var (ring, fill, ink) = CampToolkit.BadgeColors(c, i);
-                m.Ring.style.unityBackgroundImageTintColor = ring;
-                m.Fill.style.unityBackgroundImageTintColor = fill;
-                m.Number.style.color = ink;
-                if (c.StageOpen(i) && !c.IsCleared(s)) m.Pulse = Fx.Pulse(m.Ring, ring);
-                ToolkitKit.Picture(m.Star, art.Ui(Kit.Icon.Star), c.BonusDone.Contains(s.Id) ? Ui.Candle : Ui.Line);
-                m.Name.style.color = last ? Ui.Blood : Ui.Bone;
+                var clear = c.IsCleared(s);
+                var picked = nav.Layer == CampLayer.Info && i == focus;
+                m.Open = c.StageOpen(i);
+                m.Pulse = m.Open && !clear;
+                if (!m.Pulse) Border(m.Badge, StyleKeyword.Null);
+                m.Root.EnableInClassList("cleared", clear);
+                m.Root.EnableInClassList("bonus", c.BonusDone.Contains(s.Id));
+                m.Root.EnableInClassList("picked", picked);
+                m.Number.EnableInClassList("extra", picked);
+                m.Root.EnableInClassList("focused", nav.Layer == CampLayer.Map && i == focus);
             }
-            Restyle();
             LateUpdate();
         }
 
-        // On the map only the hovered marker shows its name; the keyboard focus just lifts its badge. Info pins the picked stage's name.
-        void Restyle()
+        static void Border(VisualElement e, StyleColor c)
         {
-            if (markers == null) return;
-            for (var i = 0; i < markers.Length; i++)
-            {
-                var m = markers[i];
-                var picked = shownLayer == CampLayer.Info && i == focus;
-                var focused = shownLayer == CampLayer.Map && i == focus;
-                m.Name.EnableInClassList("shown", m.Hover || picked);
-                m.Size = picked ? Picked : Badge;
-                m.Ring.style.scale = new Scale(Vector2.one * ((m.Hover || focused) && !picked ? 1.1f : 1f));
-            }
+            e.style.borderTopColor = c;
+            e.style.borderRightColor = c;
+            e.style.borderBottomColor = c;
+            e.style.borderLeftColor = c;
         }
 
         void LateUpdate()
         {
-            if (markers == null || map == null || open == null) return;
+            if (markers == null || map == null) return;
             var size = ToolkitKit.PanelSize();
+            var pulse = Fx.Bright(Ui.Bone, Fx.PulseK());
             for (var i = 0; i < markers.Length; i++)
             {
                 var m = markers[i];
                 var p = shownLayer == CampLayer.Barracks || CampNav.FloorOf(i) != floor ? null : map.ScreenPoint(i);
-                var show = open[i] && p.HasValue && empty.Contains(p.Value);
+                var show = m.Open && p.HasValue && empty.Contains(p.Value);
                 m.Root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-                if (show)
-                {
-                    m.Root.style.left = p.Value.x * size.x;
-                    m.Root.style.top = (1f - p.Value.y) * size.y;
-                }
-                // stage-select.md 4-2: 44 -> 56 over 0.15 s.
-                var d = Mathf.MoveTowards(m.Badge.style.width.value.value, m.Size, (Picked - Badge) / 0.15f * Time.unscaledDeltaTime);
-                m.Badge.style.width = d;
-                m.Badge.style.height = d;
+                if (!show) continue;
+                m.Root.style.left = p.Value.x * size.x;
+                m.Root.style.top = (1f - p.Value.y) * size.y;
+                if (m.Pulse) Border(m.Badge, pulse);
             }
             // 4-3: far markers (higher on screen) first, hovered/focused/picked on top.
             layer.Sort((a, b) => Rank(Array.FindIndex(markers, x => x.Root == a)).CompareTo(Rank(Array.FindIndex(markers, x => x.Root == b))));
@@ -128,9 +109,8 @@ namespace VampireSpawn.Game.Screens
 
         float Rank(int i)
         {
-            var m = markers[i];
-            var top = m.Hover || i == focus ? 10000f : 0f;
-            return m.Root.style.top.value.value + top;
+            var root = markers[i].Root;
+            return root.style.top.value.value + (root.hasHoverPseudoState || i == focus ? 10000f : 0f);
         }
     }
 }

@@ -251,6 +251,10 @@ namespace VampireSpawn.Core
         // docs/systems/waves.md 11: a burrow's endless minions are not counted.
         public Placement[] Minions => Enemies.Where(e => e.Kind != EnemyType.Vampire && e.Kind != EnemyType.Corpse && e.Every == 0).ToArray();
 
+        // docs/ui/stage-select.md 3-2 3: the boss first, then the most numerous; the sort is stable, so ties keep the stage's own order.
+        public (string kind, int count)[] Foes => Enemies.Where(e => e.Kind != EnemyType.Corpse && e.Every == 0).GroupBy(e => e.Kind)
+            .Select(g => (kind: g.Key, count: g.Count())).OrderByDescending(f => f.kind == EnemyType.Vampire).ThenByDescending(f => f.count).ToArray();
+
         public Message Objective => Goal switch
         {
             Goal.Boss => new Message("battle.defeatBoss", BossName),

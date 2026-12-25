@@ -85,7 +85,7 @@
 | 점선 | (70, 388) | 폭 500 | 2px `paper.ink1` 38% |
 | 세 숫자 | (72, 406) | 폭 500 | 아래 3-2 의 2 |
 | 점선 | (70, 500) | 폭 500 | |
-| 나오는 적 | (72, 522) | 500×228 | 아래 3-2 의 3 |
+| 나오는 적 | (72, 522) | 500×228 (영어 이름이 길면 폭 540 까지) | 아래 3-2 의 3 |
 | 점선 | (70, 772) | 폭 440 | 해금이 없으면 없다 |
 | 해금 병종 | (72, 790) | 440×72 | 아래 3-2 의 4 |
 
@@ -93,16 +93,16 @@
    - 목표: 아이콘 `paper.doom`, 문장 28px ExtraBold `paper.ink1`, 폭 388(넘치면 줄임, 하한 20). 아이콘은 목표 종류대로다: 보스 처치 `Kit.Icon.Boss`, 방어 `Kit.Icon.Home`, 호위 `Kit.Icon.Flag` (보드의 목표 칸 ui-style.md 8-2 와 같은 그림). 장을 클리어했으면 표시 칸에 ✓. 툴팁 `camp.objective`.
    - 추가 목표: 별 `paper.ink1`, 문장 22px SemiBold `paper.ink1`, 폭 288(넘치면 줄임, 하한 18). 표시 칸 왼쪽 16 에 `camp.gold` + " +{추가 목표 보상}" 21px Bold `paper.gold`. 보상을 받았으면 ✓. 툴팁 `camp.bonusGoal` (+ 받았으면 " · " + `camp.got`).
    - 표시 칸은 손으로 그린 네모(선 2.6 `paper.ink1` 70%), ✓ 는 그 위로 조금 넘치는 붓 획(굵기 6 `paper.blood`)이다. 결과 보고서의 것과 같은 그림이다.
-2. **세 숫자.** 칸마다 위에 이름표 18px SemiBold `paper.ink2`, 아래에 아이콘 36 + 간격 11 + 숫자 42px Bold. 칸 사이에 세로 실선 1px `paper.ink1` 35%, 실선 뒤 여백 24. 폭은 1 : 1 : 1.25. 은이 있는 장(14장부터)은 인구 다음에 은 칸이 들어가 넷이 되고, 폭은 내용만큼 두고 남는 폭을 고르게 나눈다.
+2. **세 숫자.** 칸마다 위에 이름표 18px SemiBold `paper.ink2`, 아래에 아이콘 36 + 간격 11 + 숫자 42px Bold. 칸 사이에 세로 실선 1px `paper.ink1` 35%, 실선 뒤 여백 24. 폭은 1 : 1 : 1.25. 은이 있는 장(14장부터)은 인구 다음에 은 칸이 들어가 넷이 되고, 폭은 내용만큼 두고 남는 폭을 보상 칸 말고 고르게 나눈다. 이때 실선 뒤 여백은 14 다(24 로는 20장의 숫자 넷이 들어가지 않는다).
 
-| 칸 | 아이콘 | 색 (아이콘과 숫자) | 숫자 | 툴팁 |
+| 칸 | 아이콘 | 색 (아이콘, 숫자) | 숫자 | 툴팁 |
 |---|---|---|---|---|
 | 인구 `battle.pop` | `Kit.Icon.Pop` | `paper.ink1` | 그 장의 인구 | `battle.pop` |
 | 은 `battle.silver` | `Kit.Icon.Silver` | `paper.ink1` | 그 장의 은 | `battle.silver` |
-| 적 `camp.enemies` | `Kit.Icon.Skulls` | `paper.doom` | 아래 적 목록의 합(보스 포함) | `battle.enemyList` |
+| 적 `camp.enemies` | `Kit.Icon.Skulls` | `paper.doom`, 숫자는 `paper.ink1` | 아래 적 목록의 합(보스 포함) | `battle.enemyList` |
 | 클리어 보상 `camp.clearReward` | `Kit.Icon.Gold` | `paper.gold` | "+{보상}". 이미 받았으면 숫자 대신 `camp.got` "받음" 28px `paper.ink2` | `camp.rewardClear` (+ 받았으면 " · " + `camp.got`) |
 
-3. **나오는 적.** 종류마다 한 칸, 두 줄 세로 칸(폭 1.1 : 1, 사이 12). 아이콘 42 `paper.ink1`, 간격 14, 그 오른쪽 위에 "×{수}" 25px Bold `paper.doom`, 아래에 이름 18px SemiBold `paper.ink1`. 줄 사이는 20, 종류가 일곱 이상이면 8(여덟 종류까지 들어간다. 지금 가장 많은 장이 여덟이다).
+3. **나오는 적.** 종류마다 한 칸을 두 줄기에 번갈아 쌓는다. 왼쪽 줄기는 적어도 256 이고 이름이 길면 그만큼 넓어져 오른쪽 줄기를 민다(사이 12). 아이콘 42 `paper.ink1`, 간격 14, 그 오른쪽 위에 "×{수}" 25px Bold `paper.doom`, 아래에 이름 18px SemiBold `paper.ink1`. 줄 사이는 20, 종류가 일곱 이상이면 8(여덟 종류까지 들어간다. 지금 가장 많은 장이 여덟이다).
    - 증원은 넣고, 놓인 시신과 끝없는 굴에서 나오는 하수인은 뺀다(waves.md 11). 그래서 목록의 합이 곧 위의 적 수다.
    - 차례는 보스가 맨 앞, 나머지는 수가 많은 것부터, 수가 같으면 적 목록에 나온 차례다. 아이콘은 하수인 겉모습 `UnitLook.icon`, 뱀파이어는 `Kit.Icon.Boss`. 이름은 하수인 이름·보스 이름.
 4. **해금 병종.** 이 장에서 처음 열리는 병종. `camp.roster` "해금 병종" 18px SemiBold `paper.ink2`, 간격 12, 병종마다 아이콘 34 `paper.ink1` + 이름 22px Bold `paper.ink1`. 둘이면 옆으로 놓고 폭 440 을 넘으면 다음 줄로 내린다. 누르면 그 병종의 상세 창이 열리고, 가리킨 채 `T` 도 같다. 없는 장에서는 점선까지 숨긴다. 전투에 나갈 수 있는 병종 전체는 진행도가 정한다 (docs/content/units.md 1-2).
@@ -235,13 +235,13 @@
 | `camp.floorExterior` / `camp.floorBasement` / `camp.floorFirst` / `camp.floorSecond` | 성채 층 딱지 (5-4) |
 | `camp.floorPreview` | 열린 장이 없는 구역의 둘러보기 안내 |
 
-계속 쓰는 키: `camp.expedition`, `camp.menu`, `camp.objective`, `camp.bonusGoal`, `camp.gold`, `camp.enemies`, `camp.roster`, `camp.got`, `camp.rewardClear`, `camp.rewardBonus`, `camp.new`, `camp.march`, `camp.marchAgain`, `camp.replayNote`, `camp.allClaimed`, `camp.lockedBy`, `battle.pop`, `battle.silver`, `battle.enemyList`, `stage.<id>.title`, `stage.<id>.brief`. 병영의 키는 upgrade.md, `camp.reset*` 는 settings.md 7-4.
+계속 쓰는 키: `camp.expedition`, `camp.menu`, `camp.objective`, `camp.bonusGoal`, `camp.gold`, `camp.enemies`, `camp.roster`, `camp.got`, `camp.rewardClear`, `camp.new`, `camp.march`, `camp.marchAgain`, `camp.replayNote`, `camp.allClaimed`, `camp.lockedBy`, `battle.pop`, `battle.silver`, `battle.enemyList`, `stage.<id>.title`, `stage.<id>.brief`. 병영의 키는 upgrade.md, `camp.reset*` 는 settings.md 7-4.
 
-이 화면에서 더는 쓰지 않는 키: `camp.route`, `camp.intro`, `camp.title`, `camp.heading`, `camp.chapters`, `camp.cleared`, `camp.open`, `camp.locked`, `camp.groupReward`, `camp.groupBattle`, `camp.groupFoes`. 다른 곳에서도 안 쓰면 표에서 지운다.
+이 화면에서 더는 쓰지 않는 키: `camp.route`, `camp.intro`, `camp.title`, `camp.heading`, `camp.chapters`, `camp.cleared`, `camp.open`, `camp.locked`, `camp.groupReward`, `camp.groupBattle`, `camp.groupFoes`, `camp.rewardBonus`. 다른 곳에서도 안 쓰면 표에서 지운다.
 
 ## 9. 검사
 
-1. `tools/ui-audit/sweep.sh` 의 "장 선택" 화면을 L1(원정 길 면 `2a`, 성 면 `2g`)·L2·L3 로 나눈다. L2 는 1장, 8장(가장 긴 영어 이름), 10장, 15장(성 면), 17장(마지막 병종 해금). 6개 화면비 모두 화면 밖·틀 밖·글자 넘침 0 (docs/dev/ui-audit.md).
+1. `tools/ui-audit/sweep.sh` 의 "장 선택" 화면을 L1(원정 길 면 `2a`, 성 면 `2g`)·L2·L3 로 나눈다. L2 는 1장(해금 병종 둘), 4장(적 이름이 가장 긴 영어), 10장, 15장(성 면), 20장(숫자 넷, 적 여덟 종류). 6개 화면비 모두 화면 밖·틀 밖·글자 넘침 0 (docs/dev/ui-audit.md).
 2. 한 레이어 UI 칸 넓이 합 ≤ 30% (ui-style.md 16-1). L2 약 29%(두루마리 27.8%).
 3. 11장만 열린 상태에서 외부에 11번 표식만 보이고, 다른 층은 둘러볼 수 있지만 출정할 수 없는지 확인한다. 전부 열린 상태에서는 13↔14장, 14↔15장, 16↔17장, 17↔18장, 18↔19장 경계를 넘을 때 화면과 표식이 함께 바뀌는지 확인한다.
 
