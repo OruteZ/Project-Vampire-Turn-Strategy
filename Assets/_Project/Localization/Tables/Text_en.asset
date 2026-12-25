@@ -2854,8 +2854,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258189
-    m_Localized: Wields a great maul. For 1 silver, chains every adjacent enemy so
-      it sits out the next enemy turn.
+    m_Localized: Wields a great maul. For 1 silver, trades places with an enemy in
+      sight within 3 hexes.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258190
@@ -2951,7 +2951,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258219
-    m_Localized: "Silver chain range 1 \u2192 2"
+    m_Localized: "Silver chain range 3 \u2192 4"
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258220
@@ -3096,12 +3096,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499847
-    m_Localized: Binder
+    m_Localized: Displacer
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499848
-    m_Localized: Spend silver to chain every adjacent enemy. They sit out the next
-      enemy turn.
+    m_Localized: Spend silver to trade places with an enemy within 3 hexes.
     m_Metadata:
       m_Items: []
   - m_Id: 9050208750858240
@@ -4395,10 +4394,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603719
-    m_Localized: Spend <b>1 silver</b> to chain <b>every enemy within range {0}</b>.
-      They <b>neither move nor attack next enemy turn</b>. It does not stop a drain,
-      does not reach through walls, and holds each enemy only once per battle. Does
-      not use this unit's action.
+    m_Localized: 'Spend <b>1 silver</b> to <b>trade places</b> with <b>one enemy
+      in sight within {0} hexes</b>. It is not a blow: it deals no damage, wakes
+      no one and stops no horn. Uses neither the move nor the action. Cannot pull
+      a sleeping vampire or a perched enemy.'
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603720
@@ -4411,23 +4410,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17655306351603722
     m_Localized: 1 Silver
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17655306351603723
-    m_Localized: Chained
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17655306351603724
-    m_Localized: Held by a silver chain. Neither moves nor attacks next enemy phase,
-      then breaks free.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17655306351603725
-    m_Localized: Broke Free
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17655306351603726
-    m_Localized: Was chained once this battle. A silver chain cannot hold it again.
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603727
@@ -4444,8 +4426,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603730
-    m_Localized: '{0} throws a silver chain. Enemies held for the next enemy phase:
-      {1}'
+    m_Localized: '{0} trades places with {1} by silver chain.'
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603731
@@ -4466,7 +4447,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603735
-    m_Localized: Chained
+    m_Localized: Pulled
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603736
@@ -4480,8 +4461,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603738
-    m_Localized: 'Silver chain (1 silver): left-click a marked enemy to chain them
-      all. Right-click to cancel.'
+    m_Localized: 'Silver chain (1 silver): left-click an enemy to trade places. Right-click
+      to cancel.'
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603739

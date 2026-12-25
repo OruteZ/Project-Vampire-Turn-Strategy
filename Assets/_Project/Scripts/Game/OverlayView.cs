@@ -65,6 +65,8 @@ namespace VampireSpawn.Game
         static readonly Style Perch = S(Enemy, 0.08f, Enemy, 1f, R - 2f, 2f, 4f, 4f);
         static readonly Style Dance = S(Screens.Ui.Candle, 0.12f, Screens.Ui.Candle, 1f, R - 2f, 2.5f);
         static readonly Style GraveOpen = S(Enemy, 0.2f, Enemy, 1f, R - 5f, 2.5f), GraveShut = S(Screens.Ui.Muted, 0.08f, Screens.Ui.Muted, 1f, R - 5f, 1.5f);
+        // Inside the red ring a foe in reach already has, or the two read as one striped line.
+        static readonly Style Pull = S(Screens.Ui.Candle, 0f, Screens.Ui.Candle, 1f, R - 9f, 3f, 5f, 4f);
         static readonly Style HoverCell = S(Bone, 0f, Bone, 1f, R - 1f, 2f);
         static readonly Style DropIn = S(Ally, 0.25f, Ally, 1f, R - 2.5f, 2.5f);
         static readonly Style DropOut = S(Enemy, 0.25f, Enemy, 1f, R - 2.5f, 2.5f);
@@ -196,7 +198,7 @@ namespace VampireSpawn.Game
             foreach (var g in graves) Spot(g.At, g.Shut ? GraveShut : GraveOpen, g.Shut ? Screens.Kit.Icon.Lock : Screens.Kit.Icon.Dead, g.Shut ? Screens.Ui.Muted : Enemy);
             if (perch is Hex next) Spot(next, Perch, Screens.Kit.Icon.Boss, Enemy);
             if (dance is Hex far) Spot(far, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
-            foreach (var h in session.ChainFrom(hover)) Hexagon(Center(h), Styles[Mark.Silver]);
+            foreach (var h in session.ChainFrom(hover)) Hexagon(Center(h), Pull);
             // units.md 3-4: aiming the silver chain marks the two hexes that would trade.
             if (session.TradeAt(hover) is (Hex here, Hex there))
             {

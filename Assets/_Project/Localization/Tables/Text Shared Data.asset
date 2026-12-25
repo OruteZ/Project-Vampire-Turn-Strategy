@@ -3823,22 +3823,6 @@ MonoBehaviour:
     m_Key: detail.kind.silver
     m_Metadata:
       m_Items: []
-  - m_Id: 17655306351603723
-    m_Key: state.chained
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17655306351603724
-    m_Key: state.chained.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17655306351603725
-    m_Key: state.bound
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17655306351603726
-    m_Key: state.bound.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 17655306351603727
     m_Key: state.rung
     m_Metadata:

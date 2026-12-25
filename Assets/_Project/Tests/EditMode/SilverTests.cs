@@ -212,7 +212,8 @@ namespace VampireSpawn.Tests
             var b = Fight(new[] { P("inquisitor", 5, 6), P("archer", 6, 5) }, boss: Boss(bars: new[] { Gimmick.Shield }));
             Assert.AreEqual(new Hex(5, 4), b.Vampire.Facing);
             Assert.IsTrue(b.UseSilver(On(b, 5, 6).Id, b.Vampire.Id).Ok);
-            Assert.AreEqual((new Hex(5, 6), new Hex(6, 7)), (b.Vampire.Pos, b.Vampire.Facing));
+            Assert.AreEqual(new Hex(5, 6), b.Vampire.Pos);
+            Assert.AreEqual(new Hex(6, 7), b.Vampire.Facing);
         }
 
         // docs/systems/full-moon.md: the chain moves the boss and stops neither the mark nor the bite.
