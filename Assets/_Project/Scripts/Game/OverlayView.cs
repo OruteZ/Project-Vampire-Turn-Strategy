@@ -195,6 +195,11 @@ namespace VampireSpawn.Game
                 Hexagon(Center(h), s);
                 if (iconed.Add(h)) Icon(shown++, h, icon, tint, false);
             }
+            void Arrow(Vector3 tail, Vector3 tip, Color tint)
+            {
+                lines.Segment(tail, tip, 5f * Scale, tint);
+                foreach (var turn in new[] { 145f, -145f }) lines.Segment(tip, tip + Quaternion.Euler(0f, turn, 0f) * (tip - tail).normalized * (12f * Scale), 5f * Scale, tint);
+            }
             foreach (var g in graves) Spot(g.At, g.Shut ? GraveShut : GraveOpen, g.Shut ? Screens.Kit.Icon.Lock : Screens.Kit.Icon.Dead, g.Shut ? Screens.Ui.Muted : Enemy);
             if (perch is Hex next) Spot(next, Perch, Screens.Kit.Icon.Boss, Enemy);
             if (dance is Hex far) Spot(far, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
@@ -202,18 +207,18 @@ namespace VampireSpawn.Game
             // units.md 3-4: aiming the silver chain marks the two hexes that would trade.
             if (session.TradeAt(hover) is (Hex here, Hex there))
             {
-                Spot(here, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
-                Spot(there, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
-                lines.Segment(Center(here), Center(there), 4f * Scale, Screens.Ui.Candle);
+                Hexagon(Center(here), Dance);
+                Hexagon(Center(there), Dance);
+                var clear = (Center(there) - Center(here)).normalized * (0.55f * R * Scale);
+                Arrow(Center(here) + clear, Center(there) - clear, Screens.Ui.Candle);
+                Arrow(Center(there) - clear, Center(here) + clear, Screens.Ui.Candle);
             }
             // docs/systems/goals.md 3-6: the hex the ram enters when the turn ends, and whether something stands in it.
             if (course is (Hex From, Hex To, bool Blocked) c)
             {
                 var tint = c.Blocked ? Enemy : Ally;
                 Hexagon(Center(c.To), c.Blocked ? DropOut : DropIn);
-                var (tail, tip) = (Vector3.Lerp(Center(c.From), Center(c.To), 0.3f), Vector3.Lerp(Center(c.From), Center(c.To), 0.75f));
-                lines.Segment(tail, tip, 5f * Scale, tint);
-                foreach (var turn in new[] { 145f, -145f }) lines.Segment(tip, tip + Quaternion.Euler(0f, turn, 0f) * (tip - tail).normalized * (12f * Scale), 5f * Scale, tint);
+                Arrow(Vector3.Lerp(Center(c.From), Center(c.To), 0.3f), Vector3.Lerp(Center(c.From), Center(c.To), 0.75f), tint);
                 if (c.Blocked && iconed.Add(c.To)) Icon(shown++, c.To, Screens.Kit.Icon.Lock, Enemy, false);
             }
             for (var i = shown; i < icons.Count; i++) icons[i].enabled = false;
