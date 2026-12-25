@@ -263,7 +263,7 @@ namespace VampireSpawn.Game.Screens
         static Texture2D sideFade, bandFade, lineFade, footFade;
 
         // The panel blends in linear light, so this is the alpha that looks like the spec's a (ui-style.md 5-2 5). FadeTexture squares what it gets.
-        static float Seen(float a) => Mathf.Sqrt(1f - Mathf.Pow(1f - a, 2.2f));
+        public static float Seen(float a) => Mathf.Sqrt(1f - Mathf.Pow(1f - a, 2.2f));
 
         // What no picture or USS can draw: the shades (stage-select.md 3-1 3, upgrade.md 3), the order sheet's row tint, boxes and dotted lines (stage-select.md 3-2), the plank's crack.
         static void Dress(VisualElement r)

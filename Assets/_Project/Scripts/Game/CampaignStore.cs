@@ -104,6 +104,12 @@ namespace VampireSpawn.Game
 
         public static void Delete(int slot) => File.Delete(PathOf(slot));
 
+        // docs/ui/main-menu.md 5-1: when a campaign battle last ended. A save older than this is a past turn of a finished battle.
+        static string EndedPath => Path.Combine(Folder, "ended.txt");
+        public static void End() => File.WriteAllText(EndedPath, System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
+        public static System.DateTime Ended =>
+            File.Exists(EndedPath) && System.DateTime.TryParse(File.ReadAllText(EndedPath), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t) ? t : System.DateTime.MinValue;
+
         // 6-5 3: a progress reset takes every slot with it.
         public static void DeleteAll()
         {

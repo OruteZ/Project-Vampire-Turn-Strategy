@@ -352,14 +352,14 @@ namespace VampireSpawn.Game.Screens
             return v;
         }
 
-        // frame.tip: shown above the owner after the pointer rests; kept on screen.
-        public static void Tip(VisualElement owner, string text, Label tip, long delayMs = 600, bool below = false)
+        // frame.tip: shown above the owner after the pointer rests; kept on screen. beside: past its right end, for rows stacked with no gap.
+        public static void Tip(VisualElement owner, string text, Label tip, long delayMs = 600, bool below = false, bool beside = false)
         {
-            if (!string.IsNullOrEmpty(text)) Tip(owner, () => text, tip, delayMs, below);
+            if (!string.IsNullOrEmpty(text)) Tip(owner, () => text, tip, delayMs, below, beside);
         }
 
         // text is read when the tip opens, so a screen that refills in place can change it without binding again.
-        public static void Tip(VisualElement owner, Func<string> text, Label tip, long delayMs = 600, bool below = false)
+        public static void Tip(VisualElement owner, Func<string> text, Label tip, long delayMs = 600, bool below = false, bool beside = false)
         {
             if (tip == null) return;
             if (owner.pickingMode == PickingMode.Ignore) owner.pickingMode = PickingMode.Position;
@@ -384,6 +384,10 @@ namespace VampireSpawn.Game.Screens
                     tip.style.right = left ? free : Mathf.Max(8f, room.width - at.x - b.width);
                     tip.style.top = above ? free : at.y + b.height + 8f;
                     tip.style.bottom = above ? room.height - at.y + 6f : free;
+                    if (!beside) return;
+                    tip.style.left = at.x + b.width;
+                    tip.style.top = at.y + 12f;
+                    tip.style.bottom = free;
                 }).StartingIn(delayMs);
             });
             owner.RegisterCallback<PointerLeaveEvent>(_ => { pending?.Pause(); tip.style.display = DisplayStyle.None; });

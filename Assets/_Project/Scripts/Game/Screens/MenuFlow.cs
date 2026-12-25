@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
@@ -22,6 +24,8 @@ namespace VampireSpawn.Game.Screens
         bool settingsOpen, askingReset;
         readonly SlotPicker slots = new SlotPicker();
         SaveRow[] saves = new SaveRow[0];
+        MenuRow[] rows;
+        int pick;
         readonly KeyEdges keys = new KeyEdges();
 
         void Start()
@@ -61,13 +65,40 @@ namespace VampireSpawn.Game.Screens
         {
             if (menu != null) Destroy(menu.gameObject);
             saves = SaveRows.Rows(SaveSlots.ReadAll());
-            menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, () => ShowLoad(true), saves, App.MenuSel, () => Settings(true));
+            rows = Rows();
+            if (pick >= rows.Length || rows[pick].Press == null) pick = 0;
+            menu = MenuToolkit.Build(transform, board.art, rows, pick);
             var root = menu.rootVisualElement;
             if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false),
-                () => AskReset(true), App.Campaign.Cleared.Count > 0 || MenuToolkit.HasSave(saves));
+                () => AskReset(true), App.Campaign.Cleared.Count > 0 || AnySave);
             if (askingReset) SettingsToolkit.AskReset(root.Q("menu"), board.art, () => AskReset(false), Reset);
             if (slots.Open) SaveWindowView.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), SaveWindowView.InMenu, slots, PressSlot, () => ShowLoad(false));
             if (fade) Fx.FadeIn(menu.rootVisualElement);
+        }
+
+        bool AnySave => saves.Any(r => r.State != SlotState.Empty);
+
+        // main-menu.md 5, top to bottom; the first row is the one picked on entry.
+        MenuRow[] Rows()
+        {
+            var list = new List<MenuRow>();
+            if (SaveRows.Unfinished(saves, SaveSlots.Ended) is SaveRow last)
+                list.Add(new MenuRow { Name = Loc.T("menu.continue"), Sub = SaveRows.Latest(saves), Big = true, Press = () => Continue(last.Slot) });
+            list.Add(new MenuRow { Name = Loc.T("camp.expedition"), Sub = Loc.T("camp.clearedCount", Campaign.Stages.Length, Campaign.Stages.Count(App.Campaign.IsCleared)), Tip = Loc.T("menu.campaignDesc"), Press = Camp });
+            var load = new MenuRow { Name = Loc.T("save.load"), Tip = Loc.T(AnySave ? "menu.loadDesc" : "menu.loadNone") };
+            if (AnySave) load.Press = () => ShowLoad(true);
+            list.Add(load);
+            list.Add(new MenuRow { Name = Loc.T("menu.demo"), Tip = Loc.T("menu.demoDesc"), Press = Demo });
+            list.Add(new MenuRow { Name = Loc.T("settings.open"), Press = () => Settings(true) });
+            list.Add(new MenuRow { Name = Loc.T("menu.quit"), Press = Application.Quit });
+            return list.ToArray();
+        }
+
+        // main-menu.md 5-1: goes through the load window, which stays open with its notice when the save turns out broken.
+        void Continue(int slot)
+        {
+            slots.Show(SlotWindow.Load);
+            PressSlot(slot);
         }
 
         void Demo() => App.GoBattle(GameData.Stages[0], demo: true);
@@ -93,8 +124,7 @@ namespace VampireSpawn.Game.Screens
         void Reset()
         {
             App.ResetCampaign();
-            // The load row just greyed out.
-            App.MenuSel = 0;
+            pick = 0;
             AskReset(false);
         }
 
@@ -113,13 +143,6 @@ namespace VampireSpawn.Game.Screens
             var loaded = slots.CanPress(slot) ? slots.Load(slot) : null;
             if (loaded != null) App.GoBattle(loaded, SlotPicker.Said(slot));
             else Show(false);
-        }
-
-        void Press(int row)
-        {
-            if (row == 0) Camp();
-            else if (row == 1) { if (MenuToolkit.HasSave(saves)) ShowLoad(true); }
-            else Demo();
         }
 
         void Update()
@@ -144,12 +167,12 @@ namespace VampireSpawn.Game.Screens
                 else if (enter) PressSlot(slots.Pick);
                 return;
             }
-            // main-menu.md 11: campaign 0, load 1, demo 2 top to bottom; arrows skip the greyed load row and stop at the ends.
+            // main-menu.md 11: arrows skip greyed rows and stop at the ends.
             var dir = (down ? 1 : 0) - (up ? 1 : 0);
-            var next = App.MenuSel + dir;
-            if (next == 1 && !MenuToolkit.HasSave(saves)) next += dir;
-            if (dir != 0 && next >= 0 && next <= 2) { App.MenuSel = next; Show(false); }
-            else if (enter) Press(App.MenuSel);
+            var next = pick + dir;
+            while (dir != 0 && next >= 0 && next < rows.Length && rows[next].Press == null) next += dir;
+            if (dir != 0 && next >= 0 && next < rows.Length) MenuToolkit.Pick(menu, pick = next);
+            else if (enter) rows[pick].Press();
         }
     }
 }
