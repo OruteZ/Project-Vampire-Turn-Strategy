@@ -1231,11 +1231,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841326
-    m_Localized: Cleared
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841329
     m_Localized: New {0}
     m_Metadata:
@@ -1351,13 +1346,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 55516336025606
-    m_Localized: Bonus {0} gold
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 55516336025607
-    m_Localized: claimed
+    m_Localized: Claimed
     m_Metadata:
       m_Items: []
   - m_Id: 55516336025609
@@ -2533,18 +2523,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 7533072597446656
-    m_Localized: Reward
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7533072647778304
-    m_Localized: Battle
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7533072647778305
-    m_Localized: Enemies
-    m_Metadata:
-      m_Items: []
   - m_Id: 7534181273628672
     m_Localized: Battle HUD size
     m_Metadata:
@@ -4348,6 +4326,22 @@ MonoBehaviour:
     m_Localized: No one can get any closer.
     m_Metadata:
       m_Items: []
+  - m_Id: 17771891225587712
+    m_Localized: Marching Orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17771891271725056
+    m_Localized: '{1} of {0} chapters cleared'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17771891271725057
+    m_Localized: '{0} to upgrade'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17771891271725058
+    m_Localized: Clear reward
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -4580,7 +4574,6 @@ MonoBehaviour:
         - id: 9846568841318
         - id: 9846568841319
         - id: 9846568841325
-        - id: 9846568841326
         - id: 9846568841329
         - id: 9846573035520
         - id: 9846573035521
@@ -4595,7 +4588,6 @@ MonoBehaviour:
         - id: 51181384429571
         - id: 51181384429577
         - id: 55516336025605
-        - id: 55516336025606
         - id: 55516336025614
         - id: 55516336025615
         - id: 1147185487736870
