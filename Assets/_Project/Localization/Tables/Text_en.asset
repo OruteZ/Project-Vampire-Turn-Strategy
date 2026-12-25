@@ -746,8 +746,8 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 5832192094233
     m_Localized: The tunnels bend twice. Skeletons hold every turn, and the vampire
-      waits in the deepest gallery. Reach the brazier halfway and reinforcements
-      join you.
+      waits in the deepest gallery. Reach the reinforcement hexes halfway and new
+      allies join you.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1948,8 +1948,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3548993875144729
     m_Localized: A long gallery lined with pillars. Three packs stand between you
-      and the vampire at its end. Reach the brazier halfway and reinforcements join
-      you.
+      and the vampire at its end. Reach the reinforcement hexes halfway and new allies
+      join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144730
@@ -1984,8 +1984,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3548993875144737
     m_Localized: Cross the wide ballroom. Get past the packs behind the pillars to
-      the vampire at the far end. Reach the brazier halfway and reinforcements join
-      you.
+      the vampire at the far end. Reach the reinforcement hexes halfway and new allies
+      join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144738
@@ -2026,7 +2026,7 @@ MonoBehaviour:
   - m_Id: 3548993875144746
     m_Localized: The last road to the throne bends once. The count waits in the guard
       hall and falls back each time a health bar empties, to the gallery and then
-      to the throne. Reach the brazier halfway and reinforcements join you.
+      to the throne. Reach the reinforcement hexes halfway and new allies join you.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144747
@@ -4394,10 +4394,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603719
-    m_Localized: 'Spend <b>1 silver</b> to <b>trade places</b> with <b>one enemy
-      in sight within {0} hexes</b>. It is not a blow: it deals no damage, wakes
-      no one and stops no horn. Uses neither the move nor the action. Cannot pull
-      a sleeping vampire or a perched enemy.'
+    m_Localized: Spend <b>1 silver</b> to <b>trade places</b> with <b>one enemy in
+      sight within {0} hexes</b>. Keeps its move and action, so it can <b>walk back
+      and strike</b>. Deals no damage, wakes no one, stops no horn. Not on a sleeping
+      vampire or a perched enemy, nor from a hold point.
     m_Metadata:
       m_Items: []
   - m_Id: 17655306351603720
