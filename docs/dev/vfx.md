@@ -19,7 +19,7 @@
 |---|---|
 | `Popup Drain` 다음 같은 표적의 `Hit` | `BattleView.Bite`: `Blink`(= `Vanish` 박쥐 흩어짐 + 뷰 끄기, 동시에 `Appear` 표적 옆에 박쥐 모여듦 → 뷰 켜기 + 연기, 0.25 × Pace) → 공격 동작 → 0.15 × Pace 뒤 표적 맞음·피 튐·`GroundFx.Drain`(0.5 × Pace). 표적 `Died` 에서 0.4 × Pace 쓰러짐을 보인 뒤 `BlinkHome`(같은 `Blink` 로 제자리) |
 | `Popup Feed` / `Heal` / `DrainFailed` | `GroundFx.Feed` / `BattleFx.Heal` / `BattleFx.Repel` (0.5 × Pace) |
-| `Popup Bell` / `Chain` | `BattleFx.Ring` / `BattleFx.Chain` (0.5 × Pace) |
+| `Popup Bell` / `Chain` | `BattleFx.Ring` / `BattleFx.Chain` (0.5 × Pace). `Chain` 은 이어서 두 유닛이 서로의 자리로 간다(`BattleView.TradeSeconds` × Pace). 걸음 이벤트는 따로 없다 |
 | `Hit` (흡혈 아님) | `HitFx`: 공격자 없음 → 휩쓸기 또는 함정, 같은 편 → 처형 연기, 칸 거리 2 이상 → 원거리 파편, 아니면 근접 섬광. 더해서 은탄(이벤트 `Silver`) 은빛, 피해 `BattleCamera.BigDamage`(4) 이상 피 튐(하수인은 뼛가루) |
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |

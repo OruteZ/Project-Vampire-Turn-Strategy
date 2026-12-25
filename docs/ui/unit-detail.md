@@ -102,8 +102,6 @@
 | traps | `ally` | 함정 기술이 있는 아군 | 이름 {0} 남은 수 / {1} 최대 |
 | lamps | `light` | 등불 기술이 있는 아군 | 이름 {0}/{1} 같음 |
 | mounds | `ally` | 흙더미 기술이 있는 아군 | 이름 {0}/{1} 같음 |
-| chained | `light` | 은사슬에 묶여 다음 적 페이즈를 쉬는 적 (units.md 3-4) | |
-| bound | `text.2` | 이번 판에 이미 묶였다가 풀린 적. 다시 묶이지 않는다 | |
 | rung | `light` | 이번 턴에 은종을 들은 아군. 이 턴에는 다시 듣지 않는다 | |
 | reeling | `light` | 이번 턴에 체력 한 칸이 빈 뱀파이어 (boss-gimmicks.md 1-1) | |
 | auto | `ally` | 저절로 가는 목표 유닛 (goals.md 3-6) | |
