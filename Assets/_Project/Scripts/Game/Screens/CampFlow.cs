@@ -55,12 +55,6 @@ namespace VampireSpawn.Game.Screens
                     if (asked != null && Campaign.Buy(asked)) { CampaignStore.Save(Campaign); Sound.Play(s => s.purchase); map.CheerUnit(); }
                     Redraw(false);
                     break;
-                case CampDo.Reset:
-                    App.ResetCampaign();
-                    nav = CampNav.AfterReset();
-                    map.Show(Campaign);
-                    Redraw(true);
-                    break;
                 case CampDo.March: Sound.Play(s => s.march); App.GoBattle(Campaign.Stages[nav.Stage], demo: false); break;
                 case CampDo.Menu: App.GoMenu(); break;
             }
@@ -79,18 +73,19 @@ namespace VampireSpawn.Game.Screens
             if (studio || floorChange) { snap = true; Fx.FadeIn(ui.Root, studio ? 0.2f : 0.15f); }
             var empty = EmptyArea(nav.Layer);
             var size = ToolkitKit.PanelSize();
-            ui.Fill(Campaign, nav, In);
+            // The markers first: the screen's Fill ends by giving every label its font, theirs too.
             markers.Fill(Campaign, nav, empty);
+            ui.Fill(Campaign, nav);
             map.Look(nav.Layer, nav.Stage, empty, new Vector2(48f / size.x, 48f / size.y), snap);
             var tab = Mathf.Clamp(nav.Tab, 0, GameData.Types.Length - 1);
             map.ShowUnit(nav.Layer == CampLayer.Barracks && CampNav.TabOf(Campaign, GameData.Types[tab].Key) != TabState.Hidden ? tab : -1);
         }
 
-        // stage-select.md 2-3: the screen minus the corner UI and the side panel (760 in L2 and L3); normalized viewport units.
+        // stage-select.md 2-3: the screen minus the corner UI and what sits on the right (the order sheet, or the 760 barracks panel); normalized viewport units.
         Rect EmptyArea(CampLayer layer)
         {
             var size = ToolkitKit.PanelSize();
-            var right = layer == CampLayer.Map ? 24f : 808f;
+            var right = layer == CampLayer.Map ? 24f : layer == CampLayer.Info ? 860f : 808f;
             return new Rect(24f / size.x, 104f / size.y, (size.x - 24f - right) / size.x, (size.y - 112f - 104f) / size.y);
         }
 

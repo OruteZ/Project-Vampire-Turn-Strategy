@@ -65,9 +65,21 @@ namespace VampireSpawn.Game.Screens
         public static PanelSettings Zoomed(PanelSettings panel, float zoom)
         {
             var p = UnityEngine.Object.Instantiate(panel);
+            p.textSettings = Words();
             fitted.Add((p, panel.referenceResolution, zoom));
             Size(fitted[fitted.Count - 1]);
             return p;
+        }
+
+        static PanelTextSettings words;
+
+        // The engine's default breaks a Korean line between any two letters; this one only at spaces (docs/areas/ui.md).
+        static PanelTextSettings Words()
+        {
+            if (words != null) return words;
+            words = ScriptableObject.CreateInstance<PanelTextSettings>();
+            words.lineBreakingRules.useModernHangulLineBreakingRules = true;
+            return words;
         }
 
         // settings.md 4-2: the battle HUD size picked mid-battle.
@@ -120,9 +132,28 @@ namespace VampireSpawn.Game.Screens
         public static void UseFonts(VisualElement root)
         {
             root.style.unityFontDefinition = FontDefinition.FromSDFFont(OsFont("font.body"));
-            var display = FontDefinition.FromSDFFont(OsFont("font.display"));
-            foreach (var d in root.Query(className: "display").ToList()) d.style.unityFontDefinition = display;
-            foreach (var h in root.Query(className: "hand").ToList()) h.style.unityFontDefinition = FontDefinition.FromSDFFont(OsFont("font.hand"));
+            void Use(string name, FontDefinition font) { foreach (var e in root.Query(className: name).ToList()) e.style.unityFontDefinition = font; }
+            Use("display", FontDefinition.FromSDFFont(OsFont("font.display")));
+            Use("hand", FontDefinition.FromSDFFont(OsFont("font.hand")));
+            Use("semi", Weight("Hahmlet-SemiBold"));
+            Use("extra", Weight("Hahmlet-ExtraBold"));
+        }
+
+        // localization.md 19: brush sizes in the specs are the Korean ones.
+        public static float HandScale => float.TryParse(Loc.T("font.handScale"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var percent) ? percent / 100f : 1f;
+
+        // ui-style.md 15-2 3: the few lines that shrink to their width. Step by step, because the engine draws whole px sizes and one scaled step can round back up.
+        public static void FitWidth(Label l, float max, float min, float width)
+        {
+            float Need(float size)
+            {
+                l.style.fontSize = size;
+                return l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+            }
+            var need = Need(max);
+            if (need <= width) return;
+            var s = Mathf.Max(min, Mathf.Floor(max * width / need));
+            while (Need(s) > width && s > min) s--;
         }
 
         public static VisualElement E(VisualElement parent, string classes = null, bool pick = false)
@@ -251,6 +282,10 @@ namespace VampireSpawn.Game.Screens
         {
             b.EnableInClassList("disabled", !enabled);
             UiSound.Add(b);
+            // Only Unity's own Clickable sets :active, and it would swallow the ClickEvent.
+            b.RegisterCallback<PointerDownEvent>(e => b.SetActivePseudoState(e.button == 0 && !b.ClassListContains("disabled")));
+            b.RegisterCallback<PointerUpEvent>(_ => b.SetActivePseudoState(false));
+            b.RegisterCallback<PointerLeaveEvent>(_ => b.SetActivePseudoState(false));
             if (click != null) b.RegisterCallback<ClickEvent>(_ => { if (!b.ClassListContains("disabled")) click(); });
         }
 
@@ -302,10 +337,16 @@ namespace VampireSpawn.Game.Screens
                     tip.style.display = DisplayStyle.Flex;
                     tip.BringToFront();
                     var b = owner.worldBound;
-                    var local = tip.parent.WorldToLocal(new Vector2(b.xMin, b.yMin));
+                    var at = tip.parent.WorldToLocal(new Vector2(b.xMin, b.yMin));
                     var room = tip.parent.contentRect;
-                    tip.style.left = Mathf.Clamp(local.x, 8f, Mathf.Max(8f, room.width - 440f));
-                    tip.style.top = !below && local.y > 60f ? local.y - 44f : local.y + b.height + 8f;
+                    // Pinned by the edges next to the owner, so a long text grows away from it and a short one near the right side stays beside it.
+                    var left = at.x <= room.width - 440f;
+                    var above = !below && at.y > 120f;
+                    var free = new StyleLength(StyleKeyword.Auto);
+                    tip.style.left = left ? Mathf.Max(8f, at.x) : free;
+                    tip.style.right = left ? free : Mathf.Max(8f, room.width - at.x - b.width);
+                    tip.style.top = above ? free : at.y + b.height + 8f;
+                    tip.style.bottom = above ? room.height - at.y + 6f : free;
                 }).StartingIn(delayMs);
             });
             owner.RegisterCallback<PointerLeaveEvent>(_ => { pending?.Pause(); tip.style.display = DisplayStyle.None; });
@@ -383,8 +424,13 @@ namespace VampireSpawn.Game.Screens
             var found = chain.Split(',').Select(n => Resolve(n.Trim())).Where(f => f != null).ToList();
             if (found.Count == 0) return fonts[chain] = null;
             found[0].fallbackFontAssetTable = found.Skip(1).ToList();
+            // ui-style.md 4-8: without a bold face of its own a font fakes one by swelling the strokes. Index 7 is weight 700.
+            if (key != "font.hand") found[0].fontWeightTable[7].regularTypeface = Bold();
             return fonts[chain] = found[0];
         }
+
+        // Its own copy: the display chain starts with the same file, and a font that is its own bold face loops.
+        static FontAsset Bold() => fonts.TryGetValue("bold", out var f) && f != null ? f : fonts["bold"] = Resolve("Hahmlet-Bold");
 
         // ui-style.md 8-8: one bundled Hahmlet weight, falling back to the language's display chain for missing glyphs.
         public static FontDefinition Weight(string file)

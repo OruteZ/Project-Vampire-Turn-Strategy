@@ -19,7 +19,7 @@ namespace VampireSpawn.Game.Screens
         public Camera viewCamera;
 
         UIDocument menu;
-        bool settingsOpen;
+        bool settingsOpen, askingReset;
         readonly SlotPicker slots = new SlotPicker();
         SaveRow[] saves = new SaveRow[0];
         readonly KeyEdges keys = new KeyEdges();
@@ -63,7 +63,9 @@ namespace VampireSpawn.Game.Screens
             saves = SaveRows.Rows(SaveSlots.ReadAll());
             menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, () => ShowLoad(true), saves, App.MenuSel, () => Settings(true));
             var root = menu.rootVisualElement;
-            if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false));
+            if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false),
+                () => AskReset(true), App.Campaign.Cleared.Count > 0 || MenuToolkit.HasSave(saves));
+            if (askingReset) SettingsToolkit.AskReset(root.Q("menu"), board.art, () => AskReset(false), Reset);
             if (slots.Open) SaveWindowView.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), SaveWindowView.InMenu, slots, PressSlot, () => ShowLoad(false));
             if (fade) Fx.FadeIn(menu.rootVisualElement);
         }
@@ -79,6 +81,22 @@ namespace VampireSpawn.Game.Screens
         }
 
         void Settings(bool open) { settingsOpen = open; Show(false); }
+
+        // settings.md 7-4: the settings stay open behind and after it; the UI sweep opens it directly (1c-menu-reset).
+        public void AskReset(bool open)
+        {
+            settingsOpen = true;
+            askingReset = open;
+            Show(false);
+        }
+
+        void Reset()
+        {
+            App.ResetCampaign();
+            // The load row just greyed out.
+            App.MenuSel = 0;
+            AskReset(false);
+        }
 
         // main-menu.md 14: the battle screen's load window; the UI sweep opens it directly (1b-menu-load).
         public void ShowLoad(bool open)
@@ -109,10 +127,16 @@ namespace VampireSpawn.Game.Screens
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
             var esc = keys.Pressed("esc", kb.escapeKey.isPressed);
+            var enter = keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed);
+            if (askingReset)
+            {
+                if (esc) AskReset(false);
+                else if (enter) Reset();
+                return;
+            }
             if (settingsOpen) { if (esc) Settings(false); return; }
             var up = keys.Pressed("up", kb.upArrowKey.isPressed);
             var down = keys.Pressed("down", kb.downArrowKey.isPressed);
-            var enter = keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed);
             if (slots.Open)
             {
                 if (esc) ShowLoad(false);

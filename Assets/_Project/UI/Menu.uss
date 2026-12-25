@@ -178,6 +178,9 @@
     padding: 0 12px;
 }
 
+/* 7-4: with the row's own 12px under it, 24px between the reset row and the rest. */
+.settings-line { height: 1px; margin-bottom: 11px; background-color: var(--line); }
+
 .settings-slider { width: 300px; height: 24px; }
 .settings-slider .unity-base-slider__tracker { height: 6px; margin-top: -3px; border-radius: 3px; }
 .settings-slider .unity-base-slider__dragger { width: 20px; height: 20px; margin-top: -10px; border-radius: 10px; }

@@ -4,17 +4,15 @@ namespace VampireSpawn.Core
 {
     public enum CampLayer { Map, Info, Barracks }
 
-    public enum CampKey { Up, Down, Left, Right, Enter, Esc, Barracks, PickStage, EmptyMap, Close, Reset, Buy, Tab, Face, Floor }
+    public enum CampKey { Up, Down, Left, Right, Enter, Esc, Barracks, PickStage, EmptyMap, Close, Menu, Buy, Tab, Face, Floor }
 
     // stage-select.md 5-4: the map's two faces, the road (1~10) and the castle (11~20).
     public enum CampFace { Road, Castle }
     public enum CampFloor { Road, Exterior, Basement, First, Second }
 
-    public enum CampDo { None, Redraw, Buy, Reset, March, Menu }
+    public enum CampDo { None, Redraw, Buy, March, Menu }
 
     public enum TabState { Hidden, Locked, Open }
-
-    public enum CampConfirm { None, Reset, Buy }
 
     public readonly struct CampInput
     {
@@ -33,7 +31,7 @@ namespace VampireSpawn.Core
     }
 
     // docs/ui/stage-select.md 5 and docs/ui/upgrade.md 4·6: the camp screen's layers as one value. Barracks sits over Map or Info,
-    // so closing it needs no memory of where it came from. Only one confirm dialog is up at a time.
+    // so closing it needs no memory of where it came from. BuyArmed is the upgrade the confirm dialog asks about.
     public readonly struct CampNav
     {
         public const int CastleFrom = 10;
@@ -41,12 +39,11 @@ namespace VampireSpawn.Core
 
         public readonly int Stage, Tab;
         public readonly bool Info, Barracks;
-        public readonly CampConfirm Armed;
-        public readonly string ArmedId;
+        public readonly string BuyArmed;
 
-        CampNav(int stage, bool info, bool barracks, int tab, CampConfirm armed = CampConfirm.None, string armedId = null)
+        CampNav(int stage, bool info, bool barracks, int tab, string buyArmed = null)
         {
-            Stage = stage; Info = info; Barracks = barracks; Tab = tab; Armed = armed; ArmedId = armedId;
+            Stage = stage; Info = info; Barracks = barracks; Tab = tab; BuyArmed = buyArmed;
         }
 
         public CampFace Face => FaceOf(Stage);
@@ -64,8 +61,6 @@ namespace VampireSpawn.Core
         };
 
         public CampLayer Layer => Barracks ? CampLayer.Barracks : Info ? CampLayer.Info : CampLayer.Map;
-        public bool ResetArmed => Armed == CampConfirm.Reset;
-        public string BuyArmed => Armed == CampConfirm.Buy ? ArmedId : null;
 
         static int Last => Campaign.Stages.Length - 1;
 
@@ -82,8 +77,6 @@ namespace VampireSpawn.Core
             var opened = firstClear && stage < Last && c.StageOpen(stage + 1);
             return opened ? new CampNav(stage + 1, false, false, tab) : new CampNav(stage, true, false, tab);
         }
-
-        public static CampNav AfterReset() => new CampNav(0, false, false, -1);
 
         public static int DefaultStage(Campaign c)
         {
@@ -133,14 +126,10 @@ namespace VampireSpawn.Core
         CampNav With(int? stage = null, bool? info = null, bool? barracks = null, int? tab = null) =>
             new CampNav(stage ?? Stage, info ?? Info, barracks ?? Barracks, tab ?? Tab);
 
-        CampNav Arm(CampConfirm kind, string id) => new CampNav(Stage, Info, Barracks, Tab, kind, id);
-
         public (CampNav next, CampDo act) Step(Campaign c, CampInput input)
         {
             var calm = With();
             // ui-style.md 6: while a confirm dialog is up, Enter or the same press again does it and every other input only closes the dialog.
-            if (ResetArmed)
-                return input.Key == CampKey.Enter || input.Key == CampKey.Reset ? (calm, CampDo.Reset) : (calm, CampDo.Redraw);
             if (BuyArmed != null)
                 return input.Key == CampKey.Enter || input.Key == CampKey.Buy && input.Id == BuyArmed ? (calm, CampDo.Buy) : (calm, CampDo.Redraw);
             switch (input.Key)
@@ -183,12 +172,11 @@ namespace VampireSpawn.Core
                     return (calm.With(stage: input.Index, info: true), CampDo.Redraw);
                 case CampKey.EmptyMap:
                     return Info && !Barracks ? (calm.With(info: false), CampDo.Redraw) : (calm, CampDo.None);
-                case CampKey.Reset:
-                    if (Layer != CampLayer.Map) return (calm, CampDo.None);
-                    return (Arm(CampConfirm.Reset, null), CampDo.Redraw);
+                case CampKey.Menu:
+                    return (calm, CampDo.Menu);
                 case CampKey.Buy:
                     if (!Barracks || input.Id == null) return (calm, CampDo.None);
-                    return (Arm(CampConfirm.Buy, input.Id), CampDo.Redraw);
+                    return (new CampNav(Stage, Info, Barracks, Tab, input.Id), CampDo.Redraw);
             }
             return (calm, CampDo.None);
         }

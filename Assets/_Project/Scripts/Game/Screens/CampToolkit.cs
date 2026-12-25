@@ -10,8 +10,7 @@ namespace VampireSpawn.Game.Screens
     // Build wires the fixed controls once, Fill redraws what the CampNav state shows. Every input goes out as a CampKey.
     public sealed class CampToolkit
     {
-        const string Ring = ToolkitKit.Ring, RingBack = ToolkitKit.RingBack, Cancel = "ICON_DarkFantasyMenus_Menu_Cancel_01_Clean",
-            Break = "Component_DarkFantasyMenus_Section_Break_02", Crest = "Crest_DarkFantasyMenus_Large_01";
+        const string Cancel = "ICON_DarkFantasyMenus_Menu_Cancel_01_Clean", Break = "Component_DarkFantasyMenus_Section_Break_02";
 
         public readonly UIDocument Doc;
         readonly ArtCatalog art;
@@ -40,31 +39,28 @@ namespace VampireSpawn.Game.Screens
             var doc = ToolkitKit.Document(host, "Camp (UI Toolkit)", ToolkitKit.Shared(art.panel), art.campDocument);
             var ui = new CampToolkit(doc, art, send);
             var r = ui.root;
-            ui.Wire(r.Q("menu"), BtnKind.Normal, () => send(input(CampKey.Esc)));
-            ToolkitKit.Picture(r.Q("menu").Q(className: "icon"), art.Ui(Kit.Icon.Home));
-            r.Q("menu").Q<Label>(className: "btn-text").text = Loc.T("camp.menu");
-            ui.Wire(r.Q("reset"), BtnKind.Ghost, () => send(input(CampKey.Reset)));
-            ui.Wire(r.Q("barracks"), BtnKind.Normal, () => send(input(CampKey.Barracks)));
-            ToolkitKit.Picture(r.Q("barracks").Q(className: "icon"), art.Ui(Kit.Icon.Up));
-            ui.Wire(r.Q("face"), BtnKind.Normal, () => send(input(CampKey.Face)));
+            Tag(r.Q("menu"), art, Kit.Icon.Home, () => send(input(CampKey.Menu)));
+            r.Q<Label>("menu-text").text = Loc.T("camp.menu");
+            r.Q<Label>("title").text = Loc.T("camp.expedition");
+            Tag(r.Q("barracks"), art, Kit.Icon.Up, () => send(input(CampKey.Barracks)));
+            r.Q<Label>("barracks-text").text = Loc.T("camp.barracksName");
+            Tag(r.Q("face"), art, Kit.Icon.Flag, () => send(input(CampKey.Face)));
             var floors = r.Q("floors");
-            ToolkitKit.Frame(floors, art, Ui.Steel);
             foreach (var floor in CampNav.CastleFloors)
             {
-                var button = ToolkitKit.E(floors, "floor", true);
+                var button = ToolkitKit.E(floors, "tag floor", true);
                 button.name = "floor-" + floor;
                 ToolkitKit.Pic(button, art, Kit.Icon.Lock, Ui.Muted, "floor-lock");
-                ToolkitKit.L(button, Loc.T("camp.floor" + floor), "floor-name");
+                ToolkitKit.L(button, Loc.T("camp.floor" + floor), "semi");
                 ToolkitKit.Click(button, () => send(CampInput.Floor(floor, Time.unscaledTime)));
             }
-            foreach (var close in new[] { r.Q("info-close"), r.Q("bk-close") })
-            {
-                ui.Wire(close, BtnKind.Ghost, () => send(input(CampKey.Close)));
-                ToolkitKit.Picture(close.Q(className: "icon"), art.Ui(Cancel));
-                ToolkitKit.Tip(close, Loc.T("camp.toMap"), ui.tip, 300);
-            }
-            foreach (var p in new[] { r.Q("info"), r.Q("barracks-panel") }) ToolkitKit.Frame(p, art, Ui.Steel);
-            ToolkitKit.Prefab(r.Q("info-break"), art.UiPrefab(Break), Ui.Line);
+            ToolkitKit.Click(r.Q("info-close"), () => send(input(CampKey.Close)));
+            ToolkitKit.Click(r.Q("info-march"), () => send(input(CampKey.Enter)));
+            ui.Wire(r.Q("bk-close"), BtnKind.Ghost, () => send(input(CampKey.Close)));
+            ToolkitKit.Picture(r.Q("bk-close").Q(className: "icon"), art.Ui(Cancel));
+            foreach (var close in new[] { r.Q("info-close"), r.Q("bk-close") }) ToolkitKit.Tip(close, Loc.T("camp.toMap"), ui.tip, 300);
+            Dress(r);
+            ToolkitKit.Frame(r.Q("barracks-panel"), art, Ui.Steel);
             ToolkitKit.Prefab(r.Q("bk-break"), art.UiPrefab(Break), Ui.Line);
             ToolkitKit.Picture(r.Q(className: "bk-icon"), art.Ui(Kit.Icon.Up), Ui.Steel);
             var info = r.Q("bk-info");
@@ -80,9 +76,17 @@ namespace VampireSpawn.Game.Screens
             return ui;
         }
 
+        static void Tag(VisualElement tag, ArtCatalog art, string icon, Action click)
+        {
+            ToolkitKit.Picture(tag.Q(className: "icon"), art.Ui(icon));
+            ToolkitKit.Click(tag, click);
+        }
+
+        static void Show(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+
         CampLayer? shown;
 
-        public void Fill(Campaign c, CampNav nav, Func<CampKey, CampInput> input)
+        public void Fill(Campaign c, CampNav nav)
         {
             if (shown.HasValue && shown != nav.Layer) { Leave(PanelOf(shown.Value)); Enter(PanelOf(nav.Layer)); }
             shown = nav.Layer;
@@ -91,29 +95,24 @@ namespace VampireSpawn.Game.Screens
             root.EnableInClassList("l-info", nav.Layer == CampLayer.Info);
             root.EnableInClassList("l-barracks", nav.Layer == CampLayer.Barracks);
             tip.style.display = DisplayStyle.None;
-            root.Q<Label>("title").text = Loc.T("camp.expedition");
-
-            var reset = root.Q("reset");
-            reset.Q<Label>(className: "btn-text").text = Loc.T("camp.reset");
+            root.Q<Label>("count").text = Loc.T("camp.clearedCount", Campaign.Stages.Length, Campaign.Stages.Count(c.IsCleared));
 
             var barracks = root.Q("barracks");
-            barracks.Q<Label>(className: "btn-text").text = Loc.T("camp.barracksName");
             barracks.EnableInClassList("on", nav.Barracks);
-            ToolkitKit.Style(barracks, art, nav.Barracks ? BtnKind.Primary : BtnKind.Normal);
             var buyable = CampNav.Affordable(c);
-            var badge = barracks.Q("badge");
-            badge.EnableInClassList("shown", buyable > 0);
-            badge.Q<Label>().text = buyable.ToString();
+            var upgradable = root.Q<Label>("upgradable");
+            upgradable.text = Loc.T("camp.upgradable", buyable);
+            Show(upgradable, buyable > 0);
             SetTip(barracks, buyable > 0 ? Loc.T("camp.affordable", buyable) : null);
 
             var face = root.Q("face");
-            face.style.display = c.StageOpen(CampNav.CastleFrom) ? DisplayStyle.Flex : DisplayStyle.None;
+            Show(face, nav.Layer == CampLayer.Map && c.StageOpen(CampNav.CastleFrom));
             var toCastle = nav.Face == CampFace.Road;
-            face.Q<Label>(className: "btn-text").text = Loc.T(toCastle ? "camp.toCastle" : "camp.toRoad");
+            root.Q<Label>("face-text").text = Loc.T(toCastle ? "camp.toCastle" : "camp.toRoad");
             ToolkitKit.Picture(face.Q(className: "icon"), art.Ui(toCastle ? Kit.Icon.Boss : Kit.Icon.Flag));
             var floors = root.Q("floors");
             var showFloors = nav.Layer == CampLayer.Map && nav.Face == CampFace.Castle;
-            floors.style.display = showFloors ? DisplayStyle.Flex : DisplayStyle.None;
+            Show(floors, showFloors);
             if (showFloors)
             {
                 foreach (var floor in CampNav.CastleFloors)
@@ -127,41 +126,30 @@ namespace VampireSpawn.Game.Screens
                 }
             }
 
-            if (nav.Layer == CampLayer.Info) Info(c, nav.Stage, input);
-            if (nav.Layer == CampLayer.Barracks) Barracks(c, nav, input);
+            if (nav.Layer == CampLayer.Info) Info(c, nav.Stage);
+            if (nav.Layer == CampLayer.Barracks) Barracks(c, nav);
             Dialog(nav);
+            ToolkitKit.UseFonts(root);
         }
 
         string asking;
 
-        // upgrade.md 6-1 and ui-style.md 6: one dialog asks for a buy or a reset; buttons and veil are wired once in Build.
+        // upgrade.md 6-1: buttons and veil are wired once in Build.
         void Dialog(CampNav nav)
         {
-            var up = nav.BuyArmed != null ? GameData.Upgrades.FirstOrDefault(u => u.Id == nav.BuyArmed) : null;
-            var id = nav.ResetArmed ? "reset" : up?.Id;
-            root.EnableInClassList("asking", id != null);
-            if (id != null && asking != id) Enter(root.Q("buy-box"));
-            asking = id;
-            if (id == null) return;
-            var price = root.Q("buy-price");
-            price.Clear();
-            price.style.display = up != null ? DisplayStyle.Flex : DisplayStyle.None;
-            root.Q("buy-cancel").Q<Label>(className: "btn-text").text = Loc.T("camp.cancel");
-            var ok = root.Q("buy-ok");
-            ToolkitKit.Style(ok, art, up != null ? BtnKind.Primary : BtnKind.Danger);
-            if (up == null)
-            {
-                root.Q<Label>("buy-name").text = Loc.T("camp.reset");
-                root.Q<Label>("buy-ask").text = Loc.T("camp.resetConfirm");
-                root.Q<Label>("buy-warn").text = Loc.T("camp.resetWarn");
-                ok.Q<Label>(className: "btn-text").text = Loc.T("camp.resetOk");
-                return;
-            }
+            var up = GameData.Upgrades.FirstOrDefault(u => u.Id == nav.BuyArmed);
+            root.EnableInClassList("asking", up != null);
+            if (up != null && asking != up.Id) Enter(root.Q("buy-box"));
+            asking = up?.Id;
+            if (up == null) return;
             root.Q<Label>("buy-name").text = Loc.Text(up.Name);
             root.Q<Label>("buy-ask").text = Loc.T("camp.buyAsk");
             root.Q<Label>("buy-warn").text = Loc.T("camp.buyWarn", Loc.Text(GameData.Type(up.Unit).Name));
+            var price = root.Q("buy-price");
+            price.Clear();
             ToolkitKit.Value(price, art, Kit.Icon.Gold, up.Cost.ToString(), Ui.Candle, Ui.Candle);
-            ok.Q<Label>(className: "btn-text").text = Loc.T("camp.buy");
+            root.Q("buy-cancel").Q<Label>(className: "btn-text").text = Loc.T("camp.cancel");
+            root.Q("buy-ok").Q<Label>(className: "btn-text").text = Loc.T("camp.buy");
         }
 
         VisualElement PanelOf(CampLayer layer) => layer == CampLayer.Info ? root.Q("info") : layer == CampLayer.Barracks ? root.Q("barracks-panel") : null;
@@ -184,86 +172,65 @@ namespace VampireSpawn.Game.Screens
             p.schedule.Execute(() => { p.RemoveFromClassList("leave"); p.SetEnabled(true); }).StartingIn(150);
         }
 
-        void Info(Campaign c, int i, Func<CampKey, CampInput> input)
+        // stage-select.md 3-2.
+        void Info(Campaign c, int i)
         {
             var s = Campaign.Stages[i];
-            var last = i == Campaign.Stages.Length - 1;
             var clear = c.IsCleared(s);
             var bonusGot = c.BonusDone.Contains(s.Id);
-            var panel = root.Q("info");
-            ToolkitKit.Frame(panel, art, last ? Ui.Blood : Ui.Steel);
-            panel.EnableInClassList("last", last);
-            var crest = panel.Q("info-crest");
-            crest.Clear();
-            crest.style.display = last ? DisplayStyle.Flex : DisplayStyle.None;
-            if (last) ToolkitKit.Prefab(crest, art.UiPrefab(Crest), Ui.Blood);
+            string Got(string text, bool got) => got ? text + " · " + Loc.T("camp.got") : text;
+            root.Q("info").EnableInClassList("last", i == Campaign.Stages.Length - 1);
+            root.Q<Label>("info-no").text = Loc.Text(s.Label);
+            var doc = root.Q<Label>("info-doc");
+            doc.text = Loc.T("camp.orderTitle");
+            doc.style.fontSize = 35f * ToolkitKit.HandScale;
 
-            var badge = panel.Q("info-badge");
-            var (ring, fill, ink) = BadgeColors(c, i);
-            ToolkitKit.Picture(badge.Q(className: "ring-fill"), art.Ui(RingBack), fill);
-            ToolkitKit.Picture(badge.Q(className: "ring"), art.Ui(Ring), ring);
-            badge.Q<Label>().text = (i + 1).ToString();
-            badge.Q<Label>().style.color = ink;
-
-            var name = panel.Q<Label>("info-name");
+            var name = root.Q<Label>("info-name");
             name.text = Loc.Text(s.Title);
-            name.style.color = last ? Ui.Blood : Ui.Bone;
+            ToolkitKit.FitWidth(name, 120f * ToolkitKit.HandScale, 56f, 490f);
             SetTip(name, Loc.Text(s.Brief));
 
-            panel.Q<Label>("info-goal-name").text = Loc.T("camp.objective");
-            Line(panel.Q("info-goal"), Kit.Icon.Boss, Ui.Blood, Loc.Text(s.Objective), Ui.Bone, Loc.T("camp.objective"));
-            Line(panel.Q("info-bonus"), Kit.Icon.Star, bonusGot ? Ui.Candle : Ui.Muted, Loc.Text(s.Bonus.Text), bonusGot ? Ui.Candle : Ui.Bone,
-                Loc.T("camp.bonusGoal") + (bonusGot ? " · " + Loc.T("camp.got") : ""));
+            Line(root.Q("info-goal"), s.Goal == Goal.Defense ? Kit.Icon.Home : s.Goal == Goal.Escort ? Kit.Icon.Flag : Kit.Icon.Boss, Loc.Text(s.Objective), 28f, 20f, 388f, clear, Loc.T("camp.objective"));
+            Line(root.Q("info-bonus"), Kit.Icon.Star, Loc.Text(s.Bonus.Text), 22f, 18f, 288f, bonusGot, Got(Loc.T("camp.bonusGoal"), bonusGot));
+            root.Q<Label>("info-bonus-gold").text = Loc.T("camp.gold") + " +" + s.Bonus.Gold;
 
-            // stage-select.md 3-1: rewards and battle terms, then enemies and the units unlocked here.
-            var stats = panel.Q("info-stats");
+            var foes = s.Foes;
+            var stats = root.Q("info-stats");
             stats.Clear();
-            VisualElement Group(string name)
-            {
-                var g = ToolkitKit.E(stats, "stat-group");
-                ToolkitKit.L(g, name, "sec-name");
-                return ToolkitKit.E(g, "stat-group-values");
-            }
-            void Stat(VisualElement g, string icon, string value, Color iconColor, Color textColor, string name, string tipText) =>
-                ToolkitKit.L(ToolkitKit.Value(g, art, icon, value, iconColor, textColor, tipText, tip), name, "value-name");
-            var reward = Group(Loc.T("camp.groupReward"));
-            Stat(reward, Kit.Icon.Gold, "+" + s.Reward, clear ? Ui.Dim : Ui.Candle, clear ? Ui.Dim : Ui.Bone, Loc.T("camp.cleared"), Loc.T("camp.rewardClear", s.Reward) + (clear ? " · " + Loc.T("camp.got") : ""));
-            Stat(reward, Kit.Icon.Star, "+" + s.Bonus.Gold, bonusGot ? Ui.Dim : Ui.Candle, bonusGot ? Ui.Dim : Ui.Bone, Loc.T("camp.bonusGoal"), Loc.T("camp.rewardBonus", s.Bonus.Gold) + (bonusGot ? " · " + Loc.T("camp.got") : ""));
-            var fight = Group(Loc.T("camp.groupBattle"));
-            Stat(fight, Kit.Icon.Pop, s.Pop.ToString(), Ui.Candle, Ui.Candle, Loc.T("battle.pop"), Loc.T("battle.pop"));
-            if (s.Silver > 0) Stat(fight, Kit.Icon.Silver, s.Silver.ToString(), Ui.Candle, Ui.Candle, Loc.T("battle.silver"), Loc.T("battle.silver"));
-            Stat(fight, Kit.Icon.Skulls, s.Minions.Length.ToString(), Ui.Blood, Ui.Bone, Loc.T("camp.enemies"), Kit.EnemyList(s));
+            stats.EnableInClassList("four", s.Silver > 0);
+            Stat(stats, "first", Kit.Icon.Pop, Loc.T("battle.pop"), s.Pop.ToString(), Loc.T("battle.pop"));
+            if (s.Silver > 0) Stat(stats, "after", Kit.Icon.Silver, Loc.T("battle.silver"), s.Silver.ToString(), Loc.T("battle.silver"));
+            Stat(stats, "after enemies", Kit.Icon.Skulls, Loc.T("camp.enemies"), foes.Sum(f => f.count).ToString(), Kit.EnemyList(s));
+            Stat(stats, clear ? "after reward got" : "after reward", Kit.Icon.Gold, Loc.T("camp.clearReward"), clear ? Loc.T("camp.got") : "+" + s.Reward, Got(Loc.T("camp.rewardClear", s.Reward), clear));
 
-            var foes = panel.Q("info-foes");
-            foes.Clear();
-            ToolkitKit.L(foes, Loc.T("camp.groupFoes"), "sec-name");
-            var foeGrid = ToolkitKit.E(foes, "foe-grid");
-            foreach (var kind in s.Enemies.Where(e => e.Kind != EnemyType.Corpse).GroupBy(e => e.Kind))
+            var list = root.Q("info-foes");
+            list.Clear();
+            list.EnableInClassList("tight", foes.Length >= 7);
+            var columns = new[] { ToolkitKit.E(list, "foe-col"), ToolkitKit.E(list, "foe-col right") };
+            for (var n = 0; n < foes.Length; n++)
             {
-                var boss = kind.Key == EnemyType.Vampire;
-                var look = art.Icon(kind.Key);
-                var icon = boss ? Kit.Icon.Boss : string.IsNullOrEmpty(look) ? Kit.Icon.Skulls : look;
-                var foe = Loc.Text(boss ? s.BossName : GameData.Minion(kind.Key).Name);
-                var row = ToolkitKit.E(foeGrid, "foe", true);
-                ToolkitKit.Picture(ToolkitKit.E(row, "foe-icon"), art.Ui(icon), Ui.Blood);
-                ToolkitKit.L(row, foe, "foe-name");
-                ToolkitKit.L(row, "×" + kind.Count(), "foe-count");
-                ToolkitKit.Tip(row, foe, tip, 300);
+                var (kind, count) = foes[n];
+                var boss = kind == EnemyType.Vampire;
+                var look = art.Icon(kind);
+                var cell = ToolkitKit.E(columns[n % 2], "foe");
+                ToolkitKit.Picture(ToolkitKit.E(cell, "icon"), art.Ui(boss ? Kit.Icon.Boss : string.IsNullOrEmpty(look) ? Kit.Icon.Skulls : look));
+                var text = ToolkitKit.E(cell);
+                ToolkitKit.L(text, "×" + count, "foe-count display");
+                ToolkitKit.L(text, Loc.Text(boss ? s.BossName : GameData.Minion(kind).Name), "foe-name semi");
             }
 
-            var roster = panel.Q("info-roster");
-            roster.Clear();
             var unlocks = Campaign.UnlocksAt(i);
-            roster.style.display = unlocks.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
-            ToolkitKit.L(roster, Loc.T("camp.roster"), "sec-name");
-            var unitGrid = ToolkitKit.E(roster, "unit-grid");
+            Show(root.Q("info-roster-dots"), unlocks.Length > 0);
+            var roster = root.Q("info-roster");
+            roster.Clear();
             HoverKind = null;
+            if (unlocks.Length > 0) ToolkitKit.L(roster, Loc.T("camp.roster"), "unlocks-name semi");
             foreach (var k in unlocks)
             {
                 var t = GameData.Type(k);
-                var cell = ToolkitKit.E(unitGrid, "unit-cell", true);
-                ToolkitKit.Chip(cell, art, Ui.Candle, art.Ui(art.Icon(k)), Ui.Candle, 24f);
-                ToolkitKit.L(cell, Loc.Text(t.Name), "unit-name", Ui.Candle);
+                var cell = ToolkitKit.E(roster, "unlock", true);
+                ToolkitKit.Picture(ToolkitKit.E(cell, "icon"), art.Ui(art.Icon(k)));
+                ToolkitKit.L(cell, Loc.Text(t.Name), "display");
                 SetTip(cell, Loc.T("camp.new", t.Name));
                 UiSound.Add(cell);
                 cell.RegisterCallback<ClickEvent>(_ => Detail?.Invoke(k));
@@ -271,13 +238,96 @@ namespace VampireSpawn.Game.Screens
                 cell.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
             }
 
-            var march = panel.Q("info-march");
-            march.Clear();
-            var btn = ToolkitKit.Btn(march, art, Loc.T(clear ? "camp.marchAgain" : "camp.march"), clear ? BtnKind.Normal : BtnKind.Primary, () => send(input(CampKey.Enter)));
-            if (clear) SetTip(btn, Loc.T(bonusGot ? "camp.allClaimed" : "camp.replayNote"));
+            // ui-style.md 6 btn.seal: two words take two lines.
+            var march = Loc.T(clear ? "camp.marchAgain" : "camp.march").Split(new[] { ' ' }, 2);
+            root.Q<Label>("march-1").text = march[0];
+            var second = root.Q<Label>("march-2");
+            Show(second, march.Length > 1);
+            second.text = march.Length > 1 ? march[1] : "";
+            SetTip(root.Q("info-march"), clear ? Loc.T(bonusGot ? "camp.allClaimed" : "camp.replayNote") : null);
         }
 
-        void Barracks(Campaign c, CampNav nav, Func<CampKey, CampInput> input)
+        void Line(VisualElement line, string icon, string text, float size, float min, float width, bool done, string tipText)
+        {
+            ToolkitKit.Picture(line.Q(className: "icon"), art.Ui(icon));
+            var l = line.Q<Label>(className: "line-text");
+            l.text = text;
+            ToolkitKit.FitWidth(l, size, min, width);
+            var mark = line.Q(className: "mark");
+            mark.EnableInClassList("done", done);
+            mark.MarkDirtyRepaint();
+            SetTip(line, tipText);
+        }
+
+        void Stat(VisualElement row, string classes, string icon, string name, string value, string tipText)
+        {
+            var cell = ToolkitKit.E(row, "stat " + classes, true);
+            ToolkitKit.L(cell, name, "stat-name semi");
+            var line = ToolkitKit.E(cell, "stat-row");
+            ToolkitKit.Picture(ToolkitKit.E(line, "icon"), art.Ui(icon));
+            ToolkitKit.L(line, value, "display");
+            ToolkitKit.Tip(cell, tipText, tip, 300);
+        }
+
+        static Texture2D sideFade, bandFade, lineFade;
+
+        // The panel blends in linear light, so this is the alpha that looks like the spec's a (ui-style.md 5-2 5). FadeTexture squares what it gets.
+        static float Seen(float a) => Mathf.Sqrt(1f - Mathf.Pow(1f - a, 2.2f));
+
+        // The parts of the order sheet no picture or USS can draw: the shades (stage-select.md 3-1 3), the row tint, the boxes and the dotted lines (3-2).
+        static void Dress(VisualElement r)
+        {
+            void Fade(VisualElement e, Texture2D fade, Color tint)
+            {
+                e.style.backgroundImage = new StyleBackground(fade);
+                e.style.unityBackgroundImageTintColor = tint;
+            }
+            Fade(r.Q("side"), sideFade ??= ToolkitKit.FadeTexture(64, (u, _) => Seen(0.86f * Mathf.InverseLerp(0f, 430f / 1240f, u))), Ui.Rgb(0x09080c));
+            bandFade ??= ToolkitKit.FadeTexture(64, (_, v) => Seen(0.6f * v));
+            foreach (var band in r.Query(className: "band").ToList()) Fade(band, bandFade, Ui.Rgb(0x090a10));
+            // 13% seen: brown over paper is not black, and works out at 0.2.
+            lineFade ??= ToolkitKit.FadeTexture(64, (u, _) => Mathf.Sqrt(Mathf.InverseLerp(0.3f, 1f, u)));
+            foreach (var line in r.Query(className: "line").ToList()) Fade(line, lineFade, Ui.Alpha(Ui.Rgb(0x4a2e18), 0.2f));
+            foreach (var mark in r.Query(className: "mark").ToList()) mark.generateVisualContent += Mark;
+            foreach (var dots in r.Query(className: "dots").ToList()) dots.generateVisualContent += Dots;
+        }
+
+        // The battle report's box, with its brush tick once .done.
+        static void Mark(MeshGenerationContext c)
+        {
+            var p = c.painter2D;
+            void Path(float width, Color color, params float[] xy)
+            {
+                p.lineWidth = width;
+                p.strokeColor = color;
+                p.BeginPath();
+                p.MoveTo(new Vector2(xy[0], xy[1]));
+                for (var i = 2; i < xy.Length; i += 2) p.LineTo(new Vector2(xy[i], xy[i + 1]));
+            }
+            Path(2.6f, Ui.Alpha(ReportPaper.Ink, 0.85f), 3f, 4f, 31f, 2f, 32f, 31f, 4f, 32f);
+            p.ClosePath();
+            p.Stroke();
+            if (!c.visualElement.ClassListContains("done")) return;
+            p.lineCap = LineCap.Round;
+            Path(6f, ReportPaper.Blood, -1f, 17f, 12f, 29f, 36f, 0f);
+            p.Stroke();
+        }
+
+        static void Dots(MeshGenerationContext c)
+        {
+            var p = c.painter2D;
+            p.lineWidth = 2f;
+            p.strokeColor = Ui.Alpha(ReportPaper.Ink, 0.55f);
+            p.BeginPath();
+            for (var x = 0f; x < c.visualElement.contentRect.width; x += 4f)
+            {
+                p.MoveTo(new Vector2(x, 1f));
+                p.LineTo(new Vector2(x + 2f, 1f));
+            }
+            p.Stroke();
+        }
+
+        void Barracks(Campaign c, CampNav nav)
         {
             var panel = root.Q("barracks-panel");
             var name = panel.Q<Label>("bk-name");
@@ -418,22 +468,6 @@ namespace VampireSpawn.Game.Screens
             Cell(Kit.Icon.Mov, u.Mov.ToString(), next?.Mov.ToString(), Loc.T("unit.card.mov"));
             Cell(Kit.Icon.Rng, u.Rng.ToString(), next?.Rng.ToString(), Loc.T("unit.card.rng"));
             if (u.Heal > 0 || next?.Heal > 0) Cell(Kit.Icon.Heal, u.Heal.ToString(), next?.Heal.ToString(), Loc.T("skill.mend"));
-        }
-
-        internal static (Color ring, Color fill, Color ink) BadgeColors(Campaign c, int i)
-        {
-            if (c.IsCleared(Campaign.Stages[i])) return (Ui.Bone, Ui.Bone, Ui.Ink);
-            if (c.StageOpen(i)) return (Ui.Bone, Ui.Ink, Ui.Bone);
-            return (Ui.Line, Ui.Deep, Ui.Dim);
-        }
-
-        void Line(VisualElement line, string icon, Color iconColor, string text, Color color, string tipText)
-        {
-            ToolkitKit.Picture(line.Q(className: "line-icon"), art.Ui(icon), iconColor);
-            var t = line.Q<Label>(className: "line-text");
-            t.text = text;
-            t.style.color = color;
-            SetTip(line, tipText);
         }
 
         void Wire(VisualElement b, BtnKind kind, Action click)

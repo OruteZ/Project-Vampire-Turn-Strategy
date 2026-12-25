@@ -26,18 +26,19 @@ HOWTO='System.Func<VampireSpawn.Core.Moment, string, int> HL = (m, part) => Vamp
 SLOTS='var SF = VampireSpawn.Game.SaveSlots.Folder = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "ui-audit-slots"); System.IO.Directory.CreateDirectory(SF); var LS = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.GameData.Stages, st => (VampireSpawn.Game.Loc.Text(st.Label) + VampireSpawn.Game.Loc.Text(st.Title)).Length)); string[] STEPS = { "deploy", "reinforce", "player" }; for (var i = 0; i < VampireSpawn.Game.SaveSlots.Count; i++) VampireSpawn.Game.SaveSlots.Write(i, new VampireSpawn.Game.SlotFile { savedAt = System.DateTime.UtcNow.AddMinutes(-i).ToString("o"), step = STEPS[i % 3], turn = 12, battle = new VampireSpawn.Core.BattleSave { stage = LS.Id } });'
 # Camp states are stepped on a fully cleared campaign so L2 opens on any stage (#48 keeps locked stages out of L2); the screen still draws the real save.
 # A fully cleared campaign opens on the castle face (next stage = 20), so 2a steps once to the road face.
+# The order sheet's tight stages (stage-select.md 3-2): 1 unlocks two units, 4 has the longest English foe names, 20 has four numbers and eight foe kinds.
 # Each screen is its own scene (docs/dev/scene-split.md); a step loads it and the next eval finds its flow. Battle steps run in order after 3-deploy.
 declare -A SCREENS=(
   [1-menu]="VampireSpawn.Game.Screens.App.GoMenu(); return 1;"
   [1b-menu-load]="$SLOTS UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().ShowLoad(true); return 1;"
+  [1c-menu-reset]="var menu = UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>(); menu.ShowLoad(false); menu.AskReset(true); return 1;"
   [2a-camp-l1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Face, 0f) })); return 1;"
   [2g-camp-l1-castle]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new VampireSpawn.Core.CampInput[0])); return 1;"
-  [2h-camp-reset]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Reset, 0f) })); return 1;"
   [2b-camp-l2-s1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f) })); return 1;"
-  [2c-camp-l2-s8]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(7, 0f) })); return 1;"
+  [2c-camp-l2-s4]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(3, 0f) })); return 1;"
   [2d-camp-l2-s10]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(9, 0f) })); return 1;"
   [2d2-camp-l2-s15]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(14, 0f) })); return 1;"
-  [2d3-camp-l2-s17]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(16, 0f) })); return 1;"
+  [2d3-camp-l2-s20]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(19, 0f) })); return 1;"
   [2e-camp-l3]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f) })); return 1;"
   [2e2-detail-kind]="UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.CampFlow>().ShowDetail(VampireSpawn.Core.GameData.Types[0].Key); return 1;"
   [2f-camp-l3-buy]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f), VampireSpawn.Core.CampInput.Buy(VampireSpawn.Core.GameData.Upgrades[0].Id, 0f) })); return 1;"
@@ -69,7 +70,7 @@ declare -A SCREENS=(
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
 # A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([1b-menu-load]="Slots " [2h-camp-reset]="buy-box" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
+declare -A EXPECT=([1b-menu-load]="Slots " [1c-menu-reset]="Ask "[5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
