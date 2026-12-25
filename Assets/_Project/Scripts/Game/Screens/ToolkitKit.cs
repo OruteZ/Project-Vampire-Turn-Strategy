@@ -143,7 +143,7 @@ namespace VampireSpawn.Game.Screens
         public static float HandScale => float.TryParse(Loc.T("font.handScale"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var percent) ? percent / 100f : 1f;
 
         // ui-style.md 15-2 3: the few lines that shrink to their width. Step by step, because the engine draws whole px sizes and one scaled step can round back up.
-        public static void FitWidth(Label l, float max, float min, float width)
+        public static float FitWidth(Label l, float max, float min, float width)
         {
             float Need(float size)
             {
@@ -151,9 +151,26 @@ namespace VampireSpawn.Game.Screens
                 return l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
             }
             var need = Need(max);
-            if (need <= width) return;
+            if (need <= width) return max;
             var s = Mathf.Max(min, Mathf.Floor(max * width / need));
             while (Need(s) > width && s > min) s--;
+            return s;
+        }
+
+        // ui-style.md 6 btn.seal: two words take two lines, both in the size the wider one needs inside the pressed ring.
+        public static void SealText(VisualElement seal, string text)
+        {
+            var words = text.Split(new[] { ' ' }, 2);
+            var lines = seal.Query<Label>().ToList();
+            var size = 31f;
+            for (var i = 0; i < lines.Count; i++)
+            {
+                lines[i].text = i < words.Length ? words[i] : "";
+                lines[i].style.display = i < words.Length ? DisplayStyle.Flex : DisplayStyle.None;
+                size = Mathf.Min(size, FitWidth(lines[i], 31f, 20f, 80f));
+            }
+            // Theme.uss gives a line 35 at 31, and the two stay as close when they shrink.
+            foreach (var l in lines) { l.style.fontSize = size; l.style.height = size * 35f / 31f; }
         }
 
         public static VisualElement E(VisualElement parent, string classes = null, bool pick = false)
