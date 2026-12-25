@@ -415,9 +415,10 @@ namespace VampireSpawn.Game.Screens
 
         int? turnedTo;
 
-        // docs/art/ui-style.md 8-9 1: the vampire turns toward the ally it watches.
+        // docs/art/ui-style.md 8-9 1: the vampire turns toward the ally it watches. Again after every move: only once it has played do the models stand where they will.
         void TurnVampire(int? watched)
         {
+            if (View.IsBusy) watched = null;
             if (watched == turnedTo) return;
             turnedTo = watched;
             var v = Session.Battle.Vampire;

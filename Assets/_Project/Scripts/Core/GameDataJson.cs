@@ -17,7 +17,8 @@ namespace VampireSpawn.Core
         {
             var data = Read(Parse(json));
             // Not string.GetHashCode: that changes from run to run on some runtimes, and saves keep this.
-            var stamp = 17;
+            // Raise the seed when a rule changes and the data does not: a save replays its orders (docs/areas/battle.md).
+            var stamp = 18;
             foreach (var c in json) stamp = unchecked(stamp * 31 + c);
             data.Stamp = stamp;
             return data;

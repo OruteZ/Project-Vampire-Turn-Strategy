@@ -113,4 +113,4 @@
 - 함정: `SidekickRecipeTests` 의 "not baked" 둘은 굽기 결과물(`Assets/_Generated`, gitignore)이 없으면 실패한다. 새 작업 트리에서는 굽기 전까지 늘 실패한다 (2026-11-27 dev 메인 트리에도 없었다)
 - 함정: 흡혈 표적(`Battle.EatTarget`)은 적 페이즈의 뱀파이어 차례에 찍힌다(`MarkPrey`). 아군 턴에 표적을 고르던 코드는 없다. `MoonNext()` 는 "다음 적 턴에 뱀파이어가 찍거나 문다" 이고, 표적이 찍힌 뒤에는 달이 내려가도 참이다(#175).
 - 함정: 장을 `GameData.json` 에 더하면 꾸미기 프리팹(테마 에셋 `stages` 에 id 를 넣고 굽기)과 글 키 `stage.<id>.label`·`title`·`brief`·`boss` 가 있어야 `StageDressingTests`·`BoardViewTests`·`LocalizationTableTests` 가 통과한다. 원정에 넣지 않는 장은 `Campaign.Stages` 에서 거른다(#175 시범 장 `trial`). `tools/stage/sp builds` 는 id 가 `s<번호>` 인 장에서만 강화를 섞는다.
-- 함정: 전투 저장은 `GameData.json` 글 전체의 지문(`DataSet.Stamp`)을 함께 적는다(`BattleSave.data`). 파일이 한 글자라도 바뀌면 하던 전투 저장은 이어지지 않고 버려진다. 원정 저장(은화·강화)은 상관없다 (#202)
+- 함정: 전투 저장은 `GameData.json` 글 전체의 지문(`DataSet.Stamp`)을 함께 적는다(`BattleSave.data`). 파일이 한 글자라도 바뀌면 하던 전투 저장은 이어지지 않고 버려진다. **규칙 코드만 바뀌고 파일이 그대로면 `GameDataJson.Read` 의 씨앗 수(`stamp`)를 올린다.** 저장은 명령을 다시 돌려 판을 되살리므로, 안 올리면 뜻이 바뀐 명령이 경고 없이 다른 판을 연다. 원정 저장(은화·강화)은 상관없다 (#202)

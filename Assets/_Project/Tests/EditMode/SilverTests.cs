@@ -169,7 +169,8 @@ namespace VampireSpawn.Tests
             Assert.AreEqual((3, 2, 2, 3), (Hex.Distance(q.Pos, b.Vampire.Pos), Hex.Distance(q.Pos, hidden.Pos), Hex.Distance(q.Pos, perched.Pos), Hex.Distance(q.Pos, far.Pos)));
             Assert.AreEqual((false, false, false, true, true), (b.CanSilver(q, b.Vampire), b.CanSilver(q, hidden), b.CanSilver(q, perched), b.CanSilver(q, foe), b.CanSilver(q, far)), "asleep, behind a wall, on a perch");
             var (hp, silver) = (foe.Hp, b.Silver);
-            Assert.IsTrue(b.UseSilver(q.Id, foe.Id).Ok);
+            var pulled = b.UseSilver(q.Id, foe.Id).Events.First(e => e.Kind == BattleEventKind.Popup);
+            Assert.AreEqual((foe.Id, q.Id), (pulled.UnitId, pulled.OtherId));
             Assert.AreEqual((new Hex(6, 6), new Hex(4, 7), hp, silver - 1), (q.Pos, foe.Pos, foe.Hp, b.Silver));
             Assert.AreEqual((false, false, 2), (q.Acted, q.Moved, q.MovLeft), "the step it took still counts, and nothing else");
             Assert.IsTrue(b.Move(q.Id, new Hex(5, 6)).Ok);
@@ -216,6 +217,26 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(new Hex(6, 7), b.Vampire.Facing);
         }
 
+        // Every edge, pulled out and put back.
+        [TestCase(4, 3)]
+        [TestCase(5, 3)]
+        [TestCase(5, 4)]
+        [TestCase(4, 5)]
+        [TestCase(3, 4)]
+        [TestCase(3, 3)]
+        public void AShieldKeepsItsEdgeThereAndBack(int col, int row)
+        {
+            var b = Fight(new[] { P("inquisitor", 5, 6), P("archer", col, row) }, boss: Boss(bars: new[] { Gimmick.Shield }));
+            int Edge() => b.Vampire.Pos.AllNeighbors().ToList().IndexOf(b.Vampire.Facing.Value);
+            var edge = Edge();
+            Assert.AreEqual(new Hex(col, row), b.Vampire.Facing);
+            for (var i = 0; i < 2; i++)
+            {
+                Assert.IsTrue(b.UseSilver(b.Allies.First(u => u.Type == "inquisitor").Id, b.Vampire.Id).Ok);
+                Assert.AreEqual(edge, Edge());
+            }
+        }
+
         // docs/systems/full-moon.md: the chain moves the boss and stops neither the mark nor the bite.
         [TestCase(false)]
         [TestCase(true)]
@@ -256,6 +277,9 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(b.CanSilver(q, foe));
             Assert.IsTrue(b.Move(q.Id, new Hex(4, 7)).Ok);
             Assert.IsTrue(b.CanSilver(q, foe));
+            var s = new BattleSession(b);
+            s.Click(q.Pos);
+            Assert.IsEmpty(s.ChainFrom(new Hex(4, 8)), "the preview asks the hex it would stand on");
         }
 
         // docs/ui/battle-hud.md 3-7 15
@@ -291,6 +315,9 @@ namespace VampireSpawn.Tests
             Assert.IsEmpty(s.ChainFrom(foe), "not a step");
             s.Click(new Hex(8, 10));
             Assert.IsEmpty(s.ChainFrom(new Hex(7, 9)), "a swordsman throws no chain");
+            var poor = new BattleSession(Fight(new[] { P("inquisitor", 4, 8) }, new[] { P("skeleton", 4, 5, Stance.Hold) }, silver: 1, wake: false));
+            poor.Click(new Hex(4, 8));
+            Assert.IsEmpty(poor.ChainFrom(new Hex(4, 7)), "no silver left");
         }
 
         [Test]
@@ -298,6 +325,10 @@ namespace VampireSpawn.Tests
         {
             string Shot(Battle x) => x.Snapshot(m => m.ToString());
             var b = Fight(new[] { P("inquisitor", 4, 5), P("sword", 4, 6), P("bell", 4, 7) });
+            Assert.IsFalse(b.CanSilver(On(b, 4, 5), On(b, 4, 6)), "a friend is not pulled");
+            var bot = b.Fork();
+            bot.UseSilver(On(bot, 4, 5).Id, bot.Vampire.Id);
+            Assert.AreEqual(new Hex(4, 5), bot.Vampire.Pos);
             b.UseSilver(On(b, 4, 5).Id, b.Vampire.Id);
             b.Wait(On(b, 4, 6).Id);
             b.UseSilver(On(b, 4, 7).Id, On(b, 4, 6).Id);

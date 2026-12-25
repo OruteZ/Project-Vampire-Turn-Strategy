@@ -197,7 +197,7 @@ namespace StagePlay
                     continue;
                 }
                 // A chain thrown before the walk leaves the walk to come back with.
-                if (!plain && u.Has(Ability.Chain) && b.Silver > 0 && rng.Next(3) == 0
+                if (!plain && Persona != "hold" && u.Has(Ability.Chain) && b.Silver > 0 && rng.Next(3) == 0
                     && b.Units.Where(t => b.CanSilver(u, t)).OrderBy(_ => rng.Next()).FirstOrDefault() is Unit pulled) Do(Cmd.On("v", u.Id, pulled.Id));
                 if (!plain && !u.Moved)
                 {
@@ -245,7 +245,7 @@ namespace StagePlay
                     }
                     foreach (var h in props.Where(h => b.CanUse(u, h))) acts.Add(Cmd.To("u", u.Id, h));
                     // First or last at even odds.
-                    if (b.Silver > 0) foreach (var t in b.Units.Where(t => b.CanSilver(u, t)).OrderBy(_ => rng.Next()).Take(3).ToList())
+                    if (b.Silver > 0 && !(Persona == "hold" && u.Has(Ability.Chain))) foreach (var t in b.Units.Where(t => b.CanSilver(u, t)).OrderBy(_ => rng.Next()).Take(3).ToList())
                         acts.Insert(rng.Next(2) * acts.Count, Cmd.On("v", u.Id, t.Id));
                     if (acts.Count == 0) break;
                     Do(plain || rng.Next(10) < 6 ? acts[0] : acts[rng.Next(acts.Count)]);

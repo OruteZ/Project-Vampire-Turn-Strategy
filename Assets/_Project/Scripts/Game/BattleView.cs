@@ -17,8 +17,8 @@ namespace VampireSpawn.Game
         const float StepSeconds = 0.12f, StrikeSeconds = 0.38f, RiseSeconds = 0.6f, WakeSeconds = 0.7f, BannerSeconds = 0.5f;
         // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s); a slow clip plays out in full.
         const float FallSeconds = 1.2f;
-        // docs/art/vfx.md 4, before pace: blink 0.5 s, swing lands 0.3 s, bite 1 s, fall shown 0.8 s at 1x.
-        const float BlinkSeconds = 0.25f, SwingSeconds = 0.15f, TradeSeconds = 0.3f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
+        // docs/art/vfx.md 4, before pace: blink 0.5 s, swing lands 0.3 s, trade 0.3 s, bite 1 s, fall shown 0.8 s at 1x.
+        const float BlinkSeconds = 0.25f, SwingSeconds = 0.15f, TradeSeconds = 0.15f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
         // vfx.md 4-1: the vampire lands this many hex radii from its prey, on the side it came from.
         const float BiteReach = 1f;
         // Model of every view, kept after death: a hit's effect needs the sides, range and kind of both units (docs/art/vfx.md 3).
