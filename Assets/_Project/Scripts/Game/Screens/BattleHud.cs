@@ -35,7 +35,7 @@ namespace VampireSpawn.Game.Screens
         public Hex? Ring;
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
-        public IReadOnlyList<int> Marks = System.Array.Empty<int>(), Chained = System.Array.Empty<int>();
+        public IReadOnlyList<int> Marks = System.Array.Empty<int>();
         // battle-hud.md 3-7 11: the allies the vampire would mark next enemy phase, and whether the moon is already full.
         public IReadOnlyList<int> Watched = System.Array.Empty<int>();
         public bool WatchSure;
@@ -1154,13 +1154,6 @@ namespace VampireSpawn.Game.Screens
 
         VisualElement EnemyBadge(VisualElement parent, Battle b, Unit u, HudState st)
         {
-            // battle-hud.md 3-7 15: held until the end of the enemy phase, so it neither moves nor strikes and Alt has nothing to tell.
-            if (st.Chained.Contains(u.Id))
-            {
-                var held = E(parent, "head-stance");
-                BarIcon(held, "chain", Ui.Candle);
-                return held;
-            }
             var tint = u.Stance switch
             {
                 Stance.Guard => Ui.Candle,
@@ -1263,7 +1256,7 @@ namespace VampireSpawn.Game.Screens
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
             if (showHp) Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
             // One row per enemy keeps Alt clear of the next unit's bar at the far zoom.
-            if (enemy && (!st.EnemyPlaying || st.Alt || st.Chained.Contains(u.Id)))
+            if (enemy && (!st.EnemyPlaying || st.Alt))
             {
                 EnemyBadge(rt, b, u, st).style.bottom = y + 4f;
                 y += 38f;

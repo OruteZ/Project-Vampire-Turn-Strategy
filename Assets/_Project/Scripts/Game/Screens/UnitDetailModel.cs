@@ -118,8 +118,6 @@ namespace VampireSpawn.Game.Screens
             if (u.Has(Ability.Trap)) Add("traps", Ui.Steel, b.TrapsLeft(u), Battle.TrapsCarried(u));
             if (u.Has(Ability.Lamp)) Add("lamps", Ui.Candle, b.LampsLeft(u), Battle.LampsHeld);
             if (u.Has(Ability.Mound)) Add("mounds", Ui.Steel, b.MoundsLeft(u), Battle.MoundsHeld);
-            if (u.Chained) Add("chained", Ui.Candle);
-            else if (u.Bound) Add("bound", Ui.Muted);
             if (u.Rung) Add("rung", Ui.Candle);
         }
 
@@ -162,7 +160,7 @@ namespace VampireSpawn.Game.Screens
                 case Ability.Bolt: return new object[] { u.Bane };
                 case Ability.Bell: return new object[] { u.Has(Ability.LongBell) ? Battle.LongBellRange : Battle.BellRange };
                 case Ability.LongBell: return new object[] { Battle.LongBellRange };
-                case Ability.Chain: return new object[] { Battle.ChainRange + (u.Has(Ability.LongChain) ? 1 : 0) };
+                case Ability.Chain: return new object[] { Battle.ChainReach(u) };
                 case Ability.LongChain: return new object[] { Battle.ChainRange + 1 };
                 case Ability.Cover: return new object[] { Battle.CoverBonus };
                 case Ability.LongMend: return new object[] { Battle.MendRange(u) };

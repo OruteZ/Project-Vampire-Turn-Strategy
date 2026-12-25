@@ -196,6 +196,14 @@ namespace VampireSpawn.Game
             foreach (var g in graves) Spot(g.At, g.Shut ? GraveShut : GraveOpen, g.Shut ? Screens.Kit.Icon.Lock : Screens.Kit.Icon.Dead, g.Shut ? Screens.Ui.Muted : Enemy);
             if (perch is Hex next) Spot(next, Perch, Screens.Kit.Icon.Boss, Enemy);
             if (dance is Hex far) Spot(far, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
+            foreach (var h in session.ChainFrom(hover)) Hexagon(Center(h), Styles[Mark.Silver]);
+            // units.md 3-4: aiming the silver chain marks the two hexes that would trade.
+            if (session.TradeAt(hover) is (Hex here, Hex there))
+            {
+                Spot(here, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
+                Spot(there, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
+                lines.Segment(Center(here), Center(there), 4f * Scale, Screens.Ui.Candle);
+            }
             // docs/systems/goals.md 3-6: the hex the ram enters when the turn ends, and whether something stands in it.
             if (course is (Hex From, Hex To, bool Blocked) c)
             {

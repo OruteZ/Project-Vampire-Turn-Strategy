@@ -40,10 +40,8 @@ namespace VampireSpawn.Core
         public int LampsSet { get; internal set; }
         public int MoundsHeaped { get; internal set; }
         public bool Swapped { get; internal set; }
-        // Heard the bell this turn; sits out the next enemy phase; was chained once this battle, which is all it can be (docs/content/units.md 3-4).
+        // Heard the bell this turn (docs/content/units.md 3-4).
         public bool Rung { get; internal set; }
-        public bool Chained { get; internal set; }
-        public bool Bound { get; internal set; }
         public bool JustWoke { get; internal set; }
         public bool JustArrived { get; internal set; }
         // The guard group its horn wakes, and whether the horn is up (docs/systems/triggers.md 2-6).
@@ -576,18 +574,19 @@ namespace VampireSpawn.Core
             return Kept("Attack", id, targetId);
         }
 
-        public const int BellRange = 3, LongBellRange = 5, ChainRange = 1;
-
-        // Every foe a chain thrown now would hold.
-        public IEnumerable<Unit> Caught(Unit u) => Enemies.Where(e => !e.Asleep && !e.Bound
-            && Hex.Distance(u.Pos, e.Pos) <= ChainRange + (u.Has(Ability.LongChain) ? 1 : 0) && Board.Sees(u.Pos, e.Pos));
+        public const int BellRange = 3, LongBellRange = 5, ChainRange = 3;
+        public static int ChainReach(Unit u) => ChainRange + (u.Has(Ability.LongChain) ? 1 : 0);
 
         // docs/content/units.md 3-4: a bolt is the unit's action; a bell and a chain take silver alone, so they may also follow it.
         public bool CanSilver(Unit u, Unit t) => u != null && t != null && u != t && Silver > 0 && u.Role == Role.Ally && (
             u.Has(Ability.Bolt) && !u.Acted && t.IsUndead && !t.Asleep && InRange(u, u.Pos, t.Pos)
             || u.Has(Ability.Bell) && t.Role == Role.Ally && !t.Rung && (t.MovedDist > 0 || t.Moved)
                 && Hex.Distance(u.Pos, t.Pos) <= (u.Has(Ability.LongBell) ? LongBellRange : BellRange)
-            || u.Has(Ability.Chain) && Caught(u).Contains(t));
+            || Chains(u, u.Pos, t));
+
+        // From a hold hex it would put the foe on that hex and lose the battle there and then (goals.md 2).
+        public bool Chains(Unit u, Hex from, Unit t) => u.Has(Ability.Chain) && t.Side == Side.Enemy && !t.Asleep && !Perched(t)
+            && !(Stage.Goal == Goal.Defense && Stage.Spots.Contains(from)) && Hex.Distance(from, t.Pos) <= ChainReach(u) && Board.Sees(from, t.Pos);
 
         // The blow being struck or previewed is a silver bolt.
         bool bolt;
@@ -616,18 +615,13 @@ namespace VampireSpawn.Core
             }
             else
             {
-                var caught = Caught(u).ToList();
-                Say(new Message("log.chain", u.Name, caught.Count), "h");
-                foreach (var e in caught)
-                {
-                    e.Chained = e.Bound = true;
-                    Emit(BattleEvent.Popup(e.Id, PopupKind.Chain, new Message("popup.chain"), u.Id));
-                }
-                foreach (var e in caught)
-                {
-                    LowerHorn(e);
-                    Provoke(u, e);
-                }
+                // Facing is a hex, so a shielded boss needs the same edge of its new one.
+                var edge = t.Facing is Hex f ? t.Pos.AllNeighbors().ToList().IndexOf(f) : -1;
+                (u.Pos, t.Pos) = (t.Pos, u.Pos);
+                if (edge >= 0) t.Facing = t.Pos.AllNeighbors()[edge];
+                Emit(BattleEvent.Popup(t.Id, PopupKind.Chain, new Message("popup.chain"), u.Id));
+                Say(new Message("log.chain", u.Name, t.Name), "h");
+                Fire(x => x.Kind == TriggerKind.Reach && x.Hexes.Contains(u.Pos));
             }
             CheckEnd();
             return Kept("UseSilver", id, targetId);
@@ -1153,7 +1147,7 @@ namespace VampireSpawn.Core
             {
                 var flags = u.Side == Side.Ally
                     ? $"m{B(u.Moved)}a{B(u.Acted)}d{u.MovedDist}c{B(u.ActedAgain)}{(u.Rung ? "r" : "")}"
-                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}{(u.Bar > 0 ? "b" + u.Bar : "")}{(u.Reeling ? "x" : "")}{(u.Danced ? "d" : "")}{(u.Chained ? "c" : u.Bound ? "o" : "")}";
+                    : $"s{B(u.Asleep)}r{B(u.JustRisen)}w{B(u.JustWoke)}{(u.Blowing ? "h" : "")}{(u.Facing is Hex f ? "f" + f : "")}{(u.Bar > 0 ? "b" + u.Bar : "")}{(u.Reeling ? "x" : "")}{(u.Danced ? "d" : "")}";
                 var side = u.Side == Side.Ally ? "ally" : "enemy";
                 var abil = string.Join("+", u.abil.Select(a => a.ToString().ToLowerInvariant()));
                 lines.Add($"U {u.Id}:{side}:{u.Kind}:{text(u.Name)}:{text(u.Glyph)}:{text(u.Origin)}:{u.Pos}:{u.Hp}/{u.MaxHp}:{u.Atk},{u.Def},{u.Mov},{u.Rng},{u.Bane},{u.Heal}:{abil}:{flags}");

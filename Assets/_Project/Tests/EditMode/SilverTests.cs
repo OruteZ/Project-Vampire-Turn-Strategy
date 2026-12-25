@@ -156,74 +156,73 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void AChainHoldsEveryFoeAroundThroughOneEnemyPhase()
+        public void AChainTradesPlacesWithOneFoeForSilverAlone()
         {
-            var b = Fight(new[] { P("inquisitor", 4, 5), P("archer", 4, 7) }, new[] { P("skeleton", 3, 5), P("skeletonArcher", 5, 5), P("skeleton", 5, 4), P("skeleton", 1, 1) }, wake: false);
-            var (q, around, far) = (On(b, 4, 5), new[] { On(b, 3, 5), On(b, 5, 5), On(b, 5, 4) }, On(b, 1, 1));
-            Assert.AreEqual((false, false), (b.CanSilver(q, far), b.CanSilver(q, b.Vampire)), "too far, and a sleeping boss");
-            var (at, foes, silver) = (around.Select(e => e.Pos).ToArray(), around.Sum(e => e.Hp), b.Silver);
-            Assert.IsTrue(b.UseSilver(q.Id, around[0].Id).Ok);
-            Assert.IsTrue(around.All(e => e.Chained) && !far.Chained && !b.Vampire.Chained);
-            Assert.AreEqual((foes, false, silver - 1), (around.Sum(e => e.Hp), q.Acted, b.Silver), "no damage, no action, one silver for all three");
-            var health = Health(b);
-            b.EndTurn();
-            CollectionAssert.AreEqual(at, around.Select(e => e.Pos));
-            Assert.AreEqual(health, Health(b));
-            Assert.IsFalse(around.Any(e => e.Chained || b.CanSilver(q, e)), "over with the enemy phase, and once a battle for each");
-            b.EndTurn();
-            Assert.Less(Health(b), health);
+            // Walls in column 3 hide the skeleton at 2,7; the one on the gap at 6,8 is perched.
+            var map = Open.ToArray();
+            map[6] = "...#.....";
+            map[7] = "...#.....";
+            map[8] = "......_..";
+            var b = Fight(new[] { P("inquisitor", 4, 8), P("archer", 0, 10) }, new[] { P("skeleton", 6, 6), P("skeleton", 7, 5), P("skeleton", 2, 7), P("skeleton", 6, 8, Stance.Hold) }, wake: false, map: map);
+            var (q, foe, far, hidden, perched) = (On(b, 4, 8), On(b, 6, 6), On(b, 7, 5), On(b, 2, 7), On(b, 6, 8));
+            Assert.IsTrue(b.Move(q.Id, new Hex(4, 7)).Ok);
+            Assert.AreEqual((3, 2, 2, 3), (Hex.Distance(q.Pos, b.Vampire.Pos), Hex.Distance(q.Pos, hidden.Pos), Hex.Distance(q.Pos, perched.Pos), Hex.Distance(q.Pos, far.Pos)));
+            Assert.AreEqual((false, false, false, true, true), (b.CanSilver(q, b.Vampire), b.CanSilver(q, hidden), b.CanSilver(q, perched), b.CanSilver(q, foe), b.CanSilver(q, far)), "asleep, behind a wall, on a perch");
+            var (hp, silver) = (foe.Hp, b.Silver);
+            Assert.IsTrue(b.UseSilver(q.Id, foe.Id).Ok);
+            Assert.AreEqual((new Hex(6, 6), new Hex(4, 7), hp, silver - 1), (q.Pos, foe.Pos, foe.Hp, b.Silver));
+            Assert.AreEqual((false, false, 2), (q.Acted, q.Moved, q.MovLeft), "the step it took still counts, and nothing else");
+            Assert.IsTrue(b.Move(q.Id, new Hex(5, 6)).Ok);
+            Assert.IsTrue(b.Attack(q.Id, foe.Id).Ok);
+            Assert.IsTrue(b.CanSilver(q, far), "after its action as well");
         }
 
         [Test]
-        public void AChainedBossStaysAndStrikesNobodyUntilItIsFree()
-        {
-            var b = Fight(new[] { P("inquisitor", 0, 0), P("archer", 4, 7) }, boss: Boss(mov: 3));
-            var (q, v) = (b.Allies.First(u => u.Type == "inquisitor"), b.Vampire);
-            Assert.IsTrue(b.Move(q.Id, b.Reach(q).Keys.OrderBy(h => Hex.Distance(h, v.Pos)).First()).Ok);
-            while (!b.CanSilver(q, v)) { b.EndTurn(); b.Move(q.Id, b.Reach(q).Keys.OrderBy(h => Hex.Distance(h, v.Pos)).First()); }
-            Assert.IsTrue(b.Attack(q.Id, v.Id).Ok);
-            Assert.IsTrue(b.UseSilver(q.Id, v.Id).Ok, "after its blow as well");
-            Assert.IsFalse(b.Attack(q.Id, v.Id).Ok, "and it buys no second one");
-            var (at, health) = (v.Pos, Health(b));
-            b.EndTurn();
-            Assert.AreEqual((at, health), (v.Pos, Health(b)));
-            b.EndTurn();
-            Assert.Less(Health(b), health);
-        }
-
-        [Test]
-        public void ALongChainReachesTwoHexes()
+        public void ALongChainReachesFourHexes()
         {
             bool Reaches(params string[] up)
             {
-                var b = Fight(new[] { P("inquisitor", 4, 6) }, upgrades: up);
-                return b.CanSilver(On(b, 4, 6), b.Vampire);
+                var b = Fight(new[] { P("inquisitor", 4, 8) }, upgrades: up);
+                return b.CanSilver(On(b, 4, 8), b.Vampire);
             }
             Assert.AreEqual((false, true), (Reaches(), Reaches("inquisitor_ward")));
         }
 
+        // Nobody walks and nobody is struck, so what waits for a step or a wound keeps waiting.
         [Test]
-        public void ABossThatFleesInChainsIsStillHeldWhereItLands()
+        public void ATradeIsNeitherAWalkNorABlow()
         {
-            var b = Fight(new[] { P("inquisitor", 4, 5), P("sword", 4, 3), P("knight", 4, 10) }, boss: Boss(5, 3, new[] { Gimmick.Bats, Gimmick.Bats }, new[] { new Hex(4, 9) }));
-            var v = b.Vampire;
-            if (Hex.Distance(On(b, 4, 5).Pos, v.Pos) > 1) b.Move(On(b, 4, 5).Id, b.Reach(On(b, 4, 5)).Keys.First(h => Hex.Distance(h, v.Pos) == 1));
-            Assert.IsTrue(b.UseSilver(b.Allies.First(u => u.Type == "inquisitor").Id, v.Id).Ok);
-            Assert.IsTrue(b.Attack(b.Allies.First(u => u.Type == "sword").Id, v.Id).Ok);
-            Assert.AreEqual((new Hex(4, 9), 1, true), (v.Pos, b.BarsLeft, v.Chained));
-            var health = Health(b);
-            b.EndTurn();
-            Assert.AreEqual((new Hex(4, 9), health), (v.Pos, Health(b)));
+            var b = Fight(new[] { P("inquisitor", 4, 9), P("scout", 5, 8), P("pspear", 3, 8) }, new[]
+            {
+                new Placement("skeleton", 4, 6, stance: Stance.Guard, alert: 0, group: "a", horn: "b"),
+                new Placement("skeleton", 8, 0, stance: Stance.Guard, alert: 0, group: "a"),
+                new Placement("skeleton", 0, 0, stance: Stance.Guard, alert: 0, group: "b"),
+            }, wake: false, upgrades: new[] { "pspear_pike" });
+            var (q, horn, mate) = (On(b, 4, 9), On(b, 4, 6), On(b, 8, 0));
+            Assert.IsTrue(b.SetTrap(On(b, 5, 8).Id, new Hex(4, 8)).Ok);
+            Assert.IsTrue(b.Move(q.Id, new Hex(4, 8)).Ok);
+            Assert.IsTrue(b.UseSilver(q.Id, horn.Id).Ok);
+            Assert.AreEqual((new Hex(4, 8), horn.MaxHp, 1, Stance.Guard, Stance.Guard), (horn.Pos, horn.Hp, b.Traps.Count, horn.Stance, mate.Stance));
         }
 
-        // docs/systems/full-moon.md: the mark and the bite are neither a walk nor a blow.
+        [Test]
+        public void AShieldedBossKeepsLookingTheSameWayWhereverItIsPulled()
+        {
+            // An even column to an odd one: south-east is 1,0 from the first and 1,1 from the second.
+            var b = Fight(new[] { P("inquisitor", 5, 6), P("archer", 6, 5) }, boss: Boss(bars: new[] { Gimmick.Shield }));
+            Assert.AreEqual(new Hex(5, 4), b.Vampire.Facing);
+            Assert.IsTrue(b.UseSilver(On(b, 5, 6).Id, b.Vampire.Id).Ok);
+            Assert.AreEqual((new Hex(5, 6), new Hex(6, 7)), (b.Vampire.Pos, b.Vampire.Facing));
+        }
+
+        // docs/systems/full-moon.md: the chain moves the boss and stops neither the mark nor the bite.
         [TestCase(false)]
         [TestCase(true)]
-        public void AChainedVampireMarksAndBites(bool marked)
+        public void AVampirePulledAwayStillMarksAndBites(bool marked)
         {
             FullMoonAtOnce();
-            var b = Fight(new[] { P("inquisitor", 4, 5), P("sword", 0, 9) });
-            var (q, v) = (On(b, 4, 5), b.Vampire);
+            var b = Fight(new[] { P("inquisitor", 4, 7), P("sword", 0, 9) });
+            var (q, v) = (On(b, 4, 7), b.Vampire);
             if (marked) b.EndTurn();
             Assert.AreEqual(marked ? 1 : 0, b.Marks.Count);
             Assert.IsTrue(b.UseSilver(q.Id, v.Id).Ok);
@@ -233,22 +232,64 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void AChainWakesTheGroupAndLowersTheHorn()
+        public void ATradeStepsOnTheMarkedHexItLandsOn()
         {
-            var b = Fight(new[] { P("inquisitor", 4, 8) }, new[]
-            {
-                new Placement("skeleton", 4, 6, stance: Stance.Guard, alert: 2, group: "a", horn: "b"),
-                new Placement("skeleton", 8, 0, stance: Stance.Guard, alert: 1, group: "b"),
-                new Placement("skeleton", 5, 9, stance: Stance.Guard, alert: 0, group: "c"),
-                new Placement("skeleton", 0, 0, stance: Stance.Guard, alert: 0, group: "c"),
-            }, wake: false, upgrades: new[] { "inquisitor_ward" });
-            var (q, horn, called, near, mate) = (On(b, 4, 8), On(b, 4, 6), On(b, 8, 0), On(b, 5, 9), On(b, 0, 0));
-            b.EndTurn();
-            Assert.IsTrue(horn.Blowing);
-            Assert.IsTrue(b.UseSilver(q.Id, horn.Id).Ok);
-            Assert.AreEqual((false, Stance.Charge, Stance.Charge), (horn.Blowing, near.Stance, mate.Stance));
-            b.EndTurn();
-            Assert.AreEqual((false, Stance.Guard), (horn.Blowing, called.Stance), "held, it does not raise the horn again");
+            var camp = new[] { new Hex(4, 6) };
+            var b = new Battle(new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 9, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), Boss(), Open,
+                new[] { P(EnemyType.Vampire, 4, 0), P("skeleton", 4, 6) }, new Placement[0], triggers: new[] { new Trigger("camp", TriggerKind.Reach, 0, camp) },
+                reinforcements: new[] { new Reinforcement("camp", 2, 1, camp) }), null, new[] { P("inquisitor", 4, 9) });
+            Assert.IsTrue(b.Start().Ok);
+            Assert.IsFalse(b.Fired("camp"));
+            Assert.IsTrue(b.UseSilver(On(b, 4, 9).Id, On(b, 4, 6).Id).Ok);
+            Assert.IsTrue(b.Fired("camp"));
+        }
+
+        // docs/systems/goals.md 2: a foe on a hold hex loses the battle on the spot.
+        [Test]
+        public void AChainIsNotThrownFromAHoldHex()
+        {
+            var b = new Battle(new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 9, 0, Goal.Defense, new Bonus(BonusType.NoEat, 0, 0), Boss(), Open,
+                new[] { P(EnemyType.Vampire, 4, 0), P("skeleton", 4, 6, Stance.Hold) }, new Placement[0], spots: new[] { new Hex(4, 8) }, hold: 9), null, new[] { P("inquisitor", 4, 8) });
+            Assert.IsTrue(b.Start().Ok);
+            var (q, foe) = (On(b, 4, 8), On(b, 4, 6));
+            Assert.IsFalse(b.CanSilver(q, foe));
+            Assert.IsTrue(b.Move(q.Id, new Hex(4, 7)).Ok);
+            Assert.IsTrue(b.CanSilver(q, foe));
+        }
+
+        // docs/ui/battle-hud.md 3-7 15
+        [Test]
+        public void AimingAChainShowsTheTwoHexesThatTrade()
+        {
+            var b = Fight(new[] { P("inquisitor", 4, 9) }, new[] { P("skeleton", 4, 6, Stance.Hold), P("skeleton", 0, 0, Stance.Hold) }, wake: false);
+            var s = new BattleSession(b);
+            var foe = new Hex(4, 6);
+            s.Click(new Hex(4, 9));
+            Assert.IsNull(s.TradeAt(foe), "the slot is off");
+            s.Toggle(SelectMode.Silver);
+            Assert.AreEqual((new Hex(4, 9), foe), s.TradeAt(foe));
+            Assert.IsNull(s.TradeAt(new Hex(0, 0)), "out of reach");
+            Assert.IsNull(s.TradeAt(null));
+            s.Click(foe);
+            Assert.AreEqual(("inquisitor", Side.Enemy, SelectMode.None), (On(b, 4, 6).Type, On(b, 4, 9).Side, s.Mode));
+        }
+
+        [Test]
+        public void HoveringAStepShowsWhomAChainWouldReachFromIt()
+        {
+            var map = Open.ToArray();
+            map[6] = map[7] = "...#.....";
+            var b = Fight(new[] { P("inquisitor", 4, 8), P("sword", 8, 10) }, new[] { P("skeleton", 2, 7, Stance.Hold), P("skeleton", 0, 8, Stance.Hold) }, wake: false, map: map);
+            var s = new BattleSession(b);
+            var (foe, far, blind, clear) = (new Hex(2, 7), new Hex(0, 8), new Hex(4, 7), new Hex(3, 8));
+            Assert.IsEmpty(s.ChainFrom(clear), "nobody is picked");
+            s.Click(new Hex(4, 8));
+            Assert.AreEqual((2, 2, 4, 3), (Hex.Distance(blind, foe), Hex.Distance(clear, foe), Hex.Distance(new Hex(4, 8), far), Hex.Distance(clear, far)));
+            Assert.IsEmpty(s.ChainFrom(blind), "the wall hides it from there");
+            CollectionAssert.AreEquivalent(new[] { foe, far }, s.ChainFrom(clear));
+            Assert.IsEmpty(s.ChainFrom(foe), "not a step");
+            s.Click(new Hex(8, 10));
+            Assert.IsEmpty(s.ChainFrom(new Hex(7, 9)), "a swordsman throws no chain");
         }
 
         [Test]
@@ -288,6 +329,7 @@ namespace VampireSpawn.Tests
 
             s.Toggle(SelectMode.Silver);
             Assert.AreEqual("hint.bell", s.Hint.Key);
+            Assert.IsNull(s.TradeAt(one.Pos), "a bell trades no places");
             CollectionAssert.AreEquivalent(new[] { new MarkedHex(Mark.Silver, one.Pos), new MarkedHex(Mark.Silver, two.Pos), new MarkedHex(Mark.Sel, bell.Pos) }, s.Overlay());
             s.Order(one.Pos);
             Assert.AreEqual((SelectMode.None, 2), (s.Mode, b.Silver), "a right click only turns the slot off");
@@ -320,18 +362,6 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(AimBlock.Asleep, s.AimAt(b.Vampire.Pos)?.Why);
             Assert.IsNull(s.MovePath(new Hex(4, 7)));
             Assert.IsNotEmpty(s.RangeCells());
-        }
-
-        // docs/ui/battle-hud.md 3-7 15
-        [Test]
-        public void AChainedFoeShowsNoRange()
-        {
-            var b = Fight(new[] { P("inquisitor", 4, 9) }, new[] { P("skeleton", 4, 8) }, wake: false);
-            var s = new BattleSession(b);
-            var foe = On(b, 4, 8);
-            Assert.IsNotNull(s.EnemyRange(foe.Pos));
-            Assert.IsTrue(b.UseSilver(On(b, 4, 9).Id, foe.Id).Ok);
-            Assert.IsNull(s.EnemyRange(foe.Pos));
         }
     }
 }

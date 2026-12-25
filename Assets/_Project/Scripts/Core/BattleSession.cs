@@ -372,7 +372,7 @@ namespace VampireSpawn.Core
             var b = Battle;
             if (!(hover is Hex h) || b.Phase is not (Phase.Deploy or Phase.Player)) return null;
             var e = b.UnitAt(h);
-            if (e == null || e.Side != Side.Enemy || e.Chained || !Battle.CanAct(e)) return null;
+            if (e == null || e.Side != Side.Enemy || !Battle.CanAct(e)) return null;
             var moon = e.Role == Role.Vampire && b.MoonNext();
             if (moon && b.Marks.Count > 0)
             {
@@ -424,6 +424,14 @@ namespace VampireSpawn.Core
             var wall = Battle.Board.Blocker(sel.Pos, h);
             return (sel.Pos, h, wall == null ? AimBlock.None : AimBlock.Wall, wall);
         }
+
+        // docs/content/units.md 3-4: the two hexes a silver chain thrown at the hovered foe would trade.
+        public (Hex Here, Hex There)? TradeAt(Hex? hover) => Mode == SelectMode.Silver && SilverSkill(SelectedUnit) == Ability.Chain && hover is Hex h
+            && Battle.CanSilver(SelectedUnit, Battle.UnitAt(h)) ? (SelectedUnit.Pos, h) : ((Hex, Hex)?)null;
+
+        // battle-hud.md 3-4 9: a walk cannot be taken back, so hovering a move cell shows the foes a chain would reach from it.
+        public IEnumerable<Hex> ChainFrom(Hex? hover) => Battle.Silver > 0 && MovePath(hover)?.Last() is Hex to && to == hover
+            ? Battle.Enemies.Where(e => Battle.Chains(SelectedUnit, to, e)).Select(e => e.Pos) : Enumerable.Empty<Hex>();
 
         // docs/art/ui-style.md 8-2: the hexes the selected ally would walk to the hovered move cell, its own first.
         public List<Hex> MovePath(Hex? hover)

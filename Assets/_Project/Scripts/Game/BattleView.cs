@@ -18,7 +18,7 @@ namespace VampireSpawn.Game
         // The fall outlives the camera's longest hold after a death (BattleCamera.HoldFor, 1 s); a slow clip plays out in full.
         const float FallSeconds = 1.2f;
         // docs/art/vfx.md 4, before pace: blink 0.5 s, swing lands 0.3 s, bite 1 s, fall shown 0.8 s at 1x.
-        const float BlinkSeconds = 0.25f, SwingSeconds = 0.15f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
+        const float BlinkSeconds = 0.25f, SwingSeconds = 0.15f, TradeSeconds = 0.3f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
         // vfx.md 4-1: the vampire lands this many hex radii from its prey, on the side it came from.
         const float BiteReach = 1f;
         // Model of every view, kept after death: a hit's effect needs the sides, range and kind of both units (docs/art/vfx.md 3).
@@ -157,10 +157,9 @@ namespace VampireSpawn.Game
                 {
                     var e = list[i];
                     if (struck != null && !(e.UnitId == struck &&(e.Kind == BattleEventKind.HpChanged || e.Kind == BattleEventKind.Popup && e.PopupKind == PopupKind.Damage))) yield return Settle();
-                    // unit-visuals.md 4-2: a group of guards woken together gets up together; one chain holds all its foes at once.
+                    // unit-visuals.md 4-2: a group of guards woken together gets up together.
                     // boss-gimmicks.md 7: the two that trade places in a dance blink at once, or one would stand in the other.
-                    var run = e.Kind is BattleEventKind.Roused or BattleEventKind.Blinked ? list.Skip(i).TakeWhile(x => x.Kind == e.Kind).Count()
-                        : Chains(e) ? list.Skip(i).TakeWhile(Chains).Count() : BattleEvent.WalkRun(list, i);
+                    var run = e.Kind is BattleEventKind.Roused or BattleEventKind.Blinked ? list.Skip(i).TakeWhile(x => x.Kind == e.Kind).Count() : BattleEvent.WalkRun(list, i);
                     if (run < 2) { yield return Play(list[i]); continue; }
                     yield return PlayTogether(list, i, run);
                     i += run - 1;
@@ -169,8 +168,6 @@ namespace VampireSpawn.Game
             }
             playing = false;
         }
-
-        static bool Chains(BattleEvent e) => e.Kind == BattleEventKind.Popup && e.PopupKind == PopupKind.Chain;
 
         IEnumerator Settle()
         {
@@ -254,7 +251,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Popup:
                     if (e.PopupKind == PopupKind.Drain) drained = e.UnitId;
-                    if (e.PopupKind is PopupKind.Bell or PopupKind.Chain) yield return Ring(e, steps);
+                    if (e.PopupKind is PopupKind.Bell or PopupKind.Chain) yield return Ring(e);
                     if (units.TryGetValue(e.UnitId, out var popped))
                     {
                         if (e.PopupKind == PopupKind.Feed) GroundFx.Feed(popped.transform.position, Wait(FeedSeconds));
@@ -419,20 +416,30 @@ namespace VampireSpawn.Game
             yield return Delay(BiteSeconds);
         }
 
-        // vfx.md 3 #9, #16: the hand bell or the chain is swung as in an attack, and the silver ring opens as the swing lands. first: one swing and one sound for all a chain holds.
-        IEnumerator Ring(BattleEvent e, bool first)
+        // vfx.md 3 #9, #16: the hand bell or the chain is swung as in an attack, and the silver ring opens as the swing lands. The chain then trades the two places.
+        IEnumerator Ring(BattleEvent e)
         {
-            if (!units.TryGetValue(e.UnitId, out var target)) yield break;
-            if (first && units.TryGetValue(e.OtherId, out var by))
-            {
-                by.Face(target.transform.position);
-                by.Trigger("Attack");
-            }
+            if (!units.TryGetValue(e.UnitId, out var target) || !units.TryGetValue(e.OtherId, out var by)) yield break;
+            by.Face(target.transform.position);
+            by.Trigger("Attack");
             yield return Delay(SwingSeconds);
             var bell = e.PopupKind == PopupKind.Bell;
-            if (first) Sound.Play(s => bell ? s.bell : s.chain);
-            if (bell) BattleFx.Ring(target.transform.position, Wait(FeedSeconds));
-            else BattleFx.Chain(target.transform.position, Wait(FeedSeconds));
+            Sound.Play(s => bell ? s.bell : s.chain);
+            if (bell) { BattleFx.Ring(target.transform.position, Wait(FeedSeconds)); yield break; }
+            BattleFx.Chain(target.transform.position, Wait(FeedSeconds));
+            var (here, there) = (by.transform.position, target.transform.position);
+            // They swing round each other, or one would slide through the other.
+            var aside = Vector3.Cross(Vector3.up, there - here).normalized * (0.5f * Art.hexSize);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.0001f, Wait(TradeSeconds)))
+            {
+                var bow = aside * Mathf.Sin(t * Mathf.PI);
+                by.transform.position = board.OnGround(Vector3.Lerp(here, there, t) + bow);
+                target.transform.position = board.OnGround(Vector3.Lerp(there, here, t) - bow);
+                yield return null;
+            }
+            by.transform.position = there;
+            target.transform.position = here;
+            by.Face(here);
         }
 
         IEnumerator BlinkHome()

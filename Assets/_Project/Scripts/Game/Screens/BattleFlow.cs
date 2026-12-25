@@ -29,7 +29,7 @@ namespace VampireSpawn.Game.Screens
         int askSlot;
         readonly SlotPicker slots = new SlotPicker();
         static BattleFlow live;
-        IReadOnlyList<int> eatBefore = System.Array.Empty<int>(), chainedBefore = System.Array.Empty<int>();
+        IReadOnlyList<int> eatBefore = System.Array.Empty<int>();
         Vector2Int fittedSize;
         Stage stage;
         PlayLog playLog;
@@ -443,7 +443,6 @@ namespace VampireSpawn.Game.Screens
                 AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
                 FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
                 Marks = enemyPlaying ? eatBefore : b.Marks,
-                Chained = enemyPlaying ? chainedBefore : ChainedNow,
                 Watched = enemyPlaying || b.Phase != Phase.Player ? System.Array.Empty<int>() : b.Watched().Select(u => u.Id).ToArray(),
                 WatchSure = b.Moon >= Rules.MoonMax,
                 Upgrades = Upgrades,
@@ -454,8 +453,6 @@ namespace VampireSpawn.Game.Screens
                 Ring = enemyPlaying || b.Phase == Phase.Over || swept ? null : tutorial?.Ring(b),
             };
         }
-
-        int[] ChainedNow => Session.Battle.Units.Where(u => u.Chained).Select(u => u.Id).ToArray();
 
         IEnumerable<string> Upgrades => (demo ? App.DemoUpgrades : Campaign.Upgrades) ?? Enumerable.Empty<string>();
 
@@ -651,7 +648,6 @@ namespace VampireSpawn.Game.Screens
         void EndTurn()
         {
             eatBefore = Session.Battle.Marks.ToArray();
-            chainedBefore = ChainedNow;
             enemyPlaying = true;
             playLog.EnemyBegins();
             input.overlay.EndSelection(Session);

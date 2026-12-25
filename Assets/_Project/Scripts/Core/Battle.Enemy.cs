@@ -120,7 +120,7 @@ namespace VampireSpawn.Core
             TurnShield(Vampire);
             foreach (var u in units)
             {
-                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Chained = false; u.Reeling = false; u.Danced = false; }
+                if (u.Side == Side.Enemy) { u.JustRisen = false; u.JustWoke = false; u.JustArrived = false; u.Reeling = false; u.Danced = false; }
                 else { u.Moved = false; u.Acted = false; u.MovedDist = 0; u.ActedAgain = false; u.Swapped = false; u.Rung = false; }
             }
             if (CheckEnd(dawn: true)) return;
@@ -349,7 +349,6 @@ namespace VampireSpawn.Core
                 if (!DetectsAlly(e)) { MarkPrey(e); return; }
                 Wake(e);
             }
-            if (e.Chained) { MarkPrey(e); return; }
             if (Sound(e)) return;
             var to = Destination(e);
             if (to != e.Pos && (MoveEnemy(e, to) || !units.Contains(e))) return;
@@ -361,7 +360,7 @@ namespace VampireSpawn.Core
         // docs/systems/ai.md 3: where e walks this phase (its own hex when it stays). Changes nothing, so the gaze preview can share it.
         Hex Destination(Unit e)
         {
-            if (e.Stance == Stance.Hold || e.Chained) return e.Pos;
+            if (e.Stance == Stance.Hold) return e.Pos;
             var grid = Occupants();
             var reach = Board.Reachable(e.Pos, e.Mov, e.Side, grid);
             // docs/systems/goals.md 4-1: on a defence stage an enemy first takes a defended hex it can reach.
