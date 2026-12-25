@@ -238,12 +238,7 @@ namespace VampireSpawn.Game.Screens
                 cell.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
             }
 
-            // ui-style.md 6 btn.seal: two words take two lines.
-            var march = Loc.T(clear ? "camp.marchAgain" : "camp.march").Split(new[] { ' ' }, 2);
-            root.Q<Label>("march-1").text = march[0];
-            var second = root.Q<Label>("march-2");
-            Show(second, march.Length > 1);
-            second.text = march.Length > 1 ? march[1] : "";
+            ToolkitKit.SealText(root.Q("info-march"), Loc.T(clear ? "camp.marchAgain" : "camp.march"));
             SetTip(root.Q("info-march"), clear ? Loc.T(bonusGot ? "camp.allClaimed" : "camp.replayNote") : null);
         }
 
