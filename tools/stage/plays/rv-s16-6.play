@@ -1,0 +1,18 @@
+s16|inquisitor@3,24 bell@5,24 sword@2,24 archer@2,25 pspear@4,24 pspear@3,25|knight_charge,knight_hp,knight_def,sword_atk,sword_cleave,sword_def,archer_atk,archer_rng,pspear_hp,pspear_formation,pspear_pike,bell_far,bell_hp,doctor_mov,doctor_heal,doctor_def
+go; m 10 3,21; m 11 5,21; m 12 2,22; m 13 2,23; m 14 4,22; m 15 3,23; end
+m 10 3,19; m 12 2,20; m 13 2,21; m 14 4,20; m 11 4,19; m 15 3,21; end
+m 10 3,17; m 12 2,18; m 13 2,19; m 14 4,18; m 15 3,19; end
+m 13 2,17; u 13 2,15; m 12 2,16; a 12 1; m 10 4,15; a 10 1; m 14 4,16; a 14 1; m 11 4,17; a 11 1
+m 15 2,18; end
+m 10 2,14; m 13 2,15; m 11 3,15; m 15 2,17; end
+m 10 4,12; a 10 4; m 13 2,13; a 13 4; m 12 2,14; m 11 3,13; m 14 2,15; m 15 2,16; end
+p sword 5,12; go; a 10 3
+a 17 3; m 13 3,12; a 13 3; m 11 4,11; m 12 3,13; m 14 2,13; m 15 2,14; end
+m 10 5,9; m 11 4,9; m 13 4,11; m 12 3,11; m 17 6,11; m 14 2,11; m 15 2,12; end
+m 10 4,7; v 11 10; m 10 1,6; m 13 5,9; m 12 4,10; m 17 6,9; m 14 3,9; m 15 3,10
+end
+p sword 2,7; p pspear 2,6; go; a 13 5; m 17 5,7; m 12 5,8; m 10 4,7; m 18 3,7
+end
+a 17 9; m 10 5,6; v 10 7; m 10 5,5; a 10 7; a 17 7; m 12 6,7; a 12 7; m 13 5,8; a 13 7; m 18 4,7; a 18 8; m 19 3,6; a 19 8; m 11 5,9; a 11 2
+end
+a 10 7; a 12 7; a 17 7; a 18 7

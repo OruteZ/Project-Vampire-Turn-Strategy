@@ -29,7 +29,7 @@
 
 ### 4. 화면
 
-1. 아직 열리지 않은 증원 배치 칸은 전투 내내 아군 색 점선으로 칠한다(`Mark.Reinforce`). 칸 위에 올리면 카드 `unit.card.reinforce`(은을 가져오면 `unit.card.reinforceSilver`) 와 조건 문장(triggers.md 1-5 와 같은 문장).
+1. 아직 열리지 않은 증원 배치 칸은 전투 내내 아군 색 구역으로 칠한다(`Mark.Reinforce`, 모양은 docs/art/ui-style.md 8-2). 칸 위에 올리면 카드 `unit.card.reinforce`(은을 가져오면 `unit.card.reinforceSilver`) 와 조건 문장(triggers.md 1-5 와 같은 문장).
 2. 증원 배치 단계가 열리면 배너 `banner.reinforce`, 기록 `log.reinforce`. 배치 구역 표시(파란 칸)는 증원 배치 칸만 칠한다.
 3. 화면은 배치 화면과 같다. 다른 점: 인구 칸이 3-4 의 값을 보이고, 예시 편성 버튼이 없고, 오른쪽 아래 버튼이 `battle.reinforceDone`.
 4. 새로 놓은 유닛의 이름은 같은 병종 번호를 이어서 매긴다(검사 3).

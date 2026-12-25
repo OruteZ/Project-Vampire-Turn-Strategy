@@ -1,0 +1,5 @@
+s16|inquisitor@4,24 pspear@5,24 knight@6,24|knight_charge,knight_hp,knight_def,sword_atk,sword_cleave,sword_def,archer_atk,archer_rng,pspear_hp,pspear_formation,pspear_pike,bell_far,bell_hp,doctor_mov,doctor_heal,doctor_def
+go; m 10 4,21; m 11 5,22; m 12 6,21; end
+m 10 4,18; m 11 5,20; m 12 6,19; end
+m 12 5,18; m 11 5,19; end
+a 10 1; m 12 6,19; m 12 6,18; a 12 1; m 11 5,18; a 11 1; end
