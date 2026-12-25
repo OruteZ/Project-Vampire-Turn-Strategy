@@ -381,7 +381,7 @@
 | 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 궁수 14-2, 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 사냥꾼 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
 
 - 크기: 패널 안 수치 옆 24px, 행동 줄 40px, 보드 위 20~32px.
-- 적힌 크기는 **그려진 부분**의 크기다. 팩 그림은 둘레가 비어 있어(별은 폭의 반만 찬다) 빈 둘레를 잘라 칸에 채운다. 원정 지도, 장 정보, 병영이 이렇게 하고, 나머지 화면은 그 화면을 고칠 때 맞춘다 (#213).
+- 적힌 크기는 **그려진 부분**의 크기다. 팩 그림은 둘레가 비어 있어(별은 폭의 반만 찬다) 빈 둘레를 잘라 칸에 채운다. 원정 지도, 장 정보, 병영, 결과 창이 이렇게 하고, 나머지 화면은 그 화면을 고칠 때 맞춘다 (#213, #207).
 - 색: 아이콘은 그 수치의 진영 색으로 물들인다. 광원·재화 아이콘만 `light`.
 
 ## 10. 전투 화면 배치

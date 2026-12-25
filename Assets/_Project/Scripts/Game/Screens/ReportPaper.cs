@@ -57,11 +57,18 @@ namespace VampireSpawn.Game.Screens
             return l;
         }
 
+        void Pic(VisualElement parent, string icon, Color tint, string classes = "icon")
+        {
+            var e = E(parent, classes);
+            Icon(e, art, icon);
+            e.style.unityBackgroundImageTintColor = tint;
+        }
+
         void Row(int i, string icon, Color iconColor, string text, bool done, string name)
         {
             var row = E(root, "rp-row r" + i);
             Band(row);
-            Pic(row, art, icon, iconColor, "icon rp-icon");
+            Pic(row, icon, iconColor, "icon rp-icon");
             Write(row, text, "rp-what", 40f, Ink);
             var mark = E(row, "rp-mark");
             var drawn = 0f;
@@ -76,7 +83,7 @@ namespace VampireSpawn.Game.Screens
             var cell = E(stats, stats.childCount > 0 ? "rp-stat after" : "rp-stat");
             Write(cell, Loc.T(name), "rp-name", 28f, Ink2);
             var line = E(cell, "row");
-            Pic(line, art, icon, iconColor);
+            Pic(line, icon, iconColor);
             Write(line, count.ToString(), "rp-count", 66f, color, true);
             return cell;
         }
@@ -87,14 +94,14 @@ namespace VampireSpawn.Game.Screens
             var row = E(root, "rp-next row");
             var stage = E(row, "row");
             Write(stage, Loc.T("over.next"), "", 28f, Ink2);
-            Pic(stage, art, Kit.Icon.Flag, Ink);
+            Pic(stage, Kit.Icon.Flag, Ink);
             Write(stage, Loc.Text(next.Title), "", 34f, Ink);
             tip(stage, Loc.T("over.nextOpen", next.Label, next.Title), 300);
             foreach (var u in Campaign.UnlocksAt(Array.IndexOf(Campaign.Stages, next)))
             {
                 var name = GameData.Type(u).Name;
                 var unit = E(row, "rp-unit row");
-                Pic(unit, art, art.Icon(u), Ink);
+                Pic(unit, art.Icon(u), Ink);
                 Write(unit, Loc.Text(name), "", 34f, Ink);
                 tip(unit, Loc.T("camp.new", name), 300);
             }
