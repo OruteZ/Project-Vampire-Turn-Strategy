@@ -30,7 +30,7 @@
 
 .floors { position: absolute; top: 30px; left: 50%; translate: -50% 0; height: 44px; flex-direction: row; }
 .floor { margin: 0 4px; }
-.floor-lock { display: none; width: 16px; height: 16px; margin-right: 8px; }
+.floor-lock { display: none; width: 16px; height: 16px; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--muted); }
 .floor.locked .floor-lock { display: flex; }
 .floor.locked > Label { color: var(--muted); }
 .floor.on > Label { color: var(--candle); }
@@ -102,7 +102,7 @@
 .paper .foe-count { height: 27px; font-size: 25px; color: var(--doom); }
 .foe-name { height: 23px; font-size: 18px; }
 
-.unlocks { position: absolute; left: 72px; top: 790px; width: 440px; height: 72px; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; }
+.unlocks { position: absolute; left: 72px; top: 790px; width: 440px; flex-direction: row; flex-wrap: wrap; align-items: center; }
 .paper .unlocks-name { height: 36px; margin-right: 12px; font-size: 18px; color: var(--ink2); }
 .unlock { height: 36px; margin-right: 12px; flex-direction: row; align-items: center; }
 .unlock > .icon { width: 34px; height: 34px; margin-right: 12px; -unity-background-image-tint-color: var(--ink1); }

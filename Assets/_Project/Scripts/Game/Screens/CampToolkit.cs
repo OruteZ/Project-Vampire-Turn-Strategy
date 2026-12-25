@@ -50,7 +50,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var button = ToolkitKit.E(floors, "tag floor", true);
                 button.name = "floor-" + floor;
-                ToolkitKit.Pic(button, art, Kit.Icon.Lock, Ui.Muted, "floor-lock");
+                ToolkitKit.Icon(ToolkitKit.E(button, "floor-lock"), art, Kit.Icon.Lock);
                 ToolkitKit.L(button, Loc.T("camp.floor" + floor), "semi");
                 ToolkitKit.Click(button, () => send(CampInput.Floor(floor, Time.unscaledTime)));
             }
@@ -68,7 +68,7 @@ namespace VampireSpawn.Game.Screens
             UiSound.Add(info);
             info.RegisterCallback<ClickEvent>(_ => { if (!info.ClassListContains("disabled")) ui.Detail?.Invoke(ui.barracksKind); });
             ToolkitKit.Tip(info, Loc.T("detail.open"), ui.tip, 300);
-            ToolkitKit.Frame(r.Q("buy-box"), art, Ui.Steel);
+            ToolkitKit.Frame(r.Q("buy-box"), art, Ui.Steel, 1f);
             ui.Wire(r.Q("buy-cancel"), BtnKind.Normal, () => send(input(CampKey.Close)));
             ui.Wire(r.Q("buy-ok"), BtnKind.Primary, () => send(input(CampKey.Enter)));
             var veil = r.Q("buy-dialog");
@@ -78,7 +78,7 @@ namespace VampireSpawn.Game.Screens
 
         static void Tag(VisualElement tag, ArtCatalog art, string icon, Action click)
         {
-            ToolkitKit.Picture(tag.Q(className: "icon"), art.Ui(icon));
+            ToolkitKit.Icon(tag.Q(className: "icon"), art, icon);
             ToolkitKit.Click(tag, click);
         }
 
@@ -109,7 +109,7 @@ namespace VampireSpawn.Game.Screens
             Show(face, nav.Layer == CampLayer.Map && c.StageOpen(CampNav.CastleFrom));
             var toCastle = nav.Face == CampFace.Road;
             root.Q<Label>("face-text").text = Loc.T(toCastle ? "camp.toCastle" : "camp.toRoad");
-            ToolkitKit.Picture(face.Q(className: "icon"), art.Ui(toCastle ? Kit.Icon.Boss : Kit.Icon.Flag));
+            ToolkitKit.Icon(face.Q(className: "icon"), art, toCastle ? Kit.Icon.Boss : Kit.Icon.Flag);
             var floors = root.Q("floors");
             var showFloors = nav.Layer == CampLayer.Map && nav.Face == CampFace.Castle;
             Show(floors, showFloors);
@@ -213,7 +213,7 @@ namespace VampireSpawn.Game.Screens
                 var boss = kind == EnemyType.Vampire;
                 var look = art.Icon(kind);
                 var cell = ToolkitKit.E(columns[n % 2], "foe");
-                ToolkitKit.Picture(ToolkitKit.E(cell, "icon"), art.Ui(boss ? Kit.Icon.Boss : string.IsNullOrEmpty(look) ? Kit.Icon.Skulls : look));
+                ToolkitKit.Icon(ToolkitKit.E(cell, "icon"), art, boss ? Kit.Icon.Boss : string.IsNullOrEmpty(look) ? Kit.Icon.Skulls : look);
                 var text = ToolkitKit.E(cell);
                 ToolkitKit.L(text, "×" + count, "foe-count display");
                 ToolkitKit.L(text, Loc.Text(boss ? s.BossName : GameData.Minion(kind).Name), "foe-name semi");
@@ -229,7 +229,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var t = GameData.Type(k);
                 var cell = ToolkitKit.E(roster, "unlock", true);
-                ToolkitKit.Picture(ToolkitKit.E(cell, "icon"), art.Ui(art.Icon(k)));
+                ToolkitKit.Icon(ToolkitKit.E(cell, "icon"), art, art.Icon(k));
                 ToolkitKit.L(cell, Loc.Text(t.Name), "display");
                 SetTip(cell, Loc.T("camp.new", t.Name));
                 UiSound.Add(cell);
@@ -244,7 +244,7 @@ namespace VampireSpawn.Game.Screens
 
         void Line(VisualElement line, string icon, string text, float size, float min, float width, bool done, string tipText)
         {
-            ToolkitKit.Picture(line.Q(className: "icon"), art.Ui(icon));
+            ToolkitKit.Icon(line.Q(className: "icon"), art, icon);
             var l = line.Q<Label>(className: "line-text");
             l.text = text;
             ToolkitKit.FitWidth(l, size, min, width);
@@ -259,7 +259,7 @@ namespace VampireSpawn.Game.Screens
             var cell = ToolkitKit.E(row, "stat " + classes, true);
             ToolkitKit.L(cell, name, "stat-name semi");
             var line = ToolkitKit.E(cell, "stat-row");
-            ToolkitKit.Picture(ToolkitKit.E(line, "icon"), art.Ui(icon));
+            ToolkitKit.Icon(ToolkitKit.E(line, "icon"), art, icon);
             ToolkitKit.L(line, value, "display");
             ToolkitKit.Tip(cell, tipText, tip, 300);
         }

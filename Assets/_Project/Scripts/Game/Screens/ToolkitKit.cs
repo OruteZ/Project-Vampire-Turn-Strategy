@@ -203,6 +203,16 @@ namespace VampireSpawn.Game.Screens
             if (tint.HasValue) e.style.unityBackgroundImageTintColor = tint.Value;
         }
 
+        static readonly Dictionary<Sprite, Sprite> drawn = new Dictionary<Sprite, Sprite>();
+
+        // ui-style.md 9: the pack leaves an empty margin around a drawing (a star fills half of its picture). textureRect is the drawn part, measured on import.
+        public static void Icon(VisualElement e, ArtCatalog art, string sprite)
+        {
+            var s = art.Ui(sprite);
+            if (s != null && !(drawn.TryGetValue(s, out var d) && d != null)) drawn[s] = Sprite.Create(s.texture, s.textureRect, Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
+            Picture(e, s == null ? null : drawn[s]);
+        }
+
         public static VisualElement Pic(VisualElement parent, ArtCatalog art, string sprite, Color tint, string classes = "icon")
         {
             var e = E(parent, classes);
@@ -211,9 +221,9 @@ namespace VampireSpawn.Game.Screens
         }
 
         // ui-style.md 5 frame.panel: the box background in panel tint; the frame keeps the pack's own metal colours with only a 20% hint of the edge colour (#118).
-        public static void Frame(VisualElement panel, ArtCatalog art, Color edge)
+        public static void Frame(VisualElement panel, ArtCatalog art, Color edge, float back = 0.92f)
         {
-            Picture(panel, art.Ui(FrameBack), Ui.Alpha(Ui.Panel, 0.92f));
+            Picture(panel, art.Ui(FrameBack), Ui.Alpha(Ui.Panel, back));
             var frame = panel.Q(className: "panel-frame");
             if (frame == null) { frame = E(null, "panel-frame"); panel.Insert(0, frame); }
             Picture(frame, art.Ui(FrameBox), Edge(edge));
