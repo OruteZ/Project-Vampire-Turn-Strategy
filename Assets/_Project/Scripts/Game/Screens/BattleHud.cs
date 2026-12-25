@@ -1284,29 +1284,57 @@ namespace VampireSpawn.Game.Screens
             ending.Track(0f, 0.2f, a.FadeBattle);
             ending.Track(0.14f, 0.41f, k => a.StepAside(k * k * (3f - 2f * k)));
 
-            // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last. A defeat stresses the retry.
-            var acts = E(ending.Layer, "over-acts row");
+            var acts = E(ending.Layer, "fill");
             // A press must not also skip: a retry has already rebuilt the battle by then, and the skip would fade its HUD.
             acts.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            var stamp = E(acts, "over-seal");
+            var seal = E(stamp, "seal", true);
+            E(seal, "pic");
+            var tags = E(acts, "over-tags row");
+            void Act(bool main, string text, Action go, string tipText = null)
+            {
+                var b = main ? seal : E(tags, "tag", true);
+                L(b, text, main ? "extra" : "semi");
+                Click(b, () => { if (!ending.Held) go(); });
+                ToolkitKit.Tip(b, tipText, tip);
+            }
+            // battle-hud.md 5-8 1: the seal is the next step, on to the map after a win (the prologue too, tutorial.md 3-7) and again after a loss.
             var toCamp = o.Camp || (o.Intro && o.Won);
             var onward = toCamp && o.Won;
-            if (toCamp) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Ghost, classes: onward ? "main" : null);
-            Btn(acts, Loc.T("over.retry"), a.Retry, BtnKind.Ghost, classes: onward ? null : "main");
-            Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Ghost);
-            if (o.Intro && !toCamp) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Ghost);
+            Act(!onward, Loc.T("over.retry"), a.Retry, Loc.T("over.retryTip"));
+            if (toCamp) Act(onward, Loc.T("over.toCamp"), a.ToCamp, Loc.T("camp.toMap"));
+            else if (o.Intro) Act(false, Loc.T("battle.skipIntro"), a.ToCamp);
+            Act(false, Loc.T("over.redeploy"), a.Redeploy);
             UseFonts(root);
-            foreach (var l in acts.Query<Label>().ToList()) l.style.unityFontDefinition = Weight("Hahmlet-SemiBold");
-            ending.Track(ending.ActsAt, 0.15f, k =>
+            FitWidth(seal.Q<Label>(), 31f, 20f, 80f);
+
+            void Rise(VisualElement e, float at) => ending.Track(at, 0.15f, k =>
             {
-                acts.style.visibility = k > 0f ? Visibility.Visible : Visibility.Hidden;
-                acts.style.opacity = k;
-                acts.style.translate = new Translate(0f, 8f * (1f - k));
+                Fade(e, k);
+                e.style.translate = new Translate(0f, 8f * (1f - k));
             });
+            void Fade(VisualElement e, float k)
+            {
+                e.style.visibility = k > 0f ? Visibility.Visible : Visibility.Hidden;
+                e.style.opacity = k;
+            }
+            if (o.Won)
+            {
+                ending.Track(1.4f, 0.14f, k =>
+                {
+                    Fade(stamp, k);
+                    stamp.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.45f, 1f, k * k));
+                    seal.pickingMode = k < 1f ? PickingMode.Ignore : PickingMode.Position;
+                });
+                ending.At(1.54f, () => Sound.Play(x => x.place));
+                Rise(tags, 1.55f);
+            }
+            else Rise(acts, 1.3f);
 
             veil.RegisterCallback<ClickEvent>(e =>
             {
                 if (ending.Playing) ending.Skip();
-                else if (e.target == veil) a.CloseOver?.Invoke();
+                else if (e.target == veil && !ending.Held) a.CloseOver?.Invoke();
             });
         }
 

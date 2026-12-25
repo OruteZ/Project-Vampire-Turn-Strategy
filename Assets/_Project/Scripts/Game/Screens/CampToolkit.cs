@@ -190,7 +190,7 @@ namespace VampireSpawn.Game.Screens
             ToolkitKit.FitWidth(name, 120f * ToolkitKit.HandScale, 56f, 490f);
             SetTip(name, Loc.Text(s.Brief));
 
-            Line(root.Q("info-goal"), s.Goal == Goal.Defense ? Kit.Icon.Home : s.Goal == Goal.Escort ? Kit.Icon.Flag : Kit.Icon.Boss, Loc.Text(s.Objective), 28f, 20f, 388f, clear, Loc.T("camp.objective"));
+            Line(root.Q("info-goal"), Kit.GoalIcon(s), Loc.Text(s.Objective), 28f, 20f, 388f, clear, Loc.T("camp.objective"));
             Line(root.Q("info-bonus"), Kit.Icon.Star, Loc.Text(s.Bonus.Text), 22f, 18f, 288f, bonusGot, Got(Loc.T("camp.bonusGoal"), bonusGot));
             root.Q<Label>("info-bonus-gold").text = Loc.T("camp.gold") + " +" + s.Bonus.Gold;
 
@@ -269,7 +269,7 @@ namespace VampireSpawn.Game.Screens
             ToolkitKit.Tip(cell, tipText, tip, 300);
         }
 
-        static Texture2D sideFade, bandFade, lineFade;
+        static Texture2D sideFade, bandFade;
 
         // The panel blends in linear light, so this is the alpha that looks like the spec's a (ui-style.md 5-2 5). FadeTexture squares what it gets.
         static float Seen(float a) => Mathf.Sqrt(1f - Mathf.Pow(1f - a, 2.2f));
@@ -285,46 +285,9 @@ namespace VampireSpawn.Game.Screens
             Fade(r.Q("side"), sideFade ??= ToolkitKit.FadeTexture(64, (u, _) => Seen(0.86f * Mathf.InverseLerp(0f, 430f / 1240f, u))), Ui.Rgb(0x09080c));
             bandFade ??= ToolkitKit.FadeTexture(64, (_, v) => Seen(0.6f * v));
             foreach (var band in r.Query(className: "band").ToList()) Fade(band, bandFade, Ui.Rgb(0x090a10));
-            // 13% seen: brown over paper is not black, and works out at 0.2.
-            lineFade ??= ToolkitKit.FadeTexture(64, (u, _) => Mathf.Sqrt(Mathf.InverseLerp(0.3f, 1f, u)));
-            foreach (var line in r.Query(className: "line").ToList()) Fade(line, lineFade, Ui.Alpha(Ui.Rgb(0x4a2e18), 0.2f));
-            foreach (var mark in r.Query(className: "mark").ToList()) mark.generateVisualContent += Mark;
-            foreach (var dots in r.Query(className: "dots").ToList()) dots.generateVisualContent += Dots;
-        }
-
-        // The battle report's box, with its brush tick once .done.
-        static void Mark(MeshGenerationContext c)
-        {
-            var p = c.painter2D;
-            void Path(float width, Color color, params float[] xy)
-            {
-                p.lineWidth = width;
-                p.strokeColor = color;
-                p.BeginPath();
-                p.MoveTo(new Vector2(xy[0], xy[1]));
-                for (var i = 2; i < xy.Length; i += 2) p.LineTo(new Vector2(xy[i], xy[i + 1]));
-            }
-            Path(2.6f, Ui.Alpha(ReportPaper.Ink, 0.85f), 3f, 4f, 31f, 2f, 32f, 31f, 4f, 32f);
-            p.ClosePath();
-            p.Stroke();
-            if (!c.visualElement.ClassListContains("done")) return;
-            p.lineCap = LineCap.Round;
-            Path(6f, ReportPaper.Blood, -1f, 17f, 12f, 29f, 36f, 0f);
-            p.Stroke();
-        }
-
-        static void Dots(MeshGenerationContext c)
-        {
-            var p = c.painter2D;
-            p.lineWidth = 2f;
-            p.strokeColor = Ui.Alpha(ReportPaper.Ink, 0.55f);
-            p.BeginPath();
-            for (var x = 0f; x < c.visualElement.contentRect.width; x += 4f)
-            {
-                p.MoveTo(new Vector2(x, 1f));
-                p.LineTo(new Vector2(x + 2f, 1f));
-            }
-            p.Stroke();
+            foreach (var line in r.Query(className: "line").ToList()) ReportPaper.Band(line);
+            foreach (var mark in r.Query(className: "mark").ToList()) mark.generateVisualContent += c => ReportPaper.Mark(c.painter2D, c.visualElement.ClassListContains("done") ? 1f : 0f);
+            foreach (var dots in r.Query(className: "dots").ToList()) dots.generateVisualContent += ReportPaper.Dots;
         }
 
         void Barracks(Campaign c, CampNav nav)

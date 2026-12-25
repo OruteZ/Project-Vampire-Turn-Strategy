@@ -21,6 +21,9 @@ namespace VampireSpawn.Game.Screens
                 Pinned = "ICON_DarkFantasy_Status_Entangled_01_Clean", Branded = "ICON_DarkFantasy_Status_Burninating_01_Clean";
         }
 
+        // stage-select.md 3-2, battle-hud.md 5-4.
+        public static string GoalIcon(Stage s) => s.Goal == Goal.Defense ? Icon.Home : s.Goal == Goal.Escort ? Icon.Flag : Icon.Boss;
+
         // docs/content/enemies.md 6: "Minions n, boss" then the count of each minion kind present.
         public static string EnemyList(Stage s)
         {

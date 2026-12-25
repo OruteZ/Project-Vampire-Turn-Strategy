@@ -23,7 +23,7 @@ namespace VampireSpawn.Game.Screens
         readonly Texture2D torn, mask;
         readonly bool won;
         Vector2[] edge;
-        float t, last, rollY = 12f, unrolled;
+        float t, last, heldUntil, rollY = 12f, unrolled;
 
         public StageEnding(VisualElement veil, ArtCatalog art, Action<VisualElement, string, long> tip, OverInfo o, bool first, Stage next)
         {
@@ -76,15 +76,23 @@ namespace VampireSpawn.Game.Screens
             veil.schedule.Execute(Tick).Every(1);
         }
 
-        public float ActsAt => won ? 1.55f : 1.3f;
+        // 5-8 3: the seal lies where the next screen has its own corner button, so the presses of a hurried skip must not run on into it.
+        public bool Held => Time.unscaledTime < heldUntil;
+        void Hold() => heldUntil = Time.unscaledTime + 0.4f;
 
-        public void Track(float at, float dur, Action<float> set) => tracks.Add((at, dur, set));
+        // Posed at once: the first frame is drawn before the first Tick, and a track added after the constructor would show its end there.
+        public void Track(float at, float dur, Action<float> set)
+        {
+            tracks.Add((at, dur, set));
+            set(0f);
+        }
 
         public void At(float at, Action play) => sounds.Add((at, play));
 
         public void Skip()
         {
             Playing = false;
+            Hold();
             Pose(End);
         }
 
@@ -101,7 +109,7 @@ namespace VampireSpawn.Game.Screens
             var now = Time.unscaledTime;
             var step = Mathf.Min(now - last, 0.05f);
             last = now;
-            if (veil.parent == null || veil.parent.resolvedStyle.display == DisplayStyle.None) return;
+            if (veil.parent == null || veil.parent.resolvedStyle.display == DisplayStyle.None) { Hold(); return; }
             if (!Playing) { embers?.MarkDirtyRepaint(); return; }
             var heard = t;
             Pose(Mathf.Min(t + step, End));
@@ -205,14 +213,13 @@ namespace VampireSpawn.Game.Screens
         // ---------- the rods (5-3) ----------
 
         // Half the rod of SM_Item_Parchment_04 as measured, cut short: x from the middle, radius.
-        static readonly Vector2[] Handle = { new Vector2(322f, 20f), new Vector2(333f, 20f), new Vector2(340f, 29f), new Vector2(355f, 33f), new Vector2(370f, 29f), new Vector2(377f, 18f) };
+        static readonly Vector2[] Handle = { new Vector2(322f, 20f), new Vector2(330f, 20f), new Vector2(337f, 29f), new Vector2(352f, 33f), new Vector2(367f, 29f), new Vector2(374f, 18f) };
         static readonly Color Wood = new Color(0.39f, 0.31f, 0.23f), Sheet = new Color(1f, 0.875f, 0.66f);
 
         void RollBehind(MeshGenerationContext c)
         {
             if (unrolled < 1f) faces.Shadow(28f, 640f, rollY - RollR + 36f, rollY + RollR + 8f, 28f, new Color(0f, 0f, 0f, Dark(0.6f)));
             Rod(12f, 25f, 0f);
-            // The seal hangs over the lower rod.
             if (unrolled >= 1f) Roll();
             faces.Draw(c);
         }
