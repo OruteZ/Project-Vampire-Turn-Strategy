@@ -20,7 +20,7 @@
 | 칸 | 내용 |
 |---|---|
 | `Rules` | 흡혈 회복 `DrainHeal`, 보름달 `MoonMax`, 관 열림 `MoonWake`, 치료 거리 `MendRange` |
-| `Types` | 병종. 한 줄에 하나. 목록 순서가 병영 탭·편성 목록 순서. `Tier`(`Peasant` `Regular` `Knight` `Hunter`), `Pop` 인구, `Silver` 은, `Hp` `Atk` `Def` `Mov` `Rng`, `Bane` 언데드 추가 공격, `Heal` 치료량, `UnlockAt` 처음 쓰는 장 번호, `Skills` 처음부터 가진 기술 이름 목록 |
+| `Types` | 병종. 한 줄에 하나. 목록 순서가 병영 카드·편성 목록 순서. `Tier`(`Peasant` `Regular` `Knight` `Hunter`), `Pop` 인구, `Silver` 은, `Hp` `Atk` `Def` `Mov` `Rng`, `Bane` 언데드 추가 공격, `Heal` 치료량, `UnlockAt` 처음 쓰는 장 번호, `Skills` 처음부터 가진 기술 이름 목록 |
 | `Upgrades` | 강화. `Unit` 병종 key, `Id`, `Cost`, `Mod`(더하는 능력치), `Ability`(주는 기술, 없으면 `None`). 한 병종의 강화 순서가 갈래 순서 |
 | `Minions` | 하수인. `Key`, `Hp` `Atk` `Def` `Mov` `Rng` |
 | `Stages` | 장. 목록 순서가 캠페인 순서, 0번은 데모. 아래 표 |
@@ -55,7 +55,7 @@
 병종·하수인은 코드가 아니라 문자열 `key` 로 찾는다. 기존 기술·능력치로 되는 병종이면 코드 없이 더할 수 있다.
 
 1. 비슷한 병종(하수인, 장) 줄을 복사해 `key`(장은 `Id`)를 새 이름으로 고친다(영문). 병종이면 강화 셋도 복사해 `Unit` 과 `Id`(`<key>_...`)를 고친다.
-2. 수치·등급·인구·은·해금 장·기술·강화를 고친다. `Types` 순서가 병영 탭·편성 목록 순서다.
+2. 수치·등급·인구·은·해금 장·기술·강화를 고친다. `Types` 순서가 병영 카드·편성 목록 순서다.
 3. 문장 표에 이름·글자·설명(강화 이름·설명, 장 제목·소개)을 쓴다.
 4. 모습: `Assets/_Project/Art/Units/` 의 UnitLook 하나를 복제해 `key` 를 같게, 모델·무기·`icon`(Synty UI 스프라이트 이름)을 고르고, `ArtCatalog.asset` 의 `allyLooks`(하수인은 `minionLooks`)에 넣는다. 아이콘 스프라이트는 `ArtCatalog.ui` 에도 있어야 한다. Synty 참조가 바뀌면 `node tools/assets/scan.mjs`.
 5. 병종은 `UnlockAt` 장부터 원정 장 모두에 저절로 나온다. 하수인은 장의 `Enemies` 에 적는다.

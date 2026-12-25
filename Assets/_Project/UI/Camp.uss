@@ -4,17 +4,12 @@
 .camp { flex-grow: 1; }
 
 /* Layers: the root carries l-map / l-info / l-barracks (CampNav.Layer). */
-.order, .barracks-panel { display: none; }
-.l-info .order { display: flex; }
-.l-barracks .barracks-panel { display: flex; }
+.order, .bk { display: none; }
+.l-info .order, .l-barracks .bk { display: flex; }
 .map-only { display: none; }
 .l-map .map-only { display: flex; }
 
-.camp .btn { position: absolute; }
-
-.l-barracks .band { display: none; }
-#shade { display: none; }
-.l-barracks #shade { display: flex; }
+.l-barracks > .band, .l-barracks > #head, .l-barracks > #corner { display: none; }
 
 /* 3-1 3: the shades that carry the head, the tags and the sheet (CampToolkit draws the fades). */
 .side { position: absolute; right: 0; top: 0; bottom: 0; width: 1240px; -unity-background-scale-mode: stretch-to-fill; opacity: 0; transition-property: opacity; transition-duration: 0.15s; }
@@ -38,10 +33,6 @@
 .corner { position: absolute; left: 28px; bottom: 26px; height: 44px; flex-direction: row; }
 #upgradable { margin-left: 10px; color: var(--candle); }
 #face { margin-left: 38px; }
-
-.panel { position: absolute; right: 24px; top: 24px; width: 560px; -unity-slice-scale: 0.111px; }
-/* upgrade.md 1-4 (#170): a strip down the right side. */
-.barracks-panel { width: 760px; height: 1032px; }
 
 /* 3-1: sheet, ribbon and seal are one 880x1080 group on the middle of the right edge. The rows below are 3-2, tilted with the sheet. */
 .order { position: absolute; right: 0; top: 50%; width: 880px; height: 1080px; margin-top: -540px; }
@@ -108,57 +99,100 @@
 .unlock > .icon { width: 34px; height: 34px; margin-right: 12px; -unity-background-image-tint-color: var(--ink1); }
 .unlock > Label { height: 36px; font-size: 22px; }
 
-.close { left: 504px; top: 16px; width: 40px; height: 40px; }
-.close .icon { width: 20px; height: 20px; -unity-background-image-tint-color: var(--muted); }
-.close .key { right: -2px; bottom: -14px; }
-.barracks-panel .close { left: 704px; }
-.bk-icon { position: absolute; left: 40px; top: 44px; width: 32px; height: 32px; }
-.bk-name { position: absolute; left: 84px; top: 32px; width: 200px; height: 56px; font-size: 29px; color: var(--bone); -unity-text-align: middle-left; }
-.bk-gold { position: absolute; left: 480px; top: 32px; width: 200px; height: 56px; flex-direction: row; justify-content: flex-end; align-items: center; }
-.bk-gold .value-icon { width: 28px; height: 28px; }
-.bk-gold .value-text { font-size: 31px; }
-.tabs { position: absolute; left: 40px; top: 108px; width: 680px; height: 136px; flex-direction: row; flex-wrap: wrap; }
-.tabs > .chip { width: 64px; height: 64px; margin: 0 8px 8px 0; }
-.tab-dot { position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 5px; background-color: #e3a84b; }
-.tab-lock { position: absolute; right: 4px; bottom: 4px; width: 18px; height: 18px; }
-.chip.on .chip-frame { border-width: 2px; border-color: rgba(143, 176, 204, 0.4); }
-.bk-unit { position: absolute; left: 40px; top: 268px; width: 680px; height: 40px; flex-direction: row; align-items: center; }
-.bk-unit-icon { width: 40px; height: 40px; margin-right: 12px; }
-.bk-unit-name { font-size: 20px; color: var(--bone); max-width: 256px; margin-right: 8px; }
-.bk-cost { flex-grow: 1; flex-direction: row; justify-content: flex-end; align-items: center; }
-.bk-cost > .value { margin-left: 14px; }
-.bk-cost .value-text { font-size: 18px; }
-.bk-stats { position: absolute; left: 92px; top: 320px; width: 628px; height: 32px; flex-direction: row; align-items: center; }
-.bk-stats > .value { margin-right: 14px; }
-.bk-stats .value-text { font-size: 16px; -unity-font-style: normal; }
-.bk-stats .value-icon { width: 22px; height: 22px; }
-.bk-break { position: absolute; left: 40px; top: 360px; width: 680px; height: 16px; }
-.bk-ups { position: absolute; left: 40px; top: 392px; width: 680px; height: 480px; }
-.bk-lore { position: absolute; left: 40px; top: 896px; width: 680px; height: 96px; font-size: 16px; -unity-font-style: italic; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
+/* upgrade.md 3. */
+.bk-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; -unity-background-scale-mode: stretch-to-fill; }
+.bk-gold { position: absolute; right: 40px; top: 34px; height: 40px; flex-direction: row; align-items: center; }
+.bk-gold > Label { margin: 0; padding: 0; white-space: nowrap; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
+#bk-gold-name { font-size: 18px; color: var(--muted); }
+.bk-gold > .icon { width: 34px; height: 34px; margin: 0 10px 0 14px; -unity-background-image-tint-color: var(--candle); }
+#bk-gold { height: 40px; font-size: 34px; color: var(--candle); -unity-text-align: middle-left; }
 
-.up {
-    width: 680px; height: 152px; margin-bottom: 12px; flex-shrink: 0; -unity-slice-scale: 0.0714px;
-}
-.up-name { position: absolute; left: 16px; top: 16px; width: 584px; height: 24px; flex-direction: row; align-items: center; }
-.up-name > Label { font-size: 16px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; }
-.up-fang { width: 18px; height: 18px; margin-right: 6px; }
-/* upgrade.md 5-1 (#150 E3): the spawn strip on the card's left edge and the tag after the name. */
-.up-strip { position: absolute; left: 6px; top: 10px; bottom: 10px; width: 5px; border-radius: 2px; }
-.up-name > .up-tag { -unity-font-style: normal; margin-left: 10px; }
-.up-desc.up-change { color: var(--bone); }
-.up-owned { position: absolute; left: 640px; top: 16px; width: 24px; height: 24px; font-size: 18px; color: #e3a84b; -unity-text-align: middle-center; padding: 0; margin: 0; }
-.up-desc { position: absolute; left: 16px; top: 44px; width: 648px; height: 48px; font-size: 16px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
-.up-price { position: absolute; left: 16px; top: 96px; width: 120px; height: 40px; flex-direction: row; align-items: center; }
-.up-price .value-icon { width: 22px; height: 22px; }
-.up-price .value-text { font-size: 18px; }
-.up-act { position: absolute; left: 464px; top: 96px; width: 200px; height: 40px; }
-.up-act > .btn { left: 0; top: 0; width: 200px; height: 40px; }
-.up-lock { position: absolute; right: 0; top: 8px; width: 24px; height: 24px; }
+/* The paper and the planks are one group on the middle of the right edge, 964x1080 of the reference screen. */
+.bk-right { position: absolute; right: 0; top: 50%; width: 964px; height: 1080px; margin-top: -540px; }
+.bk Label { white-space: nowrap; }
+.bk-unit { position: absolute; left: 24px; top: 112px; width: 900px; height: 190px; rotate: -0.3deg; }
+.bk-unit Label { margin: 0; padding: 0; -unity-text-align: middle-left; }
+.bk-unit-name { position: absolute; left: 38px; top: 12px; width: 560px; height: 98px; }
+.bk-unit-side { position: absolute; right: 40px; top: 12px; height: 98px; flex-direction: row; align-items: center; }
+.bk-more { height: 44px; margin-right: 28px; flex-direction: row; align-items: center; transition-property: scale; transition-duration: 0.08s; }
+.bk-more > Label { font-size: 18px; }
+.bk-more > .key-box { padding: 0 7px; margin-left: 10px; font-size: 16px; -unity-text-align: middle-center; }
+.bk-more:hover { scale: 1.04 1.04; }
+.bk-more:active { scale: 0.97 0.97; }
+.bk-more.disabled { opacity: 0.5; }
+.nums, .num { flex-direction: row; align-items: center; }
+.bk-stats { position: absolute; left: 38px; top: 114px; height: 45px; }
+.num { height: 45px; margin-right: 50px; }
+.six > .num, #bk-cost > .num { margin-right: 28px; }
+/* USS has no :last-child, so the row gives back the gap after its last piece. */
+#bk-cost { margin-right: -28px; }
+.num > .icon { width: 25px; height: 25px; margin-right: 10px; }
+.num-value { height: 45px; font-size: 33px; }
+.num > .num-name { height: 45px; margin-left: 10px; font-size: 18px; }
+.num-stroke { position: absolute; left: -2px; right: -2px; bottom: 0; height: 8px; }
 
-/* ui-style.md 12: panels show/hide in 0.15 s rising 8 px, easing out (CampToolkit.Enter/Leave, #89). */
-.panel, .order { transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic; }
-.panel.enter, .panel.leave, .order.enter, .order.leave { opacity: 0; translate: 0 8px; }
-.order.leave, .barracks-panel.leave { display: flex; }
+/* The viewport is larger than the planks by their shadow. */
+.bk-ups { position: absolute; left: 0; top: 290px; width: 960px; height: 612px; }
+.bk-ups .unity-scroll-view__content-container { padding: 40px 0 26px 44px; }
+.up { width: 872px; height: 158px; margin-bottom: 24px; flex-shrink: 0; }
+.up > .decor > .pic { -unity-background-image-tint-color: #cccccc; }
+.up Label { margin: 0; padding: 0; color: var(--bone); }
+.up-strip { position: absolute; left: 12px; top: 14px; bottom: 14px; width: 5px; background-color: #c27fe0; }
+.up-pic { position: absolute; left: 40px; top: 33px; width: 92px; height: 92px; justify-content: center; align-items: center; }
+.up-pic > .icon { width: 50px; height: 50px; -unity-background-image-tint-color: var(--bone); }
+.up-pic.on > .icon { -unity-background-image-tint-color: var(--candle); }
+.up-text { position: absolute; left: 160px; top: 0; bottom: 0; width: 450px; justify-content: center; }
+.up-name { height: 36px; font-size: 28px; -unity-text-align: middle-left; }
+.bk .up-effect { margin-top: 6px; font-size: 22px; white-space: normal; }
+.up-tag { height: 24px; margin-top: 6px; flex-direction: row; align-items: center; }
+.up-tag > .icon { width: 18px; height: 18px; margin-right: 7px; -unity-background-image-tint-color: #d3a0ea; }
+.up .up-tag > Label { font-size: 18px; color: #d3a0ea; }
+/* 5: the buy slot, the tick and the lock share one place. */
+.up-buy { position: absolute; right: 36px; top: 46px; min-width: 190px; height: 66px; padding: 0 8px 0 14px; flex-direction: row; justify-content: center; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
+.up-buy > Label { font-size: 24px; }
+.up-buy > .icon { width: 24px; height: 24px; margin: 0 7px 0 12px; -unity-background-image-tint-color: var(--candle); }
+/* Room for three digits, so the three planks' words stand in one column. */
+.up-buy > .up-price { min-width: 48px; color: var(--candle); }
+.up-buy:hover { background-color: #262936; }
+.up-buy:active { scale: 0.97 0.97; }
+.up-buy.disabled { background-color: #1b1a22; scale: 1 1; }
+.up-buy.disabled > Label { color: var(--dim); }
+.up-buy.disabled > .up-price { color: #c8304a; }
+.up > .up-owned { position: absolute; left: 646px; top: 46px; width: 190px; height: 66px; font-size: 36px; color: var(--candle); -unity-text-align: middle-center; }
+.up-lock { position: absolute; left: 729px; top: 67px; width: 24px; height: 24px; -unity-background-image-tint-color: var(--dim); }
+
+/* 4. */
+.bk-row { position: absolute; left: 50%; bottom: 20px; height: 158px; padding: 0 20px 16px 20px; translate: -50% 0; justify-content: flex-end; }
+.bk-cards { margin-right: -8px; flex-direction: row; flex-shrink: 0; align-items: flex-end; }
+.bk-card { width: 120px; height: 128px; margin-right: 8px; padding: 8px 0 12px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
+.bk-card.on { height: 156px; padding: 10px 2px 14px 2px; rotate: -0.5deg; }
+.bk-card:hover { background-color: #262936; }
+.bk-card.on:hover { background-color: rgba(0, 0, 0, 0); }
+.bk-card.disabled:hover { background-color: #1b1a22; }
+.bk-card:active { scale: 0.97 0.97; }
+/* 46 for the picture and 9 of air under it; both give way when an English name takes two lines. */
+.bk-card > .icon { width: 46px; height: 55px; flex-shrink: 1; background-position-y: top; }
+/* The longest English word, Crossbowman, is as wide as the inside of the card. UiAudit lets a label 2 px into the padding. */
+.bk-card > Label { margin: 0 -1px 9px -1px; padding: 0; flex-shrink: 0; font-size: 16px; -unity-text-align: middle-center; }
+.bk .bk-card > Label { white-space: normal; }
+.mat-slot.bk-card > .icon { -unity-background-image-tint-color: var(--steel); }
+.mat-slot.bk-card > Label { color: var(--bone); }
+.mat-slot.bk-card.closed > .icon { -unity-background-image-tint-color: var(--dim); }
+.mat-slot.bk-card.closed > Label { color: var(--dim); }
+.bk-card > .hidden-lock { width: 28px; height: 28px; margin-bottom: 38px; }
+.bk-card > .card-lock { width: 16px; height: 16px; margin: -3px 0; flex-shrink: 0; }
+.pips { height: 10px; flex-direction: row; flex-shrink: 0; }
+.pip { width: 10px; height: 10px; margin: 0 2px; border-width: 2px; border-radius: 5px; border-color: var(--line); }
+.pip.can { border-color: var(--candle); }
+.pip.own { border-color: var(--candle); background-color: var(--candle); }
+.mat-card .pip { border-color: rgba(18, 12, 7, 0.45); }
+.mat-card .pip.can { border-color: var(--ink-night); }
+.mat-card .pip.own { border-color: var(--ink-night); background-color: var(--ink-night); }
+
+/* ui-style.md 12: the sheet shows/hides in 0.15 s rising 8 px, easing out (CampToolkit.Enter/Leave, #89). */
+.order { transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic; }
+.order.enter, .order.leave { opacity: 0; translate: 0 8px; }
+.order.leave { display: flex; }
 
 /* upgrade.md 6-1: the buy window is Theme.uss .dialog plus a price. */
 #buy-dialog { display: none; }
@@ -192,6 +226,3 @@
 .marker.picked > .marker-badge > Label { font-size: 29px; }
 .marker.picked > .marker-star { translate: 8px 8px; }
 .marker.picked > .marker-name { display: none; }
-
-/* #118: the pack frame on upgrade cards, thin like the battle slots. */
-.up > .panel-frame { -unity-slice-scale: 0.0714px; }

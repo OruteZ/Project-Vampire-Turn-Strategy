@@ -5,7 +5,6 @@
 > 함께 보는 기획서: docs/art/campaign-map.md (3D 지도), docs/ui/upgrade.md (병영 레이어), docs/ui/battle-hud.md (출정하면 가는 배치 화면)
 > 레퍼런스: docs/art/ui-references.md (Desperados III, Civilization VI, 파이어 엠블렘 인게이지)
 > 목적: 캠페인 화면에서 장을 고르고, 장 정보를 보고, 출정하거나 병영으로 가는 흐름을 정한다.
-> 상태: 병영(L3)의 새 모양(upgrade.md)은 이 문서의 L1·L2 다음 차례로 들어간다 (남은 차례는 이슈 #213). 그때까지 L3 에서는 L1·L2 의 머리와 병영 딱지가 그대로 보이고, 빈 곳(2-3)은 오른쪽 808, 아래 104 다.
 
 ## 1. 레이어
 

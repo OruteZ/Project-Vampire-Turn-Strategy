@@ -58,6 +58,7 @@
 | `paper.doom` | `#7a1522` | 패배 글자, 명령서의 목표 아이콘과 적 수, 마지막 장의 이름 |
 | `paper.inkNight` | `#120c07` | 밤 종이(5-2) 위의 모든 글과 아이콘. 그 위의 체력 칸은 `#24405c` |
 
+- 나무판(5-2) 위에서는 `spawn` 이 2.5 까지 흐려진다. 거기서는 글과 아이콘을 `#d3a0ea`, 띠를 `#c27fe0` 로 쓴다.
 - 밤 종이는 두루마리보다 어두워 `paper.ink1` 로 쓴 작은 글이 묻힌다. 종이 위 글과 바로 뒤 종이의 명도 대비는 24px 아래 글이 4.5 이상, 그보다 큰 글이 3 이상이다.
 
 ## 3. 중요도 3단계 (ui.md "중요도 차등")
@@ -377,7 +378,7 @@
 | 흡혈 주시 (8-9) | `Icons_Status/ICON_DarkFantasy_Status_Cursed_02` |
 | 스폰·변이 | `Icons_Status/ICON_DarkFantasy_Status_Vampiric_01` |
 | 처치 | `Icons_Status/ICON_DarkFantasy_Status_Dead_01` |
-| 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수·궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 사냥꾼 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
+| 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 궁수 14-2, 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 사냥꾼 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
 
 - 크기: 패널 안 수치 옆 24px, 행동 줄 40px, 보드 위 20~32px.
 - 적힌 크기는 **그려진 부분**의 크기다. 팩 그림은 둘레가 비어 있어(별은 폭의 반만 찬다) 빈 둘레를 잘라 칸에 채운다. 원정 지도, 장 정보, 병영이 이렇게 하고, 나머지 화면은 그 화면을 고칠 때 맞춘다 (#213).
@@ -462,7 +463,7 @@
 | 대기 | `Icons_Status/ICON_DarkFantasy_Status_Down_01` (방어 아이콘과 겹치지 않게) |
 | 아군 수 | 인구와 같은 `Inventory_Helmets_01` |
 | 클리어한 장 | `Icons_Map/ICON_DarkFantasy_Map_Flag_01` |
-| 궁수 (#213) | 화살을 메긴 활을 비스듬히 직접 그린 그림. 9절의 인벤토리 활은 농민 궁수와 스켈레톤 궁수만 쓴다. 병영을 바꿀 때 넣는다 |
+| 궁수 (#213) | `Assets/_Project/Art/Icons/ICON_Bow_Arrow.png`: 화살을 메긴 활을 비스듬히 직접 그린 그림. 9절의 인벤토리 활은 농민 궁수와 스켈레톤 궁수만 쓴다 |
 
 ### 14-3. 공통 조각
 

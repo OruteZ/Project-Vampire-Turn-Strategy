@@ -10,8 +10,6 @@ namespace VampireSpawn.Game.Screens
     // Build wires the fixed controls once, Fill redraws what the CampNav state shows. Every input goes out as a CampKey.
     public sealed class CampToolkit
     {
-        const string Cancel = "ICON_DarkFantasyMenus_Menu_Cancel_01_Clean", Break = "Component_DarkFantasyMenus_Section_Break_02";
-
         public readonly UIDocument Doc;
         readonly ArtCatalog art;
         readonly VisualElement root;
@@ -56,18 +54,15 @@ namespace VampireSpawn.Game.Screens
             }
             ToolkitKit.Click(r.Q("info-close"), () => send(input(CampKey.Close)));
             ToolkitKit.Click(r.Q("info-march"), () => send(input(CampKey.Enter)));
-            ui.Wire(r.Q("bk-close"), BtnKind.Ghost, () => send(input(CampKey.Close)));
-            ToolkitKit.Picture(r.Q("bk-close").Q(className: "icon"), art.Ui(Cancel));
-            foreach (var close in new[] { r.Q("info-close"), r.Q("bk-close") }) ToolkitKit.Tip(close, Loc.T("camp.toMap"), ui.tip, 300);
+            ToolkitKit.Tip(r.Q("info-close"), Loc.T("camp.toMap"), ui.tip, 300);
+            Tag(r.Q("bk-close"), art, Kit.Icon.Flag, () => send(input(CampKey.Close)));
+            r.Q<Label>("bk-close-text").text = Loc.T("camp.toMap");
+            r.Q<Label>("bk-name").text = Loc.T("camp.barracksName");
+            r.Q<Label>("bk-gold-name").text = Loc.T("camp.goldHave");
+            ToolkitKit.Icon(r.Q(className: "bk-gold").Q(className: "icon"), art, Kit.Icon.Gold);
+            r.Q<Label>("bk-more-text").text = Loc.T("detail.more");
+            ToolkitKit.Click(r.Q("bk-more"), () => ui.Detail?.Invoke(ui.barracksKind));
             Dress(r);
-            ToolkitKit.Frame(r.Q("barracks-panel"), art, Ui.Steel);
-            ToolkitKit.Prefab(r.Q("bk-break"), art.UiPrefab(Break), Ui.Line);
-            ToolkitKit.Picture(r.Q(className: "bk-icon"), art.Ui(Kit.Icon.Up), Ui.Steel);
-            var info = r.Q("bk-info");
-            ToolkitKit.Picture(info.Q(className: "icon"), art.Ui(Kit.Icon.Rules));
-            UiSound.Add(info);
-            info.RegisterCallback<ClickEvent>(_ => { if (!info.ClassListContains("disabled")) ui.Detail?.Invoke(ui.barracksKind); });
-            ToolkitKit.Tip(info, Loc.T("detail.open"), ui.tip, 300);
             ToolkitKit.Frame(r.Q("buy-box"), art, Ui.Steel, 1f);
             ui.Wire(r.Q("buy-cancel"), BtnKind.Normal, () => send(input(CampKey.Close)));
             ui.Wire(r.Q("buy-ok"), BtnKind.Primary, () => send(input(CampKey.Enter)));
@@ -88,7 +83,12 @@ namespace VampireSpawn.Game.Screens
 
         public void Fill(Campaign c, CampNav nav)
         {
-            if (shown.HasValue && shown != nav.Layer) { Leave(PanelOf(shown.Value)); Enter(PanelOf(nav.Layer)); }
+            // To and from the barracks the camera cuts under a black cover, so the sheet does not fade by itself (upgrade.md 9-5).
+            if (shown.HasValue && shown != nav.Layer && shown != CampLayer.Barracks && nav.Layer != CampLayer.Barracks)
+            {
+                if (nav.Layer == CampLayer.Info) Enter(root.Q("info"));
+                else Leave(root.Q("info"));
+            }
             shown = nav.Layer;
             if (nav.Layer != CampLayer.Barracks) shownGold = -1f;
             root.EnableInClassList("l-map", nav.Layer == CampLayer.Map);
@@ -152,12 +152,9 @@ namespace VampireSpawn.Game.Screens
             root.Q("buy-ok").Q<Label>(className: "btn-text").text = Loc.T("camp.buy");
         }
 
-        VisualElement PanelOf(CampLayer layer) => layer == CampLayer.Info ? root.Q("info") : layer == CampLayer.Barracks ? root.Q("barracks-panel") : null;
-
-        // ui-style.md 12 / stage-select.md 5-1: panels fade in rising 8 px and fade out over 0.15 s (USS transition on .panel).
+        // ui-style.md 12 / stage-select.md 5-1: the sheet fades in rising 8 px and fades out over 0.15 s (USS transition on .order).
         static void Enter(VisualElement p)
         {
-            if (p == null) return;
             p.RemoveFromClassList("leave");
             p.SetEnabled(true);
             p.AddToClassList("enter");
@@ -166,7 +163,6 @@ namespace VampireSpawn.Game.Screens
 
         static void Leave(VisualElement p)
         {
-            if (p == null) return;
             p.SetEnabled(false);
             p.AddToClassList("leave");
             p.schedule.Execute(() => { p.RemoveFromClassList("leave"); p.SetEnabled(true); }).StartingIn(150);
@@ -264,12 +260,12 @@ namespace VampireSpawn.Game.Screens
             ToolkitKit.Tip(cell, tipText, tip, 300);
         }
 
-        static Texture2D sideFade, bandFade, lineFade;
+        static Texture2D sideFade, bandFade, lineFade, footFade;
 
         // The panel blends in linear light, so this is the alpha that looks like the spec's a (ui-style.md 5-2 5). FadeTexture squares what it gets.
         static float Seen(float a) => Mathf.Sqrt(1f - Mathf.Pow(1f - a, 2.2f));
 
-        // The parts of the order sheet no picture or USS can draw: the shades (stage-select.md 3-1 3), the row tint, the boxes and the dotted lines (3-2).
+        // What no picture or USS can draw: the shades (stage-select.md 3-1 3, upgrade.md 3), the order sheet's row tint, boxes and dotted lines (stage-select.md 3-2), the plank's crack.
         static void Dress(VisualElement r)
         {
             void Fade(VisualElement e, Texture2D fade, Color tint)
@@ -280,6 +276,9 @@ namespace VampireSpawn.Game.Screens
             Fade(r.Q("side"), sideFade ??= ToolkitKit.FadeTexture(64, (u, _) => Seen(0.86f * Mathf.InverseLerp(0f, 430f / 1240f, u))), Ui.Rgb(0x09080c));
             bandFade ??= ToolkitKit.FadeTexture(64, (_, v) => Seen(0.6f * v));
             foreach (var band in r.Query(className: "band").ToList()) Fade(band, bandFade, Ui.Rgb(0x090a10));
+            footFade ??= ToolkitKit.FadeTexture(64, (_, v) => Seen(v < 190f / 300f ? Mathf.Lerp(0.96f, 0.6f, (v * 300f - 40f) / 150f) : 0.6f * (1f - v) / (110f / 300f)));
+            Fade(r.Q("bk-shade"), footFade, Ui.Rgb(0x090a10));
+            r.Q("bk-crack").generateVisualContent += ToolkitKit.Crack;
             // 13% seen: brown over paper is not black, and works out at 0.2.
             lineFade ??= ToolkitKit.FadeTexture(64, (u, _) => Mathf.Sqrt(Mathf.InverseLerp(0.3f, 1f, u)));
             foreach (var line in r.Query(className: "line").ToList()) Fade(line, lineFade, Ui.Alpha(Ui.Rgb(0x4a2e18), 0.2f));
@@ -322,106 +321,130 @@ namespace VampireSpawn.Game.Screens
             p.Stroke();
         }
 
+        // upgrade.md 3-5.
         void Barracks(Campaign c, CampNav nav)
         {
-            var panel = root.Q("barracks-panel");
-            var name = panel.Q<Label>("bk-name");
-            name.text = Loc.T("camp.barracksName");
             var anyOpen = GameData.Types.Any(t => c.UpgradesOpen(t.Key));
-            SetTip(name, Loc.T(anyOpen ? "camp.barracksHelp" : "camp.noUpgrades") + "\n" + Loc.T("camp.branchRule"));
-            var gold = panel.Q("bk-gold");
-            gold.Clear();
-            RollGold(ToolkitKit.Value(gold, art, Kit.Icon.Gold, "", Ui.Candle, Ui.Candle, Loc.T("camp.gold"), tip).Q<Label>(className: "value-text"), c.Gold);
+            SetTip(root.Q("bk-name"), Loc.T(anyOpen ? "camp.barracksHelp" : "camp.noUpgrades") + "\n" + Loc.T("camp.branchRule"));
+            RollGold(root.Q<Label>("bk-gold"), c.Gold);
 
-            var tabs = panel.Q("bk-tabs");
-            tabs.Clear();
             var types = GameData.Types;
+            var sel = Mathf.Clamp(nav.Tab, 0, types.Length - 1);
             string LockedBy(UnitType t) => Loc.T("camp.lockedBy", Loc.Text(Campaign.Stages[Mathf.Clamp(t.UnlockAt - 1, 0, Campaign.Stages.Length - 1)].Title));
+            var cards = root.Q("bk-cards");
+            cards.Clear();
             for (var i = 0; i < types.Length; i++)
             {
                 var t = types[i];
                 var state = CampNav.TabOf(c, t.Key);
-                var chip = ToolkitKit.Chip(tabs, art, nav.Tab == i ? Ui.Steel : state == TabState.Open ? Ui.SteelDim : Ui.Line,
-                    art.Ui(state == TabState.Hidden ? Kit.Icon.Lock : art.Icon(t.Key)), state == TabState.Open ? Ui.Steel : Ui.Dim, state == TabState.Hidden ? 28f : 36f);
-                chip.EnableInClassList("on", nav.Tab == i);
-                if (state == TabState.Locked) ToolkitKit.Pic(chip, art, Kit.Icon.Lock, Ui.Dim, "tab-lock");
-                if (CampNav.Affordable(c, t.Key) > 0) ToolkitKit.E(chip, "tab-dot");
-                SetTip(chip, state == TabState.Open ? Loc.Text(t.Name) : LockedBy(t));
+                var card = ToolkitKit.Mat(cards, i == sel ? "mat-card bk-card on" : "mat-slot bk-card", true);
+                card.EnableInClassList("closed", state != TabState.Open);
+                SetTip(card, state == TabState.Open ? Loc.Text(t.Name) : LockedBy(t));
                 var index = i;
-                UiSound.Add(chip);
-                chip.RegisterCallback<ClickEvent>(_ => send(CampInput.Tab(index, Time.unscaledTime)));
+                ToolkitKit.Click(card, () => send(CampInput.Tab(index, Time.unscaledTime)), state != TabState.Hidden);
+                if (state == TabState.Hidden) { Pic(card, Kit.Icon.Lock, "hidden-lock"); continue; }
+                Pic(card, art.Icon(t.Key));
+                ToolkitKit.L(card, Loc.Text(t.Name), "semi");
+                if (state == TabState.Locked) { Pic(card, Kit.Icon.Lock, "card-lock"); continue; }
+                var pips = ToolkitKit.E(card, "pips");
+                foreach (var up in GameData.Branches(t.Key)) ToolkitKit.E(pips, c.Owns(up) ? "pip own" : c.CanBuy(up) ? "pip can" : "pip");
             }
 
-            var sel = Mathf.Clamp(nav.Tab, 0, types.Length - 1);
             var kind = types[sel].Key;
             var tabState = CampNav.TabOf(c, kind);
             barracksKind = tabState == TabState.Hidden ? null : kind;
-            panel.Q("bk-info").EnableInClassList("disabled", barracksKind == null);
-            var unit = panel.Q("bk-unit");
-            ToolkitKit.Picture(unit.Q(className: "bk-unit-icon"), art.Ui(art.Icon(kind)), Ui.Steel);
-            unit.Q<Label>().text = Loc.Text(types[sel].Name);
-            var cost = unit.Q("bk-cost");
+            root.Q("bk-more").EnableInClassList("disabled", barracksKind == null);
+            var name = root.Q<Label>("bk-unit-name");
+            name.text = Loc.Text(types[sel].Name);
+            ToolkitKit.FitWidth(name, 98f * ToolkitKit.HandScale, 56f, 560f);
+            var cost = root.Q("bk-cost");
             cost.Clear();
-            ToolkitKit.Value(cost, art, Kit.Icon.Pop, types[sel].Pop.ToString(), Ui.Candle, Ui.Bone, Loc.T("battle.pop"), tip);
-            if (types[sel].Silver > 0) ToolkitKit.Value(cost, art, Kit.Icon.Silver, types[sel].Silver.ToString(), Ui.Candle, Ui.Bone, Loc.T("battle.silver"), tip);
-            var stats = panel.Q("bk-stats");
+            Num(cost, Kit.Icon.Pop, types[sel].Pop.ToString(), Loc.T("battle.pop"));
+            if (types[sel].Silver > 0) Num(cost, Kit.Icon.Silver, types[sel].Silver.ToString(), Loc.T("battle.silver"));
+            var stats = root.Q("bk-stats");
             var now = Battle.Preview(kind, c.Upgrades);
             Stats(stats, now, null);
 
-            var lockedBy = LockedBy(types[sel]);
-
-            var ups = panel.Q<ScrollView>("bk-ups");
+            var ups = root.Q<ScrollView>("bk-ups");
             ups.Clear();
             foreach (var up in GameData.Branches(kind))
             {
                 var own = c.Owns(up);
-                var row = ToolkitKit.E(ups, "up", true);
-                row.EnableInClassList("owned", own);
-                ToolkitKit.Frame(row, art, Ui.Steel);
-                if (own) ToolkitKit.Picture(row.Q(className: "panel-frame"), art.Ui(ToolkitKit.FrameBox), Color.Lerp(Color.white, Ui.Candle, 0.6f));
+                var row = ToolkitKit.Mat(ups, "mat-plank up", true);
                 SetTip(row, Loc.T(up.Inherit ? "camp.inherit" : "camp.noInherit"));
-                // upgrade.md 5-1: the fang alone was missed, so an inherited upgrade also gets a spawn strip and tag.
-                if (up.Inherit) ToolkitKit.E(row, "up-strip").style.backgroundColor = Ui.Spawn;
-                var head = ToolkitKit.E(row, "up-name");
-                if (up.Inherit) ToolkitKit.Pic(head, art, Kit.Icon.Fang, Ui.Spawn, "up-fang");
-                ToolkitKit.L(head, Loc.Text(up.Name));
-                if (up.Inherit) ToolkitKit.L(head, Loc.T("camp.inheritTag"), "up-tag", Ui.Spawn);
-                if (own) ToolkitKit.L(row, "✓", "up-owned");
-                var effect = Effect(kind, up, c.Upgrades);
-                ToolkitKit.L(row, effect ?? Loc.Text(up.Desc), effect != null ? "up-desc up-change" : "up-desc");
-                if (own) continue;
-                var act = ToolkitKit.E(row, "up-act");
-                if (tabState != TabState.Open)
+                if (up.Inherit) ToolkitKit.E(row, "up-strip");
+                Pic(ToolkitKit.Mat(row, own ? "mat-slot on up-pic" : "mat-slot up-pic"), IconOf(up));
+                var text = ToolkitKit.E(row, "up-text");
+                ToolkitKit.L(text, Loc.Text(up.Name), "up-name display");
+                ToolkitKit.L(text, Effect(kind, up, c.Upgrades) ?? Loc.Text(up.Desc), "up-effect");
+                if (up.Inherit)
                 {
-                    SetTip(ToolkitKit.Pic(act, art, Kit.Icon.Lock, Ui.Dim, "up-lock"), lockedBy);
-                    continue;
+                    var tag = ToolkitKit.E(text, "up-tag");
+                    Pic(tag, Kit.Icon.Fang);
+                    ToolkitKit.L(tag, Loc.T("camp.inheritTag"), "semi");
                 }
-                var can = c.CanBuy(up);
-                SetTip(ToolkitKit.Value(ToolkitKit.E(row, "up-price"), art, Kit.Icon.Gold, up.Cost.ToString(), Ui.Candle, can ? Ui.Candle : Ui.Blood),
-                    can ? null : Loc.T("camp.needGold", c.Gold, up.Cost));
-                var id = up.Id;
-                var b = ToolkitKit.Btn(act, art, Loc.T("camp.upgrade"), can ? BtnKind.Primary : BtnKind.Normal, () => send(CampInput.Buy(id, Time.unscaledTime)), can);
-                if (!can) SetTip(b, Loc.T("camp.needGold", c.Gold, up.Cost));
+                if (own) { ToolkitKit.L(row, "✓", "up-owned"); continue; }
                 var next = Battle.Preview(kind, c.Upgrades.Append(up.Id));
                 row.RegisterCallback<PointerEnterEvent>(_ => Stats(stats, now, next));
                 row.RegisterCallback<PointerLeaveEvent>(_ => Stats(stats, now, null));
+                if (tabState != TabState.Open) { SetTip(Pic(row, Kit.Icon.Lock, "up-lock"), LockedBy(types[sel])); continue; }
+                var can = c.CanBuy(up);
+                var buy = ToolkitKit.Mat(row, "mat-slot up-buy", true);
+                ToolkitKit.L(buy, Loc.T("camp.upgrade"), "display");
+                Pic(buy, Kit.Icon.Gold);
+                ToolkitKit.L(buy, up.Cost.ToString(), "up-price display");
+                var id = up.Id;
+                ToolkitKit.Click(buy, () => send(CampInput.Buy(id, Time.unscaledTime)), can);
+                if (!can) SetTip(buy, Loc.T("camp.needGold", c.Gold, up.Cost));
             }
-            // USS has no :last-child; the gap belongs only between rows, or three rows overflow the 480 viewport by 12.
-            if (ups.contentContainer.childCount > 0) ups.contentContainer[ups.contentContainer.childCount - 1].style.marginBottom = 0;
+        }
+
+        VisualElement Pic(VisualElement parent, string icon, string classes = null)
+        {
+            var e = ToolkitKit.E(parent, "icon " + classes);
+            ToolkitKit.Icon(e, art, icon);
+            return e;
+        }
+
+        // upgrade.md 5-1.
+        public static string IconOf(Upgrade up)
+        {
+            var m = up.Mod;
+            switch (up.Ability)
+            {
+                case Ability.None:
+                    return m.Def != 0 ? Kit.Icon.Def : m.Rng != 0 ? Kit.Icon.Rng : m.Bane != 0 ? Kit.Icon.Fang : m.Heal != 0 ? Kit.Icon.Heal
+                        : m.Atk != 0 ? Kit.Icon.Atk : m.Mov != 0 ? Kit.Icon.Mov : Kit.Icon.Hp;
+                case Ability.Pike: return Kit.Icon.Def;
+                case Ability.ShieldWall: return Kit.Icon.BoardDef;
+                case Ability.Offering: return Kit.Icon.Target;
+                case Ability.Charge:
+                case Ability.Kin: return Kit.Icon.Atk;
+                case Ability.Pierce: return Kit.Icon.Sword;
+                case Ability.Spite: return Kit.Icon.Dead;
+                case Ability.Cleave:
+                case Ability.Twice: return Kit.Icon.Turn;
+                case Ability.Barbs: return Kit.Icon.Trap;
+                case Ability.Lamp: return Kit.Icon.Lamp;
+                case Ability.Mound: return Kit.Icon.Mound;
+                default: return Kit.Icon.Up;
+            }
         }
 
         const float GoldRollSeconds = 0.8f;
         float shownGold = -1f;
+        IVisualElementScheduledItem roll;
 
-        // upgrade.md 6-3: spent gold counts down to the new total; a gain or the first look shows at once. Fill may rebuild the label mid-roll.
+        // upgrade.md 6-3: spent gold counts down to the new total; a gain or the first look shows at once. A redraw mid-count goes on from the number shown, in place of the count before it.
         void RollGold(Label l, int to)
         {
+            roll?.Pause();
             if (shownGold < 0f || shownGold <= to) shownGold = to;
             l.text = Mathf.RoundToInt(shownGold).ToString();
             if (shownGold == to) return;
             var from = shownGold;
             var start = Time.unscaledTime;
-            l.schedule.Execute(() =>
+            roll = l.schedule.Execute(() =>
             {
                 var t = Mathf.Clamp01((Time.unscaledTime - start) / GoldRollSeconds);
                 shownGold = Mathf.Lerp(from, to, 1f - (1f - t) * (1f - t));
@@ -448,14 +471,14 @@ namespace VampireSpawn.Game.Screens
             return parts.Count == 0 ? null : string.Join(" · ", parts);
         }
 
-        // upgrade.md 3 stat row; with a hovered branch (5-5) the numbers it would change turn light.
+        // upgrade.md 3-1 stat row; with a hovered upgrade (5-4) the numbers it would change read as after it, underlined.
         void Stats(VisualElement stats, Unit u, Unit next)
         {
             stats.Clear();
             void Cell(string icon, string value, string nextValue, string label)
             {
                 var changed = nextValue != null && nextValue != value;
-                ToolkitKit.Value(stats, art, icon, changed ? nextValue : value, Ui.Steel, changed ? Ui.Candle : Ui.Bone, label, tip);
+                Num(stats, icon, changed ? nextValue : value, label, changed);
             }
             Cell(Kit.Icon.Hp, u.Hp.ToString(), next?.Hp.ToString(), Loc.T("unit.card.hp"));
             Cell(Kit.Icon.Atk, BattleScreen.Atk(u), next != null ? BattleScreen.Atk(next) : null, Loc.T("unit.card.atk"));
@@ -463,6 +486,33 @@ namespace VampireSpawn.Game.Screens
             Cell(Kit.Icon.Mov, u.Mov.ToString(), next?.Mov.ToString(), Loc.T("unit.card.mov"));
             Cell(Kit.Icon.Rng, u.Rng.ToString(), next?.Rng.ToString(), Loc.T("unit.card.rng"));
             if (u.Heal > 0 || next?.Heal > 0) Cell(Kit.Icon.Heal, u.Heal.ToString(), next?.Heal.ToString(), Loc.T("skill.mend"));
+            stats.EnableInClassList("six", stats.childCount > 5);
+            ToolkitKit.UseFonts(stats);
+        }
+
+        void Num(VisualElement row, string icon, string value, string name, bool changed = false)
+        {
+            var cell = ToolkitKit.E(row, "num");
+            Pic(cell, icon);
+            // The stroke sits beside the label in a box: a label with a child stops measuring its own text.
+            var box = ToolkitKit.E(cell);
+            ToolkitKit.L(box, value, "num-value extra");
+            if (changed) ToolkitKit.E(box, "num-stroke").generateVisualContent += Stroke;
+            ToolkitKit.L(cell, name, "num-name semi");
+        }
+
+        static void Stroke(MeshGenerationContext c)
+        {
+            var p = c.painter2D;
+            var w = c.visualElement.contentRect.width;
+            p.lineWidth = 4f;
+            p.lineCap = LineCap.Round;
+            p.strokeColor = Ui.Rgb(0x120c07);
+            p.BeginPath();
+            p.MoveTo(new Vector2(2f, 6f));
+            p.LineTo(new Vector2(w * 0.55f, 3.5f));
+            p.LineTo(new Vector2(w - 2f, 5f));
+            p.Stroke();
         }
 
         void Wire(VisualElement b, BtnKind kind, Action click)

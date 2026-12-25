@@ -196,6 +196,28 @@ namespace VampireSpawn.Game.Screens
             foreach (var c in classes.Split(' ')) if (c.Length > 0) e.AddToClassList(c);
         }
 
+        // ui-style.md 5-2: paper, plank and slot (Theme.uss .mat-*). The picture is larger than its box by the shadow, so .decor keeps UiAudit off it.
+        public static VisualElement Mat(VisualElement parent, string classes, bool pick = false)
+        {
+            var e = E(parent, classes, pick);
+            E(E(e, "decor"), "pic bleed");
+            return e;
+        }
+
+        // The crack across a plank, drawn because the stretched picture would bend it.
+        public static void Crack(MeshGenerationContext c)
+        {
+            var p = c.painter2D;
+            var r = c.visualElement.contentRect;
+            p.lineWidth = 4f;
+            p.strokeColor = Ui.Alpha(Ui.Rgb(0x0c0a10), 0.83f);
+            p.BeginPath();
+            p.MoveTo(new Vector2(4f, r.height * 0.5f));
+            p.LineTo(new Vector2(r.width * 0.34f, r.height * 0.47f));
+            p.LineTo(new Vector2(r.width, r.height * 0.52f));
+            p.Stroke();
+        }
+
         public static void Picture(VisualElement e, Sprite s, Color? tint = null)
         {
             if (e == null) return;
@@ -230,18 +252,6 @@ namespace VampireSpawn.Game.Screens
         }
 
         public static Color Edge(Color c) => Color.Lerp(Color.white, c, 0.2f);
-
-        public static VisualElement Chip(VisualElement parent, ArtCatalog art, Color edge, Sprite icon, Color iconColor, float iconSize = 36f)
-        {
-            var chip = E(parent, "chip", true);
-            Picture(chip, art.Ui(FrameBack), Ui.Alpha(Ui.Panel, 0.92f));
-            Picture(E(chip, "chip-frame"), art.Ui(FrameBox), Edge(edge));
-            var i = E(chip, "chip-icon");
-            i.style.width = iconSize;
-            i.style.height = iconSize;
-            Picture(i, icon, iconColor);
-            return chip;
-        }
 
         // ui-style.md 14-3-2: a number in a ring.
         public static VisualElement RingBadge(VisualElement parent, ArtCatalog art, string text, float d, Color ring, Color fill, Color ink)

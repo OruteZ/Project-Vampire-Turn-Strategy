@@ -14,6 +14,7 @@
     --ink2: #38281b;
     --doom: #7a1522;
     --paper-gold: #553205;
+    --ink-night: #120c07;
 }
 
 /* Unity's default theme draws a Label on one line, so text longer than its box ran out of it (#129, docs/areas/ui.md). Wrap by default; a label that cuts says nowrap with its ellipsis. */
@@ -52,7 +53,7 @@ Label {
     display: none;
 }
 
-/* Shared pieces (ToolkitKit.Btn / Frame / Chip / RingBadge). ui-style.md 3 buttons, 5 frames; slice-scale 1/9 = the uGUI ppu 9 frame. */
+/* Shared pieces (ToolkitKit.Btn / Frame / RingBadge). ui-style.md 3 buttons, 5 frames; slice-scale 1/9 = the uGUI ppu 9 frame. */
 .fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .btn { justify-content: center; align-items: center; -unity-slice-scale: 0.111px; }
 .btn-frame, .panel-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-scale: 0.111px; }
@@ -79,7 +80,7 @@ Label {
 .tag:hover { background-color: rgba(38, 41, 54, 0.994); }
 .tag > .icon { width: 20px; height: 20px; margin-right: 10px; -unity-background-image-tint-color: var(--steel); }
 .tag > Label { margin: 0; padding: 0; font-size: 19px; color: var(--bone); white-space: nowrap; }
-.tag > .key-box { height: 26px; min-width: 26px; padding: 0 7px; margin-left: 10px; font-size: 16px; color: var(--muted); background-color: rgba(10, 11, 16, 0.985); border-radius: 4px; -unity-text-align: middle-center; }
+.key-box, .tag > .key-box { height: 26px; min-width: 26px; padding: 0 7px; margin-left: 10px; font-size: 16px; color: var(--muted); background-color: rgba(10, 11, 16, 0.985); border-radius: 4px; -unity-text-align: middle-center; }
 .tag.on { padding-top: 3px; border-bottom-width: 3px; border-bottom-color: var(--candle); }
 .tag.on > Label { color: var(--candle); }
 /* The seal and ribbon pictures (.pic) carry their own shadow, so they are larger than the button. */
@@ -93,9 +94,18 @@ Label {
 .seal:hover, .ribbon:hover { scale: 1.04 1.04; }
 .seal:active, .ribbon:active, .tag:active { scale: 0.97 0.97; }
 
-.chip { width: 56px; height: 56px; margin-right: 6px; justify-content: center; align-items: center; -unity-slice-scale: 0.0714px; }
-.chip-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-scale: 0.0714px; }
-.chip-icon { width: 36px; height: 36px; -unity-background-scale-mode: scale-to-fit; }
+/* ui-style.md 5-2 (#213): night paper for what is picked, the wooden plank, the slot cut into it (ToolkitKit.Mat, or the same two children in UXML).
+   The pictures are twice the size with their shadow around them; the slices keep corners and shadow while the middle stretches to any size. */
+.mat-night > .decor, .mat-card > .decor, .mat-plank > .decor, .mat-slot > .decor { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.mat-night > .decor > .pic { position: absolute; left: -44px; top: -36px; right: -44px; bottom: -56px; background-image: url("Paper/night.png"); -unity-slice-left: 176; -unity-slice-right: 176; -unity-slice-top: 84; -unity-slice-bottom: 124; -unity-slice-scale: 0.5px; }
+.mat-card > .decor > .pic { position: absolute; left: -32px; top: -24px; right: -32px; bottom: -40px; background-image: url("Paper/card.png"); -unity-slice-left: 88; -unity-slice-right: 92; -unity-slice-top: 56; -unity-slice-bottom: 88; -unity-slice-scale: 0.5px; }
+.mat-plank > .decor > .pic { position: absolute; left: -40px; top: -32px; right: -40px; bottom: -48px; background-image: url("Paper/plank.png"); -unity-slice-left: 100; -unity-slice-right: 100; -unity-slice-top: 84; -unity-slice-bottom: 104; -unity-slice-scale: 0.5px; }
+.mat-night Label, .mat-card Label { color: var(--ink-night); }
+.mat-night .icon, .mat-card .icon { -unity-background-image-tint-color: var(--ink-night); }
+.mat-night .key-box { color: var(--bone); }
+.mat-slot { background-color: #1b1a22; border-width: 2px; border-color: rgba(0, 0, 0, 0.782); }
+.mat-slot > .decor > .pic { position: absolute; left: -2px; right: -2px; bottom: -4px; height: 2px; background-color: rgba(255, 220, 180, 0.05); }
+.mat-slot.on { background-color: #3b2a2c; border-width: 3px; border-color: var(--candle); }
 
 .ring-badge { justify-content: center; align-items: center; flex-shrink: 0; }
 .ring-fill, .ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
