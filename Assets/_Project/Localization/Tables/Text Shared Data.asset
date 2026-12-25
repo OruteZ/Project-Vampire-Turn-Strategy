@@ -923,10 +923,6 @@ MonoBehaviour:
     m_Key: camp.noUpgrades
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841326
-    m_Key: camp.cleared
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841329
     m_Key: camp.new
     m_Metadata:
@@ -1021,10 +1017,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 55516336025605
     m_Key: camp.rewardClear
-    m_Metadata:
-      m_Items: []
-  - m_Id: 55516336025606
-    m_Key: camp.rewardBonus
     m_Metadata:
       m_Items: []
   - m_Id: 55516336025607
@@ -2085,18 +2077,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7524007808921602
     m_Key: tag.wounded
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7533072597446656
-    m_Key: camp.groupReward
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7533072647778304
-    m_Key: camp.groupBattle
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7533072647778305
-    m_Key: camp.groupFoes
     m_Metadata:
       m_Items: []
   - m_Id: 7534181273628672
@@ -3765,6 +3745,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17040536879558658
     m_Key: reason.groupStuck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17771891225587712
+    m_Key: camp.orderTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17771891271725056
+    m_Key: camp.clearedCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17771891271725057
+    m_Key: camp.upgradable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17771891271725058
+    m_Key: camp.clearReward
     m_Metadata:
       m_Items: []
   m_Metadata:

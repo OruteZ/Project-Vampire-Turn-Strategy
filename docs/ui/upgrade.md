@@ -4,7 +4,6 @@
 > 스타일: docs/art/ui-style.md (특히 5-2 종이와 나무, 14·15·16절). 함께 보는 기획서: docs/ui/stage-select.md (L3 레이어, 여는 법), docs/art/campaign-map.md (야영지)
 > 레퍼런스: docs/art/ui-references.md (소녀전선 2, Baldur's Gate 3)
 > 목적: 캠페인 화면의 병영 레이어(L3)가 무엇을 보여 주고 병종마다 강화 셋(갈래)을 어떻게 사게 하는지 정한다. 규칙은 docs/systems/progression.md (5~12 갈래).
-> 상태: 3~5절의 배치는 아직 게임에 없다(이슈 #213 의 차례). 그때까지 게임은 이 문서의 커밋 7baf1fa3 판(오른쪽 칸 760×1032)이다.
 
 ## 요구사항
 
@@ -41,8 +40,8 @@
 | 줄 | 자리 (종이 왼쪽 위에서) | 내용 |
 |---|---|---|
 | 이름 | (38, 12), 높이 98 | 병종 이름 98px `hand`, 폭 560(넘치면 줄임, 하한 56) |
-| 비용 | 이름 줄 오른쪽 끝 40, 세로 가운데 | 인구(은이 들면 은도): 아이콘 25 + 숫자 33px ExtraBold + 이름표 18px SemiBold. 툴팁 `battle.pop`·`battle.silver` |
-| 자세히 | 비용 왼쪽 28 | `detail.more` "자세히" 18px SemiBold + 단축키 칸 "T". 누르면 유닛 상세 창 (unit-detail.md 2). 툴팁 `detail.open` |
+| 비용 | 이름 줄 오른쪽 끝 40, 세로 가운데 | 인구(은이 들면 은도): 아이콘 25 + 숫자 33px ExtraBold + 이름표 18px SemiBold (`battle.pop`·`battle.silver`) |
+| 자세히 | 비용 왼쪽 28 | `detail.more` "자세히" 18px SemiBold + 단축키 칸 "T". 누르면 유닛 상세 창 (unit-detail.md 2) |
 | 능력치 | (38, 114), 높이 45 | 체력·공격·방어·이동·사거리(`Kit.Stats`), 치료량이 있으면 여섯째로 치료량. 아이콘 25 + 간격 10 + 숫자 33px ExtraBold + 이름표 18px SemiBold, 사이 50(여섯이면 28). 산 강화가 반영된 값 |
 
 - 병종 세계관 글은 두지 않는다. 지금 있는 것은 모든 병종에 같은 시험 문장이라 숨긴다. 실제 글이 생기면 자리를 정한다 (#170, #213).
@@ -50,7 +49,7 @@
 ### 4. 병종 카드
 
 1. 병종마다 카드 하나, 병종 순서대로(docs/content/units.md) 한 줄. 늘 모든 병종이 있다. 카드 120×128, 사이 8, 아래 끝을 맞춘다. 14개면 폭 1784 로 1920 에 한 줄로 들어간다.
-2. 카드(`mat.slot`): 아래에서부터 점 셋(지름 10, 사이 4, 아래 12), 이름 16px SemiBold, 병종 아이콘 46 `ally` (ui-style.md 9), 사이 9.
+2. 카드(`mat.slot`): 아래에서부터 점 셋(지름 10, 사이 4, 아래 12), 이름 16px SemiBold, 병종 아이콘 46 `ally` (ui-style.md 9), 사이 9. 이름이 한 줄에 안 들면(영어) 두 줄로 쓰고, 그만큼 아이콘이 작아진다. 가리키면 바탕 `#262936`.
 3. **점 셋은 그 병종의 강화 셋이다**(위에서부터 차례로 왼쪽부터). 산 강화 = 채운 `light`, 지금 금화로 살 수 있는 강화 = `light` 테두리 2px, 살 수 없는 강화 = `line` 테두리 2px.
 
 | 카드 상태 | 모양 | 누르면 |
@@ -70,12 +69,12 @@
 
 | 부분 | x | 크기 | 내용 |
 |---|---|---|---|
-| 스폰 띠 | 12 | 5×(높이−28) | 스폰이 물려받는 강화만. `spawn` 세로 띠 (#150 보고서 E3) |
-| 그림 칸 | 40 | 92×92 `mat.slot`, 아이콘 50 | 능력치 강화는 그 능력치 아이콘, 기술 강화는 기술 아이콘 `text.1` |
+| 스폰 띠 | 12 | 5×(높이−28) | 스폰이 물려받는 강화만. `spawn` 세로 띠 `#c27fe0` (ui-style.md 2-3, #150 보고서 E3) |
+| 그림 칸 | 40 | 92×92 `mat.slot`, 아이콘 50 | 능력치 강화는 그 능력치 아이콘, 기술 강화는 기술 아이콘 (5-1) `text.1` |
 | 이름 | 160 | 폭 450 | 28px Bold `text.1` |
 | 효과 | 160 | 폭 450, 이름 아래 6 | 22px `text.1`. 능력치 강화는 바뀌는 능력치마다 "이름 전 → 후" 를 " · " 로 잇는다 (예: "체력 6 → 9"). 전은 이 강화를 뺀 지금 값, 후는 더한 값. 기술 강화는 효과 설명 그대로 두 줄까지 |
-| 물려받음 | 160 | 효과 아래 6 | 스폰이 물려받는 강화만. 송곳니 18px + `camp.inheritTag` "스폰도 강해짐" 18px SemiBold `spawn` |
-| 사는 칸 | 646 | 190×66 `mat.slot` | `camp.upgrade` "강화" 24px Bold `text.1` + 간격 12 + 금화 아이콘과 가격 24px Bold `light` |
+| 물려받음 | 160 | 효과 아래 6 | 스폰이 물려받는 강화만. 송곳니 18px + `camp.inheritTag` "스폰도 강해짐" 18px SemiBold, 둘 다 `#d3a0ea` |
+| 사는 칸 | 646 | 190×66 `mat.slot`, 오른쪽 여백 36. 글이 길면(영어) 왼쪽으로 넓어진다 | `camp.upgrade` "강화" 24px Bold `text.1` + 간격 12 + 금화 아이콘과 가격 24px Bold `light` |
 
 2. 판 전체 툴팁: `camp.inherit` / `camp.noInherit` (progression.md 15번 규칙).
 3. 판의 상태. **강조는 산 강화에만 준다**(#213): 살 수 있는 강화 셋이 모두 밝으면 무엇을 이미 올렸는지 보이지 않는다.
@@ -84,10 +83,29 @@
 |---|---|---|
 | 살 수 있음 (아직 안 삼, 금화 충분) | 기본 | 사는 칸. 가리키면 바탕 `#262936` |
 | 금화가 모자람 (아직 안 삼) | 기본 | 사는 칸의 글 `text.3`, 가격 숫자 `enemy`. 눌리지 않는다. 툴팁 `camp.needGold` ({가진}/{가격}) |
-| **산 강화** | 그림 칸이 켜진 칸(`mat.slot` 켜짐: 바탕 `#3b2a2c`, 안쪽 3px `light`), 아이콘 `light` | 칸 없이 ✓ 36px `light`. 툴팁 `camp.owned` |
+| **산 강화** | 그림 칸이 켜진 칸(`mat.slot` 켜짐: 바탕 `#3b2a2c`, 안쪽 3px `light`), 아이콘 `light` | 칸 없이 ✓ 36px `light` |
 | 잠긴 병종 (카드 "잠김") | 기본 | 칸 없이 자물쇠 24px `text.3`, 툴팁 `camp.lockedBy` |
 
 4. **미리 보기:** 아직 안 산 강화 판을 가리키면 병종 종이의 능력치에서 바뀌는 숫자가 새 값으로 바뀌고 그 아래에 붓 밑줄(굵기 4 `paper.inkNight`)이 그어진다(예: 체력 6 → 9). 기술 강화는 숫자가 바뀌지 않으므로 미리 보기가 없다. 떼면 돌아온다.
+
+#### 5-1. 강화 그림
+
+1. 능력치 강화: 바뀌는 능력치의 아이콘. 둘을 바꾸면 방어, 사거리, 은탄, 치료량, 공격, 이동, 체력 차례로 먼저 걸리는 것 하나(물려받지 않는 쪽이 그 강화의 까닭이다). 은탄은 유닛 상세 창과 같은 송곳니.
+2. 기술 강화: 그 기술이 건드리는 것의 그림이다. 판 셋이 서로 다른 그림이라야 이름을 읽기 전에 가려진다.
+
+| 기술 | 그림 (`Kit.Icon`) |
+|---|---|
+| 창벽 | 방패 `Def` |
+| 방패벽 | 선만 있는 방패 `BoardDef` |
+| 제물 | 표적 `Target` |
+| 돌격, 이웃의 화살 | 칼 `Atk` |
+| 관통 | 장검 `Sword` |
+| 원한의 화살 | 해골 `Dead` |
+| 베어 넘기기, 밤샘 수습 (한 번 더 행동) | 시계 `Turn` |
+| 톱니 덫 | 함정 `Trap` |
+| 등불 | 불 `Lamp` |
+| 흙더미 | 흙 `Mound` |
+| 표에 없는 기술 | 화살표 `Up` (유닛 상세 창과 같다) |
 
 ### 6. 고르기 (사기)
 
@@ -118,7 +136,7 @@
 
 ### 8. 문장
 
-1. 새 키 (#213): `camp.goldHave` "가진 금화" / "Gold", `detail.more` "자세히" / "Details". 쓰는 키: `camp.inheritTag` (#150, 스폰이 물려받는 갈래 꼬리표), `camp.barracksName`, `camp.affordable`, `camp.toMap` (stage-select.md 8절), `camp.barracksHelp`, `camp.noUpgrades`, `camp.gold`, `camp.upgrade`, `camp.buyAsk`, `camp.buy`, `camp.cancel`, `camp.owned`, `camp.inherit`, `camp.noInherit`, `camp.needGold`, `camp.lockedBy`, 강화 이름·효과(`upgrade.<id>.*`), 병종 이름(`unit.<key>.*`). `camp.barracks` 와 `camp.statLine`·`camp.cost` 는 이 화면에서 더 쓰지 않는다.
+1. 새 키 (#213): `camp.goldHave` "가진 금화" / "Gold", `detail.more` "자세히" / "Details". 쓰는 키: `camp.inheritTag` (#150, 스폰이 물려받는 갈래 꼬리표), `camp.barracksName`, `camp.affordable`, `camp.toMap` (stage-select.md 8절), `camp.barracksHelp`, `camp.noUpgrades`, `camp.gold`, `camp.upgrade`, `camp.buyAsk`, `camp.buy`, `camp.cancel`, `camp.inherit`, `camp.noInherit`, `camp.needGold`, `camp.lockedBy`, 강화 이름·효과(`upgrade.<id>.*`), 병종 이름(`unit.<key>.*`). `camp.barracks` 와 `camp.statLine`·`camp.cost` 는 이 화면에서 더 쓰지 않는다.
 2. 문장 값은 `Assets/_Project/Localization/Tables/Text_*.asset`. #99 에서 새로 넣거나 바꾼 키:
 
 | 키 | 어디 |

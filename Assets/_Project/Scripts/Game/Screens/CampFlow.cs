@@ -32,7 +32,6 @@ namespace VampireSpawn.Game.Screens
             App.CampStart = null;
             map.Show(Campaign);
             ui = CampToolkit.Build(transform, map.art, In, Send);
-            ToolkitKit.Shade(ui.Root.Q("shade"));
             detail = new UnitDetail(transform, map.art);
             ui.Detail = ShowDetail;
             markers = CampMarkers.Build(transform, ui.Root.Q("markers"), map.art, map, i => Send(CampInput.Pick(i, Time.unscaledTime)));
@@ -81,12 +80,12 @@ namespace VampireSpawn.Game.Screens
             map.ShowUnit(nav.Layer == CampLayer.Barracks && CampNav.TabOf(Campaign, GameData.Types[tab].Key) != TabState.Hidden ? tab : -1);
         }
 
-        // stage-select.md 2-3: the screen minus the corner UI and what sits on the right (the order sheet, or the 760 barracks panel); normalized viewport units.
+        // stage-select.md 2-3: the screen minus the corner UI and what sits on the right (the order sheet, or the barracks paper) and below (its cards); normalized viewport units.
         Rect EmptyArea(CampLayer layer)
         {
             var size = ToolkitKit.PanelSize();
-            var right = layer == CampLayer.Map ? 24f : layer == CampLayer.Info ? 860f : 808f;
-            return new Rect(24f / size.x, 104f / size.y, (size.x - 24f - right) / size.x, (size.y - 112f - 104f) / size.y);
+            var (right, below) = layer == CampLayer.Map ? (24f, 104f) : layer == CampLayer.Info ? (860f, 104f) : (956f, 194f);
+            return new Rect(24f / size.x, below / size.y, (size.x - 24f - right) / size.x, (size.y - 112f - below) / size.y);
         }
 
         bool PointerOverUi() => ToolkitKit.PointerOverUi(ui?.Doc);

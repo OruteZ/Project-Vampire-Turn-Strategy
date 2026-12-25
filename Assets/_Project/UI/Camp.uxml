@@ -2,7 +2,6 @@
     <Style src="Theme.uss" />
     <Style src="Camp.uss" />
     <ui:VisualElement name="camp" class="camp l-map" picking-mode="Ignore">
-        <ui:VisualElement name="shade" class="shade" picking-mode="Ignore" />
         <ui:VisualElement name="side" class="side" picking-mode="Ignore" />
         <ui:VisualElement name="band-top" class="band top" picking-mode="Ignore" />
         <ui:VisualElement name="band-bottom" class="band bottom" picking-mode="Ignore" />
@@ -72,29 +71,45 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="barracks-panel" class="panel barracks-panel">
-            <ui:VisualElement class="panel-frame" picking-mode="Ignore" />
-            <ui:VisualElement class="bk-icon" picking-mode="Ignore" />
-            <ui:Label name="bk-name" class="bk-name display" />
-            <ui:VisualElement name="bk-gold" class="bk-gold" />
-            <ui:VisualElement name="bk-close" class="btn ghost close">
-                <ui:VisualElement class="icon" picking-mode="Ignore" />
-                <ui:Label class="key" text="Esc" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:VisualElement name="bk-tabs" class="tabs" picking-mode="Ignore" />
-            <ui:VisualElement name="bk-unit" class="bk-unit" picking-mode="Ignore">
-                <ui:VisualElement class="bk-unit-icon" picking-mode="Ignore" />
-                <ui:Label class="bk-unit-name display" picking-mode="Ignore" />
-                <ui:VisualElement name="bk-info" class="info-btn">
+        <ui:VisualElement name="bk" class="layer bk" picking-mode="Ignore">
+            <ui:VisualElement name="bk-shade" class="bk-shade" picking-mode="Ignore" />
+            <ui:VisualElement class="head" picking-mode="Ignore">
+                <ui:VisualElement name="bk-close" class="tag">
                     <ui:VisualElement class="icon" picking-mode="Ignore" />
-                    <ui:Label class="key" text="T" picking-mode="Ignore" />
+                    <ui:Label name="bk-close-text" class="semi" picking-mode="Ignore" />
+                    <ui:Label class="key-box semi" text="Esc" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:VisualElement name="bk-cost" class="bk-cost" picking-mode="Ignore" />
+                <ui:Label name="bk-name" class="title display" />
             </ui:VisualElement>
-            <ui:VisualElement name="bk-stats" class="bk-stats" picking-mode="Ignore" />
-            <ui:VisualElement name="bk-break" class="break bk-break" picking-mode="Ignore" />
-            <ui:ScrollView name="bk-ups" class="bk-ups" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden" />
-            <ui:Label name="bk-lore" class="bk-lore" text="(테스트 문장) 이 병종의 내력과 세계관을 두세 줄로 적을 자리입니다." picking-mode="Ignore" />
+            <ui:VisualElement class="bk-gold" picking-mode="Ignore">
+                <ui:Label name="bk-gold-name" picking-mode="Ignore" />
+                <ui:VisualElement class="icon" picking-mode="Ignore" />
+                <ui:Label name="bk-gold" class="display" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="bk-right" picking-mode="Ignore">
+                <ui:VisualElement name="bk-unit" class="mat-night bk-unit">
+                    <ui:VisualElement class="decor" picking-mode="Ignore">
+                        <ui:VisualElement class="pic bleed" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="bk-unit-name" class="bk-unit-name hand" picking-mode="Ignore" />
+                    <ui:VisualElement class="bk-unit-side" picking-mode="Ignore">
+                        <ui:VisualElement name="bk-more" class="bk-more">
+                            <ui:Label name="bk-more-text" class="semi" picking-mode="Ignore" />
+                            <ui:Label class="key-box semi" text="T" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="bk-cost" class="nums" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="bk-stats" class="nums bk-stats" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:ScrollView name="bk-ups" class="bk-ups" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+            <ui:VisualElement name="bk-row" class="mat-plank bk-row">
+                <ui:VisualElement class="decor" picking-mode="Ignore">
+                    <ui:VisualElement class="pic bleed" picking-mode="Ignore" />
+                    <ui:VisualElement name="bk-crack" class="layer" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="bk-cards" class="bk-cards" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="buy-dialog" class="dialog-veil">

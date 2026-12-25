@@ -58,6 +58,7 @@
 | `paper.doom` | `#7a1522` | 패배 글자, 목표 아이콘, 명령서의 적 수, 보고서의 스켈레톤 아이콘, 마지막 장의 이름 |
 | `paper.inkNight` | `#120c07` | 밤 종이(5-2) 위의 모든 글과 아이콘. 그 위의 체력 칸은 `#24405c` |
 
+- 나무판(5-2) 위에서는 `spawn` 이 2.5 까지 흐려진다. 거기서는 글과 아이콘을 `#d3a0ea`, 띠를 `#c27fe0` 로 쓴다.
 - 밤 종이는 두루마리보다 어두워 `paper.ink1` 로 쓴 작은 글이 묻힌다. 종이 위 글과 바로 뒤 종이의 명도 대비는 24px 아래 글이 4.5 이상, 그보다 큰 글이 3 이상이다.
 
 ## 3. 중요도 3단계 (ui.md "중요도 차등")
@@ -169,7 +170,7 @@
 
 되돌릴 수 없는 일(사기, 진행 초기화, 판을 버리는 일, 저장 덮어쓰기)은 누른 버튼을 바꾸지 않고 화면 가운데 확인 창으로 묻는다. 버튼 글이 위험색 확인 문장으로 바뀌는 두 번 누르기는 쓰지 않는다.
 
-1. 모양은 구매 확인 창(upgrade.md 6-1) 그대로다: 막 `bg.night` 60%, 가운데 한 점 앵커 화면 480×264 창, 위에서부터 제목(`h.2` `text.1`, 한 줄) · 묻는 말(`body` `text.2`) · 경고(`small` `enemy`, 두 줄까지) · 값 줄(구매만, 다른 창은 비운다) · 아래 버튼 둘. 전투 HUD 처럼 배율이 다른 화면은 화면에서 같은 크기가 되게 나눈 값으로 둔다.
+1. 모양은 구매 확인 창(upgrade.md 6-1) 그대로다: 막 `bg.night` 60%, 가운데 한 점 앵커 화면 480×264 창(바탕은 `bg.panel` 100%: 다른 창 위에 뜨니 비치면 뒤의 글이 겹쳐 읽힌다, #213), 위에서부터 제목(`h.2` `text.1`, 한 줄) · 묻는 말(`body` `text.2`) · 경고(`small` `enemy`, 두 줄까지) · 값 줄(구매만, 다른 창은 비운다) · 아래 버튼 둘. 전투 HUD 처럼 배율이 다른 화면은 화면에서 같은 크기가 되게 나눈 값으로 둔다.
 2. 버튼: 왼쪽 `btn.normal` `camp.cancel` "취소" (키 Esc), 오른쪽 실행 버튼(키 Enter). 단축키 칸은 그리지 않는다(14-3 3). 실행 버튼은 얻는 일이면 `btn.primary`(구매), 잃는 일이면 `btn.danger`(나머지 모두). 글은 "확인" 이 아니라 하는 일의 동사다(구매, 초기화, 다시 하기 …).
 3. 조작: 실행 버튼·Enter 는 실행한다. 취소·Esc·막 누름은 창만 닫고 연 곳(지도, 병영, 메뉴 창, 저장 창)으로 그대로 돌아간다. 창이 떠 있는 동안 뒤의 화면·단축키는 듣지 않는다. 시간으로 닫히지 않는다.
 4. 한 번에 창 하나다. 확인 창을 연 일 말고는 그 위에 다른 창을 열지 않는다.
@@ -377,9 +378,10 @@
 | 흡혈 주시 (8-9) | `Icons_Status/ICON_DarkFantasy_Status_Cursed_02` |
 | 스폰·변이 | `Icons_Status/ICON_DarkFantasy_Status_Vampiric_01` |
 | 처치 | `Icons_Status/ICON_DarkFantasy_Status_Dead_01` |
-| 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수·궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 사냥꾼 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
+| 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 궁수 14-2, 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 사냥꾼 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
 
 - 크기: 패널 안 수치 옆 24px, 행동 줄 40px, 보드 위 20~32px.
+- 적힌 크기는 **그려진 부분**의 크기다. 팩 그림은 둘레가 비어 있어(별은 폭의 반만 찬다) 빈 둘레를 잘라 칸에 채운다. 원정 지도, 장 정보, 병영이 이렇게 하고, 나머지 화면은 그 화면을 고칠 때 맞춘다 (#213).
 - 색: 아이콘은 그 수치의 진영 색으로 물들인다. 광원·재화 아이콘만 `light`.
 
 ## 10. 전투 화면 배치
@@ -461,7 +463,7 @@
 | 대기 | `Icons_Status/ICON_DarkFantasy_Status_Down_01` (방어 아이콘과 겹치지 않게) |
 | 아군 수 | 인구와 같은 `Inventory_Helmets_01` |
 | 클리어한 장 | `Icons_Map/ICON_DarkFantasy_Map_Flag_01` |
-| 궁수 (#213) | 화살을 메긴 활을 비스듬히 직접 그린 그림. 9절의 인벤토리 활은 농민 궁수와 스켈레톤 궁수만 쓴다. 병영을 바꿀 때 넣는다 |
+| 궁수 (#213) | `Assets/_Project/Art/Icons/ICON_Bow_Arrow.png`: 화살을 메긴 활을 비스듬히 직접 그린 그림. 9절의 인벤토리 활은 농민 궁수와 스켈레톤 궁수만 쓴다 |
 
 ### 14-3. 공통 조각
 

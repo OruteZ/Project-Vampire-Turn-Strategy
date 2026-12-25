@@ -50,7 +50,7 @@ namespace VampireSpawn.Game.Screens
             veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) cancel(); });
             var box = ToolkitKit.E(veil, "dialog window", true);
             box.name = "Ask reset";
-            ToolkitKit.Frame(box, art, Ui.Steel);
+            ToolkitKit.Frame(box, art, Ui.Steel, 1f);
             ToolkitKit.L(box, Loc.T("camp.reset"), "dialog-name display");
             ToolkitKit.L(box, Loc.T("camp.resetConfirm"), "dialog-ask");
             ToolkitKit.L(box, Loc.T("camp.resetWarn"), "dialog-warn");

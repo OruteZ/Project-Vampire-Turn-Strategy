@@ -6,7 +6,7 @@ using VampireSpawn.Game.Screens;
 
 namespace VampireSpawn.Tests
 {
-    // docs/ui/upgrade.md 5-2: a stat upgrade's card shows its numbers before and after.
+    // docs/ui/upgrade.md 5 and 5-1.
     public class BarracksCardTests
     {
         [Test]
@@ -18,6 +18,12 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(CampToolkit.Effect("knight", hp, new string[0]), CampToolkit.Effect("knight", hp, new[] { hp.Id }), "an owned upgrade still shows what it added");
             var skill = GameData.Upgrades.First(u => u.Ability != Ability.None);
             Assert.IsNull(CampToolkit.Effect(skill.Unit, skill, new string[0]));
+        }
+
+        [Test]
+        public void TheUpgradesOfOneUnitHaveDifferentPictures()
+        {
+            foreach (var type in GameData.Types) CollectionAssert.AllItemsAreUnique(GameData.Branches(type.Key).Select(CampToolkit.IconOf).Where(i => i != Kit.Icon.Up), type.Key);
         }
     }
 }

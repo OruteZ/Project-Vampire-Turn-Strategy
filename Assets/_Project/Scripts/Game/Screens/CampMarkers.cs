@@ -45,7 +45,7 @@ namespace VampireSpawn.Game.Screens
                 light.style.unityBackgroundImageTintColor = Ui.Rgb(0xffd682);
                 m.Badge = ToolkitKit.E(m.Root, "marker-badge");
                 m.Number = ToolkitKit.L(m.Badge, (i + 1).ToString(), "display");
-                ToolkitKit.Picture(ToolkitKit.E(m.Root, "marker-star"), art.Ui(Kit.Icon.Star));
+                ToolkitKit.Icon(ToolkitKit.E(m.Root, "marker-star"), art, Kit.Icon.Star);
                 ToolkitKit.L(m.Root, Loc.Text(Campaign.Stages[i].Title), "marker-name semi");
                 var index = i;
                 ToolkitKit.Click(m.Root, () => pick(index));
