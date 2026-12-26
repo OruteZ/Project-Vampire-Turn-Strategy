@@ -269,6 +269,7 @@ namespace VampireSpawn.Editor
             new Storyboard("end", Intro, AllActed, 6.5f, Target.Screen(0.5f, 0.45f), new[]
             {
                 Go(0.3f, 1.4f, Target.Ui("end-turn")), Left(2.0f),
+                Go(2.8f, 0.6f, Target.Screen(0.92f, 0.6f)),
                 Beat.Hold(4.6f, "F", 0.6f),
             }, new[] { "EndTurn" }, speedAfter: 2f),
             new Storyboard("look", Intro, "go; end; end", 7f, Target.Screen(0.6f, 0.35f), new[]

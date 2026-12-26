@@ -122,6 +122,13 @@ namespace VampireSpawn.Editor
                 var setup = StageConsole.Do(s.Setup);
                 if (setup.Contains(" -> NO") || setup.Contains("? ")) throw new Exception("set-up failed:\n" + setup);
                 var battle = StageConsole.B;
+                // 213-20: before the battle opens. The real mouse, busy in other windows, reaches the game view too, and a drag during the opening had picked three allies.
+                foreach (var d in InputSystem.devices.ToList())
+                    if ((d is UnityEngine.InputSystem.Pointer || d is Keyboard) && d.enabled) { InputSystem.DisableDevice(d); disabled.Add(d); }
+                mouse = InputSystem.AddDevice<Mouse>("HowtoRecorderMouse");
+                kb = InputSystem.AddDevice<Keyboard>("HowtoRecorderKeyboard");
+                mouse.MakeCurrent();
+                kb.MakeCurrent();
                 App.GoBattle(battle, default(Message));
                 await Until(() => (bf = Object.FindFirstObjectByType<BattleFlow>()) != null && bf.input.Session != null && bf.input.Session.Battle == battle, 60, "battle open");
                 // 192-4: after the opening sweep ends the camera still eases back (SmoothSeconds 0.6), and frame 0 caught it mid-way. Three quiet seconds first.
@@ -129,6 +136,7 @@ namespace VampireSpawn.Editor
                 await Until(() => { if (bf.input.battle.IsBusy || bf.input.battle.Staging) quiet = Now; return Now - quiet > 3; }, 60, "battle settled");
                 log.Append("screen ").Append(Screen.width).Append('x').Append(Screen.height).Append('\n');
                 if (Math.Abs(Screen.width * 9 - Screen.height * 16) > 16) throw new Exception("game view " + Screen.width + "x" + Screen.height + " is not 16:9");
+                if (bf.input.Session.Selected != null || bf.input.Session.Group.Count > 0) throw new Exception("an ally is picked before the clip begins");
 
                 var before = battle.Orders.Count;
                 view = bf.input.battle.board.viewCamera;
@@ -139,12 +147,6 @@ namespace VampireSpawn.Editor
                     (d0, y0, p0) = (Field<float>("distanceNow"), Field<float>("yawNow"), Field<Vector3>("panNow"));
                 }
                 overlay = new Overlay(bf.input.battle.board.art, s.UsesMouse);
-                foreach (var d in InputSystem.devices.ToList())
-                    if ((d is UnityEngine.InputSystem.Pointer || d is Keyboard) && d.enabled) { InputSystem.DisableDevice(d); disabled.Add(d); }
-                mouse = InputSystem.AddDevice<Mouse>("HowtoRecorderMouse");
-                kb = InputSystem.AddDevice<Keyboard>("HowtoRecorderKeyboard");
-                mouse.MakeCurrent();
-                kb.MakeCurrent();
                 raw = new FileStream(Path.Combine(dir, s.Id + ".rgb"), FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20);
                 // 192-1: under captureFramerate, unscaledDeltaTime still follows the real clock, and the camera, banners and Fx run on it; 30 real fps keeps them in step.
                 Application.targetFrameRate = Storyboard.Fps;
