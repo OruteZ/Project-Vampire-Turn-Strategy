@@ -359,7 +359,6 @@ namespace VampireSpawn.Game.Screens
             }
         }
 
-
         static Texture2D moonTex, glowTex;
         static readonly Texture2D[] puffTex = new Texture2D[3];
         const int Puffs = 14;
@@ -1157,7 +1156,6 @@ namespace VampireSpawn.Game.Screens
             E(swords, "skull-back");
             BarIcon(swords, "skull", color, "skull");
         }
-
 
         void FightHover(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
