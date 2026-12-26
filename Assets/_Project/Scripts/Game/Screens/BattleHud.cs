@@ -1015,7 +1015,6 @@ namespace VampireSpawn.Game.Screens
             L(line, Loc.T("battle.waves"), "waves-word");
             foreach (var w in waves)
             {
-                if (w != waves[0]) L(line, "·");
                 var item = E(line, "waves-item", true);
                 item.name = "Wave " + w.Key;
                 if (w.When == WaveWhen.Reach) Pic(item, Kit.Icon.Star, Ui.Candle);
@@ -1026,6 +1025,8 @@ namespace VampireSpawn.Game.Screens
                 }
                 else L(item, Loc.T(w.Every > 0 ? "battle.waveFrom" : "save.turn", b.Turn + w.Left - 1));
                 L(item, "×" + w.Who.Count);
+                // Inside the item, or a line that wraps would start with it.
+                if (w != waves[waves.Count - 1]) L(item, "·");
                 ToolkitKit.Tip(item, BattleScreen.WaveTip(w), tip, 200, below: true, at: line);
                 var key = w.Key;
                 item.RegisterCallback<PointerEnterEvent>(_ => LightWave(key, true));
