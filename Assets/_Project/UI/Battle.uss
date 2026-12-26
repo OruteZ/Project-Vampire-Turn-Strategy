@@ -365,7 +365,7 @@
 /* Below this the paper is burnt away, and a click there closes the window like one beside the paper. */
 .report.lose { height: 400px; }
 .rp-paper { position: absolute; left: -190px; top: -70px; width: 1020px; height: 1040px; }
-.rp-sign { position: absolute; left: 78px; top: 730px; width: 300px; height: 120px; }
+.rp-sign { position: absolute; left: 78px; top: 730px; width: 300px; height: 120px; background-image: url("Paper/sign.png"); -unity-background-scale-mode: stretch-to-fill; }
 /* The frame of the order sheet (Camp.uss .paper), in the brush font. */
 .rp-text { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-left; }
 .rp-head { position: absolute; left: 70px; top: 62px; height: 35px; }

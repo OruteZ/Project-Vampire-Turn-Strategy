@@ -45,7 +45,7 @@ namespace VampireSpawn.Game.Screens
             if (o.Camp) tip(Count(stats, "camp.reward", Kit.Icon.Gold, Gold, o.Result.ClearGold + o.Result.BonusGold, Gold), Loc.T(o.Result.FirstClear ? "over.firstClear" : "over.replayClear") + "\n"
                 + Loc.T("over.bonus", Loc.Text(o.Stage.Bonus.Text)) + " · " + Loc.T(o.BonusOk ? "over.done" : "over.failed"), 300);
             if (first && next != null) Opened(next);
-            E(root, "rp-sign").generateVisualContent += c => { for (var i = 0; i < Strokes.Length; i++) Nib(c.painter2D, Strokes[i], i < 3 ? 0.32f : 0.7f); };
+            E(root, "rp-sign");
         }
 
         // ---------- pieces ----------
@@ -125,38 +125,6 @@ namespace VampireSpawn.Game.Screens
             return p;
         }
 
-        // A start point, then two handles and an end point per cubic.
-        static Vector2[] Curve(params float[] xy)
-        {
-            var c = Line(xy);
-            var p = new List<Vector2> { c[0] };
-            for (var i = 0; i + 3 < c.Length; i += 3)
-                for (var n = 1; n <= 16; n++)
-                {
-                    float t = n / 16f, u = 1f - t;
-                    p.Add(u * u * u * c[i] + 3f * u * u * t * c[i + 1] + 3f * u * t * t * c[i + 2] + t * t * t * c[i + 3]);
-                }
-            return p.ToArray();
-        }
-
-        static Vector2[] Circle(float x, float y, float r)
-        {
-            var p = new Vector2[41];
-            for (var i = 0; i < p.Length; i++) p[i] = new Vector2(x + r * Mathf.Cos(i * Mathf.PI / 20f), y + r * Mathf.Sin(i * Mathf.PI / 20f));
-            return p;
-        }
-
-        // battle-hud.md 5-6 1.
-        static readonly Vector2[][][] Strokes =
-        {
-            new[] { Line(50, 12, 50, 88), Line(20, 44, 80, 44) },
-            new[] { Circle(50, 12, 7), Circle(20, 44, 7), Circle(80, 44, 7) },
-            new[] { Line(50, 31, 63, 44, 50, 57, 37, 44, 50, 31), Line(27, 88, 73, 88), Line(33, 98, 67, 98), Line(40, 108, 60, 108) },
-            new[] { Curve(106, 72, 112, 34, 138, 20, 138, 48, 138, 84, 106, 88, 120, 62, 132, 38, 160, 30, 160, 58, 160, 82, 172, 78, 180, 58, 186, 44, 198, 48, 196, 62,
-                194, 80, 208, 76, 218, 58, 228, 42, 242, 50, 234, 66, 226, 84, 254, 76, 294, 34) },
-            new[] { Curve(288, 54, 250, 90, 160, 104, 112, 98, 150, 84, 230, 84, 292, 74) },
-        };
-
         // Two halves: one closed band would fill its own hole.
         static readonly Vector2[][] Box = { Line(3, 4, 31, 2, 32, 31), Line(32, 31, 4, 32, 3, 4) };
         static readonly Vector2[] Yes = Line(-1, 17, 12, 29, 36, 0);
@@ -175,24 +143,6 @@ namespace VampireSpawn.Game.Screens
                 left -= d;
             }
             return p;
-        }
-
-        // A broad nib held at 45 degrees: the same line seven times along the nib, so the width follows the direction.
-        static void Nib(Painter2D p, Vector2[][] lines, float spread)
-        {
-            p.strokeColor = Ink;
-            p.lineWidth = 2.2f;
-            p.lineCap = LineCap.Round;
-            p.lineJoin = LineJoin.Round;
-            foreach (var line in lines)
-                for (var n = -3; n <= 3; n++)
-                {
-                    var off = new Vector2(n * spread, -n * spread);
-                    p.BeginPath();
-                    p.MoveTo(line[0] + off);
-                    for (var i = 1; i < line.Length; i++) p.LineTo(line[i] + off);
-                    p.Stroke();
-                }
         }
 
         // One brush line as a filled band whose edges wander by a fixed amount (no randomness, overview.md).

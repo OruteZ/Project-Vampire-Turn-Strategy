@@ -1,5 +1,6 @@
 """결과 창 종료 연출의 종이 그림 (docs/ui/battle-hud.md 5-9). 유료 에셋이 있는 컴퓨터에서:
 py tools/ui/ending/make.py Assets/Synty Assets/_Project/Resources/Ending [rod torn]
+py tools/ui/ending/make.py - Assets/_Project/UI/Paper sign
 시드가 없는 고정 값이라 늘 같은 그림이다. UI 는 Linear 로 섞으므로 그림자(검은 반투명)의 알파는 눈에 보이는 진하기에 맞춰 올려 둔다(dark)."""
 import glob, os, sys
 sys.dont_write_bytecode = True
@@ -99,6 +100,30 @@ def stain(im):
     k = SIZE[0] / PW; size, at = (round(W * k), round(H * k)), (round((X - X0) * k), round((Y - Y0) * k))
     dry = Image.blend(flat.resize(size, Image.BOX), Image.new('RGB', size, (70, 30, 20)), .5)      # 마른 피는 갈색이 돈다
     out = im.convert('RGB'); out.paste(dry, at, mask.resize(size, Image.BOX).point(lambda v: v * .8)); out.putalpha(im.getchannel('A')); return out
+
+
+def sign():
+    """토벌대장의 서명 (5-6). 넓은 펜촉을 45° 로 눕힌 획의 가장자리를 붓처럼 거칠게. 유료 에셋이 없어도 된다"""
+    W, H, k, Z = 300, 120, 2, 4; t = np.linspace(0, 1, 400)[:, None]; r = np.linspace(0, 2 * np.pi, 200)
+    line = lambda *q: [np.array(a) + (np.array(b) - a) * t for a, b in zip(q, q[1:])]
+    ring = lambda x, y: [np.stack([x + 7 * np.cos(r), y + 7 * np.sin(r)], 1)]
+    curve = lambda *q: [(1 - t) ** 3 * q[i] + 3 * (1 - t) ** 2 * t * q[i + 1] + 3 * (1 - t) * t * t * q[i + 2] + t ** 3 * q[i + 3] for q in [np.array(q, float)] for i in range(0, len(q) - 1, 3)]
+    mark = (line((50, 12), (50, 88)) + line((20, 44), (80, 44)) + ring(50, 12) + ring(20, 44) + ring(80, 44) + line((50, 31), (63, 44), (50, 57), (37, 44), (50, 31))
+            + line((27, 88), (73, 88)) + line((33, 98), (67, 98)) + line((40, 108), (60, 108)))
+    name = (curve((106, 72), (112, 34), (138, 20), (138, 48), (138, 84), (106, 88), (120, 62), (132, 38), (160, 30), (160, 58), (160, 82), (172, 78), (180, 58),
+                  (186, 44), (198, 48), (196, 62), (194, 80), (208, 76), (218, 58), (228, 42), (242, 50), (234, 66), (226, 84), (254, 76), (294, 34))
+            + curve((288, 54), (250, 90), (160, 104), (112, 98), (150, 84), (230, 84), (292, 74)))
+    im = Image.new('L', (W * k * Z, H * k * Z)); d = ImageDraw.Draw(im); b = 1.2 * k * Z
+    for strokes, nib in ((mark, .32), (name, .7)):
+        for x, y in np.concatenate(strokes):
+            for n in np.linspace(-3 * nib, 3 * nib, 13): d.ellipse([(x + n) * k * Z - b, (y - n) * k * Z - b, (x + n) * k * Z + b, (y - n) * k * Z + b], fill=255)
+    yy, xx = np.mgrid[0:H * k * Z, 0:W * k * Z] / (k * Z) * .9                  # 획은 단단하고 가장자리만 군데군데 튄다: 칸마다 고정 값, 사이는 매끈하게
+    i, j = np.floor(yy), np.floor(xx); v, u = yy - i, xx - j; v, u = v * v * (3 - 2 * v), u * u * (3 - 2 * u)
+    at = lambda a, b: np.modf(np.abs(np.sin(a * 127.1 + b * 311.7) * 43758.5453))[0]
+    g = (at(i, j) * (1 - u) + at(i, j + 1) * u) * (1 - v) + (at(i + 1, j) * (1 - u) + at(i + 1, j + 1) * u) * v - .5
+    off = np.rint(g * np.abs(g) * 4.5 * k * Z).astype(int); a = np.asarray(im)
+    a = a[np.clip(np.arange(H * k * Z)[:, None] + off, 0, H * k * Z - 1), np.clip(np.arange(W * k * Z) + off, 0, W * k * Z - 1)]
+    out = Image.new('RGBA', (W * k, H * k), (46, 35, 27, 0)); out.putalpha(Image.fromarray(a).resize((W * k, H * k), Image.BOX)); out.save(f'{OUT}/sign.png', optimize=True)
 
 
 for name in WHAT: globals()[name]()
