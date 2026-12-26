@@ -20,6 +20,21 @@ namespace VampireSpawn.Tests
             return root;
         }
 
+        // ui-style.md 4: both weights come out of the one variable file, and without a face index it gives its thinnest.
+        [Test]
+        public void ReadingTextIsBoldAndTheRestHeavy()
+        {
+            var root = new VisualElement();
+            var title = new Label();
+            title.AddToClassList("display");
+            root.Add(title);
+            ToolkitKit.UseFonts(root);
+            var body = root.style.unityFontDefinition.value.fontAsset;
+            Assert.AreEqual("Bold", body.faceInfo.styleName);
+            Assert.AreEqual("Heavy", body.fontWeightTable[7].regularTypeface.faceInfo.styleName);
+            Assert.AreEqual("Heavy", title.style.unityFontDefinition.value.fontAsset.faceInfo.styleName);
+        }
+
         [Test]
         public void TheMoonAndItsRingTurnRedImmediatelyOnReachingTheMaximum()
         {

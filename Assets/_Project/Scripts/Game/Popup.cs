@@ -12,7 +12,7 @@ namespace VampireSpawn.Game
         public static VisualElement Layer;
 
         // speed: the playback speed (1x, 2x, 4x); the 1 s life is not doubled by the camera pace.
-        public static void Spawn(int unitId, Vector3 at, string text, Color color, float size, bool number, bool shake, float speed)
+        public static void Spawn(int unitId, Vector3 at, string text, Color color, float size, bool shake, float speed)
         {
             if (Layer?.panel == null || speed <= 0f) return;
             var slot = 0;
@@ -23,7 +23,7 @@ namespace VampireSpawn.Game
             // Battle.uss: TextCore draws about 10% large, so token sizes go in at 0.9.
             l.style.fontSize = size * 0.9f;
             l.style.color = color;
-            l.style.unityFontDefinition = ToolkitKit.Weight(number ? "Hahmlet-Black" : "Hahmlet-ExtraBold");
+            l.style.unityFontDefinition = ToolkitKit.Heavy;
             Layer.Add(l);
             var t0 = Time.time;
             void Step()

@@ -811,8 +811,7 @@ namespace VampireSpawn.Game.Screens
             cur.Dir = ally ? 1f : -1f;
             cur.T0 = now;
             cur.Text.text = text;
-            var font = ToolkitKit.Weight("Hahmlet-ExtraBold");
-            cur.Text.style.unityFontDefinition = old.Text.style.unityFontDefinition = font;
+            cur.Text.style.unityFontDefinition = old.Text.style.unityFontDefinition = ToolkitKit.Heavy;
             band.style.display = DisplayStyle.Flex;
             Tick();
         }

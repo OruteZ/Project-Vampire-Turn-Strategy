@@ -473,17 +473,17 @@ namespace VampireSpawn.Game
             var ally = models.TryGetValue(e.UnitId, out var m) && m.Side == Side.Ally;
             var n = e.Text.Args.Length > 0 && e.Text.Args[0] is int v ? v : 0;
             var big = e.PopupKind == PopupKind.Damage && n >= BattleCamera.BigDamage;
-            var (text, color, size, number) = e.PopupKind switch
+            var (text, color, size) = e.PopupKind switch
             {
-                PopupKind.Damage => ("\u2212" + n, ally ? Screens.Ui.Blood : Screens.Ui.Bone, big ? 96f : 72f, true),
-                PopupKind.Heal or PopupKind.Feed => ("+" + n, Screens.Ui.Sun, 64f, true),
-                PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f, false),
-                PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f, false),
-                PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f, false),
-                PopupKind.Horn => (Loc.Text(e.Text), Screens.Ui.Candle, 48f, false),
-                _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f, false),
+                PopupKind.Damage => ("\u2212" + n, ally ? Screens.Ui.Blood : Screens.Ui.Bone, big ? 96f : 72f),
+                PopupKind.Heal or PopupKind.Feed => ("+" + n, Screens.Ui.Sun, 64f),
+                PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f),
+                PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f),
+                PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f),
+                PopupKind.Horn => (Loc.Text(e.Text), Screens.Ui.Candle, 48f),
+                _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f),
             };
-            Popup.Spawn(e.UnitId, at.transform.position + Vector3.up * (at.Height + 0.6f), text, color, size, number, big, speed);
+            Popup.Spawn(e.UnitId, at.transform.position + Vector3.up * (at.Height + 0.6f), text, color, size, big, speed);
         }
 
         static Vector3 Body(UnitView v) => v.transform.position + Vector3.up * (v.Height * (v.Feigning ? 0.15f : 0.6f));

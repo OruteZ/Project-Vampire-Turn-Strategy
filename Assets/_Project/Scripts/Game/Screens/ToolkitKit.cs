@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 
@@ -132,11 +134,11 @@ namespace VampireSpawn.Game.Screens
             void Use(string name, FontDefinition font) { foreach (var e in root.Query(className: name).ToList()) e.style.unityFontDefinition = font; }
             // The root's own font, for a label FitWidth measures before the style pass hands the root's down.
             Use("body", FontDefinition.FromSDFFont(OsFont("font.body")));
-            Use("display", FontDefinition.FromSDFFont(OsFont("font.display")));
+            foreach (var name in new[] { "display", "semi", "extra" }) Use(name, Heavy);
             Use("hand", FontDefinition.FromSDFFont(OsFont("font.hand")));
-            Use("semi", Weight("Hahmlet-SemiBold"));
-            Use("extra", Weight("Hahmlet-ExtraBold"));
         }
+
+        public static FontDefinition Heavy => FontDefinition.FromSDFFont(OsFont("font.display"));
 
         // localization.md 19: brush sizes in the specs are the Korean ones.
         public static float HandScale => float.TryParse(Loc.T("font.handScale"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var percent) ? percent / 100f : 1f;
@@ -553,23 +555,17 @@ namespace VampireSpawn.Game.Screens
         }
 
         // Its own copy: the display chain starts with the same file, and a font that is its own bold face loops.
-        static FontAsset Bold() => fonts.TryGetValue("bold", out var f) && f != null ? f : fonts["bold"] = Resolve("Hahmlet-Bold");
+        static FontAsset Bold() => fonts.TryGetValue("bold", out var f) && f != null ? f : fonts["bold"] = Resolve("SourceHanSerifK-Heavy");
 
-        // ui-style.md 8-8: one bundled Hahmlet weight, falling back to the language's display chain for missing glyphs.
-        public static FontDefinition Weight(string file)
-        {
-            if (!fonts.TryGetValue(file, out var f) || f == null)
-            {
-                f = Resolve(file);
-                var chain = OsFont("font.display");
-                if (f != null && chain != null) f.fallbackFontAssetTable = new List<FontAsset> { chain };
-                fonts[file] = f;
-            }
-            return FontDefinition.FromSDFFont(f ?? OsFont("font.display"));
-        }
+        // One variable file holds every weight of the serif. The face index names the weight in its upper half, and the only maker that takes both a Font and a face index is not public.
+        static FontAsset Serif(int weight) => (FontAsset)typeof(FontAsset).GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
+            .First(m => m.Name == "CreateFontAsset" && m.GetParameters().Length == 9 && m.GetParameters()[0].ParameterType == typeof(Font))
+            .Invoke(null, new object[] { Resources.Load<Font>("Fonts/SourceHanSerifK-VF"), weight << 16, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true });
 
         static FontAsset Resolve(string name)
         {
+            if (name == "SourceHanSerifK-Bold") return Serif(6);
+            if (name == "SourceHanSerifK-Heavy") return Serif(7);
             var bundled = Resources.Load<Font>("Fonts/" + name);
             if (bundled != null) return FontAsset.CreateFontAsset(bundled);
             if (!Font.GetOSInstalledFontNames().Contains(name)) return null;
