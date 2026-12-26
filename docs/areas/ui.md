@@ -135,7 +135,8 @@
 - 함정: UI Toolkit 은 굵은 얼굴이 없는 글꼴의 굵은 글을 획을 부풀려 흉내 낸다. `ToolkitKit.OsFont` 가 글꼴마다 `fontWeightTable[7]` 에 Hahmlet Bold 를 단다. 글꼴 자신을 굵은 얼굴로 달면 끝없이 돌아서 사본을 쓴다 (#213)
 - 함정: UI Toolkit 은 한글을 글자 사이 아무 데서나 접는다. 패널 사본마다 `ToolkitKit.Words` 의 `useModernHangulLineBreakingRules` 를 켜서 띄어쓰기에서만 접는다. `Panel.asset` 을 바로 쓰는 패널을 만들면 이 설정이 빠진다 (#213)
 - 함정: 종이와 나무판(`Theme.uss` `.mat-*`, `ToolkitKit.Mat`)은 2배로 그린 PNG 를 9-slice 로 깐다. 그림이 그림자만큼 상자보다 크니 `.decor` 안에 둔다(밖에 두면 UiAudit 이 넘침으로 센다). `Painter2D.fillGradient` 는 빌드에서 깨진 SVG 그러데이션과 같은 길이라 쓰지 않는다 (#213)
-- 함정: 패널은 Linear 로 섞어서 시안(HTML, sRGB)의 반투명 값을 그대로 넣으면 그늘은 옅고 빛은 진하다. 어두운 바탕은 1−(1−a)^2.2, 밝은 빛은 a^2.2 로 바꿔 넣는다 (ui-style.md 5-2 5, #213)
+- 함정: 패널은 Linear 로 섞어서 시안(HTML, sRGB)의 반투명 값을 그대로 넣으면 그늘은 옅고 빛은 진하다. 어두운 바탕은 1−(1−a)^2.2 로 바꿔 넣고, 옅은 빛은 알파를 낮추지 않고 어두운 색을 높은 알파로 깐다(`MenuToolkit.Band`, 위의 `StageEnding.Lit`) (ui-style.md 5-2 5, #213)
+- 함정: 전투의 창이 놓이는 층(`BattleHud.Steady`)에서는 배치가 1.8px 단위로 반올림된다. 높이 1px 인 선은 자리에 따라 사라지고 글 상자는 줄마다 1~2px 높아진다. 선은 2px 로, 높이가 빠듯한 글 묶음은 여백을 그만큼 빼서 맞춘다 (#213)
 - 함정: 호버 카드(유닛·증원·시체)는 포인터 밑에서만 생긴다. sweep 은 `8b-arrival`·`8c-enemy` 에서 포인터를 옮겨 띄우고, 카드가 안 뜨면 `no-card` 로 실패한다(검사 안 한 것을 통과로 보이지 않게). 새 호버 카드를 만들면 sweep 단계도 더한다 (docs/dev/ui-audit.md)
 - 함정: 적 카드와 호버만 한 아군의 종이는 호버 층(`Hover`)에 있어 포인터가 보드 칸을 떠나면 사라진다. 그 안에는 누를 것도 툴팁도 두지 않는다(고른 아군의 종이만 남는다). 호버 대상에 거는 기능은 키로 연다 (유닛 상세 창의 `T`, #127)
 - 함정: 화면 위에 따로 뜨는 창(유닛 상세 창)은 자기 UIDocument·PanelSettings 사본을 쓴다. 전투 문서의 `PointerOverUi` 는 그 창을 모르므로, 뒤 화면 입력(보드 클릭, 단축키, `BattleCamera` 키)은 `UnitDetail.IsOpen` 을 따로 본다

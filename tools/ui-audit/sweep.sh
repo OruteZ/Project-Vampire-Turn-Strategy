@@ -43,7 +43,7 @@ declare -A SCREENS=(
   [2d3-camp-l2-s20]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(19, 0f) })); return 1;"
   [2e-camp-l3]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f) })); return 1;"
   [2e2-detail-kind]="UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.CampFlow>().ShowDetail(VampireSpawn.Core.GameData.Types[0].Key); return 1;"
-  [2f-camp-l3-buy]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f), VampireSpawn.Core.CampInput.Buy(VampireSpawn.Core.GameData.Upgrades[0].Id, 0f) })); return 1;"
+  [2f-camp-l3-buy]="$APP var up = UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.CampFlow>(); if (up == null || up.Nav.BuyArmed == null) VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f), VampireSpawn.Core.CampInput.Buy(VampireSpawn.Core.GameData.Upgrades[0].Id, 0f) })); return 1;"
   [2z-cards]="$BF $CARDS var s0 = VampireSpawn.Core.Campaign.Stages[0]; if (bf == null || bf.input.Session.Battle.Stage.Id != s0.Id || bf.input.Session.Battle.Phase != VampireSpawn.Core.Phase.Deploy) { VampireSpawn.Game.Screens.App.GoBattle(s0, false); return 1; } bf.ShowCards(LONGEST); return 1;"
   [3-deploy]="$BF var s0 = VampireSpawn.Core.Campaign.Stages[0]; if (bf == null || bf.input.Session.Battle.Stage.Id != s0.Id) { VampireSpawn.Game.Screens.App.GoBattle(s0, false); return 1; } bf.ShowCards(new string[0]); return 1;"
   [4-turn]="$BF bf.input.Run(s=>s.UseSample()); bf.input.Run(s=>s.Start()); var u=System.Linq.Enumerable.First(bf.input.Session.Battle.Allies); bf.input.Run(s=>s.Click(u.Pos)); return 1;"
@@ -71,7 +71,7 @@ declare -A SCREENS=(
 # the step after each (5c-save, 5d-load) reopens its window, which drops the ask. Names extend the step before so any sort collation keeps the order.
 # 8e hovers the free cell with the longest tile card (battle-hud.md 3-10) on the 8a stage.
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
-# A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
+# A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries. A scene can take longer than a try, so 2f and 2z load theirs only once.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
 declare -A EXPECT=([1b-menu-load]="Slots " [1c-menu-reset]="Ask " [1d-menu-settings]="Settings" [2f-camp-l3-buy]="Ask " [5-rules]="Rules" [5b-menu]="List" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [5e-settings]="Settings" [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"

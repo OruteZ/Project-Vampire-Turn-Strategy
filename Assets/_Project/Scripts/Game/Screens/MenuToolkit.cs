@@ -41,7 +41,7 @@ namespace VampireSpawn.Game.Screens
             Fade(e, shadeFade, Ui.Rgb(0x0b0c12));
         }
 
-        // 11: the moon's colour, seen as 24% at the left end. The blend rounds alpha to 8 bits, so that colour itself showed as 11 steps; a quarter of its light at four times the alpha has 66.
+        // 11: the moon's colour, seen as 24% at the left end. Drawn as a quarter of its light at four times the alpha: so faint an alpha shows steps (ui.md).
         public static void Band(VisualElement row)
         {
             if (bandFade == null) bandFade = ToolkitKit.FadeTexture(64, (u, _) => 0.51f * Mathf.Pow(1f - u, 0.78f));
