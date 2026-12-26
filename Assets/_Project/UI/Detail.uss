@@ -55,7 +55,7 @@
 .detail .detail-desc { margin-top: 3px; font-size: 19px; }
 .mat-black .detail-desc { color: #d5ccd8; }
 
-.detail-up { min-height: 46px; flex-direction: row; align-items: center; }
+.detail-up { min-height: 46px; padding: 4px 0; flex-direction: row; align-items: center; }
 .detail-ring { width: 18px; height: 18px; margin-right: 16px; flex-shrink: 0; border-width: 2px; border-color: rgba(56, 40, 27, 0.78); border-radius: 9px; }
 .detail-ring.own { border-color: var(--ink2); background-color: var(--ink2); }
 .detail .detail-up-name { width: 170px; margin-right: 16px; flex-shrink: 0; font-size: 21px; -unity-font-style: bold; }

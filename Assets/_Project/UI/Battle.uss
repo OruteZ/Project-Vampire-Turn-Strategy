@@ -379,17 +379,18 @@
 /* battle-hud.md 6-1. */
 .rules { height: 972px; }
 .rules-title { position: absolute; left: 44px; top: 32px; white-space: nowrap; }
-.rules-view { position: absolute; left: 44px; top: 130px; width: 746px; height: 830px; }
+.rules-view { position: absolute; left: 44px; top: 130px; width: 746px; height: 836px; }
 .rules-view .unity-scroll-view__content-container { padding-top: 4px; flex-direction: row; align-items: flex-start; }
 .rules-col { width: 352px; margin-right: 24px; flex-shrink: 0; }
-.rules-next { margin-top: 12px; }
+.rules-next { margin-top: 8px; }
 .rules-head { flex-direction: row; align-items: center; }
 .rules-line { height: 12px; margin-left: 16px; flex-grow: 1; }
-.rules-term { margin-top: 9px; flex-direction: row; }
+/* Tight, because at 1280 wide every line box rounds up by a pixel and all of the Korean still has to show without a scroll bar. */
+.rules-term { margin-top: 7px; flex-direction: row; }
 .rules-term > .icon { width: 27px; height: 27px; margin: 1px 14px 0 0; flex-shrink: 0; }
 .rules-text { flex-grow: 1; flex-basis: 0; }
 .rules-name { font-size: 21px; }
-.spec .rules-desc { margin-top: -1px; font-size: 18px; color: var(--ink2); }
+.spec .rules-desc { margin-top: -2px; font-size: 18px; color: var(--ink2); }
 
 /* docs/ui/rule-cards.md 3. */
 .rule-card { position: absolute; left: 50%; top: 50%; width: 680px; height: 604px; margin-left: -340px; margin-top: -314px; rotate: 0.4deg; }
