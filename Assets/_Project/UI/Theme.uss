@@ -82,7 +82,7 @@ Label {
 .win { position: absolute; right: 60px; top: 50%; margin-top: -484px; width: 804px; }
 .win > .ribbon { position: absolute; left: 704px; top: -20px; }
 .win Label, .ask Label { margin: 0; padding: 0; }
-.win .win-title { position: absolute; left: 34px; top: 34px; font-size: 38px; color: var(--bone); white-space: nowrap; }
+.win .win-title { position: absolute; left: 34px; top: 29px; font-size: 38px; color: var(--bone); white-space: nowrap; }
 .win-body { position: absolute; left: 24px; top: 124px; width: 756px; }
 /* 9: the engine's own bar is white with arrow buttons. */
 .unity-scroll-view .unity-scroller--vertical { width: 14px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
@@ -105,7 +105,8 @@ Label {
 .menu-row.big > .row-sub { height: 28px; margin: 1px 0 0 0; color: #eadcae; }
 .menu-row.red > .row-name { color: #ef8593; }
 .menu-row.disabled { opacity: 0.4; }
-.row-line { height: 1px; width: 420px; margin: 19px 0 20px 28px; background-color: rgba(235, 227, 210, 0.055); }
+/* 2 high: over the battle a layout pixel is 1.8 of these, and 1 could round to nothing. */
+.row-line { height: 2px; width: 420px; margin: 19px 0 19px 28px; background-color: rgba(235, 227, 210, 0.055); }
 .moon-band { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; -unity-background-scale-mode: stretch-to-fill; transition-property: opacity; transition-duration: 0.08s; }
 .menu-row:hover > .moon-band, .save-row:hover > .moon-band { opacity: 0.5; }
 .menu-row.pick > .moon-band, .save-row.pick > .moon-band { opacity: 1; }

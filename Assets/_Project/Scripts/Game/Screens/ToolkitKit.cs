@@ -495,7 +495,7 @@ namespace VampireSpawn.Game.Screens
             e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Length) { x = Length.Percent(100), y = Length.Percent(100) };
         }
 
-        // Half floats: light adds in linear space, where one 8-bit step of a faint light over the night shows as a stripe.
+        // Half floats, so that only the blend rounds alpha to 8 bits. A faint light still shows those steps: give it a darker tint and more alpha (MenuToolkit.Band).
         public static Texture2D FadeTexture(int n, Func<float, float, float> alpha)
         {
             var tex = new Texture2D(n, n, TextureFormat.RGBAHalf, false) { wrapMode = TextureWrapMode.Clamp };

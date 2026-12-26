@@ -372,8 +372,8 @@
 /* battle-hud.md 6-3 2: the block hangs from the middle of the left side. */
 .battle-list { position: absolute; left: 122px; top: 50%; margin-top: -390px; width: 668px; }
 .battle-list > .list-rows { margin-top: 180px; }
-.list-chapter { position: absolute; left: 26px; top: 0; height: 36px; font-size: 24px; color: var(--muted); }
-.list-title { position: absolute; left: 26px; top: 46px; height: 80px; font-size: 68px; color: var(--bone); }
+.list-chapter { position: absolute; left: 26px; top: -4px; height: 36px; font-size: 24px; color: var(--muted); }
+.list-title { position: absolute; left: 26px; top: 37px; height: 80px; font-size: 68px; color: var(--bone); }
 .list-chapter, .list-title { white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
 
 /* battle-hud.md 6-1. */
@@ -385,11 +385,11 @@
 .rules-next { margin-top: 12px; }
 .rules-head { flex-direction: row; align-items: center; }
 .rules-line { height: 12px; margin-left: 16px; flex-grow: 1; }
-.rules-term { margin-top: 11px; flex-direction: row; }
+.rules-term { margin-top: 9px; flex-direction: row; }
 .rules-term > .icon { width: 27px; height: 27px; margin: 1px 14px 0 0; flex-shrink: 0; }
 .rules-text { flex-grow: 1; flex-basis: 0; }
 .rules-name { font-size: 21px; }
-.spec .rules-desc { margin-top: 2px; font-size: 18px; color: var(--ink2); }
+.spec .rules-desc { margin-top: -1px; font-size: 18px; color: var(--ink2); }
 
 /* docs/ui/rule-cards.md 3. */
 .rule-card { position: absolute; left: 50%; top: 50%; width: 680px; height: 604px; margin-left: -340px; margin-top: -314px; rotate: 0.4deg; }
