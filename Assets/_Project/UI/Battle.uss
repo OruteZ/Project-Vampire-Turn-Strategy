@@ -57,10 +57,12 @@
 .goal-stats Label { font-size: 20px; white-space: nowrap; }
 .goal-stat { margin-left: 26px; flex-direction: row; align-items: center; }
 .goal-stat > .icon { width: 20px; height: 20px; margin-right: 7px; }
+.goal-stat > .goal-n { margin-left: 5px; }
 /* docs/ui/tutorial.md 4: the guide line under it. Two lines of 18 px; a third spills out of this card and the sweep reports it (tutorial.md 6-1 4). */
 .howto-line { width: 352px; flex-shrink: 0; margin-top: 20px; padding: 8px 11px; align-items: flex-start; background-color: rgba(15, 16, 22, 0.985); border-width: 1px; border-color: var(--steel-dim); border-radius: 4px; }
 .howto-line:hover { border-color: var(--steel); }
-.howto-replay { width: 24px; height: 24px; flex-shrink: 0; margin-right: 9px; background-image: url("Guide/replay.svg"); -unity-background-image-tint-color: var(--steel); -unity-background-scale-mode: scale-to-fit; }
+.howto-replay { width: 24px; height: 24px; flex-shrink: 0; margin-right: 9px; background-image: url("Guide/replay.svg"); -unity-background-image-tint-color: var(--steel); -unity-background-scale-mode: scale-to-fit; transition-property: scale; transition-duration: 0.12s; }
+.howto-line:hover > .howto-replay { scale: 1.12 1.12; }
 .howto-now { width: 295px; flex-shrink: 1; max-height: 50px; overflow: hidden; }
 .howto-now .rich-word { height: 25px; margin-right: 5px; }
 .howto-now .rich-text { font-size: 18px; }
@@ -72,7 +74,7 @@
 .log { position: absolute; right: 40px; top: 34px; max-width: 380px; height: 26px; flex-direction: row; align-items: center; }
 .log > .icon { width: 26px; height: 26px; margin-left: 14px; flex-shrink: 0; }
 .log > .log-last { flex-shrink: 1; height: 26px; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-right; }
-.log-card { position: absolute; right: 40px; top: 74px; width: 480px; height: 400px; padding: 16px 14px 26px 22px; }
+.log-card { position: absolute; right: 40px; top: 74px; width: 480px; height: 400px; padding: 16px 14px 26px 22px; transform-origin: 50% 0; }
 .log-lines { flex-grow: 1; }
 .log-line { margin: 0 8px 5px 0; flex-shrink: 0; flex-direction: row; align-items: flex-start; }
 .log-line > .icon { width: 17px; height: 17px; margin: 3px 7px 0 0; flex-shrink: 0; }
@@ -99,6 +101,7 @@
 .end-turn:hover { scale: 1.04 1.04; }
 .end-turn:active { scale: 0.97 0.97; }
 .end-turn.disabled { scale: 1 1; }
+.end-turn > .ripple { left: -52px; top: -52px; width: 280px; height: 280px; }
 .turn-glow { position: absolute; left: -49px; top: -49px; width: 274px; height: 274px; }
 .turn-moon { position: absolute; left: 15px; top: 15px; width: 146px; height: 146px; }
 .end-turn .turn-name { font-size: 28px; -unity-font-style: bold; color: var(--bone); white-space: nowrap; -unity-text-align: middle-center; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
@@ -120,7 +123,9 @@
 .slot:active { scale: 0.97 0.97; }
 .slot.on, .slot.on:hover, .slot.on .skull-back { background-color: #3b2a2c; }
 .slot.disabled, .slot.disabled:hover, .slot.disabled .skull-back { background-color: #1b1a22; scale: 1 1; }
-.slot-pic { width: 54px; height: 54px; justify-content: center; align-items: center; }
+.slot-pic { width: 54px; height: 54px; justify-content: center; align-items: center; transition-property: scale; transition-duration: 0.08s; }
+.slot:hover > .slot-pic { scale: 1.1 1.1; }
+.slot.disabled:hover > .slot-pic { scale: 1 1; }
 .slot-icon { width: 46px; height: 46px; }
 .slot-bar { width: 26px; height: 7px; background-color: var(--bone); }
 .slot-swords { width: 54px; height: 54px; }
@@ -162,6 +167,7 @@
 .more:hover > .key-box { color: #ffffff; background-color: #262936; }
 .hp-cells { height: 10px; margin: 6px -1px 0 -1px; flex-direction: row; }
 .hp-cell { flex-grow: 1; margin: 0 1px; background-color: #262833; }
+.hp-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: white; }
 .hp-cells.tight > .hp-cell { margin: 0 0.5px; }
 .mat-night .hp-cell { background-color: rgba(18, 12, 7, 0.515); }
 .mat-night .hp-cell.on { background-color: #24405c; }
@@ -199,11 +205,11 @@
 /* ---------- deploy (battle-hud.md 2) ---------- */
 .roster { position: absolute; left: 40px; bottom: 20px; height: 158px; padding: 0 12px 0 20px; }
 .roster-cards { height: 142px; flex-direction: row; align-items: flex-end; }
-.unit-card { width: 104px; height: 128px; margin-right: 8px; padding: 0 0 8px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
-.unit-card:hover { background-color: #262936; }
-.unit-card:active { scale: 0.97 0.97; }
+.unit-card { width: 104px; height: 128px; margin-right: 8px; padding: 0 0 8px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; transition-property: background-color, scale; transition-duration: 0.08s; }
+.unit-card:hover { background-color: #262936; scale: 1.06 1.06; }
 .unit-card.on { height: 156px; padding: 0 2px 10px 2px; rotate: -0.5deg; }
-.unit-card.on:hover { background-color: rgba(0, 0, 0, 0); }
+.unit-card.on:hover { background-color: rgba(0, 0, 0, 0); scale: 1 1; }
+.unit-card:active, .unit-card.on:active { scale: 0.97 0.97; }
 /* The room for the cost row, on the picture: a card's own padding is for nothing to stand in (docs/dev/ui-audit.md). */
 .unit-card > .icon { width: 46px; height: 46px; margin-top: 26px; flex-shrink: 1; }
 .unit-card.on > .icon { margin-top: 30px; }
@@ -241,7 +247,7 @@
 .res.two .res-value > .icon { width: 28px; height: 28px; margin-right: 8px; }
 .res.two .res-value > Label { font-size: 29px; }
 .seal.start { position: absolute; right: 58px; bottom: 42px; }
-.seal.start.disabled { opacity: 0.5; scale: 1 1; }
+.seal.start.disabled > * { opacity: 0.5; }
 
 /* The plank's own pictures, white on a 24 px grid (docs/areas/art-assets.md); movink and atkink carry their dark outline for the board. */
 .bar-icon { -unity-background-scale-mode: scale-to-fit; }
@@ -267,7 +273,7 @@
 .guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
 
 /* ---------- reinforcement badges (ui-style.md 8-7, #153): the badge's centre sits on its cell ---------- */
-.wave { position: absolute; height: 64px; padding: 0 16px; translate: -50% -50%; flex-direction: row; align-items: center; border-radius: 32px; border-width: 3px; border-color: #c8304a; background-color: rgba(15, 16, 22, 0.92); }
+.wave { position: absolute; height: 64px; padding: 0 16px; translate: -50% -50%; flex-direction: row; align-items: center; border-radius: 32px; border-width: 3px; border-color: #c8304a; background-color: rgba(15, 16, 22, 0.92); transition-property: scale; transition-duration: 0.1s; }
 .wave > .icon { width: 34px; height: 34px; flex-shrink: 0; }
 .wave > .wave-star { width: 40px; height: 40px; }
 .wave-num { font-size: 48px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; white-space: nowrap; }
@@ -303,8 +309,9 @@
 .head-mov > Label { font-size: 26px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0 2px; white-space: nowrap; }
 .head-target { position: absolute; left: 20px; width: 32px; height: 32px; }
 /* battle-hud.md 3-7 9 (#128): move and action still left, two outlined pictures with no box (#213). */
-.head-ready { position: absolute; left: 36px; translate: -50% 0; flex-direction: row; }
-.head-ready > .bar-icon { width: 36px; height: 36px; }
+.head-ready, .head-spent { position: absolute; left: 36px; translate: -50% 0; flex-direction: row; }
+.head-ready > .bar-icon, .head-spent > .bar-icon { width: 36px; height: 36px; }
+.head-spent { opacity: 0; }
 /* ui-style.md 8-1 8 (#150 F): enemy bars end in small diamonds (11 across, 6 on screen), a spawn bar carries a fang at its left end (22, 12 on screen). */
 .head-spike { position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; rotate: 45deg; background-color: #c8304a; border-width: 1px; border-color: rgba(18, 19, 26, 0.85); }
 .head-spike.left { left: -10px; }
@@ -384,7 +391,7 @@
 .rules-col { width: 352px; margin-right: 24px; flex-shrink: 0; }
 .rules-next { margin-top: 8px; }
 .rules-head { flex-direction: row; align-items: center; }
-.rules-line { height: 12px; margin-left: 16px; flex-grow: 1; }
+.rules-line { height: 12px; margin-left: 16px; flex-grow: 1; transform-origin: 0 50%; }
 /* Tight, because at 1280 wide every line box rounds up by a pixel and all of the Korean still has to show without a scroll bar. */
 .rules-term { margin-top: 7px; flex-direction: row; }
 .rules-term > .icon { width: 27px; height: 27px; margin: 1px 14px 0 0; flex-shrink: 0; }

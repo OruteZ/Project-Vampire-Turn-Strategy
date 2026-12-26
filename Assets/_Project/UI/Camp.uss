@@ -61,7 +61,7 @@
 .bonus > .line-text { width: 288px; }
 .paper .line-gold { position: absolute; right: 59px; top: 0; height: 50px; font-size: 21px; color: var(--paper-gold); }
 .mark { position: absolute; left: 461px; top: 8px; width: 34px; height: 34px; }
-.dots { position: absolute; left: 70px; width: 500px; height: 2px; }
+.dots { position: absolute; left: 70px; width: 500px; height: 2px; transform-origin: 0 50%; }
 .dots-1 { top: 388px; }
 .dots-2 { top: 500px; }
 .dots-3 { top: 772px; width: 440px; }
@@ -96,8 +96,10 @@
 .unlocks { position: absolute; left: 72px; top: 790px; width: 440px; flex-direction: row; flex-wrap: wrap; align-items: center; }
 .paper .unlocks-name { height: 36px; margin-right: 12px; font-size: 18px; color: var(--ink2); }
 .unlock { height: 36px; margin-right: 12px; flex-direction: row; align-items: center; }
-.unlock > .icon { width: 34px; height: 34px; margin-right: 12px; -unity-background-image-tint-color: var(--ink1); }
-.unlock > Label { height: 36px; font-size: 22px; }
+.unlock > .icon { width: 34px; height: 34px; margin-right: 12px; -unity-background-image-tint-color: var(--ink1); transition-property: scale; transition-duration: 0.12s; }
+.unlock > Label { height: 36px; font-size: 22px; transition-property: translate; transition-duration: 0.12s; }
+.unlock:hover > .icon { scale: 1.12 1.12; }
+.unlock:hover > Label { translate: 4px 0; }
 
 /* upgrade.md 3. */
 .bk-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; -unity-background-scale-mode: stretch-to-fill; }
@@ -129,7 +131,7 @@
 .num > .icon { width: 25px; height: 25px; margin-right: 10px; }
 .num-value { height: 45px; font-size: 33px; }
 .num > .num-name { height: 45px; margin-left: 10px; font-size: 18px; }
-.num-stroke { position: absolute; left: -2px; right: -2px; bottom: 0; height: 8px; }
+.num-stroke { position: absolute; left: -2px; right: -2px; bottom: 0; height: 8px; transform-origin: 0 50%; }
 
 /* The viewport is larger than the planks by their shadow. */
 .bk-ups { position: absolute; left: 0; top: 290px; width: 960px; height: 612px; }
@@ -150,10 +152,12 @@
 /* 5: the buy slot, the tick and the lock share one place. */
 .up-buy { position: absolute; right: 36px; top: 46px; min-width: 190px; height: 66px; padding: 0 8px 0 14px; flex-direction: row; justify-content: center; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
 .up-buy > Label { font-size: 24px; }
-.up-buy > .icon { width: 24px; height: 24px; margin: 0 7px 0 12px; -unity-background-image-tint-color: var(--candle); }
+.up-buy > .icon { width: 24px; height: 24px; margin: 0 7px 0 12px; -unity-background-image-tint-color: var(--candle); transition-property: scale; transition-duration: 0.25s; }
 /* Room for three digits, so the three planks' words stand in one column. */
 .up-buy > .up-price { min-width: 48px; color: var(--candle); }
 .up-buy:hover { background-color: #262936; }
+.up-buy:hover > .icon { scale: -1 1; }
+.up-buy.disabled:hover > .icon { scale: 1 1; }
 .up-buy:active { scale: 0.97 0.97; }
 .up-buy.disabled { background-color: #1b1a22; scale: 1 1; }
 .up-buy.disabled > Label { color: var(--dim); }
@@ -164,12 +168,12 @@
 /* 4. */
 .bk-row { position: absolute; left: 50%; bottom: 20px; height: 158px; padding: 0 20px 16px 20px; translate: -50% 0; justify-content: flex-end; }
 .bk-cards { margin-right: -8px; flex-direction: row; flex-shrink: 0; align-items: flex-end; }
-.bk-card { width: 120px; height: 128px; margin-right: 8px; padding: 8px 0 12px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
+.bk-card { width: 120px; height: 128px; margin-right: 8px; padding: 8px 0 12px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; transition-property: background-color, scale; transition-duration: 0.08s; }
 .bk-card.on { height: 156px; padding: 10px 2px 14px 2px; rotate: -0.5deg; }
-.bk-card:hover { background-color: #262936; }
-.bk-card.on:hover { background-color: rgba(0, 0, 0, 0); }
-.bk-card.disabled:hover { background-color: #1b1a22; }
-.bk-card:active { scale: 0.97 0.97; }
+.bk-card:hover { background-color: #262936; scale: 1.06 1.06; }
+.bk-card.on:hover { background-color: rgba(0, 0, 0, 0); scale: 1 1; }
+.bk-card.disabled:hover { background-color: #1b1a22; scale: 1 1; }
+.bk-card:active, .bk-card.on:active { scale: 0.97 0.97; }
 /* 46 for the picture and 9 of air under it; both give way when an English name takes two lines. */
 .bk-card > .icon { width: 46px; height: 55px; flex-shrink: 1; background-position-y: top; }
 /* The longest English word, Crossbowman, is as wide as the inside of the card. UiAudit lets a label 2 px into the padding. */
@@ -189,13 +193,12 @@
 .mat-card .pip.can { border-color: var(--ink-night); }
 .mat-card .pip.own { border-color: var(--ink-night); background-color: var(--ink-night); }
 
-/* ui-style.md 12: the sheet shows/hides in 0.15 s rising 8 px, easing out (CampToolkit.Enter/Leave, #89). */
-.order { transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic; }
-.order.enter, .order.leave { opacity: 0; translate: 0 8px; }
+/* While it slides away (CampToolkit.Leave) though its layer is off. */
 .order.leave { display: flex; }
 
 /* stage-select.md 4: flat round markers pinned to the map's 3D points (CampMarkers moves .marker each frame; its centre is the point). */
 .marker { position: absolute; width: 96px; height: 96px; margin-left: -48px; margin-top: -48px; justify-content: center; align-items: center; }
+.marker > .ripple { left: -27px; top: -27px; width: 150px; height: 150px; }
 .marker-glow { position: absolute; left: -37px; top: -37px; width: 170px; height: 170px; opacity: 0; transition-property: opacity; transition-duration: 0.15s; -unity-background-scale-mode: stretch-to-fill; }
 .marker-badge {
     width: 44px; height: 44px; border-width: 3px; border-radius: 50%; justify-content: center; align-items: center;
@@ -205,7 +208,7 @@
 .marker-badge > Label { margin: 0; padding: 0; font-size: 20px; color: var(--bone); white-space: nowrap; transition-property: font-size; transition-duration: 0.15s; }
 .marker-star { position: absolute; left: 56px; top: 56px; width: 20px; height: 20px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--line); transition-property: translate; transition-duration: 0.15s; }
 .marker-name {
-    position: absolute; left: 50%; top: 78px; height: 36px; padding: 0 16px; margin: 0; translate: -50% 0; display: none;
+    position: absolute; left: 50%; top: 78px; height: 36px; padding: 0 16px; margin: 0; translate: -50% 0; opacity: 0; transition-property: opacity; transition-duration: 0.1s;
     font-size: 18px; color: var(--bone); background-color: rgba(14, 14, 20, 0.971); border-radius: 3px; white-space: nowrap; -unity-text-align: middle-center;
 }
 .marker.cleared > .marker-badge { background-color: var(--bone); border-color: #2a2320; }
@@ -213,9 +216,9 @@
 .marker.bonus > .marker-star { -unity-background-image-tint-color: var(--candle); }
 .marker.last > .marker-name { color: #c8304a; }
 .marker:hover > .marker-badge, .marker.focused > .marker-badge { scale: 1.1 1.1; }
-.marker:hover > .marker-name { display: flex; }
+.marker:hover > .marker-name { opacity: 1; }
 .marker.picked > .marker-glow { opacity: 1; }
 .marker.picked > .marker-badge { width: 66px; height: 66px; border-width: 4px; scale: 1 1; }
 .marker.picked > .marker-badge > Label { font-size: 29px; }
 .marker.picked > .marker-star { translate: 8px 8px; }
-.marker.picked > .marker-name { display: none; }
+.marker.picked > .marker-name { opacity: 0; }

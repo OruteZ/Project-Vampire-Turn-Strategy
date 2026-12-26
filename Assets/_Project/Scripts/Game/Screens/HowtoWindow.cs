@@ -26,7 +26,7 @@ namespace VampireSpawn.Game.Screens
         public static string Text(Moment m, string part) => Loc.T(m.Key(part), Rules.MoonWake);
 
         readonly ArtCatalog art;
-        readonly VisualElement root, window, video, lines;
+        readonly VisualElement root, veil, window, video, lines;
         readonly Label title, okText;
         readonly VisualElement ok;
         readonly VideoPlayer player;
@@ -42,12 +42,13 @@ namespace VampireSpawn.Game.Screens
             panel.sortingOrder = art.panel.sortingOrder + 10f;
             var doc = Document(host, "Howto (UI Toolkit)", panel, art.howtoDocument);
             root = doc.rootVisualElement.Q("howto");
+            veil = root.Q("veil");
             window = root.Q("window");
             video = root.Q("video");
             title = root.Q<Label>("title");
             lines = root.Q("lines");
             Prefab(root.Q("break"), art.UiPrefab(Break), Ui.Line);
-            ok = Cell(root.Q("ok"), Loc.T("howto.ok"), false, close);
+            ok = Cell(root.Q("ok"), Loc.T("howto.ok"), false, "ok", new Motion(), close);
             okText = ok.Q<Label>();
 
             frame = new RenderTexture(VideoW, VideoH, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -74,12 +75,19 @@ namespace VampireSpawn.Game.Screens
 
         public void Show(Pages pages, bool locked)
         {
+            if (pages != null && !locked && ok.ClassListContains("disabled")) Fx.Run(ok, 0.16f, Fx.Press);
             ok.EnableInClassList("disabled", locked);
             if (pages == shown && (pages == null || pages.At == shownAt)) return;
+            var turned = shown != null;
             shown = pages;
-            root.EnableInClassList("open", pages != null);
             player.Stop();
-            if (pages == null) return;
+            veil.pickingMode = ok.pickingMode = pages != null ? PickingMode.Position : PickingMode.Ignore;
+            if (pages == null)
+            {
+                Fx.Run(veil, 0.12f, (e, k) => Fx.Fade(e, 1f - k), () => root.EnableInClassList("open", shown != null));
+                return;
+            }
+            root.AddToClassList("open");
             shownAt = pages.At;
             var m = pages.Moment;
             window.name = "Howto " + m.Id;
@@ -93,6 +101,13 @@ namespace VampireSpawn.Game.Screens
                 RingBadge(row, art, i.ToString(), 36f, Ui.Steel, Ui.Deep, Ui.Bone).Q<Label>().style.fontSize = 22f;
                 Rich(row, Text(m, i.ToString()), "howto-text card");
             }
+            // ui-style.md 12-4: the window rises and its words follow; the next page's come from the right.
+            if (!turned)
+            {
+                Fx.Run(veil, 0.15f, Fx.Fade);
+                Fx.Run(window, 0.2f, Fx.Slide(0f, 24f));
+            }
+            Lines(new[] { title, root.Q("break") }.Concat(lines.Children()), "", new Motion(), turned ? 0f : 0.06f, 0.05f, turned ? 24f : 14f);
             var prev = RenderTexture.active;
             RenderTexture.active = frame;
             GL.Clear(false, true, Ui.Ink.linear);

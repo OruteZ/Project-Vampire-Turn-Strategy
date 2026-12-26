@@ -26,7 +26,7 @@ namespace VampireSpawn.Game.Screens
         SaveRow[] saves = new SaveRow[0];
         MenuRow[] rows;
         int pick;
-        readonly Entrance windows = new Entrance();
+        readonly Motion motion = new Motion();
         readonly KeyEdges keys = new KeyEdges();
 
         void Start()
@@ -68,20 +68,22 @@ namespace VampireSpawn.Game.Screens
             saves = SaveRows.Rows(SaveSlots.ReadAll());
             rows = Rows();
             pick = MenuToolkit.Picked(rows, pick);
-            menu = MenuToolkit.Build(transform, board.art, rows, pick, Press);
+            motion.Next();
+            menu = MenuToolkit.Build(transform, board.art, rows, pick, motion, Press);
             var root = menu.rootVisualElement;
-            Windows(root.Q("menu"), root.Q<Label>("tip"));
+            var screen = root.Q("menu");
+            Windows(screen, root.Q<Label>("tip"));
+            motion.End(screen);
             if (fade) Fx.FadeIn(root);
         }
 
         // ui-style.md 5-3 3: one window at the right, over a veil that lies under the list, so another row can still be pressed.
         void Windows(VisualElement screen, Label tip)
         {
-            windows.Next();
-            if (settingsOpen || slots.Open) ToolkitKit.Veil(screen, 0.5f, CloseWindow).SendToBack();
-            if (settingsOpen) windows.Show(SettingsToolkit.Build(screen, tip, CloseWindow, () => Show(false), () => AskReset(true), App.Campaign.Cleared.Count > 0 || AnySave));
-            if (slots.Open) windows.Show(SaveWindowView.Build(screen, tip, slots, PressSlot, CloseWindow));
-            if (askingReset) windows.Show(SettingsToolkit.AskReset(screen, board.art, () => AskReset(false), Reset));
+            if (settingsOpen || slots.Open) ToolkitKit.Veil(screen, 0.5f, motion, CloseWindow).SendToBack();
+            if (settingsOpen) SettingsToolkit.Build(screen, tip, motion, CloseWindow, () => Show(false), () => AskReset(true), App.Campaign.Cleared.Count > 0 || AnySave);
+            if (slots.Open) SaveWindowView.Build(screen, tip, motion, slots, PressSlot, CloseWindow);
+            if (askingReset) SettingsToolkit.AskReset(screen, board.art, motion, () => AskReset(false), Reset);
         }
 
         bool AnySave => saves.Any(r => r.State != SlotState.Empty);
@@ -190,7 +192,7 @@ namespace VampireSpawn.Game.Screens
                 else if (enter) PressSlot(slots.Pick);
                 return;
             }
-            if (up || down) MenuToolkit.Pick(menu, pick = MenuToolkit.Step(rows, pick, up ? -1 : 1));
+            if (up || down) MenuToolkit.Pick(menu, pick = MenuToolkit.Step(rows, pick, up ? -1 : 1), motion);
             else if (enter) rows[pick].Press();
         }
     }

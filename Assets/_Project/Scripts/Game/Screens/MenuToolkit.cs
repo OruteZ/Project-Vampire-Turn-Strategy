@@ -21,15 +21,25 @@ namespace VampireSpawn.Game.Screens
     {
         static Texture2D shadeFade, bandFade;
 
-        public static UIDocument Build(Transform host, ArtCatalog art, IReadOnlyList<MenuRow> rows, int pick, Action<int> press)
+        public static UIDocument Build(Transform host, ArtCatalog art, IReadOnlyList<MenuRow> rows, int pick, Motion motion, Action<int> press)
         {
             var doc = ToolkitKit.Document(host, "Menu (UI Toolkit)", ToolkitKit.Shared(art.panel), art.menuDocument);
             var root = doc.rootVisualElement;
-            Shade(root.Q("shade"));
-            Rows(root.Q("rows"), rows, pick, press, root.Q<Label>("tip"));
+            // ui-style.md 12-4: the title first, and the list by itself when only the language changed.
+            var from = motion.First ? 0.2f : 0f;
+            var titles = root.Query(className: "title").ToList();
+            for (var i = 0; i < titles.Count; i++) motion.In(titles[i], "title " + i, Fx.Slide(-30f), 0.3f, 0.1f + 0.06f * i);
+            var shade = root.Q("shade");
+            Shade(shade);
+            motion.In(shade, "shade", Fx.Slide(-60f), 0.3f);
+            Rows(root.Q("rows"), rows, pick, motion, from, 0.04f, press, root.Q<Label>("tip"));
 
-            Languages(root.Q("languages"));
-            root.Q<Label>("version").text = "v" + Application.version;
+            var languages = root.Q("languages");
+            Languages(languages);
+            motion.In(languages, "languages", Fx.Slide(0f, 8f), 0.2f, 0.45f);
+            var version = root.Q<Label>("version");
+            version.text = "v" + Application.version;
+            motion.In(version, "version", Fx.Slide(0f, 8f), 0.2f, 0.45f);
             ToolkitKit.UseFonts(root);
             return doc;
         }
@@ -42,26 +52,38 @@ namespace VampireSpawn.Game.Screens
         }
 
         // 11: the moon's colour, seen as 24% at the left end. Drawn darker at six times the alpha, because so faint an alpha shows steps (ui.md).
-        public static void Band(VisualElement row)
+        public static VisualElement Band(VisualElement row)
         {
             if (bandFade == null) bandFade = ToolkitKit.FadeTexture(64, (u, _) => 0.51f * Mathf.Pow(1f - u, 0.78f));
-            Fade(ToolkitKit.E(row, "moon-band"), bandFade, Ui.Rgb(0x827a6d));
+            var band = ToolkitKit.E(row, "moon-band");
+            Fade(band, bandFade, Ui.Rgb(0x827a6d));
+            return band;
         }
 
-        public static void Rows(VisualElement list, IReadOnlyList<MenuRow> rows, int pick, Action<int> press, Label tip)
+        // from, step: when the first row comes in and how long after it the next one.
+        public static void Rows(VisualElement list, IReadOnlyList<MenuRow> rows, int pick, Motion motion, float from, float step, Action<int> press, Label tip)
         {
             for (var i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
                 var at = i;
-                if (row.Line) ToolkitKit.E(list, "row-line");
+                if (row.Line) motion.In(ToolkitKit.E(list, "row-line"), "line " + i, Fx.Spread, 0.16f, from + step * i);
                 var e = ToolkitKit.E(list, "menu-row" + (row.Big ? " big" : "") + (row.Red ? " red" : "") + (i == pick ? " pick" : ""), true);
                 Band(e);
                 ToolkitKit.L(e, row.Name, row.Big ? "row-name display" : "row-name semi");
                 if (!string.IsNullOrEmpty(row.Sub)) ToolkitKit.L(e, row.Sub, "row-sub");
                 ToolkitKit.Click(e, () => press(at), row.Press != null);
                 ToolkitKit.Tip(e, row.Tip, tip, beside: true);
+                motion.In(e, "row " + row.Name, Fx.Slide(-24f), 0.2f, from + step * i);
+                if (i == pick) Unfold(e, pick, motion, from + step * i);
             }
+        }
+
+        // ui-style.md 12-4: over the row just picked the band spreads, and its name gives way and comes back.
+        static void Unfold(VisualElement row, int pick, Motion motion, float from = 0f)
+        {
+            motion.In(row.Q(className: "moon-band"), "band", Fx.Spread, 0.16f, from, pick);
+            motion.Change(row.Q(className: "row-name"), "pick", pick, Fx.Nudge(8f));
         }
 
         // ui-style.md 5-3 3: the band shows the row whose window is open; a pick that went grey falls back to the first row.
@@ -79,10 +101,14 @@ namespace VampireSpawn.Game.Screens
             return pick;
         }
 
-        public static void Pick(UIDocument menu, int pick)
+        public static void Pick(UIDocument menu, int pick, Motion motion)
         {
             var i = 0;
-            foreach (var row in menu.rootVisualElement.Q("rows").Children()) row.EnableInClassList("pick", i++ == pick);
+            foreach (var row in menu.rootVisualElement.Q("rows").Children())
+            {
+                row.EnableInClassList("pick", i == pick);
+                if (i++ == pick) Unfold(row, pick, motion);
+            }
         }
 
         static void Fade(VisualElement e, Texture2D fade, Color tint)

@@ -9,20 +9,20 @@ namespace VampireSpawn.Game.Screens
     public static class SettingsToolkit
     {
         // reset: only the main menu's window has that row (7-4); canReset is whether there is anything to erase.
-        public static VisualElement Build(VisualElement screen, Label tip, Action close, Action changed, Action reset = null, bool canReset = false)
+        public static void Build(VisualElement screen, Label tip, Motion motion, Action close, Action changed, Action reset = null, bool canReset = false)
         {
-            var board = Window(screen, "mat-board", "Settings", close);
+            var board = Window(screen, "mat-board", "Settings", motion, close);
             if (reset == null) Planks(board, 772f, 359f, 527f);
             else Planks(board, 858f, 359f, 527f, 757f);
             L(board, Loc.T("settings.title"), "win-title display");
             var body = E(board, "win-body");
 
             Group(body, "view");
-            Row(body, tip, "settings.camera", new[] { Loc.T("settings.on"), Loc.T("settings.off") },
+            Row(body, tip, motion, "settings.camera", new[] { Loc.T("settings.on"), Loc.T("settings.off") },
                 GameSettings.CameraFx ? 0 : 1, i => GameSettings.CameraFx = i == 0, changed);
-            Row(body, tip, "settings.shake", new[] { Loc.T("settings.off"), Loc.T("settings.weak"), Loc.T("settings.normal") },
+            Row(body, tip, motion, "settings.shake", new[] { Loc.T("settings.off"), Loc.T("settings.weak"), Loc.T("settings.normal") },
                 Array.IndexOf(GameSettings.Shakes, GameSettings.Shake), i => GameSettings.Shake = GameSettings.Shakes[i], changed);
-            Row(body, tip, "settings.hud", new[] { Loc.T("settings.hudSmall"), Loc.T("settings.normal"), Loc.T("settings.hudLarge") },
+            Row(body, tip, motion, "settings.hud", new[] { Loc.T("settings.hudSmall"), Loc.T("settings.normal"), Loc.T("settings.hudLarge") },
                 Array.IndexOf(GameSettings.HudZooms, GameSettings.HudZoom), i => GameSettings.HudZoom = GameSettings.HudZooms[i], changed);
 
             Group(body, "sound");
@@ -30,27 +30,27 @@ namespace VampireSpawn.Game.Screens
             Volume(body, tip, "settings.sfx", GameSettings.Sfx, v => GameSettings.Sfx = v, true);
 
             Group(body, "battle");
-            Row(body, tip, "settings.speed", Array.ConvertAll(GameSettings.Speeds, s => "×" + s),
+            Row(body, tip, motion, "settings.speed", Array.ConvertAll(GameSettings.Speeds, s => "×" + s),
                 Array.IndexOf(GameSettings.Speeds, GameSettings.Speed), i => GameSettings.Speed = GameSettings.Speeds[i], changed);
-            Row(body, tip, "settings.guide", new[] { Loc.T("settings.on"), Loc.T("settings.off") },
+            Row(body, tip, motion, "settings.guide", new[] { Loc.T("settings.on"), Loc.T("settings.off") },
                 GameSettings.Guide ? 0 : 1, i => GameSettings.Guide = i == 0, changed);
             // The cell lights once nothing is left to forget, which is the only feedback the press gets.
-            Row(body, tip, "settings.guideAgain", new[] { Loc.T("settings.guideAgainDo") },
+            Row(body, tip, motion, "settings.guideAgain", new[] { Loc.T("settings.guideAgainDo") },
                 App.Campaign.SeenRules.Count == 0 ? 0 : -1, _ => { App.Campaign.ForgetSeen(); CampaignStore.Save(App.Campaign); }, changed);
 
             if (reset != null)
             {
                 var values = Values(body, tip, "camp.reset", "camp.resetWarn");
                 values.parent.AddToClassList("reset");
-                Cell(values, Loc.T("camp.resetOk"), false, reset, canReset);
+                Cell(values, Loc.T("camp.resetOk"), false, "camp.reset", motion, reset, canReset);
             }
             UseFonts(board.parent);
-            return board.parent;
+            Lines(body.Children(), "Settings", motion);
         }
 
         // ui-style.md 6: the confirm window, over the settings window it came from.
-        public static VisualElement AskReset(VisualElement screen, ArtCatalog art, Action cancel, Action ok) =>
-            AskPaper(screen, art, "reset", (Loc.T("camp.reset"), Loc.T("camp.resetConfirm"), Loc.T("camp.resetWarn"), Loc.T("camp.resetOk")), cancel, ok);
+        public static VisualElement AskReset(VisualElement screen, ArtCatalog art, Motion motion, Action cancel, Action ok) =>
+            AskPaper(screen, art, "reset", motion, (Loc.T("camp.reset"), Loc.T("camp.resetConfirm"), Loc.T("camp.resetWarn"), Loc.T("camp.resetOk")), cancel, ok);
 
         static void Group(VisualElement body, string id) => L(E(body, "set-group"), Loc.T("settings.group." + id), "semi");
 
@@ -78,19 +78,20 @@ namespace VampireSpawn.Game.Screens
             {
                 var v = Mathf.Round(e.newValue / 5f) * 5f;
                 slider.SetValueWithoutNotify(v);
+                if (num.text != v.ToString("0")) Fx.Run(num, 0.2f, Fx.Kick);
                 num.text = v.ToString("0");
                 set(v / 100f);
             });
             if (clickOnRelease) slider.RegisterCallback<PointerUpEvent>(_ => Sound.Play(s => s.click), TrickleDown.TrickleDown);
         }
 
-        static void Row(VisualElement body, Label tip, string key, string[] values, int on, Action<int> pick, Action changed)
+        static void Row(VisualElement body, Label tip, Motion motion, string key, string[] values, int on, Action<int> pick, Action changed)
         {
             var cells = Values(body, tip, key, key + "Tip");
             for (var i = 0; i < values.Length; i++)
             {
                 var n = i;
-                Cell(cells, values[i], i == on, () => { pick(n); changed(); });
+                Cell(cells, values[i], i == on, key + n, motion, () => { pick(n); changed(); });
             }
         }
     }

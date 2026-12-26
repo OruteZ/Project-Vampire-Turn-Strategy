@@ -77,16 +77,22 @@ namespace VampireSpawn.Game.Screens
         static void Show(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
 
         CampLayer? shown;
+        // ui-style.md 12-4. The confirm window has its own: it is built once, not at every Fill.
+        readonly Motion motion = new Motion(), asks = new Motion();
 
         public void Fill(Campaign c, CampNav nav)
         {
-            // To and from the barracks the camera cuts under a black cover, so the sheet does not fade by itself (upgrade.md 9-5).
-            if (shown.HasValue && shown != nav.Layer && shown != CampLayer.Barracks && nav.Layer != CampLayer.Barracks)
-            {
-                if (nav.Layer == CampLayer.Info) Enter(root.Q("info"));
-                else Leave(root.Q("info"));
-            }
+            motion.Next();
+            // To the barracks the camera cuts under a black cover, so the sheet is simply gone (upgrade.md 9-5).
+            var opened = shown != nav.Layer;
+            if (shown == CampLayer.Info && nav.Layer == CampLayer.Map) Leave(root.Q("info"));
+            else if (opened) Fx.End(root.Q("info"));
             shown = nav.Layer;
+            if (nav.Layer != CampLayer.Barracks)
+            {
+                motion.In(root.Q("head"), "head", Fx.Slide(0f, -16f), 0.2f);
+                motion.In(root.Q("corner"), "corner", Fx.Slide(0f, 16f), 0.2f);
+            }
             if (nav.Layer != CampLayer.Barracks) shownGold = -1f;
             root.EnableInClassList("l-map", nav.Layer == CampLayer.Map);
             root.EnableInClassList("l-info", nav.Layer == CampLayer.Info);
@@ -119,12 +125,13 @@ namespace VampireSpawn.Game.Screens
                     var locked = stage < 0 || !c.StageOpen(stage);
                     button.EnableInClassList("on", floor == nav.Floor);
                     button.EnableInClassList("locked", locked);
+                    motion.In(button, "floor " + floor, Fx.Pop, 0.16f, 0.1f + 0.04f * floors.IndexOf(button));
                     SetTip(button, locked ? Loc.T("camp.floorPreview") : null);
                 }
             }
 
-            if (nav.Layer == CampLayer.Info) Info(c, nav.Stage);
-            if (nav.Layer == CampLayer.Barracks) Barracks(c, nav);
+            if (nav.Layer == CampLayer.Info) Info(c, nav.Stage, opened);
+            if (nav.Layer == CampLayer.Barracks) Barracks(c, nav, opened);
             Dialog(nav);
             ToolkitKit.UseFonts(root);
         }
@@ -136,33 +143,39 @@ namespace VampireSpawn.Game.Screens
         {
             if (asking == nav.BuyArmed) return;
             asking = nav.BuyArmed;
+            asks.Next();
             root.Q("Ask buy")?.parent.RemoveFromHierarchy();
-            var up = GameData.Upgrades.FirstOrDefault(u => u.Id == asking);
-            if (up == null) return;
-            Fx.Appear(ToolkitKit.AskPaper(root, art, "buy",
-                (Loc.Text(up.Name), Loc.T("camp.buyAsk"), Loc.T("camp.buyWarn", Loc.Text(GameData.Type(up.Unit).Name)), Loc.T("camp.buy")),
-                () => send(input(CampKey.Close)), () => send(input(CampKey.Enter)), up.Cost));
+            if (GameData.Upgrades.FirstOrDefault(u => u.Id == asking) is Upgrade up)
+                ToolkitKit.AskPaper(root, art, "buy", asks,
+                    (Loc.Text(up.Name), Loc.T("camp.buyAsk"), Loc.T("camp.buyWarn", Loc.Text(GameData.Type(up.Unit).Name)), Loc.T("camp.buy")),
+                    () => send(input(CampKey.Close)), () => send(input(CampKey.Enter)), up.Cost);
+            asks.End(root);
         }
 
-        // ui-style.md 12 / stage-select.md 5-1: the sheet fades in rising 8 px and fades out over 0.15 s (USS transition on .order).
-        static void Enter(VisualElement p)
-        {
-            p.RemoveFromClassList("leave");
-            p.SetEnabled(true);
-            p.AddToClassList("enter");
-            Fx.Later(p, () => p.RemoveFromClassList("enter"));
-        }
-
+        // The sheet goes back to the right; .leave keeps it on screen though its layer is off.
         static void Leave(VisualElement p)
         {
+            var slide = Fx.Slide(24f);
             p.SetEnabled(false);
             p.AddToClassList("leave");
-            p.schedule.Execute(() => { p.RemoveFromClassList("leave"); p.SetEnabled(true); }).StartingIn(150);
+            Fx.Run(p, 0.12f, (e, k) => slide(e, 1f - k), () => { p.RemoveFromClassList("leave"); p.SetEnabled(true); });
         }
 
-        // stage-select.md 3-2.
-        void Info(Campaign c, int i)
+        // stage-select.md 3-2. opened: the sheet has just come out; for another stage only its words come in again, 0.1 s earlier.
+        void Info(Campaign c, int i, bool opened)
         {
+            var early = opened ? 0f : 0.1f;
+            void In(VisualElement e, string key, Pose pose, float at) => motion.In(e, key, pose, 0.16f, Mathf.Max(0f, at - early), i);
+            motion.In(root.Q("paper"), "paper", Fx.Paper(60f, 0f, 3f, -0.8f), 0.24f);
+            motion.Change(root.Q("paper"), "stage", i, Fx.Nudge(8f), 0.16f);
+            motion.In(root.Q("info-close"), "ribbon", Fx.Unroll, 0.2f, 0.1f);
+            motion.In(root.Q("info-march"), "march", Fx.Stamp, 0.14f, 0.36f);
+            In(root.Q("info-no"), "no", Fx.Stamp, 0.1f);
+            In(root.Q("info-name"), "name", Fx.Slide(20f), 0.13f);
+            In(root.Q("info-goal"), "goal", Fx.Slide(20f), 0.16f);
+            In(root.Q("info-bonus"), "bonus", Fx.Slide(20f), 0.19f);
+            var dotted = root.Q("paper").Query(className: "dots").ToList();
+            for (var n = 0; n < dotted.Count; n++) In(dotted[n], "dots " + n, Fx.Spread, 0.18f + 0.04f * n);
             var s = Campaign.Stages[i];
             var clear = c.IsCleared(s);
             var bonusGot = c.BonusDone.Contains(s.Id);
@@ -182,6 +195,10 @@ namespace VampireSpawn.Game.Screens
             Line(root.Q("info-bonus"), Kit.Icon.Star, Loc.Text(s.Bonus.Text), 22f, 18f, 288f, bonusGot, Got(Loc.T("camp.bonusGoal"), bonusGot));
             root.Q<Label>("info-bonus-gold").text = Loc.T("camp.gold") + " +" + s.Bonus.Gold;
 
+            foreach (var line in new[] { "info-goal", "info-bonus" })
+                if (root.Q(line).Q(className: "mark") is var mark && mark.userData is 1f)
+                    In(mark, line + " mark", (e, k) => { e.userData = k; e.MarkDirtyRepaint(); }, 0.28f);
+
             var foes = s.Foes;
             var stats = root.Q("info-stats");
             stats.Clear();
@@ -190,6 +207,7 @@ namespace VampireSpawn.Game.Screens
             if (s.Silver > 0) Stat(stats, "after", Kit.Icon.Silver, Loc.T("battle.silver"), s.Silver.ToString(), Loc.T("battle.silver"));
             Stat(stats, "after enemies", Kit.Icon.Skulls, Loc.T("camp.enemies"), foes.Sum(f => f.count).ToString(), Kit.EnemyList(s));
             Stat(stats, clear ? "after reward got" : "after reward", Kit.Icon.Gold, Loc.T("camp.clearReward"), clear ? Loc.T("camp.got") : "+" + s.Reward, Got(Loc.T("camp.rewardClear", s.Reward), clear));
+            foreach (var cell in stats.Children()) In(cell, "stat " + stats.IndexOf(cell), Fx.Pop, 0.22f + 0.04f * stats.IndexOf(cell));
 
             var list = root.Q("info-foes");
             list.Clear();
@@ -205,6 +223,7 @@ namespace VampireSpawn.Game.Screens
                 var text = ToolkitKit.E(cell);
                 ToolkitKit.L(text, "×" + count, "foe-count display");
                 ToolkitKit.L(text, Loc.Text(boss ? s.BossName : GameData.Minion(kind).Name), "foe-name semi");
+                In(cell, "foe " + n, Fx.Slide(14f), 0.24f + 0.02f * n);
             }
 
             var unlocks = Campaign.UnlocksAt(i);
@@ -224,6 +243,7 @@ namespace VampireSpawn.Game.Screens
                 cell.RegisterCallback<ClickEvent>(_ => Detail?.Invoke(k));
                 cell.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
                 cell.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
+                In(cell, "unlock " + roster.childCount, Fx.Slide(14f), 0.24f + 0.02f * (foes.Length + roster.childCount));
             }
 
             ToolkitKit.SealText(root.Q("info-march"), Loc.T(clear ? "camp.marchAgain" : "camp.march"));
@@ -236,8 +256,9 @@ namespace VampireSpawn.Game.Screens
             var l = line.Q<Label>(className: "line-text");
             l.text = text;
             ToolkitKit.FitWidth(l, size, min, width);
+            // How much of its tick is drawn (Dress).
             var mark = line.Q(className: "mark");
-            mark.EnableInClassList("done", done);
+            mark.userData = done ? 1f : 0f;
             mark.MarkDirtyRepaint();
             SetTip(line, tipText);
         }
@@ -272,12 +293,12 @@ namespace VampireSpawn.Game.Screens
             Fade(r.Q("bk-shade"), footFade, Ui.Rgb(0x090a10));
             r.Q("bk-crack").generateVisualContent += ToolkitKit.Crack;
             foreach (var line in r.Query(className: "line").ToList()) ReportPaper.Band(line);
-            foreach (var mark in r.Query(className: "mark").ToList()) mark.generateVisualContent += c => ReportPaper.Mark(c.painter2D, c.visualElement.ClassListContains("done") ? 1f : 0f);
+            foreach (var mark in r.Query(className: "mark").ToList()) mark.generateVisualContent += c => ReportPaper.Mark(c.painter2D, c.visualElement.userData is float part ? part : 0f);
             foreach (var dots in r.Query(className: "dots").ToList()) dots.generateVisualContent += ReportPaper.Dots;
         }
 
-        // upgrade.md 3-5.
-        void Barracks(Campaign c, CampNav nav)
+        // upgrade.md 3-5. opened: just walked in, so the parts wait for each other; another unit's words come in at once.
+        void Barracks(Campaign c, CampNav nav, bool opened)
         {
             var anyOpen = GameData.Types.Any(t => c.UpgradesOpen(t.Key));
             SetTip(root.Q("bk-name"), Loc.T(anyOpen ? "camp.barracksHelp" : "camp.noUpgrades") + "\n" + Loc.T("camp.branchRule"));
@@ -286,6 +307,12 @@ namespace VampireSpawn.Game.Screens
             var types = GameData.Types;
             var sel = Mathf.Clamp(nav.Tab, 0, types.Length - 1);
             string LockedBy(UnitType t) => Loc.T("camp.lockedBy", Loc.Text(Campaign.Stages[Mathf.Clamp(t.UnlockAt - 1, 0, Campaign.Stages.Length - 1)].Title));
+            float After(float seconds) => opened ? seconds : 0f;
+            motion.In(root.Q("bk").Q(className: "head"), "bk head", Fx.Slide(0f, -16f), 0.2f);
+            motion.In(root.Q(className: "bk-gold"), "bk gold", Fx.Slide(0f, -16f), 0.2f);
+            motion.In(root.Q("bk-unit"), "bk unit", Fx.Paper(60f, 0f, 2f, -0.3f), 0.24f);
+            // The row's own translate centres it, so its wood moves alone.
+            motion.In(root.Q("bk-row").Q(className: "decor"), "bk row", Fx.Wood(0f, 60f), 0.2f);
             var cards = root.Q("bk-cards");
             cards.Clear();
             for (var i = 0; i < types.Length; i++)
@@ -297,12 +324,15 @@ namespace VampireSpawn.Game.Screens
                 SetTip(card, state == TabState.Open ? Loc.Text(t.Name) : LockedBy(t));
                 var index = i;
                 ToolkitKit.Click(card, () => send(CampInput.Tab(index, Time.unscaledTime)), state != TabState.Hidden);
+                motion.In(card, "card " + i, Fx.Pop, 0.16f, 0.1f + 0.015f * i);
+                motion.Change(card, "picked card " + i, i == sel, i == sel ? Fx.Rise : Fx.Sink, 0.16f);
                 if (state == TabState.Hidden) { Pic(card, Kit.Icon.Lock, "hidden-lock"); continue; }
                 Pic(card, art.Icon(t.Key));
                 ToolkitKit.L(card, Loc.Text(t.Name), "semi");
                 if (state == TabState.Locked) { Pic(card, Kit.Icon.Lock, "card-lock"); continue; }
                 var pips = ToolkitKit.E(card, "pips");
-                foreach (var up in GameData.Branches(t.Key)) ToolkitKit.E(pips, c.Owns(up) ? "pip own" : c.CanBuy(up) ? "pip can" : "pip");
+                foreach (var up in GameData.Branches(t.Key))
+                    motion.Change(ToolkitKit.E(pips, c.Owns(up) ? "pip own" : c.CanBuy(up) ? "pip can" : "pip"), "pip " + up.Id, c.Owns(up), Fx.Kick);
             }
 
             var kind = types[sel].Key;
@@ -312,6 +342,8 @@ namespace VampireSpawn.Game.Screens
             var name = root.Q<Label>("bk-unit-name");
             name.text = Loc.Text(types[sel].Name);
             ToolkitKit.FitWidth(name, 98f * ToolkitKit.HandScale, 56f, 560f);
+            motion.In(name, "bk name", Fx.Slide(20f), 0.16f, After(0.08f), kind);
+            motion.In(root.Q(className: "bk-unit-side"), "bk side", Fx.Slide(20f), 0.16f, After(0.12f), kind);
             var cost = root.Q("bk-cost");
             cost.Clear();
             Num(cost, Kit.Icon.Pop, types[sel].Pop.ToString(), Loc.T("battle.pop"));
@@ -319,6 +351,7 @@ namespace VampireSpawn.Game.Screens
             var stats = root.Q("bk-stats");
             var now = Battle.Preview(kind, c.Upgrades);
             Stats(stats, now, null);
+            foreach (var cell in stats.Children()) motion.In(cell, "bk stat " + stats.IndexOf(cell), Fx.Pop, 0.16f, After(0.12f) + 0.03f * stats.IndexOf(cell), kind);
 
             var ups = root.Q<ScrollView>("bk-ups");
             ups.Clear();
@@ -327,8 +360,12 @@ namespace VampireSpawn.Game.Screens
                 var own = c.Owns(up);
                 var row = ToolkitKit.Mat(ups, "mat-plank up", true);
                 SetTip(row, Loc.T(up.Inherit ? "camp.inherit" : "camp.noInherit"));
+                motion.In(row, "up " + up.Id, Fx.Wood(40f, 0f), 0.2f, After(0.08f) + 0.05f * (ups.childCount - 1));
+                motion.Change(row, "bought " + up.Id, own, Fx.Nudge(8f), 0.18f);
                 if (up.Inherit) ToolkitKit.E(row, "up-strip");
-                Pic(ToolkitKit.Mat(row, own ? "mat-slot on up-pic" : "mat-slot up-pic"), IconOf(up));
+                var pic = ToolkitKit.Mat(row, own ? "mat-slot on up-pic" : "mat-slot up-pic");
+                Pic(pic, IconOf(up));
+                motion.Change(pic, "lit " + up.Id, own, Fx.Press, 0.16f);
                 var text = ToolkitKit.E(row, "up-text");
                 ToolkitKit.L(text, Loc.Text(up.Name), "up-name display");
                 ToolkitKit.L(text, Effect(kind, up, c.Upgrades) ?? Loc.Text(up.Desc), "up-effect");
@@ -338,7 +375,8 @@ namespace VampireSpawn.Game.Screens
                     Pic(tag, Kit.Icon.Fang);
                     ToolkitKit.L(tag, Loc.T("camp.inheritTag"), "semi");
                 }
-                if (own) { ToolkitKit.L(row, "✓", "up-owned"); continue; }
+                motion.Change(own ? ToolkitKit.L(row, "✓", "up-owned") : row, "tick " + up.Id, own, Fx.Stamp, 0.14f);
+                if (own) continue;
                 var next = Battle.Preview(kind, c.Upgrades.Append(up.Id));
                 row.RegisterCallback<PointerEnterEvent>(_ => Stats(stats, now, next));
                 row.RegisterCallback<PointerLeaveEvent>(_ => Stats(stats, now, null));
@@ -427,14 +465,14 @@ namespace VampireSpawn.Game.Screens
             return parts.Count == 0 ? null : string.Join(" · ", parts);
         }
 
-        // upgrade.md 3-1 stat row; with a hovered upgrade (5-4) the numbers it would change read as after it, underlined.
+        // upgrade.md 3-1 stat row; with a hovered upgrade (5-4) the numbers it would change read as after it, underlined, and jump both ways (ui-style.md 12-4).
         void Stats(VisualElement stats, Unit u, Unit next)
         {
             stats.Clear();
             void Cell(string icon, string value, string nextValue, string label)
             {
                 var changed = nextValue != null && nextValue != value;
-                Num(stats, icon, changed ? nextValue : value, label, changed);
+                motion.Change(Num(stats, icon, changed ? nextValue : value, label, changed), barracksKind + " " + icon, changed ? nextValue : value, Fx.Kick);
             }
             Cell(Kit.Icon.Hp, u.Hp.ToString(), next?.Hp.ToString(), Loc.T("unit.card.hp"));
             Cell(Kit.Icon.Atk, BattleScreen.Atk(u), next != null ? BattleScreen.Atk(next) : null, Loc.T("unit.card.atk"));
@@ -446,15 +484,21 @@ namespace VampireSpawn.Game.Screens
             ToolkitKit.UseFonts(stats);
         }
 
-        void Num(VisualElement row, string icon, string value, string name, bool changed = false)
+        Label Num(VisualElement row, string icon, string value, string name, bool changed = false)
         {
             var cell = ToolkitKit.E(row, "num");
             Pic(cell, icon);
             // The stroke sits beside the label in a box: a label with a child stops measuring its own text.
             var box = ToolkitKit.E(cell);
-            ToolkitKit.L(box, value, "num-value extra");
-            if (changed) ToolkitKit.E(box, "num-stroke").generateVisualContent += Stroke;
+            var number = ToolkitKit.L(box, value, "num-value extra");
+            if (changed)
+            {
+                var stroke = ToolkitKit.E(box, "num-stroke");
+                stroke.generateVisualContent += Stroke;
+                Fx.Run(stroke, 0.12f, Fx.Spread);
+            }
             ToolkitKit.L(cell, name, "num-name semi");
+            return number;
         }
 
         static void Stroke(MeshGenerationContext c)

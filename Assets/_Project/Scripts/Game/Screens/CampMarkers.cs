@@ -13,7 +13,7 @@ namespace VampireSpawn.Game.Screens
     {
         sealed class Marker
         {
-            public VisualElement Root, Badge;
+            public VisualElement Root, Badge, Star, Ripple;
             public Label Number;
             public bool Open, Pulse;
         }
@@ -27,6 +27,7 @@ namespace VampireSpawn.Game.Screens
         CampLayer shownLayer;
         int focus;
         CampFloor floor;
+        readonly Motion motion = new Motion();
 
         public static CampMarkers Build(Transform host, VisualElement layer, ArtCatalog art, CampaignMapView map, Action<int> pick)
         {
@@ -43,9 +44,10 @@ namespace VampireSpawn.Game.Screens
                 var light = ToolkitKit.E(m.Root, "marker-glow");
                 light.style.backgroundImage = new StyleBackground(glow);
                 light.style.unityBackgroundImageTintColor = Ui.Rgb(0xffd682);
+                m.Ripple = ToolkitKit.E(m.Root, "ripple");
                 m.Badge = ToolkitKit.E(m.Root, "marker-badge");
                 m.Number = ToolkitKit.L(m.Badge, (i + 1).ToString(), "display");
-                ToolkitKit.Icon(ToolkitKit.E(m.Root, "marker-star"), art, Kit.Icon.Star);
+                ToolkitKit.Icon(m.Star = ToolkitKit.E(m.Root, "marker-star"), art, Kit.Icon.Star);
                 ToolkitKit.L(m.Root, Loc.Text(Campaign.Stages[i].Title), "marker-name semi");
                 var index = i;
                 ToolkitKit.Click(m.Root, () => pick(index));
@@ -61,6 +63,8 @@ namespace VampireSpawn.Game.Screens
             focus = nav.Stage;
             this.empty = empty;
             floor = nav.Floor;
+            motion.Next();
+            var shown = 0;
             for (var i = 0; i < markers.Length; i++)
             {
                 var m = markers[i];
@@ -75,6 +79,13 @@ namespace VampireSpawn.Game.Screens
                 m.Root.EnableInClassList("picked", picked);
                 m.Number.EnableInClassList("extra", picked);
                 m.Root.EnableInClassList("focused", nav.Layer == CampLayer.Map && i == focus);
+                // ui-style.md 12-4: in stage order, on coming to this map and on turning it over.
+                if (!m.Open || nav.Layer == CampLayer.Barracks || CampNav.FloorOf(i) != floor) continue;
+                var after = 0.03f * shown++;
+                motion.In(m.Badge, "badge " + i, Fx.Pop, 0.16f, after);
+                motion.In(m.Star, "star " + i, Fx.Pop, 0.16f, after + 0.06f);
+                if (i == focus) motion.In(m.Ripple, "here", Fx.Ripple, 0.5f, after, floor);
+                if (picked) motion.In(m.Ripple, "picked", Fx.Ripple, 0.5f, 0f, i);
             }
             LateUpdate();
         }

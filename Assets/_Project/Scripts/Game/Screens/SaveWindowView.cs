@@ -47,14 +47,15 @@ namespace VampireSpawn.Game.Screens
     // battle-hud.md 6-5 4~7 and main-menu.md 14: one window for both screens.
     public static class SaveWindowView
     {
-        public static VisualElement Build(VisualElement parent, Label tip, SlotPicker p, Action<int> press, Action close)
+        public static void Build(VisualElement parent, Label tip, Motion motion, SlotPicker p, Action<int> press, Action close)
         {
             var saving = p.Window == SlotWindow.Save;
-            var board = Window(parent, saving ? "mat-board" : "mat-board loads", saving ? "Slots save" : "Slots load", close);
+            var name = saving ? "Slots save" : "Slots load";
+            var board = Window(parent, saving ? "mat-board" : "mat-board loads", name, motion, close);
             if (saving) Planks(board, 716f, 179f, 358f, 537f);
             else Planks(board, 972f, 194f, 389f, 583f, 778f);
             L(board, Loc.T(saving ? "save.save" : "save.load"), "win-title display");
-            if (p.Note != null) L(board, p.Note, "save-note semi");
+            if (p.Note != null) motion.In(L(board, p.Note, "save-note semi"), "note", Fx.Slide(-10f), 0.15f);
             var body = E(board, "win-body");
             SaveRow above = null;
             foreach (var row in p.Rows)
@@ -65,7 +66,8 @@ namespace VampireSpawn.Game.Screens
                 var r = Mat(body, "mat-slot save-row", true);
                 r.EnableInClassList("group-end", quick || (!saving && row.Slot == SaveSlots.Long));
                 r.EnableInClassList("pick", p.Pick == row.Slot);
-                MenuToolkit.Band(r);
+                var band = MenuToolkit.Band(r);
+                if (p.Pick == row.Slot) motion.In(band, name + " band", Fx.Spread, 0.16f, 0f, p.Pick);
                 var mark = E(r, "save-mark");
                 if (quick) L(mark, "F5", "key-box semi");
                 else if (!auto) L(mark, row.Slot.ToString(), "save-num");
@@ -88,7 +90,7 @@ namespace VampireSpawn.Game.Screens
             }
             UseFonts(board.parent);
             foreach (var stage in body.Query<Label>(className: "save-stage").ToList()) FitWidth(stage, 20f, 16f, 366f);
-            return board.parent;
+            Lines(body.Children(), name, motion);
         }
     }
 }

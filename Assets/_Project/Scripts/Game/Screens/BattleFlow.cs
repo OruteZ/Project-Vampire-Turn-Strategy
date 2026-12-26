@@ -162,6 +162,7 @@ namespace VampireSpawn.Game.Screens
             over = null;
             banner.Hide();
             hudRoot.Clear();
+            hud.Forget();
             overRoot.Clear();
             ShowOver(false);
             FitCameraRect();

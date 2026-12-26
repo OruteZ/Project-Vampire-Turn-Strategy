@@ -207,8 +207,10 @@ namespace VampireSpawn.Game.Screens
         }
 
         // ui-style.md 5-3: a window's sheet at the right of the screen with the ribbon that closes it. The wrapper around both (.parent) carries the name.
-        public static VisualElement Window(VisualElement parent, string mat, string name, Action close)
+        // key: for one window whose name changes with what it shows.
+        public static VisualElement Window(VisualElement parent, string mat, string name, Motion motion, Action close, string key = null)
         {
+            key ??= name;
             var win = E(parent, "win");
             win.name = name;
             var sheet = Mat(win, mat, true);
@@ -216,15 +218,31 @@ namespace VampireSpawn.Game.Screens
             E(ribbon, "pic");
             L(ribbon, "Esc", "semi");
             Click(ribbon, close);
+            motion.In(win, key, mat.StartsWith("mat-board") ? Fx.Wood(40f, 0f) : Fx.Paper(40f, 0f, 1.2f), 0.24f);
+            motion.In(ribbon, key + " ribbon", Fx.Unroll, 0.2f, 0.1f);
+            motion.Out(win, key, Fx.Slide(24f));
             return sheet;
         }
 
+        // 12-4: the rows of a window come in one after the other, from the top.
+        public static void Lines(IEnumerable<VisualElement> rows, string name, Motion motion, float from = 0.06f, float step = 0.012f, float x = 14f, object value = null)
+        {
+            var i = 0;
+            foreach (var row in rows)
+            {
+                motion.In(row, name + " " + i, Fx.Slide(x), 0.15f, from + step * i, value);
+                i++;
+            }
+        }
+
         // 5-3 6: the alpha that looks like a, because the UI mixes light, not colours (5-2 5). A click on the bare veil closes.
-        public static VisualElement Veil(VisualElement parent, float a, Action close)
+        public static VisualElement Veil(VisualElement parent, float a, Motion motion, Action close, string key = "veil")
         {
             var veil = E(parent, "fill", true);
             veil.style.backgroundColor = Ui.Alpha(Ui.Rgb(0x090a10), 1f - Mathf.Pow(1f - a, 2.2f));
             veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) close(); });
+            motion.In(veil, key, Fx.Fade, 0.15f);
+            motion.Out(veil, key, Fx.Fade);
             return veil;
         }
 
@@ -243,20 +261,22 @@ namespace VampireSpawn.Game.Screens
         }
 
         // 6 btn.cell.
-        public static VisualElement Cell(VisualElement parent, string text, bool on, Action click, bool enabled = true)
+        public static VisualElement Cell(VisualElement parent, string text, bool on, string key, Motion motion, Action click, bool enabled = true)
         {
             var cell = Mat(parent, on ? "mat-slot btn-cell on" : "mat-slot btn-cell", true);
             L(cell, text, "semi");
             Click(cell, click, enabled);
+            motion.Change(cell, key, on, on ? Fx.Press : Fx.Cool, on ? 0.16f : 0.08f);
             return cell;
         }
 
         // 6 confirm window: the paper that asks before anything that cannot be undone, over a veil of its own. price only when buying.
-        public static VisualElement AskPaper(VisualElement screen, ArtCatalog art, string name, (string Title, string Ask, string Warn, string Ok) t, Action cancel, Action ok, int price = 0)
+        public static VisualElement AskPaper(VisualElement screen, ArtCatalog art, string name, Motion motion, (string Title, string Ask, string Warn, string Ok) t, Action cancel, Action ok, int price = 0)
         {
-            var veil = Veil(screen, 0.5f, cancel);
+            name = "Ask " + name;
+            var veil = Veil(screen, 0.5f, motion, cancel, name + " veil");
             var ask = E(veil, "ask");
-            ask.name = "Ask " + name;
+            ask.name = name;
             var paper = Mat(ask, "mat-page", true);
             var title = L(paper, t.Title, "ask-title hand");
             var text = E(paper, "ask-text");
@@ -279,6 +299,8 @@ namespace VampireSpawn.Game.Screens
             UseFonts(veil);
             FitWidth(title, 76f * HandScale, 48f * HandScale, 616f);
             SealText(seal, t.Ok);
+            motion.In(ask, name, Fx.Paper(0f, -40f, 3f, -0.5f), 0.22f);
+            motion.In(seal, name + " seal", Fx.Stamp, 0.14f, 0.14f);
             return ask;
         }
 
@@ -398,7 +420,12 @@ namespace VampireSpawn.Game.Screens
             b.EnableInClassList("disabled", !enabled);
             UiSound.Add(b);
             // Only Unity's own Clickable sets :active, and it would swallow the ClickEvent.
-            b.RegisterCallback<PointerDownEvent>(e => b.SetActivePseudoState(e.button == 0 && !b.ClassListContains("disabled")));
+            b.RegisterCallback<PointerDownEvent>(e =>
+            {
+                var off = b.ClassListContains("disabled");
+                b.SetActivePseudoState(e.button == 0 && !off);
+                if (e.button == 0 && off) Fx.Run(b, 0.18f, Fx.Shake);
+            });
             b.RegisterCallback<PointerUpEvent>(_ => b.SetActivePseudoState(false));
             b.RegisterCallback<PointerLeaveEvent>(_ => b.SetActivePseudoState(false));
             if (click != null) b.RegisterCallback<ClickEvent>(_ => { if (!b.ClassListContains("disabled")) click(); });
@@ -427,6 +454,7 @@ namespace VampireSpawn.Game.Screens
             tip.text = text;
             tip.style.display = DisplayStyle.Flex;
             tip.BringToFront();
+            Fx.Run(tip, 0.1f, Fx.Slide(0f, 4f));
             var b = owner.worldBound;
             var at = tip.parent.WorldToLocal(new Vector2(b.xMin, b.yMin));
             var room = tip.parent.contentRect;
