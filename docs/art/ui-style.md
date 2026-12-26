@@ -367,6 +367,8 @@
 
 `Assets/Synty/InterfaceDarkFantasyHUD/Sprites/` 의 아이콘을 쓴다. 패널 안은 `_Clean`, 보드 위는 `_Stroke` (바탕에 묻히지 않게).
 
+병종과 적에 쓰는 무기 그림(`ICON_SM_*`)은 모형을 찍은 채색 그림이라, 색을 입히면 어두워지기만 하고 어두운 칸에 묻힌다. 종이·나무·딱지를 쓰는 화면(5-2)에서는 윤곽만 남긴 단색 그림으로 쓴다. 방패만 안쪽의 어두운 무늬(십자)를 파낸다. `ToolkitKit.Icon` 이 그린다 (#213).
+
 | 뜻 | 아이콘 |
 |---|---|
 | 체력 | `Icons_Stats/ICON_DarkFantasy_Stat_Health_01` |

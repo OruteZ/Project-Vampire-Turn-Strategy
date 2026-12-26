@@ -231,8 +231,31 @@ namespace VampireSpawn.Game.Screens
         public static void Icon(VisualElement e, ArtCatalog art, string sprite)
         {
             var s = art.Ui(sprite);
-            if (s != null && !(drawn.TryGetValue(s, out var d) && d != null)) drawn[s] = Sprite.Create(s.texture, s.textureRect, Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
+            if (s != null && !(drawn.TryGetValue(s, out var d) && d != null))
+                drawn[s] = s.name.StartsWith("ICON_SM_") ? Outline(s) : Sprite.Create(s.texture, s.textureRect, Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
             Picture(e, s == null ? null : drawn[s]);
+        }
+
+        // ui-style.md 9: the pack's weapon pictures are painted, and a tint only darkens paint, so what is kept is their outline in white.
+        // Read back through the GPU because their pixels are locked. A shield is a blob without the dark cross on it.
+        static Sprite Outline(Sprite s)
+        {
+            var k = 256f / s.texture.width;
+            int w = 256, h = Mathf.RoundToInt(s.texture.height * k);
+            var small = RenderTexture.GetTemporary(w, h);
+            var was = RenderTexture.active;
+            Graphics.Blit(s.texture, small);
+            RenderTexture.active = small;
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, true);
+            t.ReadPixels(new Rect(0f, 0f, w, h), 0, 0);
+            RenderTexture.active = was;
+            RenderTexture.ReleaseTemporary(small);
+            var shield = s.name.Contains("_Shield_");
+            t.SetPixels32(Array.ConvertAll(t.GetPixels32(), p =>
+                new Color32(255, 255, 255, shield ? (byte)(p.a * Mathf.Clamp01(Mathf.Max(p.r, p.g, p.b) / 28f - 4.2f)) : p.a)));
+            t.Apply(true, true);
+            var r = s.textureRect;
+            return Sprite.Create(t, new Rect(Mathf.Floor(r.x * k), Mathf.Floor(r.y * k), Mathf.Ceil(r.width * k), Mathf.Ceil(r.height * k)), Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
         }
 
         public static VisualElement Pic(VisualElement parent, ArtCatalog art, string sprite, Color tint, string classes = "icon")
