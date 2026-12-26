@@ -279,8 +279,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 3991484035125
-    m_Localized: '{0}: Click an empty hex in the deployment zone to place it. Drag
-      placed units to move or swap them.'
+    m_Localized: Click an empty hex in the deployment zone to place a unit.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -4321,6 +4320,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18150340373049349
     m_Localized: from turn {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18170677630398464
+    m_Localized: Drag a placed unit to move or swap it. Right-click to recall it.
     m_Metadata:
       m_Items: []
   references:

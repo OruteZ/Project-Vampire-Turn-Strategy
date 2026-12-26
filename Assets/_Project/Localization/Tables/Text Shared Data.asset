@@ -3759,6 +3759,10 @@ MonoBehaviour:
     m_Key: battle.waveFrom
     m_Metadata:
       m_Items: []
+  - m_Id: 18170677630398464
+    m_Key: hint.deployed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
