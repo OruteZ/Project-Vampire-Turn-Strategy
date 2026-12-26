@@ -36,8 +36,6 @@ namespace VampireSpawn.Game.Screens
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
         public IReadOnlyList<int> Marks = System.Array.Empty<int>();
-        public int? Turn;
-        public IReadOnlyList<LogEntry> Log;
         // battle-hud.md 3-7 11: the allies the vampire would mark next enemy phase, and whether the moon is already full.
         public IReadOnlyList<int> Watched = System.Array.Empty<int>();
         public bool WatchSure;
@@ -108,6 +106,8 @@ namespace VampireSpawn.Game.Screens
         float turnK, plankK = 1f;
         bool turnFull, plankUp;
         BattleActions acts;
+        // The numbers and the log as last told outside the enemy turn: the model is at its end before any of it has shown (battle-hud.md 3-5 1, 3-9 2).
+        (int Turn, int Allies, int Minions, int Spawns, int Bodies, bool Missed, LogEntry[] Log) told;
 
         // The unit card under the pointer, for unit details (unit-detail.md 2).
         public string HoverKind { get; private set; }
@@ -152,6 +152,10 @@ namespace VampireSpawn.Game.Screens
             (lastValues, values) = (values, lastValues);
             values.Clear();
             var b = s.Battle;
+            // AllMinions can only be judged at the end, so it never shows as missed.
+            if (!st.EnemyPlaying || told.Log == null)
+                told = (b.Turn, b.Allies.Count(), b.Enemies.Count(e => e.Role != Role.Spawn), b.Enemies.Count(e => e.Role == Role.Spawn), b.Corpses.Count,
+                    !b.BonusMet && b.Stage.Bonus.Type != BonusType.AllMinions, b.Log.ToArray());
             var deploying = st.Deploying(b);
             Shade(E(root, "shade"));
             Shades(root, b, deploying);
@@ -756,12 +760,11 @@ namespace VampireSpawn.Game.Screens
 
         // ---------- on the board: goal, log, foes (battle-hud.md 2, 3) ----------
 
-        // battle-hud.md 3-9: what the battle is about and how it stands. AllMinions can only be judged at the end, so it never shows as missed.
+        // battle-hud.md 3-9: what the battle is about and how it stands.
         void Goal(VisualElement hud, Battle b, HudState st, BattleActions a)
         {
             var stg = b.Stage;
             var fighting = !st.Deploying(b);
-            var now = st.Turn ?? b.Turn;
             var col = E(hud, "goal-col on-world");
             var chapter = !st.Demo && Array.IndexOf(Campaign.Stages, stg) >= 0;
             L(col, (chapter ? Loc.Text(stg.Label) + " · " : "") + Loc.Text(stg.Title), "goal-stage");
@@ -770,32 +773,31 @@ namespace VampireSpawn.Game.Screens
             Click(goal, a.LookAtGoal);
 
             var bonus = stg.Bonus;
-            var lost = !b.BonusMet && bonus.Type != BonusType.AllMinions;
             var text = Loc.Text(bonus.Text);
-            var row = E(col, lost ? "goal-bonus lost" : "goal-bonus");
-            Pic(row, Kit.Icon.Star, lost ? Ui.Dim : Ui.Candle);
-            L(row, lost ? "<s>" + text + "</s>" : text);
+            var row = E(col, told.Missed ? "goal-bonus lost" : "goal-bonus");
+            Pic(row, Kit.Icon.Star, told.Missed ? Ui.Dim : Ui.Candle);
+            L(row, told.Missed ? "<s>" + text + "</s>" : text);
             // This turn counts, as in the turns left to hold.
-            if (fighting && !lost && bonus.Type == BonusType.Turns) L(row, "· " + Loc.T("battle.turnsLeft", bonus.Value - now + 1), "goal-left");
+            if (fighting && !told.Missed && bonus.Type == BonusType.Turns) L(row, "· " + Loc.T("battle.turnsLeft", bonus.Value - told.Turn + 1), "goal-left");
 
             if (fighting)
             {
                 var stats = E(col, "goal-stats");
-                L(stats, Loc.T("hud.turn", now), "semi");
+                L(stats, Loc.T("hud.turn", told.Turn), "semi");
                 void Count(string icon, Color tint, string name, string n)
                 {
                     var c = E(stats, "goal-stat");
                     Pic(c, icon, tint);
                     L(c, name + " " + n, "semi");
                 }
-                Count(Kit.Icon.Pop, Ui.Steel, Loc.T("battle.allies"), b.Allies.Count().ToString());
-                Count(Kit.Icon.Skulls, Ui.Blood, Loc.T("battle.enemies"), b.Enemies.Count(e => e.Role != Role.Spawn).ToString());
-                Count(Kit.Icon.Fang, Ui.Spawn, Loc.T("unit.card.spawn"), b.Enemies.Count(e => e.Role == Role.Spawn) + (b.Corpses.Count > 0 ? " +" + b.Corpses.Count : ""));
+                Count(Kit.Icon.Pop, Ui.Steel, Loc.T("battle.allies"), told.Allies.ToString());
+                Count(Kit.Icon.Skulls, Ui.Blood, Loc.T("battle.enemies"), told.Minions.ToString());
+                Count(Kit.Icon.Fang, Ui.Spawn, Loc.T("unit.card.spawn"), told.Spawns + (told.Bodies > 0 ? " +" + told.Bodies : ""));
                 if (stg.Goal == Core.Goal.Defense)
                 {
                     var c = E(stats, "goal-stat");
                     Pic(c, Kit.Icon.Flag, Ui.Candle);
-                    L(c, Loc.T("battle.turnsLeft", stg.Hold - now + 1), "semi");
+                    L(c, Loc.T("battle.turnsLeft", stg.Hold - told.Turn + 1), "semi");
                 }
             }
             if (st.Line != null) HowtoLine(col, st, a);
@@ -818,12 +820,11 @@ namespace VampireSpawn.Game.Screens
         };
 
         // battle-hud.md 3-5: the newest line; a click unfolds the rest under it.
-        void Log(VisualElement hud, Battle b, HudState st, BattleActions a)
+        void Log(VisualElement hud, HudState st, BattleActions a)
         {
             var head = E(hud, "log on-world", true);
-            var lines = st.Log ?? b.Log;
             // The lines that part the turns say nothing the turn count does not.
-            foreach (var l in lines.Where(l => l.Style != "t").Concat(lines).Take(1)) L(head, Loc.Text(l.Text), "log-last");
+            foreach (var l in told.Log.Where(l => l.Style != "t").Concat(told.Log).Take(1)) L(head, Loc.Text(l.Text), "log-last");
             Pic(head, Kit.Icon.Rules, Ui.Bone);
             Click(head, a.ToggleLog);
             Tip(head, Loc.T("battle.log"), 300);
@@ -831,7 +832,7 @@ namespace VampireSpawn.Game.Screens
             var view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             view.AddToClassList("log-lines");
             Mat(hud, "mat-black log-card", true).Add(view);
-            foreach (var l in lines)
+            foreach (var l in told.Log)
             {
                 var row = E(view, "log-line");
                 if (LogIcon.TryGetValue(l.Style, out var ic)) Pic(row, ic.icon, ic.color);
@@ -1055,7 +1056,7 @@ namespace VampireSpawn.Game.Screens
 
         void Fight(VisualElement hud, BattleSession s, HudState st, BattleActions a)
         {
-            Log(hud, s.Battle, st, a);
+            Log(hud, st, a);
             Plank(hud, st.EnemyPlaying ? new List<ActionSlot>() : BattleScreen.Slots(s, a));
             EndTurn(hud, s.Battle, st, a);
             Corner(hud, st, a);

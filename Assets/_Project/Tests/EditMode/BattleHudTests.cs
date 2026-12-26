@@ -59,6 +59,26 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void TheNumbersWaitUntilTheEnemyTurnHasPlayed()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
+            var root = new VisualElement();
+            var hud = new BattleHud(Art, null);
+            string Stats(bool playing)
+            {
+                hud.Build(root, new BattleSession(b), new HudState { EnemyPlaying = playing }, new BattleActions());
+                return string.Join(" ", root.Q(className: "goal-stats").Query<Label>().ToList().Select(l => l.text)) + " / " + root.Q<Label>(className: "log-last").text;
+            }
+            var before = Stats(false);
+            var allies = b.Allies.Count();
+            for (var i = 0; i < 4; i++) b.EndTurn();
+            Assert.Less(b.Allies.Count(), allies, "the fight took someone");
+            Assert.AreEqual(before, Stats(true));
+            StringAssert.StartsWith(Loc.T("hud.turn", b.Turn) + " " + Loc.T("battle.allies") + " " + b.Allies.Count(), Stats(false));
+        }
+
+        [Test]
         public void TheMarkedUnitKeepsItsTargetIconWithoutRepeatingTheDrainWarningUnderTheMoon()
         {
             var columns = Enumerable.Range(0, Rules.MoonMax);
