@@ -177,6 +177,7 @@ namespace VampireSpawn.Game.Screens
             // After the fonts, because these measure the words.
             if (seal != null) SealText(seal, BattleScreen.PrimaryLabel(b, false, out _));
             foreach (var l in root.Query<Label>(className: "unit-card-name").ToList()) if (!l.text.Contains(' ')) FitWidth(l, 16f, 13f, 98f);
+            if (turnBtn?.Q<Label>(className: "turn-name") is Label end && !end.ClassListContains("result")) FitWidth(end, end.ClassListContains("busy") ? 20f : 28f, 15f, 124f);
         }
 
         // Hovering only redraws the unit panels and heads; rebuilding the whole HUD per hovered cell stalled the frame.
@@ -833,7 +834,10 @@ namespace VampireSpawn.Game.Screens
             var low = Steady(root);
             var pop = b.Used(t => t.Pop);
             var sil = b.Used(t => t.Silver);
-            var row = E(Mat(low, "mat-plank roster", true), "roster-cards");
+            var board = Mat(low, "mat-plank roster", true);
+            E(board, "crack").generateVisualContent += Crack;
+            var row = E(board, "roster-cards");
+            var full = pop >= b.PopCap;
             for (var i = 0; i < b.Kinds.Length; i++)
             {
                 var k = b.Kinds[i];
@@ -846,11 +850,12 @@ namespace VampireSpawn.Game.Screens
                 Pic(card, art.Icon(k));
                 L(card, Loc.Text(t.Name), "unit-card-name semi");
                 var cost = E(card, "unit-card-cost");
-                L(cost, t.Pop.ToString(), pop + t.Pop > b.PopCap ? "short" : null);
+                Pic(cost, Kit.Icon.Pop);
+                L(cost, t.Pop.ToString(), !full && pop + t.Pop > b.PopCap ? "short" : null);
                 if (t.Silver > 0)
                 {
                     Pic(cost, Kit.Icon.Silver);
-                    L(cost, t.Silver.ToString(), sil + t.Silver > b.SilverCap ? "short" : null);
+                    L(cost, t.Silver.ToString(), !full && sil + t.Silver > b.SilverCap ? "short" : null);
                 }
                 if (placed > 0) L(card, "×" + placed, "unit-card-placed");
                 Click(card, () => a.Pick?.Invoke(k));
@@ -872,7 +877,7 @@ namespace VampireSpawn.Game.Screens
             if (!b.Reinforcing) Tag(line, Loc.T("battle.sample"), a.Sample);
             Tag(line, Loc.T("battle.menu"), a.ToggleMenu).EnableInClassList("on", st.MenuOpen);
 
-            var res = E(low, "res on-world");
+            var res = E(low, b.SilverCap > 0 ? "res two on-world" : "res on-world");
             void Used(string icon, int used, int cap, string name)
             {
                 var v = E(res, "res-value", true);
@@ -1120,7 +1125,7 @@ namespace VampireSpawn.Game.Screens
         void UnitPaper(VisualElement low, Battle b, Unit o)
         {
             var (warn, tint) = Warning(b, o);
-            if (warn != null) L(low, warn, "picked-warn semi", tint);
+            if (warn != null) L(low, warn, "picked-warn semi", OnDark(tint));
             var p = Mat(low, "mat-night picked-paper", true);
             p.name = "Unit " + o.Id;
             var who = E(p, "paper-who", true);
@@ -1240,13 +1245,16 @@ namespace VampireSpawn.Game.Screens
             return p;
         }
 
+        // Blood and the spawn purple read under 4:1 on the black paper and the tags.
+        static Color OnDark(Color c) => c == Ui.Blood ? Ui.Rgb(0xe0475f) : c == Ui.Spawn ? Ui.Rgb(0xd3a0ea) : c;
+
         void Term(VisualElement card, string id, string icon, Color color, string name, string desc)
         {
             var row = E(card, "term");
             row.name = "Term " + id;
-            Pic(row, icon, color);
+            Pic(row, icon, OnDark(color));
             var text = E(row, "term-text");
-            L(text, name, "term-name", color);
+            L(text, name, "term-name", OnDark(color));
             L(text, desc, "term-desc");
         }
 
@@ -1283,7 +1291,7 @@ namespace VampireSpawn.Game.Screens
             if (!st.EnemyPlaying) L(stats, "T", "key-box");
             FoeStats(stats, o.Mov, BattleScreen.Atk(o), o.Def, o.Rng);
             var (warn, tint) = Warning(b, o);
-            if (warn != null) L(card, warn, "term-desc", tint);
+            if (warn != null) L(card, warn, "term-desc", OnDark(tint));
         }
 
         // battle-hud.md 3-3: the numbers of the spawn it will rise as.
@@ -1295,7 +1303,7 @@ namespace VampireSpawn.Game.Screens
             L(top, c.MaxHp.ToString(), "foe-hp");
             HpCells(card, c.MaxHp, c.MaxHp, 0);
             FoeStats(E(card, "foe-stats"), c.Mov, c.Atk.ToString(), 0, 1);
-            L(card, Loc.T("hud.warn.corpse"), "term-desc", Ui.Rgb(0xd3a0ea));
+            L(card, Loc.T("hud.warn.corpse"), "term-desc", OnDark(Ui.Spawn));
         }
 
         // The card on show beside a body, the line to it, whose body (or the cell of a corpse or coffin) and the picked ally to keep clear of.

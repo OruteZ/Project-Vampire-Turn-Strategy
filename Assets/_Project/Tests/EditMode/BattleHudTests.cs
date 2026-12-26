@@ -20,24 +20,42 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void TheMoonAndCountTurnRedImmediatelyOnReachingTheMaximum()
+        public void TheMoonAndItsRingTurnRedImmediatelyOnReachingTheMaximum()
         {
             var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
             var root = new VisualElement();
             var hud = new BattleHud(Art, null);
             var max = Rules.MoonMax;
             hud.Build(root, new BattleSession(b), new HudState { Moon = max - 1 }, new BattleActions());
-            var count = root.Q<Label>(className: "moon-count");
+            var ring = root.Q(className: "moon").Q<SegmentRing>();
             var disk = root.Q(className: "moon-body")[0];
-            Assert.AreEqual(Ui.Bone, count.style.color.value);
+            Assert.AreEqual((max - 1, max), (ring.On, ring.Count));
+            Assert.AreEqual(Ui.Sun, ring.Lit);
             Assert.AreEqual(UnityEngine.Color.white, disk.style.unityBackgroundImageTintColor.value);
             hud.ShowMoonValue(max);
-            Assert.AreEqual(max + "/" + max, count.text);
-            Assert.Greater(count.style.color.value.r, count.style.color.value.g * 2);
+            Assert.AreEqual(max, ring.On);
+            Assert.Greater(ring.Lit.r, ring.Lit.g * 2);
             var tint = disk.style.unityBackgroundImageTintColor.value;
             Assert.Greater(tint.r, tint.g * 2);
             hud.ShowMoonValue(max - 1);
-            Assert.AreEqual(Ui.Bone, count.style.color.value);
+            Assert.AreEqual(Ui.Sun, ring.Lit);
+        }
+
+        [Test]
+        public void TheEndTurnRingCountsTheAlliesStillToAct()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
+            var all = b.Allies.Select(u => u.Id).ToList();
+            VisualElement End() => Render(b, new HudState()).Q(className: "end-turn");
+            Assert.AreEqual((all.Count, all.Count), (End().Q<SegmentRing>().On, End().Q<SegmentRing>().Count));
+            Assert.IsTrue(b.Wait(all[0]).Ok);
+            Assert.AreEqual((all.Count - 1, all.Count), (End().Q<SegmentRing>().On, End().Q<SegmentRing>().Count));
+            Assert.AreEqual(Loc.T("hud.alliesLeft", all.Count - 1), End().Q<Label>(className: "turn-left").text);
+            foreach (var id in all.Skip(1)) Assert.IsTrue(b.Wait(id).Ok);
+            Assert.AreEqual(0, End().Q<SegmentRing>().On);
+            Assert.AreEqual(Loc.T("hud.allActed"), End().Q<Label>(className: "turn-left").text);
         }
 
         [Test]
@@ -64,6 +82,7 @@ namespace VampireSpawn.Tests
         public void ReopeningBattleRebuildsTheUnloadedMoonShadow()
         {
             var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
             var first = Render(b, new HudState());
             var mask = first.Q(className: "moon-body")[1].style.backgroundImage.value.texture;
             Assert.IsFalse(EditorUtility.IsPersistent(mask));
@@ -84,8 +103,9 @@ namespace VampireSpawn.Tests
             var b = new Battle(stage);
             Assert.IsTrue(b.Start().Ok);
             var hud = Render(b, new HudState { EnemyPlaying = enemyPlaying, Demo = id == "demo" });
-            var goal = hud.Q(className: "goal-box");
-            Assert.AreEqual(Loc.Text(stage.Label) + " · " + Loc.Text(stage.Title), goal.Q<Label>(className: "goal-stage").text);
+            var chapter = id.StartsWith("s") ? Loc.Text(stage.Label) + " · " : "";
+            Assert.AreEqual(chapter + Loc.Text(stage.Title), hud.Q<Label>(className: "goal-stage").text);
+            Assert.AreEqual(Loc.Text(stage.Objective), hud.Q<Label>(className: "goal-text").text);
         }
 
         [Test]
@@ -126,7 +146,7 @@ namespace VampireSpawn.Tests
                 .Q(className: "head-hp").parent.Q(className: "head-ready");
             var badge = Ready();
             Assert.AreEqual(1, badge.childCount);
-            Assert.AreEqual(Art.Ui(Kit.Icon.Mov), badge[0].style.backgroundImage.value.sprite);
+            Assert.IsTrue(badge[0].ClassListContains("bi-movink"));
             Assert.IsNull(Ready(true));
             var lastStep = b.Reach(escort).First(x => x.Value == escort.MovLeft && b.UnitAt(x.Key) == null);
             Assert.IsTrue(b.Move(escort.Id, lastStep.Key).Ok);

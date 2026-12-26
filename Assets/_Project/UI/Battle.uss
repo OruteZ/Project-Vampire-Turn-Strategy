@@ -75,7 +75,7 @@
 .log > .log-last { flex-shrink: 1; height: 26px; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-right; }
 .log-card { position: absolute; right: 40px; top: 74px; width: 480px; height: 400px; padding: 16px 14px 26px 22px; }
 .log-lines { flex-grow: 1; }
-.log-line { margin: 0 8px 5px 0; flex-direction: row; align-items: flex-start; }
+.log-line { margin: 0 8px 5px 0; flex-shrink: 0; flex-direction: row; align-items: flex-start; }
 .log-line > .icon { width: 17px; height: 17px; margin: 3px 7px 0 0; flex-shrink: 0; }
 .log-line > .log-text { flex-shrink: 1; font-size: 16px; }
 .foes { position: absolute; right: 40px; top: 32px; width: 400px; align-items: flex-end; }
@@ -85,10 +85,10 @@
 .foes-row > Label { font-size: 21px; white-space: nowrap; }
 .foes-row > .icon { width: 32px; height: 32px; margin-left: 12px; flex-shrink: 0; -unity-background-image-tint-color: #e0475f; }
 .waves { margin-top: 11px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
-.waves Label { height: 28px; font-size: 19px; color: #f39aa7; white-space: nowrap; -unity-text-align: middle-center; }
-.waves-item { height: 28px; padding: 0 6px; flex-direction: row; align-items: center; }
-.waves-item > .icon { width: 19px; height: 19px; margin-right: 5px; }
-.waves-item > Label { margin-right: 5px; }
+.waves Label { height: 28px; font-size: 19px; color: #f39aa7; margin-left: 6px; white-space: nowrap; -unity-text-align: middle-center; }
+.waves-item { height: 28px; flex-direction: row; align-items: center; }
+.waves-item > .icon { width: 19px; height: 19px; margin-left: 6px; }
+.waves-item > Label { margin-left: 5px; }
 .waves-item:hover > Label { color: var(--bone); }
 
 /* ---------- bottom left tags, and the moon that ends the turn (battle-hud.md 3-6) ---------- */
@@ -233,6 +233,9 @@
 .res-value { margin: 0 11px; flex-direction: row; align-items: center; }
 .res-value > .icon { width: 34px; height: 34px; margin-right: 10px; }
 .res .res-value > Label { font-size: 35px; -unity-font-style: bold; color: #eadcae; white-space: nowrap; }
+.res.two .res-value { margin: 0 8px; }
+.res.two .res-value > .icon { width: 28px; height: 28px; margin-right: 8px; }
+.res.two .res-value > Label { font-size: 29px; }
 .seal.start { position: absolute; right: 58px; bottom: 42px; }
 .seal.start.disabled { opacity: 0.5; scale: 1 1; }
 
