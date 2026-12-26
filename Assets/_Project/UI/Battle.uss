@@ -245,7 +245,6 @@
 .bi-atk { background-image: url("Bar/atk.svg"); }
 .bi-charge { background-image: url("Bar/charge.svg"); }
 .bi-guard { background-image: url("Bar/guard.svg"); }
-.bi-wait { background-image: url("Bar/wait.svg"); }
 .bi-skull { background-image: url("Bar/skull.svg"); }
 .bi-heal { background-image: url("Bar/heal.svg"); }
 .bi-trap { background-image: url("Bar/trap.svg"); }
@@ -255,7 +254,6 @@
 .bi-hp { background-image: url("Bar/hp.svg"); }
 .bi-def { background-image: url("Bar/def.svg"); }
 .bi-rng { background-image: url("Bar/rng.svg"); }
-.bi-up { background-image: url("Bar/up.svg"); }
 .bi-movink { background-image: url("Bar/movink.svg"); }
 .bi-atkink { background-image: url("Bar/atkink.svg"); }
 
