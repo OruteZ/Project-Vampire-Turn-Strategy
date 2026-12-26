@@ -214,7 +214,7 @@
 .unit-card > .icon { width: 46px; height: 46px; margin-top: 26px; flex-shrink: 1; }
 .unit-card.on > .icon { margin-top: 30px; }
 .mat-slot.unit-card > .icon { -unity-background-image-tint-color: var(--steel); }
-.unit-card > .unit-card-name { width: 100px; margin: 5px 0 0 0; flex-shrink: 0; font-size: 16px; -unity-text-align: middle-center; }
+.unit-card > .unit-card-name { margin: 5px -1px 0 -1px; flex-shrink: 0; font-size: 16px; -unity-text-align: middle-center; }
 .mat-slot.unit-card > .unit-card-name { color: var(--bone); }
 .unit-card.out > .icon { opacity: 0.55; }
 .mat-slot.unit-card.out > .unit-card-name { color: #a49daa; }

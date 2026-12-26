@@ -209,7 +209,8 @@ namespace VampireSpawn.Game.Screens
             UseFonts(root);
             // After the fonts, because these measure the words.
             if (seal != null) SealText(seal, BattleScreen.PrimaryLabel(b, false, out _));
-            foreach (var l in root.Query<Label>(className: "unit-card-name").ToList()) if (!l.text.Contains(' ')) FitWidth(l, 16f, 13f, 98f);
+            // Two words wrap in a box a little narrower than the card, because the layout rounds a text box outwards.
+            foreach (var l in root.Query<Label>(className: "unit-card-name").ToList()) if (l.text.Contains(' ')) l.style.maxWidth = 96f; else FitWidth(l, 16f, 13f, 98f);
             if (turnBtn?.Q<Label>(className: "turn-name") is Label end && !end.ClassListContains("result")) FitWidth(end, end.ClassListContains("busy") ? 20f : 28f, 15f, 124f);
             if (back) foreach (var e in hud.Children().Skip(moon).Concat(root.Children().Skip(root.IndexOf(hud) + 1))) Fx.Run(e, 0.12f, Fx.Fade);
             if (!st.Covered) main.End(hud, root);
