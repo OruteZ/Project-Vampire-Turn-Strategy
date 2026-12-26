@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Archer
   m_EditorClassIdentifier: VampireSpawn.Game::VampireSpawn.Game.UnitLook
   key: archer
-  icon: ICON_DarkFantasy_Inventory_Bows_01_Clean
+  icon: ICON_Bow_Arrow
   recipe: 
   model: {fileID: 161600633347405171, guid: 97c7d0232c6ce564199adc2aa05e169c, type: 3}
   rig: 0
@@ -36,5 +36,8 @@ MonoBehaviour:
       clip: {fileID: 0}
       volume: 1
     step:
+      clip: {fileID: 0}
+      volume: 1
+    impact:
       clip: {fileID: 0}
       volume: 1
