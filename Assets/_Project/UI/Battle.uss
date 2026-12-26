@@ -78,7 +78,7 @@
 .log-line { margin: 0 8px 5px 0; flex-shrink: 0; flex-direction: row; align-items: flex-start; }
 .log-line > .icon { width: 17px; height: 17px; margin: 3px 7px 0 0; flex-shrink: 0; }
 .log-line > .log-text { flex-shrink: 1; font-size: 16px; }
-.foes { position: absolute; right: 40px; top: 32px; width: 400px; align-items: flex-end; }
+.foes { position: absolute; right: 40px; top: 32px; max-width: 380px; align-items: flex-end; }
 .foes .foes-head { height: 26px; font-size: 18px; color: var(--muted); -unity-text-align: middle-right; }
 .foes-list { align-items: flex-end; }
 .foes-row { margin-top: 11px; flex-direction: row; align-items: center; }
@@ -130,12 +130,11 @@
 .slot-swords > .bar-icon.skull { left: 5px; top: 4px; width: 44px; height: 44px; }
 .skull-back { position: absolute; left: 11px; top: 9px; width: 32px; height: 36px; border-radius: 16px; background-color: #1b1a22; }
 .slot-veil { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; background-color: rgba(27, 26, 34, 0.86); }
-.slot-key, .slot-count { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; background-color: rgba(10, 11, 16, 0.985); }
+/* The tag is the text itself: a text inside a tag is rounded up to the panel's px, 1.8 of ours, and ran out of it. */
+.spec .slot-key, .spec .slot-count { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; font-size: 16px; color: var(--bone); white-space: nowrap; -unity-text-align: middle-center; background-color: rgba(10, 11, 16, 0.985); }
 .slot-key { left: 0; top: 0; border-bottom-right-radius: 6px; }
 .slot-count { right: 0; bottom: 0; border-top-left-radius: 6px; }
-/* The text fills the tag: a box of its own would be rounded to the panel's px, 1.8 of ours, and sit low. */
-.slot-key > Label, .slot-count > Label { flex-grow: 1; font-size: 16px; color: var(--bone); white-space: nowrap; -unity-text-align: middle-center; }
-.slot-count.empty > Label { color: #e0475f; }
+.spec .slot-count.empty { color: #e0475f; }
 
 .picked-unit { position: absolute; left: 0; right: 0; bottom: 138px; align-items: center; }
 /* battle-hud.md 3-7 5: on a tag so the grid lines do not strike through it (#150 C3). */

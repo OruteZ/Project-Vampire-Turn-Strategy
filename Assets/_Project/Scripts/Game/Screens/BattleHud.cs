@@ -836,7 +836,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var row = E(view, "log-line");
                 if (LogIcon.TryGetValue(l.Style, out var ic)) Pic(row, ic.icon, ic.color);
-                L(row, Loc.Text(l.Text), "log-text", l.Style == "t" ? Ui.Dim : Ui.Bone);
+                L(row, Loc.Text(l.Text), "log-text", l.Style == "t" ? Ui.Muted : Ui.Bone);
             }
         }
 
@@ -946,7 +946,7 @@ namespace VampireSpawn.Game.Screens
             var col = E(hud, "foes on-world");
             L(col, Loc.T("battle.foes"), "foes-head");
             var list = E(col, "foes-list", true);
-            ToolkitKit.Tip(list, Loc.Text(b.Stage.Brief), tip, beside: true);
+            ToolkitKit.Tip(list, Loc.Text(b.Stage.Brief), tip, below: true, at: col);
             foreach (var (kind, count) in b.Stage.Foes)
             {
                 var boss = kind == EnemyType.Vampire;
@@ -1081,8 +1081,8 @@ namespace VampireSpawn.Game.Screens
                     SlotPicture(pic, x);
                     // The slot's own colour over the picture: fading the picture let the swords through the skull.
                     if (!x.Ready) E(pic, "slot-veil");
-                    L(E(cell, "slot-key"), x.Key.ToString(), "semi");
-                    if (x.Count != null) L(E(cell, x.Count.StartsWith("0") ? "slot-count empty" : "slot-count"), x.Count, "semi");
+                    L(cell, x.Key.ToString(), "slot-key semi");
+                    if (x.Count != null) L(cell, x.Count, x.Count.StartsWith("0") ? "slot-count empty semi" : "slot-count semi");
                     Tip(slot, x.Label, 200);
                     Click(slot, x.Act, x.Ready);
                 }

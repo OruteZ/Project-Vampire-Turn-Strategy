@@ -44,7 +44,7 @@ declare -A SCREENS=(
   [2e2-detail-kind]="UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.CampFlow>().ShowDetail(VampireSpawn.Core.GameData.Types[0].Key); return 1;"
   [2f-camp-l3-buy]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f), VampireSpawn.Core.CampInput.Buy(VampireSpawn.Core.GameData.Upgrades[0].Id, 0f) })); return 1;"
   [2z-cards]="$BF $CARDS var s0 = VampireSpawn.Core.Campaign.Stages[0]; if (bf == null || bf.input.Session.Battle.Stage.Id != s0.Id || bf.input.Session.Battle.Phase != VampireSpawn.Core.Phase.Deploy) { VampireSpawn.Game.Screens.App.GoBattle(s0, false); return 1; } bf.ShowCards(LONGEST); return 1;"
-  [3-deploy]="$BF if (bf == null) { VampireSpawn.Game.Screens.App.GoBattle(VampireSpawn.Core.Campaign.Stages[0], false); return 1; } bf.ShowCards(new string[0]); return 1;"
+  [3-deploy]="$BF var s0 = VampireSpawn.Core.Campaign.Stages[0]; if (bf == null || bf.input.Session.Battle.Stage.Id != s0.Id) { VampireSpawn.Game.Screens.App.GoBattle(s0, false); return 1; } bf.ShowCards(new string[0]); return 1;"
   [4-turn]="$BF bf.input.Run(s=>s.UseSample()); bf.input.Run(s=>s.Start()); var u=System.Linq.Enumerable.First(bf.input.Session.Battle.Allies); bf.input.Run(s=>s.Click(u.Pos)); return 1;"
   [4b-detail-ally]="$BF bf.ShowDetail(bf.input.Session.SelectedUnit.Id); return 1;"
   [5-rules]="$BF ((VampireSpawn.Game.Screens.UnitDetail)T.GetField(\"detail\",F).GetValue(bf)).Close(); T.GetField(\"rulesOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
