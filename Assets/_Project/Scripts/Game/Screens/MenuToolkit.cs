@@ -79,12 +79,19 @@ namespace VampireSpawn.Game.Screens
             }
         }
 
+        // From the half light the row under the pointer already has: from none, a press would blink it.
+        static readonly Pose Brighten = (e, k) =>
+        {
+            e.style.scale = new Scale(new Vector2(Mathf.Lerp(0.7f, 1f, k), 1f));
+            e.style.opacity = Mathf.Lerp(0.5f, 1f, k);
+        };
+
         // ui-style.md 12-4: over the row just picked the band spreads, and its name gives way and comes back.
         static void Unfold(VisualElement row, int pick, Motion motion, float from = 0f)
         {
             var band = row.Q(className: "moon-band");
             motion.In(band, "band", Fx.Spread, 0.16f, from);
-            motion.Change(band, "band pick", pick, Fx.Spread, 0.16f);
+            motion.Change(band, "band pick", pick, Brighten, 0.16f);
             motion.Change(row.Q(className: "row-name"), "pick", pick, Fx.Nudge(8f));
         }
 

@@ -78,7 +78,8 @@ SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
 # The scratch folder is set before any step runs, so 7-over writes its battle's end (main-menu.md 5-1) there and not beside the player's saves.
-ev "$FOLDER UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale = UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.GetLocale(\"${LOCALE:-ko}\"); VampireSpawn.Game.Screens.HowtoWindow.HasClip = _ => false; return 1;" >/dev/null
+# Movements (ui-style.md 12) are over in a frame, however long a scene took to load.
+ev "$FOLDER UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale = UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.GetLocale(\"${LOCALE:-ko}\"); VampireSpawn.Game.Screens.HowtoWindow.HasClip = _ => false; VampireSpawn.Game.Screens.Motion.Speed = 100f; return 1;" >/dev/null
 sleep 1
 for size in $SIZES; do
   w=${size%x*}; h=${size#*x}
@@ -103,7 +104,7 @@ for size in $SIZES; do
     bash "$V" shot "$key-$size" "$w" "$h" >/dev/null
   done
 done
-ev "VampireSpawn.Game.SaveSlots.Folder = null; return 1;" >/dev/null
+ev "VampireSpawn.Game.SaveSlots.Folder = null; VampireSpawn.Game.Screens.Motion.Speed = 1f; return 1;" >/dev/null
 bash "$V" stop >/dev/null
 grep -c $'\t' "$REPORT" | xargs echo "total issue lines:"
 grep '^## \|issues=' "$REPORT" | paste - - | awk '{print $2, $3, $5}'

@@ -1516,11 +1516,11 @@ namespace VampireSpawn.Game.Screens
             if (st.EnemyPlaying) tint = Ui.Bone;
             var row = E(parent, "head-mov");
             Icon(row, "ICON_DarkFantasy_Stat_Speed_01_Stroke", tint);
-            L(row, u.Mov.ToString(), "outline");
+            L(row, u.Mov.ToString());
             if (u.Rng >= 2)
             {
                 Icon(row, Kit.Icon.Rng, tint);
-                L(row, u.Rng.ToString(), "outline");
+                L(row, u.Rng.ToString());
             }
             return row;
         }
@@ -1582,16 +1582,23 @@ namespace VampireSpawn.Game.Screens
                 var at = E(rt, "damage");
                 hover.In(at, "damage " + u.Id, Fx.Pop, 0.16f, 0f, damage);
                 if (damage >= u.Hp) Icon(at, "ICON_DarkFantasy_Status_Dead_01_Stroke", Color.white);
-                else L(at, "−" + damage, "outline", u.Side == Side.Ally ? Ui.Blood : Ui.Bone);
+                else Rim(E(at), "−" + damage);
+                at.style.color = u.Side == Side.Ally ? Ui.Blood : Ui.Bone;
             }
             if (heal > 0)
             {
                 var at = E(rt, "damage");
                 hover.In(at, "damage " + u.Id, Fx.Pop, 0.16f, 0f, -heal);
-                L(at, "+" + heal, "outline", Ui.Steel);
+                at.style.color = Ui.Steel;
+                Rim(E(at), "+" + heal);
             }
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
-            if (showHp) hover.Change(L(rt, full + "/" + u.MaxHp, "head-hp outline"), "head hp" + u.Id, full, Fx.Kick);
+            if (showHp)
+            {
+                var hp = E(rt, "head-hp");
+                Rim(hp, full + "/" + u.MaxHp);
+                hover.Change(hp, "head hp" + u.Id, full, Fx.Kick);
+            }
             // One row per enemy keeps Alt clear of the next unit's bar at the far zoom.
             if (enemy && (!st.EnemyPlaying || st.Alt))
             {

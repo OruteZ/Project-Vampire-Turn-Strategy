@@ -13,12 +13,12 @@
 .board-area { position: absolute; left: 360px; top: 150px; right: 360px; bottom: 190px; }
 /* battle-hud.md 4-1: 12 below the moon's two state lines; TurnBand draws the stroke and moves the words. */
 .turn-band { position: absolute; left: 0; right: 0; top: 389px; height: 180px; display: none; }
-.turn-band-text { position: absolute; left: 0; top: 0; right: 0; bottom: 0; font-size: 72px; color: #ebe3d2; -unity-text-align: middle-center; white-space: nowrap;
-    -unity-text-outline-width: 3px; -unity-text-outline-color: #12131a; }
+.turn-band-text { position: absolute; left: 0; top: 0; right: 0; bottom: 0; font-size: 72px; color: #ebe3d2; -unity-text-align: middle-center; }
+.turn-band-text > .rim { -unity-text-outline-width: 3px; }
 
 /* ui-style.md 8-8: popped numbers and words; BattleView sets size and colour, Popup the place and motion. */
-.floater { position: absolute; translate: -50% -100%; transform-origin: 50% 100%; -unity-text-align: lower-center; white-space: nowrap;
-    -unity-text-outline-width: 4px; -unity-text-outline-color: #12131a; text-shadow: 0 4px 0 rgba(18, 19, 26, 0.6); }
+.floater { position: absolute; translate: -50% -100%; transform-origin: 50% 100%; -unity-text-align: lower-center; }
+.floater > .rim { -unity-text-outline-width: 4px; text-shadow: 0 4px 0 rgba(18, 19, 26, 0.6); }
 
 .vignette { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 
@@ -276,7 +276,8 @@
 .wave { position: absolute; height: 64px; padding: 0 16px; translate: -50% -50%; flex-direction: row; align-items: center; border-radius: 32px; border-width: 3px; border-color: #c8304a; background-color: rgba(15, 16, 22, 0.92); transition-property: scale; transition-duration: 0.1s; }
 .wave > .icon { width: 34px; height: 34px; flex-shrink: 0; }
 .wave > .wave-star { width: 40px; height: 40px; }
-.wave-num { font-size: 48px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0; white-space: nowrap; }
+/* The line is taller than the badge and digits stand 3 under its middle. */
+.wave-num { height: 58px; font-size: 48px; -unity-font-style: bold; color: var(--bone); padding: 0 0 6px; margin: 0; white-space: nowrap; -unity-text-align: middle-center; }
 .wave-num.frac { font-size: 40px; }
 /* BattleHud.WaveBadge spaces the parts 8 apart. */
 .wave-next { font-size: 30px; -unity-font-style: bold; color: var(--muted); padding: 0; margin: 0; white-space: nowrap; }
@@ -296,8 +297,7 @@
 .divider { position: absolute; top: 0; width: 1px; height: 12px; margin-left: -0.5px; background-color: rgba(18, 19, 26, 0.55); }
 .shields { position: absolute; left: -20px; top: -11px; width: 112px; height: 16px; flex-direction: row; justify-content: center; }
 .shield { width: 16px; height: 16px; margin: 0 -1.5px; }
-.damage { position: absolute; left: 86px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; }
-.damage > Label { font-size: 26px; -unity-font-style: bold; }
+.damage { position: absolute; left: 86px; top: -8px; width: 60px; height: 28px; flex-direction: row; align-items: center; font-size: 26px; -unity-font-style: bold; }
 .damage > .icon { width: 24px; height: 24px; }
 .head-hp { position: absolute; left: -24px; right: -24px; white-space: nowrap; top: 50%; height: 24px; margin-top: -12px; padding: 0; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
 .head-mov, .head-stance { position: absolute; left: 50%; translate: -50% 0; padding: 0 5px; margin: 0; background-color: rgba(18, 19, 26, 0.92); border-radius: 6px; }

@@ -214,4 +214,6 @@ Label {
 .shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .fade-cover { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: black; }
-.outline { -unity-text-outline-width: 1px; -unity-text-outline-color: var(--ink); }
+/* ToolkitKit.Rim: words with a dark line around them (half of its width shows), and the same words whole on top. */
+.rim { flex-grow: 1; white-space: nowrap; -unity-text-outline-width: 2px; -unity-text-outline-color: var(--ink); }
+.whole { position: absolute; left: 0; top: 0; right: 0; bottom: 0; white-space: nowrap; }

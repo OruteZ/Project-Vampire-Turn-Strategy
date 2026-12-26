@@ -138,7 +138,8 @@ namespace VampireSpawn.Game.Screens
             ShowBattle(demo ? new Battle(s, App.DemoUpgrades, formation) : Campaign.NewBattle(s, formation));
             // rule-cards.md 2: the demo saves nothing and a retry has just seen them.
             ShowCards(demo || startNow ? new string[0] : Campaign.UnseenRules(System.Array.FindIndex(Campaign.Stages, x => x.Id == s.Id)));
-            if (startNow) { playLog.Started(); input.Run(x => x.Start()); }
+            // The deploy screen drawn on the way was never on show, so none of it leaves.
+            if (startNow) { hud.Forget(); playLog.Started(); input.Run(x => x.Start()); }
         }
 
         void ShowBattle(Battle battle)
@@ -162,7 +163,6 @@ namespace VampireSpawn.Game.Screens
             over = null;
             banner.Hide();
             hudRoot.Clear();
-            hud.Forget();
             overRoot.Clear();
             ShowOver(false);
             FitCameraRect();
@@ -358,6 +358,8 @@ namespace VampireSpawn.Game.Screens
             cards = ids.ToList();
             cardAt = 0;
             if (!demo && tutorial == null) tutorial = new Tutorial(Campaign, id => HowtoWindow.HasClip(id));
+            // Here and not in ShowBattle: Begin has drawn the HUD once already, and behind the cards it is not there yet.
+            hud.Forget();
             RenderBattle();
         }
 
@@ -786,7 +788,7 @@ namespace VampireSpawn.Game.Screens
         // The prototype's 1300 ms phase banner.
         const float Life = 1.3f, W = 1600f, H = 180f, Wipe = 0.18f, Slide = 40f, Drift = 12f, Swap = 0.1f;
 
-        struct Shot { public Label Text; public Color Fill; public float Dir, T0; }
+        struct Shot { public VisualElement Text; public Color Fill; public float Dir, T0; }
 
         readonly VisualElement band;
         Shot cur, old;
@@ -795,8 +797,8 @@ namespace VampireSpawn.Game.Screens
         public TurnBand(VisualElement band)
         {
             this.band = band;
-            cur = new Shot { Text = band.Q<Label>("banner-text"), T0 = -99f };
-            old = new Shot { Text = band.Q<Label>("banner-old"), T0 = -99f };
+            cur = new Shot { Text = band.Q("banner-text"), T0 = -99f };
+            old = new Shot { Text = band.Q("banner-old"), T0 = -99f };
             band.generateVisualContent += Draw;
         }
 
@@ -810,7 +812,7 @@ namespace VampireSpawn.Game.Screens
             cur.Fill = Ui.Alpha(ally ? Ui.SteelDim : kind == BannerKind.FullMoon ? Ui.MoonBlood : Ui.BloodDim, 0.92f);
             cur.Dir = ally ? 1f : -1f;
             cur.T0 = now;
-            cur.Text.text = text;
+            ToolkitKit.Rim(cur.Text, text);
             cur.Text.style.unityFontDefinition = old.Text.style.unityFontDefinition = ToolkitKit.Heavy;
             band.style.display = DisplayStyle.Flex;
             Tick();

@@ -6,8 +6,8 @@
         <ui:VisualElement name="sweep" class="sweep" picking-mode="Ignore" />
         <ui:VisualElement name="hud" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="banner" class="turn-band" picking-mode="Ignore">
-            <ui:Label name="banner-old" class="turn-band-text bleed" picking-mode="Ignore" />
-            <ui:Label name="banner-text" class="turn-band-text bleed" picking-mode="Ignore" />
+            <ui:VisualElement name="banner-old" class="turn-band-text bleed" picking-mode="Ignore" />
+            <ui:VisualElement name="banner-text" class="turn-band-text bleed" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="floaters" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="over" class="layer over" picking-mode="Ignore" />

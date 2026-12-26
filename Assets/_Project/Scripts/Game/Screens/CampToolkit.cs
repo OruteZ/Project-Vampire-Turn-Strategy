@@ -231,7 +231,7 @@ namespace VampireSpawn.Game.Screens
             var roster = root.Q("info-roster");
             roster.Clear();
             HoverKind = null;
-            if (unlocks.Length > 0) ToolkitKit.L(roster, Loc.T("camp.roster"), "unlocks-name semi");
+            if (unlocks.Length > 0) In(ToolkitKit.L(roster, Loc.T("camp.roster"), "unlocks-name semi"), "unlocks", Fx.Slide(14f), 0.24f + 0.02f * foes.Length);
             foreach (var k in unlocks)
             {
                 var t = GameData.Type(k);

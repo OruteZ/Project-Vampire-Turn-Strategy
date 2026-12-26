@@ -138,6 +138,15 @@ namespace VampireSpawn.Game.Screens
             Use("hand", FontDefinition.FromSDFFont(OsFont("font.hand")));
         }
 
+        // Half of the engine's outline falls inside the letters and leaves nothing of a minus or a thin stroke, so the same words lie on top without one.
+        // Side by side in a box, because a label loses its own size once it has a child.
+        public static void Rim(VisualElement box, string text)
+        {
+            box.Clear();
+            L(box, text, "rim");
+            L(box, text, "whole");
+        }
+
         public static FontDefinition Heavy => FontDefinition.FromSDFFont(OsFont("font.display"));
 
         // localization.md 19: brush sizes in the specs are the Korean ones.
