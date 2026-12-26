@@ -1758,10 +1758,6 @@ MonoBehaviour:
     m_Localized: Normal
     m_Metadata:
       m_Items: []
-  - m_Id: 1805115534929931
-    m_Localized: Close
-    m_Metadata:
-      m_Items: []
   - m_Id: 1848099521490944
     m_Localized: Minions {0}
     m_Metadata:
@@ -2134,20 +2130,8 @@ MonoBehaviour:
     m_Localized: Details (T)
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701888
-    m_Localized: "T \xB7 Esc to close"
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701889
     m_Localized: "\u2190 \u2192 Other units"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701890
-    m_Localized: Stats
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701891
-    m_Localized: Right Now
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701892
@@ -2162,10 +2146,6 @@ MonoBehaviour:
     m_Localized: Upgrades
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701895
-    m_Localized: Traits
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701896
     m_Localized: Base {0}
     m_Metadata:
@@ -2178,10 +2158,6 @@ MonoBehaviour:
   - m_Id: 5253301473701898
     m_Localized: Killed by a vampire or spawn, it rises with these stats. Skills
       are lost.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701899
-    m_Localized: No skills
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701900
@@ -2456,7 +2432,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7534181315571712
-    m_Localized: Size of battle panels, buttons and text. Applies from the next battle
+    m_Localized: Size of battle panels, buttons and text
     m_Metadata:
       m_Items: []
   - m_Id: 7534181315571713
@@ -3402,11 +3378,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380037
-    m_Localized: Deployment
+    m_Localized: Deploy
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380038
-    m_Localized: Reinforcing
+    m_Localized: Reinforce
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380039
@@ -3414,7 +3390,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380040
-    m_Localized: dd MMM yyyy HH:mm
+    m_Localized: dd MMM HH:mm
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380041
@@ -3493,7 +3469,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689794
-    m_Localized: Redeploy
+    m_Localized: Deploy again
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689795
@@ -3501,7 +3477,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689796
-    m_Localized: Abandon
+    m_Localized: Give up
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689797
@@ -3517,7 +3493,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689800
-    m_Localized: Overwrite
+    m_Localized: Replace
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689801
@@ -4324,6 +4300,50 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18170677630398464
     m_Localized: Drag a placed unit to move or swap it. Right-click to recall it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705369522176
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659520
+    m_Localized: "Turn {0} \xB7 Allies {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659521
+    m_Localized: Moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659522
+    m_Localized: Turning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659523
+    m_Localized: Battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659524
+    m_Localized: Today {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659525
+    m_Localized: Yesterday {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659526
+    m_Localized: dd MMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659527
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659528
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659529
+    m_Localized: Battle
     m_Metadata:
       m_Items: []
   references:

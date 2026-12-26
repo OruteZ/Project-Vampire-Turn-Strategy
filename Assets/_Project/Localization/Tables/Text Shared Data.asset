@@ -1411,10 +1411,6 @@ MonoBehaviour:
     m_Key: settings.normal
     m_Metadata:
       m_Items: []
-  - m_Id: 1805115534929931
-    m_Key: settings.close
-    m_Metadata:
-      m_Items: []
   - m_Id: 1848099521490944
     m_Key: battle.enemyListNoBoss
     m_Metadata:
@@ -1751,20 +1747,8 @@ MonoBehaviour:
     m_Key: detail.open
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701888
-    m_Key: detail.closeHint
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701889
     m_Key: detail.browse
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701890
-    m_Key: detail.sec.stats
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701891
-    m_Key: detail.sec.state
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701892
@@ -1779,10 +1763,6 @@ MonoBehaviour:
     m_Key: detail.sec.upgrades
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701895
-    m_Key: detail.sec.traits
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701896
     m_Key: detail.base
     m_Metadata:
@@ -1793,10 +1773,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301473701898
     m_Key: detail.ifSpawn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701899
-    m_Key: detail.noSkill
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701900
@@ -3761,6 +3737,50 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18170677630398464
     m_Key: hint.deployed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705369522176
+    m_Key: battle.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659520
+    m_Key: battle.resumeSub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659521
+    m_Key: rules.group.moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659522
+    m_Key: rules.group.turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659523
+    m_Key: rules.group.battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659524
+    m_Key: save.today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659525
+    m_Key: save.yesterday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659526
+    m_Key: save.dateFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659527
+    m_Key: settings.group.view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659528
+    m_Key: settings.group.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18195705415659529
+    m_Key: settings.group.battle
     m_Metadata:
       m_Items: []
   m_Metadata:
