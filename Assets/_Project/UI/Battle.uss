@@ -115,12 +115,12 @@
 .plank { position: absolute; left: 50%; bottom: 26px; width: 624px; height: 124px; margin-left: -312px; }
 .crack { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .plank-slots { position: absolute; left: 0; right: 0; top: 25px; height: 80px; flex-direction: row; justify-content: center; }
-.slot { width: 80px; height: 80px; margin: 0 11px; flex-shrink: 0; justify-content: center; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
+.slot-cell { width: 80px; height: 80px; margin: 0 11px; flex-shrink: 0; }
+.slot { width: 80px; height: 80px; justify-content: center; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
 .slot:hover, .slot:hover .skull-back { background-color: #262936; }
 .slot:active { scale: 0.97 0.97; }
 .slot.on, .slot.on:hover, .slot.on .skull-back { background-color: #3b2a2c; }
 .slot.disabled, .slot.disabled:hover, .slot.disabled .skull-back { background-color: #1b1a22; scale: 1 1; }
-.slot.disabled > .slot-pic { opacity: 0.35; }
 .slot-pic { width: 54px; height: 54px; justify-content: center; align-items: center; }
 .slot-icon { width: 46px; height: 46px; }
 .slot-bar { width: 26px; height: 7px; background-color: var(--bone); }
@@ -129,15 +129,17 @@
 .slot-swords > .bar-icon.flip { left: 5px; scale: -1 1; }
 .slot-swords > .bar-icon.skull { left: 5px; top: 4px; width: 44px; height: 44px; }
 .skull-back { position: absolute; left: 11px; top: 9px; width: 32px; height: 36px; border-radius: 16px; background-color: #1b1a22; }
-.slot > .slot-key, .slot > .slot-count { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; font-size: 16px; color: var(--bone); background-color: rgba(10, 11, 16, 0.985); white-space: nowrap; -unity-text-align: middle-center; }
-.slot > .slot-key { left: -2px; top: -2px; border-bottom-right-radius: 6px; }
-.slot > .slot-count { right: -2px; bottom: -2px; border-top-left-radius: 6px; }
-.slot > .slot-count.empty { color: #e0475f; }
+.slot-veil { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; background-color: rgba(27, 26, 34, 0.86); }
+.slot-key, .slot-count { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; justify-content: center; align-items: center; background-color: rgba(10, 11, 16, 0.985); }
+.slot-key { left: 0; top: 0; border-bottom-right-radius: 6px; }
+.slot-count { right: 0; bottom: 0; border-top-left-radius: 6px; }
+.slot-key > Label, .slot-count > Label { font-size: 16px; color: var(--bone); white-space: nowrap; }
+.slot-count.empty > Label { color: #e0475f; }
 
-.picked { position: absolute; left: 0; right: 0; bottom: 138px; align-items: center; }
+.picked-unit { position: absolute; left: 0; right: 0; bottom: 138px; align-items: center; }
 /* battle-hud.md 3-7 5: on a tag so the grid lines do not strike through it (#150 C3). */
 .spec .hint { min-height: 38px; max-width: 900px; margin-bottom: 12px; padding: 5px 18px 6px 18px; font-size: 18px; color: var(--bone); background-color: rgba(14, 14, 20, 0.971); border-radius: 3px; -unity-text-align: middle-center; }
-.picked > .picked-warn { height: 30px; margin-bottom: 3px; padding: 0 14px; font-size: 18px; background-color: rgba(14, 14, 20, 0.971); border-radius: 3px; white-space: nowrap; -unity-text-align: middle-center; }
+.picked-unit > .picked-warn { height: 30px; margin-bottom: 3px; padding: 0 14px; font-size: 18px; background-color: rgba(14, 14, 20, 0.971); border-radius: 3px; white-space: nowrap; -unity-text-align: middle-center; }
 .picked-paper { min-width: 680px; height: 68px; padding: 0 30px 0 12px; flex-direction: row; align-items: center; rotate: -0.4deg; }
 .picked-paper.group { justify-content: center; }
 .paper-who { flex-direction: row; align-items: center; flex-shrink: 0; }
@@ -197,12 +199,14 @@
 /* ---------- deploy (battle-hud.md 2) ---------- */
 .roster { position: absolute; left: 40px; bottom: 20px; height: 158px; padding: 0 12px 0 20px; }
 .roster-cards { height: 142px; flex-direction: row; align-items: flex-end; }
-.unit-card { width: 104px; height: 128px; margin-right: 8px; padding: 26px 0 8px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
+.unit-card { width: 104px; height: 128px; margin-right: 8px; padding: 0 0 8px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transition-property: background-color, scale; transition-duration: 0.08s; }
 .unit-card:hover { background-color: #262936; }
 .unit-card:active { scale: 0.97 0.97; }
-.unit-card.on { height: 156px; padding: 30px 2px 10px 2px; rotate: -0.5deg; }
+.unit-card.on { height: 156px; padding: 0 2px 10px 2px; rotate: -0.5deg; }
 .unit-card.on:hover { background-color: rgba(0, 0, 0, 0); }
-.unit-card > .icon { width: 46px; height: 46px; flex-shrink: 1; }
+/* The room for the cost row, on the picture: a card's own padding is for nothing to stand in (docs/dev/ui-audit.md). */
+.unit-card > .icon { width: 46px; height: 46px; margin-top: 26px; flex-shrink: 1; }
+.unit-card.on > .icon { margin-top: 30px; }
 .mat-slot.unit-card > .icon { -unity-background-image-tint-color: var(--steel); }
 .unit-card > .unit-card-name { margin: 5px -1px 0 -1px; flex-shrink: 0; font-size: 16px; -unity-text-align: middle-center; }
 .mat-slot.unit-card > .unit-card-name { color: var(--bone); }

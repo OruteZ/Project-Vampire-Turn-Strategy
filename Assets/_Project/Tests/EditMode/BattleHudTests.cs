@@ -79,18 +79,16 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void ReopeningBattleRebuildsTheUnloadedMoonShadow()
+        public void ReopeningBattleRepaintsTheUnloadedMoon()
         {
             var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
             Assert.IsTrue(b.Start().Ok);
             var first = Render(b, new HudState());
-            var mask = first.Q(className: "moon-body")[1].style.backgroundImage.value.texture;
-            Assert.IsFalse(EditorUtility.IsPersistent(mask));
-            UnityEngine.Object.DestroyImmediate(mask);
+            var face = first.Q(className: "moon-body")[0].style.backgroundImage.value.texture;
+            Assert.IsFalse(EditorUtility.IsPersistent(face));
+            UnityEngine.Object.DestroyImmediate(face);
             var second = Render(b, new HudState { Moon = Rules.MoonMax });
-            var disk = second.Q(className: "moon-body");
-            Assert.IsTrue(disk[0].style.backgroundImage.value.texture != null);
-            Assert.IsTrue(disk[1].style.backgroundImage.value.texture != null);
+            Assert.IsTrue(second.Q(className: "moon-body")[0].style.backgroundImage.value.texture != null);
         }
 
         [TestCase("s5", false)]

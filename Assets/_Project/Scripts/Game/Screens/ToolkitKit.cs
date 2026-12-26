@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace VampireSpawn.Game.Screens
 {
-    public enum BtnKind { Primary, Normal, Danger, DangerOn, Ghost }
+    public enum BtnKind { Primary, Normal, Danger, Ghost }
 
     // Shared UI Toolkit pieces (docs/areas/ui.md). Shared classes live in Assets/_Project/UI/Theme.uss; colours are the Ui tokens.
     public static class ToolkitKit
@@ -153,7 +153,8 @@ namespace VampireSpawn.Game.Screens
                 return l.MeasureTextSize(l.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
             }
             var need = Need(max);
-            if (need <= width) return max;
+            // Not a number while the label has no font of its own (UseFonts) and no style pass yet; a font size of NaN draws nothing.
+            if (!(need > width)) return max;
             var s = Mathf.Max(min, Mathf.Floor(max * width / need));
             while (Need(s) > width && s > min) s--;
             return s;
@@ -342,7 +343,7 @@ namespace VampireSpawn.Game.Screens
         public static void Style(VisualElement b, ArtCatalog art, BtnKind kind)
         {
             foreach (var k in new[] { "ghost", "normal", "primary", "danger" }) b.RemoveFromClassList(k);
-            b.AddToClassList(kind == BtnKind.Ghost ? "ghost" : kind == BtnKind.Primary ? "primary" : kind is BtnKind.Danger or BtnKind.DangerOn ? "danger" : "normal");
+            b.AddToClassList(kind == BtnKind.Ghost ? "ghost" : kind == BtnKind.Primary ? "primary" : kind == BtnKind.Danger ? "danger" : "normal");
             var frame = b.Q(className: "btn-frame");
             if (kind == BtnKind.Ghost)
             {
@@ -351,7 +352,7 @@ namespace VampireSpawn.Game.Screens
                 return;
             }
             Picture(b, art.Ui(FrameBack), kind == BtnKind.Primary ? Ui.SteelDim : Ui.Alpha(Ui.Panel, 0.92f));
-            if (frame != null) Picture(frame, art.Ui(FrameBox), kind == BtnKind.DangerOn ? Ui.Blood : Edge(kind == BtnKind.Danger ? Ui.Blood : Ui.Steel));
+            if (frame != null) Picture(frame, art.Ui(FrameBox), Edge(kind == BtnKind.Danger ? Ui.Blood : Ui.Steel));
         }
 
         // ui-style.md 14-3-1: [icon][number], the label lives in the tooltip.
@@ -364,19 +365,19 @@ namespace VampireSpawn.Game.Screens
             return v;
         }
 
-        // frame.tip: shown above the owner after the pointer rests; kept on screen. beside: past its right end, for rows stacked with no gap.
-        public static void Tip(VisualElement owner, string text, Label tip, long delayMs = 600, bool below = false, bool beside = false)
+        // frame.tip: shown above the owner after the pointer rests; kept on screen. beside: past its right end, or left of it at the screen's right side, for rows stacked with no gap. at: placed as if that were the owner.
+        public static void Tip(VisualElement owner, string text, Label tip, long delayMs = 600, bool below = false, bool beside = false, VisualElement at = null)
         {
-            if (!string.IsNullOrEmpty(text)) Tip(owner, () => text, tip, delayMs, below, beside);
+            if (!string.IsNullOrEmpty(text)) Tip(owner, () => text, tip, delayMs, below, beside, at);
         }
 
         // text is read when the tip opens, so a screen that refills in place can change it without binding again.
-        public static void Tip(VisualElement owner, Func<string> text, Label tip, long delayMs = 600, bool below = false, bool beside = false)
+        public static void Tip(VisualElement owner, Func<string> text, Label tip, long delayMs = 600, bool below = false, bool beside = false, VisualElement at = null)
         {
             if (tip == null) return;
             if (owner.pickingMode == PickingMode.Ignore) owner.pickingMode = PickingMode.Position;
             IVisualElementScheduledItem pending = null;
-            owner.RegisterCallback<PointerEnterEvent>(_ => pending = owner.schedule.Execute(() => ShowTip(owner, text(), tip, below, beside)).StartingIn(delayMs));
+            owner.RegisterCallback<PointerEnterEvent>(_ => pending = owner.schedule.Execute(() => ShowTip(at ?? owner, text(), tip, below, beside)).StartingIn(delayMs));
             owner.RegisterCallback<PointerLeaveEvent>(_ => { pending?.Pause(); tip.style.display = DisplayStyle.None; });
             owner.RegisterCallback<DetachFromPanelEvent>(_ => { pending?.Pause(); tip.style.display = DisplayStyle.None; });
         }
@@ -399,7 +400,8 @@ namespace VampireSpawn.Game.Screens
             tip.style.top = above ? free : at.y + b.height + 8f;
             tip.style.bottom = above ? room.height - at.y + 6f : free;
             if (!beside) return;
-            tip.style.left = at.x + b.width;
+            if (left) tip.style.left = at.x + b.width;
+            else tip.style.right = room.width - at.x + 12f;
             tip.style.top = at.y + 12f;
             tip.style.bottom = free;
         }

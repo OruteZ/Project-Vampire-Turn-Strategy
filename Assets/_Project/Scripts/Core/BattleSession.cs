@@ -309,7 +309,7 @@ namespace VampireSpawn.Core
         {
             switch (Battle.Phase)
             {
-                case Phase.Deploy: return new Message("hint.deploy", GameData.Type(DeployType).Name);
+                case Phase.Deploy: return new Message(Battle.Used(t => t.Pop) < Battle.PopCap ? "hint.deploy" : "hint.deployed");
                 case Phase.Enemy: return new Message("hint.enemyActing");
                 case Phase.Over: return new Message("hint.over");
             }

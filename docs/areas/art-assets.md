@@ -22,7 +22,8 @@
 | 메뉴 UI | Assets/Synty/InterfaceDarkFantasyMenus | INTERFACE_Dark_Fantasy_Menus | uGUI 프리팹 228 |
 | 메인 메뉴 바탕 | Assets/Synty/PolygonDarkFantasy/Scenes/Demo_Cathedral_01.unity | POLYGON_Dark_Fantasy | 백작성·큰 달 데모 씬. Build Settings 에 있고 `MenuFlow` 가 겹쳐 불러 그 씬 카메라로 그린다 (#116). |
 | UI 공용 스프라이트·셰이더 | Assets/Synty/InterfaceCore | INTERFACE 둘 다 | |
-| 행동 바 그림(판·칸·원·아이콘) | Assets/_Project/UI/Bar | 자작 SVG (#153 기획안 HTML 의 그림을 옮김, #166) | `slot`(`-hover`·`-on`)·`ring`(`-hot`), 24 격자 흰 아이콘 13 (`mov` `atk` `wait` `skull` `hp` `def` `rng` `up` 은 HTML 그대로, `heal` `trap` `lamp` `mound` `bury` 는 새로 그림) |
+| 행동 그림 | Assets/_Project/UI/Bar | 자작 SVG (#153 기획안 HTML 의 그림을 옮김, #166) | 24 격자 흰 아이콘: `mov` `atk` `skull` `hp` `def` `rng` 은 HTML 그대로, `heal` `trap` `lamp` `mound` `bury` 는 새로 그림. `movink`·`atkink` 는 머리 위 표시용으로 어두운 테두리를 두른 것(30 격자, #213). 태세는 `guard`·`charge`. 가져오기 설정의 Viewport Options 는 Preserve Viewport: 격자의 빈 둘레까지 그려 크기가 서로 맞는다 (battle-hud.md 3-4 6) |
+| 종이·나무판·봉인 그림 | Assets/_Project/UI/Paper | 자작 PNG (#213, 서명만 아래 줄) | 9-slice 로 까는 `night`(밤 종이) `black`(검은 종이) `card`(고른 카드) `plank`(나무판)는 화면의 2배로 그렸다(`Theme.uss` `.mat-*`). `seal`(봉인) `ribbon`(리본) `pole`(두루마리 축)은 그림 그대로. 새 9-slice 그림은 `night` 의 가져오기 설정을 베낀다 |
 | 결과 창의 종이와 서명(승리 종이는 출정 명령서도 쓴다) | Assets/_Project/Resources/Ending, 서명은 UI/Paper/sign.png | 자작 렌더(`tools/ui/ending/`, #207) | Synty 모델을 위에서 내려다본 그림: `SM_Item_Parchment_04`(PolygonFantasyKingdom), `SM_Prop_Scroll_Open_01`(PolygonDarkFortress). 마른 얼룩은 그려서 종이에 겹친다 |
 | 블록아웃 (회색 블록·격자) | Assets/Synty/PolygonPrototype | POLYGON_Prototype | 블록아웃 전장의 바닥 재질 `PolygonPrototype_Grid_06`, 테마 `Themes/Prototype` (#138·#175, docs/art/stage-dressing.md 6) |
 | 다크 판타지 장원 맵 | (임포트 안 함) | POLYGON_Maps_Dark_Fantasy_Manor | `UPackage/` 에 받아만 둠. 자기 파일은 `PolygonMapsDarkFantasyManor` 183개, 나머지 `PolygonGeneric`·`SyntyPackageHelper` 1326개는 이미 있는 것과 같은 GUID 라 Prototype 처럼 자기 폴더만 남겨 임포트한다 |

@@ -36,6 +36,8 @@ namespace VampireSpawn.Game.Screens
         public IEnumerable<string> Upgrades = Enumerable.Empty<string>();
         // While the enemy turn plays back the model has already reached its end (a reinforcement deploy, the next target): #125, #126.
         public IReadOnlyList<int> Marks = System.Array.Empty<int>();
+        public int? Turn;
+        public IReadOnlyList<LogEntry> Log;
         // battle-hud.md 3-7 11: the allies the vampire would mark next enemy phase, and whether the moon is already full.
         public IReadOnlyList<int> Watched = System.Array.Empty<int>();
         public bool WatchSure;
@@ -94,10 +96,10 @@ namespace VampireSpawn.Game.Screens
         readonly HashSet<VisualElement> blink = new HashSet<VisualElement>();
         VisualElement headLayer, hoverLayer;
         // ui-style.md 7: the gauge is rebuilt with the HUD, so its motion lives here and is driven from Tick.
-        VisualElement moonBox, moonBody, moonImg, moonShade, moonGlow;
+        VisualElement moonBox, moonBody, moonImg, moonGlow;
         SegmentRing moonRing;
         readonly List<VisualElement> smoke = new List<VisualElement>();
-        float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, shadeF = -1f, lastTick, moonSeen = 1f, moonRest;
+        float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, lastTick, moonSeen = 1f, moonRest;
         // ui-style.md 8-9 1: the eye fades in when the watched ally changes; kept across rebuilds.
         readonly Dictionary<int, float> gazeT0 = new Dictionary<int, float>();
         bool moonHot;
@@ -152,7 +154,7 @@ namespace VampireSpawn.Game.Screens
             var b = s.Battle;
             var deploying = st.Deploying(b);
             Shade(E(root, "shade"));
-            Shades(root, deploying);
+            Shades(root, b, deploying);
             var hot = st.FullMoon ? null : s.Moon();
             if (st.FullMoon || st.MoonFading)
             {
@@ -299,14 +301,15 @@ namespace VampireSpawn.Game.Screens
         static float Far(float u, float v) => Vector2.Distance(new Vector2(u, v), Vector2.one / 2f) * 2f;
 
         // battle-hud.md 1-5: words straight on the board rest on these.
-        static void Shades(VisualElement root, bool deploying)
+        static void Shades(VisualElement root, Battle b, bool deploying)
         {
-            void Add(VisualElement layer, string name, Func<float, float, float> dark)
+            VisualElement Add(VisualElement layer, string name, Func<float, float, float> dark)
             {
                 if (!shades.TryGetValue(name, out var t) || t == null) shades[name] = t = FadeTexture(128, (u, v) => CampToolkit.Seen(dark(u, v)));
                 var e = E(layer, "bleed shade-" + name);
                 e.style.backgroundImage = new StyleBackground(t);
                 e.style.unityBackgroundImageTintColor = Ui.Rgb(0x090a10);
+                return e;
             }
             var back = E(root, "spec");
             Add(back, "top", (u, v) => 0.62f * v * Mathf.InverseLerp(270f, 500f, Mathf.Abs(u - 0.5f) * 1920f));
@@ -314,7 +317,11 @@ namespace VampireSpawn.Game.Screens
             if (!deploying) Add(back, "foot", (_, v) => v * 210f < 110f ? Mathf.Lerp(0.9f, 0.5f, v * 210f / 110f) : 0.5f * (1f - v) * 2.1f);
             else
             {
-                Add(back, "right", (u, v) => 0.84f * Mathf.Clamp01(1f - Far(u, v)));
+                // As deep as the list of foes is long.
+                var deep = Mathf.Max(300f, 1.5f * (58f + 43f * (b.Stage.Foes.Length + (b.Pending.Count > 0 ? 1 : 0))));
+                var right = Add(back, "right", (u, v) => 0.84f * Mathf.Clamp01(1f - Far(u, v)));
+                right.style.top = 80f - deep;
+                right.style.height = 2f * deep;
                 Add(Steady(root), "row", (_, v) => v * 330f < 170f ? Mathf.Lerp(0.95f, 0.7f, (v * 330f - 40f) / 130f) : 0.7f * (1f - v) * 330f / 160f);
             }
         }
@@ -360,13 +367,13 @@ namespace VampireSpawn.Game.Screens
             moonBox.Add(moonRing);
             moonBody = E(moonBox, "moon-body");
             moonImg = E(moonBody, "moon-disk");
-            if (moonTex == null) moonTex = Resources.Load<Texture2D>("Textures/Moon");
-            moonImg.style.backgroundImage = new StyleBackground(moonTex);
-            moonShade = E(moonBody, "moon-disk");
-            // Unity may unload these textures while their managed wrappers survive a scene change.
-            if (shadeTex == null) shadeTex = new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            moonShade.style.backgroundImage = new StyleBackground(shadeTex);
-            shadeF = -1f;
+            // Unity may unload the texture while its managed wrapper survives a scene change.
+            if (moonFace == null)
+            {
+                moonFace = new Texture2D(MoonN, MoonN, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
+                faceF = -1f;
+            }
+            moonImg.style.backgroundImage = new StyleBackground(moonFace);
             lastTick = Time.unscaledTime;
             var label = E(hud, "moon-label on-world");
             // docs/systems/full-moon.md 17.
@@ -413,11 +420,10 @@ namespace VampireSpawn.Game.Screens
             var dt = Mathf.Clamp(now - lastTick, 0f, 0.1f);
             lastTick = now;
             var f = MoonNow(now);
-            if (!Mathf.Approximately(f, shadeF))
+            if (!Mathf.Approximately(f, faceF))
             {
-                shadeF = f;
-                PaintShade(f);
-                moonShade.MarkDirtyRepaint();
+                PaintMoon(faceF = f);
+                moonImg.MarkDirtyRepaint();
             }
 
             red = moonTo == 1f ? 1f : Mathf.MoveTowards(red, 0f, dt / 0.6f);
@@ -485,10 +491,10 @@ namespace VampireSpawn.Game.Screens
             return Mathf.Sqrt(Mathf.Clamp01((1f - d) * 1.4f) * Mathf.Clamp01(n * 1.8f - 0.3f));
         });
 
-        const int ShadeN = 160;
-        static Texture2D shadeTex;
-        static Color32[] shadePx;
-        static byte[] moonMask;
+        const int MoonN = 224;
+        static Texture2D moonFace;
+        static float faceF = -1f;
+        static Color32[] litPx, nightPx, facePx;
 
         // The moon picture as pixels, read back through a render texture because the imported one is not CPU-readable.
         static Color32[] MoonPixels(int n)
@@ -507,32 +513,39 @@ namespace VampireSpawn.Game.Screens
             return px;
         }
 
-        // The night side over the moon picture, per pixel: on each row the terminator sits at x = (1 - 2f) * half-width,
+        // The whole moon in one picture, per pixel: on each row the terminator sits at x = (1 - 2f) * half-width,
         // a half ellipse running r -> 0 -> -r as f goes 0 -> 0.5 -> 1. A fixed soft band also melts the horns at the poles,
-        // where a drawn path left hairline slivers (#196). Not quite black, so earthshine shows.
-        static void PaintShade(float f)
+        // where a drawn path left hairline slivers (#196). A night side laid over a lit moon let it shine through when the gauge steps back.
+        static void PaintMoon(float f)
         {
-            shadePx ??= new Color32[ShadeN * ShadeN];
-            // The moon's own outline, so the night side never spills past its faceted edge.
-            moonMask ??= MoonPixels(ShadeN).Select(c => c.a).ToArray();
-            var soft = 0.07f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 6f);
-            var night = (Color32)NightSide;
-            for (var py = 0; py < ShadeN; py++)
+            if (litPx == null)
             {
-                var y = (py + 0.5f) / ShadeN * 2f - 1f;
-                var half = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
-                var edge = half * (1f - 2f * f);
-                for (var px = 0; px < ShadeN; px++)
+                litPx = MoonPixels(MoonN);
+                // Not quite black, so earthshine shows.
+                nightPx = litPx.Select(c =>
                 {
-                    var x = (px + 0.5f) / ShadeN * 2f - 1f;
-                    var rim = moonMask[py * ShadeN + px] / 255f;
-                    var dark = soft > 0f ? 1f - Mathf.SmoothStep(0f, 1f, (x - edge + soft) / (2f * soft)) : x > edge ? 0f : 1f;
-                    night.a = (byte)(255f * 0.99f * dark * rim);
-                    shadePx[py * ShadeN + px] = night;
+                    Color lit = c;
+                    var night = Color.Lerp(NightSide.linear, lit.linear, 0.01f).gamma;
+                    night.a = lit.a;
+                    return (Color32)night;
+                }).ToArray();
+                facePx = new Color32[MoonN * MoonN];
+            }
+            var soft = 0.07f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 6f);
+            for (var py = 0; py < MoonN; py++)
+            {
+                var y = (py + 0.5f) / MoonN * 2f - 1f;
+                var edge = f <= 0f ? 2f : f >= 1f ? -2f : Mathf.Sqrt(Mathf.Max(0f, 1f - y * y)) * (1f - 2f * f);
+                for (var px = 0; px < MoonN; px++)
+                {
+                    var i = py * MoonN + px;
+                    var x = (px + 0.5f) / MoonN * 2f - 1f;
+                    facePx[i] = x >= edge + soft ? litPx[i] : x <= edge - soft ? nightPx[i]
+                        : Color32.Lerp(nightPx[i], litPx[i], Mathf.SmoothStep(0f, 1f, (x - edge + soft) / (2f * soft)));
                 }
             }
-            shadeTex.SetPixels32(shadePx);
-            shadeTex.Apply(false);
+            moonFace.SetPixels32(facePx);
+            moonFace.Apply(true);
         }
 
         static Texture2D turnGlowTex;
@@ -594,7 +607,7 @@ namespace VampireSpawn.Game.Screens
                     Lit = hot ? MoonCopper : Ui.Rgb(0xa9c4d8), Off = hot ? Ui.Alpha(MoonCopper, 0.15f) : Ui.Alpha(Ui.Bone, 0.09f),
                 });
             }
-            L(turnBtn, label.Replace(" ×", "\n×"), turn ? "turn-name" : enabled ? "turn-name result" : "turn-name busy");
+            L(turnBtn, label.Replace(" ×", "\n×"), turn ? "turn-name display" : enabled ? "turn-name display result" : "turn-name display busy");
             if (turn) L(turnBtn, left > 0 ? Loc.T("hud.alliesLeft", left) : Loc.T("hud.allActed"), "turn-left semi");
             if (enabled) L(turnBtn, "Space", "turn-key key-box");
             Click(turnBtn, a.Primary, enabled);
@@ -748,6 +761,7 @@ namespace VampireSpawn.Game.Screens
         {
             var stg = b.Stage;
             var fighting = !st.Deploying(b);
+            var now = st.Turn ?? b.Turn;
             var col = E(hud, "goal-col on-world");
             var chapter = !st.Demo && Array.IndexOf(Campaign.Stages, stg) >= 0;
             L(col, (chapter ? Loc.Text(stg.Label) + " · " : "") + Loc.Text(stg.Title), "goal-stage");
@@ -762,12 +776,12 @@ namespace VampireSpawn.Game.Screens
             Pic(row, Kit.Icon.Star, lost ? Ui.Dim : Ui.Candle);
             L(row, lost ? "<s>" + text + "</s>" : text);
             // This turn counts, as in the turns left to hold.
-            if (fighting && !lost && bonus.Type == BonusType.Turns) L(row, "· " + Loc.T("battle.turnsLeft", bonus.Value - b.Turn + 1), "goal-left");
+            if (fighting && !lost && bonus.Type == BonusType.Turns) L(row, "· " + Loc.T("battle.turnsLeft", bonus.Value - now + 1), "goal-left");
 
             if (fighting)
             {
                 var stats = E(col, "goal-stats");
-                L(stats, Loc.T("hud.turn", b.Turn), "semi");
+                L(stats, Loc.T("hud.turn", now), "semi");
                 void Count(string icon, Color tint, string name, string n)
                 {
                     var c = E(stats, "goal-stat");
@@ -781,7 +795,7 @@ namespace VampireSpawn.Game.Screens
                 {
                     var c = E(stats, "goal-stat");
                     Pic(c, Kit.Icon.Flag, Ui.Candle);
-                    L(c, Loc.T("battle.turnsLeft", stg.Hold - b.Turn + 1), "semi");
+                    L(c, Loc.T("battle.turnsLeft", stg.Hold - now + 1), "semi");
                 }
             }
             if (st.Line != null) HowtoLine(col, st, a);
@@ -807,7 +821,9 @@ namespace VampireSpawn.Game.Screens
         void Log(VisualElement hud, Battle b, HudState st, BattleActions a)
         {
             var head = E(hud, "log on-world", true);
-            foreach (var l in b.Log.Take(1)) L(head, Loc.Text(l.Text), "log-last");
+            var lines = st.Log ?? b.Log;
+            // The lines that part the turns say nothing the turn count does not.
+            foreach (var l in lines.Where(l => l.Style != "t").Concat(lines).Take(1)) L(head, Loc.Text(l.Text), "log-last");
             Pic(head, Kit.Icon.Rules, Ui.Bone);
             Click(head, a.ToggleLog);
             Tip(head, Loc.T("battle.log"), 300);
@@ -815,7 +831,7 @@ namespace VampireSpawn.Game.Screens
             var view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             view.AddToClassList("log-lines");
             Mat(hud, "mat-black log-card", true).Add(view);
-            foreach (var l in b.Log)
+            foreach (var l in lines)
             {
                 var row = E(view, "log-line");
                 if (LogIcon.TryGetValue(l.Style, out var ic)) Pic(row, ic.icon, ic.color);
@@ -896,7 +912,8 @@ namespace VampireSpawn.Game.Screens
             L(seal, "", "display");
             L(seal, "", "display");
             Click(seal, a.Primary, ready);
-            if (!ready) Tip(seal, Loc.T("hud.needAlly"), 0);
+            // Over the numbers it is about, which a tip right above the seal would cover.
+            if (!ready) ToolkitKit.Tip(seal, Loc.T("hud.needAlly"), tip, 0, at: res);
         }
 
         VisualElement seal, kindPaper;
@@ -922,13 +939,13 @@ namespace VampireSpawn.Game.Screens
             if (kindPaper.panel != null) UseFonts(kindPaper);
         }
 
-        // battle-hud.md 2-5: who is on the field, and under it who comes later.
+        // battle-hud.md 2-5: everyone who comes, reinforcements too, and under it when those do.
         void Foes(VisualElement hud, Battle b)
         {
             var col = E(hud, "foes on-world");
             L(col, Loc.T("battle.foes"), "foes-head");
             var list = E(col, "foes-list", true);
-            Tip(list, Loc.Text(b.Stage.Brief), 600);
+            ToolkitKit.Tip(list, Loc.Text(b.Stage.Brief), tip, beside: true);
             foreach (var (kind, count) in b.Stage.Foes)
             {
                 var boss = kind == EnemyType.Vampire;
@@ -960,7 +977,7 @@ namespace VampireSpawn.Game.Screens
                 }
                 else L(item, Loc.T(w.Every > 0 ? "battle.waveFrom" : "save.turn", b.Turn + w.Left - 1));
                 L(item, "×" + w.Who.Count);
-                Tip(item, BattleScreen.WaveTip(w), 200);
+                ToolkitKit.Tip(item, BattleScreen.WaveTip(w), tip, 200, below: true);
                 var key = w.Key;
                 item.RegisterCallback<PointerEnterEvent>(_ => LightWave(key, true));
                 item.RegisterCallback<PointerLeaveEvent>(_ => LightWave(key, false));
@@ -1055,11 +1072,16 @@ namespace VampireSpawn.Game.Screens
                 var row = E(plank, "plank-slots");
                 foreach (var x in slots)
                 {
-                    var slot = Mat(row, x.On ? "mat-slot slot on" : "mat-slot slot", true);
+                    // The two small tags hang on the cell, not on the slot: its border would shift them.
+                    var cell = E(row, "slot-cell");
+                    var slot = Mat(cell, x.On ? "mat-slot slot on" : "mat-slot slot", true);
                     slot.name = "Slot " + x.Key;
-                    SlotPicture(E(slot, "slot-pic"), x);
-                    L(slot, x.Key.ToString(), "slot-key semi");
-                    if (x.Count != null) L(slot, x.Count, x.Count.StartsWith("0") ? "slot-count semi empty" : "slot-count semi");
+                    var pic = E(slot, "slot-pic");
+                    SlotPicture(pic, x);
+                    // The slot's own colour over the picture: fading the picture let the swords through the skull.
+                    if (!x.Ready) E(pic, "slot-veil");
+                    L(E(cell, "slot-key"), x.Key.ToString(), "semi");
+                    if (x.Count != null) L(E(cell, x.Count.StartsWith("0") ? "slot-count empty" : "slot-count"), x.Count, "semi");
                     Tip(slot, x.Label, 200);
                     Click(slot, x.Act, x.Ready);
                 }
@@ -1098,7 +1120,7 @@ namespace VampireSpawn.Game.Screens
         {
             var b = s.Battle;
             var sel = s.SelectedUnit;
-            var low = E(root, "picked");
+            var low = E(root, "picked-unit");
             var hint = BattleScreen.AimWhy(s, st.Hover) ?? (BattleScreen.ShowsHint(s, st.EnemyPlaying) ? BattleScreen.Hint(s, st.EnemyPlaying) : null);
             if (!string.IsNullOrEmpty(hint)) L(low, hint, "hint");
             if (!st.EnemyPlaying)

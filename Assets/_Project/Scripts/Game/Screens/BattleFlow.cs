@@ -30,6 +30,8 @@ namespace VampireSpawn.Game.Screens
         readonly SlotPicker slots = new SlotPicker();
         static BattleFlow live;
         IReadOnlyList<int> eatBefore = System.Array.Empty<int>();
+        int turnBefore;
+        IReadOnlyList<LogEntry> logBefore;
         Vector2Int fittedSize;
         Stage stage;
         PlayLog playLog;
@@ -447,6 +449,8 @@ namespace VampireSpawn.Game.Screens
                 AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
                 FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
                 Marks = enemyPlaying ? eatBefore : b.Marks,
+                Turn = enemyPlaying ? turnBefore : b.Turn,
+                Log = enemyPlaying ? logBefore : b.Log,
                 Watched = enemyPlaying || b.Phase != Phase.Player ? System.Array.Empty<int>() : b.Watched().Select(u => u.Id).ToArray(),
                 WatchSure = b.Moon >= Rules.MoonMax,
                 Upgrades = Upgrades,
@@ -653,7 +657,7 @@ namespace VampireSpawn.Game.Screens
             if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); }
             else if (b.Phase == Phase.Player)
             {
-                eatBefore = b.Marks.ToArray();
+                (eatBefore, turnBefore, logBefore) = (b.Marks.ToArray(), b.Turn, b.Log.ToArray());
                 enemyPlaying = true;
                 playLog.EnemyBegins();
                 input.overlay.EndSelection(Session);
