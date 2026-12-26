@@ -3457,7 +3457,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12249451456163840
-    m_Localized: Same deployment, from turn 1. Progress in this battle is lost.
+    m_Localized: 'Same deployment, from turn 1.
+
+      Progress in this battle is
+      lost.'
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689792
@@ -3465,7 +3468,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689793
-    m_Localized: This battle is abandoned. Your deployment stays in place.
+    m_Localized: 'This battle is abandoned.
+
+      Your deployment stays in place.'
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689794
@@ -3489,7 +3494,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689799
-    m_Localized: 'This save is replaced: {0}'
+    m_Localized: 'This save is replaced.
+
+      {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689800
@@ -3501,8 +3508,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689802
-    m_Localized: Unlocked stages, upgrades, gold and saves are all erased. This cannot
-      be undone.
+    m_Localized: 'Unlocked stages, upgrades, gold and saves are all erased.
+
+      This
+      cannot be undone.'
     m_Metadata:
       m_Items: []
   - m_Id: 12249451510689803
