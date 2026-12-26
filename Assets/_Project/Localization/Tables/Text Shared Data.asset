@@ -3763,6 +3763,14 @@ MonoBehaviour:
     m_Key: camp.clearReward
     m_Metadata:
       m_Items: []
+  - m_Id: 18124215454330880
+    m_Key: camp.goldHave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18124215504662528
+    m_Key: detail.more
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
