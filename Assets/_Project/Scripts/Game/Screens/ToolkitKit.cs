@@ -392,7 +392,8 @@ namespace VampireSpawn.Game.Screens
             var at = tip.parent.WorldToLocal(new Vector2(b.xMin, b.yMin));
             var room = tip.parent.contentRect;
             // Pinned by the edges next to the owner, so a long text grows away from it and a short one near the right side stays beside it.
-            var left = at.x <= room.width - 440f;
+            var last = room.width - tip.resolvedStyle.maxWidth.value - 20f;
+            var left = at.x <= last;
             var above = !below && at.y > 120f;
             var free = new StyleLength(StyleKeyword.Auto);
             tip.style.left = left ? Mathf.Max(8f, at.x) : free;
@@ -400,8 +401,9 @@ namespace VampireSpawn.Game.Screens
             tip.style.top = above ? free : at.y + b.height + 8f;
             tip.style.bottom = above ? room.height - at.y + 6f : free;
             if (!beside) return;
-            if (left) tip.style.left = at.x + b.width;
-            else tip.style.right = room.width - at.x + 12f;
+            var past = at.x + b.width <= last;
+            tip.style.left = past ? at.x + b.width : free;
+            tip.style.right = past ? free : room.width - at.x + 12f;
             tip.style.top = at.y + 12f;
             tip.style.bottom = free;
         }

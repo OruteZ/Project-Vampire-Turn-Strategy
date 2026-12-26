@@ -130,10 +130,11 @@
 .slot-swords > .bar-icon.skull { left: 5px; top: 4px; width: 44px; height: 44px; }
 .skull-back { position: absolute; left: 11px; top: 9px; width: 32px; height: 36px; border-radius: 16px; background-color: #1b1a22; }
 .slot-veil { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; background-color: rgba(27, 26, 34, 0.86); }
-.slot-key, .slot-count { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; justify-content: center; align-items: center; background-color: rgba(10, 11, 16, 0.985); }
+.slot-key, .slot-count { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; background-color: rgba(10, 11, 16, 0.985); }
 .slot-key { left: 0; top: 0; border-bottom-right-radius: 6px; }
 .slot-count { right: 0; bottom: 0; border-top-left-radius: 6px; }
-.slot-key > Label, .slot-count > Label { font-size: 16px; color: var(--bone); white-space: nowrap; }
+/* The text fills the tag: a box of its own would be rounded to the panel's px, 1.8 of ours, and sit low. */
+.slot-key > Label, .slot-count > Label { flex-grow: 1; font-size: 16px; color: var(--bone); white-space: nowrap; -unity-text-align: middle-center; }
 .slot-count.empty > Label { color: #e0475f; }
 
 .picked-unit { position: absolute; left: 0; right: 0; bottom: 138px; align-items: center; }
@@ -194,7 +195,8 @@
 .term-text { width: 0; flex-grow: 1; flex-shrink: 1; }
 .cell-card .term-name { font-size: 18px; -unity-font-style: bold; }
 .cell-card .term-desc { font-size: 16px; color: var(--muted); }
-.cell-card > .foe-stats { margin: 0 0 8px 0; }
+.cell-card > .foe-stats { justify-content: flex-start; margin: 0 0 8px 18px; }
+.cell-card > .term-desc { margin-left: 36px; }
 
 /* ---------- deploy (battle-hud.md 2) ---------- */
 .roster { position: absolute; left: 40px; bottom: 20px; height: 158px; padding: 0 12px 0 20px; }
@@ -396,8 +398,9 @@
 .over-tags { position: absolute; right: 244px; top: 1010px; height: 44px; }
 .over-tags > .tag { margin-left: 10px; }
 
-/* battle-hud.md 1: the HUD draws at 0.55 (BattleFlow.HudZoom); 26 px here is the 14 px floor on screen, also for the Theme.uss text classes. */
-.tip, .btn-text { font-size: 26px; }
+/* battle-hud.md 1: the HUD draws at 0.55 (BattleFlow.HudZoom), so these are the sizes of Theme.uss over that. */
+.tip { max-width: 764px; padding: 14px 22px; font-size: 30px; border-width: 2px; }
+.btn-text { font-size: 26px; }
 .save-window .key { font-size: 26px; }
 
 /* battle-hud.md 6-5 5, 6 (board px): window 1360, one-line rows 1296x64, a 16 gap after the quick save and after slot 8. */

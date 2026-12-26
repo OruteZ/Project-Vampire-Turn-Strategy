@@ -978,7 +978,7 @@ namespace VampireSpawn.Game.Screens
                 }
                 else L(item, Loc.T(w.Every > 0 ? "battle.waveFrom" : "save.turn", b.Turn + w.Left - 1));
                 L(item, "×" + w.Who.Count);
-                ToolkitKit.Tip(item, BattleScreen.WaveTip(w), tip, 200, below: true);
+                ToolkitKit.Tip(item, BattleScreen.WaveTip(w), tip, 200, below: true, at: line);
                 var key = w.Key;
                 item.RegisterCallback<PointerEnterEvent>(_ => LightWave(key, true));
                 item.RegisterCallback<PointerLeaveEvent>(_ => LightWave(key, false));

@@ -141,7 +141,7 @@
 .up-pic { position: absolute; left: 40px; top: 33px; width: 92px; height: 92px; justify-content: center; align-items: center; }
 .up-pic > .icon { width: 50px; height: 50px; -unity-background-image-tint-color: var(--bone); }
 .up-pic.on > .icon { -unity-background-image-tint-color: var(--candle); }
-.up-text { position: absolute; left: 160px; top: 0; bottom: 0; width: 450px; justify-content: center; }
+.up-text { position: absolute; left: 160px; top: 0; bottom: 0; width: 428px; justify-content: center; }
 .up-name { height: 36px; font-size: 28px; -unity-text-align: middle-left; }
 .bk .up-effect { margin-top: 6px; font-size: 22px; white-space: normal; }
 .up-tag { height: 24px; margin-top: 6px; flex-direction: row; align-items: center; }
