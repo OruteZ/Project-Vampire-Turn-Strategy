@@ -9,7 +9,7 @@ namespace VampireSpawn.Game.Screens
     {
         public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk, LookAtGoal;
         public Action<string> Pick, RecallKind;
-        public Action<int> Recall, Detail, PressSlot;
+        public Action<int> Detail, PressSlot;
         public Action<string> DetailKind;
         // battle-hud.md 5-1: the battle behind the result, 0 as played to 1 cleared and moved aside.
         public Action<float> FadeBattle, StepAside;

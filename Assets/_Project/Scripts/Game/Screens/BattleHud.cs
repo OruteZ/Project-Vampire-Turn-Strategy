@@ -145,6 +145,8 @@ namespace VampireSpawn.Game.Screens
         public void Build(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
             root.Clear();
+            // The rebuilt card under the pointer says so again.
+            HoverKind = null;
             (lastValues, values) = (values, lastValues);
             values.Clear();
             var b = s.Battle;
@@ -924,7 +926,7 @@ namespace VampireSpawn.Game.Screens
         void Foes(VisualElement hud, Battle b)
         {
             var col = E(hud, "foes on-world");
-            L(col, Loc.T("camp.groupFoes"), "foes-head");
+            L(col, Loc.T("battle.foes"), "foes-head");
             var list = E(col, "foes-list", true);
             Tip(list, Loc.Text(b.Stage.Brief), 600);
             foreach (var (kind, count) in b.Stage.Foes)
@@ -1028,7 +1030,7 @@ namespace VampireSpawn.Game.Screens
             var cell = st.HoverCorpse != null || st.HoverTile != null || st.HoverArrival != null || st.HoverReinforce != null;
             var u = st.Hover ?? (!cell && s.InspectUnit is int id ? b.Find(id) : null);
             if (u != null && u.Side == Side.Ally) KindPaper(u, () => acts?.Detail?.Invoke(u.Id));
-            else KindPaper();
+            else if (HoverKind == null) KindPaper();
             Cards(root, b, st, u, 0, null);
         }
 

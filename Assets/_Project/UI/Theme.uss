@@ -146,13 +146,6 @@ Label {
 .appear.enter { opacity: 0; translate: 0 8px; }
 .outline { -unity-text-outline-width: 1px; -unity-text-outline-color: var(--ink); }
 
-/* unit-detail.md 2-1: the button that opens the window, with its key inside. */
-.info-btn { width: 40px; height: 40px; }
-.info-btn > .icon { position: absolute; left: 9px; top: 6px; right: 9px; bottom: 12px; -unity-background-image-tint-color: var(--muted); }
-.info-btn:hover > .icon { -unity-background-image-tint-color: var(--bone); }
-.info-btn > .key { right: 1px; bottom: 1px; height: 18px; padding: 0 3px; font-size: 16px; }
-.info-btn.disabled { opacity: 0.35; }
-
 /* docs/ui/battle-hud.md 6-5 6, 7 and main-menu.md 14: the save and load window rows (SaveWindowView); sizes are in Battle.uss and Menu.uss. */
 .btn.save-row { flex-direction: row; justify-content: flex-start; align-items: center; flex-shrink: 0; border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
 .btn.save-row.picked { border-left-color: var(--steel); }

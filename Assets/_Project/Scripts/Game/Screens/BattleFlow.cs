@@ -97,7 +97,6 @@ namespace VampireSpawn.Game.Screens
                 Clear = () => input.Run(s => s.ClearAllies()),
                 Sample = () => input.Run(s => s.UseSample()),
                 Pick = k => input.Act(s => s.Pick(k)),
-                Recall = id => input.Run(s => s.Recall(id)),
                 RecallKind = k => input.Run(s => s.ClearAllies(k)),
                 Move = () => input.Act(s => s.Toggle(SelectMode.Move)),
                 Attack = () => input.Act(s => s.Toggle(SelectMode.Attack)),
