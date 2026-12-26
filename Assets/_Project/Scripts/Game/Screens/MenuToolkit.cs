@@ -41,11 +41,11 @@ namespace VampireSpawn.Game.Screens
             Fade(e, shadeFade, Ui.Rgb(0x0b0c12));
         }
 
-        // 11: the moon's colour, seen as 24% at the left end. Drawn as a quarter of its light at four times the alpha: so faint an alpha shows steps (ui.md).
+        // 11: the moon's colour, seen as 24% at the left end. Drawn darker at six times the alpha, because so faint an alpha shows steps (ui.md).
         public static void Band(VisualElement row)
         {
             if (bandFade == null) bandFade = ToolkitKit.FadeTexture(64, (u, _) => 0.51f * Mathf.Pow(1f - u, 0.78f));
-            Fade(ToolkitKit.E(row, "moon-band"), bandFade, Ui.Rgb(0x7d755c));
+            Fade(ToolkitKit.E(row, "moon-band"), bandFade, Ui.Rgb(0x827a6d));
         }
 
         public static void Rows(VisualElement list, IReadOnlyList<MenuRow> rows, int pick, Action<int> press, Label tip)
