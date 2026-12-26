@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VampireSpawn.Core;
@@ -8,18 +7,16 @@ using static VampireSpawn.Game.Screens.ToolkitKit;
 
 namespace VampireSpawn.Game.Screens
 {
-    // battle-hud.md 5-4, 5-6 (#207): what is written on the report. The verdict and the name are there from the start; the rest a win writes line by line.
+    // battle-hud.md 5-4, 5-6 (#207): what is written on the report, all of it there from the start but the ticks.
     // Places are in Battle.uss (.report, .rp-*); font sizes are here because the language scales them (localization.md 19).
+    // Band, Mark and Dots draw the order sheet too (CampToolkit, stage-select.md 3-2).
     public sealed class ReportPaper
     {
-        public static readonly Color Ink = Ui.Rgb(0x2e231b), Faint = Ui.Rgb(0x4a3828), Blood = Ui.Rgb(0x8e1f2c), Gold = Ui.Rgb(0x6a410a), Doom = Ui.Rgb(0x7a1522);
-
-        const float WipeW = 480f;
-        public const float RowsAt = 2.55f, RowGap = 0.38f;
+        public static readonly Color Ink = Ui.Rgb(0x2e231b), Ink2 = Ui.Rgb(0x38281b), Blood = Ui.Rgb(0x8e1f2c), Gold = Ui.Rgb(0x553205), Doom = Ui.Rgb(0x7a1522);
 
         readonly StageEnding ending;
         readonly ArtCatalog art;
-        readonly float scale;
+        readonly float scale = HandScale;
         readonly Action<VisualElement, string, long> tip;
         readonly VisualElement root;
 
@@ -30,34 +27,28 @@ namespace VampireSpawn.Game.Screens
             this.root = root;
             this.art = art;
             this.tip = tip;
-            scale = float.TryParse(Loc.T("font.handScale"), NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) ? percent / 100f : 1f;
 
-            Head(o, first && next == null);
+            var head = E(root, "rp-head row");
+            if (o.Camp) L(head, Loc.Text(o.Stage.Label), "rp-text rp-no display");
+            Write(head, Loc.Text(o.Stage.Title), "", 46f, Ink2);
+            var verdict = Write(root, Loc.T(o.Won ? "over.won" : "over.lost"), "rp-verdict", 210f, o.Won ? Gold : Doom);
+            if (first && next == null) tip(verdict, Loc.T("over.campaignDone"), 300);
+            Write(root, Loc.Text(o.Line), "rp-line", 35f, Ink2);
             if (!o.Won) return;
-            Row(0, Kit.Icon.Boss, Blood, "battle.objective", Loc.Text(o.Stage.Objective), true);
-            Row(1, Kit.Icon.Star, Ink, "battle.bonus", Loc.Text(o.Stage.Bonus.Text), o.BonusOk);
-            Row(2, Kit.Icon.Skulls, Ink, "skeleton.name", o.Kills, Ink);
-            var executed = o.Stats.Executed;
-            Row(3, Kit.Icon.Dead, executed > 0 ? Blood : Ink, "over.execs", executed, executed > 0 ? Blood : Faint);
-            if (o.Camp)
-            {
-                tip(Pay(o.Result.ClearGold + o.Result.BonusGold), Loc.T(o.Result.FirstClear ? "over.firstClear" : "over.replayClear") + "\n"
-                    + Loc.T("over.bonus", Loc.Text(o.Stage.Bonus.Text)) + " · " + Loc.T(o.BonusOk ? "over.done" : "over.failed"), 300);
-                if (first && next != null) Opened(next);
-            }
-            Signature();
-            Seal(ending.ActsAt + 1.1f);
+
+            Row(0, Kit.GoalIcon(o.Stage), Doom, Loc.Text(o.Stage.Objective), true, "camp.objective");
+            Row(1, Kit.Icon.Star, Ink, Loc.Text(o.Stage.Bonus.Text), o.BonusOk, "camp.bonusGoal");
+            E(root, "rp-dots").generateVisualContent += Dots;
+            var stats = E(root, "rp-stats");
+            Count(stats, "over.execs", Kit.Icon.Pop, Ink, o.Stats.Executed, Ink);
+            Count(stats, "skeleton.name", Kit.Icon.Skulls, Doom, o.Kills, Ink);
+            if (o.Camp) tip(Count(stats, "camp.reward", Kit.Icon.Gold, Gold, o.Result.ClearGold + o.Result.BonusGold, Gold), Loc.T(o.Result.FirstClear ? "over.firstClear" : "over.replayClear") + "\n"
+                + Loc.T("over.bonus", Loc.Text(o.Stage.Bonus.Text)) + " · " + Loc.T(o.BonusOk ? "over.done" : "over.failed"), 300);
+            if (first && next != null) Opened(next);
+            E(root, "rp-sign").generateVisualContent += c => { for (var i = 0; i < Strokes.Length; i++) Nib(c.painter2D, Strokes[i], i < 3 ? 0.32f : 0.7f); };
         }
 
         // ---------- pieces ----------
-
-        // Text is written from the left: a clip box that widens over content that never moves.
-        VisualElement Wipe(VisualElement parent, float at, float dur)
-        {
-            var clip = E(parent, "rp-wipe");
-            ending.Track(at, dur, k => clip.style.width = WipeW * k);
-            return clip;
-        }
 
         Label Write(VisualElement parent, string text, string classes, float size, Color color, bool number = false)
         {
@@ -66,106 +57,66 @@ namespace VampireSpawn.Game.Screens
             return l;
         }
 
-        static void Fade(VisualElement e, float k) => e.style.opacity = k;
-
-        void Head(OverInfo o, bool last)
+        void Pic(VisualElement parent, string icon, Color tint, string classes = "icon")
         {
-            var verdict = Write(root, Loc.T(o.Won ? "over.won" : "over.lost"), "rp-mid rp-verdict", 156f, o.Won ? Gold : Doom);
-            if (last) tip(verdict, Loc.T("over.campaignDone"), 300);
-            var number = o.Camp ? Array.IndexOf(Campaign.Stages, o.Stage) + 1 : 0;
-            if (number > 0)
-            {
-                var ring = E(root, "rp-ring");
-                ring.generateVisualContent += c => Ring(c.painter2D, c.visualElement.contentRect);
-                Write(ring, number.ToString(), "fill rp-mid", 35f, Ink, true);
-            }
-            Write(root, Loc.Text(o.Stage.Title), number > 0 ? "rp-title" : "rp-title alone", 58f, Ink);
-            Write(root, Loc.Text(o.Line), "rp-line", 34f, Faint);
-            E(root, "rp-rule").generateVisualContent += c => Rule(c.painter2D);
+            var e = E(parent, classes);
+            Icon(e, art, icon);
+            e.style.unityBackgroundImageTintColor = tint;
         }
 
-        VisualElement RowBox(int i, string icon, Color iconColor, string name, string text)
+        void Row(int i, string icon, Color iconColor, string text, bool done, string name)
         {
             var row = E(root, "rp-row r" + i);
-            var at = RowsAt + RowGap * i;
-            var ink = Wipe(row, at, 0.3f);
-            E(ink, "rp-dots").generateVisualContent += c => Dots(c.painter2D);
-            Pic(ink, art, icon, iconColor, "icon rp-icon");
-            if (text == null) Write(ink, Loc.T(name), "rp-solo", 35f, Ink);
-            else
-            {
-                Write(ink, Loc.T(name), "rp-label", 27f, Faint);
-                Write(ink, text, "rp-what", 35f, Ink);
-            }
-            ending.At(at, () => Sound.Play(x => x.playerTurn));
-            return row;
-        }
-
-        void Row(int i, string icon, Color iconColor, string name, string text, bool done)
-        {
-            var mark = E(RowBox(i, icon, iconColor, name, text ?? ""), "rp-mark");
+            Band(row);
+            Pic(row, icon, iconColor, "icon rp-icon");
+            Write(row, text, "rp-what", 40f, Ink);
+            var mark = E(row, "rp-mark");
             var drawn = 0f;
-            mark.generateVisualContent += c => Mark(c.painter2D, done, drawn);
-            ending.Track(RowsAt + RowGap * i + 0.22f, 0.18f, k => { drawn = k * k; mark.MarkDirtyRepaint(); });
+            mark.generateVisualContent += c => Mark(c.painter2D, drawn);
+            // The lower rod has just rolled over it.
+            if (done) ending.Track(0.78f + 0.04f * i, 0.12f, k => { drawn = k * k; mark.MarkDirtyRepaint(); });
+            tip(row, Loc.T(name), 300);
         }
 
-        void Row(int i, string icon, Color iconColor, string name, int count, Color color)
+        VisualElement Count(VisualElement stats, string name, string icon, Color iconColor, int count, Color color)
         {
-            var value = Write(RowBox(i, icon, iconColor, name, null), count.ToString(), "rp-value", 54f, color, true);
-            ending.Track(RowsAt + RowGap * i + 0.2f, 0.15f, k => { Fade(value, k); Pop(value, 1.4f, k); });
-        }
-
-        static void Pop(VisualElement e, float from, float k) => e.style.scale = new Scale(Vector3.one * Mathf.Lerp(from, 1f, k));
-
-        VisualElement Pay(int total)
-        {
-            var row = E(E(root, "rp-centre rp-reward"), "row", true);
-            Write(row, Loc.T("camp.reward"), "", 38f, Faint);
-            Pic(row, art, Kit.Icon.Gold, Gold, "icon rp-coin");
-            var gold = Write(row, "0", "rp-gold", 72f, Gold, true);
-            // Held at the final width, or the centred row creeps while the number grows (the widest digit is 0.44 em).
-            gold.style.minWidth = total.ToString().Length * 32f;
-            var acts = ending.ActsAt;
-            ending.Track(RowsAt, 0.2f, k => Fade(row, k));
-            ending.Track(RowsAt, acts - RowsAt, k => gold.text = Mathf.RoundToInt(total * (1f - Mathf.Pow(1f - k, 3f))).ToString());
-            if (total == 0) return row;
-            ending.Track(acts, 0.2f, k => Pop(gold, k > 0f ? 1.25f : 1f, k));
-            ending.At(acts, () => Sound.Play(x => x.purchase));
-            return row;
+            var cell = E(stats, stats.childCount > 0 ? "rp-stat after" : "rp-stat");
+            Write(cell, Loc.T(name), "rp-name", 28f, Ink2);
+            var line = E(cell, "row");
+            Pic(line, icon, iconColor);
+            Write(line, count.ToString(), "rp-count", 66f, color, true);
+            return cell;
         }
 
         void Opened(Stage next)
         {
-            var row = E(E(root, "rp-centre rp-unlock"), "row", true);
-            Pic(row, art, Kit.Icon.Flag, Faint);
-            Write(row, Loc.Text(next.Title), "", 29f, Faint);
-            foreach (var u in Campaign.UnlocksAt(Array.IndexOf(Campaign.Stages, next))) tip(Pic(row, art, art.Icon(u), Faint, "icon new"), Loc.T("camp.new", GameData.Type(u).Name), 200);
-            tip(row, Loc.T("over.nextOpen", next.Label, next.Title), 400);
-            ending.Track(ending.ActsAt + 0.1f, 0.25f, k => Fade(row, k));
-        }
-
-        void Signature()
-        {
-            var sign = E(root, "rp-sign");
-            var drawn = new float[Strokes.Length];
-            sign.generateVisualContent += c => { for (var i = 0; i < drawn.Length; i++) Nib(c.painter2D, Strokes[i], drawn[i], i < 3 ? 0.32f : 0.7f); };
-            for (var i = 0; i < drawn.Length; i++)
+            E(root, "rp-dots low").generateVisualContent += Dots;
+            var row = E(root, "rp-next row");
+            var stage = E(row, "row");
+            Write(stage, Loc.T("over.next"), "", 28f, Ink2);
+            Pic(stage, Kit.Icon.Flag, Ink);
+            Write(stage, Loc.Text(next.Title), "", 34f, Ink);
+            tip(stage, Loc.T("over.nextOpen", next.Label, next.Title), 300);
+            foreach (var u in Campaign.UnlocksAt(Array.IndexOf(Campaign.Stages, next)))
             {
-                var n = i;
-                ending.Track(ending.ActsAt + 0.2f + 0.12f * i, 0.3f, k => { drawn[n] = Mathf.SmoothStep(0f, 1f, k); sign.MarkDirtyRepaint(); });
+                var name = GameData.Type(u).Name;
+                var unit = E(row, "rp-unit row");
+                Pic(unit, art.Icon(u), Ink);
+                Write(unit, Loc.Text(name), "", 34f, Ink);
+                tip(unit, Loc.T("camp.new", name), 300);
             }
         }
 
-        void Seal(float at)
-        {
-            const float Fall = 0.14f;
-            var seal = E(root, "rp-seal");
-            ending.Track(at, Fall, k => { Fade(seal, k); Pop(seal, 1.7f, k * k); });
-            ending.At(at + Fall, () => Sound.Play(x => x.place));
-            ending.Knock(at + Fall, 0.28f, new Vector2(-9f, 5f), 4f);
-        }
-
         // ---------- ink ----------
+
+        static Texture2D band;
+
+        // Brown over paper is not black: 0.2 looks like the 13% of the spec. FadeTexture squares what it gets.
+        public static void Band(VisualElement e)
+        {
+            e.style.backgroundImage = new StyleBackground(band ??= FadeTexture(64, (u, _) => Mathf.Sqrt(Mathf.InverseLerp(0.3f, 1f, u))));
+            e.style.unityBackgroundImageTintColor = Ui.Alpha(Ui.Rgb(0x4a2e18), 0.2f);
+        }
 
         static Vector2[] Line(params float[] xy)
         {
@@ -195,7 +146,7 @@ namespace VampireSpawn.Game.Screens
             return p;
         }
 
-        // battle-hud.md 5-6 1, in the order they are drawn.
+        // battle-hud.md 5-6 1.
         static readonly Vector2[][][] Strokes =
         {
             new[] { Line(50, 12, 50, 88), Line(20, 44, 80, 44) },
@@ -206,48 +157,46 @@ namespace VampireSpawn.Game.Screens
             new[] { Curve(288, 54, 250, 90, 160, 104, 112, 98, 150, 84, 230, 84, 292, 74) },
         };
 
-        static readonly Vector2[][] Yes = { Line(4, 22, 16, 34, 40, 5) }, No = { Line(8, 6, 36, 34), Line(36, 6, 8, 34) };
+        // Two halves: one closed band would fill its own hole.
+        static readonly Vector2[][] Box = { Line(3, 4, 31, 2, 32, 31), Line(32, 31, 4, 32, 3, 4) };
+        static readonly Vector2[] Yes = Line(-1, 17, 12, 29, 36, 0);
 
-        // The first part (0..1 of the whole length) of a few lines drawn one after another.
-        static IEnumerable<List<Vector2>> Drawn(Vector2[][] lines, float part)
+        // The first part (0..1 of the length) of a line.
+        static List<Vector2> Drawn(Vector2[] line, float part)
         {
             var left = 0f;
-            foreach (var l in lines) for (var i = 1; i < l.Length; i++) left += Vector2.Distance(l[i - 1], l[i]);
+            for (var i = 1; i < line.Length; i++) left += Vector2.Distance(line[i - 1], line[i]);
             left *= part;
-            foreach (var l in lines)
+            var p = new List<Vector2> { line[0] };
+            for (var i = 1; i < line.Length && left > 0f; i++)
             {
-                if (left <= 0f) yield break;
-                var p = new List<Vector2> { l[0] };
-                for (var i = 1; i < l.Length && left > 0f; i++)
-                {
-                    var d = Vector2.Distance(l[i - 1], l[i]);
-                    p.Add(d <= left ? l[i] : Vector2.Lerp(l[i - 1], l[i], left / d));
-                    left -= d;
-                }
-                yield return p;
+                var d = Vector2.Distance(line[i - 1], line[i]);
+                p.Add(d <= left ? line[i] : Vector2.Lerp(line[i - 1], line[i], left / d));
+                left -= d;
             }
+            return p;
         }
 
         // A broad nib held at 45 degrees: the same line seven times along the nib, so the width follows the direction.
-        static void Nib(Painter2D p, Vector2[][] lines, float part, float spread)
+        static void Nib(Painter2D p, Vector2[][] lines, float spread)
         {
             p.strokeColor = Ink;
             p.lineWidth = 2.2f;
             p.lineCap = LineCap.Round;
             p.lineJoin = LineJoin.Round;
-            foreach (var line in Drawn(lines, part))
+            foreach (var line in lines)
                 for (var n = -3; n <= 3; n++)
                 {
                     var off = new Vector2(n * spread, -n * spread);
                     p.BeginPath();
                     p.MoveTo(line[0] + off);
-                    for (var i = 1; i < line.Count; i++) p.LineTo(line[i] + off);
+                    for (var i = 1; i < line.Length; i++) p.LineTo(line[i] + off);
                     p.Stroke();
                 }
         }
 
         // One brush line as a filled band whose edges wander by a fixed amount (no randomness, overview.md).
-        static void Rough(Painter2D p, List<Vector2> line, float width, Color color)
+        static void Rough(Painter2D p, IReadOnlyList<Vector2> line, float width, Color color)
         {
             var at = new List<Vector2>();
             for (var i = 1; i < line.Count; i++)
@@ -270,32 +219,20 @@ namespace VampireSpawn.Game.Screens
             p.Fill(FillRule.NonZero);
         }
 
-        static void Mark(Painter2D p, bool done, float part)
+        // The box, and the first part (0..1) of its tick.
+        public static void Mark(Painter2D p, float part)
         {
-            foreach (var line in Drawn(done ? Yes : No, part)) Rough(p, line, done ? 6f : 5f, done ? Blood : Ui.Alpha(Ink, 0.92f));
+            foreach (var half in Box) Rough(p, half, 2.6f, Ui.Alpha(Ink, 0.85f));
+            if (part > 0f) Rough(p, Drawn(Yes, part), 6f, Blood);
         }
 
-        static void Ring(Painter2D p, Rect r)
+        public static void Dots(MeshGenerationContext c)
         {
-            // Two halves: one closed band would fill its own hole.
-            var all = Circle(r.center.x, r.center.y, r.width / 2f - 1.5f);
-            Rough(p, new List<Vector2>(new ArraySegment<Vector2>(all, 0, 21)), 3f, Ink);
-            Rough(p, new List<Vector2>(new ArraySegment<Vector2>(all, 20, 21)), 3f, Ink);
-        }
-
-        static void Rule(Painter2D p)
-        {
-            var line = new List<Vector2>();
-            for (var x = 0f; x <= 464f; x += 8f) line.Add(new Vector2(x, 7f + 1.6f * Mathf.Sin(x * 0.021f) + 0.9f * Mathf.Sin(x * 0.067f + 1f)));
-            Rough(p, line, 2.6f, Ui.Alpha(Ink, 0.88f));
-        }
-
-        static void Dots(Painter2D p)
-        {
-            p.strokeColor = Ui.Alpha(Ink, 0.45f);
-            p.lineWidth = 1.5f;
+            var p = c.painter2D;
+            p.strokeColor = Ui.Alpha(Ink, 0.55f);
+            p.lineWidth = 2f;
             p.BeginPath();
-            for (var x = 0f; x < 464f; x += 5f)
+            for (var x = 0f; x < c.visualElement.contentRect.width; x += 4f)
             {
                 p.MoveTo(new Vector2(x, 1f));
                 p.LineTo(new Vector2(x + 2f, 1f));

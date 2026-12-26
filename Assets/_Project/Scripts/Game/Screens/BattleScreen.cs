@@ -11,6 +11,8 @@ namespace VampireSpawn.Game.Screens
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
+        // battle-hud.md 5-1: the battle behind the result, 0 as played to 1 cleared and moved aside.
+        public Action<float> FadeBattle, StepAside;
     }
 
     // battle-hud.md 6-6: what the centre confirm dialog is asking about; Overwrite and Load also carry a save slot.
