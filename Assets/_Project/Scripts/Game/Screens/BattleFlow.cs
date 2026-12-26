@@ -559,7 +559,7 @@ namespace VampireSpawn.Game.Screens
             if (VeilOpen) { CloseWindow(); return true; }
             if (logOpen) { logOpen = false; RenderBattle(); return true; }
             // battle-hud.md 6 Esc: with nothing left to close, cancel or deselect, Esc opens the menu.
-            if (Session.Mode == SelectMode.None && (Session.Selected != null || Session.Group.Count > 0 || Session.Battle.Phase == Phase.Over)) return false;
+            if (Session.Mode == SelectMode.None && (Session.Selected != null || Session.Group.Count > 0 || finished)) return false;
             if (Session.Mode == SelectMode.None) { OpenMenu(); return true; }
             input.Act(x => x.ClearMode());
             return true;

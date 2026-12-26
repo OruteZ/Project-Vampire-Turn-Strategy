@@ -94,7 +94,7 @@ namespace VampireSpawn.Game
                 // The button is still down; its release is not a click.
                 pressFrozen = true;
             }
-            else if (esc && !escDown && !battle.IsBusy && !EscapeFirst()) { Session.Escape(); Redraw(); }
+            else if (esc && !escDown && !EscapeFirst() && !battle.IsBusy) { Session.Escape(); Redraw(); }
             escDown = esc;
             var m = Mouse.current;
             if (m == null) return;
