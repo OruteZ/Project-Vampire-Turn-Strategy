@@ -62,6 +62,7 @@ namespace VampireSpawn.Game.Screens
             shownLayer = nav.Layer;
             focus = nav.Stage;
             this.empty = empty;
+            var stayed = floor == nav.Floor;
             floor = nav.Floor;
             motion.Next();
             var shown = 0;
@@ -85,6 +86,7 @@ namespace VampireSpawn.Game.Screens
                 motion.In(m.Badge, "badge " + i, Fx.Pop, 0.16f, after);
                 motion.In(m.Star, "star " + i, Fx.Pop, 0.16f, after + 0.06f);
                 if (i == focus) motion.In(m.Ripple, "here", Fx.Ripple, 0.5f, after, floor);
+                if (i == focus) motion.Change(m.Ripple, "focus", i, stayed ? Fx.Ripple : null, 0.5f);
                 if (picked) motion.In(m.Ripple, "picked", Fx.Ripple, 0.5f, 0f, i);
             }
             LateUpdate();

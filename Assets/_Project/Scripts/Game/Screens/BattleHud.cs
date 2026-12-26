@@ -29,6 +29,8 @@ namespace VampireSpawn.Game.Screens
         public bool Alt, EnemyPlaying, RulesOpen, LogOpen, SettingsOpen, Covered, Demo, FullMoon, MoonFading;
         // The moon as played back so far; the model runs ahead during the enemy turn.
         public int Moon;
+        // The same for hp: the model has already taken a blow that is still on its way.
+        public Func<Unit, int> Hp = u => u.Hp;
         // docs/ui/rule-cards.md: the card on show or null, and which of how many it is.
         public BattleScreen.RuleCard Card;
         public int CardAt, CardCount;
@@ -1129,9 +1131,10 @@ namespace VampireSpawn.Game.Screens
                 // The slot's own colour over the picture: fading the picture let the swords through the skull.
                 if (!x.Ready) E(pic, "slot-veil");
                 L(cell, x.Key.ToString(), "slot-key semi");
-                // Another ally's actions are other ones and come in anew.
-                var key = " " + x.Key + " of " + who?.Id;
-                main.In(cell, "slot" + key, Fx.Pop, 0.16f, 0.04f + 0.02f * row.IndexOf(cell));
+                var key = " " + x.Key;
+                var after = 0.02f * row.IndexOf(cell);
+                main.In(cell, "slot" + key, Fx.Pop, 0.16f, 0.04f + after);
+                main.Change(cell, "whose" + key, who?.Id, Fx.Press, 0.16f, after);
                 main.Change(slot, "on" + key, x.On, x.On ? Fx.Press : Fx.Cool, x.On ? 0.16f : 0.08f);
                 main.Change(pic, "ready" + key, x.Ready, x.Ready ? Fx.Press : null, 0.16f);
                 if (x.Count != null) main.Change(L(cell, x.Count, x.Count.StartsWith("0") ? "slot-count empty semi" : "slot-count semi"), "left" + key, x.Count, Fx.Kick);
@@ -1166,11 +1169,12 @@ namespace VampireSpawn.Game.Screens
                 if (!string.IsNullOrEmpty(hint)) hover.In(L(low, hint, "hint"), "hint", Fx.Slide(0f, 8f), 0.15f, 0f, hint);
                 var ally = st.EnemyPlaying ? null : sel ?? (st.Hover != null && st.Hover.Side == Side.Ally ? st.Hover : null);
                 var group = !st.EnemyPlaying && s.Group.Count > 0;
-                var paper = group ? Mat(low, "mat-night picked-paper group", true) : ally != null ? UnitPaper(low, b, ally) : null;
+                var paper = group ? Mat(low, "mat-night picked-paper group", true) : ally != null ? UnitPaper(low, b, st, ally) : null;
                 if (group) L(paper, Loc.T("hud.group", s.Group.Count), "paper-name");
                 if (paper != null)
                 {
-                    hover.In(paper, "paper", Fx.Paper(0f, 22f, 1.5f, -0.4f), 0.18f, 0f, group ? -1 : ally.Id);
+                    hover.In(paper, "paper", Fx.Paper(0f, 22f, 1.5f, -0.4f), 0.18f);
+                    hover.Change(paper, "paper of", group ? -1 : ally.Id, Fx.Nudge(0f, 8f), 0.16f);
                     hover.Out(low, "paper", Fx.Slide(0f, 24f));
                 }
             }
@@ -1191,7 +1195,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         // battle-hud.md 3-4 8: the picked, else hovered, ally on the paper over the plank.
-        VisualElement UnitPaper(VisualElement low, Battle b, Unit o)
+        VisualElement UnitPaper(VisualElement low, Battle b, HudState st, Unit o)
         {
             var (warn, tint) = Warning(b, o);
             if (warn != null) hover.In(L(low, warn, "picked-warn semi", OnDark(tint)), "warn", Fx.Slide(0f, 8f), 0.15f, 0f, o.Id + warn);
@@ -1202,12 +1206,16 @@ namespace VampireSpawn.Game.Screens
             L(who, Loc.Text(o.Name), "paper-name");
             if (o.Role == Role.Escort) L(who, Loc.T("unit.card.escort"), "paper-escort semi");
             Tip(who, BattleScreen.Note(o), 500);
+            hover.In(who, "paper who", Fx.Slide(-14f), 0.15f, 0f, o.Id);
 
-            var hp = E(p, o.Hp * 3 <= o.MaxHp ? "paper-hp doom" : "paper-hp");
-            Stat(hp, "hp", o.Hp + "/" + o.MaxHp, "unit.card.hp", "hp" + o.Id);
-            HpCells(hp, "" + o.Id, o.Hp, o.MaxHp, 0);
+            var left = st.Hp(o);
+            var hp = E(p, left * 3 <= o.MaxHp ? "paper-hp doom" : "paper-hp");
+            Stat(hp, "hp", left + "/" + o.MaxHp, "unit.card.hp", "hp" + o.Id);
+            HpCells(hp, "" + o.Id, left, o.MaxHp, 0);
+            hover.In(hp, "paper hp", Fx.Slide(-14f), 0.15f, 0.02f, o.Id);
 
             var stats = E(p, "paper-stats");
+            hover.In(stats, "paper stats", Fx.Slide(-14f), 0.15f, 0.04f, o.Id);
             Stat(stats, "mov", MovText(o), "unit.card.mov", "mov" + o.Id);
             Stat(stats, "atk", BattleScreen.Atk(o), "unit.card.atk");
             Stat(stats, "def", o.Def.ToString(), "unit.card.def");
@@ -1360,8 +1368,9 @@ namespace VampireSpawn.Game.Screens
             var top = E(card, "foe-top");
             if (o.Role == Role.Vampire) Pic(top, Kit.Icon.Boss);
             L(top, spawn ? Loc.T("hud.spawnOf", o.Origin) : Loc.Text(o.Name), "foe-name");
-            hover.Change(L(top, o.Hp + "/" + o.MaxHp, "foe-hp"), "hp" + o.Id, o.Hp + "/" + o.MaxHp, Fx.Kick);
-            HpCells(card, "" + o.Id, o.Hp, o.MaxHp, Mathf.Min(damage, o.Hp));
+            var left = st.Hp(o);
+            hover.Change(L(top, left + "/" + o.MaxHp, "foe-hp"), "hp" + o.Id, left, Fx.Kick);
+            HpCells(card, "" + o.Id, left, o.MaxHp, Mathf.Min(damage, left));
             var stats = E(card, "foe-stats");
             if (!st.EnemyPlaying) L(stats, "T", "key-box");
             FoeStats(stats, o.Mov, BattleScreen.Atk(o), o.Def, o.Rng);
@@ -1531,8 +1540,8 @@ namespace VampireSpawn.Game.Screens
             var showHp = selected || u == st.Hover;
             var enemy = u.Side == Side.Enemy;
             var cells = Mathf.Max(1, u.MaxHp);
-            var full = u.Hp;
-            var lost = damage > 0 ? full - Mathf.Max(0, u.Hp - damage) : 0;
+            var full = st.Hp(u);
+            var lost = damage > 0 ? full - Mathf.Max(0, full - damage) : 0;
             var color = u.Side == Side.Ally ? Ui.Steel : u.Role == Role.Spawn ? Ui.Spawn : Ui.Blood;
             var boss = u.Role == Role.Vampire;
             var rt = E(layer, boss ? "head boss-head" : "head");
@@ -1581,7 +1590,7 @@ namespace VampireSpawn.Game.Screens
                 L(at, "+" + heal, "outline", Ui.Steel);
             }
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
-            if (showHp) hover.Change(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id, u.Hp + "/" + u.MaxHp, Fx.Kick);
+            if (showHp) hover.Change(L(rt, full + "/" + u.MaxHp, "head-hp outline"), "head hp" + u.Id, full, Fx.Kick);
             // One row per enemy keeps Alt clear of the next unit's bar at the far zoom.
             if (enemy && (!st.EnemyPlaying || st.Alt))
             {

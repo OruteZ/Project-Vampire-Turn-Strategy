@@ -82,7 +82,9 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 12-4: over the row just picked the band spreads, and its name gives way and comes back.
         static void Unfold(VisualElement row, int pick, Motion motion, float from = 0f)
         {
-            motion.In(row.Q(className: "moon-band"), "band", Fx.Spread, 0.16f, from, pick);
+            var band = row.Q(className: "moon-band");
+            motion.In(band, "band", Fx.Spread, 0.16f, from);
+            motion.Change(band, "band pick", pick, Fx.Spread, 0.16f);
             motion.Change(row.Q(className: "row-name"), "pick", pick, Fx.Nudge(8f));
         }
 

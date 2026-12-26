@@ -511,6 +511,7 @@ namespace VampireSpawn.Game.Screens
                 Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, SettingsOpen = settingsOpen, Demo = demo,
                 Covered = covered, Rows = VeilOpen ? rows : null, Pick = pick, Slots = slots, AskSlot = askSlot,
                 FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
+                Hp = u => View.ViewOf(u.Id) is UnitView v ? Mathf.RoundToInt(v.HpFraction * u.MaxHp) : u.Hp,
                 Marks = enemyPlaying ? eatBefore : b.Marks,
                 Watched = enemyPlaying || b.Phase != Phase.Player ? System.Array.Empty<int>() : b.Watched().Select(u => u.Id).ToArray(),
                 WatchSure = b.Moon >= Rules.MoonMax,
@@ -598,6 +599,8 @@ namespace VampireSpawn.Game.Screens
             if (previousMoon != playedMoon && !fullMoon) hud.ShowMoonValue(playedMoon);
             if (e.Kind == BattleEventKind.Woke) playedAwake = true;
             Sound.Mood(PlayedMood);
+            // The figure takes its new hp right after this.
+            if (e.Kind == BattleEventKind.HpChanged) hudRoot.schedule.Execute(RenderBattle);
             if (e.Kind != BattleEventKind.Banner || banner == null) return;
             // The model has already left the full-moon turn while it plays back, so the banner is the only cue (ui-style.md 7-2).
             if (e.BannerKind == BannerKind.FullMoon) { fullMoon = true; RenderBattle(); }

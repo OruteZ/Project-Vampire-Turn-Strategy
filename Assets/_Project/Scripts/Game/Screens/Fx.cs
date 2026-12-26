@@ -94,9 +94,9 @@ namespace VampireSpawn.Game.Screens
             Fx.Run(e, Look(key, value, Clock + delay, Clock + delay).T0, seconds, pose);
 
         // Only when the value differs from the last build's; at the first sight it stands still. No pose: a change that does not show, but the next one does.
-        public void Change(VisualElement e, string key, object value, Pose pose, float seconds = 0.2f)
+        public void Change(VisualElement e, string key, object value, Pose pose, float seconds = 0.2f, float delay = 0f)
         {
-            var s = Look(key, value, float.MinValue, Clock);
+            var s = Look(key, value, float.MinValue, Clock + delay);
             if (pose != null) Fx.Run(e, s.T0, seconds, pose);
         }
 
