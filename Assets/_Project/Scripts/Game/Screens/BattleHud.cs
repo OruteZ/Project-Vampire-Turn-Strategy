@@ -1712,7 +1712,7 @@ namespace VampireSpawn.Game.Screens
             else if (o.Intro) Act(false, Loc.T("battle.skipIntro"), a.ToCamp);
             Act(false, Loc.T("over.redeploy"), a.Redeploy);
             UseFonts(root);
-            FitWidth(seal.Q<Label>(), 31f, 20f, 80f);
+            FitWidth(seal.Q<Label>(), 31f, 18f, 80f);
 
             void Rise(VisualElement e, float at) => ending.Track(at, 0.15f, k =>
             {

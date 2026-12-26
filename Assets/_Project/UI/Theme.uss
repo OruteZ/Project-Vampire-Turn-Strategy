@@ -146,7 +146,7 @@ Label {
 .ask > .mat-page { height: 388px; }
 .ask > .seal { position: absolute; left: 578px; top: 246px; }
 .ask .ask-title { position: absolute; left: 52px; top: 36px; height: 76px; font-size: 76px; white-space: nowrap; -unity-text-align: middle-left; }
-.ask-text { position: absolute; left: 54px; top: 138px; width: 612px; }
+.ask-text { position: absolute; left: 54px; top: 138px; width: 628px; }
 .ask .ask-ask { font-size: 25px; -unity-font-style: bold; }
 .ask .ask-warn { margin-top: 12px; font-size: 20px; color: var(--doom); }
 .ask-price { margin-top: 8px; flex-direction: row; align-items: center; }

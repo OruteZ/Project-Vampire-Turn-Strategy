@@ -180,7 +180,7 @@ namespace VampireSpawn.Game.Screens
             {
                 lines[i].text = i < words.Length ? words[i] : "";
                 lines[i].style.display = i < words.Length ? DisplayStyle.Flex : DisplayStyle.None;
-                size = Mathf.Min(size, FitWidth(lines[i], 31f, 20f, 80f));
+                size = Mathf.Min(size, FitWidth(lines[i], 31f, 18f, 80f));
             }
             // Theme.uss gives a line 35 at 31, and the two stay as close when they shrink.
             foreach (var l in lines) { l.style.fontSize = size; l.style.height = size * 35f / 31f; }
