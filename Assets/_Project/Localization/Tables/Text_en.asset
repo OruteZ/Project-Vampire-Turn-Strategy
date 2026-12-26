@@ -1270,11 +1270,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846573035528
-    m_Localized: Campaign
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846573035529
     m_Localized: From peasant levies to hunters. Each chapter unlocks new units,
       and gold buys upgrades.
@@ -4350,6 +4345,14 @@ MonoBehaviour:
     m_Localized: Details
     m_Metadata:
       m_Items: []
+  - m_Id: 18132440723550208
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18132440773881856
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -4589,7 +4592,6 @@ MonoBehaviour:
         - id: 9846573035523
         - id: 9846573035526
         - id: 9846573035527
-        - id: 9846573035528
         - id: 9846573035529
         - id: 10777284898816
         - id: 10777347813376
