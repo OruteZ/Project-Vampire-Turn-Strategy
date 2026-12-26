@@ -1,6 +1,6 @@
 /* docs/ui/unit-detail.md 4 (#213): the paper at the right, the same on every screen. UnitDetail builds it; the paper's own rules are in Theme.uss. */
 .detail { flex-grow: 1; }
-.detail .tip { max-width: 320px; font-size: 14px; padding: 8px 10px; }
+.detail .tip { max-width: 320px; padding: 8px 10px; }
 .detail-shade { position: absolute; right: 0; top: 0; bottom: 0; width: 1160px; -unity-background-scale-mode: stretch-to-fill; }
 
 /* The foes' sheet may run to 972; an ally's stops at 912, because its strip hangs out below, and keeps 30 clear above that strip. */

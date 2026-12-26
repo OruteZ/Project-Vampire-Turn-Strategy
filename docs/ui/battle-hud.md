@@ -737,10 +737,10 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `hud.act.attack` | 공격 (#118, English "Attack") |
 | `battle.restart` | 이 전투 처음부터 다시 (#150 D3, English "Restart this battle") |
 | `battle.restartConfirm` | 이 전투를 처음부터 다시 하시겠습니까? (#178, English "Restart this battle from turn 1?") |
-| `battle.restartWarn` | 같은 편성으로 1턴부터 다시 시작합니다. 지금까지의 진행은 사라집니다. (#178, English "Same deployment, from turn 1. Progress in this battle is lost.") |
+| `battle.restartWarn` | 같은 편성으로 1턴부터 다시 시작합니다. / 지금까지의 진행은 사라집니다. (#178, English "Same deployment, from turn 1. / Progress in this battle is lost.") |
 | `battle.restartOk` | 다시 하기 (#178, English "Restart") |
 | `battle.redeployConfirm` | 편성 화면으로 돌아가시겠습니까? (#178, English "Return to deployment?") |
-| `battle.redeployWarn` | 이 전투를 버리고 배치 화면으로 갑니다. 지금 편성은 놓인 채입니다. (#178, English "This battle is abandoned. Your deployment stays in place.") |
+| `battle.redeployWarn` | 이 전투를 버리고 배치 화면으로 갑니다. / 지금 편성은 놓인 채입니다. (#178, English "This battle is abandoned. / Your deployment stays in place.") |
 | `battle.redeployOk` | 편성으로 (#178, English "Deploy again"). 봉인 안 폭 80 에 들게 (#213) |
 | `battle.leaveConfirm` | 전투를 포기하시겠습니까? (#178, English "Abandon this battle?") |
 | `battle.leaveWarn` | 이 전투는 저장되지 않고 사라집니다. (#178, English "This battle is lost and not saved.") |

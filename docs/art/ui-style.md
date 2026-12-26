@@ -105,7 +105,7 @@
 | 틀 토큰 | 스프라이트 | 색 | 장식 | 안쪽 여백 |
 |---|---|---|---|---|
 | `frame.boss` | `Assets/Synty/InterfaceDarkFantasyMenus/Sprites/DarkFantasyMenus/` 의 `Frame_Bar_Medium_01` + `_Background` 를 9-slice(`-unity-slice-*`)로 (보스 머리 위 막대 8-5 에만) | `enemy` | 왼쪽 끝에 `Greeble_DemonSkull_01` 28px | 가로 4, 세로 2 |
-| `frame.tip` | 틀 없음, `bg.panelDeep` 사각 + 1px `line` 테두리 | — | 없음 | 10 |
+| `frame.tip` | 틀 없음, 비치지 않는 `bg.panelDeep` 사각 + 1px `line` 테두리 | — | 없음 | 10 |
 
 1. 악마 장식(`Greeble_*`)은 적에게만 쓴다.
 2. 보름달 게이지는 틀 없이 달 그림만 둔다(7-1, #196).
@@ -193,8 +193,8 @@
 | 요소 | 자리 | 모양 |
 |---|---|---|
 | 제목 | (52, 36) | 붓 76 `paper.ink1`, 한 줄. 폭 616 을 넘으면 그 안에 들 때까지 줄인다(하한 48). 누른 줄이나 사는 것의 이름이다 |
-| 묻는 말 | (54, 138), 폭 520 | 25 Bold `paper.ink1` |
-| 경고 | 묻는 말 아래 12, 폭 520 | 20 SemiBold `paper.doom`, 줄 간격 1.5, 두 줄까지. 없을 수 있다 |
+| 묻는 말 | (54, 138), 폭 612 | 25 Bold `paper.ink1` |
+| 경고 | 묻는 말 아래 12, 폭 612 | 20 SemiBold `paper.doom`, 줄 간격 1.5, 두 줄까지. 문장마다 줄을 바꾼다. 값 줄이 따라오는 구매만 한 줄에 다 쓴다. 없을 수 있다 |
 | 값 줄 (구매만) | 경고 아래 8 | 금화 아이콘 24 + 가격 22 Bold, 둘 다 `paper.gold` |
 | 취소 | (54, 296), 190×58 | `btn.ink` `camp.cancel` "취소", 키 Esc |
 | 실행 | 봉인의 가운데가 (664, 332) | `btn.seal`, 키 Enter. 종이의 오른쪽 아래로 30 나온다 |

@@ -25,7 +25,7 @@ namespace VampireSpawn.Game.Screens
         public int Pick;
         // 6-5: the save and load window.
         public SlotPicker Slots;
-        // Covered: a window is up, also the unit detail in its own document (ui-style.md 5-3 7).
+        // Covered: a window is up, also the unit detail and the guide in their own documents (ui-style.md 5-3 7).
         public bool Alt, EnemyPlaying, RulesOpen, LogOpen, SettingsOpen, Covered, Demo, FullMoon, MoonFading;
         // The moon as played back so far; the model runs ahead during the enemy turn.
         public int Moon;

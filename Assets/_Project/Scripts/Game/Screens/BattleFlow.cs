@@ -497,7 +497,7 @@ namespace VampireSpawn.Game.Screens
         {
             var b = Session.Battle;
             if (VeilOpen) pick = MenuToolkit.Picked(rows = MenuRows(), pick);
-            var covered = VeilOpen || CardOpen || UnitDetail.IsOpen;
+            var covered = VeilOpen || CardOpen || UnitDetail.IsOpen || Window != null;
             return new HudState
             {
                 Hover = hoverId is int id ? b.Find(id) : null,

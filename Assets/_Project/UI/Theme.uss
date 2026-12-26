@@ -28,7 +28,7 @@ Label {
     padding: 8px 12px;
     font-size: 16px;
     color: var(--muted);
-    background-color: rgba(15, 16, 22, 0.95);
+    background-color: rgb(15, 16, 22);
     border-width: 1px;
     border-color: var(--line);
     white-space: normal;
@@ -132,7 +132,7 @@ Label {
 .ask > .mat-page { height: 388px; }
 .ask > .seal { position: absolute; left: 578px; top: 246px; }
 .ask .ask-title { position: absolute; left: 52px; top: 36px; height: 76px; font-size: 76px; white-space: nowrap; -unity-text-align: middle-left; }
-.ask-text { position: absolute; left: 54px; top: 138px; width: 520px; }
+.ask-text { position: absolute; left: 54px; top: 138px; width: 612px; }
 .ask .ask-ask { font-size: 25px; -unity-font-style: bold; }
 .ask .ask-warn { margin-top: 12px; font-size: 20px; color: var(--doom); }
 .ask-price { margin-top: 8px; flex-direction: row; align-items: center; }
