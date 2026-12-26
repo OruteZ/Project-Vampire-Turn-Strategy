@@ -831,16 +831,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846489149440
-    m_Localized: Demo Battle
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841216
-    m_Localized: "Campaign \xB7 {0}"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841218
     m_Localized: Begin Battle
     m_Metadata:
@@ -871,18 +861,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841226
-    m_Localized: Deployed
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841228
     m_Localized: Moon
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841229
-    m_Localized: Turn
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -911,33 +891,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841239
-    m_Localized: Objective
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841240
     m_Localized: Defeat {0}
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841241
-    m_Localized: Bonus
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841243
-    m_Localized: Enemies
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841244
     m_Localized: Minions {0}, {1}
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841245
-    m_Localized: Formation
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -951,18 +911,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841249
-    m_Localized: Ally Phase
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841251
     m_Localized: Battle Log
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841252
-    m_Localized: Corpse
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1060,16 +1010,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841272
-    m_Localized: 'Skills: {0}'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841273
-    m_Localized: Recall
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841274
     m_Localized: Finished acting this turn.
     m_Metadata:
@@ -1097,12 +1037,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846568841280
     m_Localized: A villager already risen. Allies it kills rise as spawn.
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841283
-    m_Localized: '<b>Moon</b>: Fills by 1 for each unit that dies (ally or enemy).
-      At {0} the moon is full.'
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1182,7 +1116,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9846568841307
-    m_Localized: The campaign is complete.
+    m_Localized: The Hunt is complete.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1766,7 +1700,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1797914485387266
-    m_Localized: Done deploying
+    m_Localized: Done
     m_Metadata:
       m_Items: []
   - m_Id: 1797914485387267
@@ -3921,7 +3855,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057973
-    m_Localized: The <b>badge</b> counts allies yet to act. [3] makes one ally wait.
+    m_Localized: The <b>ring</b> counts allies yet to act. [4] makes one ally wait.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057974
@@ -4361,6 +4295,34 @@ MonoBehaviour:
     m_Localized: Next
     m_Metadata:
       m_Items: []
+  - m_Id: 18150340326912000
+    m_Localized: '{0} left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049344
+    m_Localized: All acted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049345
+    m_Localized: Enemy range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049346
+    m_Localized: Turn {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049347
+    m_Localized: Enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049348
+    m_Localized: Reinforcements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049349
+    m_Localized: from turn {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -4523,33 +4485,23 @@ MonoBehaviour:
         - id: 5832192094239
         - id: 5832192094240
         - id: 5832192094241
-        - id: 9846489149440
-        - id: 9846568841216
         - id: 9846568841218
         - id: 9846568841219
         - id: 9846568841220
         - id: 9846568841222
         - id: 9846568841224
         - id: 9846568841225
-        - id: 9846568841226
         - id: 9846568841228
-        - id: 9846568841229
         - id: 9846568841230
         - id: 9846568841231
         - id: 9846568841234
         - id: 9846568841236
         - id: 9846568841237
-        - id: 9846568841239
         - id: 9846568841240
-        - id: 9846568841241
-        - id: 9846568841243
         - id: 9846568841244
-        - id: 9846568841245
         - id: 9846568841247
         - id: 9846568841248
-        - id: 9846568841249
         - id: 9846568841251
-        - id: 9846568841252
         - id: 9846568841253
         - id: 9846568841254
         - id: 9846568841255
@@ -4566,14 +4518,11 @@ MonoBehaviour:
         - id: 9846568841268
         - id: 9846568841270
         - id: 9846568841271
-        - id: 9846568841272
-        - id: 9846568841273
         - id: 9846568841274
         - id: 9846568841277
         - id: 9846568841278
         - id: 9846568841279
         - id: 9846568841280
-        - id: 9846568841283
         - id: 9846568841290
         - id: 9846568841291
         - id: 9846568841292

@@ -885,16 +885,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
-  - m_Id: 9846489149440
-    m_Localized: "\uB370\uBAA8 \uC804\uD22C"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841216
-    m_Localized: "\uCEA0\uD398\uC778 \xB7 {0}"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
   - m_Id: 9846568841218
     m_Localized: "\uC804\uD22C \uAC1C\uC2DC"
     m_Metadata:
@@ -925,18 +915,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
-  - m_Id: 9846568841226
-    m_Localized: "\uBC30\uCE58"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
   - m_Id: 9846568841228
     m_Localized: "\uB2EC"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841229
-    m_Localized: "\uD134"
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -965,33 +945,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
-  - m_Id: 9846568841239
-    m_Localized: "\uBAA9\uD45C"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
   - m_Id: 9846568841240
     m_Localized: "{0} \uCC98\uCE58"
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
-  - m_Id: 9846568841241
-    m_Localized: "\uCD94\uAC00 \uBAA9\uD45C"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841243
-    m_Localized: "\uC801"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
   - m_Id: 9846568841244
     m_Localized: "\uD558\uC218\uC778 {0}, {1}"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841245
-    m_Localized: "\uD3B8\uC131"
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -1005,18 +965,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
-  - m_Id: 9846568841249
-    m_Localized: "\uC544\uAD70 \uD398\uC774\uC988"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
   - m_Id: 9846568841251
     m_Localized: "\uC804\uD22C \uAE30\uB85D"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841252
-    m_Localized: "\uC2DC\uC2E0"
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -1120,16 +1070,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
-  - m_Id: 9846568841272
-    m_Localized: "\uAE30\uC220: {0}"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841273
-    m_Localized: "\uD68C\uC218"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
   - m_Id: 9846568841274
     m_Localized: "\uC774\uBC88 \uD134 \uD589\uB3D9\uC744 \uB9C8\uCCE4\uC2B5\uB2C8\uB2E4."
     m_Metadata:
@@ -1166,12 +1106,6 @@ MonoBehaviour:
   - m_Id: 9846568841280
     m_Localized: "\uC774\uBBF8 \uC77C\uC5B4\uB09C \uB9C8\uC744 \uC0AC\uB78C. \uC8FD\uC778
       \uC544\uAD70\uC744 \uC2A4\uD3F0\uC73C\uB85C \uB9CC\uB4E0\uB2E4."
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841283
-    m_Localized: "<b>\uB2EC</b>: \uC720\uB2DB\uC774 \uD558\uB098 \uC8FD\uC744 \uB54C\uB9C8\uB2E4(\uC544\uAD70\xB7\uC801
-      \uBAA8\uB450) 1\uC529 \uCC39\uB2C8\uB2E4. {0}\uC774 \uB418\uBA74 \uBCF4\uB984\uB2EC\uC785\uB2C8\uB2E4."
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -1252,7 +1186,7 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332004
   - m_Id: 9846568841307
-    m_Localized: "\uCEA0\uD398\uC778\uC744 \uB05D\uB0C8\uC2B5\uB2C8\uB2E4."
+    m_Localized: "\uD1A0\uBC8C \uC6D0\uC815\uC744 \uB05D\uB0C8\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -4238,9 +4172,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057973
-    m_Localized: "\uC544\uC9C1 \uD589\uB3D9\uD560 \uC544\uAD70 \uC218\uAC00 \uC6D0
-      \uC704 <b>\uC22B\uC790</b>\uB85C \uBCF4\uC778\uB2E4. [3]\uC740 \uD55C \uC544\uAD70\uC744
-      \uC26C\uAC8C \uD55C\uB2E4"
+    m_Localized: "\uC544\uC9C1 \uD589\uB3D9\uD560 \uC544\uAD70 \uC218\uAC00 \uB2EC
+      \uB458\uB808\uC758 <b>\uACE0\uB9AC</b>\uB85C \uBCF4\uC778\uB2E4. [4]\uB294
+      \uD55C \uC544\uAD70\uC744 \uC26C\uAC8C \uD55C\uB2E4"
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057974
@@ -4735,6 +4669,34 @@ MonoBehaviour:
     m_Localized: "\uB2E4\uC74C \uC7A5"
     m_Metadata:
       m_Items: []
+  - m_Id: 18150340326912000
+    m_Localized: "{0}\uBA85 \uB0A8\uC74C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049344
+    m_Localized: "\uBAA8\uB450 \uD589\uB3D9\uD568"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049345
+    m_Localized: "\uC801 \uC774\uB3D9 \uBC94\uC704"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049346
+    m_Localized: "{0}\uD134\uC9F8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049347
+    m_Localized: "\uB098\uC624\uB294 \uC801"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049348
+    m_Localized: "\uC99D\uC6D0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049349
+    m_Localized: "{0}\uD134\uBD80\uD130"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -4897,33 +4859,23 @@ MonoBehaviour:
         - id: 5832192094239
         - id: 5832192094240
         - id: 5832192094241
-        - id: 9846489149440
-        - id: 9846568841216
         - id: 9846568841218
         - id: 9846568841219
         - id: 9846568841220
         - id: 9846568841222
         - id: 9846568841224
         - id: 9846568841225
-        - id: 9846568841226
         - id: 9846568841228
-        - id: 9846568841229
         - id: 9846568841230
         - id: 9846568841231
         - id: 9846568841234
         - id: 9846568841236
         - id: 9846568841237
-        - id: 9846568841239
         - id: 9846568841240
-        - id: 9846568841241
-        - id: 9846568841243
         - id: 9846568841244
-        - id: 9846568841245
         - id: 9846568841247
         - id: 9846568841248
-        - id: 9846568841249
         - id: 9846568841251
-        - id: 9846568841252
         - id: 9846568841253
         - id: 9846568841254
         - id: 9846568841255
@@ -4940,14 +4892,11 @@ MonoBehaviour:
         - id: 9846568841268
         - id: 9846568841270
         - id: 9846568841271
-        - id: 9846568841272
-        - id: 9846568841273
         - id: 9846568841274
         - id: 9846568841277
         - id: 9846568841278
         - id: 9846568841279
         - id: 9846568841280
-        - id: 9846568841283
         - id: 9846568841290
         - id: 9846568841291
         - id: 9846568841292

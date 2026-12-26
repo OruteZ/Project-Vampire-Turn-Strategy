@@ -635,14 +635,6 @@ MonoBehaviour:
     m_Key: name.spawn
     m_Metadata:
       m_Items: []
-  - m_Id: 9846489149440
-    m_Key: battle.demo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841216
-    m_Key: battle.campaignSub
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841218
     m_Key: battle.start
     m_Metadata:
@@ -667,16 +659,8 @@ MonoBehaviour:
     m_Key: battle.silver
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841226
-    m_Key: battle.deployed
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841228
     m_Key: battle.moon
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841229
-    m_Key: battle.turn
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841230
@@ -699,28 +683,12 @@ MonoBehaviour:
     m_Key: skill.charge
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841239
-    m_Key: battle.objective
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841240
     m_Key: battle.defeatBoss
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841241
-    m_Key: battle.bonus
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841243
-    m_Key: battle.enemy
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841244
     m_Key: battle.enemyList
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841245
-    m_Key: battle.formation
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841247
@@ -731,16 +699,8 @@ MonoBehaviour:
     m_Key: battle.sample
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841249
-    m_Key: battle.allyPhase
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841251
     m_Key: battle.log
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841252
-    m_Key: unit.card.corpse
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841253
@@ -807,14 +767,6 @@ MonoBehaviour:
     m_Key: unit.card.justRisen
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841272
-    m_Key: unit.card.skills
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841273
-    m_Key: unit.card.recall
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841274
     m_Key: unit.card.acted
     m_Metadata:
@@ -833,10 +785,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841280
     m_Key: unit.card.spawnNote
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841283
-    m_Key: battle.rule.moon
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841290
@@ -3781,6 +3729,34 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18145475026546688
     m_Key: over.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340326912000
+    m_Key: hud.alliesLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049344
+    m_Key: hud.allActed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049345
+    m_Key: hud.altRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049346
+    m_Key: hud.turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049347
+    m_Key: battle.foes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049348
+    m_Key: battle.waves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18150340373049349
+    m_Key: battle.waveFrom
     m_Metadata:
       m_Items: []
   m_Metadata:
