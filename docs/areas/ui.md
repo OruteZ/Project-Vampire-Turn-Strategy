@@ -4,7 +4,7 @@
 - 기획: docs/design/ui.md, docs/design/art.md
 - 기획서: docs/ui/ (화면별. 장 선택 3 레이어 docs/ui/stage-select.md, 병영 docs/ui/upgrade.md, 설정 창 docs/ui/settings.md, 유닛 상세 창 docs/ui/unit-detail.md, 장별 규칙 카드 docs/ui/rule-cards.md, 튜토리얼(맥락 안내·서장) docs/ui/tutorial.md), docs/art/ui-style.md (UI 스타일: 색·글꼴·틀·버튼·배치 토큰, 15 고정 크기, 16 화면 배치 원칙), docs/art/ui-references.md (작품 → 가져오는 것 표), docs/art/campaign-map.md (장 선택 바탕 3D 원정 지도: 세계 씬 위 지도 층, 두 면)
 - 코드 배치: docs/dev/architecture.md. 화면 코드는 Assets/_Project/Scripts/Game/Screens/, 배치·크기는 Assets/_Project/UI/ 의 UXML·USS (`Theme.uss` 공용, `Menu`·`Camp`·`Battle`·`Detail` 화면별, `Panel.asset` 패널 비율), 팩에 없는 그림은 `UI/<묶음>/*.svg`, 그림자까지 넣어 둔 종이 위 그림(봉인·리본·두루마리 축)은 `UI/Paper/*.png`, 두루마리 종이는 결과 보고서와 같은 `Resources/Ending/rod.png`
-- 저장 자리(#177): `Game/CampaignStore.cs` 의 `SaveSlots`(자리 0 = F5 `quicksave.json`, 1~8 = `save<n>.json`, 9~18 = `auto1.json`(가장 최근)~`auto10.json`, `WriteAuto` 가 밀어 씀, 쓰는 때는 `BattleFlow.OnBattleChanged` 의 재생이 끝난 아군 턴)와 `SlotFile`(줄 값 + 판). 창 줄은 `Screens/SaveRows.cs` 순수 함수(시험 `SaveRowsTests`), 창은 `Screens/SaveWindowView.cs`(`SlotPicker`). 다른 장 저장은 `App.GoBattle(Battle, Message)` → `BattleFlow.Start` 가 `App.TakeResume`
+- 저장 자리(#177): `Game/CampaignStore.cs` 의 `SaveSlots`(자리 0 = F5 `quicksave.json`, 1~8 = `save<n>.json`, 9~18 = `auto1.json`(가장 최근)~`auto10.json`, `WriteAuto` 가 밀어 씀, 쓰는 때는 `BattleFlow.OnBattleChanged` 의 재생이 끝난 아군 턴)와 `SlotFile`(줄 값 + 판). 캠페인 전투가 끝나면 같은 폴더의 `ended.txt` 에 시각을 적는다(`SaveSlots.End`, 메인 메뉴의 이어하기가 견준다, main-menu.md 5-1). 창 줄은 `Screens/SaveRows.cs` 순수 함수(시험 `SaveRowsTests`), 창은 `Screens/SaveWindowView.cs`(`SlotPicker`). 다른 장 저장은 `App.GoBattle(Battle, Message)` → `BattleFlow.Start` 가 `App.TakeResume`
 - UI 스프라이트: `ArtCatalog.ui`, 장식 프리팹: `ArtCatalog.uiPrefabs` (이름으로 찾는다). 새 스프라이트는 이 배열에 더하고 `node tools/assets/scan.mjs`
 - 아트: Assets/Synty/InterfaceDarkFantasyMenus, Assets/Synty/InterfaceDarkFantasyHUD, Assets/Synty/InterfaceCore (분류는 art-assets.md)
 - 튜토리얼 예시 영상 녹화: `tools/guide/record.sh`, `Scripts/Editor/Storyboard.cs`·`HowtoRecorder.cs`, 기록 docs/dev/howto-clips.md
@@ -161,7 +161,7 @@
 - 장 자리의 y 는 화로가 놓이는 바닥 높이에 맞춘다. 다리와 계단에서는 지형 위에 깐 발판 높이까지 포함한다 (campaign-map.md 4).
 - 함정: 저장 창 줄은 판을 되살리지 않고 파일의 줄 값만 그린다. 망가진 저장은 누를 때(`SlotPicker.Load`) 알게 되고 그 자리를 지운다. 저장을 새로 넣거나 F5·F8 을 바꿀 때 파일을 따로 쓰지 말고 `SaveSlots` 하나로 쓴다
 - 함정: 저장 창이 열린 동안 ↑/↓ 는 창 것이다. `BattleCamera` 는 `BattleFlow.SlotsOpen` 이면 키 이동을 멈춘다(`UnitDetail.IsOpen` 과 같은 자리)
-- 함정: UI 스윕의 메인 메뉴와 저장 창 단계는 `SaveSlots.Folder` 를 임시 폴더로 돌려 모든 자리를 채우고 끝에 되돌린다. 에디터의 `persistentDataPath` 는 같은 컴퓨터의 작업 트리 에디터가 함께 쓰니 검증으로 진짜 자리에 쓰지 않는다
+- 함정: UI 스윕의 메인 메뉴와 저장 창 단계는 `SaveSlots.Folder` 를 임시 폴더로 돌려 모든 자리를 채우고 끝에 되돌린다. 에디터의 `persistentDataPath` 는 같은 컴퓨터의 작업 트리 에디터가 함께 쓰니 검증으로 진짜 자리에 쓰지 않는다. 캠페인 전투를 진짜 자리에서 끝까지 두었으면 `ended.txt` 도 전 것으로 되돌린다(없었으면 지운다). 남으면 사용자의 이어하기 줄이 사라진다
 - 함정: 같은 크기 값에서 UI Toolkit(TextCore) 글자가 uGUI 보다 약 10% 크게 나온다
 - 함정: OS 글꼴은 uGUI `Font.CreateDynamicFontFromOSFont` 로 넘기면 안 그려진다. `FontAsset.CreateFontAsset(family, "Regular")` 로, 가변 글꼴이면 글꼴 파일로 만든다(`ToolkitKit.OsFont`)
 - 함정: USS `url()` 로 Synty 그림 경로를 쓰면 `tools/assets/scan.mjs` 가 참조를 못 본다. Synty 그림은 C# 에서 `ArtCatalog` 이름으로 찾아 넣는다
