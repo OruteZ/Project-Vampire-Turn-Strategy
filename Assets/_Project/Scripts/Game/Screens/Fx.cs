@@ -63,10 +63,11 @@ namespace VampireSpawn.Game.Screens
             {
                 g.E.pickingMode = PickingMode.Ignore;
                 foreach (var c in g.E.Query().ToList()) c.pickingMode = PickingMode.Ignore;
-                // Before it is added: ending the leave of the build before takes it out.
-                Fx.Run(g.E, g.T0, g.Seconds, (e, k) => g.Pose(e, 1f - k), g.E.RemoveFromHierarchy);
+                // Ending the leave of the build before takes it out, so that comes first. Then in before it runs, or what leaves by a click on itself never starts (docs/areas/ui.md).
+                Fx.End(g.E);
                 var layer = layers[g.Layer];
                 layer.Insert(Mathf.Min(g.At, layer.childCount), g.E);
+                Fx.Run(g.E, g.T0, g.Seconds, (e, k) => g.Pose(e, 1f - k), g.E.RemoveFromHierarchy);
             }
             foreach (var g in stands.Values) g.Layer = Mathf.Max(0, Array.IndexOf(layers, g.E.parent));
         }

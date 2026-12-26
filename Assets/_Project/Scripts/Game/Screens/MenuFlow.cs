@@ -41,6 +41,7 @@ namespace VampireSpawn.Game.Screens
             SceneManager.sceneLoaded += OnBackdrop;
             SceneManager.LoadScene(BackdropScene, LoadSceneMode.Additive);
             Show(true);
+            StartCoroutine(ToolkitKit.DrawSyllables());
         }
 
         void OnDestroy()
@@ -60,7 +61,11 @@ namespace VampireSpawn.Game.Screens
         }
 
         // Only the main menu offers a language switch (docs/ui/localization.md 9).
-        void OnLocaleChanged(UnityEngine.Localization.Locale _) => Show(false);
+        void OnLocaleChanged(UnityEngine.Localization.Locale _)
+        {
+            Show(false);
+            StartCoroutine(ToolkitKit.DrawSyllables());
+        }
 
         public void Show(bool fade)
         {

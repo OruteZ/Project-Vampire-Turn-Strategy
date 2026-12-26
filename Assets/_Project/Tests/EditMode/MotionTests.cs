@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine.UIElements;
 using VampireSpawn.Game.Screens;
@@ -62,6 +63,55 @@ namespace VampireSpawn.Tests
             before = 0;
             Show(3);
             Assert.AreEqual(5, before);
+        }
+
+        // A rule card and the veil behind a window go away by a click on themselves, and the screen is built anew inside that click.
+        [Test]
+        public void WhatAnEventOnItselfTakesAwayMovesOutAndIsGone()
+        {
+            var host = new UnityEngine.GameObject("Motion test", typeof(UIDocument));
+            var settings = UnityEngine.ScriptableObject.CreateInstance<PanelSettings>();
+            try
+            {
+                var doc = host.GetComponent<UIDocument>();
+                doc.panelSettings = settings;
+                var root = doc.rootVisualElement;
+                var m = new Motion();
+                VisualElement Show(bool card)
+                {
+                    m.Next();
+                    root.Clear();
+                    var layer = new VisualElement();
+                    root.Add(layer);
+                    var e = new VisualElement();
+                    if (card)
+                    {
+                        layer.Add(e);
+                        m.Out(e, "card", Fx.Fade);
+                    }
+                    m.End(layer);
+                    return e;
+                }
+                var leaving = Show(true);
+                leaving.RegisterCallback<ChangeEvent<bool>>(_ => Show(false));
+                using (var e = ChangeEvent<bool>.GetPooled(false, true))
+                {
+                    e.target = leaving;
+                    leaving.SendEvent(e);
+                }
+                var panel = leaving.panel;
+                Assert.IsNotNull(panel, "on its way out");
+                Motion.Pass(1f);
+                const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                var scheduler = panel.GetType().GetProperty("scheduler", any).GetValue(panel);
+                scheduler.GetType().GetMethod("UpdateScheduledEvents", any).Invoke(scheduler, null);
+                Assert.IsNull(leaving.parent, "gone");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(host);
+                UnityEngine.Object.DestroyImmediate(settings);
+            }
         }
     }
 }

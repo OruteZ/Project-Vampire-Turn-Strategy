@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -561,6 +562,19 @@ namespace VampireSpawn.Game.Screens
             // ui-style.md 4-8: without a bold face of its own a font fakes one by swelling the strokes. Index 7 is weight 700.
             if (key != "font.hand") found[0].fontWeightTable[7].regularTypeface = Bold();
             return fonts[chain] = found[0];
+        }
+
+        // A text puts the letters its font has not drawn yet into the atlas one by one, 0.5 ms each, and a window stood still for 0.15 s when it first opened.
+        // Eight together take a third of that, so the main menu puts the syllables in, eight a frame. Not Latin: put in this way it has no kerning.
+        public static IEnumerator DrawSyllables()
+        {
+            var all = Loc.Syllables();
+            var faces = new[] { OsFont("font.body"), OsFont("font.display"), Bold() };
+            for (var i = 0; i < all.Length; i += 8)
+            {
+                foreach (var f in faces) f.TryAddCharacters(all.Substring(i, Mathf.Min(8, all.Length - i)));
+                yield return null;
+            }
         }
 
         // Its own copy: the display chain starts with the same file, and a font that is its own bold face loops.
