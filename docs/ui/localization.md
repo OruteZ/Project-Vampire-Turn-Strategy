@@ -75,15 +75,15 @@
 
 ### 언어별 글꼴
 
-18. 목록의 이름은 먼저 게임에 들인 글꼴(`Resources/Fonts/{이름}`)에서, 없으면 OS 에 깔린 글꼴에서 찾는다. 찾은 첫 글꼴로 그리고, 그 글꼴에 없는 글자는 찾은 나머지 글꼴로 차례로 그린다(#118).
+18. 목록의 이름은 먼저 게임에 들인 글꼴(`Resources/Fonts/{이름}`, 본명조의 두 굵기 `SourceHanSerifK-Bold` 700 과 `SourceHanSerifK-Heavy` 900 은 가변 파일 하나에서)에서, 없으면 OS 에 깔린 글꼴에서 찾는다. 찾은 첫 글꼴로 그리고, 그 글꼴에 없는 글자는 찾은 나머지 글꼴로 차례로 그린다(#118).
 19. 언어마다 목록 셋을 둔다: 본문(`font.body`), 제목·배지(`font.display`), 손글씨(`font.hand`, ui-style.md 4 의 `hand`, #207). 목록은 표의 그 칸에 글꼴 이름을 쉼표로 이어 둔다. 손글씨는 글꼴마다 글자 크기 차이가 커서 언어마다 크기 배율(`font.handScale`, %)을 하나 더 둔다. 화면 기획서의 손글씨 크기는 한국어(100%) 기준이고, 숫자만 있는 칸(번호·값·보상)은 배율을 곱하지 않는다.
 
 | 언어 | 본문 `font.body` | 제목·배지 `font.display` | 손글씨 `font.hand` | `font.handScale` |
 |---|---|---|---|---|
-| 한국어 | Hahmlet-Medium, SourceHanSerifK-VF, Malgun Gothic, Apple SD Gothic Neo | Hahmlet-Bold, SourceHanSerifK-VF, Malgun Gothic, AppleMyungjo | EastSeaDokdo-Regular, Hahmlet-Medium, SourceHanSerifK-VF | 100 |
-| 영어 | Hahmlet-Medium, SourceHanSerifK-VF, Segoe UI, Arial | Hahmlet-Bold, SourceHanSerifK-VF, Georgia, Times New Roman | EastSeaDokdo-Regular, Hahmlet-Medium, SourceHanSerifK-VF | 80 |
+| 한국어 | SourceHanSerifK-Bold, Malgun Gothic, Apple SD Gothic Neo | SourceHanSerifK-Heavy, Malgun Gothic, AppleMyungjo | EastSeaDokdo-Regular, SourceHanSerifK-Bold | 100 |
+| 영어 | SourceHanSerifK-Bold, Segoe UI, Arial | SourceHanSerifK-Heavy, Georgia, Times New Roman | EastSeaDokdo-Regular, SourceHanSerifK-Bold | 80 |
 
-20. 모든 언어 목록의 끝에는 다른 지원 언어의 글자를 그릴 수 있는 글꼴을 둔다. 영어 목록 끝의 한국어 글꼴은 영어 화면에서도 보이는 언어 줄의 "한국어" 버튼과, 아직 번역되지 않아 한국어로 보이는 칸(4번)을 그린다.
+20. 모든 언어 목록에는 다른 지원 언어의 글자를 그릴 수 있는 글꼴을 둔다. 영어 목록의 본명조는 영어 화면에서도 보이는 언어 줄의 "한국어" 버튼과, 아직 번역되지 않아 한국어로 보이는 칸(4번)을 그린다.
 21. 언어를 바꾸면 화면 글꼴도 그 언어 목록으로 바뀐다. 떠오르는 글도 전투 HUD 글자라 화면 글꼴 목록을 따른다(docs/art/ui-style.md 8-8, #200). 보드 위 3D 글은 없다.
 
 ### 영어 문체
