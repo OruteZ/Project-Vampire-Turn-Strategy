@@ -25,7 +25,7 @@ namespace VampireSpawn.Tests
             return all;
         }
 
-        static SaveRow[] Rows(params (int, SlotFile)[] filled) => SaveRows.Rows(Nine(filled), "yyyy.MM.dd HH:mm", TimeZoneInfo.Utc);
+        static SaveRow[] Rows(params (int, SlotFile)[] filled) => SaveRows.Rows(Nine(filled), At, TimeZoneInfo.Utc);
 
         [Test]
         public void AnEmptySlotSaysSoAndHasNoSecondLine()
@@ -43,7 +43,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(SlotState.Full, r.State);
             Assert.AreEqual(Loc.Text(S.Label) + " · " + Loc.Text(S.Title), r.Stage);
             Assert.AreEqual("5턴", r.Step);
-            Assert.AreEqual("2026.12.08 21:47", r.Time);
+            Assert.AreEqual("오늘 21:47", r.Time);
         }
 
         [Test]
@@ -53,7 +53,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(SlotState.Unknown, r.State);
             Assert.AreEqual("알 수 없는 장", r.Stage);
             Assert.AreEqual("", r.Step);
-            Assert.AreEqual("2026.12.08 21:47", r.Time);
+            Assert.AreEqual("오늘 21:47", r.Time);
         }
 
         [Test]
@@ -66,14 +66,16 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void TimeUsesTheTableFormatInTheLocalZone()
+        public void TheTimeSaysTodayAndYesterdayThenTheDateOfTheLocalZone()
         {
-            var nine = Nine((1, Slot(S.Id)));
-            Assert.AreEqual("yyyy.MM.dd HH:mm", Loc.T("save.timeFormat"));
-            Assert.AreEqual("2026.12.08 21:47", SaveRows.Rows(nine, Loc.T("save.timeFormat"), TimeZoneInfo.Utc)[1].Time);
-            Assert.AreEqual("08 Dec 2026 21:47", SaveRows.Rows(nine, "dd MMM yyyy HH:mm", TimeZoneInfo.Utc)[1].Time);
+            string Seen(DateTime now, TimeZoneInfo zone = null) => SaveRows.Rows(Nine((1, Slot(S.Id))), now, zone ?? TimeZoneInfo.Utc)[1].Time;
+            Assert.AreEqual("오늘 21:47", Seen(At.AddHours(2)));
+            Assert.AreEqual("어제 21:47", Seen(At.AddHours(3)), "past midnight");
+            Assert.AreEqual("12.08 21:47", Seen(At.AddDays(2)));
+            Assert.AreEqual("2026.12.08", Seen(At.AddDays(40)), "next year");
+            Assert.AreEqual("12.08 21:47", Seen(At.AddDays(-1)), "the clock was set back");
             var seoul = TimeZoneInfo.CreateCustomTimeZone("plus9", TimeSpan.FromHours(9), "plus9", "plus9");
-            Assert.AreEqual("2026.12.09 06:47", SaveRows.Rows(nine, "yyyy.MM.dd HH:mm", seoul)[1].Time);
+            Assert.AreEqual("오늘 06:47", Seen(At.AddHours(3), seoul));
         }
 
         [Test]
@@ -83,10 +85,10 @@ namespace VampireSpawn.Tests
             var f = SaveSlots.Parse(old, At);
             Assert.IsNotNull(f);
             Assert.AreEqual(S.Id, f.battle.stage);
-            var r = SaveRows.Rows(Nine((0, f)), "yyyy.MM.dd HH:mm", TimeZoneInfo.Utc)[0];
+            var r = SaveRows.Rows(Nine((0, f)), At, TimeZoneInfo.Utc)[0];
             Assert.AreEqual(SlotState.Full, r.State);
             Assert.AreEqual("", r.Step);
-            Assert.AreEqual("2026.12.08 21:47", r.Time);
+            Assert.AreEqual("오늘 21:47", r.Time);
             Assert.AreEqual(Loc.Text(S.Label), SaveRows.Latest(new[] { r }));
         }
 

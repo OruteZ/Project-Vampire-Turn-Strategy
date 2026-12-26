@@ -1,77 +1,72 @@
-/* docs/ui/unit-detail.md: one fixed 960x680 window on the shared 1920x1080 panel, the same in every screen. */
+/* docs/ui/unit-detail.md 4 (#213): the paper at the right, the same on every screen. UnitDetail builds it; the paper's own rules are in Theme.uss. */
 .detail { flex-grow: 1; }
-.detail-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.6); display: none; }
-.detail.open .detail-veil { display: flex; }
-.detail-window {
-    position: absolute; left: 50%; top: 50%; width: 960px; height: 680px; margin-left: -480px; margin-top: -340px; -unity-slice-scale: 0.111px;
-    /* The frame background sprite is see-through on its own; text this long needs a solid sheet under it. */
-    background-color: rgba(18, 19, 26, 0.88);
-    transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic;
-}
-.detail-window.enter { opacity: 0; translate: 0 8px; }
-/* Two classes beat this reset; a rule that sets a label's own padding or margin below says .detail first (docs/areas/ui.md). */
-.detail Label { padding: 0; margin: 0; }
 .detail .tip { max-width: 320px; font-size: 14px; padding: 8px 10px; }
+.detail-shade { position: absolute; right: 0; top: 0; bottom: 0; width: 1160px; -unity-background-scale-mode: stretch-to-fill; }
 
-.overhang { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.spike { position: absolute; top: -10px; width: 32px; height: 32px; }
-.spike.left { left: -10px; }
-.spike.right { right: -10px; }
+/* The foes' sheet may run to 972; an ally's stops at 912, because its strip hangs out below. */
+.detail-paper { max-height: 972px; padding: 36px 46px; }
+.detail-paper.mat-page { max-height: 912px; }
+.detail-paper .icon { flex-shrink: 0; }
 
-/* ---------- head (unit-detail.md 4) ---------- */
-.detail-portrait { position: absolute; left: 32px; top: 32px; width: 72px; height: 72px; background-color: rgba(15, 16, 22, 0.92); border-width: 1px; justify-content: center; align-items: center; }
-.detail-portrait > .icon { width: 52px; height: 52px; }
-.detail-name { position: absolute; left: 120px; top: 48px; width: 440px; height: 40px; font-size: 32px; color: var(--bone); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.detail-role { position: absolute; right: 92px; top: 52px; height: 32px; flex-direction: row; align-items: center; }
-.detail-role-text { font-size: 14px; }
-.detail-role > .value { margin-left: 18px; }
-.detail-role .value-icon { width: 22px; height: 22px; }
-.detail-close { position: absolute; left: 888px; top: 16px; width: 40px; height: 40px; }
-.detail-close > .icon { left: 10px; top: 10px; right: 10px; bottom: 10px; }
-.detail-close > .key { right: -2px; bottom: -14px; }
-.detail-break { position: absolute; left: 32px; top: 112px; width: 896px; height: 24px; }
+/* The first line keeps clear of the ribbon. */
+.detail-head { width: 642px; flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; }
+.detail-head > * { height: 30px; margin-bottom: 8px; }
+.detail-head > .icon { width: 26px; margin-right: 12px; }
+.detail .detail-role { margin: 0 24px 8px 0; font-size: 20px; -unity-text-align: middle-left; white-space: nowrap; }
+.mat-page .detail-role { -unity-font-style: bold; }
+.detail-cost { margin-right: 16px; flex-direction: row; align-items: center; }
+.detail-cost > .icon { width: 22px; height: 22px; margin-right: 10px; }
+.detail-cost > Label { font-size: 20px; -unity-font-style: bold; white-space: nowrap; }
+.detail-chip { margin-right: 8px; padding: 0 12px; flex-direction: row; align-items: center; border-width: 2px; }
+.detail-dot { width: 8px; height: 8px; margin-right: 8px; border-radius: 4px; }
+.detail-chip > Label { font-size: 17px; -unity-font-style: bold; white-space: nowrap; }
+.detail .detail-browse { margin-bottom: 8px; font-size: 17px; -unity-text-align: middle-left; white-space: nowrap; }
 
-/* ---------- columns ---------- */
-.detail-col { position: absolute; top: 148px; height: 468px; }
-.detail-left { left: 32px; width: 336px; }
-.detail-right { left: 396px; width: 532px; }
-.detail-sec { margin-bottom: 20px; flex-shrink: 0; }
-.detail .detail-sec-title { font-size: 14px; -unity-font-style: bold; color: var(--dim); border-bottom-width: 1px; border-color: var(--line); padding-bottom: 5px; margin-bottom: 8px; }
+.detail .detail-name { margin-bottom: 16px; flex-shrink: 0; white-space: nowrap; }
+.mat-black .detail-name { color: #f3ead9; }
 
-.detail-stat { flex-direction: row; align-items: center; height: 34px; }
-.detail-stat > .icon { width: 24px; height: 24px; margin-right: 8px; }
-.detail-stat-label { width: 118px; font-size: 16px; color: var(--muted); }
-.detail-stat-value { font-size: 20px; -unity-font-style: bold; color: var(--bone); }
+.detail-stats { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
+.detail-stat { height: 44px; margin-right: 24px; flex-direction: row; align-items: center; }
+.detail-stat > .icon { width: 27px; height: 27px; margin-right: 10px; }
+.detail-stat > .detail-value { font-size: 33px; white-space: nowrap; }
+.detail .detail-stat > .detail-label { margin-left: 10px; font-size: 18px; white-space: nowrap; }
+.mat-page .detail-label { color: var(--ink2); }
+.mat-black .detail-label { color: var(--muted); }
 
-/* unit-detail.md 7: a state is a term chip; its description is the tooltip. */
-.detail-chips { flex-direction: row; flex-wrap: wrap; }
-.detail-chip { flex-direction: row; align-items: center; height: 28px; padding: 0 10px; margin: 0 8px 8px 0; background-color: rgba(15, 16, 22, 0.92); border-width: 1px; }
-.detail-chip-dot { width: 8px; height: 8px; border-radius: 4px; margin-right: 7px; }
-.detail-chip-text { font-size: 14px; -unity-font-style: bold; }
+.detail-line { height: 2px; margin: 26px 0; flex-shrink: 0; background-color: rgba(235, 227, 210, 0.042); }
+.mat-page .detail-line { height: 12px; margin: 20px 0 14px 0; background-color: rgba(0, 0, 0, 0); }
 
-.detail-spawn { flex-direction: row; align-items: center; height: 48px; padding: 0 12px; background-color: rgba(15, 16, 22, 0.92); border-left-width: 3px; border-left-color: #a650c4; }
-.detail-spawn > .value { margin-right: 14px; }
-.detail-spawn .value-icon { width: 18px; height: 18px; }
+/* 712 inside the paper's padding, and the bar in the padding. */
+.detail-body { margin-right: -24px; flex-shrink: 1; }
+.detail-part { width: 712px; flex-shrink: 0; }
+.detail-part.next { margin-top: 20px; }
+.detail .detail-title { margin-bottom: 6px; font-size: 23px; -unity-font-style: bold; }
 
-.detail-skill { flex-direction: row; margin-bottom: 14px; flex-shrink: 0; }
-.detail-skill-icon { width: 40px; height: 40px; margin-right: 12px; flex-shrink: 0; background-color: rgba(15, 16, 22, 0.92); justify-content: center; align-items: center; }
-.detail-skill-icon > .icon { width: 28px; height: 28px; }
-.detail-skill-body { flex-grow: 1; width: 0; }
-.detail-skill-head { flex-direction: row; align-items: center; height: 24px; margin-bottom: 2px; }
-.detail-skill-name { flex-grow: 1; font-size: 17px; -unity-font-style: bold; color: var(--bone); }
-.detail-skill-tag { font-size: 14px; color: var(--dim); }
-.detail .detail-skill-key { height: 20px; padding: 0 6px; margin-right: 8px; font-size: 12px; color: var(--muted); background-color: rgba(15, 16, 22, 0.85); border-width: 1px; border-color: var(--line); -unity-text-align: middle-center; }
-.detail-skill-desc { font-size: 16px; color: var(--muted); white-space: normal; }
-.detail-none { font-size: 14px; color: var(--dim); }
+.detail-skill { flex-direction: row; }
+.detail-skill.next { margin-top: 24px; }
+.mat-page .detail-skill.next { margin-top: 16px; }
+.detail-skill > .icon { width: 32px; height: 32px; margin: 2px 16px 0 0; }
+.detail-skill-text { flex-grow: 1; flex-basis: 0; }
+.detail-skill-head { flex-direction: row; align-items: center; }
+.detail-skill-name { flex-grow: 1; font-size: 23px; -unity-font-style: bold; }
+.detail .detail-tag { margin-left: 10px; font-size: 17px; white-space: nowrap; }
+.mat-page .detail-tag, .mat-page .detail-desc, .mat-page .detail-up-effect { color: var(--ink2); }
+.detail .detail-desc { margin-top: 3px; font-size: 19px; }
+.mat-black .detail-desc { color: #d5ccd8; }
 
-.detail-up { flex-direction: row; align-items: center; min-height: 34px; flex-shrink: 0; }
-.detail .detail-up-mark { width: 20px; height: 20px; margin-right: 8px; font-size: 16px; color: var(--candle); -unity-text-align: middle-center; }
-.detail-up-ring { width: 14px; height: 14px; margin: 0 11px 0 3px; border-width: 1px; border-color: var(--line); border-radius: 7px; }
-.detail-up-name { width: 176px; font-size: 16px; -unity-font-style: bold; color: var(--bone); }
-.detail-up-effect { flex-grow: 1; width: 0; font-size: 14px; color: var(--muted); white-space: normal; }
-.detail-up-fang { width: 18px; height: 18px; margin-left: 8px; }
-.detail-up.off .detail-up-name { color: var(--dim); -unity-font-style: normal; }
-.detail-up.off .detail-up-effect { color: var(--dim); }
+.detail-up { min-height: 46px; flex-direction: row; align-items: center; }
+.detail-ring { width: 18px; height: 18px; margin-right: 16px; flex-shrink: 0; border-width: 2px; border-color: rgba(56, 40, 27, 0.78); border-radius: 9px; }
+.detail-ring.own { border-color: var(--ink2); background-color: var(--ink2); }
+.detail .detail-up-name { width: 170px; margin-right: 16px; flex-shrink: 0; font-size: 21px; -unity-font-style: bold; }
+.detail-up-effect { flex-grow: 1; flex-basis: 0; font-size: 19px; }
+.detail-up > .icon { width: 20px; height: 20px; margin: 0 8px 0 16px; }
+.detail-keep { flex-shrink: 0; font-size: 17px; -unity-font-style: bold; white-space: nowrap; }
 
-.detail-foot { position: absolute; left: 32px; top: 634px; width: 896px; height: 24px; flex-direction: row; justify-content: space-between; align-items: center; }
-.detail-foot > Label { font-size: 14px; color: var(--dim); }
+/* unit-detail.md 8: 34 above the paper's lower edge, so 88 of it hangs out. */
+.detail-strip { position: absolute; left: 34px; bottom: -88px; width: 600px; height: 122px; padding: 22px 32px 0 32px; rotate: -0.6deg; }
+.detail-strip > .row { flex-direction: row; align-items: center; }
+.detail-strip > .row > .icon { width: 22px; height: 22px; margin-right: 10px; }
+.detail-strip > .row > Label { font-size: 20px; -unity-font-style: bold; white-space: nowrap; }
+.detail-strip > .stats { margin-top: 6px; }
+.detail-strip > .stats > .icon { width: 24px; height: 24px; }
+.detail .detail-strip > .stats > Label { margin-right: 36px; font-size: 30px; -unity-font-style: normal; }

@@ -7,9 +7,9 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk, LookAtGoal;
+        public Action Primary, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleLog, OpenMenu, CloseWindow, SettingsChanged, NextCard, ReopenHowto, ConfirmAsk, CancelAsk, LookAtGoal;
         public Action<string> Pick, RecallKind;
-        public Action<int> Detail, PressSlot;
+        public Action<int> Detail, PressRow, PressSlot;
         public Action<string> DetailKind;
         // battle-hud.md 5-1: the battle behind the result, 0 as played to 1 cleared and moved aside.
         public Action<float> FadeBattle, StepAside;
@@ -269,23 +269,34 @@ namespace VampireSpawn.Game.Screens
             return Loc.T("unit.card.spawnNote", o.Origin);
         }
 
-        // battle-hud.md 6-1: the rules window as terms, the same name·colour·description shape as the detail window's states.
-        public static List<DetailModel.State> RuleTerms => new List<DetailModel.State>
+        // battle-hud.md 6-1 5: the rules window's terms in their groups.
+        public static (string Id, DetailModel.State[] Terms)[] RuleGroups => new[]
         {
-            Term("turn", Kit.Icon.Fang, Ui.Spawn),
-            Term("corpse", Kit.Icon.Skulls, Ui.Spawn),
-            Term("coffin", Kit.Icon.Boss, Ui.Candle, Rules.MoonWake),
-            Term("moon", Kit.Icon.Turn, Ui.Sun, Rules.MoonMax),
-            Term("gaze", Kit.Icon.Gaze, Ui.Blood),
-            Term("target", Kit.Icon.Target, Ui.Blood, Rules.MoonMax),
-            Term("drain", Kit.Icon.Hp, Ui.Blood),
-            Term("exec", Kit.Icon.Dead, Ui.Blood),
-            Term("light", Kit.Icon.Star, Ui.Candle),
-            Term("spawn", Kit.Icon.Pop, Ui.Spawn),
-            Term("damage", Kit.Icon.Atk, Ui.Steel),
+            ("moon", new[]
+            {
+                Rule("moon", Kit.Icon.Moon, Rules.MoonMax),
+                Rule("coffin", Kit.Icon.Boss, Rules.MoonWake),
+                Rule("gaze", Kit.Icon.Gaze),
+                Rule("target", Kit.Icon.Target, Rules.MoonMax),
+                Rule("drain", Kit.Icon.Hp),
+            }),
+            ("turn", new[]
+            {
+                Rule("turn", Kit.Icon.Fang),
+                Rule("corpse", Kit.Icon.Skulls),
+                Rule("spawn", Kit.Icon.Pop),
+                Rule("light", Kit.Icon.Star),
+            }),
+            ("battle", new[]
+            {
+                Rule("exec", Kit.Icon.Dead),
+                Rule("damage", Kit.Icon.Atk),
+            }),
         };
 
-        public sealed class RuleCard { public string Icon, Name, Line; public UnityEngine.Color Color; }
+        static DetailModel.State Rule(string id, string icon, params object[] args) => Term(id, icon, ReportPaper.Ink2, args);
+
+        public sealed class RuleCard { public string Icon, Name, Line; public UnityEngine.Color Color = ReportPaper.Ink; }
 
         // docs/ui/rule-cards.md 3: a card id is "<kind>:<key>" (Campaign.NewRules); rules reuse their term from the rules window.
         public static RuleCard Card(string id)
@@ -296,14 +307,14 @@ namespace VampireSpawn.Game.Screens
             switch (kind)
             {
                 case "rule":
-                    var t = RuleTerms.First(x => x.Id == key);
-                    return new RuleCard { Icon = t.Icon, Color = t.Color, Name = t.Name, Line = t.Desc };
+                    var t = RuleGroups.SelectMany(x => x.Terms).First(x => x.Id == key);
+                    return new RuleCard { Icon = t.Icon, Name = t.Name, Line = t.Desc };
                 case "unit":
-                    return new RuleCard { Icon = key, Color = Ui.Steel, Name = Loc.Text(GameData.Type(key).Name), Line = Loc.T("card.unit." + key) };
+                    return new RuleCard { Icon = key, Name = Loc.Text(GameData.Type(key).Name), Line = Loc.T("card.unit." + key) };
                 case "foe":
-                    return new RuleCard { Icon = key, Color = Ui.Blood, Name = Loc.Text(GameData.Minion(key).Name), Line = Loc.T("card.foe." + key) };
+                    return new RuleCard { Icon = key, Color = ReportPaper.Doom, Name = Loc.Text(GameData.Minion(key).Name), Line = Loc.T("card.foe." + key) };
             }
-            return new RuleCard { Icon = Kit.Icon.Flag, Color = Ui.Steel, Name = Loc.T("card.goal." + key + ".name"), Line = Loc.T("card.goal." + key) };
+            return new RuleCard { Icon = Kit.Icon.Flag, Name = Loc.T("card.goal." + key + ".name"), Line = Loc.T("card.goal." + key) };
         }
 
         public static DetailModel.State Term(string id, string icon, UnityEngine.Color c, params object[] args) =>

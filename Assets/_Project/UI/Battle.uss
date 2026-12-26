@@ -8,7 +8,6 @@
 .spec .key-box { padding: 0 7px; }
 /* Words straight on the board. */
 .on-world Label { color: var(--bone); text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
-.mat-black Label { color: var(--bone); }
 
 /* ui-style.md 1-3: the HUD keeps off a 360/150/360/190 px margin around the board (BattleFlow frames the board into it). */
 .board-area { position: absolute; left: 360px; top: 150px; right: 360px; bottom: 190px; }
@@ -262,40 +261,10 @@
 .bi-movink { background-image: url("Bar/movink.svg"); }
 .bi-atkink { background-image: url("Bar/atkink.svg"); }
 
-/* ---------- windows over the battle (battle-hud.md 6), in panel px ---------- */
-.veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.85); }
-.window { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 32px; -unity-slice-scale: 0.111px; }
-.game-menu { width: 600px; }
-.menu-title { font-size: 36px; -unity-font-style: bold; color: var(--bone); margin-bottom: 16px; }
-.menu-row { height: 80px; margin-bottom: 12px; flex-direction: row; justify-content: flex-start; padding-left: 28px; }
-.menu-row .btn-text { font-size: 33px; -unity-text-align: middle-left; }
-.menu-icon { width: 36px; height: 36px; margin-right: 16px; flex-shrink: 0; }
-.menu-close { flex-direction: row; justify-content: flex-end; margin-top: 4px; }
-.menu-close > .btn { width: 160px; height: 56px; }
-/* battle-hud.md 6-1: at 1280x720 the English terms outgrow the screen, so the list scrolls inside the window. */
-.rules { width: 720px; max-height: 94%; }
-.rules-list { flex-shrink: 1; }
-.rules-title { font-size: 29px; -unity-font-style: bold; color: var(--bone); margin-bottom: 8px; flex-shrink: 0; }
-.rules-term { align-items: flex-start; margin-bottom: 12px; }
-.rules-term-icon { width: 36px; height: 36px; margin-right: 16px; margin-top: 2px; flex-shrink: 0; }
-.rules-term-text { flex-grow: 1; flex-shrink: 1; }
-.rules-term-name { font-size: 26px; -unity-font-style: bold; padding: 0; margin: 0; }
-.rules-term-desc { font-size: 26px; color: var(--muted); white-space: normal; padding: 0; margin: 0; }
 /* ui-style.md 8-2: the drag-select box. 3.6 px here is about 2 on screen. */
 .sweep { position: absolute; display: none; border-width: 3.6px; border-color: var(--steel); background-color: rgba(143, 176, 204, 0.08); }
 /* docs/ui/tutorial.md 4-5: the guide line's pulse ring on its cell. */
 .guide-ring { position: absolute; width: 150px; height: 150px; translate: -50% -50%; border-radius: 75px; border-width: 5px; border-color: #e3a84b; }
-/* docs/ui/rule-cards.md 3: one fixed card in the centre, the rules window's frame and veil. */
-.rule-card { width: 640px; height: 496px; padding: 0; }
-.card-count { position: absolute; right: 36px; top: 28px; font-size: 26px; color: var(--dim); padding: 0; margin: 0; }
-.card-icon { position: absolute; left: 256px; top: 44px; width: 128px; height: 128px; }
-.card-icon > .icon { width: 128px; height: 128px; }
-.card-name { position: absolute; left: 48px; top: 188px; width: 544px; height: 52px; font-size: 36px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
-.card-line { position: absolute; left: 48px; top: 248px; width: 544px; height: 144px; font-size: 26px; color: var(--muted); white-space: normal; -unity-text-align: upper-center; padding: 0; margin: 0; }
-.card-next { position: absolute; left: 200px; top: 408px; width: 240px; height: 56px; }
-.card-next > .btn { position: absolute; left: 0; top: 0; width: 240px; height: 56px; }
-.rules-close { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
-.rules-close > .btn { width: 100px; height: 44px; }
 
 /* ---------- reinforcement badges (ui-style.md 8-7, #153): the badge's centre sits on its cell ---------- */
 .wave { position: absolute; height: 64px; padding: 0 16px; translate: -50% -50%; flex-direction: row; align-items: center; border-radius: 32px; border-width: 3px; border-color: #c8304a; background-color: rgba(15, 16, 22, 0.92); }
@@ -357,7 +326,6 @@
 .over { display: none; }
 .over.shown { display: flex; }
 /* Screen px at 1920x1080: StageEnding scales this layer by 1 / HUD zoom. StageEnding and ReportPaper animate, this places (battle-hud.md 5). */
-.over > .veil { background-color: rgba(18, 19, 26, 0); }
 /* On the middle of the right edge like the order sheet (Camp.uss .order), and scaled about it. */
 .over-stage { position: absolute; right: 0; top: 50%; width: 1920px; height: 1080px; margin-top: -540px; transform-origin: right center; }
 .over-sheet { position: absolute; left: 1150px; top: 66px; width: 640px; height: 900px; rotate: -0.8deg; }
@@ -399,44 +367,36 @@
 
 /* battle-hud.md 1: the HUD draws at 0.55 (BattleFlow.HudZoom), so these are the sizes of Theme.uss over that. */
 .tip { max-width: 764px; padding: 14px 22px; font-size: 30px; border-width: 2px; }
-.btn-text { font-size: 26px; }
-.save-window .key { font-size: 26px; }
 
-/* battle-hud.md 6-5 5, 6 (board px): window 1360, one-line rows 1296x64, a 16 gap after the quick save and after slot 8. */
-.save-window { width: 1360px; }
-.save-window > .btn.save-row { width: 1296px; min-height: 64px; margin-bottom: 6px; padding: 12px 28px 12px 112px; }
-.save-window > .btn.save-row.group-end { margin-bottom: 16px; }
-.save-window .save-mark { width: 88px; }
-.save-window .save-num { font-size: 32px; }
-.save-window .save-auto { font-size: 26px; }
-.save-window .save-stage { font-size: 30px; }
-.save-window .save-sub { margin-left: 24px; }
-.save-window .save-step, .save-window .save-time { font-size: 26px; }
-.save-window .save-step { min-width: 160px; }
-.save-window .save-time { margin-left: 24px; }
-.save-window .save-foot { margin-top: 8px; }
-.save-window .save-note { font-size: 26px; }
-.save-window .save-foot > .btn { width: 160px; height: 56px; }
+/* ---------- windows over the battle (ui-style.md 5-3), in px of .spec ---------- */
+/* battle-hud.md 6-3 2: the block hangs from the middle of the left side. */
+.battle-list { position: absolute; left: 122px; top: 50%; margin-top: -390px; width: 668px; }
+.battle-list > .list-rows { margin-top: 180px; }
+.list-chapter { position: absolute; left: 26px; top: 0; height: 36px; font-size: 24px; color: var(--muted); }
+.list-title { position: absolute; left: 26px; top: 46px; height: 80px; font-size: 68px; color: var(--bone); }
+.list-chapter, .list-title { white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
 
-/* ui-style.md 6 / battle-hud.md 6-6: the confirm dialog, Camp.uss .dialog (480x264) divided by the 0.55 HUD zoom so both read the same size. */
-.window.ask { width: 872px; height: 480px; padding: 0; }
-.ask-name { position: absolute; left: 58px; top: 58px; width: 756px; height: 58px; font-size: 40px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; margin: 0; }
-.ask-ask { position: absolute; left: 58px; top: 131px; width: 756px; height: 44px; font-size: 27px; color: var(--muted); -unity-text-align: middle-center; padding: 0; margin: 0; }
-.ask-warn { position: absolute; left: 58px; top: 189px; width: 756px; height: 73px; font-size: 24px; color: #c8304a; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
-.ask > .btn { position: absolute; top: 356px; width: 327px; height: 80px; }
-.ask > .btn.ask-cancel { left: 87px; }
-.ask > .btn.ask-ok { left: 458px; }
+/* battle-hud.md 6-1. */
+.rules { height: 972px; }
+.rules-title { position: absolute; left: 44px; top: 32px; white-space: nowrap; }
+.rules-view { position: absolute; left: 44px; top: 130px; width: 746px; height: 830px; }
+.rules-view .unity-scroll-view__content-container { padding-top: 4px; flex-direction: row; align-items: flex-start; }
+.rules-col { width: 352px; margin-right: 24px; flex-shrink: 0; }
+.rules-next { margin-top: 12px; }
+.rules-head { flex-direction: row; align-items: center; }
+.rules-line { height: 12px; margin-left: 16px; flex-grow: 1; }
+.rules-term { margin-top: 11px; flex-direction: row; }
+.rules-term > .icon { width: 27px; height: 27px; margin: 1px 14px 0 0; flex-shrink: 0; }
+.rules-text { flex-grow: 1; flex-basis: 0; }
+.rules-name { font-size: 21px; }
+.spec .rules-desc { margin-top: 2px; font-size: 18px; color: var(--ink2); }
 
-/* settings.md 4-1 (#187): the main menu's settings window (Menu.uss) at x1.8 for the HUD scale, as the save window above. */
-.settings-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.85); }
-.settings { position: absolute; left: 50%; top: 50%; width: 1152px; translate: -50% -50%; padding: 58px; -unity-slice-scale: 0.111px; }
-.settings-title { height: 72px; margin: 0 0 29px 0; padding: 0; font-size: 47px; color: var(--bone); -unity-text-align: middle-center; }
-.settings-row { height: 100px; margin-bottom: 22px; flex-direction: row; justify-content: space-between; align-items: center; }
-.settings-name { margin: 0; padding: 0; font-size: 31px; color: var(--bone); }
-.settings-values { flex-direction: row; align-items: center; }
-.settings-value { height: 72px; min-width: 172px; margin-left: 14px; padding: 0 22px; }
-.settings-slider { width: 540px; height: 44px; }
-.settings-slider .unity-base-slider__tracker { height: 11px; margin-top: -5px; border-radius: 5px; }
-.settings-slider .unity-base-slider__dragger { width: 36px; height: 36px; margin-top: -18px; border-radius: 18px; }
-.settings-num { width: 86px; margin-left: 22px; font-size: 31px; }
-.settings-close { align-self: center; width: 324px; height: 80px; margin-top: 22px; }
+/* docs/ui/rule-cards.md 3. */
+.rule-card { position: absolute; left: 50%; top: 50%; width: 680px; height: 604px; margin-left: -340px; margin-top: -314px; rotate: 0.4deg; }
+.card-icon { position: absolute; left: 278px; top: 46px; width: 124px; height: 124px; }
+.card-name { position: absolute; left: 40px; top: 188px; width: 600px; height: 92px; white-space: nowrap; -unity-text-align: middle-center; }
+.card-line { position: absolute; left: 84px; top: 300px; width: 512px; font-size: 25px; -unity-text-align: upper-center; }
+.card-dots { position: absolute; left: 56px; top: 520px; flex-direction: row; }
+.card-dot { width: 14px; height: 14px; margin-right: 10px; border-width: 2px; border-color: rgba(46, 35, 27, 0.74); border-radius: 7px; }
+.card-dot.on { border-color: var(--ink1); background-color: var(--ink1); }
+.card-next { position: absolute; left: 420px; top: 496px; width: 206px; }

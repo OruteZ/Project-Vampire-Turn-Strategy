@@ -44,10 +44,10 @@
 | Game/Screens/`Camp*.cs`, Game/`CampaignMap*.cs` | 원정(장 선택·병영), 3D 지도·굽기 표 | `UI/Camp.*`, `CampaignMap*Tests`, `BarracksCardTests` |
 | Game/Screens/`StageEnding.cs` | 결과 창의 연출 (battle-hud.md 5): 시간표(`Track`·`Pose(t)`), 어두워짐, 구르는 축, 불. 건너뛰기·버튼은 `BattleHud.Over`, HUD·칸 표시 걷기와 카메라 비켜섬은 `BattleFlow`(`FadeBattle`·`StepAside`) | `UI/Battle.uss`(`.over-*`), `Resources/Ending/`(`tools/ui/ending/`) |
 | Game/Screens/`ReportPaper.cs` | 종이에 적는 글·줄·세 숫자·서명. 줄 바탕·표시 칸·점선(`Band`·`Mark`·`Dots`)은 출정 명령서(`CampToolkit`)도 쓴다 | `UI/Battle.uss`(`.report` `.rp-*`) |
-| Game/Screens/`BattleFlow.cs` `BattleHud.cs` `BattleScreen.cs` | 전투 씬 진행, HUD(`HudState`), 버튼 묶음·결과(`BattleActions` `OverInfo` `TwoPress` `ActionSlot`) | `UI/Battle.*`, `RestartTests` `TileTermsTests` |
+| Game/Screens/`BattleFlow.cs` `BattleHud.cs` `BattleScreen.cs` | 전투 씬 진행, HUD(`HudState`), 메뉴 줄과 창(`OpenMenu` `MenuRows` `BattleHud.Windows`), 버튼 묶음·결과(`BattleActions` `OverInfo` `ActionSlot`) | `UI/Battle.*`, `RestartTests` `TileTermsTests` |
 | Game/Screens/`SaveRows.cs` `SaveWindowView.cs` | 저장·불러오기 창 줄·선택(`SlotPicker`) | `SaveRowsTests` |
 | Game/Screens/`UnitDetail*.cs` | 유닛 상세 창(`DetailModel` → 그리기) | `UI/Detail.*`, `UnitDetailTests` |
-| Game/Screens/`ToolkitKit.cs` `Ui.cs` `Kit.cs` `Fx.cs` | UI Toolkit 공용 부품, 색 토큰, 아이콘 이름, 화면 움직임 | `UI/Theme.uss`, `areas/ui.md`, `SvgGradientTests` |
+| Game/Screens/`ToolkitKit.cs` `Ui.cs` `Kit.cs` `Fx.cs` | UI Toolkit 공용 부품(창 `Window`·`Veil`, 확인 종이 `AskPaper`, 칸 `Cell`), 색 토큰, 아이콘 이름, 화면 움직임 | `UI/Theme.uss`, `areas/ui.md`, `SvgGradientTests` |
 | Game/`BoardInput.cs` `BattleView.cs` | 입력 → 명령, 이벤트 재생 | 2절 흐름 |
 | Game/`BoardView.cs` `OverlayView.cs` `HexLines.cs` `RegionOutline.cs` | 보드 타일·지형, 칸 표시 그리기 | `BoardViewTests`, `docs/art/battle-terrain.md` |
 | Game/`UnitView.cs` `UnitMotion.cs` `Popup.cs` | 유닛 모델·애니메이션·낙인 문양, 떠오르는 글(전투 HUD `floaters` 층) | `docs/art/unit-visuals.md`, `ui-style.md` 8-8·8-9 |

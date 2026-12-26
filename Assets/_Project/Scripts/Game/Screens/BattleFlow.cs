@@ -14,7 +14,6 @@ namespace VampireSpawn.Game.Screens
         [Tooltip("게임이 쓰는 데이터. 비었거나 문제가 있으면 콘솔에 오류가 뜬다")] public GameDataAsset data;
         public Camera viewCamera;
 
-
         public bool OverShown => overRoot != null && overRoot.ClassListContains("shown");
 
         bool demo, intro, rulesOpen, logOpen, menuOpen, settingsOpen, finished, enemyPlaying, fullMoon, moonFading, altDown, wasQuiet;
@@ -28,6 +27,10 @@ namespace VampireSpawn.Game.Screens
         Ask asking;
         int askSlot;
         readonly SlotPicker slots = new SlotPicker();
+        // battle-hud.md 6-3: the menu's rows as last drawn, the picked one, and whether any slot held a save when the list opened.
+        MenuRow[] rows;
+        int pick;
+        bool anySave;
         static BattleFlow live;
         IReadOnlyList<int> eatBefore = System.Array.Empty<int>();
         Vector2Int fittedSize;
@@ -53,8 +56,8 @@ namespace VampireSpawn.Game.Screens
 
         public bool CardOpen => cardAt < cards.Count;
 
-        // BattleCamera stays put under the save and load window (battle-hud.md 6-5 8), the confirm dialog (6-6) and the result (5-8 4).
-        public static bool ViewHeld => live != null && (live.slots.Open || live.asking != Ask.None || live.OverShown);
+        // The camera and the board's keys rest under the menu (battle-hud.md 6-3 5) and the result (5-8 4).
+        public static bool ViewHeld => live != null && (live.VeilOpen || live.OverShown);
 
         BattleSession Session => input.Session;
         BattleView View => input.battle;
@@ -76,7 +79,7 @@ namespace VampireSpawn.Game.Screens
             Popup.Layer = root.Q("floaters");
             overRoot = root.Q("over");
             hud = new BattleHud(View.board.art, root.Q<Label>("tip"));
-            detail = new UnitDetail(transform, View.board.art);
+            detail = new UnitDetail(transform, View.board.art, RenderBattle);
             howto = new HowtoWindow(transform, View.board.art, () => TurnHowto(false), () => { tutorial?.Clear(); RenderBattle(); });
             if (viewCamera != null)
             {
@@ -91,9 +94,6 @@ namespace VampireSpawn.Game.Screens
             actions = new BattleActions
             {
                 Primary = Primary,
-                Leave = Leave,
-                Restart = Restart,
-                BackToDeploy = BackToDeploy,
                 Clear = () => input.Run(s => s.ClearAllies()),
                 Sample = () => input.Run(s => s.UseSample()),
                 Pick = k => input.Act(s => s.Pick(k)),
@@ -107,11 +107,10 @@ namespace VampireSpawn.Game.Screens
                 Lamp = () => input.Act(s => s.Toggle(SelectMode.Lamp)),
                 Mound = () => input.Act(s => s.Toggle(SelectMode.Mound)),
                 Wait = () => input.Run(s => s.Wait()),
-                ToggleRules = () => { rulesOpen = !rulesOpen; RenderBattle(); },
                 ToggleLog = () => { logOpen = !logOpen; RenderBattle(); },
-                ToggleMenu = () => { if (Frozen) return; menuOpen = !menuOpen; RenderBattle(); },
-                OpenSettings = () => { menuOpen = false; settingsOpen = true; RenderBattle(); },
-                CloseSettings = () => { settingsOpen = false; RenderBattle(); },
+                OpenMenu = OpenMenu,
+                CloseWindow = CloseWindow,
+                PressRow = PressRow,
                 SettingsChanged = SettingsChanged,
                 Retry = () => StartBattle(stage, Session.Battle.StartFormation, true),
                 Redeploy = () => StartBattle(stage, Session.Battle.StartFormation, false),
@@ -124,9 +123,6 @@ namespace VampireSpawn.Game.Screens
                 DetailKind = ShowDetailOf,
                 NextCard = () => NextCard(),
                 ReopenHowto = ReopenHowto,
-                OpenSave = () => ShowSlots(SlotWindow.Save),
-                OpenLoad = () => ShowSlots(SlotWindow.Load),
-                CloseSlots = () => ShowSlots(SlotWindow.Closed),
                 PressSlot = PressSlot,
                 ConfirmAsk = ConfirmAsk,
                 CancelAsk = () => { asking = Ask.None; RenderBattle(); },
@@ -216,14 +212,81 @@ namespace VampireSpawn.Game.Screens
             input.Act(x => x.Tell(said));
         }
 
-        // battle-hud.md 6-5: opened from the menu window (or by the UI sweep), closed by Esc, the close button or the veil, always back to the board.
-        public void ShowSlots(SlotWindow w)
+        void OpenMenu()
         {
-            menuOpen = false;
+            if (Frozen) return;
+            pick = 0;
+            OpenWindow();
+        }
+
+        // ui-style.md 5-3 3: the list, with one window beside it or none.
+        void OpenWindow(bool rules = false, bool settings = false, SlotWindow saves = SlotWindow.Closed)
+        {
+            menuOpen = true;
+            rulesOpen = rules;
+            settingsOpen = settings;
+            slots.Show(saves);
             asking = Ask.None;
-            slots.Show(w);
+            anySave = !demo && SaveSlots.ReadAll().Any(f => f != null);
             RenderBattle();
         }
+
+        // Public for the UI sweep.
+        public void ShowSlots(SlotWindow w) => OpenWindow(saves: w);
+
+        // Esc, the ribbon and the veil: the window gives way to the list, the list to the board.
+        void CloseWindow()
+        {
+            if (rulesOpen || settingsOpen || slots.Open) OpenWindow();
+            else CloseMenu();
+        }
+
+        void CloseMenu()
+        {
+            menuOpen = rulesOpen = settingsOpen = false;
+            slots.Show(SlotWindow.Closed);
+            asking = Ask.None;
+            RenderBattle();
+        }
+
+        void PressRow(int i)
+        {
+            pick = i;
+            rows[i].Press();
+        }
+
+        // battle-hud.md 6-3 3. A row that waits for the enemy turn to end stays greyed, so the others keep their places.
+        MenuRow[] MenuRows()
+        {
+            var b = Session.Battle;
+            System.Action Idle(System.Action press) => enemyPlaying ? null : press;
+            var list = new List<MenuRow>
+            {
+                new MenuRow { Name = Loc.T("battle.resume"), Sub = Standing(b), Big = true, Press = CloseMenu },
+                new MenuRow { Name = Loc.T("battle.rules"), Open = rulesOpen, Press = () => OpenWindow(rules: true) },
+            };
+            if (!demo)
+            {
+                if (enemyPlaying || b.Phase == Phase.Deploy || b.Phase == Phase.Player)
+                    list.Add(new MenuRow { Name = Loc.T("save.save"), Open = slots.Window == SlotWindow.Save, Press = Idle(() => ShowSlots(SlotWindow.Save)) });
+                // The last save may turn out broken and go while this window is up (6-5 12).
+                var load = slots.Window == SlotWindow.Load;
+                list.Add(new MenuRow { Name = Loc.T("save.load"), Open = load, Tip = anySave ? null : Loc.T("menu.loadNone"), Press = anySave || load ? Idle(() => ShowSlots(SlotWindow.Load)) : null });
+            }
+            list.Add(new MenuRow { Name = Loc.T("settings.open"), Open = settingsOpen, Press = () => OpenWindow(settings: true) });
+            var fighting = !demo && (enemyPlaying || b.Phase == Phase.Player);
+            if (fighting)
+            {
+                list.Add(new MenuRow { Name = Loc.T("battle.restart"), Red = true, Line = true, Press = Idle(Restart) });
+                list.Add(new MenuRow { Name = Loc.T("over.redeploy"), Red = true, Press = Idle(BackToDeploy) });
+            }
+            list.Add(new MenuRow { Name = BattleHud.LeaveText(b, demo), Line = !fighting, Press = Idle(Leave) });
+            return list.ToArray();
+        }
+
+        // The model has already played the enemy turn out, so its numbers are the ones the HUD last told.
+        string Standing(Battle b) => enemyPlaying || b.Phase == Phase.Player ? Loc.T("battle.resumeSub", hud.Turn, hud.Allies)
+            : b.Phase == Phase.Deploy ? Loc.T(b.Reinforcing ? "save.reinforce" : "save.deploy") : null;
 
         // 6-5 9, 10: a row press; overwriting and loading over a battle still in play ask first (6-6).
         void PressSlot(int slot)
@@ -267,7 +330,7 @@ namespace VampireSpawn.Game.Screens
         void Overwrite(int slot)
         {
             SaveSlots.Write(slot, Session.Battle);
-            ShowSlots(SlotWindow.Closed);
+            CloseMenu();
             input.Act(x => x.Tell(new Message("battle.saved", slot)));
         }
 
@@ -325,12 +388,12 @@ namespace VampireSpawn.Game.Screens
             RenderBattle();
         }
 
-        // battle-hud.md 6-3 4: the windows that cover the board. The log is not one: it unfolds in place.
-        bool VeilOpen => menuOpen || rulesOpen || settingsOpen;
+        // battle-hud.md 6-3: the menu with whatever it opened. The log is not part of it: it unfolds in place.
+        bool VeilOpen => menuOpen || rulesOpen || settingsOpen || slots.Open || asking != Ask.None;
 
         // tutorial.md 1-3: the screen is the player's and nothing plays.
         bool Quiet => !View.IsBusy && !View.Staging && !enemyPlaying && !finished && !OverShown && !CardOpen && !VeilOpen
-            && !slots.Open && asking == Ask.None && !UnitDetail.IsOpen && !banner.Shown && !input.Dragging
+            && !UnitDetail.IsOpen && !banner.Shown && !input.Dragging
             && Session.Battle.Phase is Phase.Deploy or Phase.Player;
 
         // Runs with the guide off too, so an ended turn still marks the end guide seen (tutorial.md 2).
@@ -433,6 +496,8 @@ namespace VampireSpawn.Game.Screens
         HudState HudNow()
         {
             var b = Session.Battle;
+            if (VeilOpen) pick = MenuToolkit.Picked(rows = MenuRows(), pick);
+            var covered = VeilOpen || CardOpen || UnitDetail.IsOpen;
             return new HudState
             {
                 Hover = hoverId is int id ? b.Find(id) : null,
@@ -442,26 +507,24 @@ namespace VampireSpawn.Game.Screens
                 HoverTile = hoverTile,
                 HoverReinforce = hoverArrival is Hex rh && !b.Reinforcing ? b.Upcoming.FirstOrDefault(r => r.Hexes.Contains(rh)) : null,
                 Speed = View.speed,
-                Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, MenuOpen = menuOpen, SettingsOpen = settingsOpen, Demo = demo,
-                Slots = slots, AskSlot = askSlot,
-                AnySave = menuOpen && !demo && SaveSlots.ReadAll().Any(f => f != null),
+                Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, SettingsOpen = settingsOpen, Demo = demo,
+                Covered = covered, Rows = VeilOpen ? rows : null, Pick = pick, Slots = slots, AskSlot = askSlot,
                 FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
                 Marks = enemyPlaying ? eatBefore : b.Marks,
                 Watched = enemyPlaying || b.Phase != Phase.Player ? System.Array.Empty<int>() : b.Watched().Select(u => u.Id).ToArray(),
                 WatchSure = b.Moon >= Rules.MoonMax,
                 Upgrades = Upgrades,
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,
-                CardCount = cards.Count > 1 ? (cardAt + 1) + "/" + cards.Count : "",
-                CardLast = cardAt == cards.Count - 1,
+                CardAt = cardAt, CardCount = cards.Count,
                 Line = enemyPlaying || b.Phase == Phase.Over ? null : Line,
-                Ring = enemyPlaying || b.Phase == Phase.Over || swept ? null : tutorial?.Ring(b),
+                Ring = covered || enemyPlaying || b.Phase == Phase.Over || swept ? null : tutorial?.Ring(b),
             };
         }
 
         IEnumerable<string> Upgrades => (demo ? App.DemoUpgrades : Campaign.Upgrades) ?? Enumerable.Empty<string>();
 
         // unit-detail.md 2-3: only while the player can act, and not over another window.
-        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !VeilOpen && !slots.Open && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
+        bool DetailAllowed => !View.IsBusy && !enemyPlaying && !OverShown && !VeilOpen && !CardOpen && (Session.Battle.Phase == Phase.Deploy || Session.Battle.Phase == Phase.Player);
 
         public void ShowDetail(int unitId)
         {
@@ -486,23 +549,18 @@ namespace VampireSpawn.Game.Screens
             else if (deploying && Session.DeployType != null) ShowDetailOf(Session.DeployType);
         }
 
-        // battle-hud.md 6: Esc closes a window, then turns the slot mode off, and only then drops the selection.
+        // battle-hud.md 6: Esc closes what is on top, then turns the slot mode off, and only then drops the selection.
         bool CloseBattlePopup()
         {
             if (Window != null) { TurnHowto(true); return true; }
             if (asking != Ask.None) { asking = Ask.None; RenderBattle(); return true; }
             if (UnitDetail.IsOpen) { detail.Close(); return true; }
             if (CardOpen) { NextCard(true); return true; }
-            if (slots.Open) { ShowSlots(SlotWindow.Closed); return true; }
-            if (rulesOpen || logOpen || menuOpen || settingsOpen)
-            {
-                rulesOpen = logOpen = menuOpen = settingsOpen = false;
-                RenderBattle();
-                return true;
-            }
+            if (VeilOpen) { CloseWindow(); return true; }
+            if (logOpen) { logOpen = false; RenderBattle(); return true; }
             // battle-hud.md 6 Esc: with nothing left to close, cancel or deselect, Esc opens the menu.
             if (Session.Mode == SelectMode.None && (Session.Selected != null || Session.Group.Count > 0 || Session.Battle.Phase == Phase.Over)) return false;
-            if (Session.Mode == SelectMode.None) { menuOpen = true; RenderBattle(); return true; }
+            if (Session.Mode == SelectMode.None) { OpenMenu(); return true; }
             input.Act(x => x.ClearMode());
             return true;
         }
@@ -582,7 +640,14 @@ namespace VampireSpawn.Game.Screens
             if (Window != null) { if (space || enter) TurnHowto(false); return; }
             if (asking != Ask.None) { if (enter) ConfirmAsk(); return; }
             if (slots.Open) { SlotKeys(rowStep, enter); return; }
-            if (VeilOpen) return;
+            // battle-hud.md 6-3 5: the arrows and Enter are the list's while no window is up beside it.
+            if (VeilOpen)
+            {
+                if (rulesOpen || settingsOpen) return;
+                if (rowStep != 0) { pick = MenuToolkit.Step(rows, pick, rowStep); RenderBattle(); }
+                else if (enter) PressRow(pick);
+                return;
+            }
             if (f5) QuickSaveNow();
             if (f8) { QuickLoad(); return; }
             if (OverShown) return;
@@ -678,7 +743,6 @@ namespace VampireSpawn.Game.Screens
 
         void Leave()
         {
-            if (enemyPlaying) return;
             if (Session.Battle.Phase == Phase.Player) { AskFor(Ask.Leave); return; }
             if (demo) App.GoMenu(); else ToCamp();
         }
@@ -686,15 +750,13 @@ namespace VampireSpawn.Game.Screens
         // battle-hud.md 6-2: the same as the result window's retry, from the turn-one start.
         void Restart()
         {
-            if (enemyPlaying || View.IsBusy || demo) return;
-            AskFor(Ask.Restart);
+            if (!View.IsBusy) AskFor(Ask.Restart);
         }
 
         // battle-hud.md 6-3 (#156): the result window's redeploy, from the menu mid-battle.
         void BackToDeploy()
         {
-            if (enemyPlaying || View.IsBusy || demo) return;
-            AskFor(Ask.Redeploy);
+            if (!View.IsBusy) AskFor(Ask.Redeploy);
         }
 
         void Finish()
@@ -707,6 +769,8 @@ namespace VampireSpawn.Game.Screens
             Debug.Log("플레이 기록: " + playLog.Finish(Session.Battle, over.Won));
             Sound.Music(null);
             if (over.Won) Sound.Play(x => x.victory); else Sound.Play(x => x.defeat);
+            // The enemy turn plays on behind an open menu, and the result takes the screen from it.
+            if (VeilOpen) CloseMenu();
             hud.Over(overRoot, over, actions);
             overRoot.AddToClassList("shown");
         }

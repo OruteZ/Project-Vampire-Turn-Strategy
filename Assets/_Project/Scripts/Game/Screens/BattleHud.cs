@@ -17,19 +17,21 @@ namespace VampireSpawn.Game.Screens
         // A cell with something to explain under the pointer (battle-hud.md 3-10).
         public Hex? HoverTile;
         public float Speed = 1f;
-        // battle-hud.md 6-6: the confirm dialog on show and, for overwrite and load, its slot.
+        // battle-hud.md 6-6: the confirm window on show and, for overwrite and load, its slot.
         public Ask Asking;
         public int AskSlot = -1;
-        // battle-hud.md 6-3, 6-5: the save and load window and whether any slot holds a save.
+        // battle-hud.md 6-3: the menu's rows while it is open, else null, and the picked one.
+        public MenuRow[] Rows;
+        public int Pick;
+        // 6-5: the save and load window.
         public SlotPicker Slots;
-        public bool AnySave;
-        public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, SettingsOpen, Demo, FullMoon, MoonFading;
+        // Covered: a window is up, also the unit detail in its own document (ui-style.md 5-3 7).
+        public bool Alt, EnemyPlaying, RulesOpen, LogOpen, SettingsOpen, Covered, Demo, FullMoon, MoonFading;
         // The moon as played back so far; the model runs ahead during the enemy turn.
         public int Moon;
-        // docs/ui/rule-cards.md: the card on show and "n/total", or null.
+        // docs/ui/rule-cards.md: the card on show or null, and which of how many it is.
         public BattleScreen.RuleCard Card;
-        public string CardCount;
-        public bool CardLast;
+        public int CardAt, CardCount;
         // docs/ui/tutorial.md 4: the guide line on show and the cell it rings, or null.
         public Moment Line;
         public Hex? Ring;
@@ -111,9 +113,13 @@ namespace VampireSpawn.Game.Screens
 
         // The unit card under the pointer, for unit details (unit-detail.md 2).
         public string HoverKind { get; private set; }
-        // Values and panels of the previous build, so only real changes flash and only new panels slide in (ui-style.md 12).
+        // battle-hud.md 6-3 3: the turn and the allies left, as the menu's first row says them.
+        public int Turn => told.Turn;
+        public int Allies => told.Allies;
+        // Values of the previous build, so only real changes flash (ui-style.md 12).
         Dictionary<string, string> lastValues = new Dictionary<string, string>(), values = new Dictionary<string, string>();
-        HashSet<string> lastPanels = new HashSet<string>(), panels = new HashSet<string>();
+        // Two, because hovering redraws the cards alone.
+        readonly Entrance panels = new Entrance(), windows = new Entrance();
 
         public BattleHud(ArtCatalog art, Label tip)
         {
@@ -136,14 +142,6 @@ namespace VampireSpawn.Game.Screens
 
         void Tip(VisualElement owner, string text, long delayMs) => ToolkitKit.Tip(owner, text, tip, delayMs);
 
-        VisualElement Btn(VisualElement parent, string label, Action click, BtnKind kind, bool enabled = true, string tipText = null, string classes = null)
-        {
-            var b = ToolkitKit.Btn(parent, art, label, kind, click, enabled);
-            if (classes != null) foreach (var c in classes.Split(' ')) b.AddToClassList(c);
-            if (tipText != null) Tip(b, tipText, 0);
-            return b;
-        }
-
         public void Build(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
             root.Clear();
@@ -157,8 +155,11 @@ namespace VampireSpawn.Game.Screens
                 told = (b.Turn, b.Allies.Count(), b.Enemies.Count(e => e.Role != Role.Spawn), b.Enemies.Count(e => e.Role == Role.Spawn), b.Corpses.Count,
                     !b.BonusMet && b.Stage.Bonus.Type != BonusType.AllMinions, b.Log.ToArray());
             var deploying = st.Deploying(b);
-            Shade(E(root, "shade"));
-            Shades(root, b, deploying);
+            if (!st.Covered)
+            {
+                Shade(E(root, "shade"));
+                Shades(root, b, deploying);
+            }
             var hot = st.FullMoon ? null : s.Moon();
             if (st.FullMoon || st.MoonFading)
             {
@@ -169,23 +170,21 @@ namespace VampireSpawn.Game.Screens
             headLayer = E(root, "layer world");
             var hud = E(root, "spec");
             Moon(hud, b, hot, st.Moon, st.FullMoon);
-            Goal(hud, b, st, a);
             seal = turnBtn = null;
-            if (deploying) Deploy(root, hud, s, st, a);
-            else Fight(hud, s, st, a);
+            if (!st.Covered)
+            {
+                Goal(hud, b, st, a);
+                if (deploying) Deploy(root, hud, s, st, a);
+                else Fight(hud, s, st, a);
+            }
             hoverLayer = E(root, "spec");
             Hover(s, st, a);
-            if (st.RulesOpen) RulesPopup(root, a);
-            if (st.MenuOpen) MenuPopup(root, b, st, a);
-            if (st.SettingsOpen) SettingsToolkit.Build(root, art, tip, a.CloseSettings, a.SettingsChanged);
-            if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, a.PressSlot, a.CloseSlots);
-            if (st.Asking != Ask.None) AskPopup(root, b, st, a);
-            if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);
             // After the fonts, because these measure the words.
             if (seal != null) SealText(seal, BattleScreen.PrimaryLabel(b, false, out _));
             foreach (var l in root.Query<Label>(className: "unit-card-name").ToList()) if (!l.text.Contains(' ')) FitWidth(l, 16f, 13f, 98f);
             if (turnBtn?.Q<Label>(className: "turn-name") is Label end && !end.ClassListContains("result")) FitWidth(end, end.ClassListContains("busy") ? 20f : 28f, 15f, 124f);
+            Windows(root, b, st, a);
         }
 
         // Hovering only redraws the unit panels and heads; rebuilding the whole HUD per hovered cell stalled the frame.
@@ -207,8 +206,7 @@ namespace VampireSpawn.Game.Screens
             heads.Clear();
             foreach (var id in gazeT0.Keys.Where(id => !st.Watched.Contains(id)).ToList()) gazeT0.Remove(id);
             acts = a;
-            (lastPanels, panels) = (panels, lastPanels);
-            panels.Clear();
+            panels.Next();
             tiles.Clear();
             waveMarks.Clear();
             side = null;
@@ -556,7 +554,7 @@ namespace VampireSpawn.Game.Screens
         static readonly Texture2D[] faces = new Texture2D[4];
 
         // battle-hud.md 3-6: the end-turn moon painted once per face, dim or lit, and red when the vampire marks or bites next enemy phase.
-        static Texture2D Face(bool lit, bool hot)
+        internal static Texture2D Face(bool lit, bool hot)
         {
             var kind = (lit ? 1 : 0) + (hot ? 2 : 0);
             if (faces[kind] != null) return faces[kind];
@@ -630,60 +628,25 @@ namespace VampireSpawn.Game.Screens
         void Corner(VisualElement hud, HudState st, BattleActions a)
         {
             var row = E(hud, "corner");
-            Tag(row, Loc.T("battle.menu"), a.ToggleMenu).EnableInClassList("on", st.MenuOpen);
+            Tag(row, Loc.T("battle.menu"), a.OpenMenu);
             var alt = E(row, st.EnemyPlaying ? "tag alt disabled" : st.Alt ? "tag alt on" : "tag alt", true);
             L(alt, "Alt", "key-box");
             L(alt, Loc.T("hud.altRange"));
             Tip(alt, Loc.T("hud.altTip"), 300);
         }
 
-        VisualElement Tag(VisualElement row, string text, Action click)
+        static void Tag(VisualElement row, string text, Action click)
         {
             var t = E(row, "tag", true);
             L(t, text);
             Click(t, click);
-            return t;
         }
 
-        void MenuPopup(VisualElement root, Battle b, HudState st, BattleActions a)
-        {
-            var veil = E(root, "veil", true);
-            Click(veil, null);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.ToggleMenu?.Invoke(); });
-            var p = E(veil, "window game-menu", true);
-            Frame(p, art, Ui.Steel);
-            L(p, Loc.T("battle.menu"), "menu-title display");
-            VisualElement Row(string icon, string text, Action click, bool enabled = true, string tipText = null)
-            {
-                var r = Btn(p, text, click, BtnKind.Normal, enabled, tipText, "menu-row");
-                var i = E(null, "icon menu-icon");
-                r.Insert(1, i);
-                Picture(i, S(icon), Ui.Steel);
-                return i;
-            }
-            Row(Kit.Icon.Rules, Loc.T("battle.rules"), () => { a.ToggleMenu(); a.ToggleRules(); });
-            if (!st.Demo)
-            {
-                // 6-3: the save row stays, greyed, through enemy playback so the rows below keep their places.
-                var saving = b.Phase == Phase.Deploy || b.Phase == Phase.Player;
-                if (saving || st.EnemyPlaying) Row(Kit.Icon.Flag, Loc.T("save.save"), a.OpenSave, saving && !st.EnemyPlaying);
-                Row(Kit.Icon.Turn, Loc.T("save.load"), a.OpenLoad, st.AnySave && !st.EnemyPlaying, st.AnySave ? null : Loc.T("menu.loadNone"));
-            }
-            if (!st.Demo && b.Phase != Phase.Deploy && b.Phase != Phase.Over)
-            {
-                Row(Kit.Icon.Restart, Loc.T("battle.restart"), a.Restart, !st.EnemyPlaying);
-                Row(Kit.Icon.Pop, Loc.T("over.redeploy"), a.BackToDeploy, !st.EnemyPlaying);
-            }
-            Row(Kit.Icon.Settings, Loc.T("settings.open"), a.OpenSettings);
-            Row(Kit.Icon.Home, LeaveText(b, st), a.Leave, !st.EnemyPlaying);
-            ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, a.ToggleMenu);
-        }
+        static bool Intro(Battle b, bool demo) => !demo && b.Stage.Id == Guide.Intro;
 
-        static bool Intro(Battle b, HudState st) => !st.Demo && b.Stage.Id == Guide.Intro;
+        internal static string LeaveText(Battle b, bool demo) => Loc.T(demo ? "camp.menu" : Intro(b, demo) ? "battle.skipIntro" : "camp.toMap");
 
-        static string LeaveText(Battle b, HudState st) => Loc.T(st.Demo ? "camp.menu" : Intro(b, st) ? "battle.skipIntro" : "camp.toMap");
-
-        // battle-hud.md 6-6: title, question, warning (or null) and the danger button's verb for each ask.
+        // battle-hud.md 6-6: title, question, warning (or null) and the seal's verb for each ask.
         static (string Title, string Ask, string Warn, string Ok) AskText(Battle b, HudState st)
         {
             var row = st.Slots != null && st.AskSlot >= 0 && st.AskSlot < st.Slots.Rows.Length ? st.Slots.Rows[st.AskSlot] : null;
@@ -691,71 +654,94 @@ namespace VampireSpawn.Game.Screens
             {
                 Ask.Restart => (Loc.T("battle.restart"), Loc.T("battle.restartConfirm"), Loc.T("battle.restartWarn"), Loc.T("battle.restartOk")),
                 Ask.Redeploy => (Loc.T("over.redeploy"), Loc.T("battle.redeployConfirm"), Loc.T("battle.redeployWarn"), Loc.T("battle.redeployOk")),
-                Ask.Leave when Intro(b, st) => (LeaveText(b, st), Loc.T("battle.skipIntroConfirm"), null, Loc.T("battle.skipIntroOk")),
-                Ask.Leave => (LeaveText(b, st), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
+                Ask.Leave when Intro(b, st.Demo) => (LeaveText(b, st.Demo), Loc.T("battle.skipIntroConfirm"), null, Loc.T("battle.skipIntroOk")),
+                Ask.Leave => (LeaveText(b, st.Demo), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
                 Ask.Overwrite => (Loc.T("save.save"), Loc.T("save.overwriteConfirm", st.AskSlot),
                     Loc.T("save.overwriteWarn", row == null ? "" : row.Stage + " · " + row.Step + " · " + row.Time), Loc.T("save.overwriteOk")),
                 _ => (Loc.T("save.load"), Loc.T("save.loadConfirm"), Loc.T("battle.leaveWarn"), Loc.T("save.loadOk")),
             };
         }
 
-        // ui-style.md 6: the centre confirm dialog over the menu or save window; the veil cancels.
-        void AskPopup(VisualElement root, Battle b, HudState st, BattleActions a)
+        // ui-style.md 5-3: the menu's list, one window beside it, the confirm paper over both, or a rule card. In 1080p px whatever the HUD size.
+        void Windows(VisualElement root, Battle b, HudState st, BattleActions a)
         {
-            var t = AskText(b, st);
-            var veil = E(root, "veil", true);
-            Click(veil, null);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.CancelAsk?.Invoke(); });
-            var p = E(veil, "window ask", true);
-            p.name = "Ask " + st.Asking;
-            Frame(p, art, Ui.Steel);
-            L(p, t.Title, "ask-name display");
-            L(p, t.Ask, "ask-ask");
-            if (t.Warn != null) L(p, t.Warn, "ask-warn");
-            var no = ToolkitKit.Btn(p, art, Loc.T("camp.cancel"), BtnKind.Normal, a.CancelAsk);
-            no.AddToClassList("ask-cancel");
-            var ok = ToolkitKit.Btn(p, art, t.Ok, BtnKind.Danger, a.ConfirmAsk);
-            ok.AddToClassList("ask-ok");
+            windows.Next();
+            if (st.Rows == null && st.Card == null) return;
+            var layer = Steady(root);
+            if (st.Card != null) windows.Show(CardPaper(layer, st, a));
+            if (st.Rows == null) return;
+
+            // battle-hud.md 6-3 2.
+            var saves = st.Slots != null && st.Slots.Open;
+            Veil(layer, st.RulesOpen || st.SettingsOpen || saves ? 0.5f : 0.34f, a.CloseWindow);
+            MenuToolkit.Shade(E(layer, "list-shade"));
+            var list = E(layer, "battle-list");
+            list.name = "List";
+            if (!st.Demo && Array.IndexOf(Campaign.Stages, b.Stage) >= 0) L(list, Loc.Text(b.Stage.Label), "list-chapter semi");
+            var title = L(list, Loc.Text(b.Stage.Title), "list-title display");
+            MenuToolkit.Rows(E(list, "list-rows"), st.Rows, st.Pick, a.PressRow, tip);
+            UseFonts(list);
+            FitWidth(title, 68f, 44f, 880f);
+            windows.Show(list);
+
+            if (st.RulesOpen) windows.Show(RulesPage(layer, a));
+            if (st.SettingsOpen) windows.Show(SettingsToolkit.Build(layer, tip, a.CloseWindow, a.SettingsChanged));
+            if (saves) windows.Show(SaveWindowView.Build(layer, tip, st.Slots, a.PressSlot, a.CloseWindow));
+            if (st.Asking != Ask.None) windows.Show(AskPaper(layer, art, st.Asking.ToString(), AskText(b, st), a.CancelAsk, a.ConfirmAsk));
         }
 
-        void RulesPopup(VisualElement root, BattleActions a)
+        // battle-hud.md 6-1.
+        VisualElement RulesPage(VisualElement layer, BattleActions a)
         {
-            var veil = E(root, "veil", true);
-            Click(veil, null);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.ToggleRules?.Invoke(); });
-            var p = E(veil, "window rules", true);
-            Frame(p, art, Ui.Steel);
-            L(p, Loc.T("battle.rules"), "rules-title display");
-            var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            list.AddToClassList("rules-list");
-            p.Add(list);
-            foreach (var t in BattleScreen.RuleTerms)
+            var page = Window(layer, "mat-page rules", "Rules", a.CloseWindow);
+            L(page, Loc.T("battle.rules"), "rules-title hand").style.fontSize = 84f * HandScale;
+            var view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            view.AddToClassList("rules-view");
+            page.Add(view);
+            var left = E(view, "rules-col");
+            var right = E(view, "rules-col");
+            foreach (var (id, terms) in BattleScreen.RuleGroups)
             {
-                var row = E(list, "rules-term row");
-                row.name = "Term " + t.Id;
-                Icon(row, t.Icon, t.Color, "icon rules-term-icon");
-                var text = E(row, "rules-term-text");
-                L(text, t.Name, "rules-term-name", t.Color);
-                L(text, t.Desc, "rules-term-desc");
+                var col = id == "moon" ? left : right;
+                var group = E(col, col.childCount == 0 ? null : "rules-next");
+                var head = E(group, "rules-head");
+                L(head, Loc.T("rules.group." + id), "hand").style.fontSize = 48f * HandScale;
+                E(head, "rules-line").generateVisualContent += Scrawl;
+                foreach (var t in terms)
+                {
+                    var row = E(group, "rules-term");
+                    row.name = "Term " + t.Id;
+                    Pic(row, t.Icon, t.Color);
+                    var text = E(row, "rules-text");
+                    L(text, t.Name, "rules-name extra");
+                    L(text, t.Desc, "rules-desc");
+                }
             }
-            Btn(E(p, "rules-close"), Loc.T("hud.close"), a.ToggleRules, BtnKind.Ghost);
+            UseFonts(page.parent);
+            return page.parent;
         }
 
-        // rule-cards.md 4: any click on the veil or the card goes on, so the button only shows the key.
-        void CardPopup(VisualElement root, HudState st, BattleActions a)
+        // rule-cards.md 3, 4: a click anywhere goes on, so the button only says what comes.
+        VisualElement CardPaper(VisualElement layer, HudState st, BattleActions a)
         {
             var c = st.Card;
-            var veil = E(root, "veil", true);
-            veil.RegisterCallback<ClickEvent>(_ => a.NextCard?.Invoke());
-            var p = E(veil, "window rule-card", true);
-            p.name = "Card " + c.Name;
-            Frame(p, art, Ui.Steel);
-            L(p, st.CardCount, "card-count");
-            var look = art.Ui(c.Icon) != null ? c.Icon : art.Icon(c.Icon);
-            Icon(E(p, "card-icon"), string.IsNullOrEmpty(look) || art.Ui(look) == null ? Kit.Icon.Skulls : look, c.Color);
-            L(p, c.Name, "card-name display");
-            L(p, c.Line, "card-line");
-            ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal);
+            var veil = Veil(layer, 0.62f, a.NextCard);
+            var paper = Mat(veil, "mat-page rule-card", true);
+            paper.name = "Card " + c.Name;
+            paper.RegisterCallback<ClickEvent>(_ => a.NextCard());
+            var look = c.Icon == Kit.Icon.Moon || art.Ui(c.Icon) != null ? c.Icon : art.Icon(c.Icon);
+            Pic(paper, string.IsNullOrEmpty(look) ? Kit.Icon.Skulls : look, c.Color).AddToClassList("card-icon");
+            var name = L(paper, c.Name, "card-name hand");
+            L(paper, c.Line, "card-line semi");
+            var dots = E(paper, "card-dots");
+            if (st.CardCount > 1)
+                for (var i = 0; i < st.CardCount; i++) E(dots, i == st.CardAt ? "card-dot on" : "card-dot");
+            var next = E(paper, "btn-inkfill card-next", true);
+            L(next, Loc.T(st.CardAt + 1 < st.CardCount ? "card.next" : "hud.close"));
+            Click(next, null);
+            UseFonts(veil);
+            FitWidth(name, 92f * HandScale, 56f * HandScale, 600f);
+            return paper;
         }
 
         // ---------- on the board: goal, log, foes (battle-hud.md 2, 3) ----------
@@ -894,7 +880,7 @@ namespace VampireSpawn.Game.Screens
             L(E(line, "deploy-hint"), BattleScreen.Hint(s, st.EnemyPlaying), "hint");
             Tag(line, Loc.T("battle.recallAll"), a.Clear);
             if (!b.Reinforcing) Tag(line, Loc.T("battle.sample"), a.Sample);
-            Tag(line, Loc.T("battle.menu"), a.ToggleMenu).EnableInClassList("on", st.MenuOpen);
+            Tag(line, Loc.T("battle.menu"), a.OpenMenu);
 
             var res = E(low, b.SilverCap > 0 ? "res two on-world" : "res on-world");
             void Used(string icon, int used, int cap, string name)
@@ -1045,6 +1031,7 @@ namespace VampireSpawn.Game.Screens
         {
             var b = s.Battle;
             foreach (var enemy in b.Enemies) Head(headLayer, enemy, st, false, 0, 0, false);
+            if (st.Covered) return;
             var cell = st.HoverCorpse != null || st.HoverTile != null || st.HoverArrival != null || st.HoverReinforce != null;
             var u = st.Hover ?? (!cell && s.InspectUnit is int id ? b.Find(id) : null);
             if (u != null && u.Side == Side.Ally) KindPaper(u, () => acts?.Detail?.Invoke(u.Id));
@@ -1121,13 +1108,13 @@ namespace VampireSpawn.Game.Screens
         {
             var b = s.Battle;
             var sel = s.SelectedUnit;
-            var low = E(root, "picked-unit");
-            var hint = BattleScreen.AimWhy(s, st.Hover) ?? (BattleScreen.ShowsHint(s, st.EnemyPlaying) ? BattleScreen.Hint(s, st.EnemyPlaying) : null);
-            if (!string.IsNullOrEmpty(hint)) L(low, hint, "hint");
-            if (!st.EnemyPlaying)
+            if (!st.Covered)
             {
-                var ally = sel ?? (st.Hover != null && st.Hover.Side == Side.Ally ? st.Hover : null);
-                if (s.Group.Count > 0) L(Mat(low, "mat-night picked-paper group", true), Loc.T("hud.group", s.Group.Count), "paper-name");
+                var low = E(root, "picked-unit");
+                var hint = BattleScreen.AimWhy(s, st.Hover) ?? (BattleScreen.ShowsHint(s, st.EnemyPlaying) ? BattleScreen.Hint(s, st.EnemyPlaying) : null);
+                if (!string.IsNullOrEmpty(hint)) L(low, hint, "hint");
+                var ally = st.EnemyPlaying ? null : sel ?? (st.Hover != null && st.Hover.Side == Side.Ally ? st.Hover : null);
+                if (!st.EnemyPlaying && s.Group.Count > 0) L(Mat(low, "mat-night picked-paper group", true), Loc.T("hud.group", s.Group.Count), "paper-name");
                 else if (ally != null) UnitPaper(low, b, ally);
             }
 
@@ -1143,7 +1130,7 @@ namespace VampireSpawn.Game.Screens
                 Head(headLayer, u, st, u == sel || s.Group.Contains(u.Id), dmg, mending && st.Hover == u ? b.MendAmount(sel, u) : 0, ready);
             }
             if (st.Hover != null && heads.TryGetValue(st.Hover.Id, out var top)) top.Root.BringToFront();
-            Cards(root, b, st, st.Hover, aimed ? b.Damage(sel, st.Hover) : 0, sel?.Id);
+            if (!st.Covered) Cards(root, b, st, st.Hover, aimed ? b.Damage(sel, st.Hover) : 0, sel?.Id);
         }
 
         // battle-hud.md 3-4 8: the picked, else hovered, ally on the paper over the plank.
@@ -1258,8 +1245,7 @@ namespace VampireSpawn.Game.Screens
         {
             var p = Mat(root, "mat-black " + classes);
             p.name = name;
-            if (!lastPanels.Contains(name)) Fx.Appear(p);
-            panels.Add(name);
+            panels.Show(p);
             return p;
         }
 
@@ -1271,7 +1257,7 @@ namespace VampireSpawn.Game.Screens
         }
 
         // Blood and the spawn purple read under 4:1 on the black paper and the tags.
-        static Color OnDark(Color c) => c == Ui.Blood ? Ui.Rgb(0xe0475f) : c == Ui.Spawn ? Ui.Rgb(0xd3a0ea) : c;
+        internal static Color OnDark(Color c) => c == Ui.Blood ? Ui.Rgb(0xe0475f) : c == Ui.Spawn ? Ui.Rgb(0xd3a0ea) : c;
 
         void Term(VisualElement card, string id, string icon, Color color, string name, string desc)
         {
@@ -1578,7 +1564,7 @@ namespace VampireSpawn.Game.Screens
         public void Over(VisualElement root, OverInfo o, BattleActions a)
         {
             root.Clear();
-            var veil = E(root, "veil", true);
+            var veil = E(root, "fill", true);
             var nxt = Array.IndexOf(Campaign.Stages, o.Stage) + 1;
             // Tips open below: above, a two-line tip would cover the row it explains.
             var ending = new StageEnding(veil, art, (e, text, ms) => ToolkitKit.Tip(e, text, tip, ms, true), o, o.Won && o.Camp && o.Result.FirstClear, nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null);

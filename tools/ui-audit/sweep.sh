@@ -33,6 +33,7 @@ declare -A SCREENS=(
   [1-menu]="$SLOTS VampireSpawn.Game.Screens.App.GoMenu(); return 1;"
   [1b-menu-load]="$SLOTS UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().ShowLoad(true); return 1;"
   [1c-menu-reset]="var menu = UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>(); menu.ShowLoad(false); menu.AskReset(true); return 1;"
+  [1d-menu-settings]="UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().AskReset(false); return 1;"
   [2a-camp-l1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Face, 0f) })); return 1;"
   [2g-camp-l1-castle]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new VampireSpawn.Core.CampInput[0])); return 1;"
   [2b-camp-l2-s1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f) })); return 1;"
@@ -53,7 +54,8 @@ declare -A SCREENS=(
   [5c-save]="$BF $SLOTS bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Save); return 1;"
   [5c-save-ask-overwrite]="$BF T.GetMethod(\"PressSlot\",F).Invoke(bf,new object[]{1}); return 1;"
   [5d-load]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Load); return 1;"
-  [6-log]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Closed); T.GetField(\"rulesOpen\",F).SetValue(bf,false); T.GetField(\"menuOpen\",F).SetValue(bf,false); T.GetField(\"logOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
+  [5e-settings]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Closed); T.GetField(\"settingsOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
+  [6-log]="$BF T.GetMethod(\"CloseMenu\",F).Invoke(bf,null); T.GetField(\"logOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
   [8a-wave]="$WAVE var best = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Campaign.Stages, st => System.Linq.Enumerable.Max(System.Linq.Enumerable.Append(System.Linq.Enumerable.Select(st.Enemies, p => W(st, p)), -1)))); VampireSpawn.Game.Screens.App.GoBattle(best, false); return 1;"
   [8b-arrival]="$BF $WAVE bf.ShowCards(new string[0]); var b = bf.input.Session.Battle; if (b.Phase == VampireSpawn.Core.Phase.Deploy) { bf.input.Run(s=>s.UseSample()); bf.input.Run(s=>s.Start()); } var p = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(b.Pending, x => W(b.Stage, x))); return VampireSpawn.Editor.UiAudit.HexOnScreen(p.Col, p.Row);"
   [8c-enemy]="$BF var u = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Where(bf.input.Session.Battle.Units, x => x.Side == VampireSpawn.Core.Side.Enemy), x => x.Stance == VampireSpawn.Core.Stance.Guard ? 1 : 0)); return VampireSpawn.Editor.UiAudit.HexOnScreen(u.Pos.Col, u.Pos.Row);"
@@ -65,13 +67,13 @@ declare -A SCREENS=(
   [8g-guide-now-deploy]="$BF $HOWTO var all = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(VampireSpawn.Core.GameData.Types, t => t.Key)); var b = bf == null ? null : bf.input.Session.Battle; if (b == null || b.Phase != VampireSpawn.Core.Phase.Deploy || b.Kinds.Length != all.Length) { VampireSpawn.Game.Screens.App.GoBattle(new VampireSpawn.Core.Battle(VampireSpawn.Core.Campaign.Stages[0], null, null, all), default(VampireSpawn.Core.Message)); return 1; } bf.ShowHowto(null, LONGNOW); return 1;"
   [7-over]="$BF T.GetField(\"logOpen\",F).SetValue(bf,false); T.GetMethod(\"Finish\",F).Invoke(bf,null); return 1;"
 )
-# Confirm dialogs (battle-hud.md 6-6) sit on the window before them: 5b-menu-ask over the menu (Restart, the longest warning), 5c-save-ask-overwrite over the full save window;
+# Confirm windows (battle-hud.md 6-6) sit on what was up before them: 5b-menu-ask over the menu's list (Restart, the longest warning), 5c-save-ask-overwrite over the full save window;
 # the step after each (5c-save, 5d-load) reopens its window, which drops the ask. Names extend the step before so any sort collation keeps the order.
 # 8e hovers the free cell with the longest tile card (battle-hud.md 3-10) on the 8a stage.
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
 # A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([1b-menu-load]="Slots " [1c-menu-reset]="Ask " [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
+declare -A EXPECT=([1b-menu-load]="Slots " [1c-menu-reset]="Ask " [1d-menu-settings]="Settings" [2f-camp-l3-buy]="Ask " [5-rules]="Rules" [5b-menu]="List" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [5e-settings]="Settings" [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1

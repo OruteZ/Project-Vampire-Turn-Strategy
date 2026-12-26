@@ -26,6 +26,7 @@ namespace VampireSpawn.Game.Screens
         SaveRow[] saves = new SaveRow[0];
         MenuRow[] rows;
         int pick;
+        readonly Entrance windows = new Entrance();
         readonly KeyEdges keys = new KeyEdges();
 
         void Start()
@@ -66,14 +67,21 @@ namespace VampireSpawn.Game.Screens
             if (menu != null) Destroy(menu.gameObject);
             saves = SaveRows.Rows(SaveSlots.ReadAll());
             rows = Rows();
-            if (pick >= rows.Length || rows[pick].Press == null) pick = 0;
-            menu = MenuToolkit.Build(transform, board.art, rows, pick);
+            pick = MenuToolkit.Picked(rows, pick);
+            menu = MenuToolkit.Build(transform, board.art, rows, pick, Press);
             var root = menu.rootVisualElement;
-            if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false),
-                () => AskReset(true), App.Campaign.Cleared.Count > 0 || AnySave);
-            if (askingReset) SettingsToolkit.AskReset(root.Q("menu"), board.art, () => AskReset(false), Reset);
-            if (slots.Open) SaveWindowView.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), SaveWindowView.InMenu, slots, PressSlot, () => ShowLoad(false));
-            if (fade) Fx.FadeIn(menu.rootVisualElement);
+            Windows(root.Q("menu"), root.Q<Label>("tip"));
+            if (fade) Fx.FadeIn(root);
+        }
+
+        // ui-style.md 5-3 3: one window at the right, over a veil that lies under the list, so another row can still be pressed.
+        void Windows(VisualElement screen, Label tip)
+        {
+            windows.Next();
+            if (settingsOpen || slots.Open) ToolkitKit.Veil(screen, 0.5f, CloseWindow).SendToBack();
+            if (settingsOpen) windows.Show(SettingsToolkit.Build(screen, tip, CloseWindow, () => Show(false), () => AskReset(true), App.Campaign.Cleared.Count > 0 || AnySave));
+            if (slots.Open) windows.Show(SaveWindowView.Build(screen, tip, slots, PressSlot, CloseWindow));
+            if (askingReset) windows.Show(SettingsToolkit.AskReset(screen, board.art, () => AskReset(false), Reset));
         }
 
         bool AnySave => saves.Any(r => r.State != SlotState.Empty);
@@ -85,18 +93,27 @@ namespace VampireSpawn.Game.Screens
             if (SaveRows.Unfinished(saves, SaveSlots.Ended) is SaveRow last)
                 list.Add(new MenuRow { Name = Loc.T("menu.continue"), Sub = SaveRows.Latest(saves), Big = true, Press = () => Continue(last.Slot) });
             list.Add(new MenuRow { Name = Loc.T("camp.expedition"), Sub = Loc.T("camp.clearedCount", Campaign.Stages.Length, Campaign.Stages.Count(App.Campaign.IsCleared)), Tip = Loc.T("menu.campaignDesc"), Press = Camp });
-            var load = new MenuRow { Name = Loc.T("save.load"), Tip = Loc.T(AnySave ? "menu.loadDesc" : "menu.loadNone") };
-            if (AnySave) load.Press = () => ShowLoad(true);
+            var load = new MenuRow { Name = Loc.T("save.load"), Tip = Loc.T(AnySave ? "menu.loadDesc" : "menu.loadNone"), Open = slots.Open };
+            // battle-hud.md 6-5 12: the last save may turn out broken and go while its window is up; the row greys only once that is closed.
+            if (AnySave || slots.Open) load.Press = () => ShowLoad(true);
             list.Add(load);
             list.Add(new MenuRow { Name = Loc.T("menu.demo"), Tip = Loc.T("menu.demoDesc"), Press = Demo });
-            list.Add(new MenuRow { Name = Loc.T("settings.open"), Press = () => Settings(true) });
+            list.Add(new MenuRow { Name = Loc.T("settings.open"), Press = () => Settings(true), Open = settingsOpen });
             list.Add(new MenuRow { Name = Loc.T("menu.quit"), Press = Application.Quit });
             return list.ToArray();
+        }
+
+        // Pressing a row picks it (main-menu.md 11).
+        void Press(int i)
+        {
+            pick = i;
+            rows[i].Press();
         }
 
         // main-menu.md 5-1: goes through the load window, which stays open with its notice when the save turns out broken.
         void Continue(int slot)
         {
+            settingsOpen = false;
             slots.Show(SlotWindow.Load);
             PressSlot(slot);
         }
@@ -111,26 +128,32 @@ namespace VampireSpawn.Game.Screens
             else App.GoCamp(CampNav.FromMenu(App.Campaign, App.Nav));
         }
 
-        void Settings(bool open) { settingsOpen = open; Show(false); }
+        void Settings(bool open)
+        {
+            slots.Show(SlotWindow.Closed);
+            settingsOpen = open;
+            Show(false);
+        }
 
-        // settings.md 7-4: the settings stay open behind and after it; the UI sweep opens it directly (1c-menu-reset).
+        void CloseWindow() => Settings(false);
+
+        // settings.md 7-4: the settings stay open behind and after it; the UI sweep opens both directly (1c-menu-reset, 1d-menu-settings).
         public void AskReset(bool open)
         {
-            settingsOpen = true;
             askingReset = open;
-            Show(false);
+            Settings(true);
         }
 
         void Reset()
         {
             App.ResetCampaign();
-            pick = 0;
             AskReset(false);
         }
 
         // main-menu.md 14: the battle screen's load window; the UI sweep opens it directly (1b-menu-load).
         public void ShowLoad(bool open)
         {
+            settingsOpen = false;
             slots.Show(open ? SlotWindow.Load : SlotWindow.Closed);
             Show(false);
         }
@@ -157,21 +180,17 @@ namespace VampireSpawn.Game.Screens
                 else if (enter) Reset();
                 return;
             }
-            if (settingsOpen) { if (esc) Settings(false); return; }
+            if (settingsOpen) { if (esc) CloseWindow(); return; }
             var up = keys.Pressed("up", kb.upArrowKey.isPressed);
             var down = keys.Pressed("down", kb.downArrowKey.isPressed);
             if (slots.Open)
             {
-                if (esc) ShowLoad(false);
+                if (esc) CloseWindow();
                 else if (up || down) { slots.Step(up ? -1 : 1); Show(false); }
                 else if (enter) PressSlot(slots.Pick);
                 return;
             }
-            // main-menu.md 11: arrows skip greyed rows and stop at the ends.
-            var dir = (down ? 1 : 0) - (up ? 1 : 0);
-            var next = pick + dir;
-            while (dir != 0 && next >= 0 && next < rows.Length && rows[next].Press == null) next += dir;
-            if (dir != 0 && next >= 0 && next < rows.Length) MenuToolkit.Pick(menu, pick = next);
+            if (up || down) MenuToolkit.Pick(menu, pick = MenuToolkit.Step(rows, pick, up ? -1 : 1));
             else if (enter) rows[pick].Press();
         }
     }

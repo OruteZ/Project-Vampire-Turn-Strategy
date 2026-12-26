@@ -44,63 +44,51 @@ namespace VampireSpawn.Game.Screens
             slot == SaveSlots.Quick ? new Message("battle.quickLoaded") : SaveSlots.IsAuto(slot) ? new Message("battle.autoLoaded") : new Message("battle.loaded", slot);
     }
 
-    // battle-hud.md 6-5 4~7 and main-menu.md 14: one window for both screens; each screen's USS sizes it (Battle.uss, Menu.uss).
+    // battle-hud.md 6-5 4~7 and main-menu.md 14: one window for both screens.
     public static class SaveWindowView
     {
-        public sealed class Look
-        {
-            public string Veil, Box, Title;
-        }
-
-        public static readonly Look InBattle = new Look { Veil = "veil", Box = "window", Title = "menu-title display" };
-        public static readonly Look InMenu = new Look { Veil = "settings-veil", Box = "settings", Title = "settings-title display" };
-
-        public static void Build(VisualElement parent, ArtCatalog art, Label tip, Look look, SlotPicker p, Action<int> press, Action close)
+        public static VisualElement Build(VisualElement parent, Label tip, SlotPicker p, Action<int> press, Action close)
         {
             var saving = p.Window == SlotWindow.Save;
-            var veil = E(parent, look.Veil, true);
-            if (tip != null && tip.parent == parent) veil.PlaceBehind(tip);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) close(); });
-            var box = E(veil, look.Box + " save-window", true);
-            box.name = saving ? "Slots save" : "Slots load";
-            Frame(box, art, Ui.Steel);
-            L(box, Loc.T(saving ? "save.save" : "save.load"), look.Title);
+            var board = Window(parent, saving ? "mat-board" : "mat-board loads", saving ? "Slots save" : "Slots load", close);
+            if (saving) Planks(board, 716f, 179f, 358f, 537f);
+            else Planks(board, 972f, 194f, 389f, 583f, 778f);
+            L(board, Loc.T(saving ? "save.save" : "save.load"), "win-title display");
+            if (p.Note != null) L(board, p.Note, "save-note semi");
+            var body = E(board, "win-body");
+            SaveRow above = null;
             foreach (var row in p.Rows)
             {
                 var quick = row.Slot == SaveSlots.Quick;
                 var auto = SaveSlots.IsAuto(row.Slot);
                 if (saving && auto) continue;
-                var r = E(box, quick || (!saving && row.Slot == SaveSlots.Long) ? "btn save-row group-end" : "btn save-row", true);
-                E(r, "btn-frame");
-                Style(r, art, BtnKind.Normal);
-                r.EnableInClassList("picked", p.Pick == row.Slot);
+                var r = Mat(body, "mat-slot save-row", true);
+                r.EnableInClassList("group-end", quick || (!saving && row.Slot == SaveSlots.Long));
+                r.EnableInClassList("pick", p.Pick == row.Slot);
+                MenuToolkit.Band(r);
                 var mark = E(r, "save-mark");
-                if (quick)
+                if (quick) L(mark, "F5", "key-box semi");
+                else if (!auto) L(mark, row.Slot.ToString(), "save-num");
+                else if (!SaveSlots.IsAuto(above.Slot)) L(mark, Loc.T("save.auto"), "save-auto");
+                if (row.State == SlotState.Full)
                 {
-                    L(mark, "F5", "key");
-                    Tip(mark, Loc.T("save.quick"), tip, 300);
+                    L(r, row.Step, "save-step");
+                    var same = !quick && above.State == SlotState.Full && above.Slot != SaveSlots.Quick && SaveSlots.IsAuto(above.Slot) == auto && above.Stage == row.Stage;
+                    L(r, row.Stage, same ? "save-stage body same" : "save-stage body");
                 }
-                else if (auto)
-                {
-                    L(mark, Loc.T("save.auto"), "save-auto");
-                    Tip(mark, Loc.T("save.autoTip"), tip, 300);
-                }
-                else L(mark, row.Slot.ToString(), "save-num");
-                L(r, row.Stage, row.State == SlotState.Full ? "save-stage" : "save-stage faint");
-                if (row.State != SlotState.Empty)
-                {
-                    var sub = E(r, "save-sub");
-                    L(sub, row.Step, "save-step");
-                    L(sub, row.Time, "save-time");
-                }
-                if (saving && quick) Tip(r, Loc.T("save.quickOnly"), tip, 300);
+                else L(r, row.Stage, "save-none");
+                if (row.State != SlotState.Empty) L(r, row.Time, "save-time");
+                // The slot's tip says why it cannot be pressed (9); a key or a name alone explains itself where it can.
+                if (saving && quick) Tip(r, Loc.T("save.quickOnly"), tip, 300, beside: true);
+                else if (quick) Tip(mark, Loc.T("save.quick"), tip, 300);
+                else if (auto) Tip(r, Loc.T("save.autoTip"), tip, 300, beside: true);
                 var slot = row.Slot;
                 Click(r, () => press(slot), SaveRows.Pressable(p.Window, row));
+                above = row;
             }
-            var foot = E(box, "save-foot");
-            L(foot, p.Note ?? "", "save-note");
-            Btn(foot, art, Loc.T("settings.close"), BtnKind.Ghost, close);
-            UseFonts(veil);
+            UseFonts(board.parent);
+            foreach (var stage in body.Query<Label>(className: "save-stage").ToList()) FitWidth(stage, 20f, 16f, 366f);
+            return board.parent;
         }
     }
 }

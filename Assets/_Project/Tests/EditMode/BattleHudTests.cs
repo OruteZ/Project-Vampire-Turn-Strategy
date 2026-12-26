@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -170,6 +171,39 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Move(escort.Id, lastStep.Key).Ok);
             Assert.IsFalse(escort.Acted);
             Assert.IsNull(Ready());
+        }
+
+        [Test]
+        public void AWindowLeavesOnlyTheHeadsAndTheMoonOfTheHud()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
+            var open = new HudState { Covered = true, Rows = new[] { Row(), Row(false), Row() }, RulesOpen = true, Asking = Ask.Restart };
+            var hud = Render(b, open);
+            foreach (var gone in new[] { "shade", "goal-stats", "log-last", "corner", "end-turn" }) Assert.IsNull(hud.Q(className: gone), gone);
+            Assert.IsNotNull(hud.Q(className: "moon"));
+            Assert.IsNotNull(hud.Q(className: "head-hp"));
+            Assert.AreEqual(3, hud.Q("List").Query(className: "menu-row").ToList().Count);
+            Assert.AreEqual(BattleScreen.RuleGroups.Sum(g => g.Terms.Length), hud.Q("Rules").Query(className: "rules-term").ToList().Count);
+            Assert.IsNotNull(hud.Q("Ask Restart"));
+            Assert.IsNotNull(Render(b, new HudState()).Q(className: "end-turn"));
+        }
+
+        static MenuRow Row(bool on = true, bool open = false) => new MenuRow { Name = "", Open = open, Press = on ? () => { } : (Action)null };
+
+        [Test]
+        public void TheListSkipsGreyRowsStopsAtItsEndsAndFollowsTheOpenWindow()
+        {
+            var rows = new[] { Row(), Row(false), Row(), Row(false) };
+            Assert.AreEqual(2, MenuToolkit.Step(rows, 0, 1));
+            Assert.AreEqual(2, MenuToolkit.Step(rows, 2, 1));
+            Assert.AreEqual(0, MenuToolkit.Step(rows, 2, -1));
+            Assert.AreEqual(0, MenuToolkit.Step(rows, 0, -1));
+            Assert.AreEqual(2, MenuToolkit.Picked(rows, 2));
+            Assert.AreEqual(0, MenuToolkit.Picked(rows, 3), "gone grey");
+            Assert.AreEqual(0, MenuToolkit.Picked(rows, 7), "gone from the list");
+            rows[2].Open = true;
+            Assert.AreEqual(2, MenuToolkit.Picked(rows, 0));
         }
 
         [Test]

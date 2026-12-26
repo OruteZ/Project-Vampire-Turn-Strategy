@@ -1,9 +1,28 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace VampireSpawn.Game.Screens
 {
+    // ui-style.md 12: a screen is built anew on every change, and only what the build before did not have slides in.
+    public sealed class Entrance
+    {
+        HashSet<string> last = new HashSet<string>(), now = new HashSet<string>();
+
+        public void Next()
+        {
+            (last, now) = (now, last);
+            now.Clear();
+        }
+
+        public void Show(VisualElement e)
+        {
+            if (!last.Contains(e.name)) Fx.Appear(e);
+            now.Add(e.name);
+        }
+    }
+
     // ui-style.md 12 motion on UI Toolkit: screen fade-in, panel appear, the 1.2 s pulse (brightness ±10%) and the 0.2 s flash (+30% then back).
     public static class Fx
     {
@@ -11,7 +30,7 @@ namespace VampireSpawn.Game.Screens
         public static void FadeIn(VisualElement root, float seconds = 0.3f)
         {
             var cover = ToolkitKit.E(root, "fade-cover");
-            if (seconds != 0.3f) cover.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(seconds) };
+            if (seconds != 0.3f) cover.style.transitionDuration = new List<TimeValue> { new TimeValue(seconds) };
             cover.RegisterCallback<TransitionEndEvent>(_ => cover.RemoveFromHierarchy());
             Later(cover, () => cover.AddToClassList("gone"));
         }

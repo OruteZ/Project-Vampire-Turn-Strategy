@@ -329,7 +329,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
    - 이어 오는 띠: 적 턴 재생은 배너를 0.5초 간격으로 잇달아 낸다(적 페이즈 → 관 열림 → 보름달, 아군 페이즈 → 증원). 앞 띠가 떠 있는 동안 새 띠가 오면 앞 띠는 0.1초에 투명해지며 빠지고, 새 띠가 0초부터 다시 그어진다. 1.3초는 마지막 띠부터 센다.
 2. 턴 종료 즉시 선택, 사거리 윤곽, 경로, 조준 화살표와 행동 대상 칸을 지운다. 목표와 증원 구역은 유지한다. 적 턴 동안 턴 종료의 달은 어둡고 "적 행동 중…" 을 보인다 (3-6). 행동 판은 내려가고 종이도 없다. 적을 가리키면 적 카드는 볼 수 있다.
 3. 보름달 턴(적 턴 중 보름달)에는 게이지와 비네트가 ui-style.md 7-2 "보름달 턴" 상태.
-4. 메뉴 창(6-3)의 나가기·다시 하기는 적 턴 동안 비활성. 메뉴 딱지와 규칙은 적 턴에도 쓸 수 있다.
+4. 메뉴(6-3)의 나가기·다시 하기는 적 턴 동안 비활성. 메뉴 딱지와 규칙은 적 턴에도 쓸 수 있다.
 5. **배속 (#113).** F 를 누르면 적 턴 재생 빠르기가 1배 → 2배 → 4배 → 1배로 돈다. 아군 턴에도 바꿀 수 있고 다음 적 턴부터 듣는다. 고른 값은 저장해 다음 전투에도 쓴다. 적 턴 동안 달의 글을 `hud.enemyActingSpeed` "적 행동 중… ×{0} (F)" / "Enemy acting… ×{0} (F)" 로 쓴다(1배일 때도).
 
 ## 5. 결과
@@ -525,7 +525,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 창의 자리, 막, 닫기, 넘치는 글은 ui-style.md 5-3 을 따른다. 값은 창 왼쪽 위에서 잰 1920×1080 화면 px 이다.
 
 1. 밝은 종이(`mat.page`) **804×972**. 제목 `battle.rules` "규칙 요약" 은 붓 84 `paper.ink1`, (44, 32).
-2. 용어는 세 묶음, 두 열이다. 열 폭 352, 위 끝 134. 왼쪽 열(x 44)은 달, 오른쪽 열(x 420)은 변이와 12 아래의 전투다. y 130 부터 952 까지가 스크롤 칸이다. 한국어는 넘기지 않고 다 보이고, 영어는 넘겨 본다.
+2. 용어는 세 묶음, 두 열이다. 열 폭 352, 위 끝 134. 왼쪽 열(x 44)은 달, 오른쪽 열(x 420)은 변이와 12 아래의 전투다. y 130 부터 960 까지가 스크롤 칸이다. 한국어는 넘기지 않고 다 보이고, 영어는 넘겨 본다.
 3. 묶음 제목은 붓 48 `paper.ink1`, 그 오른쪽 16 부터 열 끝까지 3.5 굵기의 붓선(`paper.ink1` 60%).
 4. 용어 줄(사이 11): 아이콘 27 `paper.ink2`, 사이 14, 이름 21 ExtraBold `paper.ink1`, 2 아래 설명 18 `paper.ink2`(줄 간격 1.45). 색은 먹 하나다: 무엇의 규칙인지는 묶음이 말한다.
 5. 용어 (이 순서, 키 `rules.term.<id>` / `.desc`, 묶음 제목 `rules.group.moon`·`.turn`·`.battle`):
@@ -741,10 +741,10 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `battle.restartOk` | 다시 하기 (#178, English "Restart") |
 | `battle.redeployConfirm` | 편성 화면으로 돌아가시겠습니까? (#178, English "Return to deployment?") |
 | `battle.redeployWarn` | 이 전투를 버리고 배치 화면으로 갑니다. 지금 편성은 놓인 채입니다. (#178, English "This battle is abandoned. Your deployment stays in place.") |
-| `battle.redeployOk` | 편성으로 (#178, English "Redeploy") |
+| `battle.redeployOk` | 편성으로 (#178, English "Deploy again"). 봉인 안 폭 80 에 들게 (#213) |
 | `battle.leaveConfirm` | 전투를 포기하시겠습니까? (#178, English "Abandon this battle?") |
 | `battle.leaveWarn` | 이 전투는 저장되지 않고 사라집니다. (#178, English "This battle is lost and not saved.") |
-| `battle.leaveOk` | 포기 (#178, English "Abandon") |
+| `battle.leaveOk` | 포기 (#178, English "Give up"). 봉인 안 폭 80 에 들게 (#213) |
 | `battle.skipIntroConfirm` | 서장을 건너뛰시겠습니까? (#178, English "Skip the prologue?") |
 | `battle.skipIntroOk` | 건너뛰기 (#178, English "Skip") |
 | `aim.wall` | 벽이 사선을 막는다 (#156, English "A wall blocks the shot") |
@@ -778,7 +778,6 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `battle.resume` | 돌아가기 (#213, English "Resume"). 메뉴의 맨 윗줄 |
 | `battle.resumeSub` | {0}턴째, 아군 {1}명 (#213, English "Turn {0} · Allies {1}") |
 | `rules.group.moon` · `.turn` · `.battle` | 달 · 변이 · 전투 (#213, English "Moon" · "Turning" · "Battle"). 규칙 요약의 묶음 제목 |
-| `battle.redeployOk` · `battle.leaveOk` | 편성으로 · 포기 (#178, English "Deploy again" · "Give up"). 봉인 안 폭 80 에 들게 (#213) |
 | `save.overwriteConfirm` | {0}번 자리에 덮어쓰시겠습니까? (#178, English "Overwrite slot {0}?") |
 | `save.overwriteWarn` | 이 저장이 지워집니다: {0} (#178, English "This save is replaced: {0}") |
 | `save.overwriteOk` | 덮어쓰기 (#178, English "Replace"). 봉인 안 폭 80 에 들게 (#213) |

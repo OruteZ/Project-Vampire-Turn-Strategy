@@ -10,30 +10,32 @@ namespace VampireSpawn.Game.Screens
     // The opening screen owns the keys (T, Esc, arrows) and checks IsOpen to hold its own input back.
     public sealed class UnitDetail
     {
-        const string Cancel = "ICON_DarkFantasyMenus_Menu_Cancel_01_Clean", Break = "Component_DarkFantasyMenus_Section_Break_02";
+        static readonly Color SpawnInk = Ui.Rgb(0x6a2f80), SpawnIcon = Ui.Rgb(0xb56bd0);
 
         public static bool IsOpen { get; private set; }
 
+        static Texture2D shade;
+
         readonly ArtCatalog art;
-        readonly VisualElement root, window;
+        readonly VisualElement layer;
         readonly Label tip;
+        readonly Action changed;
         IReadOnlyList<string> kinds;
         Func<string, DetailModel> page;
         Action<int> onPage;
         int index;
 
-        public UnitDetail(Transform host, ArtCatalog art)
+        // changed: told when the window opens and closes, for a screen that hides its own words behind it (ui-style.md 5-3 7).
+        public UnitDetail(Transform host, ArtCatalog art, Action changed = null)
         {
             this.art = art;
+            this.changed = changed;
             // Its own panel one order above, so it covers both the shared camp panel and the battle's zoomed copy.
             var panel = Zoomed(art.panel, 1f);
             panel.sortingOrder = art.panel.sortingOrder + 10f;
-            var doc = Document(host, "Unit Detail (UI Toolkit)", panel, art.detailDocument);
-            root = doc.rootVisualElement.Q("detail");
-            window = root.Q("window");
+            var root = Document(host, "Unit Detail (UI Toolkit)", panel, art.detailDocument).rootVisualElement.Q("detail");
+            layer = root.Q("layer");
             tip = root.Q<Label>("tip");
-            var veil = root.Q("veil");
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) Close(); });
             root.RegisterCallback<DetachFromPanelEvent>(_ => IsOpen = false);
             IsOpen = false;
         }
@@ -69,131 +71,164 @@ namespace VampireSpawn.Game.Screens
             if (!IsOpen) return;
             IsOpen = false;
             tip.style.display = DisplayStyle.None;
-            root.RemoveFromClassList("open");
+            layer.Clear();
+            changed?.Invoke();
         }
 
         void Open(DetailModel m)
         {
-            Fill(m);
+            var win = Fill(m);
             if (IsOpen) return;
             IsOpen = true;
-            root.AddToClassList("open");
-            window.AddToClassList("enter");
-            Fx.Later(window, () => window.RemoveFromClassList("enter"));
+            Fx.Appear(win);
+            changed?.Invoke();
         }
 
-        void Fill(DetailModel m)
+        VisualElement Fill(DetailModel m)
         {
             tip.style.display = DisplayStyle.None;
-            window.Clear();
-            Frame(window, art, m.Edge);
-            if (m.Enemy)
-            {
-                var decor = E(window, "overhang decor");
-                Pic(decor, art, "SPR_DarkFantasyMenus_Greeble_Spikes_02_TopLeft", m.Edge, "icon spike left");
-                Pic(decor, art, "SPR_DarkFantasyMenus_Greeble_Spikes_02_TopRight", m.Edge, "icon spike right");
-            }
-            var portrait = E(window, "detail-portrait");
-            portrait.style.borderTopColor = portrait.style.borderBottomColor = portrait.style.borderLeftColor = portrait.style.borderRightColor = m.Edge;
-            portrait.name = "Detail " + m.Icon;
-            var icon = art.Icon(m.Icon);
-            Pic(portrait, art, string.IsNullOrEmpty(icon) || art.Ui(icon) == null ? m.Fallback : icon, m.Edge);
-            L(window, m.Name, "detail-name display");
-            var role = E(window, "detail-role");
-            L(role, m.RoleText, "detail-role-text", m.Edge);
-            if (m.Pop > 0) Value(role, art, Kit.Icon.Pop, m.Pop.ToString(), Ui.Candle, Ui.Candle, Loc.T("battle.pop"), tip);
-            if (m.Silver > 0) Value(role, art, Kit.Icon.Silver, m.Silver.ToString(), Ui.Candle, Ui.Candle, Loc.T("battle.silver"), tip);
-            var close = IconBtn(window, art, Cancel, Close);
-            close.AddToClassList("detail-close");
-            L(close, "Esc", "key");
-            Prefab(E(window, "detail-break"), art.UiPrefab(Break), Ui.Line);
+            layer.Clear();
+            var veil = Veil(layer, 0.22f, Close);
+            // ui-style.md 5-3 6: nothing 296 left of the paper, all of it from 64 inside; Detail.uss starts it there and runs it to the screen's edge.
+            var dark = E(veil, "detail-shade");
+            dark.style.backgroundImage = new StyleBackground(shade ??= FadeTexture(64, (u, _) => CampToolkit.Seen(0.72f * Mathf.Clamp01(u * 1160f / 360f))));
+            dark.style.unityBackgroundImageTintColor = Ui.Rgb(0x09080c);
 
-            var left = Column("detail-left");
-            var stats = Section(left, "detail.sec.stats");
+            var paper = Window(veil, m.Ally ? "mat-page detail-paper" : "mat-black detail-paper", "Detail " + m.Icon, Close);
+            var icons = m.Ally ? ReportPaper.Ink2 : m.Enemy ? Ui.Rgb(0xe0475f) : SpawnIcon;
+            var first = m.Ally ? ReportPaper.Ink2 : m.Enemy ? Ui.Rgb(0xf39aa7) : Ui.Rgb(0xd3a0ea);
+
+            var head = E(paper, "detail-head");
+            if (!m.Ally)
+            {
+                var look = art.Icon(m.Icon);
+                Pic(head, string.IsNullOrEmpty(look) || art.Ui(look) == null ? m.Fallback : look, first);
+            }
+            L(head, m.RoleText, m.Ally ? "detail-role" : "detail-role semi", first);
+            Cost(head, Kit.Icon.Pop, "battle.pop", m.Pop, first);
+            Cost(head, Kit.Icon.Silver, "battle.silver", m.Silver, first);
+            foreach (var s in m.States)
+            {
+                var c = m.Ally ? OnPage(s.Color) : BattleHud.OnDark(s.Color);
+                var chip = E(head, "detail-chip", true);
+                chip.name = "State " + s.Id;
+                chip.style.borderTopColor = chip.style.borderBottomColor = chip.style.borderLeftColor = chip.style.borderRightColor = Ui.Alpha(c, m.Ally ? 0.7f : 0.31f);
+                E(chip, "detail-dot").style.backgroundColor = c;
+                L(chip, s.Name, null, c);
+                Tip(chip, Titled(s.Name, BattleHud.OnDark(s.Color), s.Desc), tip, 500, true);
+            }
+            if (kinds != null && kinds.Count > 1) L(head, Loc.T("detail.browse"), "detail-browse", first);
+            var name = L(paper, m.Name, "detail-name hand");
+
+            var stats = E(paper, "detail-stats");
             foreach (var s in m.Stats)
             {
-                var row = E(stats, "detail-stat row");
-                Pic(row, art, s.Icon, m.Edge);
-                L(row, s.Label, "detail-stat-label");
-                L(row, s.Value, "detail-stat-value", s.Low ? Ui.Blood : s.Changed ? Ui.Candle : Ui.Bone);
-                if (s.Tip != null) Tip(row, Titled(s.Label, Ui.Candle, s.Tip), tip, 500, true);
+                var cell = E(stats, "detail-stat");
+                Pic(cell, s.Icon, icons);
+                var value = L(cell, s.Value, "detail-value extra");
+                if (s.Low) value.style.color = ReportPaper.Doom;
+                else if (s.Changed) value.style.color = ReportPaper.Gold;
+                L(cell, s.Label, "detail-label");
+                if (s.Tip != null) Tip(cell, Titled(s.Label, Ui.Candle, s.Tip), tip, 500, true);
             }
-            if (m.States.Count > 0)
-            {
-                var chips = E(Section(left, "detail.sec.state"), "detail-chips");
-                foreach (var s in m.States)
-                {
-                    var chip = E(chips, "detail-chip", true);
-                    chip.name = "State " + s.Id;
-                    chip.style.borderTopColor = chip.style.borderBottomColor = chip.style.borderLeftColor = chip.style.borderRightColor = s.Color;
-                    E(chip, "detail-chip-dot").style.backgroundColor = s.Color;
-                    L(chip, s.Name, "detail-chip-text", s.Color);
-                    Tip(chip, Titled(s.Name, s.Color, s.Desc), tip, 500, true);
-                }
-            }
-            if (m.Spawn != null)
-            {
-                var box = E(Section(left, "detail.sec.spawn"), "detail-spawn", true);
-                var icons = new[] { Kit.Icon.Hp, Kit.Icon.Atk, Kit.Icon.Def, Kit.Icon.Mov, Kit.Icon.Rng };
-                for (var i = 0; i < icons.Length; i++) Value(box, art, icons[i], m.Spawn[i].ToString(), Ui.Spawn, Ui.Spawn).pickingMode = PickingMode.Ignore;
-                Tip(box, Titled(Loc.T("detail.sec.spawn"), Ui.Spawn, Loc.T("detail.ifSpawn")), tip, 500, true);
-            }
+            var line = E(paper, "detail-line");
+            if (m.Ally) line.generateVisualContent += Scrawl;
 
-            var right = Column("detail-right");
-            var skills = Section(right, null);
-            skills.Q<Label>().text = m.SkillsTitle;
-            if (m.Skills.Count == 0) L(skills, Loc.T("detail.noSkill"), "detail-none");
-            foreach (var s in m.Skills)
+            var body = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            body.AddToClassList("detail-body");
+            paper.Add(body);
+            if (m.Skills.Count > 0)
             {
-                var row = E(skills, "detail-skill");
-                Pic(E(row, "detail-skill-icon"), art, s.Icon, s.Color);
-                var body = E(row, "detail-skill-body");
-                var head = E(body, "detail-skill-head");
-                L(head, s.Name, "detail-skill-name");
-                if (s.Key != null) L(head, s.Key, "detail-skill-key");
-                if (s.Tag != null) L(head, s.Tag, "detail-skill-tag");
-                L(body, Marked(s.Desc), "detail-skill-desc");
+                var part = E(body, "detail-part");
+                if (m.Ally) L(part, Loc.T("detail.sec.skills"), "detail-title");
+                foreach (var s in m.Skills) Skill(part, s, icons);
             }
             if (m.Upgrades != null)
             {
-                var ups = Section(right, "detail.sec.upgrades");
-                foreach (var u in m.Upgrades)
-                {
-                    var row = E(ups, u.Own ? "detail-up" : "detail-up off", true);
-                    if (u.Own) L(row, "✓", "detail-up-mark");
-                    else E(row, "detail-up-ring");
-                    L(row, u.Name, "detail-up-name");
-                    L(row, u.Effect, "detail-up-effect");
-                    if (u.Inherit) Pic(row, art, Kit.Icon.Fang, Ui.Spawn, "icon detail-up-fang");
-                    Tip(row, Loc.T(u.Inherit ? "camp.inherit" : "camp.noInherit"), tip, 500, true);
-                }
+                var part = E(body, m.Skills.Count > 0 ? "detail-part next" : "detail-part");
+                L(part, Loc.T("detail.sec.upgrades"), "detail-title");
+                foreach (var u in m.Upgrades) Upgrade(part, u);
             }
-
-            var foot = E(window, "detail-foot");
-            L(foot, kinds != null && kinds.Count > 1 ? Loc.T("detail.browse") : "");
-            L(foot, Loc.T("detail.closeHint"));
-            UseFonts(window);
+            if (m.Spawn != null) Strip(paper.parent, m.Spawn);
+            UseFonts(layer);
+            FitWidth(name, 100f * HandScale, 56f * HandScale, 642f);
+            return paper.parent;
         }
 
-        VisualElement Column(string side)
+        VisualElement Pic(VisualElement parent, string sprite, Color tint)
         {
-            var view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            view.AddToClassList("detail-col");
-            view.AddToClassList(side);
-            window.Add(view);
-            return view;
+            var e = E(parent, "icon");
+            Icon(e, art, sprite);
+            e.style.unityBackgroundImageTintColor = tint;
+            return e;
         }
 
-        VisualElement Section(VisualElement column, string titleKey)
+        void Cost(VisualElement head, string icon, string word, int n, Color c)
         {
-            var sec = E(column, "detail-sec");
-            L(sec, titleKey == null ? "" : Loc.T(titleKey), "detail-sec-title");
-            return sec;
+            if (n <= 0) return;
+            var cost = E(head, "detail-cost");
+            Pic(cost, icon, c);
+            L(cost, Loc.T(word) + " " + n, null, c);
         }
+
+        // unit-detail.md 9, 11: a skill, or an enemy's trait, which has no tag.
+        void Skill(VisualElement part, DetailModel.Skill s, Color icons)
+        {
+            var row = E(part, part.Q(className: "detail-skill") == null ? "detail-skill" : "detail-skill next");
+            Pic(row, s.Icon, icons);
+            var text = E(row, "detail-skill-text");
+            var head = E(text, "detail-skill-head");
+            L(head, s.Name, "detail-skill-name");
+            if (s.Key != null) L(head, s.Key, "key-box semi");
+            if (s.Tag != null) L(head, s.Tag, "detail-tag");
+            L(text, s.Desc, "detail-desc");
+        }
+
+        // 10.
+        void Upgrade(VisualElement part, DetailModel.Up u)
+        {
+            var row = E(part, "detail-up");
+            var ring = E(row, u.Own ? "detail-ring own" : "detail-ring");
+            if (u.Own) ring.generateVisualContent += Tick;
+            L(row, u.Name, "detail-up-name");
+            L(row, u.Effect, "detail-up-effect semi");
+            if (!u.Inherit) return;
+            Pic(row, Kit.Icon.Fang, SpawnInk);
+            L(row, Loc.T("camp.inheritTag"), "detail-keep", SpawnInk);
+        }
+
+        static void Tick(MeshGenerationContext c)
+        {
+            var p = c.painter2D;
+            p.lineWidth = 2.5f;
+            p.strokeColor = Ui.Rgb(0xf3e8d2);
+            p.BeginPath();
+            p.MoveTo(new Vector2(4.5f, 9.5f));
+            p.LineTo(new Vector2(8f, 13f));
+            p.LineTo(new Vector2(13.5f, 5.5f));
+            p.Stroke();
+        }
+
+        // 8: hp, atk, def, mov, rng of the spawn this unit would rise as, on a piece of the enemy's paper.
+        void Strip(VisualElement win, int[] spawn)
+        {
+            var strip = Mat(win, "mat-black detail-strip", true);
+            var title = E(strip, "row");
+            Pic(title, Kit.Icon.Fang, SpawnIcon);
+            L(title, Loc.T("detail.sec.spawn"), null, Ui.Rgb(0xd3a0ea));
+            var stats = E(strip, "row stats");
+            var icons = new[] { Kit.Icon.Hp, Kit.Icon.Atk, Kit.Icon.Def, Kit.Icon.Mov, Kit.Icon.Rng };
+            for (var i = 0; i < icons.Length; i++)
+            {
+                Pic(stats, icons[i], SpawnIcon);
+                L(stats, spawn[i].ToString(), "extra");
+            }
+            Tip(strip, Loc.T("detail.ifSpawn"), tip, 500);
+        }
+
+        // unit-detail.md 4-1: a state's colour as ink.
+        static Color OnPage(Color c) => c == Ui.Blood ? ReportPaper.Doom : c == Ui.Candle ? ReportPaper.Gold : c == Ui.Spawn ? SpawnInk : ReportPaper.Ink2;
 
         static string Titled(string name, Color c, string text) => "<b><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + name + "</color></b>\n" + text;
-
-        // The table marks numbers and conditions with <b>; on screen they also take the brighter ink (unit-detail.md 9-4).
-        static string Marked(string text) => text.Replace("<b>", "<b><color=#" + ColorUtility.ToHtmlStringRGB(Ui.Bone) + ">").Replace("</b>", "</color></b>");
     }
 }

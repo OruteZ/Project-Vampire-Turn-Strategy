@@ -194,13 +194,6 @@
 .order.enter, .order.leave { opacity: 0; translate: 0 8px; }
 .order.leave { display: flex; }
 
-/* upgrade.md 6-1: the buy window is Theme.uss .dialog plus a price. */
-#buy-dialog { display: none; }
-.asking #buy-dialog { display: flex; }
-.dialog-price { position: absolute; left: 32px; top: 152px; width: 416px; height: 32px; flex-direction: row; justify-content: center; align-items: center; }
-.dialog-price .value-icon { width: 24px; height: 24px; }
-.dialog-price .value-text { font-size: 18px; }
-
 /* stage-select.md 4: flat round markers pinned to the map's 3D points (CampMarkers moves .marker each frame; its centre is the point). */
 .marker { position: absolute; width: 96px; height: 96px; margin-left: -48px; margin-top: -48px; justify-content: center; align-items: center; }
 .marker-glow { position: absolute; left: -37px; top: -37px; width: 170px; height: 170px; opacity: 0; transition-property: opacity; transition-duration: 0.15s; -unity-background-scale-mode: stretch-to-fill; }

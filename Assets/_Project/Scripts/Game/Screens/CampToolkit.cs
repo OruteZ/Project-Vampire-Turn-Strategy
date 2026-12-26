@@ -15,6 +15,7 @@ namespace VampireSpawn.Game.Screens
         readonly VisualElement root;
         readonly Label tip;
         readonly Action<CampInput> send;
+        readonly Func<CampKey, CampInput> input;
 
         public VisualElement Root => root;
 
@@ -23,10 +24,11 @@ namespace VampireSpawn.Game.Screens
         public string HoverKind { get; private set; }
         string barracksKind;
 
-        CampToolkit(UIDocument doc, ArtCatalog art, Action<CampInput> send)
+        CampToolkit(UIDocument doc, ArtCatalog art, Func<CampKey, CampInput> input, Action<CampInput> send)
         {
             Doc = doc;
             this.art = art;
+            this.input = input;
             this.send = send;
             root = doc.rootVisualElement.Q("camp");
             tip = root.Q<Label>("tip");
@@ -35,7 +37,7 @@ namespace VampireSpawn.Game.Screens
         public static CampToolkit Build(Transform host, ArtCatalog art, Func<CampKey, CampInput> input, Action<CampInput> send)
         {
             var doc = ToolkitKit.Document(host, "Camp (UI Toolkit)", ToolkitKit.Shared(art.panel), art.campDocument);
-            var ui = new CampToolkit(doc, art, send);
+            var ui = new CampToolkit(doc, art, input, send);
             var r = ui.root;
             Tag(r.Q("menu"), art, Kit.Icon.Home, () => send(input(CampKey.Menu)));
             r.Q<Label>("menu-text").text = Loc.T("camp.menu");
@@ -63,11 +65,6 @@ namespace VampireSpawn.Game.Screens
             r.Q<Label>("bk-more-text").text = Loc.T("detail.more");
             ToolkitKit.Click(r.Q("bk-more"), () => ui.Detail?.Invoke(ui.barracksKind));
             Dress(r);
-            ToolkitKit.Frame(r.Q("buy-box"), art, Ui.Steel, 1f);
-            ui.Wire(r.Q("buy-cancel"), BtnKind.Normal, () => send(input(CampKey.Close)));
-            ui.Wire(r.Q("buy-ok"), BtnKind.Primary, () => send(input(CampKey.Enter)));
-            var veil = r.Q("buy-dialog");
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) send(input(CampKey.Close)); });
             return ui;
         }
 
@@ -134,22 +131,17 @@ namespace VampireSpawn.Game.Screens
 
         string asking;
 
-        // upgrade.md 6-1: buttons and veil are wired once in Build.
+        // upgrade.md 6-1.
         void Dialog(CampNav nav)
         {
-            var up = GameData.Upgrades.FirstOrDefault(u => u.Id == nav.BuyArmed);
-            root.EnableInClassList("asking", up != null);
-            if (up != null && asking != up.Id) Enter(root.Q("buy-box"));
-            asking = up?.Id;
+            if (asking == nav.BuyArmed) return;
+            asking = nav.BuyArmed;
+            root.Q("Ask buy")?.parent.RemoveFromHierarchy();
+            var up = GameData.Upgrades.FirstOrDefault(u => u.Id == asking);
             if (up == null) return;
-            root.Q<Label>("buy-name").text = Loc.Text(up.Name);
-            root.Q<Label>("buy-ask").text = Loc.T("camp.buyAsk");
-            root.Q<Label>("buy-warn").text = Loc.T("camp.buyWarn", Loc.Text(GameData.Type(up.Unit).Name));
-            var price = root.Q("buy-price");
-            price.Clear();
-            ToolkitKit.Value(price, art, Kit.Icon.Gold, up.Cost.ToString(), Ui.Candle, Ui.Candle);
-            root.Q("buy-cancel").Q<Label>(className: "btn-text").text = Loc.T("camp.cancel");
-            root.Q("buy-ok").Q<Label>(className: "btn-text").text = Loc.T("camp.buy");
+            Fx.Appear(ToolkitKit.AskPaper(root, art, "buy",
+                (Loc.Text(up.Name), Loc.T("camp.buyAsk"), Loc.T("camp.buyWarn", Loc.Text(GameData.Type(up.Unit).Name)), Loc.T("camp.buy")),
+                () => send(input(CampKey.Close)), () => send(input(CampKey.Enter)), up.Cost));
         }
 
         // ui-style.md 12 / stage-select.md 5-1: the sheet fades in rising 8 px and fades out over 0.15 s (USS transition on .order).
@@ -477,12 +469,6 @@ namespace VampireSpawn.Game.Screens
             p.LineTo(new Vector2(w * 0.55f, 3.5f));
             p.LineTo(new Vector2(w - 2f, 5f));
             p.Stroke();
-        }
-
-        void Wire(VisualElement b, BtnKind kind, Action click)
-        {
-            ToolkitKit.Style(b, art, kind);
-            ToolkitKit.Click(b, click);
         }
 
         // Fill runs again on every state change, so a fixed element binds its tooltip once and reads the text from userData.

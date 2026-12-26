@@ -3,7 +3,7 @@
 > 출처: docs/design/ui.md, docs/design/art.md, docs/design/campaign.md, docs/design/combat.md, docs/design/vampire.md, docs/design/units.md, docs/design/overview.md (커밋 f7fc7f8). 테마 결정: docs/areas/ui.md 결정 표 "달과 피" (#24). 고정 크기·화면 배치: #43 (요청 #43). 종이와 나무: #213
 > 목적: 모든 화면이 같이 쓰는 색·글꼴·틀·버튼·아이콘·배치 규칙을 정한다. 화면별 기획서(docs/ui/*.md)는 이 문서의 이름(토큰)으로 말한다.
 > 바탕 근거: docs/art/ui-references.md
-> 상태: 종이와 나무(5-2)는 장 정보, 병영, 메인 메뉴, 편성, 전투, 결과 창에 들어가 있다. 남은 창들(설정, 저장·불러오기, 규칙, 전투 메뉴, 확인 창, 유닛 상세, 규칙 카드)은 쇠 틀(5-1)과 14px 하한 그대로다. 남은 차례는 이슈 #213
+> 상태: 종이와 나무(5-2)는 모든 화면과 창에 들어가 있다. 쇠 틀(5-1)이 남은 자리는 보스 머리 위 막대와 툴팁뿐이다
 
 ## 1. 기준
 
@@ -409,7 +409,7 @@
 | 병종 무기 | `Icons_Weapons/` : 농민 창병 `ICON_SM_Wep_Pitchfork_01_DarkFantasy`, 농민 궁수 `Icons_Inventory/ICON_DarkFantasy_Inventory_Bows_01_Clean`(무기 아이콘에 활이 없어 인벤토리 활), 궁수 14-2, 검사 `ICON_SM_Wep_Sword_01_DarkFantasy`, 기사 `ICON_SM_Wep_Shield_Heater_01_Dungeon`, 사냥꾼 `ICON_SM_Wep_Crossbow_01_DarkFantasy`, 스켈레톤 `ICON_SM_Wep_Bone_01_Dungeon`, 뱀파이어 `ICON_SM_Wep_Scythe_01_DarkFantasy` |
 
 - 크기: 패널 안 수치 옆 24px(전투의 종이와 카드는 17~19px), 행동 칸 46px, 보드 위 20~32px.
-- 적힌 크기는 **그려진 부분**의 크기다. 팩 그림은 둘레가 비어 있어(별은 폭의 반만 찬다) 빈 둘레를 잘라 칸에 채운다. 원정 지도, 장 정보, 병영, 편성, 전투, 결과 창이 이렇게 하고, 남은 창들은 그 창을 고칠 때 맞춘다 (#213, #207). 행동 칸의 `UI/Bar/*.svg` 만 24 격자의 빈 둘레까지 그린다: 잘라 내면 그림마다 크기가 달라진다 (battle-hud.md 3-4 6).
+- 적힌 크기는 **그려진 부분**의 크기다. 팩 그림은 둘레가 비어 있어(별은 폭의 반만 찬다) 빈 둘레를 잘라 칸에 채운다 (#213, #207). 행동 칸의 `UI/Bar/*.svg` 만 24 격자의 빈 둘레까지 그린다: 잘라 내면 그림마다 크기가 달라진다 (battle-hud.md 3-4 6).
 - 색: 아이콘은 그 수치의 진영 색으로 물들인다. 광원·재화 아이콘만 `light`.
 
 ## 10. 전투 화면 배치

@@ -21,19 +21,28 @@ namespace VampireSpawn.Game.Screens
 
     public static class SaveRows
     {
-        public static SaveRow[] Rows(IReadOnlyList<SlotFile> slots) => Rows(slots, Loc.T("save.timeFormat"), TimeZoneInfo.Local);
+        public static SaveRow[] Rows(IReadOnlyList<SlotFile> slots) => Rows(slots, DateTime.UtcNow, TimeZoneInfo.Local);
 
-        public static SaveRow[] Rows(IReadOnlyList<SlotFile> slots, string timeFormat, TimeZoneInfo zone) =>
-            Enumerable.Range(0, SaveSlots.Count).Select(i => Row(i, i < slots.Count ? slots[i] : null, timeFormat, zone)).ToArray();
+        public static SaveRow[] Rows(IReadOnlyList<SlotFile> slots, DateTime now, TimeZoneInfo zone) =>
+            Enumerable.Range(0, SaveSlots.Count).Select(i => Row(i, i < slots.Count ? slots[i] : null, TimeZoneInfo.ConvertTimeFromUtc(now, zone), zone)).ToArray();
 
-        static SaveRow Row(int slot, SlotFile f, string timeFormat, TimeZoneInfo zone)
+        static SaveRow Row(int slot, SlotFile f, DateTime now, TimeZoneInfo zone)
         {
             if (f?.battle == null) return new SaveRow { Slot = slot, State = SlotState.Empty, Stage = Loc.T("save.empty"), Step = "", Time = "" };
             var at = DateTime.TryParse(f.savedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t) ? t.ToUniversalTime() : (DateTime?)null;
-            var time = at is DateTime u ? TimeZoneInfo.ConvertTimeFromUtc(u, zone).ToString(timeFormat, CultureInfo.InvariantCulture) : "";
+            var time = at is DateTime u ? When(TimeZoneInfo.ConvertTimeFromUtc(u, zone), now) : "";
             var stage = GameData.Stages.FirstOrDefault(s => s.Id == f.battle.stage);
             if (stage == null) return new SaveRow { Slot = slot, State = SlotState.Unknown, Stage = Loc.T("save.unknown"), Step = "", Time = time, SavedAt = at };
             return new SaveRow { Slot = slot, State = SlotState.Full, Stage = Loc.Text(stage.Label) + " · " + Loc.Text(stage.Title), Label = Loc.Text(stage.Label), Step = Step(f), Time = time, SavedAt = at };
+        }
+
+        // 6-5 11: the closer the day, the plainer the word.
+        static string When(DateTime at, DateTime now)
+        {
+            string As(string format) => at.ToString(format, CultureInfo.InvariantCulture);
+            var days = (now.Date - at.Date).Days;
+            return days == 0 ? Loc.T("save.today", As("HH:mm")) : days == 1 ? Loc.T("save.yesterday", As("HH:mm"))
+                : As(Loc.T(at.Year == now.Year ? "save.timeFormat" : "save.dateFormat"));
         }
 
         // 6-5 11; an old quick save has no step and shows none.

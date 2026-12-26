@@ -11,11 +11,11 @@ namespace VampireSpawn.Game.Screens
         public sealed class Stat { public string Icon, Label, Value, Tip; public bool Changed, Low; }
         // A state is a term: the window shows the name, the description opens on hover (unit-detail.md 7).
         public sealed class State { public string Id, Name, Desc, Icon; public Color Color; }
-        public sealed class Skill { public string Icon, Name, Tag, Key, Desc; public Color Color; }
+        public sealed class Skill { public string Icon, Name, Tag, Key, Desc; }
         public sealed class Up { public string Name, Effect; public bool Own, Inherit; }
 
-        public Color Edge;
-        public bool Enemy;
+        // Whose paper it is (unit-detail.md 4-1): ours, a foe's, or a spawn's when neither.
+        public bool Ally, Enemy;
         // Icon is the unit key whose look names the sprite; enemies have no look icon, so Fallback is the sprite drawn instead.
         public string Icon, Fallback, Name, RoleText;
         public int Pop, Silver;
@@ -23,7 +23,6 @@ namespace VampireSpawn.Game.Screens
         public List<State> States = new List<State>();
         // hp, atk, def, mov, rng of the spawn this ally would rise as; null for everything else.
         public int[] Spawn;
-        public string SkillsTitle;
         public List<Skill> Skills = new List<Skill>();
         public List<Up> Upgrades;
 
@@ -42,7 +41,7 @@ namespace VampireSpawn.Game.Screens
             var spawn = u.Role == Role.Spawn;
             var m = new DetailModel
             {
-                Edge = u.Side == Side.Ally ? Ui.Steel : spawn ? Ui.Spawn : Ui.Blood,
+                Ally = u.Side == Side.Ally,
                 Enemy = u.Side == Side.Enemy && !spawn,
                 Icon = u.Type ?? u.Minion ?? EnemyType.Vampire,
                 Fallback = spawn ? Kit.Icon.Fang : u.Role == Role.Vampire ? Kit.Icon.Boss : u.Role == Role.Minion ? Kit.Icon.Skulls : Kit.Icon.Pop,
@@ -50,7 +49,6 @@ namespace VampireSpawn.Game.Screens
                 RoleText = RoleOf(u, type),
                 Pop = type?.Pop ?? 0,
                 Silver = type?.Silver ?? 0,
-                SkillsTitle = Loc.T(u.Side == Side.Ally ? "detail.sec.skills" : "detail.sec.traits"),
             };
             var mine = type == null ? new Upgrade[0] : GameData.Branches(type.Key).Where(x => owned.Contains(x.Id)).ToArray();
             AddStats(m, u, type, mine, b != null);
@@ -58,7 +56,7 @@ namespace VampireSpawn.Game.Screens
             if (type != null) m.Spawn = new[] { u.MaxHp, u.Atk, 0, u.Mov, 1 };
             if (u.Side == Side.Ally) AddSkills(m, u, type);
             else AddTraits(m, u);
-            if (u.Rng >= 2) m.Skills.Add(Trait("ranged", Kit.Icon.Rng, m.Edge, u.Rng));
+            if (u.Rng >= 2) m.Skills.Add(Trait("ranged", Kit.Icon.Rng, u.Rng));
             if (type != null)
                 m.Upgrades = GameData.Branches(type.Key).Select(x => new Up
                     { Name = Loc.Text(x.Name), Effect = Loc.Text(x.Desc), Own = owned.Contains(x.Id), Inherit = x.Inherit }).ToList();
@@ -86,7 +84,7 @@ namespace VampireSpawn.Game.Screens
                     .Concat(mine.Where(x => mod(x.Mod) != 0).Select(x => Loc.Text(x.Name) + " " + mod(x.Mod).ToString("+0;-0"))));
                 m.Stats.Add(new Stat { Icon = icon, Label = label, Value = value, Changed = changed, Tip = tip, Low = low });
             }
-            Add(Kit.Icon.Hp, Loc.T("unit.card.hp"), live ? u.Hp + " / " + u.MaxHp : u.MaxHp.ToString(), u.MaxHp, type?.Hp, x => x.Hp,
+            Add(Kit.Icon.Hp, Loc.T("unit.card.hp"), live ? u.Hp + "/" + u.MaxHp : u.MaxHp.ToString(), u.MaxHp, type?.Hp, x => x.Hp,
                 live && u.Side == Side.Ally && u.Hp * 3 <= u.MaxHp);
             Add(Kit.Icon.Atk, Loc.T("unit.card.atk"), u.Atk.ToString(), u.Atk, type?.Atk, x => x.Atk);
             if (u.Bane > 0) Add(Kit.Icon.Fang, Loc.T("detail.bane"), "+" + u.Bane, u.Bane, type?.Bane, x => x.Bane);
@@ -115,14 +113,13 @@ namespace VampireSpawn.Game.Screens
             if (u.Has(Ability.Trap)) Add("traps", Ui.Steel, b.TrapsLeft(u), Battle.TrapsCarried(u));
             if (u.Has(Ability.Lamp)) Add("lamps", Ui.Candle, b.LampsLeft(u), Battle.LampsCarried(u));
             if (u.Has(Ability.Mound)) Add("mounds", Ui.Steel, b.MoundsLeft(u), Battle.MoundsHeld);
-            if (u.Pinned) Add("pinned", Ui.Steel);
+            if (u.Pinned) Add("pinned", Ui.Muted);
             if (u.Branded) Add("branded", Ui.Candle);
         }
 
-        static readonly Dictionary<Ability, (string icon, Color color)> Acts = new Dictionary<Ability, (string, Color)>
+        static readonly Dictionary<Ability, string> Acts = new Dictionary<Ability, string>
         {
-            [Ability.Mend] = (Kit.Icon.Heal, Ui.Steel), [Ability.Trap] = (Kit.Icon.Trap, Ui.Steel), [Ability.Bury] = (Kit.Icon.Fang, Ui.Spawn),
-            [Ability.Lamp] = (Kit.Icon.Lamp, Ui.Candle), [Ability.Mound] = (Kit.Icon.Mound, Ui.Steel),
+            [Ability.Mend] = Kit.Icon.Heal, [Ability.Trap] = Kit.Icon.Trap, [Ability.Bury] = Kit.Icon.Fang, [Ability.Lamp] = Kit.Icon.Lamp, [Ability.Mound] = Kit.Icon.Mound,
         };
 
         static void AddSkills(DetailModel m, Unit u, UnitType type)
@@ -134,7 +131,7 @@ namespace VampireSpawn.Game.Screens
                 var id = SkillId(a);
                 m.Skills.Add(new Skill
                 {
-                    Icon = act ? look.icon : Kit.Icon.Up, Color = act ? look.color : Ui.Muted, Name = BattleScreen.SkillName(a), Key = !act ? null : a == Ability.Mound ? "6" : "5",
+                    Icon = act ? look : Kit.Icon.Up, Name = BattleScreen.SkillName(a), Key = !act ? null : a == Ability.Mound ? "6" : "5",
                     Tag = Loc.T(act ? "detail.kind.action" : "detail.kind.passive") + " · " + Loc.T(innate.Contains(a) ? "detail.src.base" : "detail.src.upgrade"),
                     Desc = Loc.T("skill." + id + ".desc", SkillArgs(a, u)),
                 });
@@ -164,24 +161,24 @@ namespace VampireSpawn.Game.Screens
             return new object[0];
         }
 
-        static Skill Trait(string id, string icon, Color c, params object[] args) =>
-            new Skill { Icon = icon, Color = c, Name = Loc.T("detail.trait." + id), Desc = Loc.T("detail.trait." + id + ".desc", args) };
+        static Skill Trait(string id, string icon, params object[] args) =>
+            new Skill { Icon = icon, Name = Loc.T("detail.trait." + id), Desc = Loc.T("detail.trait." + id + ".desc", args) };
 
         static void AddTraits(DetailModel m, Unit u)
         {
             switch (u.Role)
             {
                 case Role.Minion:
-                    m.Skills.Add(Trait("minion", Kit.Icon.Skulls, Ui.Blood));
+                    m.Skills.Add(Trait("minion", Kit.Icon.Skulls));
                     break;
                 case Role.Vampire:
-                    m.Skills.Add(Trait("coffin", Kit.Icon.Turn, Ui.Blood, Rules.MoonWake));
-                    m.Skills.Add(Trait("feed", Kit.Icon.Target, Ui.Blood, Rules.MoonMax, u.Heal));
-                    m.Skills.Add(Trait("turn", Kit.Icon.Fang, Ui.Spawn));
+                    m.Skills.Add(Trait("coffin", Kit.Icon.Turn, Rules.MoonWake));
+                    m.Skills.Add(Trait("feed", Kit.Icon.Target, Rules.MoonMax, u.Heal));
+                    m.Skills.Add(Trait("turn", Kit.Icon.Fang));
                     break;
                 default:
-                    m.Skills.Add(Trait("origin", Kit.Icon.Fang, Ui.Spawn, u.Origin));
-                    m.Skills.Add(Trait("turn", Kit.Icon.Fang, Ui.Spawn));
+                    m.Skills.Add(Trait("origin", Kit.Icon.Fang, u.Origin));
+                    m.Skills.Add(Trait("turn", Kit.Icon.Fang));
                     break;
             }
         }

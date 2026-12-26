@@ -22,24 +22,6 @@ Label {
     white-space: normal;
 }
 
-.value {
-    flex-direction: row;
-    align-items: center;
-}
-
-.value-icon {
-    width: 26px;
-    height: 26px;
-    margin-right: 5px;
-}
-
-.value-text {
-    font-size: 20px;
-    -unity-font-style: bold;
-    padding: 0;
-    margin: 0;
-}
-
 .tip {
     position: absolute;
     max-width: 420px;
@@ -53,34 +35,16 @@ Label {
     display: none;
 }
 
-/* Shared pieces (ToolkitKit.Btn / Frame / RingBadge). ui-style.md 3 buttons, 5 frames; slice-scale 1/9 = the uGUI ppu 9 frame. */
 .fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.btn { justify-content: center; align-items: center; -unity-slice-scale: 0.111px; }
-.btn-frame, .panel-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-scale: 0.111px; }
-.thin, .thin > .panel-frame { -unity-slice-scale: 0.0714px; }
-.btn-text { font-size: 16px; color: var(--bone); -unity-text-align: middle-center; padding: 0; margin: 0; }
-.btn.primary .btn-text { color: var(--bone); -unity-font-style: bold; }
-.btn:hover { -unity-background-image-tint-color: rgba(38, 41, 54, 0.96); }
-.btn.primary:hover { -unity-background-image-tint-color: #5d7488; }
-.btn.disabled { opacity: 0.4; }
-.btn.disabled .btn-text { color: var(--dim); }
-.key {
-    position: absolute; right: 6px; bottom: 6px; height: 22px; padding: 0 4px; margin: 0;
-    font-size: 16px; color: var(--muted); background-color: rgba(15, 16, 22, 0.85);
-    border-width: 1px; border-color: var(--line); -unity-text-align: middle-center;
-}
 .icon { -unity-background-scale-mode: scale-to-fit; }
-.icon-btn { width: 40px; height: 40px; }
-.icon-btn > .icon { position: absolute; left: 6px; top: 6px; right: 6px; bottom: 6px; -unity-background-image-tint-color: var(--muted); }
-.icon-btn:hover > .icon { -unity-background-image-tint-color: var(--bone); }
-.icon-btn.disabled { opacity: 0.35; }
+.i-moon { background-image: url("Bar/moon.svg"); }
 
 /* ui-style.md 6 (#213): the corner tag, the seal and the ribbon. Every alpha over the 3D world is 1 - (1 - a)^2.2 of the spec's a (5-2 5). */
 .tag { height: 44px; padding: 0 16px; flex-direction: row; align-items: center; background-color: rgba(14, 14, 20, 0.971); border-radius: 3px; transition-property: background-color, scale; transition-duration: 0.08s; }
 .tag:hover { background-color: rgba(38, 41, 54, 0.994); }
 .tag > .icon { width: 20px; height: 20px; margin-right: 10px; -unity-background-image-tint-color: var(--steel); }
 .tag > Label { margin: 0; padding: 0; font-size: 19px; color: var(--bone); white-space: nowrap; }
-.key-box, .tag > .key-box { height: 26px; min-width: 26px; padding: 0 7px; margin-left: 10px; font-size: 16px; color: var(--muted); background-color: rgba(10, 11, 16, 0.985); border-radius: 4px; -unity-text-align: middle-center; }
+.key-box, .tag > .key-box, .win .key-box { height: 26px; min-width: 26px; padding: 0 7px; margin-left: 10px; font-size: 16px; color: var(--muted); background-color: rgba(10, 11, 16, 0.985); border-radius: 4px; -unity-text-align: middle-center; }
 .tag.on { padding-top: 3px; border-bottom-width: 3px; border-bottom-color: var(--candle); }
 .tag.on > Label { color: var(--candle); }
 /* The seal and ribbon pictures (.pic) carry their own shadow, so they are larger than the button. */
@@ -94,19 +58,119 @@ Label {
 .seal:hover, .ribbon:hover { scale: 1.04 1.04; }
 .seal:active, .ribbon:active, .tag:active { scale: 0.97 0.97; }
 
-/* ui-style.md 5-2 (#213): night paper for what is picked, the wooden plank, the slot cut into it (ToolkitKit.Mat, or the same two children in UXML).
+/* ui-style.md 5-2 (#213): papers, wood and the slot cut into it (ToolkitKit.Mat, or the same two children in UXML).
    The pictures are twice the size with their shadow around them; the slices keep corners and shadow while the middle stretches to any size. */
-.mat-night > .decor, .mat-black > .decor, .mat-card > .decor, .mat-plank > .decor, .mat-slot > .decor { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.mat-night > .decor, .mat-page > .decor, .mat-black > .decor, .mat-card > .decor, .mat-plank > .decor, .mat-board > .decor, .mat-slot > .decor { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .mat-night > .decor > .pic { position: absolute; left: -44px; top: -36px; right: -44px; bottom: -56px; background-image: url("Paper/night.png"); -unity-slice-left: 176; -unity-slice-right: 176; -unity-slice-top: 84; -unity-slice-bottom: 124; -unity-slice-scale: 0.5px; }
+.mat-page > .decor > .pic { position: absolute; left: -44px; top: -36px; right: -44px; bottom: -56px; background-image: url("Paper/page.png"); -unity-slice-left: 176; -unity-slice-right: 176; -unity-slice-top: 84; -unity-slice-bottom: 124; -unity-slice-scale: 0.5px; }
 .mat-black > .decor > .pic { position: absolute; left: -44px; top: -36px; right: -44px; bottom: -56px; background-image: url("Paper/black.png"); -unity-slice-left: 176; -unity-slice-right: 176; -unity-slice-top: 84; -unity-slice-bottom: 152; -unity-slice-scale: 0.5px; }
 .mat-card > .decor > .pic { position: absolute; left: -32px; top: -24px; right: -32px; bottom: -40px; background-image: url("Paper/card.png"); -unity-slice-left: 88; -unity-slice-right: 92; -unity-slice-top: 56; -unity-slice-bottom: 88; -unity-slice-scale: 0.5px; }
 .mat-plank > .decor > .pic { position: absolute; left: -40px; top: -32px; right: -40px; bottom: -48px; background-image: url("Paper/plank.png"); -unity-slice-left: 100; -unity-slice-right: 100; -unity-slice-top: 84; -unity-slice-bottom: 104; -unity-slice-scale: 0.5px; }
+/* The board's shadow; its planks are ToolkitKit.Planks. */
+.mat-board > .decor > .pic { position: absolute; left: -54px; top: -42px; right: -54px; bottom: -66px; background-image: url("Paper/board-shadow.png"); -unity-slice-left: 114; -unity-slice-right: 114; -unity-slice-top: 102; -unity-slice-bottom: 126; -unity-slice-scale: 1px; }
+.board-plank { position: absolute; width: 804px; background-image: url("Paper/board.png"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 24; -unity-slice-bottom: 24; -unity-slice-scale: 0.5px; }
+.mat-page Label { color: var(--ink1); }
+.mat-black Label { color: var(--bone); }
 .mat-night Label, .mat-card Label { color: var(--ink-night); }
 .mat-night .icon, .mat-card .icon { -unity-background-image-tint-color: var(--ink-night); }
 .mat-night .key-box { color: var(--bone); }
 .mat-slot { background-color: #1b1a22; border-width: 2px; border-color: rgba(0, 0, 0, 0.782); }
 .mat-slot > .decor > .pic { position: absolute; left: -2px; right: -2px; bottom: -4px; height: 2px; background-color: rgba(255, 220, 180, 0.05); }
 .mat-slot.on { background-color: #3b2a2c; border-width: 3px; border-color: var(--candle); }
+
+/* ui-style.md 5-3 (#213), ToolkitKit.Window: the wrapper has no frame of its own, so UiAudit lets the ribbon hang out of the sheet. */
+.win { position: absolute; right: 60px; top: 50%; margin-top: -484px; width: 804px; }
+.win > .ribbon { position: absolute; left: 704px; top: -20px; }
+.win Label, .ask Label { margin: 0; padding: 0; }
+.win .win-title { position: absolute; left: 34px; top: 34px; font-size: 38px; color: var(--bone); white-space: nowrap; }
+.win-body { position: absolute; left: 24px; top: 124px; width: 756px; }
+/* 9: the engine's own bar is white with arrow buttons. */
+.unity-scroll-view .unity-scroller--vertical { width: 14px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.unity-scroll-view .unity-scroller--vertical .unity-scroller__low-button, .unity-scroll-view .unity-scroller--vertical .unity-scroller__high-button { display: none; }
+.unity-scroll-view .unity-scroller--vertical .unity-scroller__slider { width: 14px; min-width: 0; margin: 0; }
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger { left: 6px; width: 8px; border-width: 0; border-radius: 4px; background-color: var(--dim); }
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--muted); }
+.mat-page .unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(56, 40, 27, 0.63); }
+.mat-page .unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgba(56, 40, 27, 0.84); }
+
+/* main-menu.md 8~11 and battle-hud.md 6-3 (MenuToolkit): the shade on the left, the rows, the moon band over the picked one and half of it over the hovered one. */
+.list-shade { position: absolute; left: 0; top: 0; bottom: 0; width: 940px; -unity-background-scale-mode: stretch-to-fill; }
+.menu-row { height: 66px; padding-left: 26px; flex-direction: row; align-items: center; }
+.menu-row.big { height: 112px; margin-bottom: 14px; flex-direction: column; align-items: flex-start; justify-content: center; }
+.menu-row > Label { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
+.menu-row > .row-name { font-size: 30px; color: var(--bone); }
+.menu-row > .row-sub { margin-left: 22px; font-size: 20px; color: var(--muted); }
+.menu-row.big > .row-name { height: 46px; font-size: 40px; }
+.menu-row.big > .row-sub { height: 28px; margin: 1px 0 0 0; color: #eadcae; }
+.menu-row.red > .row-name { color: #ef8593; }
+.menu-row.disabled { opacity: 0.4; }
+.row-line { height: 1px; width: 420px; margin: 19px 0 20px 28px; background-color: rgba(235, 227, 210, 0.055); }
+.moon-band { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; -unity-background-scale-mode: stretch-to-fill; transition-property: opacity; transition-duration: 0.08s; }
+.menu-row:hover > .moon-band, .save-row:hover > .moon-band { opacity: 0.5; }
+.menu-row.pick > .moon-band, .save-row.pick > .moon-band { opacity: 1; }
+.menu-row.disabled > .moon-band, .save-row.disabled > .moon-band { opacity: 0; }
+
+/* ui-style.md 6 (#213): btn.cell cut into wood, btn.ink and btn.inkfill on paper. */
+.btn-cell { height: 48px; min-width: 104px; padding: 0 14px; justify-content: center; align-items: center; flex-shrink: 0; }
+.btn-cell.on { padding: 0 13px; }
+.btn-cell > Label { margin: 0; padding: 0; font-size: 20px; color: var(--bone); white-space: nowrap; }
+.btn-cell:hover { background-color: #262936; }
+.btn-cell.on:hover { background-color: #3b2a2c; }
+.btn-cell.disabled { opacity: 0.4; background-color: #1b1a22; }
+.btn-ink { border-width: 3px; border-color: var(--ink2); border-radius: 3px; background-color: rgba(255, 238, 204, 0.2); font-size: 22px; white-space: nowrap; -unity-text-align: middle-center; }
+.btn-ink:hover { background-color: rgba(255, 238, 204, 0.42); }
+.btn-inkfill { height: 65px; justify-content: center; align-items: center; border-radius: 3px; border-bottom-width: 3px; border-bottom-color: #665440; background-color: #33261d; }
+.btn-inkfill:hover { background-color: #4a382b; }
+.btn-inkfill > Label { font-size: 24px; -unity-font-style: bold; color: #f3e8d2; white-space: nowrap; }
+.btn-cell, .btn-ink, .btn-inkfill { transition-property: background-color, scale; transition-duration: 0.08s; }
+.btn-cell:active, .btn-ink:active, .btn-inkfill:active { scale: 0.97 0.97; }
+
+/* ui-style.md 6 confirm window (#178, #213), ToolkitKit.AskPaper: the seal is the paper's sibling, 30 past its corner. */
+.ask { position: absolute; left: 50%; top: 50%; width: 720px; height: 388px; margin-left: -360px; margin-top: -204px; rotate: -0.5deg; }
+.ask > .mat-page { height: 388px; }
+.ask > .seal { position: absolute; left: 578px; top: 246px; }
+.ask .ask-title { position: absolute; left: 52px; top: 36px; height: 76px; font-size: 76px; white-space: nowrap; -unity-text-align: middle-left; }
+.ask-text { position: absolute; left: 54px; top: 138px; width: 520px; }
+.ask .ask-ask { font-size: 25px; -unity-font-style: bold; }
+.ask .ask-warn { margin-top: 12px; font-size: 20px; color: var(--doom); }
+.ask-price { margin-top: 8px; flex-direction: row; align-items: center; }
+.ask-price > .icon { width: 24px; height: 24px; margin-right: 8px; -unity-background-image-tint-color: var(--paper-gold); }
+.ask .ask-price > Label { font-size: 22px; -unity-font-style: bold; color: var(--paper-gold); }
+.ask .btn-ink { position: absolute; left: 54px; top: 296px; width: 190px; height: 58px; }
+
+/* settings.md 9~11 (SettingsToolkit). The slider is wider than its groove by the knob, whose middle travels the groove from end to end. */
+.set-group { height: 44px; padding: 16px 0 0 10px; }
+.win .set-group > Label { font-size: 18px; color: #eadcae; }
+.set-row { height: 62px; padding: 0 12px 0 10px; flex-direction: row; justify-content: space-between; align-items: center; }
+.set-row.reset { margin-top: 20px; }
+.win .set-name { font-size: 23px; color: var(--bone); white-space: nowrap; }
+.win .set-row.reset Label { color: #ef8593; }
+.set-values { flex-direction: row; align-items: center; }
+.set-values > .btn-cell { margin-left: 4px; }
+.set-slider { width: 290px; height: 48px; margin: 0 -15px; padding: 0; }
+.set-slider .unity-base-slider__tracker { position: absolute; left: 15px; right: 15px; top: 50%; width: auto; height: 8px; margin-top: -4px; border-width: 0; border-radius: 4px; background-color: #1b1a22; }
+.set-slider .unity-base-slider__fill { position: absolute; border-radius: 4px; background-color: var(--candle); }
+.set-slider .unity-base-slider__dragger { top: 50%; width: 30px; height: 30px; margin-top: -15px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.set-slider .unity-base-slider__dragger-border { display: none; }
+.win .set-num { width: 44px; margin-left: 16px; font-size: 21px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-right; }
+
+/* battle-hud.md 6-5 5~7 (SaveWindowView): 59 high in the save window, 40 in the load window with its 19 rows. The slot's own border is 2 of every inset. */
+.save-row { height: 59px; margin-bottom: 3px; flex-direction: row; align-items: center; flex-shrink: 0; }
+.loads .save-row { height: 40px; }
+.save-row.group-end { margin-bottom: 15px; }
+.loads .save-row.group-end { margin-bottom: 10px; }
+.save-row.disabled { opacity: 0.45; }
+.save-mark { width: 68px; height: 100%; flex-direction: row; justify-content: center; align-items: center; flex-shrink: 0; }
+.win .save-mark > .key-box { margin: 0; }
+.win .save-num { font-size: 20px; -unity-font-style: bold; color: var(--muted); }
+.win .save-auto { font-size: 17px; color: var(--muted); }
+.win .save-step { width: 128px; flex-shrink: 0; font-size: 23px; -unity-font-style: bold; color: var(--bone); white-space: nowrap; }
+.win .save-none { flex-grow: 1; font-size: 20px; color: var(--dim); white-space: nowrap; }
+.win .save-stage { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 20px; color: var(--bone); white-space: nowrap; overflow: hidden; }
+.win .save-stage.same { color: #5d5a64; }
+.win .save-time { margin: 0 20px 0 16px; flex-shrink: 0; font-size: 19px; color: var(--muted); white-space: nowrap; }
+.win .save-note { position: absolute; left: 34px; top: 88px; font-size: 18px; color: #e0475f; white-space: nowrap; }
 
 .ring-badge { justify-content: center; align-items: center; flex-shrink: 0; }
 .ring-fill, .ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -126,17 +190,6 @@ Label {
 .mouse-mmb { background-image: url("Guide/mmb.svg"); }
 .mouse-wheel { background-image: url("Guide/wheel.svg"); }
 
-/* ui-style.md 6 confirm window (upgrade.md 6-1): one centre anchor over a 60% night veil. */
-.dialog-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(18, 19, 26, 0.6); }
-.dialog { position: absolute; left: 50%; top: 50%; width: 480px; height: 264px; margin-left: -240px; margin-top: -132px; -unity-slice-scale: 0.111px; transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic; }
-.dialog.enter { opacity: 0; translate: 0 8px; }
-.dialog-name { position: absolute; left: 32px; top: 28px; width: 416px; height: 32px; font-size: 22px; color: var(--bone); -unity-text-align: middle-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; margin: 0; }
-.dialog-ask { position: absolute; left: 32px; top: 64px; width: 416px; height: 24px; font-size: 16px; color: var(--muted); -unity-text-align: middle-center; padding: 0; margin: 0; }
-.dialog-warn { position: absolute; left: 24px; top: 96px; width: 432px; height: 48px; font-size: 16px; color: #c8304a; white-space: normal; -unity-text-align: middle-center; padding: 0; margin: 0; }
-.dialog > .btn { position: absolute; top: 196px; width: 180px; height: 44px; }
-.dialog > .dialog-cancel { left: 48px; }
-.dialog > .dialog-ok { left: 252px; }
-
 /* stage-dressing.md 1-6 edge shade and ui-style.md 12 fades. */
 .shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -145,27 +198,3 @@ Label {
 .appear { transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out-cubic; }
 .appear.enter { opacity: 0; translate: 0 8px; }
 .outline { -unity-text-outline-width: 1px; -unity-text-outline-color: var(--ink); }
-
-/* docs/ui/battle-hud.md 6-5 6, 7 and main-menu.md 14: the save and load window rows (SaveWindowView); sizes are in Battle.uss and Menu.uss. */
-.btn.save-row { flex-direction: row; justify-content: flex-start; align-items: center; flex-shrink: 0; border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); }
-.btn.save-row.picked { border-left-color: var(--steel); }
-
-/* settings.md 10-1: the volume slider's look; each screen's USS sizes it. Unity's default theme draws a grey bar and a bordered handle. */
-.settings-slider { margin: 0; padding: 0; }
-.settings-slider .unity-base-slider__tracker { top: 50%; background-color: var(--line); border-width: 0; }
-.settings-slider .unity-base-slider__dragger { top: 50%; background-color: var(--steel); border-width: 0; }
-.settings-slider .unity-base-slider__dragger:hover, .settings-slider:focus .unity-base-slider__dragger { background-color: var(--bone); }
-.settings-slider .unity-base-slider__dragger-border { display: none; }
-.settings-num { margin: 0; padding: 0; color: var(--bone); -unity-text-align: middle-right; }
-.save-mark { position: absolute; left: 0; top: 0; bottom: 0; justify-content: center; align-items: center; }
-.save-mark > .key { position: relative; right: auto; bottom: auto; }
-.save-num { margin: 0; padding: 0; color: var(--muted); -unity-font-style: bold; }
-.save-auto { margin: 0; padding: 0; color: var(--muted); }
-.save-stage { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; white-space: normal; color: var(--bone); -unity-font-style: bold; }
-.save-stage.faint { color: var(--dim); -unity-font-style: normal; }
-.save-sub { flex-direction: row; flex-shrink: 0; align-items: center; }
-.save-step, .save-time { margin: 0; padding: 0; color: var(--muted); }
-.save-step, .save-time { flex-shrink: 0; white-space: nowrap; }
-.save-foot { flex-direction: row; align-items: center; }
-.save-note { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; padding: 0; color: #c8304a; }
-.save-foot > .btn { flex-shrink: 0; }

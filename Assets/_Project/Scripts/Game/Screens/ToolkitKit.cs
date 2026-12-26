@@ -7,13 +7,10 @@ using UnityEngine.UIElements;
 
 namespace VampireSpawn.Game.Screens
 {
-    public enum BtnKind { Primary, Normal, Danger, Ghost }
-
     // Shared UI Toolkit pieces (docs/areas/ui.md). Shared classes live in Assets/_Project/UI/Theme.uss; colours are the Ui tokens.
     public static class ToolkitKit
     {
-        public const string FrameBox = "SPR_DarkFantasyMenus_Frame_Box_Medium_02", FrameBack = "SPR_DarkFantasyMenus_Frame_Box_Medium_02_Background",
-            Ring = "SPR_DarkFantasyMenus_Frame_Ring_01", RingBack = "SPR_DarkFantasyMenus_Frame_Ring_01_Background";
+        public const string Ring = "SPR_DarkFantasyMenus_Frame_Ring_01", RingBack = "SPR_DarkFantasyMenus_Frame_Ring_01_Background";
 
         // UIDocument builds its tree in OnEnable, so the assets go in before the object wakes.
         public static UIDocument Document(Transform host, string name, PanelSettings panel, VisualTreeAsset tree)
@@ -133,6 +130,8 @@ namespace VampireSpawn.Game.Screens
         {
             root.style.unityFontDefinition = FontDefinition.FromSDFFont(OsFont("font.body"));
             void Use(string name, FontDefinition font) { foreach (var e in root.Query(className: name).ToList()) e.style.unityFontDefinition = font; }
+            // The root's own font, for a label FitWidth measures before the style pass hands the root's down.
+            Use("body", FontDefinition.FromSDFFont(OsFont("font.body")));
             Use("display", FontDefinition.FromSDFFont(OsFont("font.display")));
             Use("hand", FontDefinition.FromSDFFont(OsFont("font.hand")));
             Use("semi", Weight("Hahmlet-SemiBold"));
@@ -207,6 +206,99 @@ namespace VampireSpawn.Game.Screens
             return e;
         }
 
+        // ui-style.md 5-3: a window's sheet at the right of the screen with the ribbon that closes it. The wrapper around both (.parent) carries the name.
+        public static VisualElement Window(VisualElement parent, string mat, string name, Action close)
+        {
+            var win = E(parent, "win");
+            win.name = name;
+            var sheet = Mat(win, mat, true);
+            var ribbon = E(win, "ribbon", true);
+            E(ribbon, "pic");
+            L(ribbon, "Esc", "semi");
+            Click(ribbon, close);
+            return sheet;
+        }
+
+        // 5-3 6: the alpha that looks like a, because the UI mixes light, not colours (5-2 5). A click on the bare veil closes.
+        public static VisualElement Veil(VisualElement parent, float a, Action close)
+        {
+            var veil = E(parent, "fill", true);
+            veil.style.backgroundColor = Ui.Alpha(Ui.Rgb(0x090a10), 1f - Mathf.Pow(1f - a, 2.2f));
+            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) close(); });
+            return veil;
+        }
+
+        // 5-2 mat.board: planks one above the other, meeting at the cuts, nailed up a little to the left and right in turn.
+        public static void Planks(VisualElement board, float height, params float[] cuts)
+        {
+            board.style.height = height;
+            for (var i = 0; i <= cuts.Length; i++)
+            {
+                var top = i == 0 ? 0f : cuts[i - 1];
+                var plank = E(board[0], "board-plank");
+                plank.style.top = top;
+                plank.style.height = (i == cuts.Length ? height : cuts[i]) - top;
+                plank.style.left = i % 2 == 0 ? -2f : 3f;
+            }
+        }
+
+        // 6 btn.cell.
+        public static VisualElement Cell(VisualElement parent, string text, bool on, Action click, bool enabled = true)
+        {
+            var cell = Mat(parent, on ? "mat-slot btn-cell on" : "mat-slot btn-cell", true);
+            L(cell, text, "semi");
+            Click(cell, click, enabled);
+            return cell;
+        }
+
+        // 6 confirm window: the paper that asks before anything that cannot be undone, over a veil of its own. price only when buying.
+        public static VisualElement AskPaper(VisualElement screen, ArtCatalog art, string name, (string Title, string Ask, string Warn, string Ok) t, Action cancel, Action ok, int price = 0)
+        {
+            var veil = Veil(screen, 0.5f, cancel);
+            var ask = E(veil, "ask");
+            ask.name = "Ask " + name;
+            var paper = Mat(ask, "mat-page", true);
+            var title = L(paper, t.Title, "ask-title hand");
+            var text = E(paper, "ask-text");
+            L(text, t.Ask, "ask-ask");
+            if (!string.IsNullOrEmpty(t.Warn)) L(text, t.Warn, "ask-warn semi");
+            if (price > 0)
+            {
+                var row = E(text, "ask-price");
+                Icon(E(row, "icon"), art, Kit.Icon.Gold);
+                L(row, price.ToString());
+            }
+            var no = L(paper, Loc.T("camp.cancel"), "btn-ink extra");
+            no.pickingMode = PickingMode.Position;
+            Click(no, cancel);
+            var seal = E(ask, "seal", true);
+            E(seal, "pic");
+            L(seal, "", "display");
+            L(seal, "", "display");
+            Click(seal, ok);
+            UseFonts(veil);
+            FitWidth(title, 76f * HandScale, 48f * HandScale, 616f);
+            SealText(seal, t.Ok);
+            return ask;
+        }
+
+        // A brush line to the end of its box, uneven the same way every time.
+        public static void Scrawl(MeshGenerationContext c)
+        {
+            var p = c.painter2D;
+            p.lineWidth = 3.5f;
+            p.lineCap = LineCap.Round;
+            p.strokeColor = Ui.Alpha(ReportPaper.Ink, 0.78f);
+            p.BeginPath();
+            p.MoveTo(new Vector2(2f, 6f));
+            for (var x = 20f; x < c.visualElement.contentRect.width; x += 24f)
+            {
+                var r = Mathf.Repeat(Mathf.Sin(x * 12.9898f) * 43758.5453f, 1f);
+                p.QuadraticCurveTo(new Vector2(x - 12f, 3f + 6f * r), new Vector2(x, 4f + 4f * r));
+            }
+            p.Stroke();
+        }
+
         // The crack across a plank, drawn because the stretched picture would bend it.
         public static void Crack(MeshGenerationContext c)
         {
@@ -233,6 +325,8 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 9: the pack leaves an empty margin around a drawing (a star fills half of its picture). textureRect is the drawn part, measured on import.
         public static void Icon(VisualElement e, ArtCatalog art, string sprite)
         {
+            // The pack has no moon (art-assets.md), so Theme.uss gives it ours.
+            if (sprite == Kit.Icon.Moon) { e.AddToClassList("i-moon"); return; }
             var s = art.Ui(sprite);
             if (s != null && !(drawn.TryGetValue(s, out var d) && d != null))
                 drawn[s] = s.name.StartsWith("ICON_SM_") ? Outline(s) : Sprite.Create(s.texture, s.textureRect, Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
@@ -268,17 +362,6 @@ namespace VampireSpawn.Game.Screens
             return e;
         }
 
-        // ui-style.md 5 frame.panel: the box background in panel tint; the frame keeps the pack's own metal colours with only a 20% hint of the edge colour (#118).
-        public static void Frame(VisualElement panel, ArtCatalog art, Color edge, float back = 0.92f)
-        {
-            Picture(panel, art.Ui(FrameBack), Ui.Alpha(Ui.Panel, back));
-            var frame = panel.Q(className: "panel-frame");
-            if (frame == null) { frame = E(null, "panel-frame"); panel.Insert(0, frame); }
-            Picture(frame, art.Ui(FrameBox), Edge(edge));
-        }
-
-        public static Color Edge(Color c) => Color.Lerp(Color.white, c, 0.2f);
-
         // ui-style.md 14-3-2: a number in a ring.
         public static VisualElement RingBadge(VisualElement parent, ArtCatalog art, string text, float d, Color ring, Color fill, Color ink)
         {
@@ -310,24 +393,6 @@ namespace VampireSpawn.Game.Screens
             return row;
         }
 
-        public static VisualElement Btn(VisualElement parent, ArtCatalog art, string text, BtnKind kind, Action click = null, bool enabled = true)
-        {
-            var b = E(parent, "btn", true);
-            E(b, "btn-frame");
-            L(b, text, "btn-text");
-            Style(b, art, kind);
-            Click(b, click, enabled);
-            return b;
-        }
-
-        public static VisualElement IconBtn(VisualElement parent, ArtCatalog art, string icon, Action click, bool enabled = true)
-        {
-            var b = E(parent, "icon-btn", true);
-            Picture(E(b, "icon"), art.Ui(icon));
-            Click(b, click, enabled);
-            return b;
-        }
-
         public static void Click(VisualElement b, Action click, bool enabled = true)
         {
             b.EnableInClassList("disabled", !enabled);
@@ -337,32 +402,6 @@ namespace VampireSpawn.Game.Screens
             b.RegisterCallback<PointerUpEvent>(_ => b.SetActivePseudoState(false));
             b.RegisterCallback<PointerLeaveEvent>(_ => b.SetActivePseudoState(false));
             if (click != null) b.RegisterCallback<ClickEvent>(_ => { if (!b.ClassListContains("disabled")) click(); });
-        }
-
-        // ui-style.md 3 button table: fill and frame by kind; ghost draws neither.
-        public static void Style(VisualElement b, ArtCatalog art, BtnKind kind)
-        {
-            foreach (var k in new[] { "ghost", "normal", "primary", "danger" }) b.RemoveFromClassList(k);
-            b.AddToClassList(kind == BtnKind.Ghost ? "ghost" : kind == BtnKind.Primary ? "primary" : kind == BtnKind.Danger ? "danger" : "normal");
-            var frame = b.Q(className: "btn-frame");
-            if (kind == BtnKind.Ghost)
-            {
-                b.style.backgroundImage = StyleKeyword.None;
-                if (frame != null) frame.style.backgroundImage = StyleKeyword.None;
-                return;
-            }
-            Picture(b, art.Ui(FrameBack), kind == BtnKind.Primary ? Ui.SteelDim : Ui.Alpha(Ui.Panel, 0.92f));
-            if (frame != null) Picture(frame, art.Ui(FrameBox), Edge(kind == BtnKind.Danger ? Ui.Blood : Ui.Steel));
-        }
-
-        // ui-style.md 14-3-1: [icon][number], the label lives in the tooltip.
-        public static VisualElement Value(VisualElement row, ArtCatalog art, string icon, string value, Color iconColor, Color textColor, string tip = null, Label tipLabel = null)
-        {
-            var v = E(row, "value", true);
-            Picture(E(v, "value-icon"), art.Ui(icon), iconColor);
-            L(v, value, "value-text", textColor);
-            if (tip != null && tipLabel != null) Tip(v, tip, tipLabel, 300);
-            return v;
         }
 
         // frame.tip: shown above the owner after the pointer rests; kept on screen. beside: past its right end, or left of it at the screen's right side, for rows stacked with no gap. at: placed as if that were the owner.

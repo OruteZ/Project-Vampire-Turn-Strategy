@@ -21,7 +21,7 @@ namespace VampireSpawn.Tests
                 foreach (var owned in new[] { Enumerable.Empty<string>(), GameData.Branches(t.Key).Select(u => u.Id) })
                 {
                     var m = DetailModel.OfType(t.Key, owned);
-                    var texts = new[] { m.Name, m.RoleText, m.SkillsTitle }.Concat(m.Stats.Select(s => s.Label))
+                    var texts = new[] { m.Name, m.RoleText }.Concat(m.Stats.Select(s => s.Label))
                         .Concat(m.Skills.SelectMany(s => new[] { s.Name, s.Desc })).Concat(m.Upgrades.SelectMany(u => new[] { u.Name, u.Effect }));
                     foreach (var text in texts) Reads(text, t.Key);
                     Assert.AreEqual(GameData.Branches(t.Key).Length, m.Upgrades.Count, t.Key);
@@ -58,7 +58,7 @@ namespace VampireSpawn.Tests
             var traps = scout.States.Single(s => s.Id == "traps");
             Assert.AreEqual(Loc.T("state.traps", Battle.TrapsHeld, Battle.TrapsHeld), traps.Name);
             Reads(traps.Desc, "traps");
-            StringAssert.Contains(" / ", scout.Stats[0].Value, "a unit on the board shows hp now / max");
+            StringAssert.Contains("/", scout.Stats[0].Value, "a unit on the board shows hp now/max");
 
             var archer = DetailModel.Of(b, b.Allies.First(u => u.Type == "archer"), null);
             Assert.AreEqual(Loc.T("detail.trait.ranged"), archer.Skills.Last().Name);

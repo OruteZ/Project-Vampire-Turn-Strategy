@@ -13,7 +13,7 @@ VU_RUN=<id> bash tools/ui-audit/sweep.sh
   - off-screen: 그려진 영역이 화면 밖
   - text>box: 한 줄 글이 자기 라벨 폭보다 넓다(R), 줄바꿈된 글이 줄이 늘어 라벨 높이를 넘는다(B)
   - text-hidden: "…" 로 자르는 라벨이 글자 두 개 폭도 안 남았다 (긴 꼬리표가 이름을 밀어낸 경우, #129)
-  - no-card: 호버 단계(8b 증원, 8c 적, 8e 칸 정보)나 상세 창 단계(2e2, 4b, 8d), 규칙 카드 단계(2z), 튜토리얼 단계(8f 안내 창, 8g 안내 글)가 카드·창을 띄우지 못했다
+  - no-card: 호버 단계(8b 증원, 8c 적, 8e 칸 정보)나 창 단계(설정·저장·규칙·메뉴·확인 창 1b~1d·2f·5~5e, 상세 창 2e2·4b·8d, 규칙 카드 2z), 튜토리얼 단계(8f 안내 창, 8g 안내 글)가 카드·창을 띄우지 못했다
   - out-of-frame: "Frame" 이미지를 가진 가장 가까운 조상(패널·버튼) 밖
   - out-of-slot: 흐름(flow) 요소가 가장 가까운 `position: absolute` 조상 칸(장 정보 칸의 `.roster`·`.foes` 같은) 밖. 틀 안이라 out-of-frame 은 못 보고, 다음 칸 아래로 깔린다. 스스로 absolute 인 요소(번호 고리 −2px, 단축키 칸 `.key`)는 일부러 내민 것이라 뺀다. ScrollView 안, 크기 0 인 칸도 뺀다
   - in-padding: 글이 틀(card·panel·unit·box·window·paper·mat-*)의 안쪽 여백까지 들어왔다 (docs/art/ui-style.md 5-5, #129). 여백 안에 일부러 놓는 것(병종 카드의 비용)이 있으면 그 자리는 틀의 `padding` 이 아니라 아래 그림의 `margin` 으로 비운다

@@ -47,8 +47,8 @@ namespace VampireSpawn.Game.Screens
             title = root.Q<Label>("title");
             lines = root.Q("lines");
             Prefab(root.Q("break"), art.UiPrefab(Break), Ui.Line);
-            ok = Btn(root.Q("ok"), art, Loc.T("howto.ok"), BtnKind.Primary, close);
-            okText = ok.Q<Label>(className: "btn-text");
+            ok = Cell(root.Q("ok"), Loc.T("howto.ok"), false, close);
+            okText = ok.Q<Label>();
 
             frame = new RenderTexture(VideoW, VideoH, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             frame.Create();

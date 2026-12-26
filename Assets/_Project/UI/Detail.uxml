@@ -2,9 +2,7 @@
     <Style src="Theme.uss" />
     <Style src="Detail.uss" />
     <ui:VisualElement name="detail" class="detail" picking-mode="Ignore">
-        <ui:VisualElement name="veil" class="detail-veil">
-            <ui:VisualElement name="window" class="window detail-window" />
-        </ui:VisualElement>
+        <ui:VisualElement name="layer" class="layer" picking-mode="Ignore" />
         <ui:Label name="tip" class="tip" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

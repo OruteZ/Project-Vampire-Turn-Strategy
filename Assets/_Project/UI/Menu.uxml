@@ -2,7 +2,7 @@
     <Style src="Theme.uss" />
     <Style src="Menu.uss" />
     <ui:VisualElement name="menu" class="screen" picking-mode="Ignore">
-        <ui:VisualElement name="shade" class="shade" picking-mode="Ignore" />
+        <ui:VisualElement name="shade" class="list-shade" picking-mode="Ignore" />
         <ui:VisualElement name="block" class="block" picking-mode="Ignore">
             <ui:Label class="title extra" text="VAMPIRE" picking-mode="Ignore" />
             <ui:Label class="title extra" text="SPAWN" picking-mode="Ignore" />

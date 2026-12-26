@@ -1,27 +1,10 @@
 /* docs/ui/main-menu.md 8~12. 1920x1080 reference px. */
 .screen { flex-grow: 1; }
 
-/* MenuToolkit draws the fades of .shade and .band. */
-.shade { position: absolute; left: 0; top: 0; bottom: 0; width: 940px; -unity-background-scale-mode: stretch-to-fill; }
-
 /* 9: one left-centre anchor, 176 from the top at 1080. Title, row names and languages share one left edge. */
 .block { position: absolute; left: 122px; top: 50%; margin-top: -364px; width: 668px; }
 .title { height: 106px; margin: 0 0 0 24px; padding: 0; font-size: 104px; letter-spacing: -1px; color: var(--bone); white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
 .rows { margin-top: 82px; }
-.menu-row { height: 66px; padding-left: 26px; flex-direction: row; align-items: center; }
-.menu-row.big { height: 112px; margin-bottom: 14px; flex-direction: column; align-items: flex-start; justify-content: center; }
-.row-name, .row-sub { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
-.row-name { font-size: 30px; color: var(--bone); }
-.row-sub { margin-left: 22px; font-size: 20px; color: var(--muted); }
-.big > .row-name { height: 46px; font-size: 40px; }
-.big > .row-sub { height: 28px; margin: 1px 0 0 0; color: #eadcae; }
-
-/* 11: the band is the picked row, half of it the hovered one. */
-.band { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; -unity-background-scale-mode: stretch-to-fill; transition-property: opacity; transition-duration: 0.08s; }
-.menu-row:hover > .band { opacity: 0.5; }
-.menu-row.on > .band { opacity: 1; }
-.menu-row.disabled { opacity: 0.4; }
-.menu-row.disabled > .band { opacity: 0; }
 
 /* 12. */
 .languages { position: absolute; left: 148px; bottom: 45px; flex-direction: row; }
@@ -29,90 +12,3 @@
 .lang.trial { margin-left: 14px; color: var(--dim); }
 .lang:hover, .lang.current { color: var(--bone); }
 .version { position: absolute; right: 24px; bottom: 16px; margin: 0; padding: 0; font-size: 16px; color: var(--dim); }
-
-/* docs/ui/settings.md 9-12. */
-.settings-veil {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(18, 19, 26, 0.6);
-}
-
-.settings {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 640px;
-    translate: -50% -50%;
-    padding: 32px;
-    -unity-slice-scale: 0.111px;
-}
-
-.settings-title {
-    height: 40px;
-    margin: 0 0 16px 0;
-    padding: 0;
-    font-size: 26px;
-    color: var(--bone);
-    -unity-text-align: middle-center;
-}
-
-.settings-row {
-    height: 56px;
-    margin-bottom: 12px;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.settings-name {
-    margin: 0;
-    padding: 0;
-    font-size: 17px;
-    color: var(--bone);
-}
-
-.settings-values {
-    flex-direction: row;
-    align-items: center;
-}
-
-.settings-value {
-    height: 40px;
-    min-width: 96px;
-    margin-left: 8px;
-    padding: 0 12px;
-}
-
-/* 7-4: with the row's own 12px under it, 24px between the reset row and the rest. */
-.settings-line { height: 1px; margin-bottom: 11px; background-color: var(--line); }
-
-.settings-slider { width: 300px; height: 24px; }
-.settings-slider .unity-base-slider__tracker { height: 6px; margin-top: -3px; border-radius: 3px; }
-.settings-slider .unity-base-slider__dragger { width: 20px; height: 20px; margin-top: -10px; border-radius: 10px; }
-.settings-num { width: 48px; margin-left: 12px; font-size: 17px; }
-
-.settings-close {
-    align-self: center;
-    width: 180px;
-    height: 44px;
-    margin-top: 12px;
-}
-
-/* main-menu.md 14: the load window at the settings window's width, text at the battle window's on-screen size. */
-.settings.save-window { width: 760px; }
-.save-window > .btn.save-row { width: 696px; min-height: 36px; margin-bottom: 4px; padding: 7px 16px 7px 64px; }
-.save-window > .btn.save-row.group-end { margin-bottom: 10px; }
-.save-window .save-mark { width: 52px; }
-.save-window .save-num { font-size: 18px; }
-.save-window .save-auto { font-size: 14px; }
-.save-window .save-stage { font-size: 16px; }
-.save-window .save-sub { margin-left: 14px; }
-.save-window .save-step, .save-window .save-time { font-size: 14px; }
-.save-window .save-step { min-width: 84px; }
-.save-window .save-time { margin-left: 14px; }
-.save-window .save-foot { margin-top: 6px; }
-.save-window .save-note { font-size: 14px; }
-.save-window .save-foot > .btn { width: 180px; height: 44px; }
