@@ -508,7 +508,7 @@ namespace VampireSpawn.Game.Screens
                 HoverTile = hoverTile,
                 HoverReinforce = hoverArrival is Hex rh && !b.Reinforcing ? b.Upcoming.FirstOrDefault(r => r.Hexes.Contains(rh)) : null,
                 Speed = View.speed,
-                Alt = altDown, EnemyPlaying = enemyPlaying, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, SettingsOpen = settingsOpen, Demo = demo,
+                Alt = altDown, EnemyPlaying = enemyPlaying, Playing = View.IsBusy, Asking = asking, RulesOpen = rulesOpen, LogOpen = logOpen, SettingsOpen = settingsOpen, Demo = demo,
                 Covered = covered, Rows = VeilOpen ? rows : null, Pick = pick, Slots = slots, AskSlot = askSlot,
                 FullMoon = fullMoon, MoonFading = moonFading, Moon = playedMoon,
                 Hp = u => View.ViewOf(u.Id) is UnitView v ? Mathf.RoundToInt(v.HpFraction * u.MaxHp) : u.Hp,

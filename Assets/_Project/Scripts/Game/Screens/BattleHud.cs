@@ -26,7 +26,7 @@ namespace VampireSpawn.Game.Screens
         // 6-5: the save and load window.
         public SlotPicker Slots;
         // Covered: a window is up, also the unit detail and the guide in their own documents (ui-style.md 5-3 7).
-        public bool Alt, EnemyPlaying, RulesOpen, LogOpen, SettingsOpen, Covered, Demo, FullMoon, MoonFading;
+        public bool Alt, EnemyPlaying, Playing, RulesOpen, LogOpen, SettingsOpen, Covered, Demo, FullMoon, MoonFading;
         // The moon as played back so far; the model runs ahead during the enemy turn.
         public int Moon;
         // The same for hp: the model has already taken a blow that is still on its way.
@@ -121,7 +121,7 @@ namespace VampireSpawn.Game.Screens
         float turnK;
         bool turnFull;
         BattleActions acts;
-        // The numbers and the log as last told outside the enemy turn: the model is at its end before any of it has shown (battle-hud.md 3-5 1, 3-9 2).
+        // The numbers and the log as last told while nothing was playing: the model is at the end of a turn or a blow before any of it has shown (battle-hud.md 3-5 1, 3-9 2).
         (int Turn, int Allies, int Minions, int Spawns, int Bodies, bool Missed, LogEntry[] Log) told;
 
         // The unit card under the pointer, for unit details (unit-detail.md 2).
@@ -164,6 +164,7 @@ namespace VampireSpawn.Game.Screens
             hover.Forget();
             bars.Clear();
             shown = null;
+            told = default;
         }
 
         public void Build(VisualElement root, BattleSession s, HudState st, BattleActions a)
@@ -176,7 +177,7 @@ namespace VampireSpawn.Game.Screens
             HoverKind = null;
             var b = s.Battle;
             // AllMinions can only be judged at the end, so it never shows as missed.
-            if (!st.EnemyPlaying || told.Log == null)
+            if (!st.EnemyPlaying && !st.Playing || told.Log == null)
                 told = (b.Turn, b.Allies.Count(), b.Enemies.Count(e => e.Role != Role.Spawn), b.Enemies.Count(e => e.Role == Role.Spawn), b.Corpses.Count,
                     !b.BonusMet && b.Stage.Bonus.Type != BonusType.AllMinions, b.Log.ToArray());
             var deploying = st.Deploying(b);
