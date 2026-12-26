@@ -182,7 +182,7 @@ namespace VampireSpawn.Tests
             var hud = Render(b, open);
             foreach (var gone in new[] { "shade", "goal-stats", "log-last", "corner", "end-turn" }) Assert.IsNull(hud.Q(className: gone), gone);
             Assert.IsNotNull(hud.Q(className: "moon"));
-            Assert.IsNotNull(hud.Q(className: "head-hp"));
+            Assert.AreEqual(b.Units.Count(u => !u.Asleep), hud.Query(className: "head").ToList().Count);
             Assert.AreEqual(3, hud.Q("List").Query(className: "menu-row").ToList().Count);
             Assert.AreEqual(BattleScreen.RuleGroups.Sum(g => g.Terms.Length), hud.Q("Rules").Query(className: "rules-term").ToList().Count);
             Assert.IsNotNull(hud.Q("Ask Restart"));
