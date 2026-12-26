@@ -702,6 +702,7 @@ namespace VampireSpawn.Game.Screens
             over = OverInfo.From(Session.Battle, demo, Campaign);
             if (over.Won && intro) Campaign.SeeRule(Guide.Intro);
             if (over.Won && !demo) CampaignStore.Save(Campaign);
+            if (!demo) SaveSlots.End();
             Debug.Log("플레이 기록: " + playLog.Finish(Session.Battle, over.Won));
             Sound.Music(null);
             if (over.Won) Sound.Play(x => x.victory); else Sound.Play(x => x.defeat);

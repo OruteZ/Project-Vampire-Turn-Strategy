@@ -168,6 +168,40 @@ namespace VampireSpawn.Tests
             Assert.AreEqual("", SaveRows.Latest(Rows()));
         }
 
+        // main-menu.md 5-1: a save from before the last battle's end is a past turn of a finished battle.
+        [Test]
+        public void TheMenuContinuesTheNewestSaveUntilABattleEnds()
+        {
+            var rows = Rows((2, Slot(S.Id, at: At)), (9, Slot(S.Id, at: At.AddMinutes(3))));
+            Assert.AreEqual(9, SaveRows.Unfinished(rows, DateTime.MinValue).Slot);
+            Assert.AreEqual(9, SaveRows.Unfinished(rows, At.AddMinutes(2)).Slot);
+            Assert.IsNull(SaveRows.Unfinished(rows, At.AddMinutes(4)));
+            Assert.IsNull(SaveRows.Unfinished(Rows(), DateTime.MinValue));
+        }
+
+        [Test]
+        public void ABattlesEndIsKeptBesideTheSlots()
+        {
+            var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vs-ended-" + Guid.NewGuid().ToString("N"));
+            SaveSlots.Folder = dir;
+            try
+            {
+                Assert.DoesNotThrow(SaveSlots.End, "no folder to write to");
+                Assert.AreEqual(DateTime.MinValue, SaveSlots.Ended);
+                System.IO.Directory.CreateDirectory(dir);
+                var before = DateTime.UtcNow;
+                SaveSlots.End();
+                Assert.That(SaveSlots.Ended, Is.InRange(before, DateTime.UtcNow));
+                SaveSlots.Write(1, new Battle(S));
+                Assert.AreEqual(1, SaveRows.Unfinished(SaveRows.Rows(SaveSlots.ReadAll()), SaveSlots.Ended).Slot, "a battle saved after the last end can be continued");
+            }
+            finally
+            {
+                SaveSlots.Folder = null;
+                if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            }
+        }
+
         [Test]
         public void APlayLogThatCannotBeWrittenDoesNotThrow()
         {

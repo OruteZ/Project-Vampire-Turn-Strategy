@@ -70,7 +70,7 @@
 - 게임 데이터: `Data/GameData.json` 한 파일(병종·강화·하수인·규칙·장 지도). 텍스트로 고친다. 읽기 `GameDataJson.Read` → `DataSet` → `GameData.Use`. 게임은 `GameDataAsset`(씬 참조) → `App.UseData`, 에디터·시험은 `DataAssetsBuilder` 의 Loader, 봇은 `tools/stage/sp`. 검사 `DataSet.Validate`(`sp validate`, 도구 모음 "데이터 검사"). 줄 맞춤 복구 `tools/data/dump.cs`. 안내 `docs/guides/data-editor.md`.
 - 모습·소리: ScriptableObject. `Art/ArtCatalog.asset`(테마·장식 프리팹·`UnitLook`·UI 문서·`sound`), `Audio/SoundCatalog.asset` + `Mixer.mixer`. Sidekick 구운 결과 `Assets/_Generated/Resources/Characters/`(git 밖). UI 배치는 `UI/*.uxml/.uss`, 패널 `UI/Panel.asset`.
 - 문장: Unity Localization, 표 하나 `Localization/Tables/Text*`(ko 기준, en). 키 더하기는 `areas/localization.md`.
-- 저장: 캠페인 PlayerPrefs `pvs-campaign-v2`(`CampaignStore`), 설정 PlayerPrefs(`GameSettings`), 전투 슬롯 `persistentDataPath/quicksave.json`·`save1~8.json`(`SaveSlots`), 플레이 기록 `persistentDataPath/playlogs`.
+- 저장: 캠페인 PlayerPrefs `pvs-campaign-v2`(`CampaignStore`), 설정 PlayerPrefs(`GameSettings`), 전투 슬롯 `persistentDataPath/quicksave.json`·`save1~8.json`·`auto1~10.json`, 마지막 전투가 끝난 시각 `ended.txt`(`SaveSlots`), 플레이 기록 `persistentDataPath/playlogs`.
 
 ## 5. 시험·도구
 

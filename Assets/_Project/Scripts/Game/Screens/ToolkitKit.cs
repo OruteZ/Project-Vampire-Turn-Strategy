@@ -231,8 +231,31 @@ namespace VampireSpawn.Game.Screens
         public static void Icon(VisualElement e, ArtCatalog art, string sprite)
         {
             var s = art.Ui(sprite);
-            if (s != null && !(drawn.TryGetValue(s, out var d) && d != null)) drawn[s] = Sprite.Create(s.texture, s.textureRect, Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
+            if (s != null && !(drawn.TryGetValue(s, out var d) && d != null))
+                drawn[s] = s.name.StartsWith("ICON_SM_") ? Outline(s) : Sprite.Create(s.texture, s.textureRect, Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
             Picture(e, s == null ? null : drawn[s]);
+        }
+
+        // ui-style.md 9: the pack's weapon pictures are painted, and a tint only darkens paint, so what is kept is their outline in white.
+        // Read back through the GPU because their pixels are locked. A shield is a blob without the dark cross on it.
+        static Sprite Outline(Sprite s)
+        {
+            var k = 256f / s.texture.width;
+            int w = 256, h = Mathf.RoundToInt(s.texture.height * k);
+            var small = RenderTexture.GetTemporary(w, h);
+            var was = RenderTexture.active;
+            Graphics.Blit(s.texture, small);
+            RenderTexture.active = small;
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, true);
+            t.ReadPixels(new Rect(0f, 0f, w, h), 0, 0);
+            RenderTexture.active = was;
+            RenderTexture.ReleaseTemporary(small);
+            var shield = s.name.Contains("_Shield_");
+            t.SetPixels32(Array.ConvertAll(t.GetPixels32(), p =>
+                new Color32(255, 255, 255, shield ? (byte)(p.a * Mathf.Clamp01(Mathf.Max(p.r, p.g, p.b) / 28f - 4.2f)) : p.a)));
+            t.Apply(true, true);
+            var r = s.textureRect;
+            return Sprite.Create(t, new Rect(Mathf.Floor(r.x * k), Mathf.Floor(r.y * k), Mathf.Ceil(r.width * k), Mathf.Ceil(r.height * k)), Vector2.one / 2f, 100f, 0, SpriteMeshType.FullRect);
         }
 
         public static VisualElement Pic(VisualElement parent, ArtCatalog art, string sprite, Color tint, string classes = "icon")
@@ -352,14 +375,14 @@ namespace VampireSpawn.Game.Screens
             return v;
         }
 
-        // frame.tip: shown above the owner after the pointer rests; kept on screen.
-        public static void Tip(VisualElement owner, string text, Label tip, long delayMs = 600, bool below = false)
+        // frame.tip: shown above the owner after the pointer rests; kept on screen. beside: past its right end, for rows stacked with no gap.
+        public static void Tip(VisualElement owner, string text, Label tip, long delayMs = 600, bool below = false, bool beside = false)
         {
-            if (!string.IsNullOrEmpty(text)) Tip(owner, () => text, tip, delayMs, below);
+            if (!string.IsNullOrEmpty(text)) Tip(owner, () => text, tip, delayMs, below, beside);
         }
 
         // text is read when the tip opens, so a screen that refills in place can change it without binding again.
-        public static void Tip(VisualElement owner, Func<string> text, Label tip, long delayMs = 600, bool below = false)
+        public static void Tip(VisualElement owner, Func<string> text, Label tip, long delayMs = 600, bool below = false, bool beside = false)
         {
             if (tip == null) return;
             if (owner.pickingMode == PickingMode.Ignore) owner.pickingMode = PickingMode.Position;
@@ -384,6 +407,10 @@ namespace VampireSpawn.Game.Screens
                     tip.style.right = left ? free : Mathf.Max(8f, room.width - at.x - b.width);
                     tip.style.top = above ? free : at.y + b.height + 8f;
                     tip.style.bottom = above ? room.height - at.y + 6f : free;
+                    if (!beside) return;
+                    tip.style.left = at.x + b.width;
+                    tip.style.top = at.y + 12f;
+                    tip.style.bottom = free;
                 }).StartingIn(delayMs);
             });
             owner.RegisterCallback<PointerLeaveEvent>(_ => { pending?.Pause(); tip.style.display = DisplayStyle.None; });

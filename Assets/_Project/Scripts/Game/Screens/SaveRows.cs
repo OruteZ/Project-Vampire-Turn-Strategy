@@ -66,7 +66,11 @@ namespace VampireSpawn.Game.Screens
             return from;
         }
 
-        // main-menu.md 5: the load row's line under its name, from the newest save; empty with no saves.
+        // main-menu.md 5-1: the save the menu continues, null once a battle ended after the newest one.
+        public static SaveRow Unfinished(IEnumerable<SaveRow> rows, DateTime ended) =>
+            Newest(rows) is SaveRow r && (r.SavedAt ?? DateTime.MinValue) > ended ? r : null;
+
+        // main-menu.md 5: the continue row's line, from the newest save; empty with no saves.
         public static string Latest(IEnumerable<SaveRow> rows)
         {
             var r = Newest(rows);

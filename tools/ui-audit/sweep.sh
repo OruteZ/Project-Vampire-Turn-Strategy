@@ -21,15 +21,16 @@ CARDS='var LONGEST = System.Linq.Enumerable.OrderByDescending(System.Linq.Enumer
 # Tutorial (docs/ui/tutorial.md 9): no window opens by itself in the sweep (HowtoWindow.HasClip is off for the whole run); 8f shows the window whose longest numbered line
 # is longest in the sweep's language (8f2: as the first of two pages, with the next button and the page count), 8g the longest guide line under the goal box, then on a deploy with all 14 unit types so the roster runs up to the line.
 HOWTO='System.Func<VampireSpawn.Core.Moment, string, int> HL = (m, part) => VampireSpawn.Game.Screens.HowtoWindow.Text(m, part).Length; var LONGWIN = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.All, m => System.Math.Max(HL(m, "1"), System.Math.Max(HL(m, "2"), HL(m, "3"))))).Id; var LONGNOW = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.All, m => HL(m, "now"))).Id;'
-# Save windows (battle-hud.md 6-5, main-menu.md 14): every slot holds the stage with the longest "label · title" in the sweep's language,
+# Save windows and the menu's continue row (battle-hud.md 6-5, main-menu.md 5-1, 14): every slot holds the stage with the longest "label · title" in the sweep's language,
 # written to a scratch folder so the player's own saves stay untouched; the folder goes back before the sweep stops.
-SLOTS='var SF = VampireSpawn.Game.SaveSlots.Folder = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "ui-audit-slots"); System.IO.Directory.CreateDirectory(SF); var LS = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.GameData.Stages, st => (VampireSpawn.Game.Loc.Text(st.Label) + VampireSpawn.Game.Loc.Text(st.Title)).Length)); string[] STEPS = { "deploy", "reinforce", "player" }; for (var i = 0; i < VampireSpawn.Game.SaveSlots.Count; i++) VampireSpawn.Game.SaveSlots.Write(i, new VampireSpawn.Game.SlotFile { savedAt = System.DateTime.UtcNow.AddMinutes(-i).ToString("o"), step = STEPS[i % 3], turn = 12, battle = new VampireSpawn.Core.BattleSave { stage = LS.Id } });'
+FOLDER='var SF = VampireSpawn.Game.SaveSlots.Folder = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "ui-audit-slots"); System.IO.Directory.CreateDirectory(SF);'
+SLOTS="$FOLDER"' var LS =System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.GameData.Stages, st => (VampireSpawn.Game.Loc.Text(st.Label) + VampireSpawn.Game.Loc.Text(st.Title)).Length)); string[] STEPS = { "deploy", "reinforce", "player" }; for (var i = 0; i < VampireSpawn.Game.SaveSlots.Count; i++) VampireSpawn.Game.SaveSlots.Write(i, new VampireSpawn.Game.SlotFile { savedAt = System.DateTime.UtcNow.AddMinutes(-i).ToString("o"), step = STEPS[i % 3], turn = 12, battle = new VampireSpawn.Core.BattleSave { stage = LS.Id } });'
 # Camp states are stepped on a fully cleared campaign so L2 opens on any stage (#48 keeps locked stages out of L2); the screen still draws the real save.
 # A fully cleared campaign opens on the castle face (next stage = 20), so 2a steps once to the road face.
 # The order sheet's tight stages (stage-select.md 3-2): 1 unlocks two units, 4 has the longest English foe names, 20 has four numbers and eight foe kinds.
 # Each screen is its own scene (docs/dev/scene-split.md); a step loads it and the next eval finds its flow. Battle steps run in order after 3-deploy.
 declare -A SCREENS=(
-  [1-menu]="VampireSpawn.Game.Screens.App.GoMenu(); return 1;"
+  [1-menu]="$SLOTS VampireSpawn.Game.Screens.App.GoMenu(); return 1;"
   [1b-menu-load]="$SLOTS UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().ShowLoad(true); return 1;"
   [1c-menu-reset]="var menu = UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>(); menu.ShowLoad(false); menu.AskReset(true); return 1;"
   [2a-camp-l1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Face, 0f) })); return 1;"
@@ -74,7 +75,8 @@ declare -A EXPECT=([1b-menu-load]="Slots " [1c-menu-reset]="Ask " [5b-menu-ask]=
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
-ev "UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale = UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.GetLocale(\"${LOCALE:-ko}\"); VampireSpawn.Game.Screens.HowtoWindow.HasClip = _ => false; return 1;" >/dev/null
+# The scratch folder is set before any step runs, so 7-over writes its battle's end (main-menu.md 5-1) there and not beside the player's saves.
+ev "$FOLDER UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale = UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.GetLocale(\"${LOCALE:-ko}\"); VampireSpawn.Game.Screens.HowtoWindow.HasClip = _ => false; return 1;" >/dev/null
 sleep 1
 for size in $SIZES; do
   w=${size%x*}; h=${size#*x}

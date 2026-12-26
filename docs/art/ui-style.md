@@ -3,7 +3,7 @@
 > 출처: docs/design/ui.md, docs/design/art.md, docs/design/campaign.md, docs/design/combat.md, docs/design/vampire.md, docs/design/units.md, docs/design/overview.md (커밋 f7fc7f8). 테마 결정: docs/areas/ui.md 결정 표 "달과 피" (#24). 고정 크기·화면 배치: #43 (요청 #43). 종이와 나무: #213
 > 목적: 모든 화면이 같이 쓰는 색·글꼴·틀·버튼·아이콘·배치 규칙을 정한다. 화면별 기획서(docs/ui/*.md)는 이 문서의 이름(토큰)으로 말한다.
 > 바탕 근거: docs/art/ui-references.md
-> 상태: 종이와 나무(5-2)는 장 정보 → 병영 → 편성 → 전투 → 메인 메뉴와 창들 차례로 화면마다 들어간다. 아직 안 바뀐 화면은 쇠 틀(5-1)과 14px 하한 그대로다. 남은 차례는 이슈 #213
+> 상태: 종이와 나무(5-2)는 장 정보 → 병영 → 메인 메뉴 → 편성 → 전투 → 창들 차례로 화면마다 들어간다. 아직 안 바뀐 화면은 쇠 틀(5-1)과 14px 하한 그대로다. 남은 차례는 이슈 #213
 
 ## 1. 기준
 
@@ -107,7 +107,7 @@
 | `frame.enemy` | `Frame_Box_Medium_02` + `_Background` | `enemy.dim` / `enemy` | 위 두 모서리에 `Greeble_Spikes` 32px | 16 |
 | `frame.spawn` | `Frame_Box_Medium_02` + `_Background` | `spawn` 60% / `spawn` | 없음. 왼쪽 위 모서리에 `Status_Vampiric_01` 아이콘 24px | 16 |
 | `frame.boss` | `Frame_Bar_Medium_01` + `_Background` (보스 머리 위 막대 8-5 에만) | `enemy` | 왼쪽 끝에 `Greeble_DemonSkull_01` 28px | 가로 4, 세로 2 |
-| `frame.menu` | `Frame_Box_Large_01` + `_Background` | `ally` | 메뉴 화면만 `Crest_DarkFantasyMenus_*` 를 위 가운데에 | 32 |
+| `frame.menu` | `Frame_Box_Large_01` + `_Background` | `ally` | 없음 | 32 |
 | `frame.popup` | `Frame_Box_Large_01` + `_Background` | `ally` / 위험한 확인은 `enemy` | 없음 | 32 |
 | `frame.tip` | 틀 없음, `bg.panelDeep` 사각 + 1px `line` 테두리 | — | 없음 | 10 |
 | `frame.paper` (#207) | 9-slice 가 아닌 두루마리 그림 `Resources/Ending/rod.png`·`torn.png`, 고정 640×900 (battle-hud.md 5-3) | 물들이지 않는다 | 나무 축, 서명 (battle-hud.md 5-6) | 가로 70, 위 62 |
@@ -367,6 +367,8 @@
 
 `Assets/Synty/InterfaceDarkFantasyHUD/Sprites/` 의 아이콘을 쓴다. 패널 안은 `_Clean`, 보드 위는 `_Stroke` (바탕에 묻히지 않게).
 
+병종과 적에 쓰는 무기 그림(`ICON_SM_*`)은 모형을 찍은 채색 그림이라, 색을 입히면 어두워지기만 하고 어두운 칸에 묻힌다. 종이·나무·딱지를 쓰는 화면(5-2)에서는 윤곽만 남긴 단색 그림으로 쓴다. 방패만 안쪽의 어두운 무늬(십자)를 파낸다. `ToolkitKit.Icon` 이 그린다 (#213).
+
 | 뜻 | 아이콘 |
 |---|---|
 | 체력 | `Icons_Stats/ICON_DarkFantasy_Stat_Health_01` |
@@ -403,8 +405,8 @@
 
 ## 11. 메뉴 화면 공통
 
-1. 바탕: 메인 메뉴는 Synty 데모 씬 `Demo_Cathedral_01`(백작성·큰 달)을 실시간으로 그리고, 메뉴가 있는 왼쪽에만 `ink` 그늘을 깐다 (docs/ui/main-menu.md 8, #116). 장 선택·병영은 흐리지 않은 3D 원정 지도다 (docs/art/campaign-map.md). 지도가 그 화면의 게임 요소다 (16-1).
-2. 틀은 `frame.menu`. 장식은 `Crest` 하나만(메인 메뉴는 왼쪽 덩어리 맨 위, 나머지는 위 가운데). 장 선택과 병영은 종이와 나무(5-2)로 그려 틀과 문장이 없다 (#213).
+1. 바탕: 메인 메뉴는 Synty 데모 씬 `Demo_Cathedral_01`(백작성·큰 달)을 실시간으로 그리고, 메뉴가 있는 왼쪽에만 그늘을 깐다 (docs/ui/main-menu.md 8, #116). 장 선택·병영은 흐리지 않은 3D 원정 지도다 (docs/art/campaign-map.md). 지도가 그 화면의 게임 요소다 (16-1).
+2. 메인 메뉴, 장 선택, 병영에는 틀도 문장(Crest)도 없다(5-2, #213). 그 위에 뜨는 창의 틀은 `frame.menu`.
 3. 마지막 장(백작의 성)과 관련된 카드·문장만 `enemy` 색. 나머지 메뉴는 `ally`. 출정 명령서에서는 그 장의 이름을 `paper.doom` 으로 쓴다.
 4. 강화·구매 확인은 `frame.popup` (`Panel_DarkFantasyMenus_Popup` 바탕).
 5. 장 사이 구분선은 `Component_DarkFantasyMenus_Section_Break`.
@@ -564,7 +566,7 @@ UI 는 화면을 다 채우지 않고, 게임 요소가 늘 가운데 보이고,
 
 ### 16-5. 정보는 필요한 레이어에만
 
-1. 재화·수치는 그 레이어의 결정에 쓰일 때만 보인다. 예: 장 선택 화면 안에서 가진 금화는 병영에서만 (금화는 강화를 살 때만 쓴다). 메인 메뉴 캠페인 줄의 금화는 "이어 하기" 요약이라 남긴다 (main-menu.md).
+1. 재화·수치는 그 레이어의 결정에 쓰일 때만 보인다. 예: 장 선택 화면 안에서 가진 금화는 병영에서만 (금화는 강화를 살 때만 쓴다).
 2. 다른 레이어에는 "할 수 있는 일이 있다"는 신호만 둔다. 예: 병영 버튼의 "살 수 있는 강화 수" 배지.
 3. 진행(클리어·추가 목표)은 세상 위에 둔다. 예: 지도 지역 표식의 상태와 ★.
 

@@ -951,10 +951,6 @@ MonoBehaviour:
     m_Key: menu.demoDesc
     m_Metadata:
       m_Items: []
-  - m_Id: 9846573035528
-    m_Key: menu.campaign
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846573035529
     m_Key: menu.campaignDesc
     m_Metadata:
@@ -3771,12 +3767,12 @@ MonoBehaviour:
     m_Key: detail.more
     m_Metadata:
       m_Items: []
-  - m_Id: 18136365866479616
-    m_Key: over.retryTip
+  - m_Id: 18132440723550208
+    m_Key: menu.continue
     m_Metadata:
       m_Items: []
-  - m_Id: 18136365912616960
-    m_Key: over.next
+  - m_Id: 18132440773881856
+    m_Key: menu.quit
     m_Metadata:
       m_Items: []
   m_Metadata:
