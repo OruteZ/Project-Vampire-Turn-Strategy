@@ -1210,12 +1210,12 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 10777284898816
-    m_Localized: Hahmlet-Medium, SourceHanSerifK-VF, Segoe UI, Arial
+    m_Localized: SourceHanSerifK-Bold, Segoe UI, Arial
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 10777347813376
-    m_Localized: Hahmlet-Bold, SourceHanSerifK-VF, Georgia, Times New Roman
+    m_Localized: SourceHanSerifK-Heavy, Georgia, Times New Roman
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -4156,7 +4156,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16611907175510016
-    m_Localized: EastSeaDokdo-Regular, Hahmlet-Medium, SourceHanSerifK-VF
+    m_Localized: EastSeaDokdo-Regular, SourceHanSerifK-Bold
     m_Metadata:
       m_Items: []
   - m_Id: 16611907234230272
