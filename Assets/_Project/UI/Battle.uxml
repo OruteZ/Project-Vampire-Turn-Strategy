@@ -5,9 +5,9 @@
         <ui:VisualElement name="board-area" class="board-area" picking-mode="Ignore" />
         <ui:VisualElement name="sweep" class="sweep" picking-mode="Ignore" />
         <ui:VisualElement name="hud" class="layer" picking-mode="Ignore" />
-        <ui:VisualElement name="banner" class="turn-band" picking-mode="Ignore">
-            <ui:VisualElement name="banner-old" class="turn-band-text bleed" picking-mode="Ignore" />
-            <ui:VisualElement name="banner-text" class="turn-band-text bleed" picking-mode="Ignore" />
+        <ui:VisualElement name="banner" class="turn-band world" picking-mode="Ignore">
+            <ui:VisualElement name="banner-old" class="turn-band-text" picking-mode="Ignore" />
+            <ui:VisualElement name="banner-text" class="turn-band-text" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="floaters" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="over" class="layer over" picking-mode="Ignore" />

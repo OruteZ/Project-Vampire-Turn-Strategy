@@ -721,7 +721,7 @@ namespace VampireSpawn.Game.Screens
         {
             if (View.IsBusy) return;
             var b = Session.Battle;
-            if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); }
+            if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); input.overlay.Show(Session); }
             else if (b.Phase == Phase.Player)
             {
                 eatBefore = b.Marks.ToArray();
