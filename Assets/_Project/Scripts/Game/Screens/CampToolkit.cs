@@ -370,10 +370,11 @@ namespace VampireSpawn.Game.Screens
         }
 
         // upgrade.md 5-1.
-        public static string IconOf(Upgrade up)
+        public static string IconOf(Upgrade up) => IconOf(up.Ability, up.Mod);
+
+        public static string IconOf(Ability a, StatMod m = default)
         {
-            var m = up.Mod;
-            switch (up.Ability)
+            switch (a)
             {
                 case Ability.None:
                     return m.Def != 0 ? Kit.Icon.Def : m.Rng != 0 ? Kit.Icon.Rng : m.Bane != 0 ? Kit.Icon.Fang : m.Heal != 0 ? Kit.Icon.Heal

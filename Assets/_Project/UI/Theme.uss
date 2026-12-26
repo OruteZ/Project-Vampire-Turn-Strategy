@@ -96,8 +96,9 @@ Label {
 
 /* ui-style.md 5-2 (#213): night paper for what is picked, the wooden plank, the slot cut into it (ToolkitKit.Mat, or the same two children in UXML).
    The pictures are twice the size with their shadow around them; the slices keep corners and shadow while the middle stretches to any size. */
-.mat-night > .decor, .mat-card > .decor, .mat-plank > .decor, .mat-slot > .decor { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.mat-night > .decor, .mat-black > .decor, .mat-card > .decor, .mat-plank > .decor, .mat-slot > .decor { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .mat-night > .decor > .pic { position: absolute; left: -44px; top: -36px; right: -44px; bottom: -56px; background-image: url("Paper/night.png"); -unity-slice-left: 176; -unity-slice-right: 176; -unity-slice-top: 84; -unity-slice-bottom: 124; -unity-slice-scale: 0.5px; }
+.mat-black > .decor > .pic { position: absolute; left: -44px; top: -36px; right: -44px; bottom: -56px; background-image: url("Paper/black.png"); -unity-slice-left: 176; -unity-slice-right: 176; -unity-slice-top: 84; -unity-slice-bottom: 152; -unity-slice-scale: 0.5px; }
 .mat-card > .decor > .pic { position: absolute; left: -32px; top: -24px; right: -32px; bottom: -40px; background-image: url("Paper/card.png"); -unity-slice-left: 88; -unity-slice-right: 92; -unity-slice-top: 56; -unity-slice-bottom: 88; -unity-slice-scale: 0.5px; }
 .mat-plank > .decor > .pic { position: absolute; left: -40px; top: -32px; right: -40px; bottom: -48px; background-image: url("Paper/plank.png"); -unity-slice-left: 100; -unity-slice-right: 100; -unity-slice-top: 84; -unity-slice-bottom: 104; -unity-slice-scale: 0.5px; }
 .mat-night Label, .mat-card Label { color: var(--ink-night); }

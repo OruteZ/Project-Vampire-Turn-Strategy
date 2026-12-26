@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -471,6 +472,17 @@ namespace VampireSpawn.Game
             distanceNow = Mathf.SmoothDamp(distanceNow, viewDistance, ref distanceVelocity, ViewSeconds, Mathf.Infinity, dt);
             yawNow = Mathf.SmoothDamp(yawNow, viewYaw, ref yawVelocity, ViewSeconds, Mathf.Infinity, dt);
             panNow = Vector3.SmoothDamp(panNow, viewPan, ref panVelocity, ViewSeconds, Mathf.Infinity, dt);
+        }
+
+        // battle-hud.md 3-9: the player pressed the goal text, so the view goes to the boss, the cells to hold or the escort.
+        public void LookAtGoal()
+        {
+            var s = Battle.Stage;
+            var hexes = s.Goal == Goal.Defense ? s.Spots
+                : Battle.Units.Where(u => u.Role == (s.Goal == Goal.Escort ? Role.Escort : Role.Vampire)).Select(u => u.Pos).ToArray();
+            if (hexes.Length == 0) return;
+            viewPan = hexes.Aggregate(Vector3.zero, (sum, h) => sum + Board.HexToWorld(h)) / hexes.Length - Board.BaseLook;
+            viewPan.y = 0f;
         }
 
         // battle-camera.md 11: on a board longer than a screen R goes back to where the allies are, not to the deployment zone they left.

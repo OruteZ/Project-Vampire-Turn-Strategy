@@ -11,7 +11,7 @@ namespace VampireSpawn.Editor
     public static class UiAudit
     {
         const float Slack = 2f;
-        static readonly string[] Frames = { "card", "panel", "unit", "box", "window", "paper", "mat-night", "mat-card", "mat-plank", "mat-slot" };
+        static readonly string[] Frames = { "card", "panel", "unit", "box", "window", "paper", "mat-night", "mat-black", "mat-card", "mat-plank", "mat-slot" };
 
         public static string Resize(int width, int height)
         {

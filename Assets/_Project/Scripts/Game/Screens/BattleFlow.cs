@@ -120,6 +120,7 @@ namespace VampireSpawn.Game.Screens
                 CloseOver = () => ShowOver(false),
                 FadeBattle = FadeBattle,
                 StepAside = k => View.StepAside(k),
+                LookAtGoal = () => View.LookAtGoal(),
                 Detail = ShowDetail,
                 DetailKind = ShowDetailOf,
                 NextCard = () => NextCard(),

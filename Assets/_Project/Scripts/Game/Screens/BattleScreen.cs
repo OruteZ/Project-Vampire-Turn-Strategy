@@ -7,7 +7,7 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk, LookAtGoal;
         public Action<string> Pick, RecallKind;
         public Action<int> Recall, Detail, PressSlot;
         public Action<string> DetailKind;
@@ -173,9 +173,9 @@ namespace VampireSpawn.Game.Screens
             return list;
         }
 
-        // battle-hud.md 3-4 8: skills that work by themselves are not actions; the unit block shows them as small rounds.
-        public static IEnumerable<string> Passives(Unit u) =>
-            u.Abil.Where(k => k != Ability.Mend && k != Ability.Bury && k != Ability.Trap && k != Ability.Lamp && k != Ability.Mound && k != Ability.None).Distinct().Select(SkillName);
+        // battle-hud.md 3-4 8: skills that work by themselves are not actions; the picked paper shows them as small pictures.
+        public static IEnumerable<Ability> Passives(Unit u) =>
+            u.Abil.Where(k => k != Ability.Mend && k != Ability.Bury && k != Ability.Trap && k != Ability.Lamp && k != Ability.Mound && k != Ability.None).Distinct();
 
         // battle-hud.md 3-7 5 (#156): why the hovered enemy cannot be shot from here, or null.
         public static string AimWhy(BattleSession s, Unit hover)
@@ -233,8 +233,6 @@ namespace VampireSpawn.Game.Screens
             return list;
         }
 
-        public static string Subtitle(Stage s, bool demo) => demo ? Loc.T("battle.demo") : Loc.T("battle.campaignSub", s.Label);
-
         public static string PrimaryLabel(Battle b, bool enemyPlaying, out bool enabled, float speed = 1f)
         {
             enabled = true;
@@ -258,8 +256,6 @@ namespace VampireSpawn.Game.Screens
         public static string SkillName(Ability a) => Loc.T("skill." + char.ToLowerInvariant(a.ToString()[0]) + a.ToString().Substring(1));
 
         public static string Atk(Unit u) => u.Atk + (u.Bane > 0 ? "+" + u.Bane : "");
-
-        public static string Skills(Unit o) => o.Abil.Count == 0 ? null : Loc.T("unit.card.skills", string.Join(", ", o.Abil.Select(SkillName)));
 
         public static string Note(Unit o)
         {

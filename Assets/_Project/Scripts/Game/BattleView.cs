@@ -33,6 +33,7 @@ namespace VampireSpawn.Game
         public bool IsBusy => playing || pending.Count > 0;
         public bool Staging => director != null && director.Staging;
         public void StepAside(float k) { if (director != null) director.Aside = k; }
+        public void LookAtGoal() { if (director != null) director.LookAtGoal(); }
 
         readonly Dictionary<int, UnitView> units = new Dictionary<int, UnitView>();
         readonly Dictionary<int, UnitView> corpses = new Dictionary<int, UnitView>();

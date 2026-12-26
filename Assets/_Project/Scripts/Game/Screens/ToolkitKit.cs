@@ -145,6 +145,8 @@ namespace VampireSpawn.Game.Screens
         // ui-style.md 15-2 3: the few lines that shrink to their width. Step by step, because the engine draws whole px sizes and one scaled step can round back up.
         public static float FitWidth(Label l, float max, float min, float width)
         {
+            // Tests build screens without a panel, and text measures nothing there.
+            if (l.panel == null) return max;
             float Need(float size)
             {
                 l.style.fontSize = size;
@@ -325,19 +327,6 @@ namespace VampireSpawn.Game.Screens
             return b;
         }
 
-        // unit-detail.md 2-1: opens the unit detail window. The click stops here, so the row or panel under it is not pressed too.
-        public static VisualElement InfoBtn(VisualElement parent, ArtCatalog art, Label tip, Action open, bool enabled = true)
-        {
-            var b = E(parent, "info-btn", true);
-            Picture(E(b, "icon"), art.Ui(Kit.Icon.Rules));
-            L(b, "T", "key");
-            b.EnableInClassList("disabled", !enabled);
-            UiSound.Add(b);
-            b.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); if (enabled) open?.Invoke(); });
-            Tip(b, Loc.T("detail.open"), tip, 300);
-            return b;
-        }
-
         public static void Click(VisualElement b, Action click, bool enabled = true)
         {
             b.EnableInClassList("disabled", !enabled);
@@ -387,34 +376,32 @@ namespace VampireSpawn.Game.Screens
             if (tip == null) return;
             if (owner.pickingMode == PickingMode.Ignore) owner.pickingMode = PickingMode.Position;
             IVisualElementScheduledItem pending = null;
-            owner.RegisterCallback<PointerEnterEvent>(_ =>
-            {
-                pending = owner.schedule.Execute(() =>
-                {
-                    var now = text();
-                    if (string.IsNullOrEmpty(now)) return;
-                    tip.text = now;
-                    tip.style.display = DisplayStyle.Flex;
-                    tip.BringToFront();
-                    var b = owner.worldBound;
-                    var at = tip.parent.WorldToLocal(new Vector2(b.xMin, b.yMin));
-                    var room = tip.parent.contentRect;
-                    // Pinned by the edges next to the owner, so a long text grows away from it and a short one near the right side stays beside it.
-                    var left = at.x <= room.width - 440f;
-                    var above = !below && at.y > 120f;
-                    var free = new StyleLength(StyleKeyword.Auto);
-                    tip.style.left = left ? Mathf.Max(8f, at.x) : free;
-                    tip.style.right = left ? free : Mathf.Max(8f, room.width - at.x - b.width);
-                    tip.style.top = above ? free : at.y + b.height + 8f;
-                    tip.style.bottom = above ? room.height - at.y + 6f : free;
-                    if (!beside) return;
-                    tip.style.left = at.x + b.width;
-                    tip.style.top = at.y + 12f;
-                    tip.style.bottom = free;
-                }).StartingIn(delayMs);
-            });
+            owner.RegisterCallback<PointerEnterEvent>(_ => pending = owner.schedule.Execute(() => ShowTip(owner, text(), tip, below, beside)).StartingIn(delayMs));
             owner.RegisterCallback<PointerLeaveEvent>(_ => { pending?.Pause(); tip.style.display = DisplayStyle.None; });
             owner.RegisterCallback<DetachFromPanelEvent>(_ => { pending?.Pause(); tip.style.display = DisplayStyle.None; });
+        }
+
+        public static void ShowTip(VisualElement owner, string text, Label tip, bool below = false, bool beside = false)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            tip.text = text;
+            tip.style.display = DisplayStyle.Flex;
+            tip.BringToFront();
+            var b = owner.worldBound;
+            var at = tip.parent.WorldToLocal(new Vector2(b.xMin, b.yMin));
+            var room = tip.parent.contentRect;
+            // Pinned by the edges next to the owner, so a long text grows away from it and a short one near the right side stays beside it.
+            var left = at.x <= room.width - 440f;
+            var above = !below && at.y > 120f;
+            var free = new StyleLength(StyleKeyword.Auto);
+            tip.style.left = left ? Mathf.Max(8f, at.x) : free;
+            tip.style.right = left ? free : Mathf.Max(8f, room.width - at.x - b.width);
+            tip.style.top = above ? free : at.y + b.height + 8f;
+            tip.style.bottom = above ? room.height - at.y + 6f : free;
+            if (!beside) return;
+            tip.style.left = at.x + b.width;
+            tip.style.top = at.y + 12f;
+            tip.style.bottom = free;
         }
 
         // A Synty INTERFACE uGUI prefab redrawn as stacked VisualElements: same sprites, tints, rects, mirroring, scaled into the host's box.
@@ -465,9 +452,10 @@ namespace VampireSpawn.Game.Screens
             e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Length) { x = Length.Percent(100), y = Length.Percent(100) };
         }
 
+        // Half floats: light adds in linear space, where one 8-bit step of a faint light over the night shows as a stripe.
         public static Texture2D FadeTexture(int n, Func<float, float, float> alpha)
         {
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var tex = new Texture2D(n, n, TextureFormat.RGBAHalf, false) { wrapMode = TextureWrapMode.Clamp };
             for (var y = 0; y < n; y++)
                 for (var x = 0; x < n; x++)
                 {
