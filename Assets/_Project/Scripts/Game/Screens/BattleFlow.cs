@@ -585,6 +585,7 @@ namespace VampireSpawn.Game.Screens
             if (VeilOpen) return;
             if (f5) QuickSaveNow();
             if (f8) { QuickLoad(); return; }
+            if (OverShown) return;
             if (CardOpen)
             {
                 if (space || enter) NextCard();
@@ -599,7 +600,7 @@ namespace VampireSpawn.Game.Screens
                 GameSettings.Speed = View.speed;
                 RenderBattle();
             }
-            if (View.IsBusy || enemyPlaying || OverShown) return;
+            if (View.IsBusy || enemyPlaying) return;
             var b = Session.Battle;
             var kinds = b.Kinds;
             if (digit > 0 && b.Phase == Phase.Deploy) { if (digit <= kinds.Length) actions.Pick(kinds[digit - 1]); }
