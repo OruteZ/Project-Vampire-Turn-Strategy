@@ -4715,6 +4715,14 @@ MonoBehaviour:
     m_Localized: "\uD074\uB9AC\uC5B4 \uBCF4\uC0C1"
     m_Metadata:
       m_Items: []
+  - m_Id: 18124215454330880
+    m_Localized: "\uAC00\uC9C4 \uAE08\uD654"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18124215504662528
+    m_Localized: "\uC790\uC138\uD788"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

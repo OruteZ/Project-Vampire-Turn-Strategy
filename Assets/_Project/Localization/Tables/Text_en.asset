@@ -4342,6 +4342,14 @@ MonoBehaviour:
     m_Localized: Clear reward
     m_Metadata:
       m_Items: []
+  - m_Id: 18124215454330880
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18124215504662528
+    m_Localized: Details
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
