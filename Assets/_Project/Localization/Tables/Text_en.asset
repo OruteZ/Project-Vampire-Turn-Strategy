@@ -1187,12 +1187,12 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9846568841309
-    m_Localized: To Campaign
+    m_Localized: Return
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 9846568841310
-    m_Localized: Retry Same Formation
+    m_Localized: Retry
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -4351,6 +4351,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18132440773881856
     m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18145474980409344
+    m_Localized: Same deployment, from turn 1.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18145475026546688
+    m_Localized: Next
     m_Metadata:
       m_Items: []
   references:
