@@ -37,6 +37,7 @@
 | Core/`Campaign.cs` | 은화·클리어·강화·본 규칙 카드, `Finish`, JSON 저장 모양 | `RuleCardTests` `DebugCheatsTests` |
 | Core/`CampNav.cs` | 원정 화면 상태 기계(`CampLayer`·`CampKey`·`CampDo`) | `CampNavTests` |
 | Core/`GameDataTypes.cs` `DataSet.cs` `GameDataJson.cs` `Rules.cs` | 데이터 타입, `GameData.Current`·검사, JSON 읽기, 규칙 수치 바로가기 | `Data/GameData.json`, `GameDataAssetTests` |
+| Core/`Meeting.cs` | 처음 만난 적과 물건의 카드와 때. 본 것은 `Campaign` 이 기억한다 | `MeetingTests` `RuleCardTests`, `ui/rule-cards.md` 5 |
 | Core/`Guide.cs` `Message.cs` | 맥락 안내 순서, 번역 키+값 | `GuideTests`, `areas/localization.md` |
 | Core/`StageConsole.cs` `StageSim.cs` | 에이전트용 텍스트 전투, 봇 시뮬 | `tools/stage`, `docs/dev/stage-tools.md` |
 | Game/Screens/`App.cs` | 씬 전환·씬 넘는 상태, `KeyEdges` | `KeyEdgesTests`, `docs/dev/scene-split.md` |
@@ -74,7 +75,7 @@
 
 ## 5. 시험·도구
 
-- 규칙: `BattleRules` `ExpansionRules` `NewUnits` `WavesTerrain` `SplitMove` `Swap` `TargetReason` `Guide` `RuleCard` `QuickSave` `GameDataAsset`
+- 규칙: `BattleRules` `ExpansionRules` `NewUnits` `WavesTerrain` `SplitMove` `Swap` `TargetReason` `Guide` `RuleCard` `Meeting` `QuickSave` `GameDataAsset`
 - 화면 모델: `Aim` `ActionBar` `CampNav` `SaveRows` `UnitDetail` `BarracksCard` `TileTerms` `Restart` `KeyEdges` `DebugCheats`
 - 뷰·에셋: `BoardView` `BattleLight` `RegionOutline` `StageDressing` `UnitLook` `SidekickRecipe` `CampaignMapLayout` `CampaignMapScene` `RequiredAssets` `Sound`
 - 구조 지킴: `Smoke`(Core 무참조, Core·Screens 한글 문자열 금지), `LocalizationTable`, `SvgGradient`. `KoreanLocale.cs` 는 시험을 한국어 표로 돌리는 설정

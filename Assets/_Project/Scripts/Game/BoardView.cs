@@ -49,6 +49,14 @@ namespace VampireSpawn.Game
 
         public Vector3 OnGround(Vector3 world) { world.y = Height(world); return world; }
 
+        // Along the ground from one standing place to another, rising or sinking evenly when either is a deck.
+        public Vector3 Along(Vector3 from, Vector3 to, float t)
+        {
+            var at = OnGround(Vector3.Lerp(from, to, t));
+            at.y += Mathf.Lerp(from.y - Height(from), to.y - Height(to), t);
+            return at;
+        }
+
         public Vector3 Stand(Hex h)
         {
             var at = OnGround(HexToWorld(h));
@@ -56,12 +64,14 @@ namespace VampireSpawn.Game
             return at;
         }
 
-        // docs/systems/triggers.md 2: tops of the pedestals enemies stand on. The dressing has no colliders to cast a ray at.
+        // props.md 7-1: a watchtower's deck, in cell radii above the ground.
+        public const float TowerTop = 0.6f;
+
+        // docs/systems/triggers.md 2: tops of the pedestals enemies stand on, and the decks of the towers. The dressing has no colliders to cast a ray at.
         readonly Dictionary<Hex, float> perches = new Dictionary<Hex, float>();
 
         void FindPerches()
         {
-            perches.Clear();
             // The last one: the dressing of the board before this is only gone at the end of the frame.
             var props = transform.Cast<Transform>().LastOrDefault(t => t.name == "Dressing")?.GetComponentsInChildren<Renderer>() ?? new Renderer[0];
             foreach (var h in Stage.Enemies.Select(e => new Hex(e.Col, e.Row)).Where(h => Board.At(h) == Terrain.Gap))
@@ -85,6 +95,8 @@ namespace VampireSpawn.Game
             Stage = stage;
             Board = new Board(stage.Map);
             Dress(stage.Id);
+            perches.Clear();
+            foreach (var h in Board.Cells.Where(h => Board.At(h) == Terrain.Tower)) perches[h] = OnGround(HexToWorld(h)).y + TowerTop * art.hexSize;
             foreach (var h in Board.Cells) BuildTile(h);
             FindPerches();
             BuildGrid();
@@ -521,7 +533,8 @@ namespace VampireSpawn.Game
                 case Terrain.Tower:
                     var tower = art.DressingTheme(Stage.Id)?.tower;
                     if (tower == null) Shape(tile, PrimitiveType.Cylinder, new Vector3(1.5f, 0.05f, 1.5f), new Color(0.85f, 0.85f, 0.8f));
-                    else TileProp(tower, tile.transform, 1.25f, 0.1f);
+                    // The scaffold's pole tips stand 0.15 above its planks; its legs sink into the ground.
+                    else TileProp(tower, tile.transform, 1.25f, 0.15f);
                     break;
                 case Terrain.Brazier: if (art.brazier != null) Prop(art.brazier, tile.transform, top, 0.9f, 0f); break;
                 case Terrain.Boulder:

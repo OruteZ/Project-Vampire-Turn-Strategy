@@ -291,6 +291,8 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | 7 | 거친 땅 | 지형 `,` | `Stat_Speed_01` · `text.2` | `terrain.rough` | `terrain.rough.note` |
 | 8 | 벽 | 지형 `#` (닫힌 문 칸 빼고) | `Status_Defense_01`(막는다) · `text.2` | `tile.wall` | `tile.wall.desc` |
 | 9 | 틈 | 지형 `_` | `Stat_Accuracy_01`(사거리, 넘겨 쏜다) · `text.2` | `tile.gap` | `tile.gap.desc` |
+| 9-1 | 망루 | 지형 `W` | `Kit.Icon.Rng` · `ally` | `tile.tower` | `tile.tower.desc` (느는 사거리) |
+| 9-2 | 화로 | 지형 `B` (꺼진 것) | `Kit.Icon.Lamp` · `light` | `tile.brazier` | `tile.brazier.desc` |
 | 10 | 바위 | 지형 `O` | `Element_Earth_01` · `ally` | `tile.boulder` | `tile.boulder.desc` (최대 이동 칸 수, 피해) |
 | 11 | 기름통 | 지형 `P` | `Element_Fire_01` · `light` | `tile.keg` | `tile.keg.desc` (피해) |
 | 12 | 방책 | 지형 `=` | `Status_Defense_01` · `ally` | `tile.fence` | `tile.fence.desc` ({0} 남은 체력, {1} 최대) |
@@ -791,6 +793,8 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `tile.gap` / `.desc` | 틈 / 지나갈 수 없지만 원거리 공격은 넘어간다 (#156, "Gap" / "Blocks movement, but ranged attacks pass over it.") |
 | `tile.boulder` / `.desc` | 바위 / 옆 칸에서 우클릭해 최대 {0}칸 굴린다. 경로의 적과 아군에게 방어 무시 피해 {1}를 준다. |
 | `tile.keg` / `.desc` | 기름통 / 사거리 안에서 우클릭해 터뜨린다. 주변 6칸의 적과 아군에게 방어 무시 피해 {0}을 준다. |
+| `tile.tower` / `.desc` (#202) | 망루 / 사거리 2 이상인 유닛이 올라서면 사거리가 {0} 는다. 적 궁수도 같다. |
+| `tile.brazier` / `.desc` (#202) | 화로 / 바로 옆에서 오른쪽 클릭해 불을 붙인다. 이 칸과 둘레 여섯 칸이 빛 칸이 된다. 행동을 쓴다. |
 | `tile.fence` / `.desc` | 방책 / 체력 {0}/{1}. 이동을 막고 원거리 공격은 통과한다. 사거리 안에서 오른쪽 클릭해 친다. 길이 다 막히면 적도 부순다. |
 | `tile.mound` / `.desc` | 흙더미 / 체력 {0}/{1}. 이동을 막고 원거리 공격은 통과한다. 사거리 안에서 오른쪽 클릭해 친다. 길이 다 막히면 적도 부순다. |
 | `save.save` | 저장 (#177, English "Save Game"). 메뉴 줄과 저장 창 제목 |

@@ -196,10 +196,19 @@ namespace VampireSpawn.Game
             return onFloor < float.MaxValue ? ray.GetPoint(onFloor) : (Vector3?)null;
         }
 
-        // Compare the nearest centre in each of the two straddling columns before discarding off-board hits.
         public Hex? HexAt(Vector2 screen)
         {
-            if (!(GroundAt(screen) is Vector3 p) || Board.Board == null) return null;
+            if (Board.Board == null) return null;
+            // A tower's deck hides the ground behind it, so it is picked first.
+            var ray = (viewCamera != null ? viewCamera : Camera.main).ScreenPointToRay(screen);
+            foreach (var h in Board.Board.Cells)
+                if (Board.Board.At(h) == Core.Terrain.Tower && new Plane(Vector3.up, Board.Stand(h)).Raycast(ray, out var t) && CellAt(ray.GetPoint(t)) == h) return h;
+            return GroundAt(screen) is Vector3 p ? CellAt(p) : null;
+        }
+
+        // Compare the nearest centre in each of the two straddling columns before discarding off-board hits.
+        Hex? CellAt(Vector3 p)
+        {
             var point = Board.transform.InverseTransformPoint(p) / Board.art.hexSize;
             point.y = 0f;
             var row = -point.z / Mathf.Sqrt(3f);

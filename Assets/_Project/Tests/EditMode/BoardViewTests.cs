@@ -121,7 +121,7 @@ namespace VampireSpawn.Tests
                         Assert.AreEqual(t.position.x, bounds.center.x, 0.001f, t.name);
                         Assert.AreEqual(t.position.z, bounds.center.z, 0.001f, t.name);
                         var rise = (bounds.max.y - t.position.y) / view.art.hexSize;
-                        if (terrain == Terrain.Tower) Assert.That(rise, Is.InRange(0.05f, 0.101f), t.name);
+                        if (terrain == Terrain.Tower) Assert.That(rise, Is.InRange(0.1f, 0.151f), t.name);
                         else if (terrain == Terrain.Keg)
                         {
                             Assert.That(rise, Is.InRange(0.7f, 1.2f), t.name);

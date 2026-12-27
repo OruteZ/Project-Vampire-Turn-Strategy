@@ -225,7 +225,7 @@ namespace VampireSpawn.Game
                         if (steps) Sound.Play(walker.Sounds, s => s.step);
                         for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.0001f, Wait(StepSeconds)))
                         {
-                            walker.transform.position = board.OnGround(Vector3.Lerp(from, to, t));
+                            walker.transform.position = board.Along(from, to, t);
                             yield return null;
                         }
                         walker.transform.position = to;
@@ -466,8 +466,8 @@ namespace VampireSpawn.Game
             for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.0001f, Wait(TradeSeconds)))
             {
                 var bow = aside * Mathf.Sin(t * Mathf.PI);
-                by.transform.position = board.OnGround(Vector3.Lerp(here, there, t) + bow);
-                target.transform.position = board.OnGround(Vector3.Lerp(there, here, t) - bow);
+                by.transform.position = board.Along(here, there, t) + bow;
+                target.transform.position = board.Along(there, here, t) - bow;
                 yield return null;
             }
             by.transform.position = there;

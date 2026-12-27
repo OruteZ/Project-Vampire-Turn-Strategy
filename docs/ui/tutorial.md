@@ -57,7 +57,7 @@
 | 14 | `brazier` | 행동 전 아군이 지금 불을 붙일 수 있는 화로가 있다 | 화로에 불이 붙음 | 그 화로 |
 | 15 | `tower` | 사거리 2 이상인 행동 전 아군의 이동 칸에 망루가 있다 | 원거리 아군이 망루에 섬 | 그 망루 |
 | 16 | `rock` | 행동 전 아군이 지금 밀 수 있는 바위가 있다 | 바위를 밈 | 그 바위 |
-| 17 | `fence` | 행동 전 아군이 지금 부술 수 있는 방책이 있다 | 방책을 부숨 | 그 방책 |
+| 17 | `fence` | 행동 전 아군이 지금 칠 수 있는 방책이 있다 | 방책이 부서짐 | 그 방책 |
 | 18 | `barrel` | 행동 전 아군이 지금 칠 수 있는 기름통이 있다 | 기름통이 터짐 | 그 기름통 |
 | 19 | `bury` | 수습 칸을 쓸 수 있는 행동 전 아군이 있다 | 수습함 | 그 시신 |
 | 20 | `mound` | 흙더미 칸을 쓸 수 있는 행동 전 아군이 있다(흙더미 강화를 산 장의사) | 흙더미를 쌓음 | |
@@ -162,7 +162,7 @@ px 은 HUD 크기 "작게" 에서 1920×1080 화면에 보이는 값이다 (batt
 | `brazier` | 3장, 아군이 꺼진 화로 곁 | 0~1.5 아군 [LMB], 화로에 점선 테. 1.5~3.5 화로 [RMB], 불이 붙고 둘레에 빛 테두리 | 마우스 |
 | `tower` | 4장, 궁수, 이동 칸 안에 망루 | 0~1.5 궁수 [LMB], 붉은 점선 사거리. 1.5~3.5 망루 [RMB], 올라섬. 3.5~5.5 사거리 윤곽이 한 칸 넓어짐 | 마우스 |
 | `rock` | 5장, 아군이 바위 곁, 바위 앞 줄에 적 둘 | 0~1.5 아군 [LMB]. 1.5~5 바위 [RMB], 반대쪽으로 굴러 적 둘에 피해 4, 바위 칸이 길이 됨 | 마우스 |
-| `fence` | 6장, 아군이 방책에 닿는 자리 | 0~1.5 아군 [LMB]. 1.5~3.5 방책 [RMB], 부서져 길이 열림 | 마우스 |
+| `fence` | 6장, 아군이 방책에 닿는 자리 | 0~1.5 아군 [LMB]. 1.5~3.5 방책 [RMB], 휘둘러 치고 남은 체력이 뜸 | 마우스 |
 | `barrel` | 7장, 기름통 둘레에 적 셋, 궁수 | 0~1.5 궁수 [LMB]. 1.5~4.5 기름통 [RMB], 터져 둘레 적에게 피해 3 | 마우스 |
 | `bury` | 6장, 장의사에서 2칸 떨어진 시신 | 0~1.5 장의사 [LMB], 5 칸이 밝음. 1.5~4 시신 [RMB], 시신이 묻혀 사라짐 | 마우스 |
 | `mound` | 흙더미 강화를 산 6장 다시 하기, 장의사 곁에 빈 칸, 그 너머 적 | 0~1.5 장의사 [LMB]. 1.5~2.5 키 6. 2.5~4.5 빈 칸 [LMB], 흙더미가 섬, 딱지 2/2 → 1/2 | 마우스, 키 6 |
@@ -233,13 +233,13 @@ px 은 HUD 크기 "작게" 에서 1920×1080 화면에 보이는 값이다 (batt
 | `howto.target.now` | <b>표적</b>을 물리게 둘지, [3]으로 칠지 정한다 | Let the <b>prey</b> be bitten, or strike it with [3]? |
 | `howto.wake.title` | 뱀파이어가 깨어났다 | The Vampire Wakes |
 | `howto.wake.1` | <b>뱀파이어</b>가 관에서 나왔다. 이제 칠 수 있다 | The <b>vampire</b> has left its coffin. It can be struck now. |
-| `howto.wake.2` | 달이 가득 차 있으면 다음 적 차례에 빛 밖에서 가장 가까운 아군을 <b>표적</b>으로 찍는다 | While the Moon is full, next enemy turn it marks the nearest ally outside the light as <b>prey</b>. |
-| `howto.wake.3` | <b>빛</b> 속 아군은 빛 밖에 아무도 없을 때만 찍힌다. 누가 찍힐지 자리로 정한다 | Allies in the <b>light</b> are marked only when no one is outside it. Position picks the prey. |
+| `howto.wake.2` | 달이 가득 차 있으면 다음 적 차례에 가장 가까운 아군을 <b>표적</b>으로 찍는다 | While the Moon is full, next enemy turn it marks the nearest ally as <b>prey</b>. |
+| `howto.wake.3` | <b>빛</b> 속에서 물린 아군은 스폰이 되지 않는다. 누가 어디서 물릴지 자리로 정한다 | An ally bitten in the <b>light</b> does not rise. Position decides who is bitten, and where. |
 | `howto.wake.now` | <b>뱀파이어</b>를 칠 수 있다. 찍힐 아군은 <b>자리</b>로 정한다 | Strike the <b>vampire</b>. Choose the prey by <b>position</b> |
 | `howto.corpse.title` | 시신 | Body |
-| `howto.corpse.1` | 뱀파이어·스폰에게 쓰러진 아군은 <b>시신</b>을 남긴다 | Allies felled by the vampire or spawn leave a <b>body</b>. |
+| `howto.corpse.1` | 뱀파이어·스폰에게 쓰러진 아군은 <b>스폰</b>이 된다. 누워 있는 <b>시신</b>도 그렇다 | Allies felled by the vampire or spawn become <b>spawn</b>. So does a <b>body</b> lying on the field. |
 | `howto.corpse.2` | 시신은 다음 적 차례가 시작될 때 <b>스폰</b>으로 일어나 바로 움직인다 | The body rises as <b>spawn</b> when the next enemy turn begins, and acts at once. |
-| `howto.corpse.3` | <b>빛</b> 속에서 맞아, 또는 하수인에게 쓰러진 아군은 일어나지 않는다 | Allies struck down in the <b>light</b>, or by minions, never rise. |
+| `howto.corpse.3` | <b>빛</b> 속에서, 또는 하수인에게 쓰러진 아군은 일어나지 않는다 | Allies who fall in the <b>light</b>, or to minions, never rise. |
 | `howto.corpse.now` | 시신이 다음 적 차례에 <b>스폰</b>으로 일어난다 | The body rises as <b>spawn</b> next enemy turn |
 | `howto.spawn.title` | 스폰 | Spawn |
 | `howto.spawn.1` | 스폰은 원본의 <b>체력·공격·이동</b>을 물려받는다 | Spawn keep the original's <b>HP, ATK and MOV</b>. |
@@ -269,7 +269,7 @@ px 은 HUD 크기 "작게" 에서 1920×1080 화면에 보이는 값이다 (batt
 | `howto.brazier.title` | 화로 | Brazier |
 | `howto.brazier.1` | 화로 곁에서 화로를 [RMB]하면 <b>불</b>을 붙인다. 행동을 쓴다 | [RMB] a brazier from beside it to <b>light</b> it. Uses the action. |
 | `howto.brazier.2` | 화로와 둘레 여섯 칸이 <b>빛</b>이 된다. 꺼지지 않는다 | It and its six neighbours become <b>light</b> for good. |
-| `howto.brazier.3` | 빛 속에서 맞아 쓰러진 아군은 일어나지 않는다. 빛 속 아군은 표적으로 <b>맨 나중에</b> 찍힌다 | Allies struck down in light never rise, and allies in light are marked <b>last</b>. |
+| `howto.brazier.3` | <b>빛</b> 속에서 죽은 아군은 스폰으로 일어나지 않는다. 물려 죽어도 같다 | Allies who die in the <b>light</b> do not rise as spawn, even when bitten. |
 | `howto.brazier.now` | 화로를 [RMB]: 불 붙이기 | [RMB] the brazier to light it |
 | `howto.tower.title` | 망루 | Watchtower |
 | `howto.tower.1` | 사거리 2 이상인 아군이 <b>망루</b>에 서면 사거리가 1 는다 | A ranged ally on a <b>watchtower</b> gains 1 range. |
@@ -282,10 +282,10 @@ px 은 HUD 크기 "작게" 에서 1920×1080 화면에 보이는 값이다 (batt
 | `howto.rock.3` | <b>아군</b>도 맞는다. 바위가 있던 칸은 길이 된다 | <b>Allies</b> are hit too. Its hex becomes open ground. |
 | `howto.rock.now` | 바위를 [RMB]: 밀기 | [RMB] the boulder to push it |
 | `howto.fence.title` | 방책 | Barricade |
-| `howto.fence.1` | 방책은 적에게 <b>벽</b>이다. 원거리 공격만 넘어간다 | To enemies a barricade is a <b>wall</b>. Only shots pass over. |
-| `howto.fence.2` | 공격이 닿는 곳에서 방책을 [RMB]하면 <b>부순다</b>. 행동을 쓴다 | [RMB] it from within reach to <b>break</b> it. Uses the action. |
+| `howto.fence.1` | 방책은 길을 막고 원거리 공격만 넘어간다. 길이 다 막히면 <b>적</b>도 부순다 | A barricade blocks the way; only shots pass over. <b>Enemies</b> break it when every way is blocked. |
+| `howto.fence.2` | 공격이 닿는 곳에서 방책을 [RMB]하면 <b>친다</b>. 체력이 다하면 부서진다. 행동을 쓴다 | [RMB] it from within reach to <b>hit</b> it. It breaks when its HP runs out. Uses the action. |
 | `howto.fence.3` | 부수면 지름길이 열리지만 <b>적</b>도 그 길로 온다 | Breaking it opens a shortcut, for the <b>enemy</b> too. |
-| `howto.fence.now` | 방책을 [RMB]: 부수기 | [RMB] the barricade to break it |
+| `howto.fence.now` | 방책을 [RMB]: 치기 | [RMB] the barricade to hit it |
 | `howto.barrel.title` | 기름통 | Oil Barrel |
 | `howto.barrel.1` | 공격이 닿는 곳에서 기름통을 [RMB]하면 <b>터뜨린다</b>. 행동을 쓴다 | [RMB] an oil barrel from within reach to <b>blow it up</b>. Uses the action. |
 | `howto.barrel.2` | 둘레 여섯 칸의 모두에게 피해 3. <b>아군</b>도 맞는다 | Everyone on the six hexes around takes 3 damage, <b>allies</b> too. |
@@ -314,7 +314,7 @@ px 은 HUD 크기 "작게" 에서 1920×1080 화면에 보이는 값이다 (batt
 | `howto.lamp.title` | 등불 | Lamp |
 | `howto.lamp.1` | [5]를 누르고 곁의 칸을 [LMB]하면 <b>등불</b>을 놓는다 | Press [5], then [LMB] an adjacent hex to set a <b>lamp</b>. |
 | `howto.lamp.2` | 등불 둘레가 <b>빛</b>이 된다. 판이 끝날 때까지 남는다 | The hexes around it become <b>light</b> for the rest of the battle. |
-| `howto.lamp.3` | 빛 속에서 맞아 쓰러진 아군은 일어나지 않는다. 빛 속 아군은 표적으로 <b>맨 나중에</b> 찍힌다 | Allies struck down in light never rise, and allies in light are marked <b>last</b>. |
+| `howto.lamp.3` | <b>빛</b> 속에서 죽은 아군은 스폰으로 일어나지 않는다. 물려 죽어도 같다 | Allies who die in the <b>light</b> do not rise as spawn, even when bitten. |
 | `howto.lamp.now` | [5] 하고 칸 [LMB]: 등불 | [5], then [LMB] a hex: lamp |
 
 - 바위 3칸·피해 4, 기름통 피해 3 은 props.md 의 값이다. 데이터로 옮겨지면 `{0}` 자리로 바꾼다.
@@ -376,7 +376,7 @@ px 은 HUD 크기 "작게" 에서 1920×1080 화면에 보이는 값이다 (batt
 - **순서는 급한 것이 먼저.** 근거: 표적(아군 공격)과 깨어남(빛)은 그 아군 턴 안에 정해야 의미가 있다. 시신·스폰·달은 알면 좋지만 한 행동 늦어도 잃는 것이 없다. 살피기·시점·턴 종료는 언제 알아도 된다.
 - **영상이 없는 순간은 창이 뜨지 않는다(3-1 4).** 근거: 글만 있는 막는 창은 앞 판에서 불친절하다고 한 글 안내와 같다. 그래서 순간 표는 그대로 두고 영상을 1차(서장·1장에서 오는 13개)와 2차(뒤 장의 타일 요소·기술 10개)로 나눠 낸다. 2차는 영상과 함께 켜진다. 앞 판의 "영상 칸 없이 글만으로 뜬다" 는 버렸다.
 - **`target` 과 `exec` 를 `target` 한 창으로 합친다.** 근거: 둘은 같은 턴 시작에 함께 참인데 `exec` 는 행동 하나를 기다린다. 그 행동이 턴 종료나 표적 처리면 흡혈(또는 헛물기)이 일어나 달이 0 이 되고 `exec` 는 굶는다(full-moon.md 6·7). 찍힌 표적은 피할 수 없고(full-moon.md 5), 남은 수는 물리게 두기·제 손으로 쓰러뜨리기(시신 없음, spawn.md 2)·그 전에 뱀파이어 잡기뿐이라 한 창에 둔다. 서장의 추가 목표 "흡혈 0회" 도 이 수를 알아야 이룰 수 있다.
-- **`light` 와 `wake` 를 `wake` 한 창으로 합친다.** 근거: GameData `Rules` 의 `MoonWake` = `MoonMax` = 4 라 달로 깨는 판에서는 둘이 늘 같은 턴에 참이고, 앞 판 순서로는 "찍는다" 가 "깼다" 보다 먼저 떴다. 빛은 이제 "피하는 곳" 이 아니라 "누가 찍힐지 고르는 자리" 라(ai.md 5-1) 찍기 전 차례인 깨어난 턴에 알린다. 규칙 카드 짝 `rule:light` 도 `wake` 로 옮겼다(1-8). 달이 덜 찼는데 다른 적이 없어 깬 판(full-moon.md 8)도 있어 번호 줄 ② 는 "달이 가득 차 있으면" 으로 쓴다.
+- **`light` 와 `wake` 를 `wake` 한 창으로 합친다.** 근거: GameData `Rules` 의 `MoonWake` = `MoonMax` = 4 라 달로 깨는 판에서는 둘이 늘 같은 턴에 참이고, 앞 판 순서로는 "찍는다" 가 "깼다" 보다 먼저 떴다. 빛은 이제 "피하는 곳" 이 아니라 "물려도 스폰이 되지 않는 자리" 라(light.md 2) 찍기 전 차례인 깨어난 턴에 알린다. 규칙 카드 짝 `rule:light` 도 `wake` 로 옮겼다(1-8). 달이 덜 찼는데 다른 적이 없어 깬 판(full-moon.md 8)도 있어 번호 줄 ② 는 "달이 가득 차 있으면" 으로 쓴다.
 - **서장에서 표적을 못 겪을 수 있다(7-5).** 근거: 뱀파이어가 체력 6·방어 0 이고 농민 다섯이 2씩 쳐서, 찍기 전에 잡는 것도 바른 수다. 표적은 찍히면 그때 배우고, 못 겪으면 뒤 장에서 처음 찍힐 때 뜬다. 서장을 표적까지 끌고 가는 대본은 두지 않는다.
 - **본 것은 창을 닫을 때.** 근거: 창이 게임을 막으니 닫는 것이 곧 읽었다는 뜻이다. 앞 판의 "뜨면 바로 본 것" 은 막지 않는 카드였기 때문이다.
 - **처음 1.0초는 닫히지 않는다, 막 클릭도 닫지 않는다.** 근거: 창은 플레이어가 보드를 누르거나 Space 를 치는 도중에 뜬다. 그 누름으로 읽지도 않은 창이 닫히고 본 것으로 남으면 안 된다. 1.0초는 영상 첫 동작이 보이는 시간이다.
