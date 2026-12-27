@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -10,20 +11,17 @@ namespace VampireSpawn.Game
     public sealed class PlayLog
     {
         readonly string stage;
-        readonly float started;
+        // Time.realtimeSinceStartup is already back at 0 in OnDestroy when play stops, which logged a negative total.
+        readonly Stopwatch clock = Stopwatch.StartNew();
         float mark, deploy, player;
         bool inEnemy;
         readonly List<string> turns = new List<string>();
 
         public bool Begun { get; private set; }
 
-        public PlayLog(string stage)
-        {
-            this.stage = stage;
-            started = mark = Time.realtimeSinceStartup;
-        }
+        public PlayLog(string stage) => this.stage = stage;
 
-        static float Now => Time.realtimeSinceStartup;
+        float Now => (float)clock.Elapsed.TotalSeconds;
 
         public void Started() { deploy = Now - mark; mark = Now; Begun = true; }
 
@@ -45,7 +43,7 @@ namespace VampireSpawn.Game
             new StringBuilder()
                 .Append("{\"stage\":\"").Append(stage).Append("\",\"build\":\"").Append(build).Append("\",\"end\":\"").Append(end)
                 .Append("\",\"won\":").Append(end == "won" ? "true" : "false")
-                .Append(",\"turns\":").Append(b.Turn).Append(",\"total\":").Append((Now - started).ToString("F1"))
+                .Append(",\"turns\":").Append(b.Turn).Append(",\"total\":").Append(Now.ToString("F1"))
                 .Append(",\"deploy\":").Append(deploy.ToString("F1"))
                 .Append(",\"lost\":").Append(b.Stats.Lost).Append(",\"executed\":").Append(b.Stats.Executed)
                 .Append(",\"risen\":").Append(b.Stats.Risen).Append(",\"drained\":").Append(b.Stats.Drained)
