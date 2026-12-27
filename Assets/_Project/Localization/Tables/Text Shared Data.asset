@@ -207,10 +207,6 @@ MonoBehaviour:
     m_Key: log.moonSet
     m_Metadata:
       m_Items: []
-  - m_Id: 3991484035122
-    m_Key: log.drainFailed
-    m_Metadata:
-      m_Items: []
   - m_Id: 3991484035123
     m_Key: popup.drainFailed
     m_Metadata:
@@ -409,34 +405,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5832187899937
     m_Key: upgrade.knight_charge.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5832187899938
-    m_Key: unit.hunter.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5832187899939
-    m_Key: unit.hunter.glyph
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5832187899940
-    m_Key: unit.hunter.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5832187899941
-    m_Key: upgrade.hunter_bane.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5832187899942
-    m_Key: upgrade.hunter_bane.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5832187899943
-    m_Key: upgrade.hunter_mov.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5832187899944
-    m_Key: upgrade.hunter_mov.desc
     m_Metadata:
       m_Items: []
   - m_Id: 5832187899945
@@ -1087,14 +1055,6 @@ MonoBehaviour:
     m_Key: upgrade.knight_hp.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 1147185487736847
-    m_Key: upgrade.hunter_ward.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736848
-    m_Key: upgrade.hunter_ward.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 1147185487736849
     m_Key: upgrade.gravedigger_mov.name
     m_Metadata:
@@ -1143,18 +1103,6 @@ MonoBehaviour:
     m_Key: upgrade.doctor_def.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 1147185487736861
-    m_Key: skill.formation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736862
-    m_Key: skill.ward
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736863
-    m_Key: skill.rite
-    m_Metadata:
-      m_Items: []
   - m_Id: 1147185487736864
     m_Key: skill.bury
     m_Metadata:
@@ -1165,14 +1113,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1147185487736866
     m_Key: skill.mend
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736867
-    m_Key: tag.formation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1147185487736868
-    m_Key: log.rite
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736869
@@ -1417,14 +1357,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1851480008880128
     m_Key: bonus.losses
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978440
-    m_Key: skill.splash
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1911882184978444
-    m_Key: tag.splash
     m_Metadata:
       m_Items: []
   - m_Id: 1980499945648128
@@ -1811,10 +1743,6 @@ MonoBehaviour:
     m_Key: role.knight
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701909
-    m_Key: role.hunter
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701910
     m_Key: role.gravedigger
     m_Metadata:
@@ -1839,10 +1767,6 @@ MonoBehaviour:
     m_Key: skill.pike.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701916
-    m_Key: skill.formation.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701918
     m_Key: skill.cleave.desc
     m_Metadata:
@@ -1851,16 +1775,8 @@ MonoBehaviour:
     m_Key: skill.charge.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701920
-    m_Key: skill.ward.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701921
     m_Key: skill.bury.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701922
-    m_Key: skill.rite.desc
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701923
@@ -1869,10 +1785,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301473701924
     m_Key: skill.mend.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701925
-    m_Key: skill.splash.desc
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701926
@@ -2119,10 +2031,6 @@ MonoBehaviour:
     m_Key: card.unit.knight
     m_Metadata:
       m_Items: []
-  - m_Id: 7556609676734468
-    m_Key: card.unit.hunter
-    m_Metadata:
-      m_Items: []
   - m_Id: 7556609676734469
     m_Key: card.unit.gravedigger
     m_Metadata:
@@ -2351,18 +2259,6 @@ MonoBehaviour:
     m_Key: unit.lamp.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258184
-    m_Key: unit.headsman.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258185
-    m_Key: unit.headsman.glyph
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258186
-    m_Key: unit.headsman.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258187
     m_Key: unit.inquisitor.name
     m_Metadata:
@@ -2447,30 +2343,6 @@ MonoBehaviour:
     m_Key: upgrade.crossbow_reload.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258208
-    m_Key: upgrade.headsman_atk.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258209
-    m_Key: upgrade.headsman_atk.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258210
-    m_Key: upgrade.headsman_cleave.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258211
-    m_Key: upgrade.headsman_cleave.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258212
-    m_Key: upgrade.headsman_ward.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258213
-    m_Key: upgrade.headsman_ward.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258214
     m_Key: upgrade.inquisitor_hp.name
     m_Metadata:
@@ -2503,36 +2375,12 @@ MonoBehaviour:
     m_Key: skill.shieldWall.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258222
-    m_Key: skill.bigShield
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258223
-    m_Key: skill.bigShield.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258224
     m_Key: skill.pierce
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258225
     m_Key: skill.pierce.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258226
-    m_Key: skill.behead
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258227
-    m_Key: skill.behead.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258228
-    m_Key: skill.brand
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258229
-    m_Key: skill.brand.desc
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258230
@@ -2543,36 +2391,12 @@ MonoBehaviour:
     m_Key: skill.lamp.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258232
-    m_Key: skill.lampTwo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258233
-    m_Key: skill.lampTwo.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258234
-    m_Key: skill.wick
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258235
-    m_Key: skill.wick.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258236
     m_Key: skill.mound
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258237
     m_Key: skill.mound.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258238
-    m_Key: skill.pin
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258239
-    m_Key: skill.pin.desc
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258240
@@ -2583,32 +2407,12 @@ MonoBehaviour:
     m_Key: tag.pierce
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258242
-    m_Key: tag.behead
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258243
-    m_Key: tag.pin
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258244
     m_Key: log.lampSet
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258245
     m_Key: log.moundSet
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258246
-    m_Key: log.brand
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258247
-    m_Key: log.brandedFeed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258248
-    m_Key: log.pinned
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258249
@@ -2659,22 +2463,6 @@ MonoBehaviour:
     m_Key: state.mounds.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 9036038542258261
-    m_Key: state.pinned
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258262
-    m_Key: state.pinned.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258263
-    m_Key: state.branded
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036038542258264
-    m_Key: state.branded.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 9036038542258265
     m_Key: tile.lamp
     m_Metadata:
@@ -2701,14 +2489,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036429518499844
     m_Key: card.unit.lamp
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036429518499845
-    m_Key: role.headsman
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9036429518499846
-    m_Key: card.unit.headsman
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499847
@@ -3781,6 +3561,366 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18195705415659529
     m_Key: settings.group.battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254021550080
+    m_Key: skill.sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687424
+    m_Key: tag.sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687425
+    m_Key: skill.sweep.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687426
+    m_Key: popup.barBroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687427
+    m_Key: log.barBroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687428
+    m_Key: log.scatter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687429
+    m_Key: log.dance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687430
+    m_Key: log.proxy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687431
+    m_Key: log.moonDemand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687432
+    m_Key: tag.reeling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687433
+    m_Key: tag.graves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687434
+    m_Key: tag.veil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687435
+    m_Key: trigger.shut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687436
+    m_Key: state.bats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687437
+    m_Key: state.bats.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687438
+    m_Key: state.graves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687439
+    m_Key: state.graves.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687440
+    m_Key: state.veil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687441
+    m_Key: state.veil.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687442
+    m_Key: state.proxy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687443
+    m_Key: state.proxy.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687444
+    m_Key: state.dance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687445
+    m_Key: state.dance.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687446
+    m_Key: skill.deathbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687447
+    m_Key: skill.deathbed.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687448
+    m_Key: skill.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687449
+    m_Key: skill.cover.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687450
+    m_Key: skill.closeShot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687451
+    m_Key: skill.closeShot.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687452
+    m_Key: skill.longMend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687453
+    m_Key: skill.longMend.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687454
+    m_Key: tag.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687455
+    m_Key: tags.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687456
+    m_Key: tags.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687457
+    m_Key: log.deathbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687458
+    m_Key: state.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687459
+    m_Key: state.auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687460
+    m_Key: hud.warn.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687461
+    m_Key: hud.warn.autoBlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687462
+    m_Key: state.perched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687463
+    m_Key: state.perched.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687464
+    m_Key: aim.perched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687465
+    m_Key: state.reeling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687466
+    m_Key: state.reeling.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687467
+    m_Key: stage.s11.escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687468
+    m_Key: banner.lastTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687469
+    m_Key: log.lastTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687470
+    m_Key: battle.holdPreyConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687471
+    m_Key: battle.holdPreyWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687472
+    m_Key: battle.holdLeftConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687473
+    m_Key: battle.holdLeftWarn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687474
+    m_Key: unit.bell.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687475
+    m_Key: unit.bell.glyph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687476
+    m_Key: unit.bell.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687477
+    m_Key: role.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687478
+    m_Key: card.unit.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687479
+    m_Key: upgrade.bell_hp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687480
+    m_Key: upgrade.bell_hp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687481
+    m_Key: upgrade.bell_far.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687482
+    m_Key: upgrade.bell_far.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687483
+    m_Key: upgrade.bell_close.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687484
+    m_Key: upgrade.bell_close.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687485
+    m_Key: skill.bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687486
+    m_Key: skill.bolt.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687487
+    m_Key: skill.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687488
+    m_Key: skill.bell.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687489
+    m_Key: skill.longBell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687490
+    m_Key: skill.longBell.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687491
+    m_Key: skill.chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687492
+    m_Key: skill.chain.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687493
+    m_Key: skill.longChain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687494
+    m_Key: skill.longChain.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687495
+    m_Key: detail.kind.silver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687496
+    m_Key: state.rung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687497
+    m_Key: state.rung.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687498
+    m_Key: log.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687499
+    m_Key: log.chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687500
+    m_Key: log.reinforceSilver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687501
+    m_Key: unit.card.reinforceSilver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687502
+    m_Key: reason.cannotSilver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687503
+    m_Key: popup.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687504
+    m_Key: popup.chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687505
+    m_Key: hint.bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687506
+    m_Key: hint.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687507
+    m_Key: hint.chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687508
+    m_Key: hud.cancelSilver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687509
+    m_Key: rules.term.silver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687510
+    m_Key: rules.term.silver.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687511
+    m_Key: settings.fps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18571254067687512
+    m_Key: settings.fpsTip
     m_Metadata:
       m_Items: []
   m_Metadata:

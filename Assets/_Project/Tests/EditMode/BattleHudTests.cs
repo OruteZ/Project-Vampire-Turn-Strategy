@@ -91,7 +91,7 @@ namespace VampireSpawn.Tests
             }
             var before = Stats(false);
             var allies = b.Allies.Count();
-            for (var i = 0; i < 4; i++) b.EndTurn();
+            for (var i = 0; i < 20 && b.Allies.Count() == allies; i++) b.EndTurn();
             Assert.Less(b.Allies.Count(), allies, "the fight took someone");
             Assert.AreEqual(before, Stats(true));
             StringAssert.StartsWith(Loc.T("hud.turn", b.Turn) + " " + Loc.T("battle.allies") + " " + b.Allies.Count(), Stats(false));
