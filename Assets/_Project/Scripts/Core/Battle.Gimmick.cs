@@ -15,7 +15,7 @@ namespace VampireSpawn.Core
         public int BarsLeft => Vampire is Unit v ? Math.Max(1, Stage.Boss.Bars.Length) - v.Bar : 0;
         public Hex? NextPerch => Vampire is Unit v && v.Bar < Stage.Boss.Perches.Length ? Stage.Boss.Perches[v.Bar] : (Hex?)null;
 
-        public bool GraveShut(Hex h) => UnitAt(h) != null || Board.At(h) == Terrain.Gap;
+        public bool GraveShut(Hex h) => UnitAt(h) != null || Board.At(h) == Terrain.Mound;
 
         int GravesCut() => Gimmick == Gimmick.Graves ? GraveCut * Stage.Boss.Graves.Count(h => !GraveShut(h)) : 0;
 

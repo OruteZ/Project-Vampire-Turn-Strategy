@@ -1,5 +1,5 @@
 {
-  "Rules": {"DrainHeal": 8, "MoonMax": 4, "MoonWake": 4, "MendRange": 3},
+  "Rules": {"DrainHeal": 8, "MoonMax": 4, "MoonWake": 4, "MendRange": 1},
   "Types": [
     {"Key": "pspear", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 6, "Atk": 2, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},
     {"Key": "parcher", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 4, "Atk": 2, "Def": 0, "Mov": 2, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},

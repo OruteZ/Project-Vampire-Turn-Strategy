@@ -298,7 +298,8 @@ namespace StagePlay
                         if (n < 0 || dist[n] <= d + 1) continue;
                         var t = board.At(n);
                         if (t == Terrain.Rock || t == Terrain.Gap || t == Terrain.Outside) continue;
-                        var nd = d + (t >= Terrain.Boulder ? 3 : 1);
+                        // At most 3, one ring each. A half broken fence is nearer than a whole one, or no one would strike the first blow.
+                        var nd = d + (Board.Toughness(t) > 0 ? 1 + (board.HpAt(board.HexAt(n)) + 2) / 3 : t >= Terrain.Boulder ? 3 : 1);
                         if (dist[n] <= nd) continue;
                         dist[n] = nd;
                         rings[nd & 3].Add(n);

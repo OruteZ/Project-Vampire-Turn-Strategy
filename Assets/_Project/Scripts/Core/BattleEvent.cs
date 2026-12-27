@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, Arrived, Opened, LampSet, Heaped, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused, Faced, BarBroken, Blinked, Laid }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, Arrived, Opened, LampSet, Heaped, PropHit, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused, Faced, BarBroken, Blinked, Laid }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
@@ -62,6 +62,8 @@ namespace VampireSpawn.Core
         public static BattleEvent Opened(Hex at) => new BattleEvent(BattleEventKind.Opened, at: at);
         public static BattleEvent LampSet(Hex at) => new BattleEvent(BattleEventKind.LampSet, at: at);
         public static BattleEvent Heaped(Hex at) => new BattleEvent(BattleEventKind.Heaped, at: at);
+        // value: what a fence or a mound has left; 0 is followed by its PropUsed (docs/systems/props.md 6).
+        public static BattleEvent PropHit(int unitId, Hex at, int left) => new BattleEvent(BattleEventKind.PropHit, unitId, at: at, value: left);
         // value: the Terrain the tile held before it was used.
         public static BattleEvent PropUsed(int unitId, Hex at, int terrain) => new BattleEvent(BattleEventKind.PropUsed, unitId, at: at, value: terrain);
         public static BattleEvent Rolled(Hex from, IReadOnlyList<Hex> path) => new BattleEvent(BattleEventKind.Rolled, path: path, at: from);
@@ -147,6 +149,7 @@ namespace VampireSpawn.Core
             BattleEventKind.Opened => "opened|" + At,
             BattleEventKind.LampSet => "lamp|" + At,
             BattleEventKind.Heaped => "mound|" + At,
+            BattleEventKind.PropHit => "prophit|" + UnitId + "|" + At + "|" + Value,
             BattleEventKind.PropUsed => "prop|" + UnitId + "|" + At + "|" + Value,
             BattleEventKind.Rolled => "rolled|" + At + "|" + string.Join(" ", Path),
             BattleEventKind.ReinforcementCalled => "called",

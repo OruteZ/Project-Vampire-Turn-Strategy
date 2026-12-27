@@ -135,7 +135,8 @@ namespace VampireSpawn.Tests
             var v = b.Vampire;
             b.EndTurn();
             Assert.AreEqual(1, b.Stats.Drained);
-            Assert.AreEqual(Role.Spawn, b.UnitAt(At(3, 6))?.Role, "a bitten ally rises even in the light");
+            Assert.IsNull(b.UnitAt(At(3, 6)), "one that falls in the light does not rise, bitten or not");
+            Assert.AreEqual(0, b.Stats.Risen);
             Assert.AreEqual(38, v.Hp, "blood over full health is kept");
             Assert.AreEqual(38, v.MaxHp);
         }
@@ -154,7 +155,7 @@ namespace VampireSpawn.Tests
             b.EndTurn();
             Assert.AreEqual(1, Hex.Distance(v.Pos, archer.Pos), "it walks up as usual");
             Assert.AreEqual(archer.MaxHp, archer.Hp, "and marks in place of its attack");
-            Assert.AreEqual(archer.Id, b.EatTarget, "the nearest ally out of the light");
+            Assert.AreEqual(archer.Id, b.EatTarget, "the nearest ally");
             Assert.IsTrue(b.Execute(sword.Id, archer.Id).Ok);
             Assert.IsNull(b.UnitAt(At(3, 3)));
             Assert.IsNull(b.CorpseAt(At(3, 3)), "an ally felled by its own side leaves no body");
@@ -165,28 +166,41 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(sword.Id, b.EatTarget, "with a moon of 0 its next act is a mark again");
         }
 
-        // docs/systems/full-moon.md 4, ai.md 5-1
+        // docs/systems/light.md 2-2, ai.md 5-1
         [Test]
-        public void TheVampireMarksNoOneWhileEveryAllyStandsInTheLight()
+        public void LightTurnsNoMarkAside()
         {
             Rules(moonMax: 0, moonWake: 0);
             var map = Open.ToArray();
             map[5] = "...T...";
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 3) }, map: map), null, new[] { P("pspear", 3, 4), P("sword", 2, 5) });
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 3) }, map: map), null, new[] { P("pspear", 3, 4), P("sword", 0, 6) });
             var spear = Ally(b, 3, 4);
-            var sword = Ally(b, 2, 5);
             b.Start();
             b.EndTurn();
-            Assert.IsTrue(b.Board.Lit(spear.Pos) && b.Board.Lit(sword.Pos));
-            Assert.IsEmpty(b.Watched(), "no gaze while everyone is lit");
+            Assert.IsTrue(b.Board.Lit(spear.Pos) && !b.Board.Lit(Ally(b, 0, 6).Pos));
+            Assert.AreEqual(spear.Id, b.Watched().Single().Id, "nearest first, lit or not");
             b.EndTurn();
-            Assert.IsNull(b.EatTarget, "every ally in the light: no mark");
-            Assert.Less(spear.Hp, spear.MaxHp, "it attacks as usual instead");
-            Assert.IsTrue(b.Move(sword.Id, At(1, 5)).Ok);
-            Assert.IsFalse(b.Board.Lit(sword.Pos));
+            Assert.AreEqual(spear.Id, b.EatTarget);
+        }
+
+        // docs/ui/battle-hud.md 3-7 11: a minion that acts first can fell the ally the vampire would have marked.
+        [Test]
+        public void TheGazeSeesWhatTheOthersDoBeforeTheVampire()
+        {
+            Rules(moonMax: 1, moonWake: 0);
+            var skeleton = new Placement("skeletonCaptain", 2, 5, stance: Stance.Hold);
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 3, 3), skeleton }), null, new[] { P("parcher", 3, 5), P("sword", 0, 6) });
+            var (archer, sword) = (Ally(b, 3, 5), Ally(b, 0, 6));
+            b.Start();
+            b.EndTurn();
+            Assert.IsNull(b.Find(archer.Id), "the captain's blow fells it at once");
+            Assert.AreEqual(1, b.Moon);
+            var orders = b.Orders.Count;
             Assert.AreEqual(sword.Id, b.Watched().Single().Id);
+            Assert.AreEqual(orders, b.Orders.Count, "looking ahead is no order");
+            Assert.AreEqual(Phase.Player, b.Phase);
             b.EndTurn();
-            Assert.AreEqual(sword.Id, b.EatTarget, "one steps out of the light and is marked");
+            Assert.AreEqual(sword.Id, b.EatTarget);
         }
 
         // docs/ui/battle-hud.md 3-7 11: the gaze names the ally the vampire then marks, counted from where it will stand.
@@ -201,7 +215,7 @@ namespace VampireSpawn.Tests
                 w.EndTurn();
                 return w;
             }
-            Assert.IsEmpty(Woken(2).Watched(), "two deaths short of full: no gaze");
+            Assert.IsEmpty(Woken(2).Watched(), "nobody dies before the moon is full: no gaze");
             var b = Woken(0);
             var v = b.Vampire;
             var (from, watched) = (v.Pos, b.Watched().Single());
@@ -275,9 +289,9 @@ namespace VampireSpawn.Tests
         [Test]
         public void TreatHealsAWoundedAllyInReachButNotItself()
         {
-            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 2) }), null, new[] { P("knight", 3, 3), P("doctor", 3, 5) });
+            var b = new Battle(Field(new[] { P(EnemyType.Vampire, 6, 6), P("skeleton", 3, 2) }), null, new[] { P("knight", 3, 3), P("doctor", 3, 4) });
             var knight = Ally(b, 3, 3);
-            var doctor = Ally(b, 3, 5);
+            var doctor = Ally(b, 3, 4);
             b.Start();
             b.EndTurn();
             Assert.Less(knight.Hp, knight.MaxHp, "the skeleton hit the knight");

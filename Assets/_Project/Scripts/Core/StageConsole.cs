@@ -92,7 +92,7 @@ namespace VampireSpawn.Core
                     var u = B.UnitAt(h);
                     sb.Append(u != null ? Glyph(u) : B.CorpseAt(h) != null ? '%' : B.Board.At(h) switch
                     {
-                        Terrain.Outside => ' ', Terrain.Rock => '#', Terrain.Gap => '_', Terrain.Tower => 'W', Terrain.Brazier => 'B', Terrain.Boulder => 'O', Terrain.Keg => 'P', Terrain.Fence => '=', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
+                        Terrain.Outside => ' ', Terrain.Rock => '#', Terrain.Gap => '_', Terrain.Tower => 'W', Terrain.Brazier => 'B', Terrain.Boulder => 'O', Terrain.Keg => 'P', Terrain.Fence => '=', Terrain.Mound => '^', Terrain.Rough => ',', Terrain.Torch => 'T', Terrain.Sun => '*', Terrain.Deploy => B.InDeploy(h) ? 'd' : '.',
                         _ => B.InDeploy(h) ? 'd' : B.Board.Lit(h) ? ':' : '.',
                     });
                 }

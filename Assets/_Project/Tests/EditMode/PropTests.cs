@@ -114,21 +114,72 @@ namespace VampireSpawn.Tests
             Assert.IsTrue(b.Enemies.Any(e => e.Role == Role.Minion && e.Hp == e.MaxHp - Battle.KegDamage));
         }
 
+        // docs/systems/props.md 6
         [TestCase("pspear", 1)]
         [TestCase("archer", 2)]
-        public void AFenceBlocksWalkingUntilAnAllyBreaksIt(string kind, int col)
+        public void AFenceStandsUntilBlowsWearItDown(string kind, int col)
         {
             var b = Started(new[] { col == 1 ? "d=....." : "d.=....", "#######" }, new[] { Held("vampire", 6, 0) }, (kind, 0, 0));
             var attacker = b.UnitAt(new Hex(0, 0));
             var fence = new Hex(col, 0);
             Assert.IsFalse(b.Reach(attacker).ContainsKey(fence));
-            var result = b.Use(attacker.Id, fence);
-            Assert.IsTrue(result.Ok);
-            var strike = result.Events.Single(e => e.Kind == BattleEventKind.PropUsed);
+            Assert.AreEqual(Battle.FenceHp, b.Board.HpAt(fence));
+            for (var left = Battle.FenceHp - attacker.Atk; left > 0; left -= attacker.Atk)
+            {
+                var hit = b.Use(attacker.Id, fence).Events;
+                Assert.AreEqual(left, hit.Single(e => e.Kind == BattleEventKind.PropHit).Value);
+                Assert.IsFalse(hit.Any(e => e.Kind == BattleEventKind.PropUsed));
+                Assert.AreEqual(left, b.Board.HpAt(fence));
+                Assert.AreEqual(left, b.Fork().Board.HpAt(fence), "a copy keeps the wear");
+                b.EndTurn();
+            }
+            var strike = b.Use(attacker.Id, fence).Events.Single(e => e.Kind == BattleEventKind.PropUsed);
             Assert.AreEqual(attacker.Id, strike.UnitId);
             Assert.AreEqual(fence, strike.At);
             Assert.AreEqual((int)Terrain.Fence, strike.Value);
             Assert.IsTrue(b.Board.Walkable(fence));
+        }
+
+        // docs/systems/ai.md 3-6
+        [Test]
+        public void AnEnemyBreaksThroughOnlyWhenEveryWayIsShut()
+        {
+            var shut = Started(new[] { "d..=...", "###.###" }, new[] { Held("vampire", 6, 0), new Placement("skeleton", 5, 0) }, ("knight", 0, 0));
+            var fence = new Hex(3, 0);
+            var skeleton = shut.Enemies.Single(e => e.Kind == "skeleton");
+            var blows = 0;
+            while (!shut.Board.Walkable(fence) && shut.Turn < 9)
+            {
+                blows += shut.EndTurn().Events.Count(e => e.Kind == BattleEventKind.PropHit && e.UnitId == skeleton.Id);
+                Assert.AreEqual(1, Hex.Distance(skeleton.Pos, fence));
+            }
+            Assert.AreEqual((Battle.FenceHp + skeleton.Atk - 1) / skeleton.Atk, blows);
+
+            var round = Started(new[] { "d..=...", "......." }, new[] { Held("vampire", 6, 0), new Placement("skeleton", 5, 0) }, ("knight", 0, 0));
+            for (var i = 0; i < 3; i++) round.EndTurn();
+            Assert.AreEqual(Battle.FenceHp, round.Board.HpAt(fence), "it walks round one it can walk round");
+        }
+
+        [Test]
+        public void ACrowdAtTheOnlyWayInIsNoReasonToBreakAWall()
+        {
+            var foes = new[] { Held("vampire", 6, 2), Held("skeleton", 2, 0), new Placement("skeleton", 4, 0) };
+            var b = Started(new[] { "#d..,..", "#=.....", "......." }, foes, ("knight", 1, 0));
+            var queued = b.Enemies.Single(e => e.Stance == Stance.Charge && e.Kind == "skeleton");
+            b.EndTurn();
+            b.EndTurn();
+            Assert.IsNotNull(b.Find(queued.Id));
+            Assert.AreEqual(Battle.FenceHp, b.Board.HpAt(new Hex(1, 1)));
+        }
+
+        [Test]
+        public void EnemiesDigThroughAMound()
+        {
+            var b = Started(new[] { "dd.....", "#######" }, new[] { Held("vampire", 6, 0), new Placement("skeleton", 4, 0) }, ("gravedigger", 0, 0), ("knight", 1, 0));
+            var mound = new Hex(2, 0);
+            b.Board.Heap(mound);
+            for (var i = 0; i < 2; i++) b.EndTurn();
+            Assert.IsTrue(b.Board.Walkable(mound));
         }
 
         // docs/ui/battle-hud.md 6-4: using a prop is kept as an order, so a loaded battle replays it (QuickSaveTests.EveryCommandIsReplayable covers the replay table).

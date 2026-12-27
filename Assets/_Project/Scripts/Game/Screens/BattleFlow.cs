@@ -521,7 +521,6 @@ namespace VampireSpawn.Game.Screens
                 Hp = u => View.ViewOf(u.Id) is UnitView v ? Mathf.RoundToInt(v.HpFraction * u.MaxHp) : u.Hp,
                 Marks = enemyPlaying ? eatBefore : b.Marks,
                 Watched = enemyPlaying || b.Phase != Phase.Player ? System.Array.Empty<int>() : b.Watched().Select(u => u.Id).ToArray(),
-                WatchSure = b.Moon >= Rules.MoonMax,
                 Upgrades = Upgrades,
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,
                 CardAt = cardAt, CardCount = cards.Count,

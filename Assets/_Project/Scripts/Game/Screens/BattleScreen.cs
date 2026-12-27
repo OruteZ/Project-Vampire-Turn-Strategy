@@ -248,7 +248,8 @@ namespace VampireSpawn.Game.Screens
             if (ground == Terrain.Gap) Add("gap", Kit.Icon.Rng, Ui.Muted, Loc.T("tile.gap"), Loc.T("tile.gap.desc"));
             if (ground == Terrain.Boulder) Add("boulder", Kit.Icon.Mound, Ui.Steel, Loc.T("tile.boulder"), Loc.T("tile.boulder.desc", Battle.BoulderRoll, Battle.BoulderDamage));
             if (ground == Terrain.Keg) Add("keg", Kit.Icon.Lamp, Ui.Candle, Loc.T("tile.keg"), Loc.T("tile.keg.desc", Battle.KegDamage));
-            if (ground == Terrain.Fence) Add("fence", Kit.Icon.Def, Ui.Steel, Loc.T("tile.fence"), Loc.T("tile.fence.desc"));
+            if (ground == Terrain.Fence) Add("fence", Kit.Icon.Def, Ui.Steel, Loc.T("tile.fence"), Loc.T("tile.fence.desc", board.HpAt(h), Battle.FenceHp));
+            if (ground == Terrain.Mound) Add("mound", Kit.Icon.Mound, Ui.Steel, Loc.T("tile.mound"), Loc.T("tile.mound.desc", board.HpAt(h), Battle.MoundHp));
             return list;
         }
 

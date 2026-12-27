@@ -257,7 +257,7 @@ namespace VampireSpawn.Tests
                 view.Show(GameData.Stages.Single(s => s.Id == id));
                 var h = view.Board.Cells.First(c => view.Board.At(c) == terrain);
                 view.HeapMound(h);
-                Assert.AreEqual(Terrain.Gap, view.Board.At(h));
+                Assert.AreEqual(Terrain.Mound, view.Board.At(h));
                 Assert.IsNull(go.transform.Find($"Tile {h} Rough"), "gravel under mound");
                 var mound = go.transform.Find($"Mound {h}").Find(view.art.mound.name);
                 Assert.IsNotNull(mound);

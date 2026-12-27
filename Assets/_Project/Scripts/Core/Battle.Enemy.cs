@@ -161,7 +161,7 @@ namespace VampireSpawn.Core
             return spawn;
         }
 
-        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack; lit ones last, none when all stand lit (a lamplighter's own light aside).
+        // docs/systems/full-moon.md 4: at full moon the vampire marks an ally in place of its attack.
         bool MarkPrey(Unit e)
         {
             if (e.Role != Role.Vampire || marks.Count > 0 || Moon < Rules.MoonMax) return false;
@@ -178,11 +178,9 @@ namespace VampireSpawn.Core
         List<Unit> Prey(Hex from)
         {
             var prey = new List<Unit>();
-            var all = Targets.Where(u => Stage.Demand == 0 || u.Role != Role.Escort).ToList();
-            if (all.All(u => Board.Lit(u.Pos, carried: false))) return prey;
             var need = Demand;
-            foreach (var u in all.OrderBy(u => Board.Lit(u.Pos))
-                .ThenBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))))
+            foreach (var u in Targets.Where(u => Stage.Demand == 0 || u.Role != Role.Escort)
+                .OrderBy(u => Hex.Distance(from, u.Pos) * 100 - (u.Has(Ability.Offering) ? 99 : Pop(u))))
             {
                 prey.Add(u);
                 need -= Pop(u);
@@ -191,20 +189,25 @@ namespace VampireSpawn.Core
             return prey;
         }
 
-        // docs/ui/battle-hud.md 3-7 11: who the vampire would mark next enemy phase, on this board with it moving alone.
-        public List<Unit> Watched()
+        // Good for one state of the battle: it is asked every frame and played out once an order.
+        (int orders, List<Unit> prey) seen = (-1, null);
+
+        // docs/ui/battle-hud.md 3-7 11: who the vampire marks if the turn ends now. The whole enemy phase is played on a copy, so it is always what happens.
+        public IReadOnlyList<Unit> Watched()
         {
-            var none = new List<Unit>();
-            var v = Vampire;
-            if (v == null || v.Asleep || marks.Count > 0 || Moon < Rules.MoonMax - 1 || !Targets.Any()) return none;
-            var at = WaitingForAlert(v) ? v.Pos : Destination(v);
-            if (at != v.Pos && TrapOnPath(v, at) != null) return none;
-            return Prey(at);
+            if (Phase != Phase.Player || marks.Count > 0 || !(Vampire is Unit v) || v.Asleep) return Array.Empty<Unit>();
+            if (seen.orders == orders.Count && !quiet) return seen.prey;
+            var next = Fork();
+            next.EndTurn();
+            seen = (orders.Count, next.marks.Select(Find).Where(u => u != null).ToList());
+            return seen.prey;
         }
 
         void FullMoonAct(Unit v)
         {
             var bitten = marks.Select(Find).Where(t => t != null).ToList();
+            // Taken before anyone falls: a lamplighter is bitten in its own light (units.md 3-2).
+            var lit = bitten.Where(t => Board.Lit(t.Pos)).ToList();
             Emit(BattleEvent.Banner(BannerKind.FullMoon, new Message("banner.fullMoon")));
             if (bitten.Count == 0)
             {
@@ -225,7 +228,8 @@ namespace VampireSpawn.Core
                 v.MaxHp = Math.Max(v.MaxHp, v.Hp);
                 Emit(BattleEvent.HpChanged(v.Id, v.Hp));
                 Emit(BattleEvent.Popup(v.Id, PopupKind.Feed, new Message("popup.heal", v.Heal)));
-                foreach (var t in bitten.Where(t => t.Role == Role.Ally)) RiseNow(t);
+                foreach (var t in bitten.Where(t => t.Role == Role.Ally))
+                    if (lit.Contains(t)) Say(new Message("log.diedInLight", t.Name), "h"); else RiseNow(t);
             }
             Moon = 0;
             moons++;
@@ -355,6 +359,39 @@ namespace VampireSpawn.Core
             if (MarkPrey(e)) return;
             var adj = AlliesInReach(e, e.Pos);
             if (adj.Count > 0) HitBest(e, adj);
+            else if (e.Stance != Stance.Hold && Breach(e) is Hex wall) Batter(e, wall);
+        }
+
+        // docs/systems/ai.md 3-6: the fence or mound to strike next, null while any other way to an ally is open.
+        Hex? Breach(Unit e)
+        {
+            if (!(ThroughWalls(e.Pos) is int[] field)) return null;
+            var best = field[Board.Index(e.Pos)];
+            Hex? wall = null;
+            foreach (var n in Board.Neighbors(e.Pos))
+                if (field[Board.Index(n)] < best) (best, wall) = (field[Board.Index(n)], Board.Breakable(n) ? n : (Hex?)null);
+            return wall;
+        }
+
+        // Steps from every hex to the allies (and defended hexes) with fences and mounds out of the way, by Board.Index.
+        // Null when from has another way there, crowded or not, or none even so.
+        int[] ThroughWalls(Hex from)
+        {
+            if (!Board.Cells.Any(Board.Breakable)) return null;
+            // Fellow enemies move on, so they do not count as in the way.
+            var grid = (Occupant[])Occupants().Clone();
+            for (var i = 0; i < grid.Length; i++) if (grid[i] == Occupant.Enemy) grid[i] = Occupant.Empty;
+            int[] Field(Board on)
+            {
+                var goals = new List<int>();
+                void Aim(int i) { if (i >= 0 && grid[i] == Occupant.Empty && on.Walkable(on.HexAt(i))) goals.Add(i); }
+                foreach (var a in Targets) foreach (var n in on.Near(on.Index(a.Pos))) Aim(n);
+                if (Stage.Goal == Goal.Defense) foreach (var h in Stage.Spots) Aim(on.Index(h));
+                return on.DistGrid(goals, Side.Enemy, grid, null);
+            }
+            if (Field(Board)[Board.Index(from)] != Board.Far) return null;
+            var field = Field(Board.Cleared());
+            return field[Board.Index(from)] == Board.Far ? null : field;
         }
 
         // docs/systems/ai.md 3: where e walks this phase (its own hex when it stays). Changes nothing, so the gaze preview can share it.
@@ -385,6 +422,7 @@ namespace VampireSpawn.Core
             if (Stage.Goal == Goal.Defense) foreach (var h in Stage.Spots) Aim(Board.Index(h));
             var field = Board.DistGrid(goals, Side.Enemy, grid, reach);
             var bestDist = field[Board.Index(e.Pos)];
+            if (bestDist == Board.Far && ThroughWalls(e.Pos) is int[] through) (field, bestDist) = (through, through[Board.Index(e.Pos)]);
             var bestSteps = 0;
             foreach (var (h, steps) in reach)
             {

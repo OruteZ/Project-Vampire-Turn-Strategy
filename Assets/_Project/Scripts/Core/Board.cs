@@ -5,8 +5,8 @@ using System.Linq;
 namespace VampireSpawn.Core
 {
     // Rules only (hex-grid.md 1-0): Rock blocks walking and shots, Gap blocks walking only. What a blocked cell looks like is the stage's look map.
-    // From Tower on: things on a tile the player can use (docs/systems/props.md). Boulder blocks like Rock, Keg and Fence like Gap.
-    public enum Terrain { Plain, Rock, Torch, Sun, Deploy, Rough, Gap, Outside, Tower, Brazier, Boulder, Keg, Fence }
+    // From Tower on: things on a tile the player can use (docs/systems/props.md). Boulder blocks like Rock; Keg, Fence and Mound like Gap.
+    public enum Terrain { Plain, Rock, Torch, Sun, Deploy, Rough, Gap, Outside, Tower, Brazier, Boulder, Keg, Fence, Mound }
     public enum Side { Ally, Enemy }
     public enum Occupant { Empty, Ally, Enemy, Corpse }
 
@@ -43,6 +43,7 @@ namespace VampireSpawn.Core
             terrain = (Terrain[])o.terrain.Clone();
             near = o.near;
             foreach (var l in o.lamps) lamps[l.Key] = l.Value;
+            foreach (var w in o.worn) worn[w.Key] = w.Value;
         }
 
         static Terrain Parse(char ch) => ch switch
@@ -64,14 +65,29 @@ namespace VampireSpawn.Core
         };
 
         // docs/systems/triggers.md 1-4: a door becomes plain ground when its trigger takes effect.
-        public void Open(Hex h) => terrain[Index(h)] = Terrain.Plain;
+        public void Open(Hex h) { terrain[Index(h)] = Terrain.Plain; worn.Remove(h); }
         public void Kindle(Hex h) => terrain[Index(h)] = Terrain.Torch;
 
-        // docs/content/units.md 3-2: a lamplighter's lamp lights hexes within its radius; a mound is a gap.
+        // docs/content/units.md 3-2: a lamplighter's lamp lights hexes within its radius.
         readonly Dictionary<Hex, int> lamps = new Dictionary<Hex, int>();
         public IReadOnlyDictionary<Hex, int> Lamps => lamps;
         public void SetLamp(Hex h, int radius) => lamps[h] = radius;
-        public void Heap(Hex h) => terrain[Index(h)] = Terrain.Gap;
+        public void Heap(Hex h) => terrain[Index(h)] = Terrain.Mound;
+
+        // docs/systems/props.md 6: a fence or a mound stands until blows wear it down.
+        readonly Dictionary<Hex, int> worn = new Dictionary<Hex, int>();
+        public static int Toughness(Terrain t) => t == Terrain.Fence ? Battle.FenceHp : t == Terrain.Mound ? Battle.MoundHp : 0;
+        public bool Breakable(Hex h) => InBounds(h) && Toughness(At(h)) > 0;
+        public int HpAt(Hex h) => Toughness(At(h)) - (worn.TryGetValue(h, out var n) ? n : 0);
+        public void Wear(Hex h, int damage) => worn[h] = Toughness(At(h)) - HpAt(h) + damage;
+
+        // This board with every fence and mound out of the way.
+        internal Board Cleared()
+        {
+            var open = new Board(this);
+            for (var i = 0; i < terrain.Length; i++) if (Toughness(terrain[i]) > 0) open.terrain[i] = Terrain.Plain;
+            return open;
+        }
 
         // Row by row; callers that break ties by order (nearest cell, first free deploy cell) rely on it.
         public IEnumerable<Hex> Cells
@@ -104,8 +120,7 @@ namespace VampireSpawn.Core
         // docs/content/units.md 3-2 등불 든 이: where the living lamplighters stand; the battle fills it in.
         internal Func<IEnumerable<Hex>> Bearers;
 
-        // carried: false leaves out the light lamplighters carry, as the vampire's "every ally is lit" count does (full-moon.md 4).
-        public bool Lit(Hex h, bool carried = true)
+        public bool Lit(Hex h)
         {
             if (!InBounds(h)) return false;
             if (At(h) == Terrain.Sun || At(h) == Terrain.Torch) return true;
@@ -113,7 +128,7 @@ namespace VampireSpawn.Core
                 if (n >= 0 && terrain[n] == Terrain.Torch) return true;
             foreach (var l in lamps)
                 if (Hex.Distance(l.Key, h) <= l.Value) return true;
-            return carried && Bearers != null && Bearers().Any(b => Hex.Distance(b, h) <= 1);
+            return Bearers != null && Bearers().Any(b => Hex.Distance(b, h) <= 1);
         }
 
         public bool Blocked(Hex h, Side side, Func<Hex, Occupant> occupant)

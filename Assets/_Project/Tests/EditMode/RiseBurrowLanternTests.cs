@@ -231,34 +231,8 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(b.Board.Lit(to), "gone once it falls");
         }
 
-        // docs/systems/full-moon.md 4, ai.md 5-1
         [Test]
-        public void ALamplightersLightDoesNotCountForEveryoneLitButStillPutsThemLast()
-        {
-            Rules(moonMax: 0, moonWake: 0);
-            Battle Marked(params Placement[] allies)
-            {
-                var m = new Battle(Field(new[] { P(EnemyType.Vampire, Lair) }), null, allies);
-                m.Start();
-                m.EndTurn();
-                return m;
-            }
-            var near = new Hex(3, 2);
-            var b = Marked(P("pspear", near), P("lamp", 3, 3), P("pspear", 3, 6));
-            Assert.IsTrue(b.Board.Lit(near));
-            Assert.AreEqual(b.UnitAt(new Hex(3, 6)).Id, b.Watched().Single().Id, "one out of every light goes first, though farther");
-            b.EndTurn();
-            Assert.AreEqual(b.UnitAt(new Hex(3, 6)).Id, b.EatTarget);
-
-            var lit = Marked(P("pspear", near), P("lamp", 3, 3));
-            Assert.IsTrue(lit.Allies.All(u => lit.Board.Lit(u.Pos)));
-            Assert.AreEqual(lit.UnitAt(near).Id, lit.Watched().Single().Id, "all lit only by the lamplighter: it still marks");
-            lit.EndTurn();
-            Assert.AreEqual(lit.UnitAt(near).Id, lit.EatTarget);
-        }
-
-        [Test]
-        public void TheLamplightersLightKeepsItAndItsNeighboursFromRisingButASpawnDoesNotCarryIt()
+        public void TheLamplightersLightKeepsItAndItsNeighboursFromRisingBittenOrStruck()
         {
             Rules(moonMax: 9, moonWake: 0);
             var at = Line(2);
@@ -277,10 +251,8 @@ namespace VampireSpawn.Tests
             bitten.EndTurn();
             bitten.EndTurn();
             bitten.EndTurn();
-            var spawn = bitten.UnitAt(at[1]);
-            Assert.AreEqual(Role.Spawn, spawn?.Role, "a bite raises it even in light");
-            Assert.IsFalse(spawn.Has(Ability.Lantern));
-            Assert.IsFalse(bitten.Board.Lit(spawn.Pos), "the light did not pass to the spawn");
+            Assert.AreEqual(1, bitten.Stats.Drained);
+            Assert.AreEqual(0, bitten.Stats.Risen, "bitten in its own light");
         }
 
         // docs/content/units.md 3-2 흙더미

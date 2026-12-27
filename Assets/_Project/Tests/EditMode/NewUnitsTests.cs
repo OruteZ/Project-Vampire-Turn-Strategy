@@ -104,11 +104,12 @@ namespace VampireSpawn.Tests
             var b = Start(new[] { P(EnemyType.Vampire, 6, 6) }, new[] { P("lamp", 3, 3) });
             var lamp = At(b, 3, 3);
             var spot = b.Board.Neighbors(lamp.Pos).First();
-            var far = b.Board.Cells.First(h => Hex.Distance(h, spot) == 2);
-            Assert.IsFalse(b.Board.Lit(spot, carried: false), "the lamplighter's own light aside");
+            var past = b.Board.Neighbors(spot).First(h => Hex.Distance(h, lamp.Pos) == 2);
+            var far = b.Board.Cells.First(h => Hex.Distance(h, spot) == 2 && Hex.Distance(h, lamp.Pos) > 1);
+            Assert.IsFalse(b.Board.Lit(past), "past the light the lamplighter carries");
             Assert.IsTrue(b.SetLamp(lamp.Id, spot).Ok);
-            Assert.IsTrue(b.Board.Lit(spot, carried: false) && b.Board.Lit(lamp.Pos, carried: false));
-            Assert.IsFalse(b.Board.Lit(far, carried: false), "radius 1");
+            Assert.IsTrue(b.Board.Lit(past));
+            Assert.IsFalse(b.Board.Lit(far), "radius 1");
             Assert.AreEqual(0, b.LampsLeft(lamp), "one lamp a battle");
             Assert.IsTrue(b.Board.Walkable(spot), "a lamp can be walked over");
         }
@@ -121,7 +122,7 @@ namespace VampireSpawn.Tests
             var spot = b.Board.Neighbors(g.Pos).First();
             Assert.IsTrue(b.HeapMound(g.Id, spot).Ok);
             Assert.IsFalse(b.Board.Walkable(spot));
-            Assert.AreEqual(Terrain.Gap, b.Board.At(spot));
+            Assert.AreEqual(Terrain.Mound, b.Board.At(spot));
             Assert.AreEqual(1, b.MoundsLeft(g), "two mounds a battle");
         }
 
@@ -169,18 +170,18 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void LongMendReachesTwoHexesFurther()
+        public void LongMendReachesOneHexFurther()
         {
             Battle Hurt(params string[] up)
             {
-                var b = Start(new[] { P(EnemyType.Vampire, 6, 6) }, new[] { P("doctor", 3, 0), P("sword", 3, 5), P("pspear", 3, 6) }, up);
+                var b = Start(new[] { P(EnemyType.Vampire, 6, 6) }, new[] { P("doctor", 3, 3), P("sword", 3, 5), P("pspear", 3, 6) }, up);
                 Assert.IsTrue(b.Execute(At(b, 3, 6).Id, At(b, 3, 5).Id).Ok);
                 return b;
             }
             var plain = Hurt();
-            Assert.IsFalse(plain.Mend(At(plain, 3, 0).Id, At(plain, 3, 5).Id).Ok, "five hexes, reach 3");
+            Assert.IsFalse(plain.Mend(At(plain, 3, 3).Id, At(plain, 3, 5).Id).Ok, "two hexes, reach 1");
             var far = Hurt("doctor_def");
-            Assert.IsTrue(far.Mend(At(far, 3, 0).Id, At(far, 3, 5).Id).Ok);
+            Assert.IsTrue(far.Mend(At(far, 3, 3).Id, At(far, 3, 5).Id).Ok);
         }
     }
 }

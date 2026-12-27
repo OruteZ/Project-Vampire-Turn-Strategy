@@ -42,7 +42,6 @@ namespace VampireSpawn.Game.Screens
         public IReadOnlyList<int> Marks = System.Array.Empty<int>();
         // battle-hud.md 3-7 11: the allies the vampire would mark next enemy phase, and whether the moon is already full.
         public IReadOnlyList<int> Watched = System.Array.Empty<int>();
-        public bool WatchSure;
         public bool Deploying(Battle b) => b.Phase == Phase.Deploy && !EnemyPlaying;
     }
 
@@ -1193,6 +1192,11 @@ namespace VampireSpawn.Game.Screens
                 }
             }
 
+            // docs/systems/props.md 7: a worn fence or mound, or the one under the pointer, says what it has left.
+            if (!st.EnemyPlaying)
+                foreach (var h in b.Board.Cells.Where(h => b.Board.Breakable(h) && (st.HoverTile == h || b.Board.HpAt(h) < Board.Toughness(b.Board.At(h)))))
+                    tiles.Add((Word(headLayer, b.Board.HpAt(h) + "/" + Board.Toughness(b.Board.At(h)), "head-stance coffin", Ui.Bone), h));
+
             var atk = new HashSet<Hex>(s.Overlay().Where(m => m.Mark == Mark.Atk).Select(m => m.Hex));
             var bolt = s.Bolting && b.CanSilver(sel, st.Hover);
             var aimed = bolt || sel != null && st.Hover != null && atk.Contains(st.Hover.Pos);
@@ -1695,16 +1699,16 @@ namespace VampireSpawn.Game.Screens
                 y += 44f;
             }
             if (st.Marks.Contains(u.Id)) Sign(Kit.Icon.Target, Ui.Blood);
-            if (st.Watched.Contains(u.Id)) Gaze(rt, u.Id, st.WatchSure).style.bottom = y;
+            if (st.Watched.Contains(u.Id)) Gaze(rt, u.Id).style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, Pips = pips, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
         }
 
         // ui-style.md 8-9 1: on the full-moon beat once the moon is full, dim one death short of it.
-        VisualElement Gaze(VisualElement rt, int id, bool sure)
+        VisualElement Gaze(VisualElement rt, int id)
         {
             if (!gazeT0.TryGetValue(id, out var t0)) gazeT0[id] = t0 = Time.unscaledTime;
             var eye = Icon(rt, Kit.Icon.Gaze, Ui.Blood, "icon head-target");
-            void Beat() { eye.style.opacity = Mathf.Clamp01((Time.unscaledTime - t0) / 0.15f) * (sure ? 0.8f + (Fx.PulseK() - 1f) * 2f : 0.55f); }
+            void Beat() { eye.style.opacity = Mathf.Clamp01((Time.unscaledTime - t0) / 0.15f) * (0.8f + (Fx.PulseK() - 1f) * 2f); }
             Beat();
             eye.schedule.Execute(Beat).Every(16);
             return eye;

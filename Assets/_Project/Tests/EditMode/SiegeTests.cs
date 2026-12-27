@@ -45,10 +45,11 @@ namespace VampireSpawn.Tests
         [Test]
         public void AHealerMendsPeopleNotTheRam()
         {
-            var b = Fight(Siege(new[] { P("skeleton", 4, 5) }), P("doctor", 5, 9), P("sword", 0, 10));
+            var b = Fight(Siege(new[] { P("skeleton", 4, 5) }), P("doctor", 5, 8), P("sword", 0, 10));
             b.EndTurn();
             Assert.Less(b.Escort.Hp, b.Escort.MaxHp);
             var doctor = b.Allies.Single(a => a.Type == "doctor");
+            Assert.IsTrue(b.Move(doctor.Id, new Hex(5, 7)).Ok);
             Assert.LessOrEqual(Hex.Distance(doctor.Pos, b.Escort.Pos), Battle.MendRange(doctor));
             Assert.IsFalse(b.CanMend(doctor, b.Escort));
         }

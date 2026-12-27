@@ -189,7 +189,7 @@ namespace VampireSpawn.Game
             {
                 var c = Local(h, art.hexSize);
                 if (Board.At(h) == Terrain.Rock) lines.Fill(c, r, Screens.Ui.Alpha(Screens.Ui.Ink, 0.5f));
-                else if (Board.At(h) == Terrain.Gap && Look(Stage, theme, h) != GapLook.Water)
+                else if (Board.At(h) == Terrain.Mound || Board.At(h) == Terrain.Gap && Look(Stage, theme, h) != GapLook.Water)
                     lines.Outline(c, r * 0.96f, 0.025f * art.hexSize, Screens.Ui.Alpha(Screens.Ui.Dim, 0.3f), 0.12f * art.hexSize, 0.1f * art.hexSize);
             }
             var mesh = new Mesh { name = "Grid" };
@@ -213,11 +213,11 @@ namespace VampireSpawn.Game
             BuildGrid();
         }
 
-        // docs/systems/props.md 7: a lit brazier becomes a torch tile; a boulder stays until Roll carries it off; a keg or a fence is gone.
+        // docs/systems/props.md 7: a lit brazier becomes a torch tile; a boulder stays until Roll carries it off; a keg, a fence or a mound is gone.
         public void UseProp(Hex h)
         {
             var kind = Board.At(h);
-            var tile = transform.Find($"Tile {h} {kind}");
+            var tile = transform.Find(kind == Terrain.Mound ? $"Mound {h}" : $"Tile {h} {kind}");
             if (kind == Terrain.Brazier)
             {
                 Board.Kindle(h);

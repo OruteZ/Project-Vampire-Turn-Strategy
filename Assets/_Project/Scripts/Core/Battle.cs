@@ -556,43 +556,21 @@ namespace VampireSpawn.Core
         // docs/ui/battle-hud.md 3-6: ending the turn asks while there are any.
         public int MovesLeft => Allies.Count(u => CanMarch(u) && !u.Acted);
 
-        // docs/systems/turn.md 3: where allies sent together to goal stop, in the order they walk; those that stay are left out.
+        // docs/systems/turn.md 3: where allies sent together to goal stop, each as near it as its own move takes it, in the order they walk; those that stay are left out.
         // Every stop is a legal Move once the ones before it are made. shun: hexes nobody stops on.
         public List<(Unit unit, Hex to)> GroupPlan(IEnumerable<int> ids, Hex goal, ICollection<Hex> shun)
         {
             var plan = new List<(Unit, Hex)>();
             var group = ids.Select(Find).Where(CanMarch).ToList();
             if (group.Count == 0 || !Board.Walkable(goal) || OccupantAt(goal) == Occupant.Enemy) return plan;
-            Dictionary<Hex, int> Field(Hex to) => Board.DistField(new[] { to }, Side.Ally, OccupantAt);
-            static int Cost(Dictionary<Hex, int> field, Hex h) => field.TryGetValue(h, out var n) ? n : Board.Far;
-            var toGoal = Field(goal);
-            var step = group.Min(u => u.MovLeft);
+            var field = Board.DistField(new[] { goal }, Side.Ally, OccupantAt);
+            int Cost(Hex h) => field.TryGetValue(h, out var n) ? n : Board.Far;
             var occupied = (Occupant[])Occupants().Clone();
-            var placed = new List<(int was, int now)>();
-            Hex start = default, stop = default;
-            Dictionary<Hex, int> toStart = null, toStop = null;
-            foreach (var u in group.OrderBy(u => Cost(toGoal, u.Pos)).ThenBy(u => u.Id))
+            foreach (var u in group.OrderBy(u => Cost(u.Pos)).ThenBy(u => u.Id))
             {
-                var was = Cost(toGoal, u.Pos);
-                var open = Board.Reachable(u.Pos, step, u.Side, occupied, u.MovedDist == 0).Select(r => r.hex).Where(h => h != u.Pos && !shun.Contains(h)).ToList();
-                var to = u.Pos;
                 // OrderBy keeps the search order among equals.
-                if (toStart == null)
-                {
-                    if (was == Board.Far) return plan;
-                    to = open.Where(h => Cost(toGoal, h) < was).OrderBy(h => Cost(toGoal, h)).DefaultIfEmpty(u.Pos).First();
-                    (start, stop) = (u.Pos, to);
-                    (toStart, toStop) = (Field(start), Field(stop));
-                }
-                else if (Cost(toStart, u.Pos) != Board.Far)
-                {
-                    var ahead = placed.Where(p => p.was < was).Select(p => p.now).DefaultIfEmpty(0).Max();
-                    open.RemoveAll(h => Cost(toGoal, h) < ahead);
-                    var abreast = Hex.Shift(u.Pos, start, stop);
-                    to = open.Contains(abreast) && Cost(toStop, abreast) <= Cost(toStart, u.Pos) ? abreast
-                        : open.Where(h => Cost(toStop, h) < Cost(toStop, u.Pos)).OrderBy(h => Cost(toStop, h)).ThenBy(h => Hex.Distance(h, abreast)).DefaultIfEmpty(u.Pos).First();
-                }
-                placed.Add((was, Cost(toGoal, to)));
+                var to = Board.Reachable(u.Pos, u.MovLeft, u.Side, occupied, u.MovedDist == 0).Select(r => r.hex)
+                    .Where(h => Cost(h) < Cost(u.Pos) && !shun.Contains(h)).OrderBy(Cost).DefaultIfEmpty(u.Pos).First();
                 if (to == u.Pos) continue;
                 occupied[Board.Index(u.Pos)] = Occupant.Empty;
                 occupied[Board.Index(to)] = Occupant.Ally;
@@ -715,7 +693,7 @@ namespace VampireSpawn.Core
         public bool CanMend(Unit u, Unit t) => u != null && t != null && u != t && u.Side == Side.Ally && t.Side == Side.Ally && !t.Auto && !u.Acted
             && u.Has(Ability.Mend) && t.Hp < t.MaxHp && Hex.Distance(u.Pos, t.Pos) <= MendRange(u);
 
-        public const int LongMendReach = 2;
+        public const int LongMendReach = 1;
         public static int MendRange(Unit u) => Rules.MendRange + (u.Has(Ability.LongMend) ? LongMendReach : 0);
 
         public int MendAmount(Unit u, Unit t) => Math.Min(u.Heal, t.MaxHp - t.Hp);
@@ -797,9 +775,9 @@ namespace VampireSpawn.Core
             return Kept("HeapMound", id, at.Col, at.Row);
         }
 
-        public const int TowerReach = 1, BoulderDamage = 4, BoulderRoll = 3, KegDamage = 3;
+        public const int TowerReach = 1, BoulderDamage = 4, BoulderRoll = 3, KegDamage = 3, FenceHp = 6, MoundHp = 4;
 
-        // docs/systems/props.md: a brazier is lit from next to it or on it, a boulder is pushed from next to it, a keg or a fence is hit from attack range.
+        // docs/systems/props.md: a brazier is lit from next to it or on it, a boulder is pushed from next to it, a keg, a fence or a mound is hit from attack range.
         public bool CanUse(Unit u, Hex h)
         {
             if (u == null || u.Role != Role.Ally || u.Acted || !Board.InBounds(h)) return false;
@@ -807,7 +785,7 @@ namespace VampireSpawn.Core
             {
                 case Terrain.Brazier: return Hex.Distance(u.Pos, h) <= 1 && UnitAt(h)?.Side != Side.Enemy;
                 case Terrain.Boulder: return Hex.Distance(u.Pos, h) == 1;
-                case Terrain.Keg: case Terrain.Fence: return InRange(u, u.Pos, h);
+                case Terrain.Keg: case Terrain.Fence: case Terrain.Mound: return InRange(u, u.Pos, h);
                 default: return false;
             }
         }
@@ -817,15 +795,31 @@ namespace VampireSpawn.Core
             if (!Begin(Phase.Player, out var no)) return no;
             var u = Ready(id);
             if (!CanUse(u, at)) return CommandResult.Rejected(new Message("reason.cannotUse"));
-            var kind = Board.At(at);
-            if (kind == Terrain.Brazier) Board.Kindle(at); else Board.Open(at);
-            Emit(BattleEvent.PropUsed(u.Id, at, (int)kind));
-            Say(new Message("log.prop." + kind.ToString().ToLowerInvariant(), u.Name), "h");
-            if (kind == Terrain.Boulder) Roll(u, at);
-            if (kind == Terrain.Keg) Burst(u, at);
+            if (Board.Breakable(at)) Batter(u, at);
+            else
+            {
+                var kind = Board.At(at);
+                if (kind == Terrain.Brazier) Board.Kindle(at); else Board.Open(at);
+                Emit(BattleEvent.PropUsed(u.Id, at, (int)kind));
+                Say(new Message("log.prop." + kind.ToString().ToLowerInvariant(), u.Name), "h");
+                if (kind == Terrain.Boulder) Roll(u, at);
+                if (kind == Terrain.Keg) Burst(u, at);
+            }
             Spend(u);
             CheckEnd();
             return Kept("Use", id, at.Col, at.Row);
+        }
+
+        // docs/systems/props.md 6: either side's blow takes its attack off a fence or a mound; at 0 the hex is plain ground.
+        void Batter(Unit u, Hex at)
+        {
+            var kind = Board.At(at);
+            Board.Wear(at, u.Atk);
+            var left = Math.Max(0, Board.HpAt(at));
+            if (left == 0) Board.Open(at);
+            Emit(BattleEvent.PropHit(u.Id, at, left));
+            if (left == 0) Emit(BattleEvent.PropUsed(u.Id, at, (int)kind));
+            Say(new Message((left == 0 ? "log.prop." : "log.propHit.") + kind.ToString().ToLowerInvariant(), u.Name, left), u.Side == Side.Enemy ? "k" : "h");
         }
 
         // Away from the pusher in a straight line, through units, until a blocked hex or the board edge.

@@ -71,9 +71,11 @@ namespace VampireSpawn.Game
             var fresh = new Board(battle.Stage.Map);
             foreach (var h in battle.Board.Cells.Where(h => battle.Board.At(h) != fresh.At(h)))
                 // An empty roll takes a pushed boulder off the board at once.
-                if (fresh.At(h) >= Core.Terrain.Tower) { board.UseProp(h); StartCoroutine(board.Roll(h, new Hex[0])); }
+                if (battle.Board.At(h) == Core.Terrain.Mound) { if (fresh.At(h) >= Core.Terrain.Tower) board.UseProp(h); board.HeapMound(h); }
+                else if (fresh.At(h) >= Core.Terrain.Tower) { board.UseProp(h); StartCoroutine(board.Roll(h, new Hex[0])); }
+                // A mound heaped on rough ground and broken leaves plain ground, so the rough look goes the same way.
+                else if (fresh.At(h) == Core.Terrain.Rough) { board.HeapMound(h); board.UseProp(h); }
                 else if (battle.Board.At(h) == Core.Terrain.Plain) board.OpenDoor(h);
-                else if (battle.Board.At(h) == Core.Terrain.Gap) board.HeapMound(h);
             foreach (var l in battle.Board.Lamps) board.PlaceLamp(l.Key, l.Value);
             if (layer != null) Destroy(layer.gameObject);
             layer = new GameObject("Units").transform;
@@ -318,9 +320,13 @@ namespace VampireSpawn.Game
                     if (board != null) board.HeapMound(e.At);
                     BattleFx.Earth(Ground(e.At));
                     break;
+                case BattleEventKind.PropHit:
+                    if (speed > 0f && units.TryGetValue(e.UnitId, out var breaker)) yield return Swing(breaker, Ground(e.At));
+                    BattleFx.Earth(Ground(e.At));
+                    // At 0 its PropUsed follows and takes the barricade away with this same blow.
+                    if (e.Value > 0) yield return Delay(AfterBlowSeconds);
+                    break;
                 case BattleEventKind.PropUsed:
-                    var fence = e.Value == (int)Core.Terrain.Fence;
-                    if (fence && speed > 0f && units.TryGetValue(e.UnitId, out var breaker)) yield return Swing(breaker, Ground(e.At));
                     if (board != null) board.UseProp(e.At);
                     if (e.Value == (int)Core.Terrain.Keg)
                     {
@@ -329,7 +335,7 @@ namespace VampireSpawn.Game
                         yield return Delay(AfterBlowSeconds);
                     }
                     else if (e.Value != (int)Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
-                    if (fence) yield return Delay(AfterBlowSeconds);
+                    if (e.Value is (int)Core.Terrain.Fence or (int)Core.Terrain.Mound) yield return Delay(AfterBlowSeconds);
                     break;
                 case BattleEventKind.Rolled:
                     if (board != null) yield return board.Roll(e.At, e.Path);

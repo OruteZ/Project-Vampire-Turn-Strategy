@@ -25,25 +25,26 @@ namespace VampireSpawn.Tests
         static Hex[] Where(BattleSession s) => s.Battle.Allies.Select(u => u.Pos).ToArray();
 
         [Test]
-        public void OnOpenGroundTheGroupKeepsItsShape()
+        public void EachWalksItsOwnMoveAndNobodySharesAHex()
         {
-            var s = Field(Open, NoFoes, Knights((3, 8), (4, 8), (5, 8)));
-            var before = Where(s);
+            var s = Field(Open, NoFoes, new Placement("scout", 3, 8), new Placement("knight", 5, 8), new Placement("pspear", 4, 9));
+            var left = s.Battle.Allies.ToDictionary(u => u, u => u.MovLeft);
+            Assert.Greater(left.Values.Distinct().Count(), 1);
             s.Gather(All(s));
             Assert.IsTrue(s.Order(new Hex(4, 1)).Ok);
-            CollectionAssert.AreEqual(before.Select(h => new Hex(h.Col, h.Row - 3)), Where(s));
+            foreach (var u in left.Keys) Assert.AreEqual(left[u], u.MovedDist, u.Kind);
+            Assert.AreEqual(3, Where(s).Distinct().Count());
             CollectionAssert.IsEmpty(s.Group, "let go after the walk");
         }
 
         [Test]
-        public void EveryoneTakesTheSlowestOnesSteps()
+        public void TheFirstThereTakesTheHexAndTheRestStandAroundIt()
         {
-            var s = Field(Open, NoFoes, new Placement("scout", 3, 8), new Placement("knight", 5, 8));
-            var slowest = s.Battle.Allies.Min(u => u.Mov);
-            Assert.AreNotEqual(slowest, s.Battle.Allies.Max(u => u.Mov));
+            var s = Field(Open, NoFoes, Knights((4, 5), (3, 6), (5, 6)));
+            var goal = new Hex(4, 4);
             s.Gather(All(s));
-            s.Order(new Hex(4, 1));
-            Assert.IsTrue(s.Battle.Allies.All(u => u.MovedDist == slowest));
+            Assert.IsTrue(s.Order(goal).Ok);
+            CollectionAssert.AreEquivalent(new[] { 0, 1, 1 }, Where(s).Select(h => Hex.Distance(h, goal)));
         }
 
         [Test]
@@ -131,10 +132,9 @@ namespace VampireSpawn.Tests
                     var movers = b.Units.Where(Battle.CanMarch).ToList();
                     if (movers.Count < 2) { s.EndTurn(); continue; }
                     s.Gather(movers.Select(u => u.Id));
-                    var steps = movers.Min(u => u.MovLeft);
                     var field = b.Board.DistField(new[] { goal }, Side.Ally, b.OccupantAt);
                     int Left(Hex h) => field.TryGetValue(h, out var d) ? d : int.MaxValue;
-                    var was = movers.ToDictionary(u => u, u => (u.Pos, u.MovedDist, Left: Left(u.Pos)));
+                    var was = movers.ToDictionary(u => u, u => (u.Pos, u.MovedDist, u.MovLeft, Left: Left(u.Pos)));
                     var watched = b.Enemies.SelectMany(e => s.EnemyRange(e.Pos)?.Alert ?? new List<Hex>()).ToHashSet();
                     var stops = s.GroupPath(goal).Stops;
                     var orders = b.Orders.Count;
@@ -147,10 +147,10 @@ namespace VampireSpawn.Tests
                     {
                         var to = stops.Where(x => x.Unit == u).Select(x => x.To).DefaultIfEmpty(was[u].Pos).Single();
                         Assert.AreEqual(to, u.Pos, at + ": " + u.Kind);
-                        Assert.LessOrEqual(u.MovedDist - was[u].MovedDist, steps, at);
-                        if (to != was[u].Pos) Assert.IsFalse(watched.Contains(to), at + " woke a guard");
-                        foreach (var ahead in movers.Where(a => was[a].Left < was[u].Left && to != was[u].Pos))
-                            Assert.LessOrEqual(Left(ahead.Pos), Left(to), at + ": overtaken");
+                        Assert.LessOrEqual(u.MovedDist - was[u].MovedDist, was[u].MovLeft, at);
+                        if (to == was[u].Pos) continue;
+                        Assert.IsFalse(watched.Contains(to), at + " woke a guard");
+                        Assert.Less(Left(to), was[u].Left, at + ": walked away from it");
                     }
                     Assert.AreEqual(b.Units.Count, b.Units.Select(u => u.Pos).Distinct().Count(), at + ": shared hex");
                 }
