@@ -18,6 +18,7 @@ MonoBehaviour:
   model: {fileID: 9020730524547166879, guid: 2e019375636fea1468f45103b4ad73b4, type: 3}
   rig: 1
   scale: 1.35
+  bareBack: 0
   weapons: []
   animator: {fileID: 22100000, guid: 60b4ff8aa21908546915bfaa987e61d5, type: 2}
   sounds:
@@ -33,6 +34,9 @@ MonoBehaviour:
     step:
       clip: {fileID: 0}
       volume: 1
+    rise:
+      clip: {fileID: 8300000, guid: a036e688f8ef6ff41abdd53bc2551ae6, type: 3}
+      volume: 0.7
     impact:
       clip: {fileID: 0}
       volume: 1

@@ -102,6 +102,9 @@ MonoBehaviour:
   defeat:
     clip: {fileID: 8300000, guid: 98d4fe1055444308b2f064ec37604b04, type: 3}
     volume: 0.98
+  explosion:
+    clip: {fileID: 8300000, guid: 94eee99629b470d48bc2b981ab10c9a0, type: 3}
+    volume: 0.42
   bell:
     clip: {fileID: 8300000, guid: 53a4f6f65d454a7d99641c8b6325cff5, type: 3}
     volume: 0.59
@@ -130,6 +133,9 @@ MonoBehaviour:
     step:
       clip: {fileID: 8300000, guid: 6e1cea405f4a4f749a4c57cc978304d0, type: 3}
       volume: 0.52
+    rise:
+      clip: {fileID: 0}
+      volume: 1
     impact:
       clip: {fileID: 8300000, guid: b065b6b7d884fee40a1268e5873983a8, type: 3}
       volume: 0.28
@@ -148,6 +154,9 @@ MonoBehaviour:
       clip: {fileID: 0}
       volume: 1
     step:
+      clip: {fileID: 0}
+      volume: 1
+    rise:
       clip: {fileID: 0}
       volume: 1
     impact:

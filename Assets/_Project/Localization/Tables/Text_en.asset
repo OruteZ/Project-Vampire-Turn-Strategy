@@ -1086,11 +1086,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 9846568841310
-    m_Localized: Retry
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 9846568841311
     m_Localized: Redeploy
     m_Metadata:
@@ -1137,11 +1132,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846573035520
     m_Localized: Inherited by spawn
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846573035521
-    m_Localized: Not inherited by spawn
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1752,9 +1742,8 @@ MonoBehaviour:
   - m_Id: 3548993875144705
     m_Localized: The battering ram must cross the moat bridge and reach the castle
       gate. It moves one hex on its own each turn and stops when the way is blocked.
-      Once you pass the statue gate, the dead come from behind as well. Reach the
-      side paths and those hiding there come out, but archers on pedestals watch
-      the way.
+      Reach the side paths and those hiding there come out, but archers on pedestals
+      watch the way. The first time you call them, the dead come from behind as well.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144706
@@ -4042,10 +4031,6 @@ MonoBehaviour:
     m_Localized: Quit
     m_Metadata:
       m_Items: []
-  - m_Id: 18145474980409344
-    m_Localized: Same deployment, from turn 1.
-    m_Metadata:
-      m_Items: []
   - m_Id: 18145475026546688
     m_Localized: Next
     m_Metadata:
@@ -4324,22 +4309,6 @@ MonoBehaviour:
     m_Localized: Hold {0} through this enemy turn to win.
     m_Metadata:
       m_Items: []
-  - m_Id: 18571254067687470
-    m_Localized: End the turn with {0} on a hold point?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18571254067687471
-    m_Localized: The prey will be bitten and rise there as a spawn. You lose.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18571254067687472
-    m_Localized: End the turn and leave {0} open?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18571254067687473
-    m_Localized: If an enemy stands on a hold point, you lose.
-    m_Metadata:
-      m_Items: []
   - m_Id: 18571254067687474
     m_Localized: Bellringer
     m_Metadata:
@@ -4508,6 +4477,32 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18571254067687512
     m_Localized: Frames drawn per second. 120 is smoother and uses more power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776148783104
+    m_Localized: When your first reinforcements arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697664
+    m_Localized: Every enemy fell by turn {0}. {1} is held.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697665
+    m_Localized: 'Allies who can still move: {0}. End the turn?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697666
+    m_Localized: At each full moon the vampire marks allies until their population
+      adds up to this.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697667
+    m_Localized: Each open grave cuts damage to the boss by {0}. Block it with a
+      unit or a mound.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697668
+    m_Localized: Boss retreat point
     m_Metadata:
       m_Items: []
   references:
@@ -4714,7 +4709,6 @@ MonoBehaviour:
         - id: 9846568841305
         - id: 9846568841307
         - id: 9846568841309
-        - id: 9846568841310
         - id: 9846568841311
         - id: 9846568841317
         - id: 9846568841318
@@ -4722,7 +4716,6 @@ MonoBehaviour:
         - id: 9846568841325
         - id: 9846568841329
         - id: 9846573035520
-        - id: 9846573035521
         - id: 9846573035522
         - id: 9846573035523
         - id: 9846573035526

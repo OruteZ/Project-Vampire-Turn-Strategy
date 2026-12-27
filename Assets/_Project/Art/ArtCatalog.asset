@@ -27,6 +27,7 @@ MonoBehaviour:
   - {fileID: 7707113445619017980, guid: 851b44735fabd8d45b9248efddde7d7c, type: 3}
   - {fileID: 3348043337743650940, guid: b98ea09d0ef397e43937643115be0e8d, type: 3}
   mound: {fileID: 1615822516654864, guid: 1d64c5fdb9b76b54081dc2ea190ef807, type: 3}
+  grave: {fileID: 8045964095532244039, guid: ae5f1db14a31b5b41bac93e3e9ee303a, type: 3}
   gravel: {fileID: 6768861065560527661, guid: 84d49cb93c995d24388e4e99fd5c675b, type: 3}
   brazier: {fileID: 8371062267507710030, guid: 887ca6f05d8eb0940be8f3d4916be6b1, type: 3}
   fire: {fileID: 5879195395630746260, guid: 66935891f0cc76c46869337a4d1b7fd5, type: 3}
@@ -173,6 +174,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: fcb31384f6e24565bae695fe911313f7, type: 3}
   - {fileID: 21300000, guid: c33e43dc6482430c819716041a1b67d7, type: 3}
   - {fileID: 21300000, guid: 777e41f179ef00141a1756379ca8b87d, type: 3}
+  - {fileID: 21300000, guid: 34acaa206d90863499b2733283ad097d, type: 3}
   cursor: {fileID: 2800000, guid: a6651af174e5a7146b52d069c0c272d2, type: 3}
   uiPrefabs:
   - {fileID: 7476782851927854031, guid: 91a89f5b582042147a074fc07aa52830, type: 3}

@@ -18,6 +18,7 @@ MonoBehaviour:
   model: {fileID: 5533246882707064096, guid: a28e6ae6d2fd4ef4cabedbe5dc94cde6, type: 3}
   rig: 0
   scale: 1
+  bareBack: 1
   weapons:
   - prefab: {fileID: 8814540712764912406, guid: 1805d6341d9e84543af925e938a8f160, type: 3}
     hand: 0
@@ -41,5 +42,11 @@ MonoBehaviour:
       clip: {fileID: 0}
       volume: 1
     step:
+      clip: {fileID: 0}
+      volume: 1
+    rise:
+      clip: {fileID: 0}
+      volume: 1
+    impact:
       clip: {fileID: 0}
       volume: 1

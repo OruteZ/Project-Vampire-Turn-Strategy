@@ -807,10 +807,6 @@ MonoBehaviour:
     m_Key: over.toCamp
     m_Metadata:
       m_Items: []
-  - m_Id: 9846568841310
-    m_Key: over.retry
-    m_Metadata:
-      m_Items: []
   - m_Id: 9846568841311
     m_Key: over.redeploy
     m_Metadata:
@@ -849,10 +845,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846573035520
     m_Key: camp.inherit
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846573035521
-    m_Key: camp.noInherit
     m_Metadata:
       m_Items: []
   - m_Id: 9846573035523
@@ -3479,10 +3471,6 @@ MonoBehaviour:
     m_Key: menu.quit
     m_Metadata:
       m_Items: []
-  - m_Id: 18145474980409344
-    m_Key: over.retryTip
-    m_Metadata:
-      m_Items: []
   - m_Id: 18145475026546688
     m_Key: over.next
     m_Metadata:
@@ -3751,22 +3739,6 @@ MonoBehaviour:
     m_Key: log.lastTurn
     m_Metadata:
       m_Items: []
-  - m_Id: 18571254067687470
-    m_Key: battle.holdPreyConfirm
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18571254067687471
-    m_Key: battle.holdPreyWarn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18571254067687472
-    m_Key: battle.holdLeftConfirm
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18571254067687473
-    m_Key: battle.holdLeftWarn
-    m_Metadata:
-      m_Items: []
   - m_Id: 18571254067687474
     m_Key: unit.bell.name
     m_Metadata:
@@ -3921,6 +3893,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18571254067687512
     m_Key: settings.fpsTip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776148783104
+    m_Key: trigger.called
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697664
+    m_Key: over.cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697665
+    m_Key: battle.movesLeftConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697666
+    m_Key: moon.demand.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697667
+    m_Key: tile.grave.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18630776211697668
+    m_Key: tile.perch
     m_Metadata:
       m_Items: []
   m_Metadata:
