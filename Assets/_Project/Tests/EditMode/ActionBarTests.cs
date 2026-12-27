@@ -113,6 +113,68 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(SelectMode.None, s.Mode, "back to no slot after a blow");
         }
 
+        static readonly Hex Me = new Hex(3, 3), Hurt = new Hex(3, 2), Foe = new Hex(2, 3), Body = new Hex(4, 3), Tile = new Hex(3, 4);
+
+        // The picked ally at Me with a hurt ally, a foe, a body and one hex of the given terrain around it.
+        static BattleSession Around(string kind, char tile)
+        {
+            var map = (string[])Open.Clone();
+            map[Tile.Row] = "..." + tile + "...";
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0), map,
+                new[] { new Placement(EnemyType.Vampire, 6, 6), new Placement("skeleton", Foe.Col, Foe.Row), new Placement(EnemyType.Corpse, Body.Col, Body.Row) }, new Placement[0]);
+            var b = new Battle(stage, null, new[] { new Placement(kind, Me.Col, Me.Row), new Placement("knight", Hurt.Col, Hurt.Row), new Placement("pspear", 3, 1) });
+            b.Start();
+            Assert.IsTrue(b.Execute(b.UnitAt(new Hex(3, 1)).Id, b.UnitAt(Hurt).Id).Ok);
+            Assert.Less(b.UnitAt(Hurt).Hp, b.UnitAt(Hurt).MaxHp);
+            var s = new BattleSession(b);
+            s.Click(Me);
+            return s;
+        }
+
+        // docs/ui/battle-hud.md 3-4 5
+        [TestCase("knight", SelectMode.Move, "Move")]
+        [TestCase("knight", SelectMode.Attack, "Attack")]
+        [TestCase("knight", SelectMode.StrikeAlly, "Execute")]
+        [TestCase("gravedigger", SelectMode.Bury, "Bury")]
+        [TestCase("gravedigger", SelectMode.Mound, "HeapMound")]
+        [TestCase("doctor", SelectMode.Mend, "Mend")]
+        [TestCase("scout", SelectMode.Trap, "SetTrap")]
+        [TestCase("lamp", SelectMode.Lamp, "SetLamp")]
+        public void EverySlotTakesItsTargetWithTheLeftButton(string kind, SelectMode mode, string order)
+        {
+            var s = Around(kind, '.');
+            var at = mode == SelectMode.Attack ? Foe : mode == SelectMode.Bury ? Body : mode is SelectMode.StrikeAlly or SelectMode.Mend ? Hurt : Tile;
+            var (id, before) = (s.Selected, s.Battle.Orders.Count);
+            s.Toggle(mode);
+            s.Order(at);
+            Assert.AreEqual((SelectMode.None, before), (s.Mode, s.Battle.Orders.Count), "the right button only turns the slot off");
+            s.Toggle(mode);
+            s.Click(at);
+            Assert.AreEqual(before + 1, s.Battle.Orders.Count);
+            StringAssert.StartsWith(order + " " + id + " ", s.Battle.Orders.Last());
+        }
+
+        [TestCase("an open hex", '.', "Move")]
+        [TestCase("a brazier", 'B', "Use")]
+        [TestCase("a boulder", 'O', "Use")]
+        [TestCase("an oil keg", 'P', "Use")]
+        [TestCase("a fence", '=', "Use")]
+        [TestCase("a foe", '.', "Attack")]
+        [TestCase("a body", '.', "Bury")]
+        [TestCase("an ally", '.', "Swap")]
+        public void WithOnlyAnAllyPickedTheRightButtonDoesWhatTheHexCallsFor(string what, char tile, string order)
+        {
+            var s = Around("gravedigger", tile);
+            var at = what == "a foe" ? Foe : what == "a body" ? Body : what == "an ally" ? Hurt : Tile;
+            var (id, before) = (s.Selected, s.Battle.Orders.Count);
+            s.Click(at);
+            Assert.AreEqual(before, s.Battle.Orders.Count, "the left button only picks and looks");
+            s.Click(Me);
+            s.Order(at);
+            Assert.AreEqual(before + 1, s.Battle.Orders.Count);
+            StringAssert.StartsWith(order + " " + id + " ", s.Battle.Orders.Last());
+        }
+
         [Test]
         public void MoveAndAttackSlotsTakeTheLeftClick()
         {
