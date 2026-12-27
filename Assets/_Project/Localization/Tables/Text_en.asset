@@ -647,8 +647,8 @@ MonoBehaviour:
   - m_Id: 5832192094209
     m_Localized: A long nave leads through the ruined chapel. A pack waits behind
       each broken wall, and the vampire is at the altar's end. Reach the brazier
-      halfway and reinforcements join you. Click a cold brazier with an ally beside
-      it to light it. That spends the action.
+      halfway and reinforcements join you. Right-click a cold brazier with an ally
+      beside it to light it. That spends the action.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
