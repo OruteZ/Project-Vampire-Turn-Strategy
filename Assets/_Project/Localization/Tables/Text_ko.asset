@@ -1015,7 +1015,8 @@ MonoBehaviour:
     m_Localized: "{0:josa(\uC774|\uAC00)} \uD729\uC4F8\uB824 \uD53C\uD574\uB97C {1}
       \uC785\uC5C8\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 9846568841270
     m_Localized: "\uB2EC {0}/{1}. \uC720\uB2DB\uC774 \uC8FD\uC744 \uB54C\uB9C8\uB2E4
       \uCC2C\uB2E4."
@@ -1071,19 +1072,23 @@ MonoBehaviour:
   - m_Id: 12026017576972291
     m_Localized: "{0:josa(\uC774|\uAC00)} \uBC29\uCC45\uC744 \uBD80\uC248\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 12026017576972290
     m_Localized: "{0:josa(\uC774|\uAC00)} \uAE30\uB984\uD1B5\uC744 \uD130\uB728\uB838\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 12026017576972289
     m_Localized: "{0:josa(\uC774|\uAC00)} \uBC14\uC704\uB97C \uBC00\uC5C8\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 12026017576972288
     m_Localized: "{0:josa(\uC774|\uAC00)} \uD654\uB85C\uC5D0 \uBD88\uC744 \uBD99\uC600\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 7589887808958464
     m_Localized: "\uC774 \uC804\uD22C \uCC98\uC74C\uBD80\uD130 \uB2E4\uC2DC"
     m_Metadata:
@@ -1670,7 +1675,8 @@ MonoBehaviour:
   - m_Id: 1609422723674112
     m_Localized: "{0:josa(\uC774|\uAC00)} \uB098\uD0C0\uB0AC\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 1609422786588672
     m_Localized: "{0}\uD134 \uC99D\uC6D0"
     m_Metadata:
@@ -2156,13 +2162,15 @@ MonoBehaviour:
   - m_Id: 3562236937039885
     m_Localized: "{0:josa(\uC774|\uAC00)} \uD568\uC815\uC744 \uAE54\uC558\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 3562236937039886
     m_Localized: "{0:josa(\uC774|\uAC00)} \uD568\uC815\uC744 \uBC1F\uC558\uB2E4.
       \uD53C\uD574 {1}, \uC774\uBC88 \uD134\uC5D0 \uB354 \uC6C0\uC9C1\uC774\uC9C0
       \uBABB\uD55C\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 3582748518051840
     m_Localized: "\uC2A4\uD3F0"
     m_Metadata:
@@ -3110,11 +3118,13 @@ MonoBehaviour:
   - m_Id: 9036038542258244
     m_Localized: "{0:josa(\uC774|\uAC00)} \uB4F1\uBD88\uC744 \uB193\uC558\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 9036038542258245
     m_Localized: "{0:josa(\uC774|\uAC00)} \uD759\uB354\uBBF8\uB97C \uC313\uC558\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 9036038542258249
     m_Localized: "\uAC70\uAE30\uC5D0\uB294 \uB4F1\uBD88\uC744 \uB193\uC744 \uC218
       \uC5C6\uB2E4"
@@ -3215,7 +3225,8 @@ MonoBehaviour:
     m_Localized: "{0:josa(\uC640|\uACFC)} {1:josa(\uC774|\uAC00)} \uC790\uB9AC\uB97C
       \uBC14\uAFE8\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 9050208796995584
     m_Localized: "\uC790\uB9AC\uB97C \uBC14\uAFC0 \uC218 \uC5C6\uB2E4"
     m_Metadata:
@@ -4293,23 +4304,27 @@ MonoBehaviour:
       \uB2E4\uC74C \uC801 \uD398\uC774\uC988\uC5D0 \uBD88\uBA74 \uB2E4\uC74C \uBB34\uB9AC\uAC00
       \uAE68\uC5B4\uB09C\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 16651053222916102
     m_Localized: "{0:josa(\uC774|\uAC00)} \uD53C\uD574\uB97C \uC785\uACE0 \uB098\uD314\uC744
       \uB0B4\uB838\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 16651053222916103
     m_Localized: "{0:josa(\uC774|\uAC00)} \uB098\uD314\uC744 \uBD88\uC5C8\uB2E4.
       \uB2E4\uC74C \uBB34\uB9AC\uAC00 \uAE68\uC5B4\uB0AC\uB2E4!"
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 16651053222916104
     m_Localized: "\uBCF4\uB984\uB2EC\uC774 \uB5B4\uC9C0\uB9CC \uB9C8\uC2E4 \uD53C\uAC00
       \uC5C6\uB2E4. {0:josa(\uC740|\uB294)} \uD68C\uBCF5\uD558\uC9C0 \uBABB\uD558\uACE0
       \uADF8\uB300\uB85C \uB364\uBCBC\uB4E0\uB2E4."
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7201578077006332004
   - m_Id: 16651053222916105
     m_Localized: "\uB098\uD314"
     m_Metadata:
@@ -5236,3 +5251,18 @@ MonoBehaviour:
         - id: 18571254067687431
         - id: 18571254067687430
         - id: 18571254067687428
+        - id: 12026017576972292
+        - id: 12026017576972291
+        - id: 12026017576972290
+        - id: 12026017576972289
+        - id: 12026017576972288
+        - id: 1609422723674112
+        - id: 3562236937039885
+        - id: 3562236937039886
+        - id: 9036038542258244
+        - id: 9036038542258245
+        - id: 9050208750858240
+        - id: 16651053222916101
+        - id: 16651053222916102
+        - id: 16651053222916103
+        - id: 16651053222916104
