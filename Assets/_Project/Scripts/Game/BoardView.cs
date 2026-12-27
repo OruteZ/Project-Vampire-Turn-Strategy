@@ -509,7 +509,7 @@ namespace VampireSpawn.Game
             if (art.grave != null && Stage.Boss.Graves.Contains(h))
             {
                 if (art.mound != null) Pile(art.mound, tile.transform, new Vector3(1.05f, 0.14f, 1.3f), 0f, 0.01f);
-                Prop(art.grave, tile.transform, top + Vector3.forward * art.hexSize * 0.66f, 0.8f, 0f, 1.1f);
+                Prop(art.grave, tile.transform, top + Vector3.forward * art.hexSize * 0.6f, 1.4f, 0f, 1.6f);
             }
             switch (terrain)
             {

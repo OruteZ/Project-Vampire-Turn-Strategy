@@ -244,7 +244,7 @@ namespace VampireSpawn.Editor
             }, new[] { "Execute 6 4", "EndTurn" }, speed: 2f, idle: true),
             // 200-2: waking plays out at 4.43 s and the marking turn takes over 2.6 s (the mark's own beat, 7433f8c3), so a move between
             // them cannot fit in 8 s. The gaze eye shows who will be marked instead of a move into the light.
-            new Storyboard("wake", Intro, Wake + "; w 6; w 8", 8f, Target.Screen(0.6f, 0.35f), new[]
+            new Storyboard("wake", Intro, Wake + "; w 6; w 8", 8.5f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Beat.Hold(0f, "Space", 0.5f),
                 // The second press answers the question about the moves left.

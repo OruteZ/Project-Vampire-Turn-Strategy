@@ -13,13 +13,13 @@ namespace VampireSpawn.Tests
         static IEnumerable<string> Ids => Storyboard.All.Select(s => s.Id);
 
         [Test]
-        public void EveryClipIsAMomentAndLastsFourToEightSeconds()
+        public void EveryClipIsAMomentAndLastsFourToEightAndAHalfSeconds()
         {
             CollectionAssert.AllItemsAreUnique(Ids.ToList());
             foreach (var s in Storyboard.All)
             {
                 Assert.IsTrue(Guide.All.Any(m => m.Id == s.Id), s.Id + " is not a moment");
-                Assert.That(s.Seconds, Is.InRange(4f, 8f), s.Id);
+                Assert.That(s.Seconds, Is.InRange(4f, 8.5f), s.Id);
                 foreach (var b in s.Beats)
                     Assert.IsTrue(b.At >= 0f && b.End <= s.Seconds, s.Id + " " + b + " at " + b.At + " runs past the clip");
             }

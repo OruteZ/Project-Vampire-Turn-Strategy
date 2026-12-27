@@ -69,7 +69,8 @@ namespace VampireSpawn.Game.Screens
             var row = E(root, "rp-row r" + i);
             Band(row);
             Pic(row, icon, iconColor, "icon rp-icon");
-            Write(row, text, "rp-what", 40f, Ink);
+            // A font of its own, for FitWidth (BattleHud.Over).
+            Write(row, text, "rp-what hand", 40f, Ink);
             var mark = E(row, "rp-mark");
             var drawn = 0f;
             mark.generateVisualContent += c => Mark(c.painter2D, drawn);
