@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
@@ -611,6 +612,30 @@ namespace VampireSpawn.Tests
                 }
             }
             Assert.That(bad, Is.Empty, string.Join(", ", bad));
+        }
+
+        // docs/ui/tutorial.md 9: a text that names a slot gives the key the action bar shows. A slot's target takes the left button, the right one only turns the slot off.
+        [TestCase("doctor", Kit.Icon.Wait, "end.2")]
+        [TestCase("doctor", Kit.Icon.Dead, "target.2 target.now")]
+        [TestCase("doctor", Kit.Icon.Heal, "mend.1 mend.now")]
+        [TestCase("scout", Kit.Icon.Trap, "trap.1 trap.now")]
+        [TestCase("lamp", Kit.Icon.Lamp, "lamp.1 lamp.now")]
+        [TestCase("gravedigger", Kit.Icon.Fang, "bury.3")]
+        [TestCase("gravedigger", Kit.Icon.Mound, "mound.1 mound.now")]
+        public void AGuideTextNamesTheKeyOfItsSlot(string kind, string icon, string texts)
+        {
+            var s = Picked(Fight(Ally(kind, 3, 3)), 3, 3);
+            var key = BattleScreen.Slots(s, new BattleActions()).Single(x => x.Icon == icon).Key.ToString();
+            foreach (var code in new[] { "ko", "en" })
+            {
+                var table = (StringTable)LocalizationSettings.StringDatabase.GetTable(Loc.Table, LocalizationSettings.AvailableLocales.GetLocale(code));
+                foreach (var part in texts.Split(' '))
+                {
+                    var text = table.GetEntry("howto." + part).Value;
+                    CollectionAssert.AreEqual(new[] { key }, Regex.Matches(text, @"\[(\d)\]").Cast<Match>().Select(m => m.Groups[1].Value), code + ": " + text);
+                    StringAssert.DoesNotContain("[RMB]", text);
+                }
+            }
         }
     }
 }
