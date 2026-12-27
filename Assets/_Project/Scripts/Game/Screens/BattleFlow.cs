@@ -48,6 +48,9 @@ namespace VampireSpawn.Game.Screens
         readonly KeyEdges keys = new KeyEdges();
         List<string> cards = new List<string>();
         int cardAt;
+        // docs/ui/rule-cards.md 5: the cell a first meeting is about, and the turn that already had its card.
+        Hex? metAt;
+        int metTurn;
         // The turn whose start is already in auto1, so a load or a repaint does not write it twice (battle-hud.md 6-5 1-1).
         int autoTurn;
         // The moon and vampire as played so far; the model runs ahead during playback (docs/audio/sounds.md 2).
@@ -151,6 +154,7 @@ namespace VampireSpawn.Game.Screens
             intro = !demo && stage.Id == Guide.Intro;
             // Made in ShowCards, which always follows, so this battle's rule cards come first (tutorial.md 1-5).
             tutorial = null;
+            metTurn = 0;
             swept = false;
             wasQuiet = false;
             View.speed = GameSettings.Speed;
@@ -361,6 +365,7 @@ namespace VampireSpawn.Game.Screens
         {
             cards = ids.ToList();
             cardAt = 0;
+            metAt = null;
             if (!demo && tutorial == null) tutorial = new Tutorial(Campaign, id => HowtoWindow.HasClip(id));
             // Here and not in ShowBattle: Begin has drawn the HUD once already, and behind the cards it is not there yet.
             hud.Forget();
@@ -376,6 +381,7 @@ namespace VampireSpawn.Game.Screens
                 if (!demo) Campaign.SeeRule(cards[cardAt]);
                 cardAt++;
             } while (all && CardOpen);
+            if (!CardOpen && metAt != null) { View.LookBack(); metAt = null; }
             if (!demo) CampaignStore.Save(Campaign);
             RenderBattle();
         }
@@ -407,6 +413,19 @@ namespace VampireSpawn.Game.Screens
         void StepTutorial()
         {
             if (tutorial != null && tutorial.Step(Session, GameSettings.Guide && Quiet, Time.unscaledTime)) CampaignStore.Save(Campaign);
+        }
+
+        // Guide windows go first; the look of the board comes before its rule (rule-cards.md 5).
+        void Meet()
+        {
+            if (demo || HowtoWindow.Muted || Window != null || !Quiet) return;
+            var b = Session.Battle;
+            if (!(Meeting.Next(b, Campaign.Saw, metTurn != b.Turn) is (string, Hex) met)) return;
+            metTurn = b.Turn;
+            ShowCards(new[] { met.Item1 });
+            metAt = met.Item2;
+            View.LookAt(met.Item2);
+            RenderBattle();
         }
 
         void SyncHowto() => howto.Show(Window, !swept && tutorial != null && Window != null && !tutorial.CanTurn(Time.unscaledTime));
@@ -523,9 +542,9 @@ namespace VampireSpawn.Game.Screens
                 Watched = enemyPlaying || b.Phase != Phase.Player ? System.Array.Empty<int>() : b.Watched().Select(u => u.Id).ToArray(),
                 Upgrades = Upgrades,
                 Card = CardOpen ? BattleScreen.Card(cards[cardAt]) : null,
-                CardAt = cardAt, CardCount = cards.Count,
+                CardAt = cardAt, CardCount = cards.Count, CardAside = CardOpen && metAt != null,
                 Line = enemyPlaying || b.Phase == Phase.Over ? null : Line,
-                Ring = covered || enemyPlaying || b.Phase == Phase.Over || swept ? null : tutorial?.Ring(b),
+                Ring = CardOpen && metAt != null ? metAt : covered || enemyPlaying || b.Phase == Phase.Over || swept ? null : tutorial?.Ring(b),
             };
         }
 
@@ -624,6 +643,7 @@ namespace VampireSpawn.Game.Screens
             {
                 StepTutorial();
                 if (Window != null) RenderBattle();
+                Meet();
             }
             wasQuiet = quiet;
             if (Window != null) SyncHowto();

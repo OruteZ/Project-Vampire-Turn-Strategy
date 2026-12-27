@@ -246,11 +246,23 @@ namespace VampireSpawn.Game.Screens
             if (ground == Terrain.Rough) Add("rough", Kit.Icon.Mov, Ui.Muted, Loc.T("terrain.rough"), Loc.T("terrain.rough.note"));
             if (ground == Terrain.Rock && !closed) Add("wall", Kit.Icon.Def, Ui.Muted, Loc.T("tile.wall"), Loc.T("tile.wall.desc"));
             if (ground == Terrain.Gap) Add("gap", Kit.Icon.Rng, Ui.Muted, Loc.T("tile.gap"), Loc.T("tile.gap.desc"));
-            if (ground == Terrain.Boulder) Add("boulder", Kit.Icon.Mound, Ui.Steel, Loc.T("tile.boulder"), Loc.T("tile.boulder.desc", Battle.BoulderRoll, Battle.BoulderDamage));
-            if (ground == Terrain.Keg) Add("keg", Kit.Icon.Lamp, Ui.Candle, Loc.T("tile.keg"), Loc.T("tile.keg.desc", Battle.KegDamage));
-            if (ground == Terrain.Fence) Add("fence", Kit.Icon.Def, Ui.Steel, Loc.T("tile.fence"), Loc.T("tile.fence.desc", board.HpAt(h), Battle.FenceHp));
+            if (ground is Terrain.Tower or Terrain.Brazier or Terrain.Boulder or Terrain.Keg or Terrain.Fence) list.Add(PropTerm(ground.ToString().ToLowerInvariant(), board.HpAt(h)));
             if (ground == Terrain.Mound) Add("mound", Kit.Icon.Mound, Ui.Steel, Loc.T("tile.mound"), Loc.T("tile.mound.desc", board.HpAt(h), Battle.MoundHp));
             return list;
+        }
+
+        // The things on the board to use (docs/systems/props.md), the same words on the hover card and the first-meeting card.
+        static DetailModel.State PropTerm(string id, int hp = Battle.FenceHp)
+        {
+            var (icon, color, args) = id switch
+            {
+                "tower" => (Kit.Icon.Rng, Ui.Steel, new object[] { Battle.TowerReach }),
+                "brazier" => (Kit.Icon.Lamp, Ui.Candle, new object[0]),
+                "boulder" => (Kit.Icon.Mound, Ui.Steel, new object[] { Battle.BoulderRoll, Battle.BoulderDamage }),
+                "keg" => (Kit.Icon.Lamp, Ui.Candle, new object[] { Battle.KegDamage }),
+                _ => (Kit.Icon.Def, Ui.Steel, new object[] { hp, Battle.FenceHp }),
+            };
+            return new DetailModel.State { Id = id, Icon = icon, Color = color, Name = Loc.T("tile." + id), Desc = Loc.T("tile." + id + ".desc", args) };
         }
 
         public static string PrimaryLabel(Battle b, bool enemyPlaying, out bool enabled, float speed = 1f)
@@ -332,6 +344,11 @@ namespace VampireSpawn.Game.Screens
                     return new RuleCard { Icon = key, Name = Loc.Text(GameData.Type(key).Name), Line = Loc.T("card.unit." + key) };
                 case "foe":
                     return new RuleCard { Icon = key, Color = ReportPaper.Doom, Name = Loc.Text(GameData.Minion(key).Name), Line = Loc.T("card.foe." + key) };
+                case "state":
+                    return new RuleCard { Icon = key == "horn" ? "skeleton" : Kit.Icon.Boss, Color = ReportPaper.Doom, Name = Loc.T(key == "horn" ? "hornblower.name" : "state." + key), Line = Loc.T("state." + key + ".desc") };
+                case "tile":
+                    var tile = PropTerm(key);
+                    return new RuleCard { Icon = tile.Icon, Name = tile.Name, Line = tile.Desc };
             }
             return new RuleCard { Icon = Kit.Icon.Flag, Name = Loc.T("card.goal." + key + ".name"), Line = Loc.T("card.goal." + key) };
         }

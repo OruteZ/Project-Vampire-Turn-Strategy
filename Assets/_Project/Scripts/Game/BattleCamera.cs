@@ -493,7 +493,16 @@ namespace VampireSpawn.Game
             var s = Battle.Stage;
             var hexes = s.Goal == Goal.Defense ? s.Spots
                 : Battle.Units.Where(u => u.Role == (s.Goal == Goal.Escort ? Role.Escort : Role.Vampire)).Select(u => u.Pos).ToArray();
-            if (hexes.Length == 0) return;
+            if (hexes.Length > 0) LookAt(hexes);
+        }
+
+        Vector3 panBefore;
+
+        public void LookBack() => viewPan = panBefore;
+
+        public void LookAt(params Hex[] hexes)
+        {
+            panBefore = viewPan;
             viewPan = hexes.Aggregate(Vector3.zero, (sum, h) => sum + Board.HexToWorld(h)) / hexes.Length - Board.BaseLook;
             viewPan.y = 0f;
         }

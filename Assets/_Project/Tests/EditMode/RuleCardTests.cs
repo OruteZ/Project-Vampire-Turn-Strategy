@@ -36,7 +36,9 @@ namespace VampireSpawn.Tests
         [Test]
         public void EveryCardReadsInFull()
         {
-            foreach (var id in Enumerable.Range(0, Campaign.Stages.Length).SelectMany(Campaign.NewRules))
+            var met = System.Enum.GetValues(typeof(Gimmick)).Cast<Gimmick>().Where(g => g != Gimmick.None).Select(Meeting.CardOf)
+                .Concat(new[] { "state:reeling", "state:horn", "tile:tower", "tile:fence", "tile:brazier", "tile:boulder", "tile:keg" });
+            foreach (var id in Enumerable.Range(0, Campaign.Stages.Length).SelectMany(Campaign.NewRules).Concat(met))
             {
                 var card = BattleScreen.Card(id);
                 foreach (var text in new[] { card.Name, card.Line })

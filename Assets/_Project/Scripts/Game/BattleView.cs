@@ -34,6 +34,8 @@ namespace VampireSpawn.Game
         public bool Staging => director != null && director.Staging;
         public void StepAside(float k) { if (director != null) director.Aside = k; }
         public void LookAtGoal() { if (director != null) director.LookAtGoal(); }
+        public void LookAt(Hex h) { if (director != null) director.LookAt(h); }
+        public void LookBack() { if (director != null) director.LookBack(); }
 
         readonly Dictionary<int, UnitView> units = new Dictionary<int, UnitView>();
         readonly Dictionary<int, UnitView> corpses = new Dictionary<int, UnitView>();

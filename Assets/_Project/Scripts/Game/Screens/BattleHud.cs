@@ -34,6 +34,8 @@ namespace VampireSpawn.Game.Screens
         // docs/ui/rule-cards.md: the card on show or null, and which of how many it is.
         public BattleScreen.RuleCard Card;
         public int CardAt, CardCount;
+        // A first meeting: the paper stands at the left so the cell it is about shows.
+        public bool CardAside;
         // docs/ui/tutorial.md 4: the guide line on show and the cell it rings, or null.
         public Moment Line;
         public Hex? Ring;
@@ -770,8 +772,8 @@ namespace VampireSpawn.Game.Screens
         void CardPaper(VisualElement layer, HudState st, BattleActions a)
         {
             var c = st.Card;
-            Veil(layer, 0.62f, windows, a.NextCard, "card veil");
-            var paper = Mat(layer, "mat-page rule-card", true);
+            Veil(layer, st.CardAside ? 0.3f : 0.62f, windows, a.NextCard, "card veil");
+            var paper = Mat(layer, st.CardAside ? "mat-page rule-card aside" : "mat-page rule-card", true);
             paper.name = "Card " + c.Name;
             windows.In(paper, paper.name, Fx.Paper(60f, 0f, 5f, 0.4f), 0.24f);
             windows.Out(paper, paper.name, Fx.Slide(-60f));

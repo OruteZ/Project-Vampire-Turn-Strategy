@@ -416,6 +416,7 @@
 
 /* docs/ui/rule-cards.md 3. */
 .rule-card { position: absolute; left: 50%; top: 50%; width: 680px; height: 604px; margin-left: -340px; margin-top: -314px; rotate: 0.4deg; }
+.rule-card.aside { left: 0; margin-left: 96px; }
 .card-icon { position: absolute; left: 278px; top: 46px; width: 124px; height: 124px; }
 .card-name { position: absolute; left: 40px; top: 188px; width: 600px; height: 92px; white-space: nowrap; -unity-text-align: middle-center; }
 .card-line { position: absolute; left: 84px; top: 300px; width: 512px; font-size: 25px; -unity-text-align: upper-center; }

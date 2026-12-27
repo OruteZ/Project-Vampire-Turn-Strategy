@@ -19,6 +19,9 @@ namespace VampireSpawn.Game.Screens
         static readonly HashSet<string> broken = new HashSet<string>();
         static bool logged;
 
+        // The screen sweep and the clip recorder turn every clip off to keep windows away.
+        public static bool Muted => !HasClip("move");
+
         // A clip in Resources/Howto/<id> that has not failed to decode. The sweep and the desk swap this.
         public static Func<string, bool> HasClip = id =>
             !broken.Contains(id) && (clips ??= new HashSet<string>(Resources.LoadAll<VideoClip>(Folder.TrimEnd('/')).Select(c => c.name))).Contains(id);
