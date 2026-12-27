@@ -16,6 +16,8 @@
 ## 플레이 기록
 - 자리: `Game/PlayLog.cs`, `BattleFlow` 가 전투마다 만든다. 끝나면 `Application.persistentDataPath/playlogs/<장>-<시각>.json` 에 쓰고 콘솔에 경로를 찍는다(Windows: `%USERPROFILE%\AppData\LocalLow\<회사>\<제품>\playlogs`).
 - 담는 것: 전체 실제 시간, 배치 시간, 턴마다 아군 생각 시간·적 차례 재생 시간·누적 손실·변이·달, 결과.
+- `end`: `won` `lost`, 끝나기 전에 버린 판은 `restart`(다시 시작·다시 배치) `load`(다른 저장 불러오기) `quit`(메뉴·지도로 나감, 게임 끔). 전투 개시 전에 나간 판과 강제 종료는 남지 않는다. 불러온 판은 불러온 뒤의 턴만 담는다.
+- `build`: 윈도우 빌드마다 `Editor/BuildScript.cs` 의 `BuildStamp` 가 `<게임>_Data/build.txt` 에 적는 시각과 커밋(`20261227-1721-fbd0b225`). 에디터 창에서 뽑은 빌드도 같다. 에디터에서 둔 판은 `editor`. 커밋하지 않은 변경은 드러나지 않는다.
 - 사용자 플레이 뒤 이 파일을 주제 이슈 댓글에 모은다.
 
 ## 배속

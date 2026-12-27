@@ -136,6 +136,7 @@ namespace VampireSpawn.Game.Screens
 
         public void StartBattle(Stage s, IEnumerable<Placement> formation, bool startNow)
         {
+            DropLog("restart");
             ShowBattle(demo ? new Battle(s, App.DemoUpgrades, formation) : Campaign.NewBattle(s, formation));
             // rule-cards.md 2: the demo saves nothing and a retry has just seen them.
             ShowCards(demo || startNow ? new string[0] : Campaign.UnseenRules(System.Array.FindIndex(Campaign.Stages, x => x.Id == s.Id)));
@@ -208,6 +209,7 @@ namespace VampireSpawn.Game.Screens
         void Restore(Battle loaded, Message said)
         {
             if (UnitDetail.IsOpen) detail.Close();
+            DropLog("load");
             ShowBattle(loaded);
             if (loaded.Phase != Phase.Deploy) playLog.Started();
             ShowCards(new string[0]);
@@ -774,6 +776,14 @@ namespace VampireSpawn.Game.Screens
             if (!View.IsBusy) AskFor(Ask.Redeploy);
         }
 
+        void DropLog(string how)
+        {
+            if (playLog != null && playLog.Begun && !finished) Debug.Log("플레이 기록: " + playLog.Finish(Session.Battle, how));
+        }
+
+        // Leaving for the menu or the camp, and closing the game.
+        void OnDestroy() => DropLog("quit");
+
         void Finish()
         {
             finished = true;
@@ -781,7 +791,7 @@ namespace VampireSpawn.Game.Screens
             if (over.Won && intro) Campaign.SeeRule(Guide.Intro);
             if (over.Won && !demo) CampaignStore.Save(Campaign);
             if (!demo) SaveSlots.End();
-            Debug.Log("플레이 기록: " + playLog.Finish(Session.Battle, over.Won));
+            Debug.Log("플레이 기록: " + playLog.Finish(Session.Battle, over.Won ? "won" : "lost"));
             Sound.Music(null);
             if (over.Won) Sound.Play(x => x.victory); else Sound.Play(x => x.defeat);
             // The enemy turn plays on behind an open menu, and the result takes the screen from it.

@@ -205,6 +205,35 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void APlayLogNamesItsBuildAndHowTheBattleEnded()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s1"));
+            var log = new PlayLog("s1");
+            Assert.IsFalse(log.Begun);
+            Assert.IsTrue(b.Start().Ok);
+            log.Started();
+            Assert.IsTrue(log.Begun);
+            log.EnemyBegins();
+            b.EndTurn();
+            log.EnemyEnds(b);
+            StringAssert.StartsWith("{\"stage\":\"s1\",\"build\":\"20261227-1721-abc\",\"end\":\"quit\",\"won\":false,\"turns\":2,", log.Json(b, "quit", "20261227-1721-abc"));
+            StringAssert.Contains("\"end\":\"won\",\"won\":true", log.Json(b, "won", "x"));
+        }
+
+        [Test]
+        public void ABuildIsStampedWithItsTimeAndCommit()
+        {
+            var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vs-stamp-" + Guid.NewGuid().ToString("N"));
+            var data = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root, "Project Vampire Spawn_Data")).FullName;
+            try
+            {
+                VampireSpawn.Editor.BuildStamp.Write(System.IO.Path.Combine(root, "Project Vampire Spawn.exe"));
+                StringAssert.IsMatch("^\\d{8}-\\d{4}-[0-9a-f]{7,}$", System.IO.File.ReadAllText(System.IO.Path.Combine(data, "build.txt")));
+            }
+            finally { System.IO.Directory.Delete(root, true); }
+        }
+
+        [Test]
         public void APlayLogThatCannotBeWrittenDoesNotThrow()
         {
             var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vs-playlog-" + Guid.NewGuid().ToString("N"));
