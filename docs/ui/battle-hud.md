@@ -735,7 +735,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `log.lastTurn` (#202) | 이번 적 차례까지 {0:josa(을\|를)} 지키면 이긴다. (영어 "Hold {0} through this enemy turn to win.") |
 | `battle.movesLeftConfirm` (#202) | 이동이 남은 아군이 {0}명 있습니다. 턴을 끝내시겠습니까? (영어 "Allies who can still move: {0}. End the turn?") |
 | `over.cleared` (#202) | {0}턴에 적을 모두 쓰러뜨리고 {1:josa(을\|를)} 지켜 냈다. (영어 "Every enemy fell by turn {0}. {1} is held.") |
-| `trigger.called` (#202) | 첫 아군 증원이 올 때 나온다. (영어 "Arrives with your first reinforcements.") |
+| `trigger.called` (#202) | 첫 아군 증원이 올 때 (영어 "When your first reinforcements arrive") |
 | `moon.demand.desc` (#202) | 보름달마다 뱀파이어가 인구 합이 이만큼 될 때까지 아군을 찍는다. (영어 "At each full moon the vampire marks allies until their population adds up to this.") |
 | `tile.grave.desc` (#202) | 비어 있는 무덤 하나마다 보스가 받는 피해가 {0} 준다. 유닛이나 흙더미로 막는다. (영어 "Each open grave cuts damage to the boss by {0}. Block it with a unit or a mound.") |
 | `tile.perch` (#202) | 보스가 물러날 자리 (영어 "Boss retreat point"). 설명은 `state.bats.desc` |
