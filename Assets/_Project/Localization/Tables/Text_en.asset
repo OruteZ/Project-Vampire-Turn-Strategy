@@ -582,9 +582,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899957
-    m_Localized: Hold the mill in the middle of the road for ten nights. The dead
-      come from both ends. Reach the spot beside the way to the northeast and the
-      villagers hiding there come out.
+    m_Localized: Hold the mill in the middle of the road for nine nights. The dead
+      come from both ends. Reach the northeast bridge and the villagers hiding there
+      come out.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2378,7 +2378,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100534366216
     m_Localized: At Moon {0} the vampire, in place of its attack, marks the nearest
-      ally, even one in light. The mark holds.
+      ally (the larger population on a tie), even one in light. The mark holds.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366217
@@ -2563,8 +2563,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 8865729939828740
-    m_Localized: You lose if an enemy stands here. Hold it until the end of the enemy
-      phase of turn {0}.
+    m_Localized: You lose if an enemy stands here or an ally rises here as spawn.
+      Hold it until the end of the enemy phase of turn {0}.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005

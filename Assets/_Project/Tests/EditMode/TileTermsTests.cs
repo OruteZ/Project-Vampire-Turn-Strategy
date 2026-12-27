@@ -86,7 +86,7 @@ namespace VampireSpawn.Tests
             CollectionAssert.AreEqual(new[] { "fence" }, Ids(b, 1, 3));
             session.Click(new Hex(0, 3));
             Assert.IsTrue(session.Order(fence).Ok);
-            CollectionAssert.IsEmpty(BattleScreen.TileTerms(b, fence));
+            StringAssert.Contains("3/6", BattleScreen.TileTerms(b, fence).Single().Desc);
         }
 
         [Test]
