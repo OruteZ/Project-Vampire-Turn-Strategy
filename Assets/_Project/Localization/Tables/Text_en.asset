@@ -3734,7 +3734,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057948
-    m_Localized: 'Press [2] and [RMB] the prey to fell it <b>yourself</b>: the drain
+    m_Localized: 'Press [3] and [LMB] the prey to fell it <b>yourself</b>: the drain
       fails and the vampire rests.'
     m_Metadata:
       m_Items: []
@@ -3743,7 +3743,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057950
-    m_Localized: Let the <b>prey</b> be bitten, or strike it with [2]?
+    m_Localized: Let the <b>prey</b> be bitten, or strike it with [3]?
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057951
@@ -4008,7 +4008,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252257
-    m_Localized: When slot [4] is lit, a body is within 2 hexes.
+    m_Localized: When slot [5] is lit, a body is within 2 hexes.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252258
@@ -4020,7 +4020,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252260
-    m_Localized: Press [5], then [RMB] an adjacent empty hex to heap an <b>earth
+    m_Localized: Press [6], then [LMB] an adjacent empty hex to heap an <b>earth
       mound</b>.
     m_Metadata:
       m_Items: []
@@ -4034,7 +4034,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252263
-    m_Localized: '[5], then [RMB] a hex: mound'
+    m_Localized: '[6], then [LMB] a hex: mound'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252264
@@ -4042,7 +4042,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252265
-    m_Localized: Press [4], then [RMB] an adjacent empty hex to lay a <b>trap</b>.
+    m_Localized: Press [5], then [LMB] an adjacent empty hex to lay a <b>trap</b>.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252266
@@ -4056,7 +4056,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252268
-    m_Localized: '[4], then [RMB] a hex: trap'
+    m_Localized: '[5], then [LMB] a hex: trap'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252269
@@ -4064,7 +4064,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252270
-    m_Localized: Press [4], then [RMB] a wounded ally to <b>treat</b> it.
+    m_Localized: Press [5], then [LMB] a wounded ally to <b>treat</b> it.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252271
@@ -4076,7 +4076,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252273
-    m_Localized: '[4], then [RMB] a wounded ally'
+    m_Localized: '[5], then [LMB] a wounded ally'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252274
@@ -4084,7 +4084,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252275
-    m_Localized: Press [4], then [RMB] an adjacent hex to set a <b>lamp</b>.
+    m_Localized: Press [5], then [LMB] an adjacent hex to set a <b>lamp</b>.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252276
@@ -4097,7 +4097,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252278
-    m_Localized: '[4], then [RMB] a hex: lamp'
+    m_Localized: '[5], then [LMB] a hex: lamp'
     m_Metadata:
       m_Items: []
   - m_Id: 14402228391309312
