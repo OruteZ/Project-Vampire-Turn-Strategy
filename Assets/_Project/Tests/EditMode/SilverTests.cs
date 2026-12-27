@@ -346,7 +346,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Shot(b), Shot(Battle.Load(b.Save())));
         }
 
-        // docs/ui/battle-hud.md 3-4 9
+        // docs/ui/battle-hud.md 3-4 10
         [Test]
         public void ARingerKeepsThePickWhileItCanStillRing()
         {
@@ -379,7 +379,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual((0, (int?)null), (b.Silver, s.Selected), "no silver left");
         }
 
-        // docs/ui/battle-hud.md 3-4 9: the bolt aims as a shot does, only at vampires and spawn, and never walks.
+        // docs/ui/battle-hud.md 3-4 10: the bolt aims as a shot does, only at vampires and spawn, and never walks.
         [Test]
         public void ABoltIsAimedAtTheUndeadAlone()
         {

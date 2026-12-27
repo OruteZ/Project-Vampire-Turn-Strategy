@@ -17,19 +17,23 @@ namespace VampireSpawn.Game.Screens
         // A cell with something to explain under the pointer (battle-hud.md 3-10).
         public Hex? HoverTile;
         public float Speed = 1f;
-        // battle-hud.md 6-6: the confirm dialog on show and, for overwrite and load, its slot.
+        // battle-hud.md 6-6: the confirm window on show and, for overwrite and load, its slot.
         public Ask Asking;
         public int AskSlot = -1;
-        // battle-hud.md 6-3, 6-5: the save and load window and whether any slot holds a save.
+        // battle-hud.md 6-3: the menu's rows while it is open, else null, and the picked one.
+        public MenuRow[] Rows;
+        public int Pick;
+        // 6-5: the save and load window.
         public SlotPicker Slots;
-        public bool AnySave;
-        public bool Alt, EnemyPlaying, RulesOpen, LogOpen, MenuOpen, SettingsOpen, Demo, FullMoon, MoonFading;
+        // Covered: a window is up, also the unit detail and the guide in their own documents (ui-style.md 5-3 7).
+        public bool Alt, EnemyPlaying, Playing, RulesOpen, LogOpen, SettingsOpen, Covered, Demo, FullMoon, MoonFading;
         // The moon as played back so far; the model runs ahead during the enemy turn.
         public int Moon;
-        // docs/ui/rule-cards.md: the card on show and "n/total", or null.
+        // The same for hp: the model has already taken a blow that is still on its way.
+        public Func<Unit, int> Hp = u => u.Hp;
+        // docs/ui/rule-cards.md: the card on show or null, and which of how many it is.
         public BattleScreen.RuleCard Card;
-        public string CardCount;
-        public bool CardLast;
+        public int CardAt, CardCount;
         // docs/ui/tutorial.md 4: the guide line on show and the cell it rings, or null.
         public Moment Line;
         public Hex? Ring;
@@ -40,6 +44,47 @@ namespace VampireSpawn.Game.Screens
         public IReadOnlyList<int> Watched = System.Array.Empty<int>();
         public bool WatchSure;
         public bool Deploying(Battle b) => b.Phase == Phase.Deploy && !EnemyPlaying;
+    }
+
+    // battle-hud.md 3-1, 3-6: a ring in equal steps from the top, the first On of them lit.
+    public sealed class SegmentRing : VisualElement
+    {
+        public float Radius, Gap;
+        public int Count, On;
+        public Color Lit, Off;
+        // On its way from another count: the steps between the two swell and take their colour (ui-style.md 12-4).
+        int was;
+        float k = 1f;
+
+        public SegmentRing()
+        {
+            pickingMode = PickingMode.Ignore;
+            AddToClassList("segment-ring");
+            generateVisualContent += Draw;
+        }
+
+        public void Turn(int before, float k)
+        {
+            was = before;
+            this.k = k;
+            MarkDirtyRepaint();
+        }
+
+        void Draw(MeshGenerationContext c)
+        {
+            var p = c.painter2D;
+            p.lineCap = LineCap.Round;
+            var step = 360f / Mathf.Max(1, Count);
+            for (var i = 0; i < Count; i++)
+            {
+                var turns = i < On != i < was;
+                p.lineWidth = turns ? 6f + 6f * Mathf.Sin(Mathf.PI * k) : 6f;
+                p.strokeColor = turns ? Color.Lerp(i < was ? Lit : Off, i < On ? Lit : Off, k) : i < On ? Lit : Off;
+                p.BeginPath();
+                p.Arc(contentRect.center, Radius, i * step - 90f + Gap / 2f, (i + 1) * step - 90f - Gap / 2f);
+                p.Stroke();
+            }
+        }
     }
 
     // docs/ui/battle-hud.md in the docs/art/ui-style.md tokens on UI Toolkit. Places and sizes are Assets/_Project/UI/Battle.uss;
@@ -63,22 +108,33 @@ namespace VampireSpawn.Game.Screens
         readonly Dictionary<string, List<VisualElement>> waveMarks = new Dictionary<string, List<VisualElement>>();
         readonly HashSet<VisualElement> blink = new HashSet<VisualElement>();
         VisualElement headLayer, hoverLayer;
-        bool infoOn;
         // ui-style.md 7: the gauge is rebuilt with the HUD, so its motion lives here and is driven from Tick.
-        VisualElement moonBody, moonImg, moonShade, moonGlow;
-        Label moonCount;
+        VisualElement moonBox, moonBody, moonImg, moonGlow;
+        SegmentRing moonRing;
         readonly List<VisualElement> smoke = new List<VisualElement>();
-        float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, shadeF = -1f, lastTick;
+        float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, lastTick, moonSeen = 1f, moonRest;
         // ui-style.md 8-9 1: the eye fades in when the watched ally changes; kept across rebuilds.
         readonly Dictionary<int, float> gazeT0 = new Dictionary<int, float>();
         bool moonHot;
+        // battle-hud.md 3-6: the end-turn moon brightens across rebuilds too.
+        VisualElement turnBtn, turnLit, turnGlow;
+        float turnK;
+        bool turnFull;
         BattleActions acts;
+        // The numbers and the log as last told while nothing was playing: the model is at the end of a turn or a blow before any of it has shown (battle-hud.md 3-5 1, 3-9 2).
+        (int Turn, int Allies, int Minions, int Spawns, int Bodies, int Silver, bool Missed, LogEntry[] Log) told;
 
-        // The roster row under the pointer, for unit details (unit-detail.md 2).
+        // The unit card under the pointer, for unit details (unit-detail.md 2).
         public string HoverKind { get; private set; }
-        // Values and panels of the previous build, so only real changes flash and only new panels slide in (ui-style.md 12).
-        Dictionary<string, string> lastValues = new Dictionary<string, string>(), values = new Dictionary<string, string>();
-        HashSet<string> lastPanels = new HashSet<string>(), panels = new HashSet<string>();
+        // battle-hud.md 6-3 3: the turn and the allies left, as the menu's first row says them.
+        public int Turn => told.Turn;
+        public int Allies => told.Allies;
+        // ui-style.md 12-4: the HUD, what hovering redraws alone, and the windows. The first two rest while a window hides the HUD, so nothing plays again when it comes back.
+        readonly Motion main = new Motion(), hover = new Motion(), windows = new Motion();
+        // Whether the last build showed the HUD; null until one has.
+        bool? shown;
+        // The cells each bar over a head showed, those before its hp last changed, and when that was.
+        readonly Dictionary<int, (int Full, int Before, float T0)> bars = new Dictionary<int, (int, int, float)>();
 
         public BattleHud(ArtCatalog art, Label tip)
         {
@@ -88,28 +144,48 @@ namespace VampireSpawn.Game.Screens
 
         Sprite S(string name) => art.Ui(name);
 
-        VisualElement Icon(VisualElement parent, string sprite, Color tint, string classes = "icon") => Pic(parent, art, sprite, tint, classes);
+        VisualElement Icon(VisualElement parent, string sprite, Color tint, string classes = "icon") => ToolkitKit.Pic(parent, art, sprite, tint, classes);
+
+        // The drawn part alone, filling its box (ui-style.md 9). The marks on the board use Icon: their sizes count the pack's empty margin.
+        VisualElement Pic(VisualElement parent, string sprite, Color? tint = null)
+        {
+            var e = E(parent, "icon");
+            ToolkitKit.Icon(e, art, sprite);
+            if (tint is Color c) e.style.unityBackgroundImageTintColor = c;
+            return e;
+        }
 
         void Tip(VisualElement owner, string text, long delayMs) => ToolkitKit.Tip(owner, text, tip, delayMs);
 
-        VisualElement Value(VisualElement row, string icon, string value, Color iconColor, Color valueColor, string tipText = null) =>
-            ToolkitKit.Value(row, art, icon, value, iconColor, valueColor, tipText, tip);
-
-        VisualElement Btn(VisualElement parent, string label, Action click, BtnKind kind, bool enabled = true, string tipText = null, string classes = null)
+        // Another battle: nothing on the screen is a change from the one before.
+        public void Forget()
         {
-            var b = ToolkitKit.Btn(parent, art, label, kind, click, enabled);
-            if (classes != null) foreach (var c in classes.Split(' ')) b.AddToClassList(c);
-            if (tipText != null) Tip(b, tipText, 0);
-            return b;
+            main.Forget();
+            hover.Forget();
+            bars.Clear();
+            shown = null;
+            told = default;
         }
 
         public void Build(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
+            if (!st.Covered) main.Next();
+            var back = shown == false && !st.Covered;
+            if (!st.Covered || shown != null) shown = !st.Covered;
             root.Clear();
-            (lastValues, values) = (values, lastValues);
-            values.Clear();
+            // The rebuilt card under the pointer says so again.
+            HoverKind = null;
             var b = s.Battle;
-            Shade(E(root, "shade"));
+            // AllMinions can only be judged at the end, so it never shows as missed.
+            if (!st.EnemyPlaying && !st.Playing || told.Log == null)
+                told = (b.Turn, b.Allies.Count(), b.Enemies.Count(e => e.Role != Role.Spawn), b.Enemies.Count(e => e.Role == Role.Spawn), b.Corpses.Count, b.Silver,
+                    !b.BonusMet && b.Stage.Bonus.Type != BonusType.AllMinions, b.Log.ToArray());
+            var deploying = st.Deploying(b);
+            if (!st.Covered)
+            {
+                Shade(E(root, "shade"));
+                Shades(root, b, deploying);
+            }
             var hot = st.FullMoon ? null : s.Moon();
             if (st.FullMoon || st.MoonFading)
             {
@@ -118,35 +194,33 @@ namespace VampireSpawn.Game.Screens
             }
             else if (hot != null) Vignette(root, 0.08f);
             headLayer = E(root, "layer world");
-            Moon(root, b, hot, st.Moon, st.FullMoon);
-            if (st.Deploying(b)) Deploy(root, s, st, a);
-            else Fight(root, s, st, a);
-            if (!st.Deploying(b))
+            var hud = E(root, "spec");
+            Moon(hud, b, hot, st.Moon, st.FullMoon);
+            var moon = hud.childCount;
+            seal = turnBtn = null;
+            if (!st.Covered)
             {
-                var bar = E(root, "action-bar bleed");
-                Picture(bar, S("SPR_DarkFantasy_Frame_Hotbar_03_Background"), Ui.Alpha(Ui.Panel, 0.92f));
-                Picture(E(bar, "bar-frame bleed"), S("SPR_DarkFantasy_Frame_Hotbar_03"), Color.white);
+                Goal(hud, b, st, a);
+                if (deploying) Deploy(root, hud, s, st, a);
+                else Fight(hud, s, st, a);
             }
-            hoverLayer = E(root, "layer");
+            hoverLayer = E(root, "spec");
             Hover(s, st, a);
-            EndTurn(root, b, st, a);
-            Corner(root, b, st, a);
-            if (BattleScreen.ShowsHint(s, st.EnemyPlaying)) L(root, BattleScreen.Hint(s, st.EnemyPlaying), st.Deploying(b) ? "hint deploy" : "hint");
-            if (st.RulesOpen) RulesPopup(root, a);
-            if (st.MenuOpen) MenuPopup(root, b, st, a);
-            if (st.SettingsOpen) SettingsToolkit.Build(root, art, tip, a.CloseSettings, a.SettingsChanged);
-            if (st.Slots != null && st.Slots.Open) SaveWindowView.Build(root, art, tip, SaveWindowView.InBattle, st.Slots, a.PressSlot, a.CloseSlots);
-            if (st.Asking != Ask.None) AskPopup(root, b, st, a);
-            if (st.Card != null) CardPopup(root, st, a);
             UseFonts(root);
+            // After the fonts, because these measure the words.
+            if (seal != null) SealText(seal, BattleScreen.PrimaryLabel(b, false, out _));
+            // Two words wrap in a box a little narrower than the card, because the layout rounds a text box outwards.
+            foreach (var l in root.Query<Label>(className: "unit-card-name").ToList()) if (l.text.Contains(' ')) l.style.maxWidth = 96f; else FitWidth(l, 16f, 13f, 98f);
+            if (turnBtn?.Q<Label>(className: "turn-name") is Label end && !end.ClassListContains("result")) FitWidth(end, end.ClassListContains("busy") ? 20f : 28f, 15f, 124f);
+            if (back) foreach (var e in hud.Children().Skip(moon).Concat(root.Children().Skip(root.IndexOf(hud) + 1))) Fx.Run(e, 0.12f, Fx.Fade);
+            if (!st.Covered) main.End(hud, root);
+            Windows(root, b, st, a);
         }
 
         // Hovering only redraws the unit panels and heads; rebuilding the whole HUD per hovered cell stalled the frame.
         public void RebuildHover(BattleSession s, HudState st, BattleActions a)
         {
             if (hoverLayer == null || headLayer == null) return;
-            lastValues.Clear();
-            foreach (var kv in values) lastValues[kv.Key] = kv.Value;
             headLayer.Clear();
             hoverLayer.Clear();
             Hover(s, st, a);
@@ -160,11 +234,10 @@ namespace VampireSpawn.Game.Screens
             heads.Clear();
             foreach (var id in gazeT0.Keys.Where(id => !st.Watched.Contains(id)).ToList()) gazeT0.Remove(id);
             acts = a;
-            infoOn = !st.EnemyPlaying;
-            (lastPanels, panels) = (panels, lastPanels);
-            panels.Clear();
+            if (!st.Covered) hover.Next();
             tiles.Clear();
             waveMarks.Clear();
+            side = null;
             WaveBadges(headLayer, s.Battle, st);
             if (st.Ring is Hex ring)
             {
@@ -172,8 +245,9 @@ namespace VampireSpawn.Game.Screens
                 e.schedule.Execute(() => e.style.scale = new Scale(Vector3.one * (2f - Fx.PulseK()))).Every(16);
                 tiles.Add((e, ring));
             }
-            if (st.Deploying(s.Battle)) DeployHover(hoverLayer, s, st, a);
+            if (st.Deploying(s.Battle)) DeployHover(hoverLayer, s, st);
             else FightHover(hoverLayer, s, st, a);
+            if (!st.Covered) hover.End(hoverLayer);
         }
 
         // ---------- per frame ----------
@@ -181,6 +255,7 @@ namespace VampireSpawn.Game.Screens
         public void Tick(Camera cam, BattleView view)
         {
             MoonTick();
+            TurnTick();
             var on = Time.unscaledTime % 0.5f < 0.25f;
             foreach (var c in blink) c.style.opacity = on ? 1f : 0.15f;
             if (cam == null || art == null || headLayer?.panel == null) return;
@@ -194,6 +269,7 @@ namespace VampireSpawn.Game.Screens
                 mark.style.left = p.x;
                 mark.style.top = p.y;
             }
+            var behind = false;
             foreach (var kv in heads)
             {
                 var v = view.ViewOf(kv.Key);
@@ -205,6 +281,11 @@ namespace VampireSpawn.Game.Screens
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(headLayer.panel, world.Value, cam);
                 h.Root.style.left = p.x;
                 h.Root.style.top = p.y;
+                if (moonBody != null)
+                {
+                    var foot = RuntimePanelUtils.CameraTransformWorldToPanel(headLayer.panel, v.transform.position, cam);
+                    behind |= moonBox.worldBound.Overlaps(Rect.MinMaxRect(p.x - 36f, p.y - 60f, p.x + 36f, foot.y));
+                }
                 // The view's hp follows the hit animations; the model already holds the result.
                 if (h.Fill != null)
                 {
@@ -214,9 +295,15 @@ namespace VampireSpawn.Game.Screens
                 }
                 if (h.Cells == null) continue;
                 var full = Mathf.CeilToInt(v.HpFraction * h.MaxHp - 0.001f);
+                if (!bars.TryGetValue(kv.Key, out var bar)) bar = (full, full, float.MinValue);
+                else if (bar.Full != full) bar = (full, bar.Full, Motion.Clock);
+                bars[kv.Key] = bar;
+                var k = Mathf.Clamp01((Motion.Clock - bar.T0) / 0.35f);
                 for (var i = 0; i < h.Cells.Length; i++)
-                    if (!blink.Contains(h.Cells[i])) h.Cells[i].style.backgroundColor = i < full ? h.Color : Ui.Deep;
+                    if (!blink.Contains(h.Cells[i])) h.Cells[i].style.backgroundColor = Color.Lerp(i < bar.Before != i < full ? Color.white : i < full ? h.Color : Ui.Deep, i < full ? h.Color : Ui.Deep, k);
             }
+            MoonSee(behind);
+            SideTick(cam, view);
         }
 
         // ---------- shared pieces ----------
@@ -234,61 +321,93 @@ namespace VampireSpawn.Game.Screens
             return e;
         }
 
-        Label Watch(Label t, string key)
+        // battle-hud.md 2-1: the row at the bottom keeps the size of the smallest HUD, or its cards reach the seal.
+        static VisualElement Steady(VisualElement root)
         {
-            values[key] = t.text;
-            if (lastValues.TryGetValue(key, out var was) && was != t.text) Fx.Flash(t);
-            return t;
+            var e = E(root, "spec");
+            var z = BattleFlow.HudZoom;
+            e.style.width = e.style.height = Length.Percent(100f * z);
+            e.style.scale = new Scale(Vector3.one / z);
+            return e;
+        }
+
+        static readonly Dictionary<string, Texture2D> shades = new Dictionary<string, Texture2D>();
+
+        static float Far(float u, float v) => Vector2.Distance(new Vector2(u, v), Vector2.one / 2f) * 2f;
+
+        // battle-hud.md 1-5: words straight on the board rest on these.
+        static void Shades(VisualElement root, Battle b, bool deploying)
+        {
+            VisualElement Add(VisualElement layer, string name, Func<float, float, float> dark)
+            {
+                if (!shades.TryGetValue(name, out var t) || t == null) shades[name] = t = FadeTexture(128, (u, v) => CampToolkit.Seen(dark(u, v)));
+                var e = E(layer, "bleed shade-" + name);
+                e.style.backgroundImage = new StyleBackground(t);
+                e.style.unityBackgroundImageTintColor = Ui.Rgb(0x090a10);
+                return e;
+            }
+            var back = E(root, "spec");
+            Add(back, "top", (u, v) => 0.62f * v * Mathf.InverseLerp(270f, 500f, Mathf.Abs(u - 0.5f) * 1920f));
+            Add(back, "left", (u, v) => 0.8f * Mathf.Clamp01(1f - Far(u, v)));
+            if (!deploying) Add(back, "foot", (_, v) => v * 210f < 110f ? Mathf.Lerp(0.9f, 0.5f, v * 210f / 110f) : 0.5f * (1f - v) * 2.1f);
+            else
+            {
+                // As deep as the list of foes is long.
+                var deep = Mathf.Max(300f, 1.5f * (58f + 43f * (b.Stage.Foes.Length + (b.Pending.Count > 0 ? 1 : 0))));
+                var right = Add(back, "right", (u, v) => 0.84f * Mathf.Clamp01(1f - Far(u, v)));
+                right.style.top = 80f - deep;
+                right.style.height = 2f * deep;
+                Add(Steady(root), "row", (_, v) => v * 330f < 170f ? Mathf.Lerp(0.95f, 0.7f, (v * 330f - 40f) / 130f) : 0.7f * (1f - v) * 330f / 160f);
+            }
         }
 
         static Texture2D moonTex, glowTex;
         static readonly Texture2D[] puffTex = new Texture2D[3];
         const int Puffs = 14;
-        static readonly Color MoonPale = Color.white, MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = new Color(0.02f, 0.025f, 0.05f);
+        static readonly Color MoonPale = Color.white, MoonCopper = new Color(1f, 0.36f, 0.26f), NightSide = Ui.Rgb(0x0e0f18);
 
         // ui-style.md 7: the full-moon banner holds the gauge at maximum while the model has already reset.
-        void Moon(VisualElement root, Battle b, MoonMark mark, int played, bool full)
+        void Moon(VisualElement hud, Battle b, MoonMark mark, int played, bool full)
         {
             moonBody = null;
             smoke.Clear();
-            if (!b.Stage.HasBoss) return;
-            var max = Rules.MoonMax;
+            if (moonRest >= 0.5f && tip != null) tip.style.display = DisplayStyle.None;
+            moonRest = 0f;
+            if (!b.Stage.HasBoss || b.Phase == Phase.Deploy && !b.Reinforcing) return;
             moonHot = mark != null;
 
-            var box = E(root, "moon");
-            Tip(box, Loc.T("battle.moon") + " · " + Loc.T("battle.rule.moon", max), 400);
-            // The halo runs past the top edge on purpose (UiAudit .bleed).
-            moonGlow = E(box, "moon-glow bleed");
-            // The disc covers the inner 60%, so the halo starts at the rim; FadeTexture squares alpha, hence the root.
-            if (glowTex == null) glowTex = FadeTexture(128, (u, v) =>
-                Mathf.Sqrt(Mathf.Pow(Mathf.Clamp01((1f - Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f) / 0.42f), 1.6f)));
+            // The gauge runs past the top edge on purpose (UiAudit .bleed).
+            moonBox = E(hud, "moon bleed");
+            moonGlow = E(moonBox, "moon-glow bleed");
+            if (glowTex == null) glowTex = FadeTexture(128, (u, v) => Mathf.Pow(Mathf.Clamp01(1f - Far(u, v)), 0.75f));
             moonGlow.style.backgroundImage = new StyleBackground(glowTex);
-            var layer = E(box, "moon-smoke");
+            var layer = E(moonBox, "moon-smoke");
             for (var i = 0; i < puffTex.Length; i++)
                 if (puffTex[i] == null) puffTex[i] = Puff(3.1f + i * 4.6f);
             for (var i = 0; i < Puffs; i++)
             {
-                var p = E(layer, "moon-puff");
+                var p = E(layer, "moon-puff bleed");
                 p.style.backgroundImage = new StyleBackground(puffTex[i % puffTex.Length]);
                 p.style.opacity = 0f;
                 smoke.Add(p);
             }
-            moonBody = E(box, "moon-body");
+            moonRing = new SegmentRing { Radius = 69f, Gap = 16f, Count = Rules.MoonMax };
+            moonBox.Add(moonRing);
+            moonBody = E(moonBox, "moon-body");
             moonImg = E(moonBody, "moon-disk");
-            if (moonTex == null) moonTex = Resources.Load<Texture2D>("Textures/Moon");
-            moonImg.style.backgroundImage = new StyleBackground(moonTex);
-            moonShade = E(moonBody, "moon-disk");
-            // Unity may unload these textures while their managed wrappers survive a scene change.
-            if (shadeTex == null) shadeTex = new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            moonShade.style.backgroundImage = new StyleBackground(shadeTex);
-            shadeF = -1f;
+            // Unity may unload the texture while its managed wrapper survives a scene change.
+            if (moonFace == null)
+            {
+                moonFace = new Texture2D(MoonN, MoonN, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
+                faceF = -1f;
+            }
+            moonImg.style.backgroundImage = new StyleBackground(moonFace);
             lastTick = Time.unscaledTime;
-            var label = E(root, "moon-label col");
-            moonCount = L(label, "", "moon-count");
+            var label = E(hud, "moon-label on-world");
             // docs/systems/full-moon.md 17.
-            if (b.Demand > 0) L(label, Loc.T("moon.demand", b.Demand), "moon-state", Ui.MoonBlood);
-            if (moonHot && !mark.Target.HasValue && !mark.VampireLabel.IsEmpty) L(label, Loc.Text(mark.VampireLabel), "moon-state hot", Ui.MoonBlood);
-            ShowMoonValue(full ? max : played);
+            if (b.Demand > 0) L(label, Loc.T("moon.demand", b.Demand), "moon-state");
+            if (moonHot && !mark.Target.HasValue && !mark.VampireLabel.IsEmpty) L(label, Loc.Text(mark.VampireLabel), "moon-state");
+            ShowMoonValue(full ? Rules.MoonMax : played);
         }
 
         // Update just the gauge during playback. Rebuilding the HUD would expose the next turn's model.
@@ -307,8 +426,11 @@ namespace VampireSpawn.Game.Screens
                 moonT0 = now;
                 if (f > moonFrom) popT0 = now;
             }
-            moonCount.text = moon + "/" + max;
-            moonCount.style.color = moon == max ? MoonCopper : Ui.Bone;
+            moonRing.On = moon;
+            moonRing.Lit = moon == max ? MoonCopper : Ui.Sun;
+            moonRing.Off = Ui.Alpha(Ui.Bone, 0.15f);
+            moonRing.MarkDirtyRepaint();
+            main.From(moonRing, "moon", moon, 0.35f, moonRing.Turn);
             MoonTick();
         }
 
@@ -327,11 +449,10 @@ namespace VampireSpawn.Game.Screens
             var dt = Mathf.Clamp(now - lastTick, 0f, 0.1f);
             lastTick = now;
             var f = MoonNow(now);
-            if (!Mathf.Approximately(f, shadeF))
+            if (!Mathf.Approximately(f, faceF))
             {
-                shadeF = f;
-                PaintShade(f);
-                moonShade.MarkDirtyRepaint();
+                PaintMoon(faceF = f);
+                moonImg.MarkDirtyRepaint();
             }
 
             red = moonTo == 1f ? 1f : Mathf.MoveTowards(red, 0f, dt / 0.6f);
@@ -342,13 +463,27 @@ namespace VampireSpawn.Game.Screens
             var k = now - popT0;
             var pop = k < 0f ? 0f : k < 0.3f ? k / 0.3f : Mathf.Exp(-(k - 0.3f) * 3f);
             moonBody.style.scale = new Scale(Vector3.one * (1f + 0.05f * pop * Mathf.Clamp01(1.4f - k)));
-            var pale = Ui.Alpha(Ui.Sun, 0.12f + 0.22f * f + 0.45f * pop);
-            var blood = new Color(1f, 0.16f, 0.12f, moonHot ? 0.35f + 0.5f * (Fx.PulseK() - 0.9f) / 0.2f : 0.9f);
+            var pale = Ui.Alpha(Ui.Sun, 0.27f * Mathf.Clamp01(f * Rules.MoonMax) + 0.45f * pop);
+            var blood = new Color(1f, 0.16f, 0.12f, moonHot ? 0.3f + 0.32f * (Fx.PulseK() - 0.9f) / 0.2f : 0.46f);
             var bloodShare = Mathf.Max(r, moonHot ? 0.8f : 0f);
             moonGlow.style.unityBackgroundImageTintColor = Color.Lerp(pale, blood, bloodShare);
             moonGlow.style.scale = new Scale(Vector3.one * (1f + 0.12f * r + 0.08f * pop));
 
             for (var i = 0; i < smoke.Count; i++) Puff(smoke[i], i, now, r);
+        }
+
+        // battle-hud.md 3-1: the gauge lies over the board's top cells, so it lets clicks through and steps back from units and the pointer.
+        void MoonSee(bool behind)
+        {
+            if (moonBody == null) return;
+            var over = Pointer(moonBox.panel) is Vector2 p && moonBox.worldBound.Contains(p) && moonBox.panel.Pick(p) == null;
+            moonSeen = Mathf.MoveTowards(moonSeen, behind || over ? 0.35f : 1f, Time.unscaledDeltaTime * 0.65f / 0.15f);
+            moonBox.style.opacity = moonSeen;
+            var rested = moonRest;
+            moonRest = over ? moonRest + Time.unscaledDeltaTime : 0f;
+            if (tip == null || rested >= 0.5f == moonRest >= 0.5f) return;
+            if (over) ShowTip(moonBox, Loc.T("battle.moon") + " " + moonRing.On + "/" + Rules.MoonMax, tip, true);
+            else tip.style.display = DisplayStyle.None;
         }
 
         // ui-style.md 7-2: dark-red smoke curling up and out behind the blood moon. Each puff loops on its own clock,
@@ -385,120 +520,166 @@ namespace VampireSpawn.Game.Screens
             return Mathf.Sqrt(Mathf.Clamp01((1f - d) * 1.4f) * Mathf.Clamp01(n * 1.8f - 0.3f));
         });
 
-        const int ShadeN = 160;
-        static Texture2D shadeTex;
-        static Color32[] shadePx;
-        static byte[] moonMask;
+        const int MoonN = 224;
+        static Texture2D moonFace;
+        static float faceF = -1f;
+        static Color32[] litPx, nightPx, facePx;
 
-        // The moon's own outline at shade size, so the night side never spills past its faceted edge. Read back through
-        // a render texture because the imported picture is not CPU-readable.
-        static byte[] MoonMask()
+        // The moon picture as pixels, read back through a render texture because the imported one is not CPU-readable.
+        static Color32[] MoonPixels(int n)
         {
-            var rt = RenderTexture.GetTemporary(ShadeN, ShadeN, 0, RenderTextureFormat.ARGB32);
+            if (moonTex == null) moonTex = Resources.Load<Texture2D>("Textures/Moon");
+            var rt = RenderTexture.GetTemporary(n, n, 0, RenderTextureFormat.ARGB32);
             Graphics.Blit(moonTex, rt);
             var was = RenderTexture.active;
             RenderTexture.active = rt;
-            var read = new Texture2D(ShadeN, ShadeN, TextureFormat.RGBA32, false);
-            read.ReadPixels(new Rect(0, 0, ShadeN, ShadeN), 0, 0);
+            var read = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            read.ReadPixels(new Rect(0, 0, n, n), 0, 0);
             RenderTexture.active = was;
             RenderTexture.ReleaseTemporary(rt);
             var px = read.GetPixels32();
             BoardView.Kill(read);
-            return px.Select(c => c.a).ToArray();
+            return px;
         }
 
-        // The night side over the moon picture, per pixel: on each row the terminator sits at x = (1 - 2f) * half-width,
+        // The whole moon in one picture, per pixel: on each row the terminator sits at x = (1 - 2f) * half-width,
         // a half ellipse running r -> 0 -> -r as f goes 0 -> 0.5 -> 1. A fixed soft band also melts the horns at the poles,
-        // where a drawn path left hairline slivers (#196). 93% so earthshine shows.
-        static void PaintShade(float f)
+        // where a drawn path left hairline slivers (#196). A night side laid over a lit moon let it shine through when the gauge steps back.
+        static void PaintMoon(float f)
         {
-            shadePx ??= new Color32[ShadeN * ShadeN];
-            moonMask ??= MoonMask();
-            var soft = 0.07f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 6f);
-            var night = (Color32)NightSide;
-            for (var py = 0; py < ShadeN; py++)
+            if (litPx == null)
             {
-                var y = (py + 0.5f) / ShadeN * 2f - 1f;
-                var half = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
-                var edge = half * (1f - 2f * f);
-                for (var px = 0; px < ShadeN; px++)
+                litPx = MoonPixels(MoonN);
+                // Not quite black, so earthshine shows.
+                nightPx = litPx.Select(c =>
                 {
-                    var x = (px + 0.5f) / ShadeN * 2f - 1f;
-                    var rim = moonMask[py * ShadeN + px] / 255f;
-                    var dark = soft > 0f ? 1f - Mathf.SmoothStep(0f, 1f, (x - edge + soft) / (2f * soft)) : x > edge ? 0f : 1f;
-                    night.a = (byte)(255f * 0.93f * dark * rim);
-                    shadePx[py * ShadeN + px] = night;
+                    Color lit = c;
+                    var night = Color.Lerp(NightSide.linear, lit.linear, 0.01f).gamma;
+                    night.a = lit.a;
+                    return (Color32)night;
+                }).ToArray();
+                facePx = new Color32[MoonN * MoonN];
+            }
+            var soft = 0.07f * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 6f);
+            for (var py = 0; py < MoonN; py++)
+            {
+                var y = (py + 0.5f) / MoonN * 2f - 1f;
+                var edge = f <= 0f ? 2f : f >= 1f ? -2f : Mathf.Sqrt(Mathf.Max(0f, 1f - y * y)) * (1f - 2f * f);
+                for (var px = 0; px < MoonN; px++)
+                {
+                    var i = py * MoonN + px;
+                    var x = (px + 0.5f) / MoonN * 2f - 1f;
+                    facePx[i] = x >= edge + soft ? litPx[i] : x <= edge - soft ? nightPx[i]
+                        : Color32.Lerp(nightPx[i], litPx[i], Mathf.SmoothStep(0f, 1f, (x - edge + soft) / (2f * soft)));
                 }
             }
-            shadeTex.SetPixels32(shadePx);
-            shadeTex.Apply(false);
+            moonFace.SetPixels32(facePx);
+            moonFace.Apply(true);
         }
 
-        // battle-hud.md 3-6: one round button for start, done deploying, end turn and results.
-        void EndTurn(VisualElement root, Battle b, HudState st, BattleActions a)
+        static Texture2D turnGlowTex;
+        static readonly Texture2D[] faces = new Texture2D[4];
+
+        // battle-hud.md 3-6: the end-turn moon painted once per face, dim or lit, and red when the vampire marks or bites next enemy phase.
+        internal static Texture2D Face(bool lit, bool hot)
+        {
+            var kind = (lit ? 1 : 0) + (hot ? 2 : 0);
+            if (faces[kind] != null) return faces[kind];
+            const int n = 256;
+            var px = MoonPixels(n);
+            for (var i = 0; i < px.Length; i++)
+            {
+                Color c = px[i];
+                var a = c.a;
+                var r = Vector2.Distance(new Vector2(i % n + 0.5f, i / n + 0.5f), Vector2.one * n / 2f) / (n / 2f);
+                var core = 1f - Mathf.InverseLerp(0.45f, 0.96f, r);
+                if (lit && hot) c *= Color.Lerp(MoonCopper, new Color(1f, 0.57f, 0.45f), 0.5f * core);
+                else if (lit) c = Color.Lerp(c, new Color(0.95f, 0.91f, 0.78f), 0.75f * core);
+                else
+                {
+                    var grey = c.r * 0.213f + c.g * 0.715f + c.b * 0.072f;
+                    c = Color.Lerp(new Color(grey, grey, grey), c, 0.12f) * 0.56f;
+                    c = hot ? Color.Lerp(c, Ui.MoonBlood, 0.5f) : Color.Lerp(c, Ui.Rgb(0x426296), 0.26f);
+                    c = Color.Lerp(c, Ui.Rgb(0x0c0d14), 0.46f * core);
+                }
+                c.a = a;
+                px[i] = c;
+            }
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels32(px);
+            t.Apply(true, true);
+            return faces[kind] = t;
+        }
+
+        // battle-hud.md 3-6: the moon in the corner ends the turn. One step of its ring is one ally still to act.
+        void EndTurn(VisualElement hud, Battle b, HudState st, BattleActions a)
         {
             var label = BattleScreen.PrimaryLabel(b, st.EnemyPlaying, out var enabled, st.Speed);
-            var hot = b.Phase == Phase.Player && !st.EnemyPlaying && b.Stage.HasBoss && b.MoonNext();
-            var btn = E(root, (st.Deploying(b) ? "end-turn deploy" : "end-turn") + (hot ? " hot" : ""), true);
-            L(btn, label, "end-turn-text", enabled ? Ui.Bone : Ui.Muted);
-            L(btn, "Space", "end-key");
-            Click(btn, a.Primary, enabled);
-            if (st.Deploying(b) && !enabled) Tip(btn, Loc.T("hud.needAlly"), 0);
-            var left = b.Phase == Phase.Player && !st.EnemyPlaying ? b.AlliesToAct : 0;
-            if (left <= 0) return;
-            var deploying = st.Deploying(b);
-            var badge = E(btn, deploying ? "end-badge small" : "end-badge", true);
-            L(badge, left.ToString());
-            Tip(badge, Loc.T("battle.allyPhase"), 300);
+            var turn = b.Phase == Phase.Player && !st.EnemyPlaying;
+            var hot = turn && b.Stage.HasBoss && b.MoonNext();
+            var left = b.AlliesToAct;
+            turnFull = turn ? left == 0 : enabled;
+            turnBtn = E(hud, hot ? "end-turn hot" : "end-turn", true);
+            main.In(turnBtn, "end turn", Fx.Grow(0.7f), 0.24f, 0.15f);
+            turnGlow = E(turnBtn, "turn-glow bleed");
+            if (turnGlowTex == null) turnGlowTex = FadeTexture(128, (u, v) => Mathf.Pow(0.5f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(29f, 137f, Far(u, v) * 137f))), 0.75f));
+            turnGlow.style.backgroundImage = new StyleBackground(turnGlowTex);
+            turnGlow.style.unityBackgroundImageTintColor = hot ? new Color(1f, 0.16f, 0.12f) : Ui.Sun;
+            E(turnBtn, "turn-moon").style.backgroundImage = new StyleBackground(Face(false, hot));
+            turnLit = E(turnBtn, "turn-moon");
+            turnLit.style.backgroundImage = new StyleBackground(Face(true, hot));
+            if (turn)
+            {
+                var all = Mathf.Max(1, b.Allies.Count());
+                var ring = new SegmentRing
+                {
+                    Radius = 81f, Gap = Mathf.Min(12f, 150f / all), Count = all, On = left,
+                    Lit = hot ? MoonCopper : Ui.Rgb(0xa9c4d8), Off = hot ? Ui.Alpha(MoonCopper, 0.15f) : Ui.Alpha(Ui.Bone, 0.09f),
+                };
+                turnBtn.Add(ring);
+                main.From(ring, "acting", left, 0.3f, ring.Turn);
+            }
+            var done = turn && left == 0;
+            main.Change(E(turnBtn, "ripple"), "all acted", done, done ? Fx.Ripple : null, 0.6f);
+            L(turnBtn, label.Replace(" ×", "\n×"), turn ? "turn-name display" : enabled ? "turn-name display result" : "turn-name display busy");
+            if (turn) main.Change(L(turnBtn, left > 0 ? Loc.T("hud.alliesLeft", left) : Loc.T("hud.allActed"), "turn-left semi"), "left", left, Fx.Press);
+            if (enabled) L(turnBtn, "Space", "turn-key key-box");
+            Click(turnBtn, a.Primary, enabled);
+            TurnTick();
         }
 
-        // battle-hud.md 6-3 (#154): one menu button in the corner; rules, restart and leave sit in its window.
-        void Corner(VisualElement root, Battle b, HudState st, BattleActions a)
+        void TurnTick()
         {
-            var menu = ToolkitKit.Btn(E(root, "corner"), art, Loc.T("battle.menu"), BtnKind.Normal, a.ToggleMenu);
-            menu.AddToClassList("menu-btn");
-            menu.EnableInClassList("on", st.MenuOpen);
+            if (turnBtn == null) return;
+            turnK = Mathf.MoveTowards(turnK, turnFull ? 1f : 0f, Time.unscaledDeltaTime / 0.3f);
+            turnLit.style.opacity = turnGlow.style.opacity = turnK;
+            turnBtn.EnableInClassList("full", turnK > 0.5f);
         }
 
-        void MenuPopup(VisualElement root, Battle b, HudState st, BattleActions a)
+        // battle-hud.md 6-3 (#154): rules, restart and leave sit in the menu's window.
+        void Corner(VisualElement hud, HudState st, BattleActions a)
         {
-            var veil = E(root, "veil", true);
-            Click(veil, null);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.ToggleMenu?.Invoke(); });
-            var p = E(veil, "window game-menu", true);
-            Frame(p, art, Ui.Steel);
-            L(p, Loc.T("battle.menu"), "menu-title display");
-            VisualElement Row(string icon, string text, Action click, bool enabled = true, string tipText = null)
-            {
-                var r = Btn(p, text, click, BtnKind.Normal, enabled, tipText, "menu-row");
-                var i = E(null, "icon menu-icon");
-                r.Insert(1, i);
-                Picture(i, S(icon), Ui.Steel);
-                return i;
-            }
-            Row(Kit.Icon.Rules, Loc.T("battle.rules"), () => { a.ToggleMenu(); a.ToggleRules(); });
-            if (!st.Demo)
-            {
-                // 6-3: the save row stays, greyed, through enemy playback so the rows below keep their places.
-                var saving = b.Phase == Phase.Deploy || b.Phase == Phase.Player;
-                if (saving || st.EnemyPlaying) Row(Kit.Icon.Flag, Loc.T("save.save"), a.OpenSave, saving && !st.EnemyPlaying);
-                Row(Kit.Icon.Turn, Loc.T("save.load"), a.OpenLoad, st.AnySave && !st.EnemyPlaying, st.AnySave ? null : Loc.T("menu.loadNone"));
-            }
-            if (!st.Demo && b.Phase != Phase.Deploy && b.Phase != Phase.Over)
-            {
-                Row(Kit.Icon.Restart, Loc.T("battle.restart"), a.Restart, !st.EnemyPlaying);
-                Row(Kit.Icon.Pop, Loc.T("over.redeploy"), a.BackToDeploy, !st.EnemyPlaying);
-            }
-            Row(Kit.Icon.Settings, Loc.T("settings.open"), a.OpenSettings);
-            Row(Kit.Icon.Home, LeaveText(b, st), a.Leave, !st.EnemyPlaying);
-            ToolkitKit.Btn(E(p, "menu-close"), art, Loc.T("settings.close"), BtnKind.Ghost, a.ToggleMenu);
+            var row = E(hud, "corner");
+            main.In(row, "corner", Fx.Slide(0f, 24f), 0.2f, 0.1f);
+            Tag(row, Loc.T("battle.menu"), a.OpenMenu);
+            var alt = E(row, st.EnemyPlaying ? "tag alt disabled" : st.Alt ? "tag alt on" : "tag alt", true);
+            L(alt, "Alt", "key-box");
+            L(alt, Loc.T("hud.altRange"));
+            Tip(alt, Loc.T("hud.altTip"), 300);
         }
 
-        static bool Intro(Battle b, HudState st) => !st.Demo && b.Stage.Id == Guide.Intro;
+        static void Tag(VisualElement row, string text, Action click)
+        {
+            var t = E(row, "tag", true);
+            L(t, text);
+            Click(t, click);
+        }
 
-        static string LeaveText(Battle b, HudState st) => Loc.T(st.Demo ? "camp.menu" : Intro(b, st) ? "battle.skipIntro" : "camp.toMap");
+        static bool Intro(Battle b, bool demo) => !demo && b.Stage.Id == Guide.Intro;
 
-        // battle-hud.md 6-6: title, question, warning (or null) and the danger button's verb for each ask.
+        internal static string LeaveText(Battle b, bool demo) => Loc.T(demo ? "camp.menu" : Intro(b, demo) ? "battle.skipIntro" : "camp.toMap");
+
+        // battle-hud.md 6-6: title, question, warning (or null) and the seal's verb for each ask.
         static (string Title, string Ask, string Warn, string Ok) AskText(Battle b, HudState st)
         {
             var row = st.Slots != null && st.AskSlot >= 0 && st.AskSlot < st.Slots.Rows.Length ? st.Slots.Rows[st.AskSlot] : null;
@@ -506,8 +687,8 @@ namespace VampireSpawn.Game.Screens
             {
                 Ask.Restart => (Loc.T("battle.restart"), Loc.T("battle.restartConfirm"), Loc.T("battle.restartWarn"), Loc.T("battle.restartOk")),
                 Ask.Redeploy => (Loc.T("over.redeploy"), Loc.T("battle.redeployConfirm"), Loc.T("battle.redeployWarn"), Loc.T("battle.redeployOk")),
-                Ask.Leave when Intro(b, st) => (LeaveText(b, st), Loc.T("battle.skipIntroConfirm"), null, Loc.T("battle.skipIntroOk")),
-                Ask.Leave => (LeaveText(b, st), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
+                Ask.Leave when Intro(b, st.Demo) => (LeaveText(b, st.Demo), Loc.T("battle.skipIntroConfirm"), null, Loc.T("battle.skipIntroOk")),
+                Ask.Leave => (LeaveText(b, st.Demo), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
                 Ask.Overwrite => (Loc.T("save.save"), Loc.T("save.overwriteConfirm", st.AskSlot),
                     Loc.T("save.overwriteWarn", row == null ? "" : row.Stage + " · " + row.Step + " · " + row.Time), Loc.T("save.overwriteOk")),
                 Ask.EndTurn when b.HoldPrey is Unit prey => (Loc.T("battle.endTurn"), Loc.T("battle.holdPreyConfirm", prey.Name), Loc.T("battle.holdPreyWarn"), Loc.T("battle.endTurn")),
@@ -516,144 +697,345 @@ namespace VampireSpawn.Game.Screens
             };
         }
 
-        // ui-style.md 6: the centre confirm dialog over the menu or save window; the veil cancels.
-        void AskPopup(VisualElement root, Battle b, HudState st, BattleActions a)
+        // ui-style.md 5-3: the menu's list, one window beside it, the confirm paper over both, or a rule card. In 1080p px whatever the HUD size.
+        void Windows(VisualElement root, Battle b, HudState st, BattleActions a)
         {
-            var t = AskText(b, st);
-            var veil = E(root, "veil", true);
-            Click(veil, null);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.CancelAsk?.Invoke(); });
-            var p = E(veil, "window ask", true);
-            p.name = "Ask " + st.Asking;
-            Frame(p, art, Ui.Steel);
-            L(p, t.Title, "ask-name display");
-            L(p, t.Ask, "ask-ask");
-            if (t.Warn != null) L(p, t.Warn, "ask-warn");
-            var no = ToolkitKit.Btn(p, art, Loc.T("camp.cancel"), BtnKind.Normal, a.CancelAsk);
-            no.AddToClassList("ask-cancel");
-            var ok = ToolkitKit.Btn(p, art, t.Ok, BtnKind.Danger, a.ConfirmAsk);
-            ok.AddToClassList("ask-ok");
+            windows.Next();
+            var layer = Steady(root);
+            if (st.Card != null) CardPaper(layer, st, a);
+            if (st.Rows != null) List(layer, b, st, a);
+            windows.End(layer);
         }
 
-        void RulesPopup(VisualElement root, BattleActions a)
+        // battle-hud.md 6-3 2.
+        void List(VisualElement layer, Battle b, HudState st, BattleActions a)
         {
-            var veil = E(root, "veil", true);
-            Click(veil, null);
-            veil.RegisterCallback<ClickEvent>(e => { if (e.target == veil) a.ToggleRules?.Invoke(); });
-            var p = E(veil, "window rules", true);
-            Frame(p, art, Ui.Steel);
-            L(p, Loc.T("battle.rules"), "rules-title display");
-            var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            list.AddToClassList("rules-list");
-            p.Add(list);
-            foreach (var t in BattleScreen.RuleTerms)
+            var saves = st.Slots != null && st.Slots.Open;
+            Veil(layer, st.RulesOpen || st.SettingsOpen || saves ? 0.5f : 0.34f, windows, a.CloseWindow);
+            var shade = E(layer, "list-shade");
+            MenuToolkit.Shade(shade);
+            windows.In(shade, "shade", Fx.Slide(-60f), 0.2f);
+            windows.Out(shade, "shade", Fx.Fade);
+            var list = E(layer, "battle-list");
+            list.name = "List";
+            windows.Out(list, "list", Fx.Slide(-24f));
+            if (!st.Demo && Array.IndexOf(Campaign.Stages, b.Stage) >= 0) L(list, Loc.Text(b.Stage.Label), "list-chapter semi");
+            var title = L(list, Loc.Text(b.Stage.Title), "list-title display");
+            Lines(list.Children(), "list", windows, 0f, 0.03f, -24f);
+            MenuToolkit.Rows(E(list, "list-rows"), st.Rows, st.Pick, windows, 0.06f, 0.03f, a.PressRow, tip);
+            UseFonts(list);
+            FitWidth(title, 68f, 44f, 880f);
+
+            if (st.RulesOpen) RulesPage(layer, a);
+            if (st.SettingsOpen) SettingsToolkit.Build(layer, tip, windows, a.CloseWindow, a.SettingsChanged);
+            if (saves) SaveWindowView.Build(layer, tip, windows, st.Slots, a.PressSlot, a.CloseWindow);
+            if (st.Asking != Ask.None) AskPaper(layer, art, st.Asking.ToString(), windows, AskText(b, st), a.CancelAsk, a.ConfirmAsk);
+        }
+
+        // battle-hud.md 6-1.
+        void RulesPage(VisualElement layer, BattleActions a)
+        {
+            var page = Window(layer, "mat-page rules", "Rules", windows, a.CloseWindow);
+            L(page, Loc.T("battle.rules"), "rules-title hand").style.fontSize = 84f * HandScale;
+            var view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            view.AddToClassList("rules-view");
+            page.Add(view);
+            var left = E(view, "rules-col");
+            var right = E(view, "rules-col");
+            foreach (var (id, terms) in BattleScreen.RuleGroups)
             {
-                var row = E(list, "rules-term row");
-                row.name = "Term " + t.Id;
-                Icon(row, t.Icon, t.Color, "icon rules-term-icon");
-                var text = E(row, "rules-term-text");
-                L(text, t.Name, "rules-term-name", t.Color);
-                L(text, t.Desc, "rules-term-desc");
+                var col = id == "moon" ? left : right;
+                var group = E(col, col.childCount == 0 ? null : "rules-next");
+                var head = E(group, "rules-head");
+                L(head, Loc.T("rules.group." + id), "hand").style.fontSize = 48f * HandScale;
+                var line = E(head, "rules-line");
+                line.generateVisualContent += Scrawl;
+                windows.In(line, "rules " + id, Fx.Spread, 0.16f, 0.1f);
+                foreach (var t in terms)
+                {
+                    var row = E(group, "rules-term");
+                    row.name = "Term " + t.Id;
+                    Pic(row, t.Icon, t.Color);
+                    var text = E(row, "rules-text");
+                    L(text, t.Name, "rules-name extra");
+                    L(text, t.Desc, "rules-desc");
+                }
             }
-            Btn(E(p, "rules-close"), Loc.T("hud.close"), a.ToggleRules, BtnKind.Ghost);
+            foreach (var col in new[] { left, right }) Lines(col.Query(className: "rules-term").ToList(), "rules " + view.IndexOf(col), windows);
+            UseFonts(page.parent);
         }
 
-        // rule-cards.md 4: any click on the veil or the card goes on, so the button only shows the key.
-        void CardPopup(VisualElement root, HudState st, BattleActions a)
+        // rule-cards.md 3, 4: a click anywhere goes on, so the button only says what comes.
+        void CardPaper(VisualElement layer, HudState st, BattleActions a)
         {
             var c = st.Card;
-            var veil = E(root, "veil", true);
-            veil.RegisterCallback<ClickEvent>(_ => a.NextCard?.Invoke());
-            var p = E(veil, "window rule-card", true);
-            p.name = "Card " + c.Name;
-            Frame(p, art, Ui.Steel);
-            L(p, st.CardCount, "card-count");
-            var look = art.Ui(c.Icon) != null ? c.Icon : art.Icon(c.Icon);
-            Icon(E(p, "card-icon"), string.IsNullOrEmpty(look) || art.Ui(look) == null ? Kit.Icon.Skulls : look, c.Color);
-            L(p, c.Name, "card-name display");
-            L(p, c.Line, "card-line");
-            ToolkitKit.Btn(E(p, "card-next"), art, Loc.T(st.CardLast ? "hud.close" : "card.next"), BtnKind.Normal);
+            Veil(layer, 0.62f, windows, a.NextCard, "card veil");
+            var paper = Mat(layer, "mat-page rule-card", true);
+            paper.name = "Card " + c.Name;
+            windows.In(paper, paper.name, Fx.Paper(60f, 0f, 5f, 0.4f), 0.24f);
+            windows.Out(paper, paper.name, Fx.Slide(-60f));
+            paper.RegisterCallback<ClickEvent>(_ => a.NextCard());
+            var look = c.Icon == Kit.Icon.Moon || art.Ui(c.Icon) != null ? c.Icon : art.Icon(c.Icon);
+            var icon = Pic(paper, string.IsNullOrEmpty(look) ? Kit.Icon.Skulls : look, c.Color);
+            icon.AddToClassList("card-icon");
+            windows.In(icon, paper.name + " icon", Fx.Pop, 0.16f, 0.12f);
+            var name = L(paper, c.Name, "card-name hand");
+            L(paper, c.Line, "card-line semi");
+            var dots = E(paper, "card-dots");
+            if (st.CardCount > 1)
+                for (var i = 0; i < st.CardCount; i++) E(dots, i == st.CardAt ? "card-dot on" : "card-dot");
+            var next = E(paper, "btn-inkfill card-next", true);
+            L(next, Loc.T(st.CardAt + 1 < st.CardCount ? "card.next" : "hud.close"));
+            Click(next, null);
+            UseFonts(paper);
+            FitWidth(name, 92f * HandScale, 56f * HandScale, 600f);
+        }
+
+        // ---------- on the board: goal, log, foes (battle-hud.md 2, 3) ----------
+
+        // battle-hud.md 3-9: what the battle is about and how it stands.
+        void Goal(VisualElement hud, Battle b, HudState st, BattleActions a)
+        {
+            var stg = b.Stage;
+            var fighting = !st.Deploying(b);
+            var col = E(hud, "goal-col on-world");
+            var chapter = !st.Demo && Array.IndexOf(Campaign.Stages, stg) >= 0;
+            L(col, (chapter ? Loc.Text(stg.Label) + " · " : "") + Loc.Text(stg.Title), "goal-stage");
+            var goal = L(col, Loc.Text(stg.Objective), "goal-text");
+            goal.pickingMode = PickingMode.Position;
+            Click(goal, a.LookAtGoal);
+
+            var bonus = stg.Bonus;
+            var text = Loc.Text(bonus.Text);
+            var row = E(col, told.Missed ? "goal-bonus lost" : "goal-bonus");
+            main.Change(Pic(row, Kit.Icon.Star, told.Missed ? Ui.Dim : Ui.Candle), "missed", told.Missed, Fx.Kick);
+            L(row, told.Missed ? "<s>" + text + "</s>" : text);
+            // This turn counts, as in the turns left to hold.
+            if (fighting && !told.Missed && bonus.Type == BonusType.Turns)
+                main.Change(L(row, "· " + Loc.T("battle.turnsLeft", bonus.Value - told.Turn + 1), "goal-left"), "bonus turns", told.Turn, Fx.Press);
+
+            if (fighting)
+            {
+                var stats = E(col, "goal-stats");
+                main.Change(L(stats, Loc.T("hud.turn", told.Turn), "semi"), "turn", told.Turn, Fx.Kick);
+                void Count(string icon, Color tint, string name, string n)
+                {
+                    var c = E(stats, "goal-stat");
+                    Pic(c, icon, tint);
+                    L(c, name, "semi");
+                    main.Change(L(c, n, "goal-n semi"), "count " + name, n, Fx.Kick);
+                }
+                Count(Kit.Icon.Pop, Ui.Steel, Loc.T("battle.allies"), told.Allies.ToString());
+                Count(Kit.Icon.Skulls, Ui.Blood, Loc.T("battle.enemies"), told.Minions.ToString());
+                Count(Kit.Icon.Fang, Ui.Spawn, Loc.T("unit.card.spawn"), told.Spawns + (told.Bodies > 0 ? " +" + told.Bodies : ""));
+                if (stg.Silver > 0 || stg.Reinforcements.Any(r => r.Silver > 0)) Count(Kit.Icon.Silver, Ui.Candle, Loc.T("battle.silver"), told.Silver.ToString());
+                if (stg.Goal == Core.Goal.Defense)
+                {
+                    var c = E(stats, "goal-stat");
+                    Pic(c, Kit.Icon.Flag, Ui.Candle);
+                    main.Change(L(c, Loc.T("battle.turnsLeft", stg.Hold - told.Turn + 1), "semi"), "hold turns", told.Turn, Fx.Press);
+                }
+            }
+            Lines(col.Children(), "goal", main, 0f, 0.04f, -24f);
+            if (st.Line != null) HowtoLine(col, st, a);
+        }
+
+        // docs/ui/tutorial.md 4: the closed window's one line; a click opens that window again.
+        void HowtoLine(VisualElement parent, HudState st, BattleActions a)
+        {
+            var line = E(parent, "howto-line card row", true);
+            line.name = "Line " + st.Line.Id;
+            main.In(line, "line", Fx.Slide(-24f), 0.2f, 0f, st.Line.Id);
+            E(line, "howto-replay");
+            Rich(line, HowtoWindow.Text(st.Line, "now"), "howto-now card");
+            Click(line, a.ReopenHowto);
+            Tip(line, Loc.T("howto.again"), 500);
+        }
+
+        static readonly Dictionary<string, (string icon, Color color)> LogIcon = new Dictionary<string, (string, Color)>
+        {
+            ["k"] = (Kit.Icon.Dead, Ui.Blood), ["s"] = (Kit.Icon.Fang, Ui.Spawn), ["h"] = (Kit.Icon.Target, Ui.MoonBlood),
+        };
+
+        // battle-hud.md 3-5: the newest line; a click unfolds the rest under it.
+        void Log(VisualElement hud, HudState st, BattleActions a)
+        {
+            var head = E(hud, "log on-world", true);
+            // The lines that part the turns say nothing the turn count does not.
+            var news = told.Log.Where(l => l.Style != "t").ToList();
+            foreach (var l in news.Concat(told.Log).Take(1)) main.In(L(head, Loc.Text(l.Text), "log-last"), "log", Fx.Slide(20f), 0.2f, 0f, news.Count);
+            Pic(head, Kit.Icon.Rules, Ui.Bone);
+            Click(head, a.ToggleLog);
+            Tip(head, Loc.T("battle.log"), 300);
+            if (!st.LogOpen) return;
+            var view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            view.AddToClassList("log-lines");
+            var card = Mat(hud, "mat-black log-card", true);
+            card.Add(view);
+            main.In(card, "log card", Fx.Unroll, 0.18f);
+            main.Out(card, "log card", Fx.Fade);
+            foreach (var l in told.Log)
+            {
+                var row = E(view, "log-line");
+                if (LogIcon.TryGetValue(l.Style, out var ic)) Pic(row, ic.icon, ic.color);
+                L(row, Loc.Text(l.Text), "log-text", l.Style == "t" ? Ui.Muted : Ui.Bone);
+            }
         }
 
         // ---------- deploy (battle-hud.md 2) ----------
 
-        void Deploy(VisualElement root, BattleSession s, HudState st, BattleActions a)
+        void Deploy(VisualElement root, VisualElement hud, BattleSession s, HudState st, BattleActions a)
         {
             var b = s.Battle;
-            var stg = b.Stage;
-            var title = E(root, "deploy-title col");
-            var name = E(title, "stage-name row", true);
-            var last = stg == Campaign.Stages.LastOrDefault();
-            var num = Array.IndexOf(Campaign.Stages, stg) + 1;
-            if (num > 0 && !st.Demo) RingBadge(name, art, num.ToString(), 40, last ? Ui.Blood : Ui.Steel, Ui.Deep, Ui.Bone);
-            L(name, Loc.Text(stg.Title), "display", last ? Ui.Blood : Ui.Bone);
-            Tip(name, BattleScreen.Subtitle(stg, st.Demo), 400);
-            var res = E(root, "res row");
-            Value(res, Kit.Icon.Pop, b.Used(t => t.Pop) + "/" + b.PopCap, Ui.Candle, Ui.Candle, Loc.T("battle.pop"));
-            if (b.SilverCap > 0) Value(res, Kit.Icon.Silver, b.Used(t => t.Silver) + "/" + b.SilverCap, Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
-            Value(res, Kit.Icon.Flag, b.Allies.Count().ToString(), Ui.Steel, Ui.Bone, Loc.T("battle.deployed"));
+            Foes(hud, b);
 
-            // battle-hud.md 2-2 2: the panel keeps its content height from the bottom; only the list scrolls once it reaches the title, or the guide line (tutorial.md 4-3).
-            var room = E(root, st.Line != null ? "roster-room col lined" : "roster-room col");
-            if (st.Line != null)
-            {
-                HowtoLine(room, st, a);
-                E(room, "roster-gap");
-            }
-            var roster = E(room, "box roster col", true);
-            Frame(roster, art, Ui.Steel);
-            L(roster, Loc.T("battle.formation"), "box-title display");
-            var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            list.AddToClassList("roster-list");
-            roster.Add(list);
+            var low = Steady(root);
+            main.Out(low, "low", Fx.Slide(0f, 160f), 0.15f);
             var pop = b.Used(t => t.Pop);
             var sil = b.Used(t => t.Silver);
+            var board = Mat(low, "mat-plank roster", true);
+            main.In(board, "roster", Fx.Wood(0f, 60f), 0.2f);
+            E(board, "crack").generateVisualContent += Crack;
+            var row = E(board, "roster-cards");
+            var full = pop >= b.PopCap;
             for (var i = 0; i < b.Kinds.Length; i++)
             {
                 var k = b.Kinds[i];
                 var t = GameData.Type(k);
-                var can = pop + t.Pop <= b.PopCap && sil + t.Silver <= b.SilverCap;
-                var row = RosterRow(list, t, k, s.DeployType == k, can, st.Upgrades, () => a.Pick?.Invoke(k));
-                if (i < 9) L(row, (i + 1).ToString(), "key roster-key");
-                row.RegisterCallback<PointerDownEvent>(e => { if (e.button == 1) a.RecallKind?.Invoke(k); });
-                row.RegisterCallback<PointerEnterEvent>(_ => HoverKind = k);
-                row.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind == k) HoverKind = null; });
-                InfoBtn(row, art, tip, () => a.DetailKind?.Invoke(k));
+                var placed = b.Allies.Count(u => u.Type == k && (!b.Reinforcing || b.IsNewcomer(u)));
+                var room = pop + t.Pop <= b.PopCap && sil + t.Silver <= b.SilverCap;
+                var on = s.DeployType == k;
+                var card = Mat(row, on ? "mat-card unit-card on" : "mat-slot unit-card" + (!room && placed == 0 ? " out" : ""), true);
+                card.name = "Roster " + k;
+                main.In(card, card.name, Fx.Pop, 0.16f, 0.08f + 0.015f * i);
+                main.Change(card, "picked " + k, on, on ? Fx.Rise : Fx.Sink, 0.16f);
+                Pic(card, art.Icon(k));
+                L(card, Loc.Text(t.Name), "unit-card-name semi");
+                var cost = E(card, "unit-card-cost");
+                Pic(cost, Kit.Icon.Pop);
+                L(cost, t.Pop.ToString(), !full && pop + t.Pop > b.PopCap ? "short" : null);
+                if (t.Silver > 0)
+                {
+                    Pic(cost, Kit.Icon.Silver);
+                    L(cost, t.Silver.ToString(), !full && sil + t.Silver > b.SilverCap ? "short" : null);
+                }
+                if (placed > 0) main.In(L(card, "×" + placed, "unit-card-placed"), "placed " + k, Fx.Kick, 0.2f, 0f, placed);
+                Click(card, () => a.Pick?.Invoke(k));
+                card.RegisterCallback<PointerDownEvent>(e => { if (e.button == 1) a.RecallKind?.Invoke(k); });
+                card.RegisterCallback<PointerEnterEvent>(_ => { HoverKind = k; KindPaper(Battle.Preview(k, st.Upgrades), () => acts?.DetailKind?.Invoke(k)); });
+                card.RegisterCallback<PointerLeaveEvent>(_ => { if (HoverKind != k) return; HoverKind = null; KindPaper(); });
+                if (i < 9) Tip(card, Loc.Text(t.Name) + " (" + (i + 1) + ")", 500);
             }
-            var acts = E(roster, "acts row");
-            Btn(acts, Loc.T("battle.recallAll"), a.Clear, BtnKind.Normal);
-            if (!b.Reinforcing) Btn(acts, Loc.T("battle.sample"), a.Sample, BtnKind.Normal);
 
-            var brief = E(root, "box brief col", true);
-            Frame(brief, art, Ui.SteelDim);
-            Tip(brief, Loc.Text(stg.Brief), 600);
-            Def(brief, "goal", Kit.Icon.Boss, Ui.Blood, Loc.Text(stg.Objective), Loc.T("battle.objective"));
-            Def(brief, "bonus", Kit.Icon.Star, Ui.Candle, Loc.Text(stg.Bonus.Text), Loc.T("battle.bonus"));
-            Def(brief, "foes", Kit.Icon.Skulls, Ui.Blood, Kit.EnemyList(stg), Loc.T("battle.enemy"));
-            WaveRow(brief, b);
+            // DeployHover fills it.
+            kindPaper = Mat(low, "mat-night kind-paper", true);
+            main.In(kindPaper, "kind", Fx.Paper(-60f, 0f, -2f, -0.5f), 0.2f, 0.12f);
+            kindShown = null;
+            var picked = s.DeployType;
+            kindPicked = (Battle.Preview(picked, st.Upgrades), () => acts?.DetailKind?.Invoke(picked));
+
+            var line = E(low, "deploy-row");
+            main.In(line, "deploy row", Fx.Slide(0f, 24f), 0.2f, 0.16f);
+            var hint = BattleScreen.Hint(s, st.EnemyPlaying);
+            main.In(L(E(line, "deploy-hint"), hint, "hint"), "hint", Fx.Slide(0f, 8f), 0.15f, 0f, hint);
+            Tag(line, Loc.T("battle.recallAll"), a.Clear);
+            if (!b.Reinforcing) Tag(line, Loc.T("battle.sample"), a.Sample);
+            Tag(line, Loc.T("battle.menu"), a.OpenMenu);
+
+            var res = E(low, b.SilverCap > 0 ? "res two on-world" : "res on-world");
+            void Used(string icon, int used, int cap, string name)
+            {
+                var v = E(res, "res-value", true);
+                Pic(v, icon, Ui.Sun);
+                main.In(v, "res " + icon, Fx.Pop, 0.16f, 0.2f);
+                main.Change(L(v, used + "/" + cap), "used " + icon, used, Fx.Kick);
+                Tip(v, name, 300);
+            }
+            if (b.SilverCap > 0) Used(Kit.Icon.Silver, sil, b.SilverCap, Loc.T("battle.silver"));
+            Used(Kit.Icon.Pop, pop, b.PopCap, Loc.T("battle.pop"));
+
+            BattleScreen.PrimaryLabel(b, false, out var ready);
+            seal = E(low, "seal start", true);
+            main.In(seal, "seal", Fx.Stamp, 0.14f, 0.3f);
+            main.Change(seal, "ready", ready, ready ? Fx.Stamp : null, 0.14f);
+            E(seal, "pic");
+            L(seal, "", "display");
+            L(seal, "", "display");
+            Click(seal, a.Primary, ready);
+            // Over the numbers it is about, which a tip right above the seal would cover.
+            if (!ready) ToolkitKit.Tip(seal, Loc.T("hud.needAlly"), tip, 0, at: res);
         }
 
-        // battle-hud.md 2-4: one chip per wave still to come, soonest first.
-        void WaveRow(VisualElement parent, Battle b)
+        VisualElement seal, kindPaper;
+        (Unit unit, Action more) kindPicked;
+        Unit kindShown;
+
+        // battle-hud.md 2-2: the picked kind's numbers, or those of the card or placed ally under the pointer. Refilled in place, so the card under the pointer is not rebuilt.
+        void KindPaper(Unit u = null, Action more = null)
+        {
+            if (u == null) (u, more) = kindPicked;
+            if (u == kindShown) return;
+            kindShown = u;
+            while (kindPaper.childCount > 1) kindPaper.RemoveAt(1);
+            var top = E(kindPaper, "kind-top");
+            L(top, Loc.Text(u.Name), "paper-name");
+            More(top, more, Loc.T("detail.more"));
+            var stats = E(kindPaper, "kind-stats");
+            Stat(stats, "hp", u.MaxHp.ToString(), "unit.card.hp");
+            Stat(stats, "atk", u.Atk.ToString(), "unit.card.atk");
+            Stat(stats, "def", u.Def.ToString(), "unit.card.def");
+            Stat(stats, "mov", u.Mov.ToString(), "unit.card.mov");
+            Stat(stats, "rng", u.Rng.ToString(), "unit.card.rng");
+            main.In(top, "kind top", Fx.Slide(-14f), 0.15f, 0f, u.Type);
+            main.In(stats, "kind stats", Fx.Slide(-14f), 0.15f, 0.03f, u.Type);
+            if (kindPaper.panel != null) UseFonts(kindPaper);
+        }
+
+        // battle-hud.md 2-5: everyone who comes, reinforcements too, and under it when those do.
+        void Foes(VisualElement hud, Battle b)
+        {
+            var col = E(hud, "foes on-world");
+            L(col, Loc.T("battle.foes"), "foes-head");
+            var list = E(col, "foes-list", true);
+            ToolkitKit.Tip(list, Loc.Text(b.Stage.Brief), tip, below: true, at: col);
+            foreach (var (kind, count) in b.Stage.Foes)
+            {
+                var boss = kind == EnemyType.Vampire;
+                var look = art.Icon(kind);
+                var row = E(list, "foes-row");
+                L(row, Loc.Text(boss ? b.Stage.BossName : GameData.Minion(kind).Name) + " ×" + count, "semi");
+                Pic(row, boss ? Kit.Icon.Boss : string.IsNullOrEmpty(look) ? Kit.Icon.Skulls : look);
+            }
+            WaveLine(col, b);
+            Lines(new[] { col[0] }.Concat(list.Children()).Concat(col.Children().Skip(2)), "foe", main, 0.05f, 0.03f, 24f);
+        }
+
+        // battle-hud.md 2-4: one entry per wave still to come, soonest first; pointing at it lights its cells.
+        void WaveLine(VisualElement parent, Battle b)
         {
             var waves = BattleScreen.Waves(b);
             if (waves.Count == 0) return;
-            L(parent, Loc.T("banner.reinforce"), "sec-name");
-            var chips = E(parent, "wave-chips");
+            var line = E(parent, "waves");
+            L(line, Loc.T("battle.waves"), "waves-word");
             foreach (var w in waves)
             {
-                var cond = w.When == WaveWhen.Reach || w.When == WaveWhen.Kills;
-                var chip = E(chips, "wave-chip" + (cond ? " cond" : "") + (w.When == WaveWhen.Soon ? " soon" : ""), true);
-                chip.name = "Wave " + w.Key;
-                if (w.When == WaveWhen.Reach) Icon(chip, Kit.Icon.Star, Ui.Candle);
-                else if (w.When == WaveWhen.Shut) Icon(chip, Kit.Icon.Lock, Ui.Muted);
-                else L(chip, w.When == WaveWhen.Kills ? w.Done + "/" + w.Need : w.Left.ToString(), cond ? "wave-chip-num cond" : "wave-chip-num");
-                if (w.Every > 0) Icon(chip, Kit.Icon.Loop, Ui.Bone, "icon wave-loop");
-                L(chip, "×" + w.Who.Count, "wave-chip-count");
-                Tip(chip, BattleScreen.WaveTip(w), 200);
+                var item = E(line, "waves-item", true);
+                item.name = "Wave " + w.Key;
+                if (w.When == WaveWhen.Reach) Pic(item, Kit.Icon.Star, Ui.Candle);
+                else if (w.When == WaveWhen.Kills)
+                {
+                    Pic(item, Kit.Icon.Skulls, Ui.Candle);
+                    L(item, w.Done + "/" + w.Need);
+                }
+                else if (w.When == WaveWhen.Shut) Pic(item, Kit.Icon.Lock, Ui.Muted);
+                else L(item, Loc.T(w.Every > 0 ? "battle.waveFrom" : "save.turn", b.Turn + w.Left - 1));
+                L(item, "×" + w.Who.Count);
+                // Inside the item, or a line that wraps would start with it.
+                if (w != waves[waves.Count - 1]) L(item, "·");
+                ToolkitKit.Tip(item, BattleScreen.WaveTip(w), tip, 200, below: true, at: line);
                 var key = w.Key;
-                chip.RegisterCallback<PointerEnterEvent>(_ => LightWave(key, true));
-                chip.RegisterCallback<PointerLeaveEvent>(_ => LightWave(key, false));
+                item.RegisterCallback<PointerEnterEvent>(_ => LightWave(key, true));
+                item.RegisterCallback<PointerLeaveEvent>(_ => LightWave(key, false));
             }
         }
 
@@ -703,9 +1085,10 @@ namespace VampireSpawn.Game.Screens
             var tint = shut ? Ui.Muted : soon ? Ui.Bone : ally ? Ui.Steel : cond ? Ui.Candle : Ui.Blood;
             // A cell that only waits on a marked hex shows the star alone, the same picture as the trigger cells (8-7 3).
             if (w.When != WaveWhen.Reach || icon != Kit.Icon.Skulls) Icon(e, icon, tint, "icon wave-icon");
+            var number = w.When == WaveWhen.Kills ? w.Done + "/" + w.Need : w.Left.ToString();
             if (w.When == WaveWhen.Reach) Icon(e, Kit.Icon.Star, Ui.Candle, "icon wave-star");
-            else if (w.When == WaveWhen.Kills) L(e, w.Done + "/" + w.Need, "wave-num frac");
-            else if (!shut && (!ally || !soon)) L(e, w.Left.ToString(), "wave-num");
+            else if (!shut && (w.When == WaveWhen.Kills || !ally || !soon)) hover.Change(L(e, number, w.When == WaveWhen.Kills ? "wave-num frac" : "wave-num"), "wave " + at.Col + "," + at.Row, number, Fx.Kick);
+            hover.Change(e, "hot " + at.Col + "," + at.Row, hot, hot ? (x, k) => x.style.scale = new Scale(Vector3.one * Mathf.Lerp(1f, 1.12f, k)) : (Pose)null, 0.1f);
             if (w.Every > 0) Icon(e, Kit.Icon.Loop, Ui.Bone, "icon wave-loop");
             for (var i = 1; i < e.childCount; i++) e[i].style.marginLeft = 8f;
             if (soon && !ally) e.schedule.Execute(() => e.style.backgroundColor = Fx.Bright(Ui.Blood, Fx.PulseK())).Every(16);
@@ -715,138 +1098,94 @@ namespace VampireSpawn.Game.Screens
             return e;
         }
 
-        void DeployHover(VisualElement root, BattleSession s, HudState st, BattleActions a)
+        void DeployHover(VisualElement root, BattleSession s, HudState st)
         {
             var b = s.Battle;
-            foreach (var enemy in b.Enemies)
-                Head(headLayer, b, enemy, st, false, 0, false);
-            var ins = s.InspectUnit is int id ? b.Find(id) : null;
-            var show = st.Hover ?? (st.HoverTile == null ? ins : null);
-            if (show == null)
-            {
-                if (st.HoverArrival is Placement pa) ArrivalPanel(root, b, pa);
-                else if (st.HoverReinforce != null) ReinforcePanel(root, b, st.HoverReinforce);
-                else if (st.HoverTile is Hex th) TilePanel(root, b, th, "deploy-side");
-                return;
-            }
-            var p = Panel(root, b, show, "deploy-side", true);
-            if (show.Side != Side.Ally) return;
-            var uid = show.Id;
-            Btn(p, Loc.T("unit.card.recall"), () => a.Recall?.Invoke(uid), BtnKind.Normal, true, null, "recall");
-        }
-
-        VisualElement RosterRow(VisualElement parent, UnitType t, string k, bool on, bool can, IEnumerable<string> upgrades, Action pick)
-        {
-            var row = E(parent, "roster-row row", true);
-            row.name = "Roster " + k;
-            Frame(row, art, on ? Ui.Steel : Ui.Line);
-            row.Q(className: "panel-frame").AddToClassList("thin");
-            Icon(row, art.Icon(k), on ? Ui.Steel : Ui.Muted, "icon roster-icon");
-            var col = E(row, "roster-info col");
-            var top = E(col, "row");
-            var name = L(top, Loc.Text(t.Name), "roster-name");
-            // An English name outgrows the row. Step by step, because text is drawn in whole pixels: one scaled step can round back up (docs/areas/ui.md).
-            name.RegisterCallback<GeometryChangedEvent>(_ =>
-            {
-                float Need() => name.MeasureTextSize(name.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
-                for (var size = name.resolvedStyle.fontSize; size > 24f && Need() > name.contentRect.width; ) name.style.fontSize = --size;
-            });
-            Value(top, Kit.Icon.Pop, t.Pop.ToString(), can ? Ui.Candle : Ui.Blood, can ? Ui.Muted : Ui.Blood, Loc.T("battle.pop"));
-            if (t.Silver > 0) Value(top, Kit.Icon.Silver, t.Silver.ToString(), can ? Ui.Candle : Ui.Blood, can ? Ui.Muted : Ui.Blood, Loc.T("battle.silver"));
-            Stats(col, Battle.Preview(k, upgrades));
-            Click(row, pick);
-            return row;
-        }
-
-        void Stats(VisualElement parent, Unit u)
-        {
-            var row = E(parent, "unit-stats row");
-            Value(row, Kit.Icon.Hp, u.Hp.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.hp"));
-            Value(row, Kit.Icon.Atk, u.Atk.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.atk"));
-            Value(row, Kit.Icon.Def, u.Def.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.def"));
-            Value(row, Kit.Icon.Mov, u.Mov.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.mov"));
-            Value(row, Kit.Icon.Rng, u.Rng.ToString(), Ui.SteelDim, Ui.Muted, Loc.T("unit.card.rng"));
-        }
-
-        // named: the deploy briefing shows the section name above the row; the fight goal box keeps it in a tooltip (ui-style.md 14-1 3).
-        VisualElement Def(VisualElement parent, string kind, string icon, Color iconColor, string value, string name, bool named = true)
-        {
-            if (named) L(parent, name, "sec-name");
-            var row = E(parent, "def row " + kind, !named);
-            Icon(row, icon, iconColor, "icon def-icon");
-            L(row, value, "def-text");
-            if (!named) Tip(row, name, 300);
-            return row;
-        }
-
-        // docs/ui/tutorial.md 4: the closed window's one line; a click opens that window again.
-        void HowtoLine(VisualElement parent, HudState st, BattleActions a)
-        {
-            var line = E(parent, "howto-line card row", true);
-            line.name = "Line " + st.Line.Id;
-            E(line, "howto-replay");
-            Rich(line, HowtoWindow.Text(st.Line, "now"), "howto-now card");
-            Click(line, a.ReopenHowto);
-            Tip(line, Loc.T("howto.again"), 500);
-        }
-
-        // battle-hud.md 3-9 (#154). AllMinions can only be judged at the end, so it never shows as missed.
-        void GoalBox(VisualElement root, Battle b)
-        {
-            var box = E(root, "box goal-box col");
-            Frame(box, art, Ui.SteelDim);
-            L(box, Loc.Text(b.Stage.Label) + " · " + Loc.Text(b.Stage.Title), "goal-stage display");
-            Def(box, "goal", Kit.Icon.Boss, Ui.Blood, Loc.Text(b.Stage.Objective), Loc.T("battle.objective"), false);
-            var lost = !b.BonusMet && b.Stage.Bonus.Type != BonusType.AllMinions;
-            var text = Loc.Text(b.Stage.Bonus.Text);
-            var bonus = Def(box, "bonus", Kit.Icon.Star, lost ? Ui.Dim : Ui.Candle, lost ? "<s>" + text + "</s>" : text, Loc.T("battle.bonus"), false);
-            bonus.EnableInClassList("lost", lost);
+            foreach (var enemy in b.Enemies) Head(headLayer, b, enemy, st, false, 0, 0, false);
+            if (st.Covered) return;
+            var cell = st.HoverCorpse != null || st.HoverTile != null || st.HoverArrival != null || st.HoverReinforce != null;
+            var u = st.Hover ?? (!cell && s.InspectUnit is int id ? b.Find(id) : null);
+            if (u != null && u.Side == Side.Ally) KindPaper(u, () => acts?.Detail?.Invoke(u.Id));
+            else if (HoverKind == null) KindPaper();
+            Cards(root, b, st, u, 0, null);
         }
 
         // ---------- player / enemy turn (battle-hud.md 3, 4) ----------
 
-        void Fight(VisualElement root, BattleSession s, HudState st, BattleActions a)
+        void Fight(VisualElement hud, BattleSession s, HudState st, BattleActions a)
         {
-            var b = s.Battle;
-            var stats = E(root, "fight-stats row");
-            var spawns = b.Enemies.Count(e => e.Role == Role.Spawn);
-            Value(stats, Kit.Icon.Turn, b.Turn.ToString(), Ui.Bone, Ui.Bone, Loc.T("battle.turn"));
-            if (b.Stage.Goal == Goal.Defense)
-                Value(stats, Kit.Icon.Flag, Loc.T("battle.turnsLeft", b.Stage.Hold - b.Turn + 1), Ui.Candle, Ui.Candle, Loc.Text(b.Stage.Objective));
-            Value(stats, Kit.Icon.Pop, b.Allies.Count().ToString(), Ui.Steel, Ui.Steel, Loc.T("battle.allies"));
-            Value(stats, Kit.Icon.Skulls, b.Enemies.Count(e => e.Role != Role.Spawn).ToString(), Ui.Blood, Ui.Blood, Loc.T("battle.enemies"));
-            Value(stats, Kit.Icon.Fang, spawns + (b.Corpses.Count > 0 ? " +" + b.Corpses.Count : ""), Ui.Spawn, Ui.Spawn, Loc.T("unit.card.spawn"));
-            if (b.Stage.Silver > 0 || b.Stage.Reinforcements.Any(r => r.Silver > 0)) Value(stats, Kit.Icon.Silver, b.Silver.ToString(), Ui.Candle, Ui.Candle, Loc.T("battle.silver"));
-            // Keep the shortcut for comparing all enemies on screen.
-            var alt = E(stats, "row", true);
-            L(alt, "Alt", st.Alt ? "alt-key on" : "alt-key");
-            Icon(alt, Kit.Icon.Mov, st.Alt ? Ui.Blood : Ui.Muted, "icon alt-icon");
-            Tip(alt, Loc.T("hud.altTip"), 200);
-            var goal = E(root, "goal-col col");
-            GoalBox(goal, b);
-            if (st.Line != null) HowtoLine(goal, st, a);
-            Log(root, b, st, a);
+            Log(hud, st, a);
+            if (!st.EnemyPlaying) Plank(hud, s.SelectedUnit, BattleScreen.Slots(s, a));
+            EndTurn(hud, s.Battle, st, a);
+            Corner(hud, st, a);
+        }
+
+        // battle-hud.md 3-4: the picked ally's actions on the wooden plank. It slides up with them, and down with the last ones when there are none.
+        void Plank(VisualElement hud, Unit who, List<ActionSlot> slots)
+        {
+            if (slots.Count == 0) return;
+            var plank = Mat(hud, "mat-plank plank", true);
+            main.In(plank, "plank", Fx.Wood(0f, 160f), 0.15f);
+            main.Out(plank, "plank", Fx.Slide(0f, 160f), 0.15f);
+            E(plank, "crack").generateVisualContent += Crack;
+            var row = E(plank, "plank-slots");
+            foreach (var x in slots)
+            {
+                // The two small tags hang on the cell, not on the slot: its border would shift them.
+                var cell = E(row, "slot-cell");
+                var slot = Mat(cell, x.On ? "mat-slot slot on" : "mat-slot slot", true);
+                slot.name = "Slot " + x.Key;
+                var pic = E(slot, "slot-pic");
+                SlotPicture(pic, x);
+                // The slot's own colour over the picture: fading the picture let the swords through the skull.
+                if (!x.Ready) E(pic, "slot-veil");
+                L(cell, x.Key.ToString(), "slot-key semi");
+                var key = " " + x.Key;
+                var after = 0.02f * row.IndexOf(cell);
+                main.In(cell, "slot" + key, Fx.Pop, 0.16f, 0.04f + after);
+                main.Change(cell, "whose" + key, who?.Id, Fx.Press, 0.16f, after);
+                main.Change(slot, "on" + key, x.On, x.On ? Fx.Press : Fx.Cool, x.On ? 0.16f : 0.08f);
+                main.Change(pic, "ready" + key, x.Ready, x.Ready ? Fx.Press : null, 0.16f);
+                if (x.Count != null) main.Change(L(cell, x.Count, x.Count.StartsWith("0") ? "slot-count empty semi" : "slot-count semi"), "left" + key, x.Count, Fx.Kick);
+                Tip(slot, x.Label, 200);
+                Click(slot, x.Act, x.Ready);
+            }
+        }
+
+        // battle-hud.md 3-4 2: swords alone strike a foe, swords behind a skull strike an ally.
+        static void SlotPicture(VisualElement pic, ActionSlot x)
+        {
+            var color = x.Color == Ui.Steel ? Ui.Bone : x.Color;
+            if (x.Icon == Kit.Icon.Wait) { E(pic, "slot-bar"); return; }
+            if (x.Icon != Kit.Icon.Atk && x.Icon != Kit.Icon.Dead) { BarIcon(pic, BarIcons[x.Icon], color, "slot-icon"); return; }
+            var swords = E(pic, "slot-swords");
+            BarIcon(swords, "atk", Ui.Bone);
+            BarIcon(swords, "atk", Ui.Bone, "flip");
+            if (x.Icon != Kit.Icon.Dead) return;
+            E(swords, "skull-back");
+            BarIcon(swords, "skull", color, "skull");
         }
 
         void FightHover(VisualElement root, BattleSession s, HudState st, BattleActions a)
         {
             var b = s.Battle;
             var sel = s.SelectedUnit;
-            if (!st.EnemyPlaying)
+            if (!st.Covered)
             {
-                var ally = sel ?? (st.Hover != null && st.Hover.Side == Side.Ally ? st.Hover : null);
-                if (ally != null) BarUnit(root, b, ally);
-                if (sel != null) Actions(root, s, a);
+                var low = E(root, "picked-unit");
+                var hint = BattleScreen.AimWhy(s, st.Hover) ?? (BattleScreen.ShowsHint(s, st.EnemyPlaying) ? BattleScreen.Hint(s, st.EnemyPlaying) : null);
+                if (!string.IsNullOrEmpty(hint)) hover.In(L(low, hint, "hint"), "hint", Fx.Slide(0f, 8f), 0.15f, 0f, hint);
+                var ally = st.EnemyPlaying ? null : sel ?? (st.Hover != null && st.Hover.Side == Side.Ally ? st.Hover : null);
+                var group = !st.EnemyPlaying && s.Group.Count > 0;
+                var paper = group ? Mat(low, "mat-night picked-paper group", true) : ally != null ? UnitPaper(low, b, st, ally) : null;
+                if (group) L(paper, Loc.T("hud.group", s.Group.Count), "paper-name");
+                if (paper != null)
+                {
+                    hover.In(paper, "paper", Fx.Paper(0f, 22f, 1.5f, -0.4f), 0.18f);
+                    hover.Change(paper, "paper of", group ? -1 : ally.Id, Fx.Nudge(0f, 8f), 0.16f);
+                    hover.Out(low, "paper", Fx.Slide(0f, 24f));
+                }
             }
-            var mendTarget = sel != null && s.Mode == SelectMode.Mend && b.CanMend(sel, st.Hover) ? st.Hover : null;
-            if (st.HoverCorpse != null) CorpsePanel(root, st.HoverCorpse);
-            else if (st.HoverArrival is Placement pa) ArrivalPanel(root, b, pa);
-            else if (st.HoverReinforce != null) ReinforcePanel(root, b, st.HoverReinforce);
-            else if (mendTarget != null) Panel(root, b, mendTarget, "other-side", true, b.MendAmount(sel, mendTarget));
-            else if (st.Hover != null && st.Hover.Side == Side.Enemy) Panel(root, b, st.Hover, "other-side", true);
-            else if (st.HoverTile is Hex th) TilePanel(root, b, th, "other-side");
-            var why = BattleScreen.AimWhy(s, st.Hover);
-            if (why != null) L(root, why, "hint aim");
 
             var atk = new HashSet<Hex>(s.Overlay().Where(m => m.Mark == Mark.Atk).Select(m => m.Hex));
             var bolt = s.Bolting && b.CanSilver(sel, st.Hover);
@@ -855,172 +1194,107 @@ namespace VampireSpawn.Game.Screens
             var (blow, tags) = bolt ? b.BoltParts(sel, st.Hover) : aimed ? b.DamageParts(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : default;
             var cut = aimed ? tags.FirstOrDefault(t => NumberTags.Contains(t.Key)) : default;
             var also = aimed ? b.AlsoHit(sel, st.Hover, s.Approach(sel, st.Hover) ?? sel.Pos) : null;
+            int Taken(Unit u) => (u == struck ? blow : 0) + (also == null ? 0 : also.Where(x => x.unit == u).Sum(x => x.damage));
+            var mending = sel != null && s.Mode == SelectMode.Mend && b.CanMend(sel, st.Hover);
             foreach (var u in b.Units)
             {
-                var dmg = (u == struck ? blow : 0) + (also == null ? 0 : also.Where(x => x.unit == u).Sum(x => x.damage));
                 var ready = b.Phase == Phase.Player && !st.EnemyPlaying && !u.Acted &&
                     (u.Role == Role.Ally || u.Role == Role.Escort && !u.Auto && u.MovLeft > 0);
-                Head(headLayer, b, u, st, u == sel, dmg, ready, u == struck ? cut : default);
+                Head(headLayer, b, u, st, u == sel || s.Group.Contains(u.Id), Taken(u), mending && st.Hover == u ? b.MendAmount(sel, u) : 0, ready, u == struck ? cut : default);
             }
             foreach (var u in new[] { st.Hover, struck }) if (u != null && heads.TryGetValue(u.Id, out var top)) top.Root.BringToFront();
+            if (!st.Covered) Cards(root, b, st, st.Hover, st.Hover != null ? Taken(st.Hover) : 0, sel?.Id);
         }
 
-        // docs/systems/boss-gimmicks.md: why the number over the boss is so small; and that it is a silver bolt's (battle-hud.md 3-4 9).
+        // docs/systems/boss-gimmicks.md: why the number over the boss is so small; and that it is a silver bolt's (battle-hud.md 3-4 10).
         static readonly HashSet<string> NumberTags = new HashSet<string> { "tag.reeling", "tag.front", "tag.veil", "tag.graves", "tag.bane" };
 
-        static readonly Dictionary<string, (string icon, Color color)> LogIcon = new Dictionary<string, (string, Color)>
+        // battle-hud.md 3-4 8: the picked, else hovered, ally on the paper over the plank.
+        VisualElement UnitPaper(VisualElement low, Battle b, HudState st, Unit o)
         {
-            ["k"] = (Kit.Icon.Dead, Ui.Blood), ["s"] = (Kit.Icon.Fang, Ui.Spawn), ["h"] = (Kit.Icon.Target, Ui.MoonBlood),
-        };
+            var (warn, tint) = Warning(b, o);
+            if (warn != null) hover.In(L(low, warn, "picked-warn semi", OnDark(tint)), "warn", Fx.Slide(0f, 8f), 0.15f, 0f, o.Id + warn);
+            var p = Mat(low, "mat-night picked-paper", true);
+            p.name = "Unit " + o.Id;
+            var who = E(p, "paper-who", true);
+            if (o.Type != null && art.Icon(o.Type) is string look) Pic(E(who, "paper-cell"), look);
+            L(who, Loc.Text(o.Name), "paper-name");
+            if (o.Role == Role.Escort) L(who, Loc.T("unit.card.escort"), "paper-escort semi");
+            Tip(who, BattleScreen.Note(o), 500);
+            hover.In(who, "paper who", Fx.Slide(-14f), 0.15f, 0f, o.Id);
 
-        void Log(VisualElement root, Battle b, HudState st, BattleActions a)
-        {
-            var col = E(root, "log col");
-            var head = L(col, Loc.T("battle.log") + (st.LogOpen ? " ▴" : " ▾"), "log-head");
-            head.pickingMode = PickingMode.Position;
-            Click(head, a.ToggleLog);
-            if (!st.LogOpen)
+            var left = st.Hp(o);
+            var hp = E(p, left * 3 <= o.MaxHp ? "paper-hp doom" : "paper-hp");
+            Stat(hp, "hp", left + "/" + o.MaxHp, "unit.card.hp", "hp" + o.Id);
+            HpCells(hp, "" + o.Id, left, o.MaxHp, 0);
+            hover.In(hp, "paper hp", Fx.Slide(-14f), 0.15f, 0.02f, o.Id);
+
+            var stats = E(p, "paper-stats");
+            hover.In(stats, "paper stats", Fx.Slide(-14f), 0.15f, 0.04f, o.Id);
+            Stat(stats, "mov", MovText(o), "unit.card.mov", "mov" + o.Id);
+            Stat(stats, "atk", o.Atk.ToString(), "unit.card.atk");
+            Stat(stats, "def", o.Def.ToString(), "unit.card.def");
+            Stat(stats, "rng", o.Rng.ToString(), "unit.card.rng");
+            foreach (var k in BattleScreen.Passives(o))
             {
-                foreach (var l in b.Log.Take(1)) LogLine(col, l);
-                return;
+                var pic = Pic(stats, CampToolkit.IconOf(k));
+                pic.AddToClassList("passive");
+                Tip(pic, BattleScreen.SkillName(k), 200);
             }
-            var view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            view.AddToClassList("log-lines");
-            col.Add(view);
-            foreach (var l in b.Log) LogLine(view, l);
+            More(stats, () => acts?.Detail?.Invoke(o.Id));
+            return p;
         }
 
-        void LogLine(VisualElement parent, LogEntry l)
+        // The key that opens the detail window (unit-detail.md 2-1), with its word where there is room for it.
+        void More(VisualElement row, Action open, string word = null)
         {
-            var row = E(parent, "log-line row");
-            if (LogIcon.TryGetValue(l.Style, out var ic)) Icon(row, ic.icon, ic.color, "icon log-icon");
-            L(row, Loc.Text(l.Text), "log-text", l.Style == "t" ? Ui.Dim : Ui.Muted);
+            var more = E(row, "more", true);
+            if (word != null) L(more, word, "semi");
+            L(more, "T", "key-box");
+            Click(more, open);
+            Tip(more, Loc.T("detail.open"), 300);
         }
 
-        VisualElement StatCell(VisualElement row, string icon, string value, string label, Color iconColor, Color valueColor, string watch = null)
+        // Without a name it has no tooltip and lets the pointer through, as everything on a black card does.
+        void Stat(VisualElement row, string icon, string value, string name = null, string watch = null)
         {
-            var cell = E(row, "stat", true);
-            Icon(cell, icon, iconColor, "icon stat-icon");
-            var v = L(cell, value, "stat-value", valueColor);
-            if (watch != null) Watch(v, watch);
-            Tip(cell, label, 300);
-            return cell;
+            var cell = E(row, "stat");
+            BarIcon(cell, icon);
+            var v = L(cell, value);
+            if (watch != null) hover.Change(v, watch, value, Fx.Kick);
+            if (name != null) Tip(cell, Loc.T(name), 300);
+        }
+
+        // One cell per point; the ones an aimed blow would take blink, and the ones just lost or won back flash white (ui-style.md 12-4).
+        void HpCells(VisualElement parent, string who, int hp, int max, int lost)
+        {
+            var bar = E(parent, max > 20 ? "hp-cells tight" : "hp-cells");
+            for (var i = 0; i < max; i++)
+            {
+                var c = E(bar, i < hp ? "hp-cell on" : "hp-cell");
+                if (i < hp && i >= hp - lost) blink.Add(c);
+            }
+            hover.From(bar, "cells " + who, hp, 0.35f, (before, k) =>
+            {
+                for (var i = Mathf.Min(before, hp); i < Mathf.Min(max, Mathf.Max(before, hp)); i++)
+                    (bar[i].childCount > 0 ? bar[i][0] : E(bar[i], "hp-flash")).style.opacity = 1f - k;
+            });
         }
 
         // battle-hud.md 3-4: allies spend their move over the turn, so they show what is left; enemies never move in the player turn.
         static string MovText(Unit o) => o.Side == Side.Ally ? o.MovLeft + "/" + o.Mov : o.Mov.ToString();
 
-        // The five numbers every unit panel shows; watch is the unit id when changes should flash. Returns the hp cell.
-        VisualElement StatRows(VisualElement col, Color color, string hp, string mov, string atk, int def, int rng, Color? hpColor = null, string watch = null)
-        {
-            var big = E(col, "big row");
-            var cell = StatCell(big, Kit.Icon.Hp, hp, Loc.T("unit.card.hp"), color, hpColor ?? Ui.Bone, watch == null ? null : "hp" + watch);
-            StatCell(big, Kit.Icon.Mov, mov, Loc.T("unit.card.mov"), color, Ui.Bone, watch == null ? null : "mov" + watch);
-            var small = E(col, "small row");
-            StatCell(small, Kit.Icon.Atk, atk, Loc.T("unit.card.atk"), color, Ui.Muted);
-            StatCell(small, Kit.Icon.Def, def.ToString(), Loc.T("unit.card.def"), color, Ui.Muted);
-            StatCell(small, Kit.Icon.Rng, rng.ToString(), Loc.T("unit.card.rng"), color, Ui.Muted);
-            return cell;
-        }
-
-        VisualElement PanelFrame(VisualElement root, string name, string side, Color edge)
-        {
-            var p = E(root, "unit " + side, true);
-            p.name = name;
-            Frame(p, art, edge);
-            if (!lastPanels.Contains(name)) Fx.Appear(p);
-            panels.Add(name);
-            return p;
-        }
-
-        VisualElement Panel(VisualElement root, Battle b, Unit o, string side, bool lit, int heal = 0)
-        {
-            var spawn = o.Role == Role.Spawn;
-            var color = o.Side == Side.Ally ? Ui.Steel : spawn ? Ui.Spawn : Ui.Blood;
-            var dim = o.Side == Side.Ally ? Ui.SteelDim : spawn ? Ui.Alpha(Ui.Spawn, 0.6f) : Ui.BloodDim;
-            var p = PanelFrame(root, "Panel " + o.Id, side, lit ? color : dim);
-            if (o.Side == Side.Enemy && !spawn) Spikes(p, color);
-            if (spawn) CornerBadge(p, Kit.Icon.Fang, Ui.Spawn);
-            var col = E(p, "unit-body col");
-            var head = E(col, "unit-head row");
-            // In a wrapping row a long name would drop under the weapon instead of folding beside it.
-            var title = E(head, "unit-title row");
-            if (o.Type != null && art.Icon(o.Type) is string wi) Icon(title, wi, color, "icon unit-weapon");
-            L(title, spawn ? Loc.T("hud.spawnOf", o.Origin) : Loc.Text(o.Name), "unit-name display");
-            if (o.Role == Role.Escort) L(head, Loc.T("unit.card.escort"), "unit-tag");
-            var hp = StatRows(col, color, o.Hp + "/" + o.MaxHp, MovText(o), o.Atk.ToString(), o.Def, o.Rng, o.Side == Side.Ally && o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, o.Id.ToString());
-            if (heal > 0) L(hp, "+" + heal, "stat-value stat-heal");
-            var (warn, wc) = Warning(b, o);
-            if (warn != null) L(col, warn, "warn", wc);
-            if (o.Side == Side.Ally && BattleScreen.Skills(o) is string sk) L(col, sk, "skills");
-            Tip(p, BattleScreen.Note(o), 500);
-            var id = o.Id;
-            InfoBtn(hp.parent, art, tip, () => acts?.Detail?.Invoke(id), infoOn);
-            return p;
-        }
-
-        // battle-hud.md 3-4 8 (#166): the picked, else hovered, ally on a tab over the bar.
-        void BarUnit(VisualElement root, Battle b, Unit o)
-        {
-            var p = E(root, "bar-tab", true);
-            var row = E(p, "bar-tab-row row");
-            var title = E(row, "bar-title row");
-            if (o.Type != null && art.Icon(o.Type) is string wi) Icon(title, wi, Ui.Steel, "icon bar-weapon");
-            L(title, Loc.Text(o.Name), "bar-name");
-            if (o.Role == Role.Escort) L(title, Loc.T("unit.card.escort"), "unit-tag");
-            var big = E(row, "bar-stats big row");
-            BarStat(big, "hp", o.Hp + "/" + o.MaxHp, Loc.T("unit.card.hp"), o.Hp * 3 <= o.MaxHp ? Ui.Blood : Ui.Bone, "hp" + o.Id);
-            BarStat(big, "mov", MovText(o), Loc.T("unit.card.mov"), Ui.Bone, "mov" + o.Id);
-            var small = E(row, "bar-stats small row");
-            BarStat(small, "atk", o.Atk.ToString(), Loc.T("unit.card.atk"), Ui.Muted);
-            BarStat(small, "def", o.Def.ToString(), Loc.T("unit.card.def"), Ui.Muted);
-            BarStat(small, "rng", o.Rng.ToString(), Loc.T("unit.card.rng"), Ui.Muted);
-            // Skills that work by themselves: small rounds after the small numbers, their names in the tooltip.
-            foreach (var name in BattleScreen.Passives(o))
-            {
-                var round = E(small, "passive", true);
-                BarIcon(round, "up", Ui.Muted);
-                Tip(round, name, 200);
-            }
-            var id = o.Id;
-            var info = E(row, "bar-info-key", true);
-            L(info, "T");
-            Click(info, () => acts?.Detail?.Invoke(id), infoOn);
-            info.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-            Tip(info, Loc.T("detail.open"), 300);
-            var (warn, wc) = Warning(b, o);
-            if (warn != null)
-            {
-                // One line over the row; a long warning ends in "…" and reads whole in its tooltip.
-                var w = L(null, warn, "warn bar-warn", wc);
-                w.pickingMode = PickingMode.Position;
-                p.Insert(0, w);
-                Tip(w, warn, 300);
-            }
-            Tip(p, BattleScreen.Note(o), 500);
-        }
-
-        void BarStat(VisualElement row, string icon, string value, string label, Color valueColor, string watch = null)
-        {
-            var cell = E(row, "stat", true);
-            BarIcon(cell, icon, Ui.Steel, " stat-icon");
-            var v = L(cell, value, "stat-value", valueColor);
-            if (watch != null) Watch(v, watch);
-            Tip(cell, label, 300);
-        }
-
         // battle-hud.md 3-4 (#166): the bar's own icons from the #153 mock, UI/Bar/<name>.svg through the .bi-<name> classes in Battle.uss.
-        static VisualElement BarIcon(VisualElement parent, string name, Color tint, string classes = "")
+        static VisualElement BarIcon(VisualElement parent, string name, Color? tint = null, string classes = "")
         {
-            var e = E(parent, "bar-icon bi-" + name + classes);
-            e.style.unityBackgroundImageTintColor = tint;
+            var e = E(parent, "bar-icon bi-" + name + " " + classes);
+            if (tint is Color c) e.style.unityBackgroundImageTintColor = c;
             return e;
         }
 
         static readonly Dictionary<string, string> BarIcons = new Dictionary<string, string>
         {
-            [Kit.Icon.Mov] = "mov", [Kit.Icon.Atk] = "atk", [Kit.Icon.Wait] = "wait", [Kit.Icon.Dead] = "skull", [Kit.Icon.Heal] = "heal",
-            [Kit.Icon.Target] = "trap", [Kit.Icon.Trap] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound",
+            [Kit.Icon.Mov] = "mov", [Kit.Icon.Heal] = "heal", [Kit.Icon.Target] = "trap", [Kit.Icon.Trap] = "trap", [Kit.Icon.Lamp] = "lamp", [Kit.Icon.Fang] = "bury", [Kit.Icon.Mound] = "mound",
             [Kit.Icon.Bolt] = "bolt", [Kit.Icon.Bell] = "bell", [Kit.Icon.Chain] = "chain",
         };
 
@@ -1038,12 +1312,183 @@ namespace VampireSpawn.Game.Screens
             return (null, default);
         }
 
+        // ---------- black cards (battle-hud.md 3-2, 3-3, 3-10): what the pointer is on, never in its way ----------
+
+        void Cards(VisualElement root, Battle b, HudState st, Unit u, int damage, int? picked)
+        {
+            if (st.HoverCorpse != null) CorpseCard(root, st.HoverCorpse, picked);
+            else if (st.HoverArrival is Placement at) ArrivalCard(root, b, at);
+            else if (st.HoverReinforce is Reinforcement r)
+                Term(CellCard(root, "Reinforce " + r.Trigger, r.Trigger), "zone", Kit.Icon.Up, Ui.Steel, Loc.T(r.Silver > 0 ? "unit.card.reinforceSilver" : "unit.card.reinforce", r.Pop, r.Silver), BattleScreen.WhenText(BattleScreen.When(b, r.Trigger), true));
+            else if (u != null && u.Side == Side.Enemy) FoeCard(root, b, st, u, damage, picked);
+            else if (st.HoverTile is Hex h)
+            {
+                var terms = BattleScreen.TileTerms(b, h);
+                // #179: light-only cells (the campfire and its glow) cover wide areas, so their card stays in the corner.
+                var card = CellCard(root, "Tile " + h.Col + "," + h.Row, string.Join(",", terms.Select(t => t.Id)), terms.Any(t => t.Id != "light"));
+                foreach (var t in terms) Term(card, t.Id, t.Icon, t.Color, t.Name, t.Desc);
+            }
+        }
+
+        static VisualElement Card(VisualElement root, string name, string classes)
+        {
+            var p = Mat(root, "mat-black " + classes);
+            p.name = name;
+            return p;
+        }
+
+        // what: the same from cell to cell of the same ground, over which the card only goes along.
+        VisualElement CellCard(VisualElement root, string name, string what, bool trail = true)
+        {
+            var p = Card(root, name, trail ? "cell-card" : "cell-card still");
+            hover.In(p, "cell card", Fx.Slide(0f, 6f), 0.1f, 0f, what);
+            if (trail) AtPointer(p);
+            return p;
+        }
+
+        // Blood and the spawn purple read under 4:1 on the black paper and the tags.
+        internal static Color OnDark(Color c) => c == Ui.Blood ? Ui.Rgb(0xe0475f) : c == Ui.Spawn ? Ui.Rgb(0xd3a0ea) : c;
+
+        void Term(VisualElement card, string id, string icon, Color color, string name, string desc)
+        {
+            var row = E(card, "term");
+            row.name = "Term " + id;
+            Pic(row, icon, OnDark(color));
+            var text = E(row, "term-text");
+            L(text, name, "term-name", OnDark(color));
+            L(text, desc, "term-desc");
+        }
+
+        // docs/systems/waves.md 4: a reinforcement not on the board yet.
+        void ArrivalCard(VisualElement root, Battle b, Placement at)
+        {
+            var m = Battle.Preview(at);
+            var card = CellCard(root, "Arrival " + at.Col + "," + at.Row, at.Kind);
+            Term(card, "arrival", Kit.Icon.Skulls, Ui.Rgb(0xf39aa7), Loc.Text(m.Name), BattleScreen.WhenText(BattleScreen.When(b, at)));
+            var stats = E(card, "foe-stats");
+            Stat(stats, "hp", m.Hp.ToString());
+            FoeStats(stats, m.Mov, m.Atk.ToString(), m.Def, m.Rng);
+            L(card, Loc.Text(GameData.Minion(at.Kind).Note), "term-desc");
+        }
+
+        void FoeStats(VisualElement row, int mov, string atk, int def, int rng)
+        {
+            Stat(row, "mov", mov.ToString());
+            Stat(row, "atk", atk);
+            Stat(row, "def", def.ToString());
+            Stat(row, "rng", rng.ToString());
+        }
+
+        void FoeCard(VisualElement root, Battle b, HudState st, Unit o, int damage, int? picked)
+        {
+            var spawn = o.Role == Role.Spawn;
+            var card = SideCard(root, "Panel " + o.Id, spawn, o.Asleep ? (int?)null : o.Id, o.Pos, picked);
+            var top = E(card, "foe-top");
+            if (o.Role == Role.Vampire) Pic(top, Kit.Icon.Boss);
+            L(top, spawn ? Loc.T("hud.spawnOf", o.Origin) : Loc.Text(o.Name), "foe-name");
+            var left = st.Hp(o);
+            hover.Change(L(top, left + "/" + o.MaxHp, "foe-hp"), "hp" + o.Id, left, Fx.Kick);
+            HpCells(card, "" + o.Id, left, o.MaxHp, Mathf.Min(damage, left));
+            var stats = E(card, "foe-stats");
+            if (!st.EnemyPlaying) L(stats, "T", "key-box");
+            FoeStats(stats, o.Mov, o.Atk.ToString(), o.Def, o.Rng);
+            var (warn, tint) = Warning(b, o);
+            if (warn != null) L(card, warn, "term-desc", OnDark(tint));
+        }
+
+        // battle-hud.md 3-3: the numbers of the spawn it will rise as.
+        void CorpseCard(VisualElement root, Corpse c, int? picked)
+        {
+            var card = SideCard(root, "Corpse " + c.Id, true, null, c.Pos, picked);
+            var top = E(card, "foe-top");
+            L(top, Loc.T("unit.card.corpseOf", c.Name), "foe-name");
+            L(top, c.MaxHp.ToString(), "foe-hp");
+            HpCells(card, "of corpse " + c.Id, c.MaxHp, c.MaxHp, 0);
+            FoeStats(E(card, "foe-stats"), c.Mov, c.Atk.ToString(), 0, 1);
+            L(card, Loc.T("hud.warn.corpse"), "term-desc", OnDark(Ui.Spawn));
+        }
+
+        // The card on show beside a body, the line to it, whose body (or the cell of a corpse or coffin) and the picked ally to keep clear of.
+        sealed class SideMark
+        {
+            public VisualElement Card, Tie;
+            public int? Unit, Picked;
+            public Hex At;
+            public Vector2 Dot, Elbow, End;
+            // How much of the line is drawn.
+            public float K = 1f;
+        }
+        SideMark side;
+
+        VisualElement SideCard(VisualElement root, string name, bool spawn, int? unit, Hex at, int? picked)
+        {
+            var mark = side = new SideMark { Unit = unit, At = at, Picked = picked, Tie = E(root, "tie") };
+            var color = spawn ? Ui.Spawn : Ui.Rgb(0xe0475f);
+            mark.Tie.generateVisualContent += c =>
+            {
+                var p = c.painter2D;
+                p.strokeColor = p.fillColor = color;
+                p.lineWidth = 3f;
+                p.lineJoin = LineJoin.Round;
+                var bend = Vector2.Distance(mark.Dot, mark.Elbow);
+                var drawn = mark.K * (bend + Vector2.Distance(mark.Elbow, mark.End));
+                p.BeginPath();
+                p.MoveTo(mark.Dot);
+                p.LineTo(Vector2.MoveTowards(mark.Dot, mark.Elbow, drawn));
+                if (drawn > bend) p.LineTo(Vector2.MoveTowards(mark.Elbow, mark.End, drawn - bend));
+                p.Stroke();
+                p.BeginPath();
+                p.Arc(mark.Dot, 5f, 0f, 360f);
+                p.Fill();
+            };
+            mark.Card = Card(root, name, spawn ? "foe spawn" : "foe");
+            mark.Tie.style.visibility = mark.Card.style.visibility = Visibility.Hidden;
+            // ui-style.md 12-4: the line runs out to the card, and the card grows from its end.
+            hover.In(mark.Tie, "tie", (e, k) => { mark.K = k; e.MarkDirtyRepaint(); }, 0.1f, 0f, name);
+            hover.In(mark.Card, "side card", Fx.Grow(0.94f), 0.12f, 0.05f, name);
+            return mark.Card;
+        }
+
+        // battle-hud.md 3-2: the card follows the body, to its right unless it would leave the screen there or cover the picked ally.
+        void SideTick(Camera cam, BattleView view)
+        {
+            if (side == null) return;
+            var size = side.Card.layout.size;
+            var foe = side.Unit is int id ? view.ViewOf(id) : null;
+            var body = foe != null ? foe.transform.position + Vector3.up * (foe.Height * 0.6f) : view.board.Stand(side.At);
+            var shown = size.y > 0f && cam.WorldToScreenPoint(body).z > 0f;
+            side.Tie.style.visibility = side.Card.style.visibility = shown ? Visibility.Visible : Visibility.Hidden;
+            if (!shown) return;
+
+            Vector2 On(Vector3 p) => hoverLayer.WorldToLocal(RuntimePanelUtils.CameraTransformWorldToPanel(hoverLayer.panel, p, cam));
+            var room = hoverLayer.contentRect;
+            var chest = On(body);
+            Rect Place(float way) => new Rect(chest.x + way * 266f - (way < 0f ? size.x : 0f), Mathf.Clamp(chest.y - 114f, 12f, room.height - 218f - size.y), size.x, size.y);
+            var ally = side.Picked is int k ? view.ViewOf(k) : null;
+            var keep = default(Rect);
+            if (ally != null)
+            {
+                Vector2 head = On(ally.transform.position + Vector3.up * ally.Height), foot = On(ally.transform.position);
+                keep = Rect.MinMaxRect(head.x - 40f, head.y - 40f, head.x + 40f, foot.y + 20f);
+            }
+            bool Fits(Rect r) => r.xMin >= 12f && r.xMax <= room.width - 12f && !(ally != null && r.Overlaps(keep));
+            var to = !Fits(Place(1f)) && Fits(Place(-1f)) ? -1f : 1f;
+            var at = Place(to);
+            at.x = Mathf.Clamp(at.x, 12f, room.width - 12f - size.x);
+            side.Card.style.left = at.x;
+            side.Card.style.top = at.y;
+            side.Dot = chest + new Vector2(34f * to, 0f);
+            var level = Mathf.Clamp(chest.y - 58f, at.y + 16f, at.yMax - 24f);
+            side.Elbow = new Vector2(side.Dot.x + 48f * to, level);
+            side.End = new Vector2(to > 0f ? at.x + 2f : at.xMax - 2f, level);
+            side.Card.style.transformOrigin = new TransformOrigin(side.End.x - at.x, level - at.y);
+            side.Tie.MarkDirtyRepaint();
+        }
+
         // battle-hud.md 3-10 1 (#179): a cell card trails the pointer, flipping sides to stay on screen; hidden until its size is known.
         static void AtPointer(VisualElement p)
         {
-            const float gap = 32f;
-            p.style.right = StyleKeyword.Auto;
-            p.style.bottom = StyleKeyword.Auto;
+            const float gap = 18f;
             p.style.visibility = Visibility.Hidden;
             void Place()
             {
@@ -1060,89 +1505,6 @@ namespace VampireSpawn.Game.Screens
             }
             p.RegisterCallback<GeometryChangedEvent>(_ => Place());
             p.schedule.Execute(Place).Every(16);
-        }
-
-        // docs/systems/reinforce.md 4-1: an ally reinforcement zone not opened yet.
-        void ReinforcePanel(VisualElement root, Battle b, Reinforcement r)
-        {
-            var p = PanelFrame(root, "Reinforce " + r.Trigger, "ally-side", Ui.Steel);
-            AtPointer(p);
-            var col = E(p, "unit-body col");
-            var head = E(col, "unit-head row");
-            L(head, Loc.T(r.Silver > 0 ? "unit.card.reinforceSilver" : "unit.card.reinforce", r.Pop, r.Silver), "unit-name display");
-            L(col, BattleScreen.WhenText(BattleScreen.When(b, r.Trigger), true), "warn", Ui.Steel);
-        }
-
-        // docs/systems/waves.md 4: a reinforcement not on the board yet.
-        void ArrivalPanel(VisualElement root, Battle b, Placement a)
-        {
-            var m = Battle.Preview(a);
-            var p = PanelFrame(root, "Arrival " + a.Col + "," + a.Row, "other-side", Ui.Blood);
-            AtPointer(p);
-            var col = E(p, "unit-body col");
-            var head = E(col, "unit-head row");
-            L(head, Loc.Text(m.Name), "unit-name display");
-            L(head, BattleScreen.WhenText(BattleScreen.When(b, a)), "unit-tag");
-            StatRows(col, Ui.Blood, m.Hp.ToString(), m.Mov.ToString(), m.Atk.ToString(), m.Def, m.Rng);
-            L(col, Loc.Text(GameData.Minion(a.Kind).Note), "warn", Ui.Blood);
-        }
-
-        // battle-hud.md 3-10 (#156): the rules window's term rows, for one cell.
-        void TilePanel(VisualElement root, Battle b, Hex h, string side)
-        {
-            var terms = BattleScreen.TileTerms(b, h);
-            var p = PanelFrame(root, "Tile " + h.Col + "," + h.Row, side + " tile", Ui.Steel);
-            // #179: light-only cells (the campfire and its glow) cover wide areas, so their card stays in the corner.
-            if (terms.Any(t => t.Id != "light")) AtPointer(p);
-            var col = E(p, "unit-body col");
-            foreach (var t in terms)
-            {
-                var row = E(col, "rules-term tile-term row");
-                row.name = "Term " + t.Id;
-                Icon(row, t.Icon, t.Color, "icon rules-term-icon");
-                var text = E(row, "rules-term-text");
-                L(text, t.Name, "rules-term-name", t.Color);
-                L(text, t.Desc, "rules-term-desc");
-            }
-        }
-
-        void CorpsePanel(VisualElement root, Corpse c)
-        {
-            var p = PanelFrame(root, "Corpse " + c.Id, "other-side", Ui.Spawn);
-            CornerBadge(p, Kit.Icon.Fang, Ui.Spawn);
-            var col = E(p, "unit-body col");
-            var head = E(col, "unit-head row");
-            L(head, Loc.T("unit.card.corpseOf", c.Name), "unit-name display");
-            L(head, Loc.T("unit.card.corpse"), "unit-tag");
-            StatRows(col, Ui.Spawn, c.MaxHp.ToString(), c.Mov.ToString(), c.Atk.ToString(), 0, 1);
-            L(col, Loc.T("hud.warn.corpse"), "warn", Ui.Spawn);
-        }
-
-        // .decor stands out of its frame on purpose (UiAudit skips it); .overhang is its full-size holder.
-        void Spikes(VisualElement p, Color c)
-        {
-            var decor = E(p, "overhang decor");
-            Icon(decor, "SPR_DarkFantasyMenus_Greeble_Spikes_02_TopLeft", c, "icon spike left");
-            Icon(decor, "SPR_DarkFantasyMenus_Greeble_Spikes_02_TopRight", c, "icon spike right");
-        }
-
-        void CornerBadge(VisualElement p, string icon, Color c) => Icon(E(p, "overhang decor"), icon, c, "icon corner-badge");
-
-        // battle-hud.md 3-4: the selected unit's actions as icons in one row inside the bar, left of the round button.
-        void Actions(VisualElement root, BattleSession s, BattleActions a)
-        {
-            var slots = BattleScreen.Slots(s, a);
-            if (slots.Count == 0) return;
-            var row = E(root, "action-row");
-            foreach (var x in slots)
-            {
-                var slot = E(row, x.On ? "slot on" : "slot", true);
-                BarIcon(slot, BarIcons[x.Icon], x.Color);
-                Tip(slot, x.Label, 200);
-                L(slot, x.Key.ToString(), "slot-key");
-                if (x.Count != null) L(slot, x.Count, x.Count[0] == '0' ? "slot-count empty" : "slot-count");
-                Click(slot, x.Act, x.Ready);
-            }
         }
 
         // ---------- heads (ui-style.md 8-1, 8-3, 8-4) ----------
@@ -1171,16 +1533,16 @@ namespace VampireSpawn.Game.Screens
             if (st.EnemyPlaying) tint = Ui.Bone;
             var row = E(parent, "head-mov");
             Icon(row, "ICON_DarkFantasy_Stat_Speed_01_Stroke", tint);
-            L(row, u.Mov.ToString(), "outline");
+            L(row, u.Mov.ToString());
             if (u.Rng >= 2)
             {
                 Icon(row, Kit.Icon.Rng, tint);
-                L(row, u.Rng.ToString(), "outline");
+                L(row, u.Rng.ToString());
             }
             return row;
         }
 
-        void Head(VisualElement layer, Battle b, Unit u, HudState st, bool selected, int damage, bool ready, Message why = default)
+        void Head(VisualElement layer, Battle b, Unit u, HudState st, bool selected, int damage, int heal, bool ready, Message why = default)
         {
             // A coffin has no standing UnitView to anchor a health bar.
             if (u.Asleep)
@@ -1196,8 +1558,8 @@ namespace VampireSpawn.Game.Screens
             var showHp = selected || u == st.Hover;
             var enemy = u.Side == Side.Enemy;
             var cells = Mathf.Max(1, u.MaxHp);
-            var full = u.Hp;
-            var lost = damage > 0 ? full - Mathf.Max(0, u.Hp - damage) : 0;
+            var full = st.Hp(u);
+            var lost = damage > 0 ? full - Mathf.Max(0, full - damage) : 0;
             var color = u.Side == Side.Ally ? Ui.Steel : u.Role == Role.Spawn ? Ui.Spawn : Ui.Blood;
             var boss = u.Role == Role.Vampire;
             var rt = E(layer, boss ? "head boss-head" : "head");
@@ -1206,7 +1568,7 @@ namespace VampireSpawn.Game.Screens
             VisualElement[] imgs = null;
             VisualElement fill = null;
             var pips = Array.Empty<VisualElement>();
-            var kills = damage >= u.Hp && (!boss || b.BarsLeft == 1);
+            var kills = damage >= full && (!boss || b.BarsLeft == 1);
             if (boss)
             {
                 fill = BossBar(rt, u, lost);
@@ -1249,28 +1611,66 @@ namespace VampireSpawn.Game.Screens
             {
                 var at = E(rt, "damage");
                 if (pips.Length > 0) at.style.left = PipsLeft + PipStep * pips.Length;
+                hover.In(at, "damage " + u.Id, Fx.Pop, 0.16f, 0f, damage);
                 if (kills) Icon(at, "ICON_DarkFantasy_Status_Dead_01_Stroke", Color.white);
-                else L(at, "−" + damage, "outline", u.Side == Side.Ally ? Ui.Blood : Ui.Bone);
-                if (!why.IsEmpty) L(at, Loc.Text(why), "damage-why outline", Ui.Steel);
+                else Rim(E(at), "−" + damage);
+                at.style.color = u.Side == Side.Ally ? Ui.Blood : Ui.Bone;
+                if (!why.IsEmpty) L(at, Loc.Text(why), "damage-why", Ui.Steel);
+            }
+            if (heal > 0)
+            {
+                var at = E(rt, "damage");
+                hover.In(at, "damage " + u.Id, Fx.Pop, 0.16f, 0f, -heal);
+                at.style.color = Ui.Steel;
+                Rim(E(at), "+" + heal);
             }
             var y = (boss ? (u.Def > 0 ? 36f : 20f) : u.Def > 0 ? 24f : 16f) + (showHp ? HpLift : 0f);
-            if (showHp) Watch(L(rt, u.Hp + "/" + u.MaxHp, "head-hp outline"), "hp" + u.Id);
+            if (showHp)
+            {
+                var hp = E(rt, "head-hp");
+                Rim(hp, full + "/" + u.MaxHp);
+                hover.Change(hp, "head hp" + u.Id, full, Fx.Kick);
+            }
             // One row per enemy keeps Alt clear of the next unit's bar at the far zoom.
             if (enemy && (!st.EnemyPlaying || st.Alt))
             {
                 EnemyBadge(rt, b, u, st).style.bottom = y + 4f;
                 y += 38f;
             }
-            // battle-hud.md 3-7 9 (#128): what this ally still has this turn.
+            // battle-hud.md 3-7 9 (#128): what this ally still has this turn. What it has just used rises out of its place and is gone.
+            var has = (Move: ready && !u.Moved, Act: ready && u.Role == Role.Ally);
+            var row = y + 4f;
+            if (!enemy)
+            {
+                var spent = E(rt, "head-spent");
+                hover.From(spent, "has " + u.Id, has, 0.35f, (before, k) =>
+                {
+                    if (spent.childCount == 0)
+                    {
+                        if (before.Move) BarIcon(spent, "movink").visible = !has.Move;
+                        if (before.Act) BarIcon(spent, "atkink").visible = !has.Act;
+                    }
+                    spent.style.bottom = row + 24f * k;
+                    spent.style.opacity = 1f - k;
+                });
+            }
             if (ready)
             {
                 var left = E(rt, "head-ready");
-                left.style.bottom = y - 4f;
-                if (!u.Moved) Icon(left, Kit.Icon.Mov, Ui.Steel);
-                if (u.Role == Role.Ally) Icon(left, Kit.Icon.Atk, Ui.Steel);
-                y += 34f;
+                hover.In(left, "ready " + u.Id, Fx.Pop, 0.16f);
+                left.style.bottom = row;
+                if (has.Move) BarIcon(left, "movink");
+                if (has.Act) BarIcon(left, "atkink");
+                y += 40f;
             }
-            if (st.Marks.Contains(u.Id)) { Icon(rt, Kit.Icon.Target, Ui.Blood, "icon head-target").style.bottom = y; y += 24f; }
+            void Sign(string icon, Color tint)
+            {
+                var e = Icon(rt, icon, tint, "icon head-target");
+                hover.In(e, icon + " " + u.Id, Fx.Stamp, 0.14f);
+                e.style.bottom = y;
+                y += 24f;
+            }
+            if (st.Marks.Contains(u.Id)) Sign(Kit.Icon.Target, Ui.Blood);
             if (st.Watched.Contains(u.Id)) Gaze(rt, u.Id, st.WatchSure).style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, Pips = pips, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
         }
@@ -1313,31 +1713,65 @@ namespace VampireSpawn.Game.Screens
         public void Over(VisualElement root, OverInfo o, BattleActions a)
         {
             root.Clear();
-            var veil = E(root, "veil", true);
+            var veil = E(root, "fill", true);
             var nxt = Array.IndexOf(Campaign.Stages, o.Stage) + 1;
             // Tips open below: above, a two-line tip would cover the row it explains.
             var ending = new StageEnding(veil, art, (e, text, ms) => ToolkitKit.Tip(e, text, tip, ms, true), o, o.Won && o.Camp && o.Result.FirstClear, nxt < Campaign.Stages.Length ? Campaign.Stages[nxt] : null);
 
-            // docs/ui/tutorial.md 3-7: a won prologue goes on to the map first; a lost one offers the skip last.
-            var acts = E(ending.Layer, "over-acts row");
-            var toCamp = o.Camp || (o.Intro && o.Won);
-            if (toCamp) Btn(acts, Loc.T("over.toCamp"), a.ToCamp, BtnKind.Primary);
-            Btn(acts, Loc.T("over.retry"), a.Retry, toCamp ? BtnKind.Normal : BtnKind.Primary);
-            Btn(acts, Loc.T("over.redeploy"), a.Redeploy, BtnKind.Normal);
-            if (o.Intro && !toCamp) Btn(acts, Loc.T("battle.skipIntro"), a.ToCamp, BtnKind.Normal);
-            UseFonts(root);
-            foreach (var l in acts.Query<Label>().ToList()) l.style.unityFontDefinition = Weight("Hahmlet-SemiBold");
-            ending.Track(ending.ActsAt, 0.15f, k =>
+            ending.Track(0f, 0.2f, a.FadeBattle);
+            ending.Track(0.14f, 0.41f, k => a.StepAside(k * k * (3f - 2f * k)));
+
+            var acts = E(ending.Layer, "fill");
+            // A press must not also skip: a retry has already rebuilt the battle by then, and the skip would fade its HUD.
+            acts.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            var stamp = E(acts, "over-seal");
+            var seal = E(stamp, "seal", true);
+            E(seal, "pic");
+            var tags = E(acts, "over-tags row");
+            void Act(bool main, string text, Action go, string tipText = null)
             {
-                acts.style.visibility = k > 0f ? Visibility.Visible : Visibility.Hidden;
-                acts.style.opacity = k;
-                acts.style.translate = new Translate(0f, 8f * (1f - k));
+                var b = main ? seal : E(tags, "tag", true);
+                L(b, text, main ? "extra" : "semi");
+                Click(b, () => { if (!ending.Held) go(); });
+                ToolkitKit.Tip(b, tipText, tip);
+            }
+            // battle-hud.md 5-8 1: the seal is the next step, on to the map after a win (the prologue too, tutorial.md 3-7) and again after a loss.
+            var toCamp = o.Camp || (o.Intro && o.Won);
+            var onward = toCamp && o.Won;
+            Act(!onward, Loc.T("over.retry"), a.Retry, Loc.T("over.retryTip"));
+            if (toCamp) Act(onward, Loc.T("over.toCamp"), a.ToCamp, Loc.T("camp.toMap"));
+            else if (o.Intro) Act(false, Loc.T("battle.skipIntro"), a.ToCamp);
+            Act(false, Loc.T("over.redeploy"), a.Redeploy);
+            UseFonts(root);
+            FitWidth(seal.Q<Label>(), 31f, 18f, 80f);
+
+            void Rise(VisualElement e, float at) => ending.Track(at, 0.15f, k =>
+            {
+                Fade(e, k);
+                e.style.translate = new Translate(0f, 8f * (1f - k));
             });
+            void Fade(VisualElement e, float k)
+            {
+                e.style.visibility = k > 0f ? Visibility.Visible : Visibility.Hidden;
+                e.style.opacity = k;
+            }
+            if (o.Won)
+            {
+                ending.Track(1.4f, 0.14f, k =>
+                {
+                    Fade(stamp, k);
+                    stamp.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.45f, 1f, k * k));
+                    seal.pickingMode = k < 1f ? PickingMode.Ignore : PickingMode.Position;
+                });
+                ending.At(1.54f, () => Sound.Play(x => x.place));
+                Rise(tags, 1.55f);
+            }
+            else Rise(acts, 1.3f);
 
             veil.RegisterCallback<ClickEvent>(e =>
             {
                 if (ending.Playing) ending.Skip();
-                else if (e.target == veil) a.CloseOver?.Invoke();
+                else if (e.target == veil && !ending.Held) a.CloseOver?.Invoke();
             });
         }
 

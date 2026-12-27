@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -7,79 +8,122 @@ using VampireSpawn.Core;
 
 namespace VampireSpawn.Game.Screens
 {
-    // docs/ui/main-menu.md. Layout and look are Assets/_Project/UI/Menu.uxml and .uss;
-    // this only fills text, pictures and clicks. Pictures come from ArtCatalog by name so tools/assets/scan.mjs still sees them.
+    // docs/ui/main-menu.md 5, battle-hud.md 6-3: one row of the list. Without Press it is greyed and the arrows skip it. Line: a rule above it. Open: its window is up.
+    public sealed class MenuRow
+    {
+        public string Name, Sub, Tip;
+        public bool Big, Red, Line, Open;
+        public Action Press;
+    }
+
+    // docs/ui/main-menu.md. Layout and look are Assets/_Project/UI/Menu.uxml and .uss; this fills the rows and the languages and draws the two fades. The battle menu has the same list.
     public static class MenuToolkit
     {
-        // Crest_*_Large_01 is a demon skull; Large_03 has none, so the hunters' menu wears it (ui-style.md 5-3).
-        public const string Crest = "Crest_DarkFantasyMenus_Large_03";
+        static Texture2D shadeFade, bandFade;
 
-        // selected: 0 campaign, 1 load, 2 demo, top to bottom (main-menu.md 5).
-        public static UIDocument Build(Transform host, ArtCatalog art, Campaign campaign, Action demo, Action camp, Action load, SaveRow[] saves, int selected, Action settings)
+        public static UIDocument Build(Transform host, ArtCatalog art, IReadOnlyList<MenuRow> rows, int pick, Motion motion, Action<int> press)
         {
             var doc = ToolkitKit.Document(host, "Menu (UI Toolkit)", ToolkitKit.Shared(art.panel), art.menuDocument);
             var root = doc.rootVisualElement;
-            ToolkitKit.Prefab(root.Q("crest"), art.UiPrefab(Crest));
-            ToolkitKit.Prefab(root.Q("break"), art.UiPrefab("Component_DarkFantasyMenus_Section_Break_02"));
-            var tip = root.Q<Label>("tip");
+            // ui-style.md 12-4: the title first, and the list by itself when only the language changed.
+            var from = motion.First ? 0.2f : 0f;
+            var titles = root.Query(className: "title").ToList();
+            for (var i = 0; i < titles.Count; i++) motion.In(titles[i], "title " + i, Fx.Slide(-30f), 0.3f, 0.1f + 0.06f * i);
+            var shade = root.Q("shade");
+            Shade(shade);
+            motion.In(shade, "shade", Fx.Slide(-60f), 0.3f);
+            Rows(root.Q("rows"), rows, pick, motion, from, 0.04f, press, root.Q<Label>("tip"));
 
-            var s0 = GameData.Stages[0];
-            var demoMeta = Card(root.Q("demo"), art, Kit.Icon.Sword, Loc.T("menu.demo"), Loc.T("menu.demoDesc"), demo, selected == 2, tip);
-            ToolkitKit.Value(demoMeta, art, Kit.Icon.Pop, s0.Pop.ToString(), Ui.Candle, Ui.Candle);
-            if (s0.Silver > 0) ToolkitKit.Value(demoMeta, art, Kit.Icon.Silver, s0.Silver.ToString(), Ui.Candle, Ui.Candle);
-            var campMeta = Card(root.Q("camp"), art, Kit.Icon.Home, Loc.T("menu.campaign"), Loc.T("menu.campaignDesc"), camp, selected == 0, tip);
-            ToolkitKit.Value(campMeta, art, Kit.Icon.Flag, Campaign.Stages.Count(campaign.IsCleared) + "/" + Campaign.Stages.Length, Ui.Steel, Ui.Bone);
-            ToolkitKit.Value(campMeta, art, Kit.Icon.Gold, campaign.Gold.ToString(), Ui.Candle, Ui.Candle);
-            // main-menu.md 6: with no save the row greys and cannot be pressed, but stays with its tooltip.
-            var any = HasSave(saves);
-            var loadCard = root.Q("load");
-            var loadMeta = Card(loadCard, art, Kit.Icon.Turn, Loc.T("save.load"), Loc.T(any ? "menu.loadDesc" : "menu.loadNone"), any ? load : null, selected == 1, tip);
-            loadCard.EnableInClassList("disabled", !any);
-            var latest = SaveRows.Latest(saves);
-            if (latest.Length > 0) ToolkitKit.Value(loadMeta, art, Kit.Icon.Flag, latest, Ui.Steel, Ui.Bone);
-
-            Shade(root.Q("shade"));
-            var row = root.Q("languages");
-            var open = new Label(Loc.T("settings.open"));
-            open.AddToClassList("lang");
-            UiSound.Add(open);
-            open.RegisterCallback<ClickEvent>(_ => settings?.Invoke());
-            row.Add(open);
-            // Temporary (#175): removed with Campaign.Trial once the trial stage has been judged.
-            if (GameData.Stages.FirstOrDefault(s => s.Id == Campaign.Trial) is Stage trial)
-            {
-                var play = new Label(Loc.Text(trial.Title));
-                play.AddToClassList("lang");
-                UiSound.Add(play);
-                play.RegisterCallback<ClickEvent>(_ => App.GoBattle(trial, demo: true));
-                row.Add(play);
-            }
-            Languages(row);
-            root.Q<Label>("version").text = "v" + Application.version;
+            var languages = root.Q("languages");
+            Languages(languages);
+            motion.In(languages, "languages", Fx.Slide(0f, 8f), 0.2f, 0.45f);
+            var version = root.Q<Label>("version");
+            version.text = "v" + Application.version;
+            motion.In(version, "version", Fx.Slide(0f, 8f), 0.2f, 0.45f);
+            ToolkitKit.UseFonts(root);
             return doc;
         }
 
-        public static bool HasSave(SaveRow[] saves) => saves.Any(r => r.State != SlotState.Empty);
-
-        static VisualElement Card(VisualElement card, ArtCatalog art, string icon, string title, string desc, Action click, bool on, Label tip)
+        // 8: 90% at the screen's edge, 72% at 420 px, gone at 940.
+        public static void Shade(VisualElement e)
         {
-            card.EnableInClassList("on", on);
-            ToolkitKit.Picture(card.Q(className: "card-icon"), art.Ui(icon));
-            card.Q<Label>(className: "card-name").text = title;
-            UiSound.Add(card);
-            card.RegisterCallback<ClickEvent>(_ => click?.Invoke());
-            ToolkitKit.Tip(card, desc, tip);
-            return card.Q(className: "card-meta");
+            if (shadeFade == null) shadeFade = ToolkitKit.FadeTexture(64, (u, _) => CampToolkit.Seen(u < 420f / 940f ? Mathf.Lerp(0.9f, 0.72f, u * 940f / 420f) : 0.72f * (1f - u) * 940f / 520f));
+            Fade(e, shadeFade, Ui.Rgb(0x0b0c12));
         }
 
-        static Texture2D leftFade;
-
-        // main-menu.md 8: dark behind the menu column, full under the menu (to 30% of the width), clear from 62% so the castle stays bright.
-        static void Shade(VisualElement e)
+        // 11: the moon's colour, seen as 24% at the left end. Drawn darker at six times the alpha, because so faint an alpha shows steps (ui.md).
+        public static VisualElement Band(VisualElement row)
         {
-            e.style.backgroundImage = new StyleBackground(leftFade ??= ToolkitKit.FadeTexture(64, (u, _) => Mathf.Sqrt(1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.62f, u)))));
-            e.style.unityBackgroundImageTintColor = Ui.Alpha(Ui.Ink, 0.85f);
-            e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Length) { x = Length.Percent(100), y = Length.Percent(100) };
+            if (bandFade == null) bandFade = ToolkitKit.FadeTexture(64, (u, _) => 0.51f * Mathf.Pow(1f - u, 0.78f));
+            var band = ToolkitKit.E(row, "moon-band");
+            Fade(band, bandFade, Ui.Rgb(0x827a6d));
+            return band;
+        }
+
+        // from, step: when the first row comes in and how long after it the next one.
+        public static void Rows(VisualElement list, IReadOnlyList<MenuRow> rows, int pick, Motion motion, float from, float step, Action<int> press, Label tip)
+        {
+            for (var i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                var at = i;
+                if (row.Line) motion.In(ToolkitKit.E(list, "row-line"), "line " + i, Fx.Spread, 0.16f, from + step * i);
+                var e = ToolkitKit.E(list, "menu-row" + (row.Big ? " big" : "") + (row.Red ? " red" : "") + (i == pick ? " pick" : ""), true);
+                Band(e);
+                ToolkitKit.L(e, row.Name, row.Big ? "row-name display" : "row-name semi");
+                if (!string.IsNullOrEmpty(row.Sub)) ToolkitKit.L(e, row.Sub, "row-sub");
+                ToolkitKit.Click(e, () => press(at), row.Press != null);
+                ToolkitKit.Tip(e, row.Tip, tip, beside: true);
+                motion.In(e, "row " + row.Name, Fx.Slide(-24f), 0.2f, from + step * i);
+                if (i == pick) Unfold(e, pick, motion, from + step * i);
+            }
+        }
+
+        // From the half light the row under the pointer already has: from none, a press would blink it.
+        static readonly Pose Brighten = (e, k) =>
+        {
+            e.style.scale = new Scale(new Vector2(Mathf.Lerp(0.7f, 1f, k), 1f));
+            e.style.opacity = Mathf.Lerp(0.5f, 1f, k);
+        };
+
+        // ui-style.md 12-4: over the row just picked the band spreads, and its name gives way and comes back.
+        static void Unfold(VisualElement row, int pick, Motion motion, float from = 0f)
+        {
+            var band = row.Q(className: "moon-band");
+            motion.In(band, "band", Fx.Spread, 0.16f, from);
+            motion.Change(band, "band pick", pick, Brighten, 0.16f);
+            motion.Change(row.Q(className: "row-name"), "pick", pick, Fx.Nudge(8f));
+        }
+
+        // ui-style.md 5-3 3: the band shows the row whose window is open; a pick that went grey falls back to the first row.
+        public static int Picked(IReadOnlyList<MenuRow> rows, int pick)
+        {
+            for (var i = 0; i < rows.Count; i++) if (rows[i].Open) return i;
+            return pick < rows.Count && rows[pick].Press != null ? pick : 0;
+        }
+
+        // 11: arrows skip greyed rows and stop at the ends.
+        public static int Step(IReadOnlyList<MenuRow> rows, int pick, int dir)
+        {
+            for (var i = pick + dir; i >= 0 && i < rows.Count; i += dir)
+                if (rows[i].Press != null) return i;
+            return pick;
+        }
+
+        public static void Pick(UIDocument menu, int pick, Motion motion)
+        {
+            var i = 0;
+            foreach (var row in menu.rootVisualElement.Q("rows").Children())
+            {
+                row.EnableInClassList("pick", i == pick);
+                if (i++ == pick) Unfold(row, pick, motion);
+            }
+        }
+
+        static void Fade(VisualElement e, Texture2D fade, Color tint)
+        {
+            e.style.backgroundImage = new StyleBackground(fade);
+            e.style.unityBackgroundImageTintColor = tint;
         }
 
         static void Languages(VisualElement row)
@@ -88,11 +132,19 @@ namespace VampireSpawn.Game.Screens
             {
                 var label = new Label(locale.LocaleName);
                 label.AddToClassList("lang");
-                label.EnableInClassList("current", locale == Loc.Current);
+                if (locale == Loc.Current) { label.AddToClassList("current"); label.AddToClassList("display"); }
                 var l = locale;
-                UiSound.Add(label);
-                label.RegisterCallback<ClickEvent>(_ => { if (l != Loc.Current) LocalizationSettings.SelectedLocale = l; });
+                ToolkitKit.Click(label, () => { if (l != Loc.Current) LocalizationSettings.SelectedLocale = l; });
                 row.Add(label);
+            }
+            // Temporary (#175): removed with Campaign.Trial once the trial stage has been judged.
+            if (GameData.Stages.FirstOrDefault(s => s.Id == Campaign.Trial) is Stage trial)
+            {
+                var play = new Label(Loc.Text(trial.Title));
+                play.AddToClassList("lang");
+                play.AddToClassList("trial");
+                ToolkitKit.Click(play, () => App.GoBattle(trial, demo: true));
+                row.Add(play);
             }
         }
     }

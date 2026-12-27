@@ -7,10 +7,12 @@ namespace VampireSpawn.Game.Screens
 {
     public sealed class BattleActions
     {
-        public Action Primary, Leave, Restart, BackToDeploy, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Silver, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleRules, ToggleLog, ToggleMenu, OpenSettings, CloseSettings, SettingsChanged, NextCard, ReopenHowto, OpenSave, OpenLoad, CloseSlots, ConfirmAsk, CancelAsk;
+        public Action Primary, Clear, Sample, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Silver, Wait, Retry, Redeploy, ToCamp, CloseOver, ToggleLog, OpenMenu, CloseWindow, SettingsChanged, NextCard, ReopenHowto, ConfirmAsk, CancelAsk, LookAtGoal;
         public Action<string> Pick, RecallKind;
-        public Action<int> Recall, Detail, PressSlot;
+        public Action<int> Detail, PressRow, PressSlot;
         public Action<string> DetailKind;
+        // battle-hud.md 5-1: the battle behind the result, 0 as played to 1 cleared and moved aside.
+        public Action<float> FadeBattle, StepAside;
     }
 
     // battle-hud.md 6-6: what the centre confirm dialog is asking about; Overwrite and Load also carry a save slot.
@@ -186,9 +188,9 @@ namespace VampireSpawn.Game.Screens
 
         public static string SilverIcon(Ability a) => a == Ability.Bolt ? Kit.Icon.Bolt : a == Ability.Bell ? Kit.Icon.Bell : Kit.Icon.Chain;
 
-        // battle-hud.md 3-4 8: skills that work by themselves are not actions; the unit block shows them as small rounds.
-        public static IEnumerable<string> Passives(Unit u) => u.Abil.Where(k => !(k is Ability.None or Ability.Mend or Ability.Bury or Ability.Trap or Ability.Lamp
-            or Ability.Mound or Ability.Bolt or Ability.Bell or Ability.Chain)).Distinct().Select(SkillName);
+        // battle-hud.md 3-4 8: skills that work by themselves are not actions; the picked paper shows them as small pictures.
+        public static IEnumerable<Ability> Passives(Unit u) => u.Abil.Where(k => !(k is Ability.None or Ability.Mend or Ability.Bury or Ability.Trap or Ability.Lamp
+            or Ability.Mound or Ability.Bolt or Ability.Bell or Ability.Chain)).Distinct();
 
         // battle-hud.md 3-7 5 (#156): why the hovered enemy cannot be shot from here, or null.
         public static string AimWhy(BattleSession s, Unit hover)
@@ -247,8 +249,6 @@ namespace VampireSpawn.Game.Screens
             return list;
         }
 
-        public static string Subtitle(Stage s, bool demo) => demo ? Loc.T("battle.demo") : Loc.T("battle.campaignSub", s.Label);
-
         public static string PrimaryLabel(Battle b, bool enemyPlaying, out bool enabled, float speed = 1f)
         {
             enabled = true;
@@ -265,13 +265,11 @@ namespace VampireSpawn.Game.Screens
         }
 
         // ui-style.md 14-1-6: the guide line stays only where it is the sole feedback for a mode (placing units, execute).
-        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.None || !s.Flash.IsEmpty);
+        public static bool ShowsHint(BattleSession s, bool enemyPlaying) => !enemyPlaying && (s.Battle.Phase == Phase.Deploy || s.Mode != SelectMode.None || s.Group.Count > 0 || !s.Flash.IsEmpty);
 
         public static string Hint(BattleSession s, bool enemyPlaying) => Loc.Text(enemyPlaying ? new Message("hint.enemyActing") : s.Hint);
 
         public static string SkillName(Ability a) => Loc.T("skill." + char.ToLowerInvariant(a.ToString()[0]) + a.ToString().Substring(1));
-
-        public static string Skills(Unit o) => o.Abil.Count == 0 ? null : Loc.T("unit.card.skills", string.Join(", ", o.Abil.Select(SkillName)));
 
         public static string Note(Unit o)
         {
@@ -285,24 +283,35 @@ namespace VampireSpawn.Game.Screens
             return Loc.T("unit.card.spawnNote", o.Origin);
         }
 
-        // battle-hud.md 6-1: the rules window as terms, the same name·colour·description shape as the detail window's states.
-        public static List<DetailModel.State> RuleTerms => new List<DetailModel.State>
+        // battle-hud.md 6-1 5: the rules window's terms in their groups.
+        public static (string Id, DetailModel.State[] Terms)[] RuleGroups => new[]
         {
-            Term("turn", Kit.Icon.Fang, Ui.Spawn),
-            Term("corpse", Kit.Icon.Skulls, Ui.Spawn),
-            Term("coffin", Kit.Icon.Boss, Ui.Candle, Rules.MoonWake),
-            Term("moon", Kit.Icon.Turn, Ui.Sun, Rules.MoonMax),
-            Term("gaze", Kit.Icon.Gaze, Ui.Blood),
-            Term("target", Kit.Icon.Target, Ui.Blood, Rules.MoonMax),
-            Term("drain", Kit.Icon.Hp, Ui.Blood),
-            Term("exec", Kit.Icon.Dead, Ui.Blood),
-            Term("light", Kit.Icon.Star, Ui.Candle),
-            Term("spawn", Kit.Icon.Pop, Ui.Spawn),
-            Term("damage", Kit.Icon.Atk, Ui.Steel),
-            Term("silver", Kit.Icon.Silver, Ui.Candle),
+            ("moon", new[]
+            {
+                Rule("moon", Kit.Icon.Moon, Rules.MoonMax),
+                Rule("coffin", Kit.Icon.Boss, Rules.MoonWake),
+                Rule("gaze", Kit.Icon.Gaze),
+                Rule("target", Kit.Icon.Target, Rules.MoonMax),
+                Rule("drain", Kit.Icon.Hp),
+            }),
+            ("turn", new[]
+            {
+                Rule("turn", Kit.Icon.Fang),
+                Rule("corpse", Kit.Icon.Skulls),
+                Rule("spawn", Kit.Icon.Pop),
+                Rule("light", Kit.Icon.Star),
+            }),
+            ("battle", new[]
+            {
+                Rule("exec", Kit.Icon.Dead),
+                Rule("damage", Kit.Icon.Atk),
+                Rule("silver", Kit.Icon.Silver),
+            }),
         };
 
-        public sealed class RuleCard { public string Icon, Name, Line; public UnityEngine.Color Color; }
+        static DetailModel.State Rule(string id, string icon, params object[] args) => Term(id, icon, ReportPaper.Ink2, args);
+
+        public sealed class RuleCard { public string Icon, Name, Line; public UnityEngine.Color Color = ReportPaper.Ink; }
 
         // docs/ui/rule-cards.md 3: a card id is "<kind>:<key>" (Campaign.NewRules); rules reuse their term from the rules window.
         public static RuleCard Card(string id)
@@ -313,14 +322,14 @@ namespace VampireSpawn.Game.Screens
             switch (kind)
             {
                 case "rule":
-                    var t = RuleTerms.First(x => x.Id == key);
-                    return new RuleCard { Icon = t.Icon, Color = t.Color, Name = t.Name, Line = t.Desc };
+                    var t = RuleGroups.SelectMany(x => x.Terms).First(x => x.Id == key);
+                    return new RuleCard { Icon = t.Icon, Name = t.Name, Line = t.Desc };
                 case "unit":
-                    return new RuleCard { Icon = key, Color = Ui.Steel, Name = Loc.Text(GameData.Type(key).Name), Line = Loc.T("card.unit." + key) };
+                    return new RuleCard { Icon = key, Name = Loc.Text(GameData.Type(key).Name), Line = Loc.T("card.unit." + key) };
                 case "foe":
-                    return new RuleCard { Icon = key, Color = Ui.Blood, Name = Loc.Text(GameData.Minion(key).Name), Line = Loc.T("card.foe." + key) };
+                    return new RuleCard { Icon = key, Color = ReportPaper.Doom, Name = Loc.Text(GameData.Minion(key).Name), Line = Loc.T("card.foe." + key) };
             }
-            return new RuleCard { Icon = Kit.Icon.Flag, Color = Ui.Steel, Name = Loc.T("card.goal." + key + ".name"), Line = Loc.T("card.goal." + key) };
+            return new RuleCard { Icon = Kit.Icon.Flag, Name = Loc.T("card.goal." + key + ".name"), Line = Loc.T("card.goal." + key) };
         }
 
         public static DetailModel.State Term(string id, string icon, UnityEngine.Color c, params object[] args) =>

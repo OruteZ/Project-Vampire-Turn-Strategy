@@ -25,7 +25,7 @@ namespace VampireSpawn.Tests
             return all;
         }
 
-        static SaveRow[] Rows(params (int, SlotFile)[] filled) => SaveRows.Rows(Nine(filled), "yyyy.MM.dd HH:mm", TimeZoneInfo.Utc);
+        static SaveRow[] Rows(params (int, SlotFile)[] filled) => SaveRows.Rows(Nine(filled), At, TimeZoneInfo.Utc);
 
         [Test]
         public void AnEmptySlotSaysSoAndHasNoSecondLine()
@@ -43,7 +43,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(SlotState.Full, r.State);
             Assert.AreEqual(Loc.Text(S.Label) + " · " + Loc.Text(S.Title), r.Stage);
             Assert.AreEqual("5턴", r.Step);
-            Assert.AreEqual("2026.12.08 21:47", r.Time);
+            Assert.AreEqual("오늘 21:47", r.Time);
         }
 
         [Test]
@@ -53,7 +53,7 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(SlotState.Unknown, r.State);
             Assert.AreEqual("알 수 없는 장", r.Stage);
             Assert.AreEqual("", r.Step);
-            Assert.AreEqual("2026.12.08 21:47", r.Time);
+            Assert.AreEqual("오늘 21:47", r.Time);
         }
 
         [Test]
@@ -66,14 +66,16 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void TimeUsesTheTableFormatInTheLocalZone()
+        public void TheTimeSaysTodayAndYesterdayThenTheDateOfTheLocalZone()
         {
-            var nine = Nine((1, Slot(S.Id)));
-            Assert.AreEqual("yyyy.MM.dd HH:mm", Loc.T("save.timeFormat"));
-            Assert.AreEqual("2026.12.08 21:47", SaveRows.Rows(nine, Loc.T("save.timeFormat"), TimeZoneInfo.Utc)[1].Time);
-            Assert.AreEqual("08 Dec 2026 21:47", SaveRows.Rows(nine, "dd MMM yyyy HH:mm", TimeZoneInfo.Utc)[1].Time);
+            string Seen(DateTime now, TimeZoneInfo zone = null) => SaveRows.Rows(Nine((1, Slot(S.Id))), now, zone ?? TimeZoneInfo.Utc)[1].Time;
+            Assert.AreEqual("오늘 21:47", Seen(At.AddHours(2)));
+            Assert.AreEqual("어제 21:47", Seen(At.AddHours(3)), "past midnight");
+            Assert.AreEqual("12.08 21:47", Seen(At.AddDays(2)));
+            Assert.AreEqual("2026.12.08", Seen(At.AddDays(40)), "next year");
+            Assert.AreEqual("12.08 21:47", Seen(At.AddDays(-1)), "the clock was set back");
             var seoul = TimeZoneInfo.CreateCustomTimeZone("plus9", TimeSpan.FromHours(9), "plus9", "plus9");
-            Assert.AreEqual("2026.12.09 06:47", SaveRows.Rows(nine, "yyyy.MM.dd HH:mm", seoul)[1].Time);
+            Assert.AreEqual("오늘 06:47", Seen(At.AddHours(3), seoul));
         }
 
         [Test]
@@ -83,10 +85,10 @@ namespace VampireSpawn.Tests
             var f = SaveSlots.Parse(old, At);
             Assert.IsNotNull(f);
             Assert.AreEqual(S.Id, f.battle.stage);
-            var r = SaveRows.Rows(Nine((0, f)), "yyyy.MM.dd HH:mm", TimeZoneInfo.Utc)[0];
+            var r = SaveRows.Rows(Nine((0, f)), At, TimeZoneInfo.Utc)[0];
             Assert.AreEqual(SlotState.Full, r.State);
             Assert.AreEqual("", r.Step);
-            Assert.AreEqual("2026.12.08 21:47", r.Time);
+            Assert.AreEqual("오늘 21:47", r.Time);
             Assert.AreEqual(Loc.Text(S.Label), SaveRows.Latest(new[] { r }));
         }
 
@@ -166,6 +168,57 @@ namespace VampireSpawn.Tests
             var rows = Rows((2, Slot(S.Id, SlotFile.Player, 5, At)), (5, Slot(S.Id, SlotFile.Deploy, 1, At.AddMinutes(-1))));
             Assert.AreEqual(Loc.Text(S.Label) + " · 5턴", SaveRows.Latest(rows));
             Assert.AreEqual("", SaveRows.Latest(Rows()));
+        }
+
+        // main-menu.md 5-1: a save from before the last battle's end is a past turn of a finished battle.
+        [Test]
+        public void TheMenuContinuesTheNewestSaveUntilABattleEnds()
+        {
+            var rows = Rows((2, Slot(S.Id, at: At)), (9, Slot(S.Id, at: At.AddMinutes(3))));
+            Assert.AreEqual(9, SaveRows.Unfinished(rows, DateTime.MinValue).Slot);
+            Assert.AreEqual(9, SaveRows.Unfinished(rows, At.AddMinutes(2)).Slot);
+            Assert.IsNull(SaveRows.Unfinished(rows, At.AddMinutes(4)));
+            Assert.IsNull(SaveRows.Unfinished(Rows(), DateTime.MinValue));
+        }
+
+        [Test]
+        public void ABattlesEndIsKeptBesideTheSlots()
+        {
+            var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vs-ended-" + Guid.NewGuid().ToString("N"));
+            SaveSlots.Folder = dir;
+            try
+            {
+                Assert.DoesNotThrow(SaveSlots.End, "no folder to write to");
+                Assert.AreEqual(DateTime.MinValue, SaveSlots.Ended);
+                System.IO.Directory.CreateDirectory(dir);
+                var before = DateTime.UtcNow;
+                SaveSlots.End();
+                Assert.That(SaveSlots.Ended, Is.InRange(before, DateTime.UtcNow));
+                SaveSlots.Write(1, new Battle(S));
+                Assert.AreEqual(1, SaveRows.Unfinished(SaveRows.Rows(SaveSlots.ReadAll()), SaveSlots.Ended).Slot, "a battle saved after the last end can be continued");
+            }
+            finally
+            {
+                SaveSlots.Folder = null;
+                if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            }
+        }
+
+        [Test]
+        public void APlayLogThatCannotBeWrittenDoesNotThrow()
+        {
+            var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vs-playlog-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(root);
+            try
+            {
+                var written = PlayLog.Write(System.IO.Path.Combine(root, "logs"), "s1.json", "{}");
+                Assert.AreEqual("{}", System.IO.File.ReadAllText(written));
+                // A file stands where the folder should be.
+                var blocked = System.IO.Path.Combine(root, "blocked");
+                System.IO.File.WriteAllText(blocked, "");
+                Assert.DoesNotThrow(() => PlayLog.Write(blocked, "s1.json", "{}"));
+            }
+            finally { System.IO.Directory.Delete(root, true); }
         }
     }
 }

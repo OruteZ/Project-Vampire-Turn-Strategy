@@ -21,14 +21,14 @@ bash tools/guide/record.sh <출력 폴더> move end camera
 - 끝 조건: 영상이 더한 명령(`Orders`), 끝 배속(`speedAfter`), 카메라가 움직였다가 맞춤 시점으로 돌아왔는지(`cameraHome`). 안 맞으면 FAIL
 - 끝 조건 셋을 더했다(#192 1차). `shown`: 이름(없으면 클래스)의 HUD 요소가 어느 한 프레임에라도 보였는지(`Corpse 3`, `Panel 9`, `head-mov`). `detail`: 유닛 상세 창이 열렸다가 끝에 닫혀 있는지. `idle`: 마지막 프레임에 적 차례 재생이 끝나 아군 턴인지(적 차례가 든 영상)
 - 편성 줄은 `Ui("Roster <병종>")` 으로 가리킨다(편성 줄 요소 이름이 `Roster pspear` 꼴이다)
-- 적 차례가 든 영상은 배속 2(`speed: 2f`)로 찍는다. 그때 `BattleView` 의 지연은 1배 초와 같다: 배너 0.5, 걸음 칸당 0.12, 타격 0.38, 일어남 0.6, 관이 열림 0.6+0.7+카메라 1.3
+- 적 차례가 든 영상은 배속 2(`speed: 2f`)로 찍는다. 그때 `BattleView` 의 지연은 1배 초와 같다: 배너 0.5, 걸음 칸당 0.12, 타격 전조 0.2~0.3 + 닿은 뒤 0.2, 일어남 0.6, 관이 열림 0.6+0.7+카메라 1.3
 - 시험: `StoryboardTests`(4~8초, 최소 누름, 커서가 튀지 않음, 클릭은 멈춘 커서에서, Core 로 판을 두고 클릭·끌기·Space·3·편성 줄을 재생하면 기대 명령이 나옴, 1차 13개 순간에 영상이 하나씩)
 
 ## 녹화기 (`Assets/_Project/Scripts/Editor/HowtoRecorder.cs`)
 
-- 임시로 바꾸고 끝나면(실패해도) 되돌리는 것: 캠페인 저장 문자열, 저장 폴더(출력 폴더의 `saves-tmp`), `Time.captureFramerate`, `Application.targetFrameRate`, 언어(ko), `HowtoWindow.HasClip`(안내 창이 안 뜨게), 배속·HUD 크기(작게)·카메라 연출·흔들림 설정, 진짜 마우스·키보드(끄고 가상 장치). 전투에서 메뉴로 나간 뒤 되돌린다
+- 임시로 바꾸고 끝나면(실패해도) 되돌리는 것: 캠페인 저장 문자열, 저장 폴더(출력 폴더의 `saves-tmp`), `Time.captureFramerate`, `Application.targetFrameRate`, 언어(ko), `HowtoWindow.HasClip`(안내 창이 안 뜨게), 배속·HUD 크기(작게)·카메라 연출·흔들림 설정, 진짜 마우스·키보드(전투를 열기 전에 끄고 가상 장치. 다른 창에서 끄는 마우스도 게임 화면에 들어온다). 전투에서 메뉴로 나간 뒤 되돌린다
 - 프레임 n 의 끝(`WaitForEndOfFrame`)에서 화면을 잡고(`ScreenCapture.CaptureScreenshotAsTexture`), GPU 에서 864x486 으로 줄여 원본 바이트를 파일에 붙인 뒤, n+1 의 입력과 덮개를 넣는다
-- 덮개(5-1 4~7): 게임 커서와 같은 그림(`GameCursor.Make`, 화면 높이의 5%, 누르는 점이 가상 마우스 자리, ui-style.md 17), 클릭 고리, 왼쪽 가운데 마우스 그림(누른 버튼 `moon`)과 그 오른쪽 키 그림(오른쪽 아래는 게임의 유닛 정보 패널·툴팁 자리). 녹화 동안만 있는 UI Toolkit 문서라 화면 캡처에 함께 찍힌다. 마우스 그림은 `UI/Guide/*.svg` 모양을 Painter2D 로 다시 그린다(SVG 는 채움 색이 박혀 있고 아무것도 안 누른 모양이 없다)
+- 덮개(5-1 4~7): 게임 커서와 같은 그림(`GameCursor.Make`, 화면 높이의 5%, 누르는 점이 가상 마우스 자리, ui-style.md 17), 클릭 고리, 왼쪽 가운데 마우스 그림(누른 버튼 `moon`)과 그 오른쪽 키 그림(네 구석은 게임이 쓴다, tutorial.md 5-1 6). 녹화 동안만 있는 UI Toolkit 문서라 화면 캡처에 함께 찍힌다. 마우스 그림은 `UI/Guide/*.svg` 모양을 Painter2D 로 다시 그린다(SVG 는 채움 색이 박혀 있고 아무것도 안 누른 모양이 없다)
 - 보고: 프레임 수, 행 방향과 첫 프레임 대조, `udt`·`realMs`·`captureMs` 평균·최소·최대, 박자가 걸린 프레임과 픽셀, 명령, 배속, 카메라 값, `restored:` 줄. 재생이 바빠지고 끝나는 프레임마다 `busy f<n>`·`idle f<n>` 줄 (마지막 적 차례가 영상 안에 안 끝나면 얼마나 앞당길지 본다, #200 wake)
 
 ## 잰 값과 정한 것

@@ -30,6 +30,13 @@ namespace VampireSpawn.Core
         public readonly List<Hex> Alert = new List<Hex>();
     }
 
+    // docs/ui/battle-hud.md 3-11 5: where each ally sent together would stop, and the watched hexes that turned one of them aside.
+    public sealed class GroupPreview
+    {
+        public List<(Unit Unit, Hex To)> Stops;
+        public List<Hex> Alert;
+    }
+
     public sealed class BattleSession
     {
         public readonly Battle Battle;
@@ -48,6 +55,10 @@ namespace VampireSpawn.Core
             DeployType = battle.Kinds[0];
         }
 
+        // docs/ui/battle-hud.md 3-11: allies picked together. Selected is null while there are any.
+        readonly List<int> group = new List<int>();
+        public IReadOnlyList<int> Group => group;
+
         public Unit SelectedUnit => Selected is int id ? Battle.Find(id) : null;
 
         public Message Hint => Flash.IsEmpty ? HintText() : Flash;
@@ -57,7 +68,55 @@ namespace VampireSpawn.Core
 
         void Inspect(Unit u) { InspectUnit = u?.Id; InspectCorpse = null; }
 
-        void Deselect() { Selected = null; Inspect(null); Mode = SelectMode.None; }
+        void Deselect() { Selected = null; group.Clear(); Inspect(null); Mode = SelectMode.None; }
+
+        public CommandResult Gather(IEnumerable<int> ids)
+        {
+            var able = ids.Where(id => Battle.CanMarch(Battle.Find(id))).ToList();
+            if (Battle.Phase != Phase.Player || Mode != SelectMode.None || able.Count == 0) return Nothing;
+            if (able.Count == 1) return Click(Battle.Find(able[0]).Pos);
+            Flash = default;
+            Deselect();
+            group.AddRange(able);
+            return Nothing;
+        }
+
+        public GroupPreview GroupPath(Hex? hover)
+        {
+            if (group.Count == 0 || !(hover is Hex h) || Battle.Phase != Phase.Player) return null;
+            var watched = Battle.Enemies.Where(Battle.WaitingForAlert)
+                .Select(e => EnemyRange(e.Pos)?.Alert).Where(a => a != null).ToList();
+            var stops = Battle.GroupPlan(group, h, new HashSet<Hex>(watched.SelectMany(w => w)));
+            var turned = watched.Count == 0 ? new List<Hex>() : Battle.GroupPlan(group, h, new Hex[0]).Except(stops).Select(s => s.to).ToList();
+            return new GroupPreview { Stops = stops, Alert = watched.Where(w => w.Any(turned.Contains)).SelectMany(w => w).Distinct().ToList() };
+        }
+
+        // docs/systems/turn.md 3-9: one Move each, so triggers, saves and replays see nothing new.
+        CommandResult March(Hex h)
+        {
+            if (Battle.UnitAt(h) is Unit foe && foe.Side == Side.Enemy) return Refuse("hint.groupMoveOnly");
+            if (!Battle.Board.Walkable(h)) return Nothing;
+            var stops = GroupPath(h).Stops;
+            if (stops.Count == 0) return Refuse("reason.groupStuck");
+            var walks = new List<BattleEvent>();
+            var rest = new List<BattleEvent>();
+            foreach (var (unit, to) in stops)
+            {
+                if (Battle.Phase != Phase.Player) break;
+                foreach (var e in Battle.Move(unit.Id, to).Events)
+                    if (e.Kind == BattleEventKind.Walk) walks.Add(BattleEvent.Walk(e.UnitId, e.Path, e.At, abreast: true));
+                    else rest.Add(e);
+            }
+            Deselect();
+            walks.AddRange(rest);
+            return After(CommandResult.Done(walks));
+        }
+
+        CommandResult Refuse(string why)
+        {
+            Flash = new Message(why);
+            return CommandResult.Rejected(Flash);
+        }
 
         CommandResult After(CommandResult r)
         {
@@ -69,7 +128,7 @@ namespace VampireSpawn.Core
         // The one silver skill a unit has, None for most (docs/content/units.md 3-4).
         public static Ability SilverSkill(Unit u) => u == null ? Ability.None : u.Abil.FirstOrDefault(a => a is Ability.Bolt or Ability.Bell or Ability.Chain);
 
-        // battle-hud.md 3-4 9: a bell and a chain may follow the unit's action, so it stays pickable while this holds.
+        // battle-hud.md 3-4 10: a bell and a chain may follow the unit's action, so it stays pickable while this holds.
         public bool CanSilver(Unit u) => Battle.Units.Any(t => Battle.CanSilver(u, t));
 
         public bool Bolting => Mode == SelectMode.Silver && SilverSkill(SelectedUnit) == Ability.Bolt;
@@ -98,6 +157,7 @@ namespace VampireSpawn.Core
             }
             if (u != null && u.Side == Side.Ally && !u.Auto)
             {
+                group.Clear();
                 if (u.Acted && !CanSilver(u)) { Selected = null; Mode = SelectMode.None; }
                 else if (Selected != u.Id) { Selected = u.Id; Mode = SelectMode.None; }
                 Inspect(u);
@@ -135,6 +195,7 @@ namespace VampireSpawn.Core
         public CommandResult Order(Hex h)
         {
             Flash = default;
+            if (Battle.Phase == Phase.Player && group.Count > 0) return March(h);
             var sel = SelectedUnit;
             if (Battle.Phase != Phase.Player || sel == null) return Nothing;
             if (Mode != SelectMode.None) { Mode = SelectMode.None; return Nothing; }
@@ -258,11 +319,12 @@ namespace VampireSpawn.Core
         {
             switch (Battle.Phase)
             {
-                case Phase.Deploy: return new Message("hint.deploy", GameData.Type(DeployType).Name);
+                case Phase.Deploy: return new Message(Battle.Used(t => t.Pop) < Battle.PopCap ? "hint.deploy" : "hint.deployed");
                 case Phase.Enemy: return new Message("hint.enemyActing");
                 case Phase.Over: return new Message("hint.over");
             }
             var sel = SelectedUnit;
+            if (group.Count > 0) return new Message("hint.group");
             if (sel == null) return new Message("hint.select");
             if (Mode == SelectMode.Move) return new Message("hint.moveMode");
             if (Mode == SelectMode.Attack) return new Message("hint.attackMode");
@@ -288,6 +350,7 @@ namespace VampireSpawn.Core
             o.AddRange(b.Stage.Doors.SelectMany(d => d.Hexes).Where(h => b.Board.At(h) == Terrain.Rock).Select(h => new MarkedHex(Mark.Arrive, h)));
             if (b.Phase == Phase.Deploy) o.AddRange(b.Board.Cells.Where(b.InDeploy).Select(h => new MarkedHex(Mark.Deploy, h)));
             var sel = SelectedUnit;
+            if (b.Phase == Phase.Player) o.AddRange(b.Units.Where(u => group.Contains(u.Id)).Select(u => new MarkedHex(Mark.Sel, u.Pos)));
             if (sel != null && b.Phase == Phase.Player)
             {
                 if (!sel.Acted)
@@ -429,7 +492,7 @@ namespace VampireSpawn.Core
         public (Hex Here, Hex There)? TradeAt(Hex? hover) => Mode == SelectMode.Silver && SilverSkill(SelectedUnit) == Ability.Chain && hover is Hex h
             && Battle.CanSilver(SelectedUnit, Battle.UnitAt(h)) ? (SelectedUnit.Pos, h) : ((Hex, Hex)?)null;
 
-        // battle-hud.md 3-4 9: a walk cannot be taken back, so hovering a move cell shows the foes a chain would reach from it.
+        // battle-hud.md 3-4 10: a walk cannot be taken back, so hovering a move cell shows the foes a chain would reach from it.
         public IEnumerable<Hex> ChainFrom(Hex? hover) => Battle.Silver > 0 && MovePath(hover)?.Last() is Hex to && to == hover
             ? Battle.Enemies.Where(e => Battle.Chains(SelectedUnit, to, e)).Select(e => e.Pos) : Enumerable.Empty<Hex>();
 

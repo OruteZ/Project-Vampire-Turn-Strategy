@@ -19,5 +19,5 @@
 .howto-text .rich-mouse { width: 34px; height: 34px; }
 
 .howto-ok { width: 300px; height: 72px; }
-.howto-ok > .btn { position: absolute; left: 0; top: 0; width: 300px; height: 72px; }
-.howto-ok .btn-text { font-size: 30px; -unity-font-style: bold; }
+.howto-ok > .btn-cell { position: absolute; left: 0; top: 0; width: 300px; height: 72px; border-width: 3px; border-color: var(--candle); }
+.howto-ok > .btn-cell > Label { font-size: 30px; -unity-font-style: bold; }

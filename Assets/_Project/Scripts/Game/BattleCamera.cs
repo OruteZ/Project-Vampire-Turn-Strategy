@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -59,6 +60,10 @@ namespace VampireSpawn.Game
         bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown;
         float previewUntil, openingUntil, saturation, saturationVelocity, vignetteAmount, vignetteVelocity, orbit, orbitVelocity, low, lowVelocity;
         float shakeUntil, shakeStart = -1f, stopUntil, slowUntil;
+
+        // battle-camera.md 9-5: how far the view has made room for the report, 0 to 1, and where that leaves the last blow across the screen.
+        public float Aside;
+        const float AsideAt = 0.22f;
 
         Battle Battle => view.Battle;
         BoardView Board => view.board;
@@ -257,19 +262,14 @@ namespace VampireSpawn.Game
         {
             drainOn = drainNext;
             drainNext = false;
-            // A drain shakes when its blow lands (Bite), not when the vampire blinks away (battle-camera.md 5).
-            var big = !drainOn && e.Value >= BigDamage;
-            if (big) StartShake();
             if (IsFinalBlow(e.UnitId))
             {
                 finished = true;
                 followId = null;
                 focus = Where(e.UnitId);
                 shot = drainOn ? new Shot(Final.Pan, Final.Zoom, 0f, Drain.Vignette, Final.Orbit, Final.Low) : Final;
-                if (!drainOn) slowUntil = Now + SlowSeconds / Speed;
                 return;
             }
-            if (big) Stop(BigStop);
             if (!IsEnemy(e.OtherId)) return;
             riseOn = false;
             followId = null;
@@ -329,12 +329,13 @@ namespace VampireSpawn.Game
 
         void Blend(float seconds) => brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, seconds);
 
-        public void Bite()
+        // The hit event only starts the wind-up; shake, stop and slow motion wait for the blow (battle-camera.md 6, 9).
+        public void Blow(bool big)
         {
             if (Battle == null || cam == null || Speed <= 0f) return;
-            StartShake();
+            if (big) StartShake();
             if (finished) slowUntil = Now + SlowSeconds / Speed;
-            else Stop(BigStop);
+            else if (big) Stop(BigStop);
         }
 
         // The battle state is already final while playback runs, so a target missing from it dies within this command.
@@ -424,7 +425,7 @@ namespace VampireSpawn.Game
             }
             var kb = Keyboard.current;
             var steered = false;
-            if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.SlotsOpen && !Screens.BattleFlow.Frozen)
+            if (kb != null && !Screens.UnitDetail.IsOpen && !Screens.BattleFlow.ViewHeld && !Screens.BattleFlow.Frozen)
             {
                 if (kb.rKey.isPressed)
                 {
@@ -443,7 +444,7 @@ namespace VampireSpawn.Game
             }
             var m = Mouse.current;
             if (m != null && m.middleButton.wasPressedThisFrame) turning = !(input != null && input.PointerBlocked());
-            if (m == null || !m.middleButton.isPressed || Screens.BattleFlow.Frozen) turning = false;
+            if (m == null || !m.middleButton.isPressed || Screens.BattleFlow.ViewHeld || Screens.BattleFlow.Frozen) turning = false;
             if (turning) viewYaw += m.delta.ReadValue().x * DragDegrees;
             steered |= turning;
             var wheel = m != null ? m.scroll.ReadValue().y : 0f;
@@ -471,6 +472,17 @@ namespace VampireSpawn.Game
             distanceNow = Mathf.SmoothDamp(distanceNow, viewDistance, ref distanceVelocity, ViewSeconds, Mathf.Infinity, dt);
             yawNow = Mathf.SmoothDamp(yawNow, viewYaw, ref yawVelocity, ViewSeconds, Mathf.Infinity, dt);
             panNow = Vector3.SmoothDamp(panNow, viewPan, ref panVelocity, ViewSeconds, Mathf.Infinity, dt);
+        }
+
+        // battle-hud.md 3-9: the player pressed the goal text, so the view goes to the boss, the cells to hold or the escort.
+        public void LookAtGoal()
+        {
+            var s = Battle.Stage;
+            var hexes = s.Goal == Goal.Defense ? s.Spots
+                : Battle.Units.Where(u => u.Role == (s.Goal == Goal.Escort ? Role.Escort : Role.Vampire)).Select(u => u.Pos).ToArray();
+            if (hexes.Length == 0) return;
+            viewPan = hexes.Aggregate(Vector3.zero, (sum, h) => sum + Board.HexToWorld(h)) / hexes.Length - Board.BaseLook;
+            viewPan.y = 0f;
         }
 
         // battle-camera.md 11: on a board longer than a screen R goes back to where the allies are, not to the deployment zone they left.
@@ -559,12 +571,20 @@ namespace VampireSpawn.Game
             if (!wakeShot.enabled)
             {
                 var (eye, turn) = Angled(Eye + at, (Look - Eye).normalized, Look.y, orbit, low);
+                if (Aside > 0f && Speed > 0f && GameSettings.CameraFx) eye += turn * Vector3.right * (Beside(cam.projectionMatrix, eye, turn, finished ? focus : Look, AsideAt) * Aside);
                 baseShot.transform.SetPositionAndRotation(eye, turn);
             }
             brain.ManualUpdate();
             cam.transform.position += shake;
             color.saturation.Override(saturation);
             vignette.intensity.Override(vignetteAmount);
+        }
+
+        // How far to slide the eye to its right so that a point lands x (0 left, 1 right) across the screen.
+        public static float Beside(Matrix4x4 lens, Vector3 eye, Quaternion turn, Vector3 point, float x)
+        {
+            var at = Quaternion.Inverse(turn) * (point - eye);
+            return at.x - (2f * x - 1f + lens[0, 2]) * at.z / lens[0, 0];
         }
 
         // battle-camera.md 14: angle shots turn about the ground point at screen center, so the shot's target stays framed.

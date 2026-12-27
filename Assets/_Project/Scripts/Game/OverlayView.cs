@@ -102,7 +102,23 @@ namespace VampireSpawn.Game
             x1.sortingOrder = x2.sortingOrder = 1;
         }
 
-        void OnDestroy() => BoardView.Kill(aimMaterial);
+        void OnDestroy()
+        {
+            BoardView.Kill(aimMaterial);
+            Shader.SetGlobalFloat(MarksHidden, 0f);
+        }
+
+        static readonly int MarksHidden = Shader.PropertyToID("_MarksHidden");
+        bool hidden;
+
+        // battle-hud.md 5-1: every mark on the floor is drawn by the overlay shader, so one number fades them all. The icons are sprites and go at once.
+        public void Hide(float k)
+        {
+            Shader.SetGlobalFloat(MarksHidden, k);
+            if (hidden == k > 0f) return;
+            hidden = k > 0f;
+            if (last != null) Draw();
+        }
 
         // Redraw before the turn advances. During playback the model is already on the next turn.
         public void EndSelection(BattleSession session)
@@ -122,6 +138,16 @@ namespace VampireSpawn.Game
             if (h == hover && alt == showEnemyRange) return;
             hover = h;
             alt = showEnemyRange;
+            if (last != null) Draw();
+        }
+
+        List<Hex> swept = new List<Hex>();
+
+        // The allies inside the box being dragged, ringed like the selection they are about to become.
+        public void Sweep(List<Hex> cells)
+        {
+            if (swept.SequenceEqual(cells)) return;
+            swept = cells;
             if (last != null) Draw();
         }
 
@@ -162,7 +188,8 @@ namespace VampireSpawn.Game
             var session = last;
             var drop = lastDrop;
             lines.Clear();
-            DrawEnemyRange(alt && !drop.HasValue ? session.EnemyRange(hover) : null);
+            var group = session.GroupPath(hover);
+            DrawEnemyRange(alt && !drop.HasValue ? session.EnemyRange(hover) : null, group?.Alert);
             if (!drop.HasValue && hover is Hex at && session.Battle.Board.InBounds(at))
             {
                 var harmful = session.Battle.Board.At(at) is Core.Terrain.Keg or Core.Terrain.Boulder;
@@ -172,9 +199,18 @@ namespace VampireSpawn.Game
             var iconed = new HashSet<Hex>();
             foreach (var m in marks)
             {
+                // The rings show the line-up after the click, so one that walks gives up the ring it stands in.
+                if (m.Mark == Mark.Sel && group != null && group.Stops.Exists(x => x.Unit.Pos == m.Hex)) continue;
                 Hexagon(Center(m.Hex), Styles[m.Mark]);
                 if (Icons.TryGetValue(m.Mark, out var ic) && iconed.Add(m.Hex)) Icon(shown++, m.Hex, ic.Icon, ic.Tint, System.Array.IndexOf(Zones, m.Mark) >= 0);
             }
+            foreach (var h in swept) Hexagon(Center(h), Styles[Mark.Sel]);
+            if (group != null)
+                foreach (var (unit, to) in group.Stops)
+                {
+                    Hexagon(Center(to), Styles[Mark.Sel]);
+                    Icon(shown++, to, board.art.Icon(unit.Type), Ally, false);
+                }
             foreach (var z in Zones)
             {
                 var cells = marks.Where(m => m.Mark == z).Select(m => m.Hex);
@@ -241,15 +277,16 @@ namespace VampireSpawn.Game
             Aim(session.AimAt(hover));
         }
 
-        void DrawEnemyRange(EnemyPreview preview)
+        void DrawEnemyRange(EnemyPreview preview, List<Hex> turned)
         {
-            if (alert != null) alert.gameObject.SetActive(preview?.Alert.Count > 0);
-            if (preview == null) return;
-            if (preview.Alert.Count > 0)
+            var watched = preview?.Alert.Count > 0 ? preview.Alert : turned;
+            if (alert != null) alert.gameObject.SetActive(watched?.Count > 0);
+            if (watched?.Count > 0)
             {
-                if (alert == null) alert = RegionOutline.Create(board, "GuardAlert", preview.Alert, RegionOutline.Look.Solid, Screens.Ui.Candle);
-                else alert.Show(board, preview.Alert);
+                if (alert == null) alert = RegionOutline.Create(board, "GuardAlert", watched, RegionOutline.Look.Solid, Screens.Ui.Candle);
+                else alert.Show(board, watched);
             }
+            if (preview == null) return;
             foreach (var h in preview.Moves) Hexagon(Center(h), EnemyMove);
             foreach (var h in preview.Attacks) Hexagon(Center(h), EnemyAttack);
         }
@@ -369,7 +406,7 @@ namespace VampireSpawn.Game
             var sr = icons[i];
             sr.sprite = board.art.Ui(name);
             sr.color = Screens.Ui.Alpha(tint, zone ? 0.4f : 0.85f);
-            sr.enabled = sr.sprite != null;
+            sr.enabled = sr.sprite != null && !hidden;
             if (!sr.enabled) return;
             var size = (zone ? 0.45f : 0.9f) * board.art.hexSize;
             var t = sr.transform;

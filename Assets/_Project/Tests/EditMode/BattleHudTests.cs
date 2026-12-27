@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -22,25 +23,78 @@ namespace VampireSpawn.Tests
         static Stage Field(params Placement[] enemies) => new Stage("demo", new[] { "pspear", "parcher" }, 99, 0, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0), new Boss(30, 1, 0, 0, 0),
             Enumerable.Repeat(".........", 11).ToArray(), enemies.Append(new Placement(EnemyType.Vampire, 4, 0)).ToArray(), new Placement[0]);
 
+        // ui-style.md 4: both weights come out of the one variable file, and without a face index it gives its thinnest.
         [Test]
-        public void TheMoonAndCountTurnRedImmediatelyOnReachingTheMaximum()
+        public void ReadingTextIsBoldAndTheRestHeavy()
+        {
+            var root = new VisualElement();
+            var title = new Label();
+            title.AddToClassList("display");
+            root.Add(title);
+            ToolkitKit.UseFonts(root);
+            var body = root.style.unityFontDefinition.value.fontAsset;
+            Assert.AreEqual("Bold", body.faceInfo.styleName);
+            Assert.AreEqual("Heavy", body.fontWeightTable[7].regularTypeface.faceInfo.styleName);
+            Assert.AreEqual("Heavy", title.style.unityFontDefinition.value.fontAsset.faceInfo.styleName);
+        }
+
+        [Test]
+        public void TheMoonAndItsRingTurnRedImmediatelyOnReachingTheMaximum()
         {
             var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
             var root = new VisualElement();
             var hud = new BattleHud(Art, null);
             var max = Rules.MoonMax;
             hud.Build(root, new BattleSession(b), new HudState { Moon = max - 1 }, new BattleActions());
-            var count = root.Q<Label>(className: "moon-count");
+            var ring = root.Q(className: "moon").Q<SegmentRing>();
             var disk = root.Q(className: "moon-body")[0];
-            Assert.AreEqual(Ui.Bone, count.style.color.value);
+            Assert.AreEqual((max - 1, max), (ring.On, ring.Count));
+            Assert.AreEqual(Ui.Sun, ring.Lit);
             Assert.AreEqual(UnityEngine.Color.white, disk.style.unityBackgroundImageTintColor.value);
             hud.ShowMoonValue(max);
-            Assert.AreEqual(max + "/" + max, count.text);
-            Assert.Greater(count.style.color.value.r, count.style.color.value.g * 2);
+            Assert.AreEqual(max, ring.On);
+            Assert.Greater(ring.Lit.r, ring.Lit.g * 2);
             var tint = disk.style.unityBackgroundImageTintColor.value;
             Assert.Greater(tint.r, tint.g * 2);
             hud.ShowMoonValue(max - 1);
-            Assert.AreEqual(Ui.Bone, count.style.color.value);
+            Assert.AreEqual(Ui.Sun, ring.Lit);
+        }
+
+        [Test]
+        public void TheEndTurnRingCountsTheAlliesStillToAct()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
+            var all = b.Allies.Select(u => u.Id).ToList();
+            VisualElement End() => Render(b, new HudState()).Q(className: "end-turn");
+            Assert.AreEqual((all.Count, all.Count), (End().Q<SegmentRing>().On, End().Q<SegmentRing>().Count));
+            Assert.IsTrue(b.Wait(all[0]).Ok);
+            Assert.AreEqual((all.Count - 1, all.Count), (End().Q<SegmentRing>().On, End().Q<SegmentRing>().Count));
+            Assert.AreEqual(Loc.T("hud.alliesLeft", all.Count - 1), End().Q<Label>(className: "turn-left").text);
+            foreach (var id in all.Skip(1)) Assert.IsTrue(b.Wait(id).Ok);
+            Assert.AreEqual(0, End().Q<SegmentRing>().On);
+            Assert.AreEqual(Loc.T("hud.allActed"), End().Q<Label>(className: "turn-left").text);
+        }
+
+        [Test]
+        public void TheNumbersWaitUntilTheEnemyTurnHasPlayed()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
+            var root = new VisualElement();
+            var hud = new BattleHud(Art, null);
+            string Stats(bool playing)
+            {
+                hud.Build(root, new BattleSession(b), new HudState { EnemyPlaying = playing }, new BattleActions());
+                return string.Join(" ", root.Q(className: "goal-stats").Query<Label>().ToList().Select(l => l.text)) + " / " + root.Q<Label>(className: "log-last").text;
+            }
+            var before = Stats(false);
+            var allies = b.Allies.Count();
+            for (var i = 0; i < 4; i++) b.EndTurn();
+            Assert.Less(b.Allies.Count(), allies, "the fight took someone");
+            Assert.AreEqual(before, Stats(true));
+            StringAssert.StartsWith(Loc.T("hud.turn", b.Turn) + " " + Loc.T("battle.allies") + " " + b.Allies.Count(), Stats(false));
         }
 
         [Test]
@@ -64,17 +118,16 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void ReopeningBattleRebuildsTheUnloadedMoonShadow()
+        public void ReopeningBattleRepaintsTheUnloadedMoon()
         {
             var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
             var first = Render(b, new HudState());
-            var mask = first.Q(className: "moon-body")[1].style.backgroundImage.value.texture;
-            Assert.IsFalse(EditorUtility.IsPersistent(mask));
-            UnityEngine.Object.DestroyImmediate(mask);
+            var face = first.Q(className: "moon-body")[0].style.backgroundImage.value.texture;
+            Assert.IsFalse(EditorUtility.IsPersistent(face));
+            UnityEngine.Object.DestroyImmediate(face);
             var second = Render(b, new HudState { Moon = Rules.MoonMax });
-            var disk = second.Q(className: "moon-body");
-            Assert.IsTrue(disk[0].style.backgroundImage.value.texture != null);
-            Assert.IsTrue(disk[1].style.backgroundImage.value.texture != null);
+            Assert.IsTrue(second.Q(className: "moon-body")[0].style.backgroundImage.value.texture != null);
         }
 
         [TestCase("s5", false)]
@@ -87,8 +140,9 @@ namespace VampireSpawn.Tests
             var b = new Battle(stage);
             Assert.IsTrue(b.Start().Ok);
             var hud = Render(b, new HudState { EnemyPlaying = enemyPlaying, Demo = id == "demo" });
-            var goal = hud.Q(className: "goal-box");
-            Assert.AreEqual(Loc.Text(stage.Label) + " · " + Loc.Text(stage.Title), goal.Q<Label>(className: "goal-stage").text);
+            var chapter = id.StartsWith("s") ? Loc.Text(stage.Label) + " · " : "";
+            Assert.AreEqual(chapter + Loc.Text(stage.Title), hud.Q<Label>(className: "goal-stage").text);
+            Assert.AreEqual(Loc.Text(stage.Objective), hud.Q<Label>(className: "goal-text").text);
         }
 
         [Test]
@@ -130,12 +184,45 @@ namespace VampireSpawn.Tests
                 .Q(className: "head-hp").parent.Q(className: "head-ready");
             var badge = Ready();
             Assert.AreEqual(1, badge.childCount);
-            Assert.AreEqual(Art.Ui(Kit.Icon.Mov), badge[0].style.backgroundImage.value.sprite);
+            Assert.IsTrue(badge[0].ClassListContains("bi-movink"));
             Assert.IsNull(Ready(true));
             var lastStep = b.Reach(escort).First(x => x.Value == escort.MovLeft && b.UnitAt(x.Key) == null);
             Assert.IsTrue(b.Move(escort.Id, lastStep.Key).Ok);
             Assert.IsFalse(escort.Acted);
             Assert.IsNull(Ready());
+        }
+
+        [Test]
+        public void AWindowLeavesOnlyTheHeadsAndTheMoonOfTheHud()
+        {
+            var b = new Battle(GameData.Stages.Single(s => s.Id == "s5"));
+            Assert.IsTrue(b.Start().Ok);
+            var open = new HudState { Covered = true, Rows = new[] { Row(), Row(false), Row() }, RulesOpen = true, Asking = Ask.Restart };
+            var hud = Render(b, open);
+            foreach (var gone in new[] { "shade", "goal-stats", "log-last", "corner", "end-turn" }) Assert.IsNull(hud.Q(className: gone), gone);
+            Assert.IsNotNull(hud.Q(className: "moon"));
+            Assert.AreEqual(b.Units.Count(u => !u.Asleep), hud.Query(className: "head").ToList().Count);
+            Assert.AreEqual(3, hud.Q("List").Query(className: "menu-row").ToList().Count);
+            Assert.AreEqual(BattleScreen.RuleGroups.Sum(g => g.Terms.Length), hud.Q("Rules").Query(className: "rules-term").ToList().Count);
+            Assert.IsNotNull(hud.Q("Ask Restart"));
+            Assert.IsNotNull(Render(b, new HudState()).Q(className: "end-turn"));
+        }
+
+        static MenuRow Row(bool on = true, bool open = false) => new MenuRow { Name = "", Open = open, Press = on ? () => { } : (Action)null };
+
+        [Test]
+        public void TheListSkipsGreyRowsStopsAtItsEndsAndFollowsTheOpenWindow()
+        {
+            var rows = new[] { Row(), Row(false), Row(), Row(false) };
+            Assert.AreEqual(2, MenuToolkit.Step(rows, 0, 1));
+            Assert.AreEqual(2, MenuToolkit.Step(rows, 2, 1));
+            Assert.AreEqual(0, MenuToolkit.Step(rows, 2, -1));
+            Assert.AreEqual(0, MenuToolkit.Step(rows, 0, -1));
+            Assert.AreEqual(2, MenuToolkit.Picked(rows, 2));
+            Assert.AreEqual(0, MenuToolkit.Picked(rows, 3), "gone grey");
+            Assert.AreEqual(0, MenuToolkit.Picked(rows, 7), "gone from the list");
+            rows[2].Open = true;
+            Assert.AreEqual(2, MenuToolkit.Picked(rows, 0));
         }
 
         [Test]

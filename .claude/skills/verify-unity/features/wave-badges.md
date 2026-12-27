@@ -1,10 +1,10 @@
 # Reinforcement badges
 
-Every enemy reinforcement that is not on the board yet carries a small badge on its cell, from deploy on, without hovering: a skull and the ally turns left before it comes (this turn included), a star when it waits on the marked hexes, "done/needed" when it waits on kills. At 1 the badge fills red. A shut door carries the same badge with a lock, an unopened ally reinforcement zone one with an up arrow (battle only). The deploy screen's brief lists the waves as chips (docs/art/ui-style.md 8-7, docs/ui/battle-hud.md 2-4, docs/systems/waves.md 4).
+Every enemy reinforcement that is not on the board yet carries a small badge on its cell, from deploy on, without hovering: a skull and the ally turns left before it comes (this turn included), a star when it waits on the marked hexes, "done/needed" when it waits on kills. At 1 the badge fills red. A shut door carries the same badge with a lock, an unopened ally reinforcement zone one with an up arrow (battle only). The deploy screen lists the waves in one line under the enemies, top right (docs/art/ui-style.md 8-7, docs/ui/battle-hud.md 2-4, docs/systems/waves.md 4).
 
 ## Sub-features
 
-- Deploy: badges on every waiting cell and door, one chip per wave in the brief (top right).
+- Deploy: badges on every waiting cell and door, one entry per wave in the line top right; pointing at an entry lights up its cells.
 - Battle: the numbers drop by one each turn; ally zone badges appear.
 - Hover a waiting cell: its card's tag reads "남은 턴 n" / "다음 적 차례", and the badges of the same wave light up.
 

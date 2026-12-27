@@ -37,9 +37,6 @@ namespace VampireSpawn.Game
 
         public string Finish(Battle b, bool won)
         {
-            var dir = Path.Combine(Application.persistentDataPath, "playlogs");
-            Directory.CreateDirectory(dir);
-            var path = Path.Combine(dir, stage + "-" + System.DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
             var json = new StringBuilder()
                 .Append("{\"stage\":\"").Append(stage).Append("\",\"won\":").Append(won ? "true" : "false")
                 .Append(",\"turns\":").Append(b.Turn).Append(",\"total\":").Append((Now - started).ToString("F1"))
@@ -47,8 +44,23 @@ namespace VampireSpawn.Game
                 .Append(",\"lost\":").Append(b.Stats.Lost).Append(",\"executed\":").Append(b.Stats.Executed)
                 .Append(",\"risen\":").Append(b.Stats.Risen).Append(",\"drained\":").Append(b.Stats.Drained)
                 .Append(",\"perTurn\":[").Append(string.Join(",", turns)).Append("]}");
-            File.WriteAllText(path, json.ToString());
-            return path;
+            return Write(Path.Combine(Application.persistentDataPath, "playlogs"), stage + "-" + System.DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json", json.ToString());
+        }
+
+        // A full disk or a locked folder must not cost the player the result window. Returns the path, or why there is no file.
+        public static string Write(string dir, string name, string json)
+        {
+            try
+            {
+                Directory.CreateDirectory(dir);
+                var path = Path.Combine(dir, name);
+                File.WriteAllText(path, json);
+                return path;
+            }
+            catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException)
+            {
+                return "못 씀, " + e.Message;
+            }
         }
     }
 }

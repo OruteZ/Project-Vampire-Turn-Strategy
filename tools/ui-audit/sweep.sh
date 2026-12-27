@@ -21,28 +21,31 @@ CARDS='var LONGEST = System.Linq.Enumerable.OrderByDescending(System.Linq.Enumer
 # Tutorial (docs/ui/tutorial.md 9): no window opens by itself in the sweep (HowtoWindow.HasClip is off for the whole run); 8f shows the window whose longest numbered line
 # is longest in the sweep's language (8f2: as the first of two pages, with the next button and the page count), 8g the longest guide line under the goal box, then on a deploy with all 14 unit types so the roster runs up to the line.
 HOWTO='System.Func<VampireSpawn.Core.Moment, string, int> HL = (m, part) => VampireSpawn.Game.Screens.HowtoWindow.Text(m, part).Length; var LONGWIN = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.All, m => System.Math.Max(HL(m, "1"), System.Math.Max(HL(m, "2"), HL(m, "3"))))).Id; var LONGNOW = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Guide.All, m => HL(m, "now"))).Id;'
-# Save windows (battle-hud.md 6-5, main-menu.md 14): every slot holds the stage with the longest "label · title" in the sweep's language,
+# Save windows and the menu's continue row (battle-hud.md 6-5, main-menu.md 5-1, 14): every slot holds the stage with the longest "label · title" in the sweep's language,
 # written to a scratch folder so the player's own saves stay untouched; the folder goes back before the sweep stops.
-SLOTS='var SF = VampireSpawn.Game.SaveSlots.Folder = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "ui-audit-slots"); System.IO.Directory.CreateDirectory(SF); var LS = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.GameData.Stages, st => (VampireSpawn.Game.Loc.Text(st.Label) + VampireSpawn.Game.Loc.Text(st.Title)).Length)); string[] STEPS = { "deploy", "reinforce", "player" }; for (var i = 0; i < VampireSpawn.Game.SaveSlots.Count; i++) VampireSpawn.Game.SaveSlots.Write(i, new VampireSpawn.Game.SlotFile { savedAt = System.DateTime.UtcNow.AddMinutes(-i).ToString("o"), step = STEPS[i % 3], turn = 12, battle = new VampireSpawn.Core.BattleSave { stage = LS.Id } });'
+FOLDER='var SF = VampireSpawn.Game.SaveSlots.Folder = System.IO.Path.Combine(UnityEngine.Application.temporaryCachePath, "ui-audit-slots"); System.IO.Directory.CreateDirectory(SF);'
+SLOTS="$FOLDER"' var LS =System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.GameData.Stages, st => (VampireSpawn.Game.Loc.Text(st.Label) + VampireSpawn.Game.Loc.Text(st.Title)).Length)); string[] STEPS = { "deploy", "reinforce", "player" }; for (var i = 0; i < VampireSpawn.Game.SaveSlots.Count; i++) VampireSpawn.Game.SaveSlots.Write(i, new VampireSpawn.Game.SlotFile { savedAt = System.DateTime.UtcNow.AddMinutes(-i).ToString("o"), step = STEPS[i % 3], turn = 12, battle = new VampireSpawn.Core.BattleSave { stage = LS.Id } });'
 # Camp states are stepped on a fully cleared campaign so L2 opens on any stage (#48 keeps locked stages out of L2); the screen still draws the real save.
 # A fully cleared campaign opens on the castle face (next stage = 20), so 2a steps once to the road face.
+# The order sheet's tight stages (stage-select.md 3-2): 1 unlocks two units, 4 has the longest English foe names, 20 has four numbers and eight foe kinds.
 # Each screen is its own scene (docs/dev/scene-split.md); a step loads it and the next eval finds its flow. Battle steps run in order after 3-deploy.
 declare -A SCREENS=(
-  [1-menu]="VampireSpawn.Game.Screens.App.GoMenu(); return 1;"
+  [1-menu]="$SLOTS VampireSpawn.Game.Screens.App.GoMenu(); return 1;"
   [1b-menu-load]="$SLOTS UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().ShowLoad(true); return 1;"
+  [1c-menu-reset]="var menu = UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>(); menu.ShowLoad(false); menu.AskReset(true); return 1;"
+  [1d-menu-settings]="UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.MenuFlow>().AskReset(false); return 1;"
   [2a-camp-l1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Face, 0f) })); return 1;"
   [2g-camp-l1-castle]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new VampireSpawn.Core.CampInput[0])); return 1;"
-  [2h-camp-reset]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Reset, 0f) })); return 1;"
   [2b-camp-l2-s1]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f) })); return 1;"
-  [2c-camp-l2-s8]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(7, 0f) })); return 1;"
+  [2c-camp-l2-s4]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(3, 0f) })); return 1;"
   [2d-camp-l2-s10]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(9, 0f) })); return 1;"
   [2d2-camp-l2-s15]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(14, 0f) })); return 1;"
-  [2d3-camp-l2-s17]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(16, 0f) })); return 1;"
+  [2d3-camp-l2-s20]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(19, 0f) })); return 1;"
   [2e-camp-l3]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f) })); return 1;"
   [2e2-detail-kind]="UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.CampFlow>().ShowDetail(VampireSpawn.Core.GameData.Types[0].Key); return 1;"
-  [2f-camp-l3-buy]="$APP VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f), VampireSpawn.Core.CampInput.Buy(VampireSpawn.Core.GameData.Upgrades[0].Id, 0f) })); return 1;"
+  [2f-camp-l3-buy]="$APP var up = UnityEngine.Object.FindFirstObjectByType<VampireSpawn.Game.Screens.CampFlow>(); if (up == null || up.Nav.BuyArmed == null) VampireSpawn.Game.Screens.App.GoCamp(camp(new[]{ $PICK(0, 0f), VampireSpawn.Core.CampInput.Of(VampireSpawn.Core.CampKey.Barracks, 0f), VampireSpawn.Core.CampInput.Buy(VampireSpawn.Core.GameData.Upgrades[0].Id, 0f) })); return 1;"
   [2z-cards]="$BF $CARDS var s0 = VampireSpawn.Core.Campaign.Stages[0]; if (bf == null || bf.input.Session.Battle.Stage.Id != s0.Id || bf.input.Session.Battle.Phase != VampireSpawn.Core.Phase.Deploy) { VampireSpawn.Game.Screens.App.GoBattle(s0, false); return 1; } bf.ShowCards(LONGEST); return 1;"
-  [3-deploy]="$BF if (bf == null) { VampireSpawn.Game.Screens.App.GoBattle(VampireSpawn.Core.Campaign.Stages[0], false); return 1; } bf.ShowCards(new string[0]); return 1;"
+  [3-deploy]="$BF var s0 = VampireSpawn.Core.Campaign.Stages[0]; if (bf == null || bf.input.Session.Battle.Stage.Id != s0.Id) { VampireSpawn.Game.Screens.App.GoBattle(s0, false); return 1; } bf.ShowCards(new string[0]); return 1;"
   [4-turn]="$BF bf.input.Run(s=>s.UseSample()); bf.input.Run(s=>s.Start()); var u=System.Linq.Enumerable.First(bf.input.Session.Battle.Allies); bf.input.Run(s=>s.Click(u.Pos)); return 1;"
   [4b-detail-ally]="$BF bf.ShowDetail(bf.input.Session.SelectedUnit.Id); return 1;"
   [5-rules]="$BF ((VampireSpawn.Game.Screens.UnitDetail)T.GetField(\"detail\",F).GetValue(bf)).Close(); T.GetField(\"rulesOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
@@ -51,7 +54,8 @@ declare -A SCREENS=(
   [5c-save]="$BF $SLOTS bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Save); return 1;"
   [5c-save-ask-overwrite]="$BF T.GetMethod(\"PressSlot\",F).Invoke(bf,new object[]{1}); return 1;"
   [5d-load]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Load); return 1;"
-  [6-log]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Closed); T.GetField(\"rulesOpen\",F).SetValue(bf,false); T.GetField(\"menuOpen\",F).SetValue(bf,false); T.GetField(\"logOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
+  [5e-settings]="$BF bf.ShowSlots(VampireSpawn.Game.Screens.SlotWindow.Closed); T.GetField(\"settingsOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
+  [6-log]="$BF T.GetMethod(\"CloseMenu\",F).Invoke(bf,null); T.GetField(\"logOpen\",F).SetValue(bf,true); T.GetMethod(\"RenderBattle\",F).Invoke(bf,null); return 1;"
   [8a-wave]="$WAVE var best = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(VampireSpawn.Core.Campaign.Stages, st => System.Linq.Enumerable.Max(System.Linq.Enumerable.Append(System.Linq.Enumerable.Select(st.Enemies, p => W(st, p)), -1)))); VampireSpawn.Game.Screens.App.GoBattle(best, false); return 1;"
   [8b-arrival]="$BF $WAVE bf.ShowCards(new string[0]); var b = bf.input.Session.Battle; if (b.Phase == VampireSpawn.Core.Phase.Deploy) { bf.input.Run(s=>s.UseSample()); bf.input.Run(s=>s.Start()); } var p = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(b.Pending, x => W(b.Stage, x))); return VampireSpawn.Editor.UiAudit.HexOnScreen(p.Col, p.Row);"
   [8c-enemy]="$BF var u = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Where(bf.input.Session.Battle.Units, x => x.Side == VampireSpawn.Core.Side.Enemy), x => x.Pos.Row)); return VampireSpawn.Editor.UiAudit.HexOnScreen(u.Pos.Col, u.Pos.Row);"
@@ -63,17 +67,19 @@ declare -A SCREENS=(
   [8g-guide-now-deploy]="$BF $HOWTO var all = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(VampireSpawn.Core.GameData.Types, t => t.Key)); var b = bf == null ? null : bf.input.Session.Battle; if (b == null || b.Phase != VampireSpawn.Core.Phase.Deploy || b.Kinds.Length != all.Length) { VampireSpawn.Game.Screens.App.GoBattle(new VampireSpawn.Core.Battle(VampireSpawn.Core.Campaign.Stages[0], null, null, all), default(VampireSpawn.Core.Message)); return 1; } bf.ShowHowto(null, LONGNOW); return 1;"
   [7-over]="$BF T.GetField(\"logOpen\",F).SetValue(bf,false); T.GetMethod(\"Finish\",F).Invoke(bf,null); return 1;"
 )
-# Confirm dialogs (battle-hud.md 6-6) sit on the window before them: 5b-menu-ask over the menu (Restart, the longest warning), 5c-save-ask-overwrite over the full save window;
+# Confirm windows (battle-hud.md 6-6) sit on what was up before them: 5b-menu-ask over the menu's list (Restart, the longest warning), 5c-save-ask-overwrite over the full save window;
 # the step after each (5c-save, 5d-load) reopens its window, which drops the ask. Names extend the step before so any sort collation keeps the order.
 # 8e hovers the free cell with the longest tile card (battle-hud.md 3-10) on the 8a stage.
 # Hover cards exist only under the pointer: these steps return "move x y", the sweep moves the pointer there and checks the card appeared.
-# A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries.
+# A resize lands a frame or more late, so a hover can miss; these steps are safe to rerun and get 3 tries. A scene can take longer than a try, so 2f and 2z load theirs only once.
 # The detail window steps (docs/ui/unit-detail.md) must show the window, or they checked the screen behind it.
-declare -A EXPECT=([1b-menu-load]="Slots " [2h-camp-reset]="buy-box" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
+declare -A EXPECT=([1b-menu-load]="Slots " [1c-menu-reset]="Ask " [1d-menu-settings]="Settings" [2f-camp-l3-buy]="Ask " [5-rules]="Rules" [5b-menu]="List" [5b-menu-ask]="Ask " [5c-save]="Slots " [5c-save-ask-overwrite]="Ask " [5d-load]="Slots " [5e-settings]="Settings" [2z-cards]="Card " [8b-arrival]="Arrival " [8c-enemy]="Panel " [2e2-detail-kind]="Detail " [4b-detail-ally]="Detail " [8d-detail-enemy]="Detail " [8e-tile]="Tile " [8f-guide]="Howto " [8f2-guide-pages]="Howto " [8g-guide-now]="Line " [8g-guide-now-deploy]="Line ")
 SIZES="${SIZES:-1920x1080 1280x720 1920x1200 1440x1080 1280x1024 2560x1080}"
 
 bash "$V" play >/dev/null || exit 1
-ev "UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale = UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.GetLocale(\"${LOCALE:-ko}\"); VampireSpawn.Game.Screens.HowtoWindow.HasClip = _ => false; return 1;" >/dev/null
+# The scratch folder is set before any step runs, so 7-over writes its battle's end (main-menu.md 5-1) there and not beside the player's saves.
+# Movements (ui-style.md 12) are over in a frame, however long a scene took to load.
+ev "$FOLDER UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale = UnityEngine.Localization.Settings.LocalizationSettings.AvailableLocales.GetLocale(\"${LOCALE:-ko}\"); VampireSpawn.Game.Screens.HowtoWindow.HasClip = _ => false; VampireSpawn.Game.Screens.Motion.Speed = 100f; return 1;" >/dev/null
 sleep 1
 for size in $SIZES; do
   w=${size%x*}; h=${size#*x}
@@ -98,7 +104,7 @@ for size in $SIZES; do
     bash "$V" shot "$key-$size" "$w" "$h" >/dev/null
   done
 done
-ev "VampireSpawn.Game.SaveSlots.Folder = null; return 1;" >/dev/null
+ev "VampireSpawn.Game.SaveSlots.Folder = null; VampireSpawn.Game.Screens.Motion.Speed = 1f; return 1;" >/dev/null
 bash "$V" stop >/dev/null
 grep -c $'\t' "$REPORT" | xargs echo "total issue lines:"
 grep '^## \|issues=' "$REPORT" | paste - - | awk '{print $2, $3, $5}'

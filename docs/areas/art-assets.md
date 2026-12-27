@@ -22,8 +22,9 @@
 | 메뉴 UI | Assets/Synty/InterfaceDarkFantasyMenus | INTERFACE_Dark_Fantasy_Menus | uGUI 프리팹 228 |
 | 메인 메뉴 바탕 | Assets/Synty/PolygonDarkFantasy/Scenes/Demo_Cathedral_01.unity | POLYGON_Dark_Fantasy | 백작성·큰 달 데모 씬. Build Settings 에 있고 `MenuFlow` 가 겹쳐 불러 그 씬 카메라로 그린다 (#116). |
 | UI 공용 스프라이트·셰이더 | Assets/Synty/InterfaceCore | INTERFACE 둘 다 | |
-| 행동 바 그림(판·칸·원·아이콘) | Assets/_Project/UI/Bar | 자작 SVG (#153 기획안 HTML 의 그림을 옮김, #166) | `slot`(`-hover`·`-on`)·`ring`(`-hot`), 24 격자 흰 아이콘 13 (`mov` `atk` `wait` `skull` `hp` `def` `rng` `up` 은 HTML 그대로, `heal` `trap` `lamp` `mound` `bury` 는 새로 그림) |
-| 결과 창의 테이블·종이·피 | Assets/_Project/Resources/Ending | 자작 렌더(`tools/ui/ending/`, #207) | Synty 모델을 위에서 내려다본 그림: `SM_Prop_Table_01`·`SM_Prop_Scroll_Open_01`(PolygonDarkFortress), `SM_Prop_Candle_02`(PolygonDarkFantasy), `SM_Item_Parchment_04`(PolygonFantasyKingdom). 피는 그려서 테이블 빛에 곱한다 |
+| 행동 그림 | Assets/_Project/UI/Bar | 자작 SVG (#153 기획안 HTML 의 그림을 옮김, #166) | 24 격자 흰 아이콘: `mov` `atk` `skull` `hp` `def` `rng` 은 HTML 그대로, `heal` `trap` `lamp` `mound` `bury` 는 새로 그림. `movink`·`atkink` 는 머리 위 표시용으로 어두운 테두리를 두른 것(30 격자, #213). 태세는 `guard`·`charge`, 규칙 요약과 규칙 카드의 달은 `moon`(팩에 달 그림이 없다, #213). 가져오기 설정의 Viewport Options 는 Preserve Viewport: 격자의 빈 둘레까지 그려 크기가 서로 맞는다 (battle-hud.md 3-4 6) |
+| 종이·나무판·봉인 그림 | Assets/_Project/UI/Paper | 자작 PNG (#213, 서명만 아래 줄) | 9-slice 로 까는 `night`(밤 종이) `page`(읽는 창의 밝은 종이) `black`(검은 종이) `card`(고른 카드) `plank`(나무판) `board`(창의 나무판, 그늘은 `board-shadow`)는 화면의 2배로 그렸다(`Theme.uss` `.mat-*`). `seal`(봉인) `ribbon`(리본) `pole`(두루마리 축)은 그림 그대로. 새 9-slice 그림은 `night` 의 가져오기 설정을 베낀다 |
+| 결과 창의 종이와 서명(승리 종이는 출정 명령서도 쓴다) | Assets/_Project/Resources/Ending, 서명은 UI/Paper/sign.png | 자작 렌더(`tools/ui/ending/`, #207) | Synty 모델을 위에서 내려다본 그림: `SM_Item_Parchment_04`(PolygonFantasyKingdom), `SM_Prop_Scroll_Open_01`(PolygonDarkFortress). 마른 얼룩은 그려서 종이에 겹친다 |
 | 블록아웃 (회색 블록·격자) | Assets/Synty/PolygonPrototype | POLYGON_Prototype | 블록아웃 전장의 바닥 재질 `PolygonPrototype_Grid_06`, 테마 `Themes/Prototype` (#138·#175, docs/art/stage-dressing.md 6) |
 | 다크 판타지 장원 맵 | (임포트 안 함) | POLYGON_Maps_Dark_Fantasy_Manor | `UPackage/` 에 받아만 둠. 자기 파일은 `PolygonMapsDarkFantasyManor` 183개, 나머지 `PolygonGeneric`·`SyntyPackageHelper` 1326개는 이미 있는 것과 같은 GUID 라 Prototype 처럼 자기 폴더만 남겨 임포트한다 |
 
@@ -56,7 +57,7 @@
 - 함정: `TerrainData` 는 `heightmapResolution` 을 먼저 정하고 `size` 를 정한다. 거꾸로 하면 크기가 되돌아간다
 - 함정: `POLYGON_Prototype` 패키지에는 이미 있는 `PolygonGeneric`·`SyntyPackageHelper` 1303개가 같은 GUID 로 들어 있어 통째로 임포트하면 다른 판으로 덮인다. #138 은 `PolygonPrototype` 1073개만 남긴 패키지로 다시 묶어 임포트했다
 - 함정: 꾸미기 프리팹 굽기는 프리팹이 없는 장만 짓는다(손맞춤 보존). 한 장을 규칙대로 다시 보려면 그 프리팹을 지우고 누른다. 맵 칸을 바꾸면 `StageDressingTests` 가 그 장을 잡는다 (docs/art/stage-dressing.md 4)
-- 함정: 애니메이션 팩마다 Sidekick 전용판 클립(`A_MOD_*`)이 따로 있다. Sidekick 캐릭터에는 그쪽을 쓴다. 무기 자리 뼈는 Sidekick `prop_r`/`prop_l`, Polygon 캐릭터 `Hand_R`/`Hand_L`
+- 함정: 애니메이션 팩마다 Sidekick 전용판 클립(`A_MOD_*`)이 따로 있다. Sidekick 캐릭터에는 그쪽을 쓴다. 무기 자리 뼈는 Sidekick `prop_r`/`prop_l`, Polygon 캐릭터 `Hand_R`/`Hand_L`. 단 Sidekick 판 검 클립은 `prop_r` 도 움직여서, 찌르기(`HeavyStab01`)는 비스듬히 쥔 무기가 뒤로 뒤집힌다. 그 클립만 Polygon 판을 쓴다(대기·걷기는 그 뼈를 안 움직인다, #210)
 - 함정: `SM_Chr_PlagueDoctor_01` 은 죽마(`Stilt`) 부착물이 발밑으로 뻗어 키 맞추기(`FitHeight`)에서 몸이 작아지고 죽마가 바닥 아래로 내려간다 (#111 확인 목록)
 - 함정: Sidekick 프리셋은 메시 하나라 모자 같은 부품만 끌 수 없다. 부품을 고르려면 Sidekick 도구로 새로 만든다 (`.claude/skills/synty-reload`)
 - 함정: Synty `Sidekick Character Tool` 창(ModularCharacterWindow)이 열려 있으면 플레이 중 에디터 창 갱신(`HostView.SendUpdate`)이 한 프레임 8~10초 멈춘다(보름달 적 턴 끝 무렵에 잘 걸림). 게임이 아니라 에디터 문제라 빌드엔 없다. 도구를 다 쓰면 창을 닫는다. 확인 도구는 플레이 전에 닫는다 (#197)

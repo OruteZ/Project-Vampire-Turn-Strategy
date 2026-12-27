@@ -97,6 +97,10 @@ namespace VampireSpawn.Core
             return result;
         }
 
+        // docs/art/vfx.md 4: the open neighbour of `at` that lies most toward `from`; null when none is open.
+        public Hex? Beside(Hex at, Hex from, Func<Hex, bool> taken) =>
+            Neighbors(at).Where(h => Walkable(h) && !taken(h)).OrderByDescending(h => Hex.Dot(at, h, from)).Cast<Hex?>().FirstOrDefault();
+
         // docs/content/units.md 3-2 등불 든 이: where the living lamplighters stand; the battle fills it in.
         internal Func<IEnumerable<Hex>> Bearers;
 

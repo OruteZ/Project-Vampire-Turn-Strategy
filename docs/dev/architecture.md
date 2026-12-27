@@ -33,7 +33,7 @@
 | Core/`Battle.Enemy.cs` | 적 단계 AI, 흡혈·부활·보름달·증원 도착 | `TargetReasonTests`, `docs/systems/ai.md` |
 | Core/`BattleSave.cs` | 저장 = 입력 + 받은 명령 문자열, `Replay` 표로 다시 두기 | `QuickSaveTests` |
 | Core/`BattleEvent.cs` | `BattleEvent`(뷰가 재생), `CommandResult` | `BattleView`, `BattleSounds`, `SoundTests` |
-| Core/`BattleSession.cs` | 전투 화면 클릭·선택 상태, 칸 표시(`Mark`), 조준(`AimAt`) | `AimTests` `SplitMoveTests` `SwapTests` `ActionBarTests` |
+| Core/`BattleSession.cs` | 전투 화면 클릭·선택 상태, 여럿 고르기(`Gather`)와 함께 이동(`GroupPath`, 도착 칸은 `Battle.GroupPlan`), 칸 표시(`Mark`), 조준(`AimAt`) | `GroupMoveTests` `AimTests` `SplitMoveTests` `SwapTests` `ActionBarTests` |
 | Core/`Campaign.cs` | 은화·클리어·강화·본 규칙 카드, `Finish`, JSON 저장 모양 | `RuleCardTests` `DebugCheatsTests` |
 | Core/`CampNav.cs` | 원정 화면 상태 기계(`CampLayer`·`CampKey`·`CampDo`) | `CampNavTests` |
 | Core/`GameDataTypes.cs` `DataSet.cs` `GameDataJson.cs` `Rules.cs` | 데이터 타입, `GameData.Current`·검사, JSON 읽기, 규칙 수치 바로가기 | `Data/GameData.json`, `GameDataAssetTests` |
@@ -42,12 +42,12 @@
 | Game/Screens/`App.cs` | 씬 전환·씬 넘는 상태, `KeyEdges` | `KeyEdgesTests`, `docs/dev/scene-split.md` |
 | Game/Screens/`Menu*.cs` `SettingsToolkit.cs` | 메인 메뉴·설정 창 | `UI/Menu.uxml/.uss`, `GameSettings` |
 | Game/Screens/`Camp*.cs`, Game/`CampaignMap*.cs` | 원정(장 선택·병영), 3D 지도·굽기 표 | `UI/Camp.*`, `CampaignMap*Tests`, `BarracksCardTests` |
-| Game/Screens/`StageEnding.cs` | 결과 창의 연출 (battle-hud.md 5): 시간표(`Track`·`Pose(t)`), 제목·불티·연기, 붓 자국 창·테이블·촛불(셰이더를 RenderTexture 에 그림), 구르는 축, 불, 피. 건너뛰기·버튼은 `BattleHud.Over` | `Resources/Shaders/EndingTable.shader`, `UI/Battle.uss`(`.over-*`), `Resources/Ending/`(`tools/ui/ending/`) |
-| Game/Screens/`ReportPaper.cs` | 종이에 적는 글·줄·보상·서명·인장 | `UI/Battle.uss`(`.report` `.rp-*`) |
-| Game/Screens/`BattleFlow.cs` `BattleHud.cs` `BattleScreen.cs` | 전투 씬 진행, HUD(`HudState`), 버튼 묶음·결과(`BattleActions` `OverInfo` `TwoPress` `ActionSlot`) | `UI/Battle.*`, `RestartTests` `TileTermsTests` |
+| Game/Screens/`StageEnding.cs` | 결과 창의 연출 (battle-hud.md 5): 시간표(`Track`·`Pose(t)`), 어두워짐, 구르는 축, 불. 건너뛰기·버튼은 `BattleHud.Over`, HUD·칸 표시 걷기와 카메라 비켜섬은 `BattleFlow`(`FadeBattle`·`StepAside`) | `UI/Battle.uss`(`.over-*`), `Resources/Ending/`(`tools/ui/ending/`) |
+| Game/Screens/`ReportPaper.cs` | 종이에 적는 글·줄·세 숫자·서명. 줄 바탕·표시 칸·점선(`Band`·`Mark`·`Dots`)은 출정 명령서(`CampToolkit`)도 쓴다 | `UI/Battle.uss`(`.report` `.rp-*`) |
+| Game/Screens/`BattleFlow.cs` `BattleHud.cs` `BattleScreen.cs` | 전투 씬 진행, HUD(`HudState`), 메뉴 줄과 창(`OpenMenu` `MenuRows` `BattleHud.Windows`), 버튼 묶음·결과(`BattleActions` `OverInfo` `ActionSlot`) | `UI/Battle.*`, `RestartTests` `TileTermsTests` |
 | Game/Screens/`SaveRows.cs` `SaveWindowView.cs` | 저장·불러오기 창 줄·선택(`SlotPicker`) | `SaveRowsTests` |
 | Game/Screens/`UnitDetail*.cs` | 유닛 상세 창(`DetailModel` → 그리기) | `UI/Detail.*`, `UnitDetailTests` |
-| Game/Screens/`ToolkitKit.cs` `Ui.cs` `Kit.cs` `Fx.cs` | UI Toolkit 공용 부품, 색 토큰, 아이콘 이름, 화면 움직임 | `UI/Theme.uss`, `areas/ui.md`, `SvgGradientTests` |
+| Game/Screens/`ToolkitKit.cs` `Ui.cs` `Kit.cs` `Fx.cs` | UI Toolkit 공용 부품(창 `Window`·`Veil`, 확인 종이 `AskPaper`, 칸 `Cell`), 색 토큰, 아이콘 이름, 화면 움직임 | `UI/Theme.uss`, `areas/ui.md`, `SvgGradientTests` |
 | Game/`BoardInput.cs` `BattleView.cs` | 입력 → 명령, 이벤트 재생 | 2절 흐름 |
 | Game/`BoardView.cs` `OverlayView.cs` `HexLines.cs` `RegionOutline.cs` | 보드 타일·지형, 칸 표시 그리기 | `BoardViewTests`, `docs/art/battle-terrain.md` |
 | Game/`UnitView.cs` `UnitMotion.cs` `Popup.cs` | 유닛 모델·애니메이션·낙인 문양, 떠오르는 글(전투 HUD `floaters` 층) | `docs/art/unit-visuals.md`, `ui-style.md` 8-8·8-9 |
@@ -70,7 +70,7 @@
 - 게임 데이터: `Data/GameData.json` 한 파일(병종·강화·하수인·규칙·장 지도). 텍스트로 고친다. 읽기 `GameDataJson.Read` → `DataSet` → `GameData.Use`. 게임은 `GameDataAsset`(씬 참조) → `App.UseData`, 에디터·시험은 `DataAssetsBuilder` 의 Loader, 봇은 `tools/stage/sp`. 검사 `DataSet.Validate`(`sp validate`, 도구 모음 "데이터 검사"). 줄 맞춤 복구 `tools/data/dump.cs`. 안내 `docs/guides/data-editor.md`.
 - 모습·소리: ScriptableObject. `Art/ArtCatalog.asset`(테마·장식 프리팹·`UnitLook`·UI 문서·`sound`), `Audio/SoundCatalog.asset` + `Mixer.mixer`. Sidekick 구운 결과 `Assets/_Generated/Resources/Characters/`(git 밖). UI 배치는 `UI/*.uxml/.uss`, 패널 `UI/Panel.asset`.
 - 문장: Unity Localization, 표 하나 `Localization/Tables/Text*`(ko 기준, en). 키 더하기는 `areas/localization.md`.
-- 저장: 캠페인 PlayerPrefs `pvs-campaign-v2`(`CampaignStore`), 설정 PlayerPrefs(`GameSettings`), 전투 슬롯 `persistentDataPath/quicksave.json`·`save1~8.json`(`SaveSlots`), 플레이 기록 `persistentDataPath/playlogs`.
+- 저장: 캠페인 PlayerPrefs `pvs-campaign-v2`(`CampaignStore`), 설정 PlayerPrefs(`GameSettings`), 전투 슬롯 `persistentDataPath/quicksave.json`·`save1~8.json`·`auto1~10.json`, 마지막 전투가 끝난 시각 `ended.txt`(`SaveSlots`), 플레이 기록 `persistentDataPath/playlogs`.
 
 ## 5. 시험·도구
 

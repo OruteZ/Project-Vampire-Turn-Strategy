@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.SmartFormat.Core.Extensions;
@@ -21,6 +22,10 @@ namespace VampireSpawn.Game
         public static Locale Current => LocalizationSettings.SelectedLocale ?? LocalizationSettings.ProjectLocale;
 
         public static string Text(Message m) => m.Key == null ? null : T(m.Key, (object[])m.Args.Clone());
+
+        // Every Hangul syllable the language's texts are written with, the most used first.
+        public static string Syllables() => string.Concat(LocalizationSettings.StringDatabase.GetTable(Table, Current).Values
+            .SelectMany(v => v.Value ?? "").Where(c => c >= '가' && c <= '힣').GroupBy(c => c).OrderByDescending(g => g.Count()).Select(g => g.Key));
     }
 
     [Serializable, DisplayName("Korean Josa")]

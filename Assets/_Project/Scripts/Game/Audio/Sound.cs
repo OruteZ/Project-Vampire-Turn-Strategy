@@ -46,6 +46,9 @@ namespace VampireSpawn.Game
             Play(cue, Get().units);
         }
 
+        // Seconds from starting a hit's layers to its burst (docs/audio/sounds.md 1).
+        public static float BurstDelay => bank != null && bank.hitLayback != null ? bank.hitLayback.impactMs / 1000f : 0f;
+
         // ponytail: coroutine timing lands on a frame (about 16 ms off at 60 fps); PlayScheduled on pooled sources if that is audible.
         public static void Play(UnitSounds own, Func<UnitSounds, Cue> pick, Func<HitLayback, float> delayMs)
         {

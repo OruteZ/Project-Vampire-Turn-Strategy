@@ -1,6 +1,6 @@
 # Battle HUD size
 
-The main menu's settings window has a "전투 HUD 크기" row: 작게 0.55 (default), 보통 0.6, 크게 0.64. The value is saved in PlayerPrefs (`battle.hudZoom`) and the next battle draws its whole HUD at that scale (`BattleFlow.HudZoom`, docs/ui/settings.md 7-1, docs/ui/battle-hud.md 1). The picked ally's numbers sit in the left of the action bar (battle-hud.md 3-4 8).
+The main menu's settings window has a "전투 HUD 크기" row: 작게 0.55 (default), 보통 0.6, 크게 0.64. The value is saved in PlayerPrefs (`battle.hudZoom`) and the next battle draws its whole HUD at that scale (`BattleFlow.HudZoom`, docs/ui/settings.md 7-1, docs/ui/battle-hud.md 1). The deploy screen's bottom row (unit cards, recall tags, the seal) keeps its size at every setting (battle-hud.md 2-1).
 
 ## Sub-features
 

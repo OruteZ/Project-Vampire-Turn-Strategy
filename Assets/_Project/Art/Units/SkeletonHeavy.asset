@@ -29,7 +29,7 @@ MonoBehaviour:
     hold: 0
     position: {x: 0, y: 0, z: 0}
     rotation: {x: 270, y: 0, z: 0}
-  animator: {fileID: 22100000, guid: df70526b63d281b4b8a562ec70988bd3, type: 2}
+  animator: {fileID: 22100000, guid: 60b4ff8aa21908546915bfaa987e61d5, type: 2}
   sounds:
     attack:
       clip: {fileID: 8300000, guid: 2d947f46d66c44178359239340660ff5, type: 3}

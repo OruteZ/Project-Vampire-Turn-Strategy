@@ -43,7 +43,7 @@ namespace VampireSpawn.Tests
         public void UpWalksNorthToTheNextStageAndStopsAtTheEnds()
         {
             var c = ClearedUpTo(Stages.Length);
-            var s = CampNav.AfterReset();
+            var s = CampNav.FromMenu(new Campaign(), null);
             Assert.AreEqual(0, s.Stage);
             Assert.AreEqual(CampDo.None, s.Step(c, CampInput.Of(CampKey.Down, 0f)).act, "stops at the first stage");
             for (var i = 0; i < Stages.Length + 3; i++) s = Press(s, c, CampKey.Up);
@@ -121,26 +121,26 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void ResetAsksInADialogThatWaitsForAnAnswer()
+        public void TheMenuTagLeavesForTheMenuFromTheMapAndFromAnOrder()
         {
             var c = ClearedUpTo(2);
-            var s = CampNav.FromMenu(c, null);
-            var (armed, a1) = s.Step(c, CampInput.Of(CampKey.Reset, 10f));
-            Assert.IsTrue(armed.ResetArmed);
-            Assert.AreEqual(CampDo.Redraw, a1);
-            Assert.AreEqual(CampDo.Reset, armed.Step(c, CampInput.Of(CampKey.Enter, 60f)).act, "Enter resets");
-            Assert.AreEqual(CampDo.Reset, armed.Step(c, CampInput.Of(CampKey.Reset, 60f)).act, "the dialog's Reset button resets");
+            var map = CampNav.FromMenu(c, null);
+            Assert.AreEqual(CampDo.Menu, map.Step(c, CampInput.Of(CampKey.Menu, 0f)).act);
+            Assert.AreEqual(CampDo.Menu, Press(map, c, CampKey.Enter).Step(c, CampInput.Of(CampKey.Menu, 0f)).act, "Esc closes the order first, the tag does not");
+        }
 
-            foreach (var key in new[] { CampKey.Esc, CampKey.Close, CampKey.Up })
+        // docs/ui/stage-select.md 3-2 3: the sheet has room for eight kinds, and its enemy number is the sum of this list.
+        [Test]
+        public void EveryStagesFoeListStartsWithTheBossAndCountsEveryFoe()
+        {
+            foreach (var s in Stages)
             {
-                var (closed, act) = armed.Step(c, CampInput.Of(key, 11f));
-                Assert.AreEqual(CampDo.Redraw, act, key + " only closes the dialog");
-                Assert.IsFalse(closed.ResetArmed, key + " closes the dialog");
-                Assert.AreEqual(armed.Stage, closed.Stage, key + " does nothing else");
+                var foes = s.Foes;
+                Assert.That(foes.Length, Is.InRange(1, 8), s.Id);
+                Assert.AreEqual(s.HasBoss, foes[0].kind == EnemyType.Vampire, s.Id + ": the boss leads");
+                Assert.AreEqual(s.Minions.Length + s.Enemies.Count(e => e.Kind == EnemyType.Vampire), foes.Sum(f => f.count), s.Id);
+                Assert.That(foes.Skip(s.HasBoss ? 1 : 0).Select(f => f.count), Is.Ordered.Descending, s.Id);
             }
-
-            var info = Press(s, c, CampKey.Enter);
-            Assert.AreEqual(CampDo.None, info.Step(c, CampInput.Of(CampKey.Reset, 0f)).act, "reset lives on the map layer only");
         }
 
         [Test]
@@ -190,7 +190,7 @@ namespace VampireSpawn.Tests
         public void FaceSwitchesOnTheMapToTheOtherFacesNextStage()
         {
             var c = ClearedUpTo(CampNav.CastleFrom);
-            var road = CampNav.AfterReset();
+            var road = CampNav.FromMenu(new Campaign(), null);
             Assert.AreEqual(CampFace.Road, road.Face);
             var castle = Press(road, c, CampKey.Face);
             Assert.AreEqual(CampFace.Castle, castle.Face);

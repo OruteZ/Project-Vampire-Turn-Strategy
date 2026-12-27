@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
@@ -19,9 +21,12 @@ namespace VampireSpawn.Game.Screens
         public Camera viewCamera;
 
         UIDocument menu;
-        bool settingsOpen;
+        bool settingsOpen, askingReset;
         readonly SlotPicker slots = new SlotPicker();
         SaveRow[] saves = new SaveRow[0];
+        MenuRow[] rows;
+        int pick;
+        readonly Motion motion = new Motion();
         readonly KeyEdges keys = new KeyEdges();
 
         void Start()
@@ -36,6 +41,7 @@ namespace VampireSpawn.Game.Screens
             SceneManager.sceneLoaded += OnBackdrop;
             SceneManager.LoadScene(BackdropScene, LoadSceneMode.Additive);
             Show(true);
+            StartCoroutine(ToolkitKit.DrawSyllables());
         }
 
         void OnDestroy()
@@ -55,17 +61,68 @@ namespace VampireSpawn.Game.Screens
         }
 
         // Only the main menu offers a language switch (docs/ui/localization.md 9).
-        void OnLocaleChanged(UnityEngine.Localization.Locale _) => Show(false);
+        void OnLocaleChanged(UnityEngine.Localization.Locale _)
+        {
+            Show(false);
+            StartCoroutine(ToolkitKit.DrawSyllables());
+        }
 
         public void Show(bool fade)
         {
             if (menu != null) Destroy(menu.gameObject);
             saves = SaveRows.Rows(SaveSlots.ReadAll());
-            menu = MenuToolkit.Build(transform, board.art, App.Campaign, Demo, Camp, () => ShowLoad(true), saves, App.MenuSel, () => Settings(true));
+            rows = Rows();
+            pick = MenuToolkit.Picked(rows, pick);
+            motion.Next();
+            menu = MenuToolkit.Build(transform, board.art, rows, pick, motion, Press);
             var root = menu.rootVisualElement;
-            if (settingsOpen) SettingsToolkit.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), () => Settings(false), () => Show(false));
-            if (slots.Open) SaveWindowView.Build(root.Q("menu"), board.art, root.Q<Label>("tip"), SaveWindowView.InMenu, slots, PressSlot, () => ShowLoad(false));
-            if (fade) Fx.FadeIn(menu.rootVisualElement);
+            var screen = root.Q("menu");
+            Windows(screen, root.Q<Label>("tip"));
+            motion.End(screen);
+            if (fade) Fx.FadeIn(root);
+        }
+
+        // ui-style.md 5-3 3: one window at the right, over a veil that lies under the list, so another row can still be pressed.
+        void Windows(VisualElement screen, Label tip)
+        {
+            if (settingsOpen || slots.Open) ToolkitKit.Veil(screen, 0.5f, motion, CloseWindow).SendToBack();
+            if (settingsOpen) SettingsToolkit.Build(screen, tip, motion, CloseWindow, () => Show(false), () => AskReset(true), App.Campaign.Cleared.Count > 0 || AnySave);
+            if (slots.Open) SaveWindowView.Build(screen, tip, motion, slots, PressSlot, CloseWindow);
+            if (askingReset) SettingsToolkit.AskReset(screen, board.art, motion, () => AskReset(false), Reset);
+        }
+
+        bool AnySave => saves.Any(r => r.State != SlotState.Empty);
+
+        // main-menu.md 5, top to bottom; the first row is the one picked on entry.
+        MenuRow[] Rows()
+        {
+            var list = new List<MenuRow>();
+            if (SaveRows.Unfinished(saves, SaveSlots.Ended) is SaveRow last)
+                list.Add(new MenuRow { Name = Loc.T("menu.continue"), Sub = SaveRows.Latest(saves), Big = true, Press = () => Continue(last.Slot) });
+            list.Add(new MenuRow { Name = Loc.T("camp.expedition"), Sub = Loc.T("camp.clearedCount", Campaign.Stages.Length, Campaign.Stages.Count(App.Campaign.IsCleared)), Tip = Loc.T("menu.campaignDesc"), Press = Camp });
+            var load = new MenuRow { Name = Loc.T("save.load"), Tip = Loc.T(AnySave ? "menu.loadDesc" : "menu.loadNone"), Open = slots.Open };
+            // battle-hud.md 6-5 12: the last save may turn out broken and go while its window is up; the row greys only once that is closed.
+            if (AnySave || slots.Open) load.Press = () => ShowLoad(true);
+            list.Add(load);
+            list.Add(new MenuRow { Name = Loc.T("menu.demo"), Tip = Loc.T("menu.demoDesc"), Press = Demo });
+            list.Add(new MenuRow { Name = Loc.T("settings.open"), Press = () => Settings(true), Open = settingsOpen });
+            list.Add(new MenuRow { Name = Loc.T("menu.quit"), Press = Application.Quit });
+            return list.ToArray();
+        }
+
+        // Pressing a row picks it (main-menu.md 11).
+        void Press(int i)
+        {
+            pick = i;
+            rows[i].Press();
+        }
+
+        // main-menu.md 5-1: goes through the load window, which stays open with its notice when the save turns out broken.
+        void Continue(int slot)
+        {
+            settingsOpen = false;
+            slots.Show(SlotWindow.Load);
+            PressSlot(slot);
         }
 
         void Demo() => App.GoBattle(GameData.Stages[0], demo: true);
@@ -78,11 +135,32 @@ namespace VampireSpawn.Game.Screens
             else App.GoCamp(CampNav.FromMenu(App.Campaign, App.Nav));
         }
 
-        void Settings(bool open) { settingsOpen = open; Show(false); }
+        void Settings(bool open)
+        {
+            slots.Show(SlotWindow.Closed);
+            settingsOpen = open;
+            Show(false);
+        }
+
+        void CloseWindow() => Settings(false);
+
+        // settings.md 7-4: the settings stay open behind and after it; the UI sweep opens both directly (1c-menu-reset, 1d-menu-settings).
+        public void AskReset(bool open)
+        {
+            askingReset = open;
+            Settings(true);
+        }
+
+        void Reset()
+        {
+            App.ResetCampaign();
+            AskReset(false);
+        }
 
         // main-menu.md 14: the battle screen's load window; the UI sweep opens it directly (1b-menu-load).
         public void ShowLoad(bool open)
         {
+            settingsOpen = false;
             slots.Show(open ? SlotWindow.Load : SlotWindow.Closed);
             Show(false);
         }
@@ -97,35 +175,30 @@ namespace VampireSpawn.Game.Screens
             else Show(false);
         }
 
-        void Press(int row)
-        {
-            if (row == 0) Camp();
-            else if (row == 1) { if (MenuToolkit.HasSave(saves)) ShowLoad(true); }
-            else Demo();
-        }
-
         void Update()
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
             var esc = keys.Pressed("esc", kb.escapeKey.isPressed);
-            if (settingsOpen) { if (esc) Settings(false); return; }
+            var enter = keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed);
+            if (askingReset)
+            {
+                if (esc) AskReset(false);
+                else if (enter) Reset();
+                return;
+            }
+            if (settingsOpen) { if (esc) CloseWindow(); return; }
             var up = keys.Pressed("up", kb.upArrowKey.isPressed);
             var down = keys.Pressed("down", kb.downArrowKey.isPressed);
-            var enter = keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed);
             if (slots.Open)
             {
-                if (esc) ShowLoad(false);
+                if (esc) CloseWindow();
                 else if (up || down) { slots.Step(up ? -1 : 1); Show(false); }
                 else if (enter) PressSlot(slots.Pick);
                 return;
             }
-            // main-menu.md 11: campaign 0, load 1, demo 2 top to bottom; arrows skip the greyed load row and stop at the ends.
-            var dir = (down ? 1 : 0) - (up ? 1 : 0);
-            var next = App.MenuSel + dir;
-            if (next == 1 && !MenuToolkit.HasSave(saves)) next += dir;
-            if (dir != 0 && next >= 0 && next <= 2) { App.MenuSel = next; Show(false); }
-            else if (enter) Press(App.MenuSel);
+            if (up || down) MenuToolkit.Pick(menu, pick = MenuToolkit.Step(rows, pick, up ? -1 : 1), motion);
+            else if (enter) rows[pick].Press();
         }
     }
 }
