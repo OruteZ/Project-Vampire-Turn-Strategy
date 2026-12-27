@@ -10,6 +10,8 @@ namespace VampireSpawn.Game
         // docs/ui/settings.md: small, medium, large; 0.64 keeps the tallest deploy roster (nine kinds) clear of the stage title at 1080. Read when a battle starts (BattleFlow.HudZoom).
         public static readonly float[] HudZooms = { 0.55f, 0.6f, 0.64f };
 
+        public static readonly int[] FrameRates = { 60, 120 };
+
         static bool? cameraFx, guide;
         static float? shake, music, sfx;
 
@@ -50,6 +52,16 @@ namespace VampireSpawn.Game
             get => Mathf.Clamp(PlayerPrefs.GetFloat("battle.hudZoom", HudZooms[0]), HudZooms[0], HudZooms[HudZooms.Length - 1]);
             set { PlayerPrefs.SetFloat("battle.hudZoom", value); PlayerPrefs.Save(); }
         }
+
+        // docs/ui/settings.md 7-5. Unity ignores targetFrameRate while vSyncCount is above 0; every quality level here has it at 0.
+        public static int FrameRate
+        {
+            get => PlayerPrefs.GetInt("frame.rate", FrameRates[0]) == FrameRates[1] ? FrameRates[1] : FrameRates[0];
+            set { PlayerPrefs.SetInt("frame.rate", value); PlayerPrefs.Save(); ApplyFrameRate(); }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void ApplyFrameRate() => Application.targetFrameRate = FrameRate;
 
         // Same key the battle's F key has always used (battle-hud.md 4-5).
         public static float Speed

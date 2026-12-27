@@ -12,8 +12,8 @@ namespace VampireSpawn.Game.Screens
         public static void Build(VisualElement screen, Label tip, Motion motion, Action close, Action changed, Action reset = null, bool canReset = false)
         {
             var board = Window(screen, "mat-board", "Settings", motion, close);
-            if (reset == null) Planks(board, 772f, 359f, 527f);
-            else Planks(board, 858f, 359f, 527f, 757f);
+            if (reset == null) Planks(board, 834f, 421f, 589f);
+            else Planks(board, 920f, 421f, 589f, 819f);
             L(board, Loc.T("settings.title"), "win-title display");
             var body = E(board, "win-body");
 
@@ -24,6 +24,8 @@ namespace VampireSpawn.Game.Screens
                 Array.IndexOf(GameSettings.Shakes, GameSettings.Shake), i => GameSettings.Shake = GameSettings.Shakes[i], changed);
             Row(body, tip, motion, "settings.hud", new[] { Loc.T("settings.hudSmall"), Loc.T("settings.normal"), Loc.T("settings.hudLarge") },
                 Array.IndexOf(GameSettings.HudZooms, GameSettings.HudZoom), i => GameSettings.HudZoom = GameSettings.HudZooms[i], changed);
+            Row(body, tip, motion, "settings.fps", Array.ConvertAll(GameSettings.FrameRates, f => f.ToString()),
+                Array.IndexOf(GameSettings.FrameRates, GameSettings.FrameRate), i => GameSettings.FrameRate = GameSettings.FrameRates[i], changed);
 
             Group(body, "sound");
             Volume(body, tip, "settings.music", GameSettings.Music, v => GameSettings.Music = v, false);
