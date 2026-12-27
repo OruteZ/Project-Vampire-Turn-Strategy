@@ -189,7 +189,9 @@ namespace VampireSpawn.Editor
         const string Attack = "go; m 4 2,3; a 4 2; m 5 3,3", Killed = Attack + "; a 5 2";
         // Turn 4 played to moon 4 with the vampire still asleep: spears 4 (1,3, hp 2) and 5 (5,3) outside the light, the rest lit. Prey: turn 6, spear 4 marked.
         const string Wake = Killed + "; end; a 4 9; m 5 3,2; a 5 9; m 6 1,4; end; m 6 2,5; a 4 10; m 5 5,3; m 7 4,4; end; m 4 1,3; a 4 10; m 7 3,3; a 7 11; a 5 11; m 8 3,5",
-            Prey = Wake + "; end; m 5 4,4; end";
+            Prey = Wake + "; end; m 5 4,4; end",
+            // The rest stand down, or Space asks about their moves (docs/ui/battle-hud.md 3-6).
+            Rested = Killed + "; w 6; w 7; w 8";
         // The lookahead bot's s1 game (tools/stage sp mc s1, 8 seeds, 200 samples) up to the camp reinforcement opening on turn 8.
         const string Camp = "go; m 10 4,14; a 10 8; m 14 6,14; a 14 9; m 13 2,14; m 15 3,15; a 15 8; m 11 3,14; m 12 5,14; a 12 9; end; m 13 3,12; a 13 9; m 14 5,12; m 10 4,12; m 11 2,13; m 15 4,14; m 12 4,13; end; m 10 5,10; a 10 7; m 11 4,12; m 13 4,11; a 13 7; m 15 3,12; end; m 10 5,8; m 13 5,9; a 13 7; m 11 4,10; m 14 4,11; m 15 4,12; end; m 10 4,7; a 10 5; m 15 5,10; m 14 3,9; m 12 6,14; m 13 4,8; a 13 5; m 11 5,8; end; p pspear 3,5";
 
@@ -233,7 +235,7 @@ namespace VampireSpawn.Editor
                 Right(3.0f),
             }, new[] { "Attack 5 2" }),
             // Enemy turns at x2 from BattleView's delays (speed 2 = 1x seconds): the drain fails in about 1.5 s (three banners of 0.5).
-            new Storyboard("target", Intro, Prey, 8f, Target.Screen(0.6f, 0.35f), new[]
+            new Storyboard("target", Intro, Prey + "; w 5; w 7; w 8", 8f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Go(0.1f, 0.5f, Cell(2, 5)), Left(0.7f),
                 Beat.Hold(1.2f, "Digit3", 0.5f),
@@ -242,17 +244,18 @@ namespace VampireSpawn.Editor
             }, new[] { "Execute 6 4", "EndTurn" }, speed: 2f, idle: true),
             // 200-2: waking plays out at 4.43 s and the marking turn takes over 2.6 s (the mark's own beat, 7433f8c3), so a move between
             // them cannot fit in 8 s. The gaze eye shows who will be marked instead of a move into the light.
-            new Storyboard("wake", Intro, Wake, 8f, Target.Screen(0.6f, 0.35f), new[]
+            new Storyboard("wake", Intro, Wake + "; w 6; w 8", 8f, Target.Screen(0.6f, 0.35f), new[]
             {
-                Beat.Hold(0.1f, "Space", 0.5f),
-                Beat.Hold(4.6f, "Space", 0.5f),
+                Beat.Hold(0f, "Space", 0.5f),
+                // The second press answers the question about the moves left.
+                Beat.Hold(4.4f, "Space", 0.5f), Beat.Hold(5.0f, "Space", 0.5f),
             }, new[] { "EndTurn", "EndTurn" }, speed: 2f, idle: true),
-            new Storyboard("corpse", Intro, Killed, 6f, Target.Screen(0.6f, 0.35f), new[]
+            new Storyboard("corpse", Intro, Rested, 6f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Go(0.1f, 0.7f, Cell(3, 1)),
                 Beat.Hold(2.3f, "Space", 0.5f),
             }, new[] { "EndTurn" }, speed: 2f, shown: new[] { "Corpse 3" }, idle: true),
-            new Storyboard("spawn", Intro, Killed, 7.5f, Target.Screen(0.6f, 0.35f), new[]
+            new Storyboard("spawn", Intro, Rested, 7.5f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Beat.Hold(0.2f, "Space", 0.5f),
                 Go(2.9f, 0.6f, Cell(2, 2)),
@@ -260,7 +263,7 @@ namespace VampireSpawn.Editor
                 Go(5.7f, 0.4f, Cell(2, 2)), Right(6.2f),
             }, new[] { "EndTurn", "Attack 4 9" }, speed: 2f, shown: new[] { "Panel 9" }, idle: true),
             // The archer that falls in the enemy turn is felled by the spawn: no skeleton can reach it then.
-            new Storyboard("moon", Intro, "go; m 6 1,4; end; m 6 3,3; m 4 2,3; a 4 2; m 5 2,4", 6.5f, Target.Screen(0.6f, 0.35f), new[]
+            new Storyboard("moon", Intro, "go; m 6 1,4; end; m 6 3,3; m 4 2,3; a 4 2; m 5 2,4; w 7; w 8", 6.5f, Target.Screen(0.6f, 0.35f), new[]
             {
                 Go(0.1f, 0.7f, Cell(2, 4)), Left(0.9f),
                 Go(1.5f, 0.5f, Cell(1, 3)), Right(2.3f),

@@ -729,7 +729,7 @@ namespace VampireSpawn.Game.Screens
             if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); input.overlay.Show(Session); }
             else if (b.Phase == Phase.Player)
             {
-                if (b.Allies.Any(u => Battle.CanMarch(u) && !u.Acted)) AskFor(Ask.EndTurn);
+                if (b.MovesLeft > 0) AskFor(Ask.EndTurn);
                 else EndTurn();
             }
             else if (b.Phase == Phase.Over && over != null) ShowOver(true);

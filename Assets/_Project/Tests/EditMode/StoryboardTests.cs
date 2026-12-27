@@ -133,7 +133,13 @@ namespace VampireSpawn.Tests
             Assert.That(b.Phase, Is.EqualTo(Phase.Player).Or.EqualTo(Phase.Deploy), log);
             var before = b.Orders.Count;
             var session = new BattleSession(b);
-            void Primary() { if (b.Phase == Phase.Deploy) session.Start(); else session.EndTurn(); }
+            var asked = false;
+            void Primary()
+            {
+                if (b.Phase == Phase.Deploy) { session.Start(); return; }
+                asked = !asked && b.MovesLeft > 0;
+                if (!asked) session.EndTurn();
+            }
             foreach (var beat in s.Beats.Where(x => (x.Of == Beat.Kind.Press && x.Button != Buttons.Middle) || x.Of == Beat.Kind.Key).OrderBy(x => x.At))
             {
                 if (beat.Of == Beat.Kind.Key)

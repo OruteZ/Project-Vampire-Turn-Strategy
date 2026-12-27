@@ -553,6 +553,8 @@ namespace VampireSpawn.Core
         }
 
         public static bool CanMarch(Unit u) => u != null && u.Side == Side.Ally && !u.Auto && !u.Moved;
+        // docs/ui/battle-hud.md 3-6: ending the turn asks while there are any.
+        public int MovesLeft => Allies.Count(u => CanMarch(u) && !u.Acted);
 
         // docs/systems/turn.md 3: where allies sent together to goal stop, in the order they walk; those that stay are left out.
         // Every stop is a legal Move once the ones before it are made. shun: hexes nobody stops on.

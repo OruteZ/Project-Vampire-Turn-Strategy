@@ -692,7 +692,7 @@ namespace VampireSpawn.Game.Screens
                 Ask.Leave => (LeaveText(b, st.Demo), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
                 Ask.Overwrite => (Loc.T("save.save"), Loc.T("save.overwriteConfirm", st.AskSlot),
                     Loc.T("save.overwriteWarn", row == null ? "" : row.Stage + " · " + row.Step + " · " + row.Time), Loc.T("save.overwriteOk")),
-                Ask.EndTurn => (Loc.T("battle.endTurn"), Loc.T("battle.movesLeftConfirm", b.Allies.Count(u => Battle.CanMarch(u) && !u.Acted)), null, Loc.T("battle.endTurn")),
+                Ask.EndTurn => (Loc.T("battle.endTurn"), Loc.T("battle.movesLeftConfirm", b.MovesLeft), null, Loc.T("battle.endTurn")),
                 _ => (Loc.T("save.load"), Loc.T("save.loadConfirm"), Loc.T("battle.leaveWarn"), Loc.T("save.loadOk")),
             };
         }
