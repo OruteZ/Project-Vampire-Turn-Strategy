@@ -64,12 +64,12 @@ namespace VampireSpawn.Tests
             var a = new BattleActions();
             s.Click(new Hex(1, 3));
             var scout = s.SelectedUnit;
-            Assert.AreEqual("3/3", BattleScreen.Slots(s, a).First(x => x.Key == 5).Count);
+            Assert.AreEqual("3", BattleScreen.Slots(s, a).First(x => x.Key == 5).Count);
             Assert.IsTrue(s.Battle.SetTrap(scout.Id, new Hex(1, 4)).Ok);
             s.Battle.EndTurn();
             s.Click(new Hex(1, 3));
             var trap = BattleScreen.Slots(s, a).First(x => x.Key == 5);
-            Assert.AreEqual("2/3", trap.Count);
+            Assert.AreEqual("2", trap.Count);
             Assert.IsTrue(trap.Ready);
         }
 

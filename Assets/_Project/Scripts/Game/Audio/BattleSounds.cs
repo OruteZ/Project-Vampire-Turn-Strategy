@@ -23,6 +23,7 @@ namespace VampireSpawn.Game
                 _ => null,
             },
             BattleEventKind.Rose => s.rise,
+            BattleEventKind.PropUsed when e.Value == (int)Terrain.Keg => s.explosion,
             BattleEventKind.ReinforcementCalled => s.reinforceCalled,
             _ => null,
         };

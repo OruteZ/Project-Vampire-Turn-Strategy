@@ -23,7 +23,7 @@ namespace VampireSpawn.Game
             { Pan = pan; Zoom = zoom; Saturation = saturation; Vignette = vignette; Orbit = orbit; Low = low; }
         }
 
-        static readonly Shot Rise = new Shot(0.6f, 0.35f, -60f, 0f, 20f, 15f), RiseChain = new Shot(0.6f, 0.25f, -60f), Arrive = new Shot(0.6f, 0.35f),
+        static readonly Shot Rise = new Shot(0.6f, 0.35f, -60f, 0f, 20f, 15f), RiseChain = new Shot(0.6f, 0.25f, -60f), Arrive = new Shot(1f, 0.35f),
             Follow = new Shot(0.3f, 0.1f), Moon = new Shot(0.5f, 0.25f, 0f, 0f, 0f, 8f), MoonPreview = new Shot(0.4f, 0.15f),
             Drain = new Shot(0.6f, 0.35f, 0f, 0.6f, -25f, 20f), Kill = new Shot(0.5f, 0.3f, 0f, 0f, 15f, 12f),
             Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f),
@@ -57,7 +57,7 @@ namespace VampireSpawn.Game
         List<int> group;
         readonly HashSet<int> allies = new HashSet<int>(), notable = new HashSet<int>();
         int rises;
-        bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown;
+        bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown, comingUp;
         float previewUntil, openingUntil, saturation, saturationVelocity, vignetteAmount, vignetteVelocity, orbit, orbitVelocity, low, lowVelocity;
         float shakeUntil, shakeStart = -1f, stopUntil, slowUntil;
 
@@ -153,7 +153,7 @@ namespace VampireSpawn.Game
             followId = null;
             group = null;
             rises = 0;
-            moonOn = riseOn = drainOn = drainNext = false;
+            moonOn = riseOn = drainOn = drainNext = comingUp = false;
         }
 
         void OnDestroy()
@@ -185,6 +185,8 @@ namespace VampireSpawn.Game
             {
                 BattleEventKind.Woke => 0.6f,
                 BattleEventKind.PreyMarked => 0.45f,
+                // Only when it has to travel: units that arrive side by side come up one after another without it.
+                BattleEventKind.Arrived when (Middle - focus).magnitude > 3f * Board.art.hexSize => 0.35f,
                 _ => 0f,
             };
         }
@@ -193,6 +195,7 @@ namespace VampireSpawn.Game
         {
             if (Battle == null || cam == null || Speed <= 0f) return;
             group = null;
+            comingUp = e.Kind is BattleEventKind.Arrived or BattleEventKind.Rose || comingUp && e.Kind == BattleEventKind.Log;
             switch (e.Kind)
             {
                 case BattleEventKind.Rose:
@@ -398,14 +401,24 @@ namespace VampireSpawn.Game
         Vector3 Look => Board.BaseLook + panNow;
         Vector3 Eye => Look + Quaternion.Euler(0f, yawNow, 0f) * (Board.BasePosition - Board.BaseLook) * distanceNow;
 
+        // The ground point the shot has at the middle of the screen now.
+        Vector3 Middle
+        {
+            get
+            {
+                Vector3 eye = Eye + at, dir = (Look - Eye).normalized;
+                return eye + dir * ((Look.y - eye.y) / dir.y);
+            }
+        }
+
         // The shot as an offset from the player view.
-        // A shot pans at least far enough to bring a focus that is off the screen within Near of its centre (battle-camera.md 4): on a long board the action may be a screen away.
+        // A shot pans at least far enough to bring a focus that is off the screen within Near of its centre (battle-camera.md 4): on a long board the action may be a screen away, and zoomed in the screen is smaller still.
         const float Near = 7f;
 
         Vector3 Offset()
         {
             var to = focus - Look;
-            var pan = shot.Pan > 0f ? Mathf.Max(shot.Pan, 1f - Near * Board.art.hexSize / Mathf.Max(to.magnitude, 0.001f)) : 0f;
+            var pan = shot.Pan > 0f ? Mathf.Max(shot.Pan, 1f - Near * Mathf.Min(1f, distanceNow) * Board.art.hexSize / Mathf.Max(to.magnitude, 0.001f)) : 0f;
             return to * pan + (Look - Eye) * shot.Zoom;
         }
 
@@ -505,7 +518,8 @@ namespace VampireSpawn.Game
         {
             if (cam == null || Battle == null) return;
             if (!GameSettings.CameraFx || !view.IsBusy || Speed <= 0f) EndWakeShot();
-            if (!wakeShot.enabled) Steer();
+            // While someone comes up the camera is not the player's, as with the coffin.
+            if (!wakeShot.enabled && !(comingUp && view.IsBusy && Speed > 0f && GameSettings.CameraFx)) Steer();
             if (Speed <= 0f) { Settle(); Apply(Vector3.zero); return; }
             // settings.md 5: with camera effects off no shot, stop or slow motion shows; shake keeps its own setting.
             var fx = GameSettings.CameraFx;

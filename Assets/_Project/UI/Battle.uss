@@ -40,8 +40,11 @@
 .moon-puff { position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; }
 .moon-body { position: absolute; left: 34px; top: 34px; width: 112px; height: 112px; }
 .moon-disk { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.moon-label { position: absolute; left: 50%; top: 150px; width: 480px; margin-left: -240px; align-items: center; }
+.moon-label { position: absolute; left: 50%; top: 142px; width: 480px; margin-left: -240px; align-items: center; }
 .moon-label .moon-state { height: 26px; font-size: 18px; -unity-font-style: bold; color: #ff5c42; white-space: nowrap; -unity-text-align: middle-center; }
+.moon-demand { height: 32px; padding: 0 12px; flex-direction: row; align-items: center; border-radius: 16px; background-color: rgba(18, 19, 26, 0.92); }
+.moon-demand > .icon { width: 22px; height: 22px; margin: 0 1px; -unity-background-image-tint-color: #ff5c42; }
+.moon-demand > .icon.fang { width: 24px; height: 24px; margin-right: 6px; }
 
 /* ---------- top left: what the battle is about (battle-hud.md 3-9) ---------- */
 .goal-col { position: absolute; left: 40px; top: 28px; width: 520px; align-items: flex-start; }
@@ -135,9 +138,10 @@
 .skull-back { position: absolute; left: 11px; top: 9px; width: 32px; height: 36px; border-radius: 16px; background-color: #1b1a22; }
 .slot-veil { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px; background-color: rgba(27, 26, 34, 0.86); }
 /* The tag is the text itself: a text inside a tag is rounded up to the panel's px, 1.8 of ours, and ran out of it. */
-.spec .slot-key, .spec .slot-count { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; font-size: 16px; color: var(--bone); white-space: nowrap; -unity-text-align: middle-center; background-color: rgba(10, 11, 16, 0.985); }
+.spec .slot-key { position: absolute; min-width: 24px; height: 24px; padding: 0 6px; font-size: 16px; color: var(--bone); white-space: nowrap; -unity-text-align: middle-center; background-color: rgba(10, 11, 16, 0.985); }
 .slot-key { left: 0; top: 0; border-bottom-right-radius: 6px; }
-.slot-count { right: 0; bottom: 0; border-top-left-radius: 6px; }
+.slot.counted > .slot-pic { translate: -11px 0; }
+.spec .slot-count { position: absolute; right: 6px; top: 20px; height: 40px; font-size: 32px; -unity-font-style: bold; color: #eadcae; white-space: nowrap; -unity-text-align: middle-center; }
 .spec .slot-count.empty { color: #e0475f; }
 
 .picked-unit { position: absolute; left: 0; right: 0; bottom: 138px; align-items: center; }
@@ -203,29 +207,28 @@
 .cell-card > .term-desc { margin-left: 36px; }
 
 /* ---------- deploy (battle-hud.md 2) ---------- */
-.roster { position: absolute; left: 40px; bottom: 20px; height: 158px; padding: 0 12px 0 20px; }
-.roster-cards { height: 142px; flex-direction: row; align-items: flex-end; }
-.unit-card { width: 104px; height: 128px; margin-right: 8px; padding: 0 0 8px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; transition-property: background-color, scale; transition-duration: 0.08s; }
+.roster { position: absolute; left: 40px; bottom: 20px; height: 150px; padding: 0 12px 0 20px; }
+.roster-cards { height: 134px; flex-direction: row; align-items: flex-end; }
+.unit-card { width: 104px; height: 120px; margin-right: 8px; padding: 0 0 8px 0; flex-shrink: 0; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; transition-property: background-color, scale; transition-duration: 0.08s; }
 .unit-card:hover { background-color: #262936; scale: 1.06 1.06; }
-.unit-card.on { height: 156px; padding: 0 2px 10px 2px; rotate: -0.5deg; }
+.unit-card.on { margin-bottom: 26px; padding: 0 2px 8px 2px; rotate: -0.5deg; }
 .unit-card.on:hover { background-color: rgba(0, 0, 0, 0); scale: 1 1; }
 .unit-card:active, .unit-card.on:active { scale: 0.97 0.97; }
 /* The room for the cost row, on the picture: a card's own padding is for nothing to stand in (docs/dev/ui-audit.md). */
-.unit-card > .icon { width: 46px; height: 46px; margin-top: 26px; flex-shrink: 1; }
-.unit-card.on > .icon { margin-top: 30px; }
+.unit-card > .icon { width: 46px; height: 46px; margin-top: 24px; flex-shrink: 1; }
 .mat-slot.unit-card > .icon { -unity-background-image-tint-color: var(--steel); }
 .unit-card > .unit-card-name { margin: 5px -1px 0 -1px; flex-shrink: 0; font-size: 16px; -unity-text-align: middle-center; }
 .mat-slot.unit-card > .unit-card-name { color: var(--bone); }
 .unit-card.out > .icon { opacity: 0.55; }
 .mat-slot.unit-card.out > .unit-card-name { color: #a49daa; }
-.unit-card-cost { position: absolute; right: 6px; top: 4px; flex-direction: row; align-items: center; }
+.unit-card-cost { position: absolute; right: 6px; top: 7px; flex-direction: row; align-items: center; }
 .unit-card-cost > Label { font-size: 16px; -unity-font-style: bold; }
 .unit-card-cost > .icon { width: 15px; height: 15px; margin: 0 3px 0 5px; }
 .mat-slot .unit-card-cost > Label { color: var(--muted); }
 .mat-slot .unit-card-cost > .icon { -unity-background-image-tint-color: var(--muted); }
 .mat-slot .unit-card-cost > .short { color: #e0475f; }
 .mat-card .unit-card-cost > .short { color: var(--doom); }
-.unit-card > .unit-card-placed { position: absolute; left: 7px; top: 2px; font-size: 18px; -unity-font-style: bold; }
+.unit-card > .unit-card-placed { position: absolute; left: 7px; top: 5px; font-size: 18px; -unity-font-style: bold; }
 .mat-slot.unit-card > .unit-card-placed { color: #eadcae; }
 .kind-paper { position: absolute; left: 56px; bottom: 244px; width: 408px; height: 98px; padding: 10px 24px 0 26px; rotate: -0.5deg; }
 .kind-top { height: 34px; flex-direction: row; justify-content: space-between; align-items: center; }
@@ -255,6 +258,8 @@
 .bi-atk { background-image: url("Bar/atk.svg"); }
 .bi-charge { background-image: url("Bar/charge.svg"); }
 .bi-guard { background-image: url("Bar/guard.svg"); }
+.bi-chargeink { background-image: url("Bar/chargeink.svg"); }
+.bi-guardink { background-image: url("Bar/guardink.svg"); }
 .bi-skull { background-image: url("Bar/skull.svg"); }
 .bi-heal { background-image: url("Bar/heal.svg"); }
 .bi-trap { background-image: url("Bar/trap.svg"); }
@@ -304,13 +309,14 @@
 .damage > .icon { width: 24px; height: 24px; }
 .damage > .damage-why { font-size: 22px; white-space: nowrap; }
 .head-hp { position: absolute; left: -24px; right: -24px; white-space: nowrap; top: 50%; height: 24px; margin-top: -12px; padding: 0; font-size: 22px; -unity-font-style: bold; color: var(--bone); -unity-text-align: middle-center; }
-.head-mov, .head-stance { position: absolute; left: 50%; translate: -50% 0; padding: 0 5px; margin: 0; background-color: rgba(18, 19, 26, 0.92); border-radius: 6px; }
+.head-mov, .head-stance, .head-auto { position: absolute; left: 50%; translate: -50% 0; }
 .head-stance { height: 30px; justify-content: center; font-size: 26px; -unity-font-style: bold; white-space: nowrap; -unity-text-align: middle-center; }
-.head-stance > .bar-icon { width: 28px; height: 28px; }
+.head-stance > .bar-icon { width: 34px; height: 34px; }
+.head-auto { height: 42px; justify-content: center; font-size: 34px; -unity-font-style: bold; white-space: nowrap; -unity-text-align: middle-center; }
 .head-stance.coffin { translate: -50% -225%; }
-.head-mov { height: 30px; flex-direction: row; align-items: center; }
+.head-mov { height: 30px; flex-direction: row; align-items: center; font-size: 26px; -unity-font-style: bold; color: var(--bone); }
 .head-mov > .icon { width: 22px; height: 22px; margin: 0 2px; }
-.head-mov > Label { font-size: 26px; -unity-font-style: bold; color: var(--bone); padding: 0; margin: 0 2px; white-space: nowrap; }
+.head-mov > .head-num { margin: 0 2px; }
 .head-target { position: absolute; left: 20px; width: 32px; height: 32px; }
 /* battle-hud.md 3-7 9 (#128): move and action still left, two outlined pictures with no box (#213). */
 .head-ready, .head-spent { position: absolute; left: 36px; translate: -50% 0; flex-direction: row; }

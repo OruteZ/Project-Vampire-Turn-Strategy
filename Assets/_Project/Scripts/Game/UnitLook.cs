@@ -30,6 +30,7 @@ namespace VampireSpawn.Game
         [Tooltip("레시피가 없을 때 쓰는 프리팹. 레시피가 있으면 굽기 전 클론의 대체 모델")] public GameObject model;
         [Tooltip("무기를 붙일 뼈 이름을 정한다")] public Rig rig;
         [Tooltip("기본 키의 몇 배로 세울지 (보스·정예·중간보스는 크게)")] public float scale = 1f;
+        [Tooltip("등 장식(가방·새장·꾸러미)을 뺀다. Sidekick 모델만")] public bool bareBack;
         public Grip[] weapons;
         [Tooltip("비우면 ArtCatalog.unitAnimator")] public RuntimeAnimatorController animator;
         [Tooltip("빈 칸은 SoundCatalog.unitDefault (docs/audio/sounds.md 6)")] public UnitSounds sounds;

@@ -83,6 +83,9 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Terrain.Torch, b.Board.At(new Hex(1, 0)));
             Assert.IsTrue(b.Board.Lit(new Hex(2, 0)));
             Assert.IsTrue(b.UnitAt(new Hex(0, 0)).Acted);
+
+            var held = Started(new[] { "dB.....", "d......" }, new[] { Held("vampire", 6, 1), Held("skeleton", 1, 0) }, ("pspear", 0, 0));
+            Assert.IsFalse(held.Use(held.UnitAt(new Hex(0, 0)).Id, new Hex(1, 0)).Ok, "a foe stands on it");
         }
 
         [Test]

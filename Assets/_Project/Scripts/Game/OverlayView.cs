@@ -33,7 +33,8 @@ namespace VampireSpawn.Game
             [Mark.Atk] = S(Enemy, 0f, Enemy, 1f, R - 3f, 2f),
             [Mark.Exec] = S(Enemy, 0f, Enemy, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.Bury] = S(Spawn, 0f, Spawn, 1f, R - 3f, 2f, 4f, 4f),
-            [Mark.Mend] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
+            [Mark.Mend] = S(Screens.Ui.Candle, 0.12f, Screens.Ui.Candle, 1f, R - 3f, 2.5f),
+            [Mark.MendNo] = S(Screens.Ui.Muted, 0f, Screens.Ui.Muted, 1f, R - 3f, 2f),
             [Mark.TrapSpot] = S(Ally, 0f, Ally, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.Silver] = S(Screens.Ui.Candle, 0f, Screens.Ui.Candle, 1f, R - 3f, 2f, 4f, 4f),
             [Mark.Sel] = S(Ally, 0f, Ally, 1f, R - 3f, 3f),
@@ -177,8 +178,9 @@ namespace VampireSpawn.Game
             graves.Clear();
             if (b.Gimmick == Gimmick.Graves) graves.AddRange(b.Stage.Boss.Graves.Select(h => (h, b.GraveShut(h))));
             board.ShowTraps(session.Battle.Traps.Select(t => t.Pos));
-            if (range == null) range = RegionOutline.Create(board, "AttackRange", session.RangeCells(), RegionOutline.Look.Flow, Enemy);
-            else range.Show(board, session.RangeCells());
+            if (range == null) range = RegionOutline.Create(board, "AttackRange", Enumerable.Empty<Hex>());
+            range.color = session.Mode == SelectMode.Mend ? Screens.Ui.Candle : Enemy;
+            range.Show(board, session.RangeCells());
             Draw();
         }
 

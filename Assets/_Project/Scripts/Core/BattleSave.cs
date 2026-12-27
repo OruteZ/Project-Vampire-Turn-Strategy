@@ -46,7 +46,6 @@ namespace VampireSpawn.Core
             zone.UnionWith(o.zone);
             newcomers.UnionWith(o.newcomers);
             opened.UnionWith(o.opened);
-            guarded.UnionWith(o.guarded);
             foreach (var n in o.numbered) numbered[n.Key] = n.Value;
         }
 

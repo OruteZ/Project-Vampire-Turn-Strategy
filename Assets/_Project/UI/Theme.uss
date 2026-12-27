@@ -153,6 +153,12 @@ Label {
 .ask-price > .icon { width: 24px; height: 24px; margin-right: 8px; -unity-background-image-tint-color: var(--paper-gold); }
 .ask .ask-price > Label { font-size: 22px; -unity-font-style: bold; color: var(--paper-gold); }
 .ask .btn-ink { position: absolute; left: 54px; top: 296px; width: 190px; height: 58px; }
+/* battle-hud.md 6-6: the end-turn question, asked often, so the same paper at seven tenths. */
+.ask.small { height: 320px; margin-top: -170px; scale: 0.7 0.7; }
+.ask.small > .mat-page { height: 320px; }
+.ask.small > .seal { top: 178px; }
+.ask.small .ask-ask { font-size: 32px; }
+.ask.small .btn-ink, .ask.small .btn-ink:hover { top: 226px; font-size: 30px; }
 
 /* settings.md 9~11 (SettingsToolkit). The slider is wider than its groove by the knob, whose middle travels the groove from end to end. */
 .set-group { height: 44px; padding: 16px 0 0 10px; }

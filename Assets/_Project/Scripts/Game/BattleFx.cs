@@ -67,6 +67,23 @@ namespace VampireSpawn.Game
         static readonly Burst Embers = new Burst(8, Spread.Up, 0.6f, 1.6f, 0.6f, 0.06f, -0.3f, Spark, false);
         public static void Sear(Vector3 feet) => Play(Embers, feet + Vector3.up * 0.05f);
 
+        // docs/systems/props.md 5: the ring runs out to the six hexes it hurts, whose far edge is 2.6 radii off.
+        static readonly Color Fire = new Color(1f, 0.45f, 0.1f, 0.95f);
+        static readonly Burst BlastFlash = new Burst(5, Spread.Ball, 0.1f, 1.5f, 0.2f, 1.8f, 0f, new Color(1f, 0.9f, 0.6f, 0.95f), true);
+        static readonly Burst Fireball = new Burst(16, Spread.Ball, 0.4f, 3.2f, 0.55f, 1f, -0.2f, Fire, true, 1.3f);
+        static readonly Burst Cinders = new Burst(22, Spread.Up, 0.4f, 6f, 0.9f, 0.13f, 1.6f, Spark, false);
+        static readonly Burst BlackSmoke = new Burst(14, Spread.Up, 0.6f, 1.3f, 1.8f, 1.1f, -0.15f, Soot, true, 1.8f);
+
+        public static void Blast(Vector3 feet, float hexSize)
+        {
+            var body = feet + Vector3.up * 0.4f;
+            GroundFx.Ring(feet, 5.2f * hexSize, 0.45f, Fire);
+            Play(BlackSmoke, body);
+            Play(Fireball, body);
+            Play(BlastFlash, body);
+            Play(Cinders, body);
+        }
+
         public static void MarkPrey(Vector3 feet, Vector3 body, float seconds)
         {
             if (seconds <= 0f) return;

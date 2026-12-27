@@ -37,7 +37,7 @@ namespace VampireSpawn.Game.Screens
             {
                 Canvas(sheet, RollBehind);
                 var clip = E(sheet, "rp-clip");
-                var page = E(clip, "report hand win", true);
+                var page = E(clip, "report hand", true);
                 E(page, "rp-paper bleed").style.backgroundImage = new StyleBackground(Load("rod"));
                 new ReportPaper(this, page, art, tip, o, first, next);
                 Canvas(sheet, RollInFront);

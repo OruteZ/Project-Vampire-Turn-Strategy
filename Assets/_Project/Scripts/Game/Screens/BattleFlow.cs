@@ -649,7 +649,7 @@ namespace VampireSpawn.Game.Screens
             var digit = 0;
             for (var i = 0; i < digits.Length; i++) if (keys.Pressed((i + 1).ToString(), digits[i].isPressed)) digit = i + 1;
             if (Window != null) { if (space || enter) TurnHowto(false); return; }
-            if (asking != Ask.None) { if (enter) ConfirmAsk(); return; }
+            if (asking != Ask.None) { if (enter || space && asking == Ask.EndTurn) ConfirmAsk(); return; }
             if (slots.Open) { SlotKeys(rowStep, enter); return; }
             // battle-hud.md 6-3 5: the arrows and Enter are the list's while no window is up beside it.
             if (VeilOpen)
@@ -729,7 +729,7 @@ namespace VampireSpawn.Game.Screens
             if (b.Phase == Phase.Deploy) { if (!b.Reinforcing) playLog.Started(); input.Run(s => s.Start()); input.overlay.Show(Session); }
             else if (b.Phase == Phase.Player)
             {
-                if (b.HoldLeft || b.HoldPrey != null) AskFor(Ask.EndTurn);
+                if (b.Allies.Any(u => Battle.CanMarch(u) && !u.Acted)) AskFor(Ask.EndTurn);
                 else EndTurn();
             }
             else if (b.Phase == Phase.Over && over != null) ShowOver(true);

@@ -12,7 +12,7 @@ namespace VampireSpawn.Core
     public enum Stance { Charge, Guard, Hold }
     // docs/systems/boss-gimmicks.md.
     public enum Gimmick { None, Shield, Bats, Graves, Veil, Proxy, Dance }
-    public enum TriggerKind { Turn, Reach, Kills }
+    public enum TriggerKind { Turn, Reach, Kills, Called }
 
     public sealed class UnitType
     {
@@ -184,6 +184,7 @@ namespace VampireSpawn.Core
         {
             TriggerKind.Turn => new Message("unit.card.arrive", Value),
             TriggerKind.Reach => new Message("trigger.reach"),
+            TriggerKind.Called => new Message("trigger.called"),
             _ => new Message("trigger.kills", Value),
         };
     }

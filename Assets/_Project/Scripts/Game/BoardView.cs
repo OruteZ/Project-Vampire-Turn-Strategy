@@ -505,6 +505,12 @@ namespace VampireSpawn.Game
                 doors[h] = tile;
                 return;
             }
+            // docs/systems/boss-gimmicks.md 4: turned earth, and a stone at the far edge so whoever shuts the grave stands in front of it.
+            if (art.grave != null && Stage.Boss.Graves.Contains(h))
+            {
+                if (art.mound != null) Pile(art.mound, tile.transform, new Vector3(1.05f, 0.14f, 1.3f), 0f, 0.01f);
+                Prop(art.grave, tile.transform, top + Vector3.forward * art.hexSize * 0.66f, 0.8f, 0f, 1.1f);
+            }
             switch (terrain)
             {
                 case Terrain.Rough:

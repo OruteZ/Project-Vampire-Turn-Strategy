@@ -136,6 +136,17 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void ABlowTakenForTheBossSaysWhomItWasMeantFor()
+        {
+            var b = Awake(Boss(30, Bars(Gimmick.Proxy)), new[] { P("knight", 5, 4) }, new[] { Holding("deathKnight", 4, 5) });
+            b.EndTurn();
+            var (boss, took) = (b.Vampire, b.Struck(b.Vampire));
+            Assert.AreNotEqual(boss, took);
+            var hit = b.Attack(On(b, 5, 4).Id, boss.Id).Events.First(e => e.Kind == BattleEventKind.Hit);
+            Assert.AreEqual((took.Id, boss.Id), (hit.UnitId, hit.AimedId));
+        }
+
+        [Test]
         public void ATrapThatEmptiesABarDoesNotSetItUpForThePike()
         {
             var b = Awake(Boss(3, Bars(Gimmick.Bats, Gimmick.Bats), At(4, 9), mov: 3), new[] { P("scout", 4, 1), P("pspear", 4, 10), P("pspear", 3, 0), P("pspear", 5, 0) }, upgrades: new[] { "pspear_pike" });

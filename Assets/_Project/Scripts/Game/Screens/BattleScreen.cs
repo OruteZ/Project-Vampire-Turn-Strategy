@@ -49,11 +49,11 @@ namespace VampireSpawn.Game.Screens
         public UnityEngine.Color Color;
         public Action Act;
         public bool Ready, On;
-        // Uses left in this battle ("2/3"), for slots with a per-battle allowance.
+        // Uses left in this battle, for slots with a per-battle allowance.
         public string Count;
     }
 
-    public enum WaveWhen { Soon, Turn, Reach, Kills, Shut }
+    public enum WaveWhen { Soon, Turn, Called, Reach, Kills, Shut }
 
     // docs/systems/waves.md 4, docs/art/ui-style.md 8-7: when one wave of reinforcements comes, as its cell badge and the brief's row show it.
     public sealed class Wave
@@ -92,7 +92,7 @@ namespace VampireSpawn.Game.Screens
             var t = b.Stage.Triggers.FirstOrDefault(x => x.Id == trigger);
             if (t != null && t.Kind == TriggerKind.Turn) return Turns(b, key, t.Value);
             if (t != null && t.Kind == TriggerKind.Kills) return new Wave { Key = key, When = WaveWhen.Kills, Need = t.Value, Done = Math.Min(b.MinionsKilled, t.Value) };
-            return new Wave { Key = key, When = WaveWhen.Reach };
+            return new Wave { Key = key, When = t?.Kind == TriggerKind.Called ? WaveWhen.Called : WaveWhen.Reach };
         }
 
         // The enemy phase of turn n brings it, so on turn t the allies still move n - t + 1 times; a blocked arrival stays at 1.
@@ -126,6 +126,7 @@ namespace VampireSpawn.Game.Screens
                 case WaveWhen.Turn: return Loc.T("battle.turnsLeft", w.Left) + every;
                 case WaveWhen.Shut: return Loc.T("trigger.shut") + every;
                 case WaveWhen.Kills: return Loc.T("trigger.kills", w.Need);
+                case WaveWhen.Called: return Loc.T("trigger.called");
             }
             return Loc.T("trigger.reach");
         }
@@ -161,13 +162,13 @@ namespace VampireSpawn.Game.Screens
             {
                 var left = s.Battle.TrapsLeft(u);
                 Add(5, Kit.Icon.Trap, Ui.Steel, Loc.T(trap ? "hud.cancelTrap" : "hud.trap"), a.Trap, left > 0, trap);
-                list[list.Count - 1].Count = left + "/" + Battle.TrapsCarried(u);
+                list[list.Count - 1].Count = left.ToString();
             }
             else if (u.Has(Ability.Lamp))
             {
                 var left = s.Battle.LampsLeft(u);
                 Add(5, Kit.Icon.Lamp, Ui.Candle, Loc.T(lamp ? "hud.cancelLamp" : "hud.lamp"), a.Lamp, left > 0, lamp);
-                list[list.Count - 1].Count = left + "/" + Battle.LampsHeld;
+                list[list.Count - 1].Count = left.ToString();
             }
             else if (u.Has(Ability.Bury)) Add(5, Kit.Icon.Fang, Ui.Spawn, bury ? Loc.T("hud.cancelBury") : SkillName(Ability.Bury), a.Bury, bury || s.Battle.Corpses.Any(c => s.Battle.CanBury(u, c)), bury);
             else if (BattleSession.SilverSkill(u) is var skill && skill != Ability.None)
@@ -181,7 +182,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var left = s.Battle.MoundsLeft(u);
                 Add(6, Kit.Icon.Mound, Ui.Steel, Loc.T(mound ? "hud.cancelMound" : "hud.mound"), a.Mound, left > 0, mound);
-                list[list.Count - 1].Count = left + "/" + Battle.MoundsHeld;
+                list[list.Count - 1].Count = left.ToString();
             }
             return list;
         }
@@ -234,6 +235,8 @@ namespace VampireSpawn.Game.Screens
                 foreach (var r in b.Upcoming.Where(r => r.Trigger == t.Id)) fx.Add(Loc.T("tile.fx.allies", r.Pop));
                 Add("trigger", Kit.Icon.Star, Ui.Candle, Loc.T("tile.trigger"), Loc.T("tile.trigger.desc", string.Join(" · ", fx)));
             }
+            if (b.Gimmick == Gimmick.Graves && s.Boss.Graves.Contains(h)) Add("grave", Kit.Icon.Dead, Ui.Blood, Loc.T("state.graves"), Loc.T("tile.grave.desc", Battle.GraveCut));
+            if (b.NextPerch == h) Add("perch", Kit.Icon.Boss, Ui.Blood, Loc.T("tile.perch"), Loc.T("state.bats.desc"));
             var trap = b.Traps.FirstOrDefault(x => x.Pos == h);
             if (trap != null) Add("trap", Kit.Icon.Trap, Ui.Steel, Loc.T("tile.trap"), Loc.T("tile.trap.desc", trap.Damage));
             if (board.Lamps.ContainsKey(h)) Add("lamp", Kit.Icon.Lamp, Ui.Candle, Loc.T("tile.lamp"), Loc.T("rules.term.light.desc"));

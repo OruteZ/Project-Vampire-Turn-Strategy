@@ -58,7 +58,8 @@
 .line > .icon { position: absolute; left: 2px; top: 7px; width: 36px; height: 36px; -unity-background-image-tint-color: var(--ink1); }
 .line.goal > .icon { -unity-background-image-tint-color: var(--doom); }
 .line-text { position: absolute; left: 54px; top: 0; width: 388px; height: 50px; }
-.bonus > .line-text { width: 288px; }
+/* The longest goal runs into the gold even at its smallest, so it takes a second line there. */
+.paper .bonus > .line-text { width: 288px; white-space: normal; }
 .paper .line-gold { position: absolute; right: 59px; top: 0; height: 50px; font-size: 21px; color: var(--paper-gold); }
 .mark { position: absolute; left: 461px; top: 8px; width: 34px; height: 34px; }
 .dots { position: absolute; left: 70px; width: 500px; height: 2px; transform-origin: 0 50%; }

@@ -5,7 +5,7 @@ namespace VampireSpawn.Core
 {
     public enum SelectMode { None, Move, Attack, StrikeAlly, Bury, Mend, Trap, Lamp, Mound, Silver }
 
-    public enum Mark { Deploy, Move, Atk, Exec, Sel, Bury, Mend, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot, Silver }
+    public enum Mark { Deploy, Move, Atk, Exec, Sel, Bury, Mend, MendNo, Hold, Goal, Arrive, Trigger, Reinforce, TrapSpot, Silver }
 
     public enum AimBlock { None, Wall, Range, Asleep, Perched }
 
@@ -373,7 +373,7 @@ namespace VampireSpawn.Core
                     else if (Mode == SelectMode.Mound)
                         o.AddRange(b.Board.Neighbors(sel.Pos).Where(h => b.CanMound(sel, h)).Select(h => new MarkedHex(Mark.TrapSpot, h)));
                     else if (Mode == SelectMode.Mend)
-                        o.AddRange(b.Units.Where(a => b.CanMend(sel, a)).Select(a => new MarkedHex(Mark.Mend, a.Pos)));
+                        o.AddRange(b.Units.Where(a => a != sel && a.Side == Side.Ally && Hex.Distance(sel.Pos, a.Pos) <= Battle.MendRange(sel)).Select(a => new MarkedHex(b.CanMend(sel, a) ? Mark.Mend : Mark.MendNo, a.Pos)));
                 }
                 if (Mode == SelectMode.Silver) o.AddRange(b.Units.Where(t => b.CanSilver(sel, t)).Select(t => new MarkedHex(Mark.Silver, t.Pos)));
                 o.Add(new MarkedHex(Mark.Sel, sel.Pos));
@@ -512,7 +512,9 @@ namespace VampireSpawn.Core
         public IEnumerable<Hex> RangeCells()
         {
             var sel = SelectedUnit;
-            if (sel == null || sel.Rng < 2 || sel.Acted || !Aiming || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
+            if (sel == null || sel.Acted || Battle.Phase != Phase.Player) return Enumerable.Empty<Hex>();
+            if (Mode == SelectMode.Mend && sel.Has(Ability.Mend)) return Battle.Board.Cells.Where(h => Hex.Distance(sel.Pos, h) <= Battle.MendRange(sel));
+            if (sel.Rng < 2 || !Aiming) return Enumerable.Empty<Hex>();
             return Battle.Board.Cells.Where(h => Hex.Distance(sel.Pos, h) <= Battle.Range(sel, sel.Pos));
         }
 

@@ -45,6 +45,7 @@
 | 무기는 쥐는 법(`Hold`: 칼날·창·자루·그대로)으로 붙이고, 루트 모션은 모델만 움직인다(칸 자리·걷기는 코드) | 확정 후보 | 2026-11-07 | #42 |
 | 배치 때 아군은 북쪽, 적은 남쪽을 본다. 잠든 뱀파이어는 관만 보인다 | 확정 후보 | 2026-11-07 | #42 |
 | 검사·기사·궁수·농민은 그대로, 특수 직업만 판타지로: 역병 의사 → 성녀, 사냥꾼 → 연금술사(2026-12-25 #202 에서 종지기로 바꿈), 웨어울프는 새 병종(#132 에서 뺌). key 는 그대로 | 확정 후보 | 2026-11-11 | #111 |
+| 등에 진 새장·꾸러미·배낭처럼 싸움에 안 어울리는 장식은 뺀다(검사, 기사, 농민 창병). 기사는 검사보다 크게, 더 넓은 검 (unit-visuals.md) | 시험 중 | 2026-12-27 | #202, 빌드 리뷰 |
 | 관은 석관 `SM_Prop_Tomb_01`, 색칠 없이 | 확정 후보 | 2026-11-08 | #82 |
 | 원정 지도 풍경 `Assets/_Project/Scenes/World.unity` 와 원정 길·성 안의 지형 데이터는 git 에 올린다. 지도에는 각 장의 Synty 프리팹을 배치하고 메인 메뉴는 원본 `Demo_Cathedral_01` 을 그대로 쓴다 | 시험 중 | 2026-12-12 | #152 |
 
@@ -59,7 +60,7 @@
 - 함정: 꾸미기 프리팹 굽기는 프리팹이 없는 장만 짓는다(손맞춤 보존). 한 장을 규칙대로 다시 보려면 그 프리팹을 지우고 누른다. 맵 칸을 바꾸면 `StageDressingTests` 가 그 장을 잡는다 (docs/art/stage-dressing.md 4)
 - 함정: 애니메이션 팩마다 Sidekick 전용판 클립(`A_MOD_*`)이 따로 있다. Sidekick 캐릭터에는 그쪽을 쓴다. 무기 자리 뼈는 Sidekick `prop_r`/`prop_l`, Polygon 캐릭터 `Hand_R`/`Hand_L`. 단 Sidekick 판 검 클립은 `prop_r` 도 움직여서, 찌르기(`HeavyStab01`)는 비스듬히 쥔 무기가 뒤로 뒤집힌다. 그 클립만 Polygon 판을 쓴다(대기·걷기는 그 뼈를 안 움직인다, #210)
 - 함정: `SM_Chr_PlagueDoctor_01` 은 죽마(`Stilt`) 부착물이 발밑으로 뻗어 키 맞추기(`FitHeight`)에서 몸이 작아지고 죽마가 바닥 아래로 내려간다 (#111 확인 목록)
-- 함정: Sidekick 프리셋은 메시 하나라 모자 같은 부품만 끌 수 없다. 부품을 고르려면 Sidekick 도구로 새로 만든다 (`.claude/skills/synty-reload`)
+- 함정: Sidekick 프리셋은 메시 하나라 모자 같은 부품만 끌 수 없다. 부품을 고르려면 Sidekick 도구로 새로 만든다 (`.claude/skills/synty-reload`) 등 장식만은 뼈로 뺄 수 있다: `UnitLook.bareBack` (unit-visuals.md 3-5, #202)
 - 함정: Synty `Sidekick Character Tool` 창(ModularCharacterWindow)이 열려 있으면 플레이 중 에디터 창 갱신(`HostView.SendUpdate`)이 한 프레임 8~10초 멈춘다(보름달 적 턴 끝 무렵에 잘 걸림). 게임이 아니라 에디터 문제라 빌드엔 없다. 도구를 다 쓰면 창을 닫는다. 확인 도구는 플레이 전에 닫는다 (#197)
 - 함정: 구운 캐릭터는 굽기마다 GUID·fileID 가 새로 정해진다. 에셋 참조로 가리키지 말고 `UnitLook.recipe` 이름으로 찾는다
 - 함정: 애니메이션 패키지 임포트 때 `Rig Error: Copied Avatar Rig Configuration mis-match` 경고가 수백 개 나온다. Synty 쪽 설정이라 오류가 아니다. 이 클립을 PolygonDarkFantasy 캐릭터에 쓸 때 자세가 맞는지는 P7 에서 본다.

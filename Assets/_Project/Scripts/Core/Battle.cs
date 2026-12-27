@@ -159,7 +159,6 @@ namespace VampireSpawn.Core
         readonly HashSet<int> newcomers = new HashSet<int>();
         readonly HashSet<Reinforcement> opened = new HashSet<Reinforcement>();
         readonly Dictionary<string, int> numbered = new Dictionary<string, int>();
-        readonly HashSet<Hex> guarded = new HashSet<Hex>();
         public IEnumerable<Reinforcement> Upcoming => Stage.Reinforcements.Where(r => !opened.Contains(r));
         public bool IsNewcomer(Unit u) => u != null && newcomers.Contains(u.Id);
 
@@ -212,6 +211,13 @@ namespace VampireSpawn.Core
 
         // docs/systems/triggers.md 1-1..1-2. Effects wait for the next enemy phase start (Arrive).
         void Fire(Func<Trigger, bool> met)
+        {
+            Light(met);
+            // 1-1 Called: whichever ally reinforcement was called first brings it, so it is asked after the rest.
+            Light(t => t.Kind == TriggerKind.Called && Stage.Reinforcements.Any(r => fired.Contains(r.Trigger)));
+        }
+
+        void Light(Func<Trigger, bool> met)
         {
             foreach (var t in Stage.Triggers)
             {
@@ -477,24 +483,11 @@ namespace VampireSpawn.Core
         void AllyTurn(Message line)
         {
             Phase = Phase.Player;
-            guarded.Clear();
-            var last = false;
-            if (Stage.Goal == Goal.Defense)
-            {
-                guarded.UnionWith(Stage.Spots.Where(h => UnitAt(h)?.Side == Side.Ally));
-                last = Turn == Stage.Hold;
-            }
+            var last = Stage.Goal == Goal.Defense && Turn == Stage.Hold;
             Say(line, "t");
             if (last) Say(new Message("log.lastTurn", Stage.Place), "h");
             Emit(BattleEvent.Banner(BannerKind.PlayerTurn, last ? new Message("banner.lastTurn") : new Message("banner.playerTurn", Turn)));
         }
-
-        // docs/systems/goals.md 2-6: ending the turn now would leave open a hold hex an ally stood on when the turn began.
-        public bool HoldLeft => guarded.Any(h => UnitAt(h) == null);
-
-        // docs/systems/goals.md 2-6: the prey that would rise as a spawn on a hold hex, or null.
-        public Unit HoldPrey => Stage.Goal != Goal.Defense || Vampire == null ? null
-            : marks.Select(Find).FirstOrDefault(u => u != null && Stage.Spots.Contains(u.Pos) && !Attended(u.Pos));
 
         Unit Ready(int id)
         {
@@ -716,7 +709,8 @@ namespace VampireSpawn.Core
             return Kept("Bury", id, corpseId);
         }
 
-        public bool CanMend(Unit u, Unit t) => u != null && t != null && u != t && u.Side == Side.Ally && t.Side == Side.Ally && !u.Acted
+        // A ram is no body to mend (goals.md 3-6); people on the way are.
+        public bool CanMend(Unit u, Unit t) => u != null && t != null && u != t && u.Side == Side.Ally && t.Side == Side.Ally && !t.Auto && !u.Acted
             && u.Has(Ability.Mend) && t.Hp < t.MaxHp && Hex.Distance(u.Pos, t.Pos) <= MendRange(u);
 
         public const int LongMendReach = 2;
@@ -809,7 +803,7 @@ namespace VampireSpawn.Core
             if (u == null || u.Role != Role.Ally || u.Acted || !Board.InBounds(h)) return false;
             switch (Board.At(h))
             {
-                case Terrain.Brazier: return Hex.Distance(u.Pos, h) <= 1;
+                case Terrain.Brazier: return Hex.Distance(u.Pos, h) <= 1 && UnitAt(h)?.Side != Side.Enemy;
                 case Terrain.Boulder: return Hex.Distance(u.Pos, h) == 1;
                 case Terrain.Keg: case Terrain.Fence: return InRange(u, u.Pos, h);
                 default: return false;
@@ -1036,13 +1030,13 @@ namespace VampireSpawn.Core
         }
 
         // Takes the damage and shows it. by: the attacker's id, 0 when nobody swings (trap, sweep), null for no Hit event at all (a pike's jab). Returns what it took.
-        int Hurt(Unit u, int d, int? by = 0)
+        int Hurt(Unit u, int d, int? by = 0, int aimed = 0)
         {
             if (u.Reeling) d = 1;
             u.Hp -= d;
             if (!quiet)
             {
-                if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d, bolt));
+                if (by is int id) Emit(BattleEvent.Hit(u.Id, id, d, bolt, aimed));
                 Emit(BattleEvent.HpChanged(u.Id, u.Hp));
                 Emit(BattleEvent.Popup(u.Id, PopupKind.Damage, new Message("popup.damage", d)));
             }
@@ -1071,7 +1065,7 @@ namespace VampireSpawn.Core
                 var (d, tags) = DamageParts(att, def);
                 if (!why.IsEmpty) tags.Add(why);
                 if (hit != def) Say(new Message("log.proxy", hit.Name, def.Name), "k");
-                Hurt(hit, d, att.Id);
+                Hurt(hit, d, att.Id, hit != def ? def.Id : 0);
                 Provoke(att, hit);
                 var line = tags.Count == 0
                     ? new Message("log.hit", att.Name, hit.Name, d)
@@ -1153,7 +1147,7 @@ namespace VampireSpawn.Core
             var goal = Stage.Goal switch
             {
                 Goal.Boss => null,
-                Goal.Defense => dawn && Turn >= Stage.Hold ? Core.Ending.Held
+                Goal.Defense => dawn && Turn >= Stage.Hold || Cleared ? Core.Ending.Held
                     : Stage.Spots.Any(h => UnitAt(h)?.Side == Side.Enemy) ? Core.Ending.Overrun : (Ending?)null,
                 Goal.Escort => escort == null ? Core.Ending.EscortFell
                     : Stage.Spots.Contains(escort.Pos) ? Core.Ending.Arrived : (Ending?)null,
@@ -1161,6 +1155,9 @@ namespace VampireSpawn.Core
             };
             return goal ?? (Allies.Any() ? (Ending?)null : Core.Ending.Wiped);
         }
+
+        // docs/systems/goals.md 2-2: nobody left to fight and nobody on the way, a body that may rise included.
+        bool Cleared => pending.Count == 0 && corpses.Count == 0 && !Enemies.Any();
 
         bool CheckEnd(bool dawn = false)
         {
@@ -1174,7 +1171,7 @@ namespace VampireSpawn.Core
         public Message EndLine => Ending switch
         {
             Core.Ending.Slain => new Message("over.wonLine", Turn, Stage.BossName),
-            Core.Ending.Held => new Message("over.held", Stage.Hold, Stage.Place),
+            Core.Ending.Held => Cleared ? new Message("over.cleared", Turn, Stage.Place) : new Message("over.held", Stage.Hold, Stage.Place),
             Core.Ending.Arrived => new Message("over.arrived", Turn, Stage.EscortName, Stage.Place),
             Core.Ending.Overrun => new Message("over.overrun", Stage.Place, Stage.Spots.Select(UnitAt).First(u => u?.Side == Side.Enemy).Name),
             Core.Ending.EscortFell => new Message("over.escortFell", Stage.EscortName),

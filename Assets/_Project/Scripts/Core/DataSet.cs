@@ -93,7 +93,8 @@ namespace VampireSpawn.Core
             foreach (var t in s.Triggers)
             {
                 if (t.Kind == TriggerKind.Reach && (t.Hexes.Length == 0 || t.Hexes.Any(h => !board.Walkable(h)))) p.Add($"{at}: 트리거 {t.Id} 의 칸은 걸을 수 있는 칸 하나 이상");
-                if (t.Kind != TriggerKind.Reach && t.Value < 1) p.Add($"{at}: 트리거 {t.Id} 의 값은 1 이상");
+                if (t.Kind is TriggerKind.Turn or TriggerKind.Kills && t.Value < 1) p.Add($"{at}: 트리거 {t.Id} 의 값은 1 이상");
+                if (t.Kind == TriggerKind.Called && s.Reinforcements.Length == 0) p.Add($"{at}: 트리거 {t.Id} 는 아군 증원이 있는 장에만 쓴다");
             }
             foreach (var d in s.Doors)
             {

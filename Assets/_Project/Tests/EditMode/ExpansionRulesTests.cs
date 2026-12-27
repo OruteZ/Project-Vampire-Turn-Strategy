@@ -373,32 +373,36 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(false, lost.Won);
         }
 
-        // docs/systems/goals.md 2-6, 5-3, 5-5
+        // docs/systems/goals.md 2-2, 5-3, 5-5
         [Test]
-        public void EndingATurnThatCanLoseTheHoldIsAskedOnlyForAHexLeftThisTurnOrAPreyOnIt()
+        public void ADefenceEndsOnceNobodyIsLeftOrComingAndIsLostToAPreyThatRisesOnTheSpot()
         {
             Rules(moonMax: 9, moonWake: 9);
             var b = new Battle(GoalStage(Goal.Defense, new[] { P(EnemyType.Vampire, 6, 6) }, new[] { At(3, 3), At(0, 0) }, hold: 2), null, new[] { P("knight", 3, 3) });
-            var knight = Ally(b, 3, 3);
             b.Start();
-            Assert.IsFalse(b.HoldLeft, "a hold hex that was open all along is not asked about");
-            Assert.IsTrue(b.Move(knight.Id, At(3, 4)).Ok);
-            Assert.IsTrue(b.HoldLeft);
             Assert.IsFalse(b.Log.Any(l => l.Text.Key == "log.lastTurn"));
             b.EndTurn();
-            Assert.IsFalse(b.HoldLeft, "it was already open when this turn began");
             Assert.IsTrue(b.Log.Any(l => l.Text.Key == "log.lastTurn"), "turn 2 of 2");
 
             Rules(moonMax: 0, moonWake: 0);
-            var m = new Battle(GoalStage(Goal.Defense, new[] { P(EnemyType.Vampire, 3, 2) }, new[] { At(3, 3) }, hold: 9, boss: new Boss(1, 1, 0, 0, 0)), null, new[] { P("sword", 3, 3) });
-            m.Start();
-            for (var i = 0; i < 3 && m.EatTarget == null; i++) { Assert.IsNull(m.HoldPrey); m.EndTurn(); }
-            Assert.AreEqual(Ally(m, 3, 3).Id, m.HoldPrey?.Id);
+            Battle Prey(params Placement[] more)
+            {
+                var m = new Battle(GoalStage(Goal.Defense, new[] { P(EnemyType.Vampire, 3, 2) }.Concat(more).ToArray(), new[] { At(3, 3) }, hold: 9, boss: new Boss(1, 1, 0, 0, 0)), null, new[] { P("sword", 3, 3) });
+                m.Start();
+                for (var i = 0; i < 3 && m.EatTarget == null; i++) m.EndTurn();
+                Assert.AreEqual(Ally(m, 3, 3).Id, m.EatTarget);
+                return m;
+            }
+            var m = Prey();
             var slain = m.Fork();
-            Assert.IsTrue(slain.Attack(m.HoldPrey.Id, slain.Vampire.Id).Ok);
+            Assert.IsTrue(slain.Attack(slain.EatTarget.Value, slain.Vampire.Id).Ok);
             Assert.IsNull(slain.Vampire);
             Assert.AreEqual(0, slain.Marks.Count, "nobody is left to bite the prey");
-            Assert.IsNull(slain.Ending, "a defense goes on");
+            Assert.AreEqual(Ending.Held, slain.Ending, "nobody is left and nobody is coming");
+            Assert.AreEqual("over.cleared", slain.EndLine.Key);
+            var more = Prey(new Placement("skeleton", 6, 6, 8));
+            Assert.IsTrue(more.Attack(more.EatTarget.Value, more.Vampire.Id).Ok);
+            Assert.IsNull(more.Ending, "one more is on the way");
             m.EndTurn();
             Assert.AreEqual(Ending.Overrun, m.Ending, "it rose on the hold hex");
             Assert.AreEqual("name.spawn", ((Message)m.EndLine.Args[1]).Key, "the loss names who stands there");

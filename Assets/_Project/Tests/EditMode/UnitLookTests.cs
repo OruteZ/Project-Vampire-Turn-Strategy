@@ -53,6 +53,21 @@ namespace VampireSpawn.Tests
             finally { Object.DestroyImmediate(view.gameObject); }
         }
 
+        // unit-visuals.md 3-5: the cage, the bundle and the rucksack.
+        [TestCase("Sword")]
+        [TestCase("Knight")]
+        [TestCase("PSpear")]
+        public void NothingHangsOnABareBack(string name)
+        {
+            var view = UnitView.Create(Art, Look(name), null, 0, new Vector3(0f, -500f, 0f), 0f, true);
+            try
+            {
+                var back = view.GetComponentsInChildren<Transform>(true).First(t => t.name == "backAttach");
+                Assert.IsFalse(view.GetComponentsInChildren<SkinnedMeshRenderer>(true).SelectMany(s => s.bones).Any(b => b != null && b.IsChildOf(back)));
+            }
+            finally { Object.DestroyImmediate(view.gameObject); }
+        }
+
         static IEnumerable<string> PolygonArmed() => All.Where(l => l.rig == Rig.Polygon && l.weapons != null && l.weapons.Any(g => g.prefab != null)).Select(l => l.name);
 
         // Polygon hand bones sit at the wrist; UnitView moves the grip toward the knuckles (Finger_01). A model without that bone would hold by the wrist again.

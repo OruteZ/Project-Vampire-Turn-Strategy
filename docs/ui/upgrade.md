@@ -76,7 +76,7 @@
 | 물려받음 | 160 | 효과 아래 6 | 스폰이 물려받는 강화만. 송곳니 18px + `camp.inheritTag` "스폰도 강해짐" 18px SemiBold, 둘 다 `#d3a0ea` |
 | 사는 칸 | 646 | 190×66 `mat.slot`, 오른쪽 여백 36. 글이 길면(영어) 왼쪽으로 넓어진다 | `camp.upgrade` "강화" 24px Bold `text.1` + 간격 12 + 금화 아이콘과 가격 24px Bold `light` |
 
-2. 판 전체 툴팁: `camp.inherit` / `camp.noInherit` (progression.md 15번 규칙).
+2. 판 전체 툴팁: 스폰이 물려받는 강화만 `camp.inherit` (progression.md 15번 규칙). 물려받지 않는 강화에는 툴팁이 없다(2026-12-27, #202).
 3. 판의 상태. **강조는 산 강화에만 준다**(#213): 살 수 있는 강화 셋이 모두 밝으면 무엇을 이미 올렸는지 보이지 않는다.
 
 | 상태 | 판 모양 | 사는 칸 자리 |
@@ -134,7 +134,7 @@
 
 ### 8. 문장
 
-1. 새 키 (#213): `camp.goldHave` "가진 금화" / "Gold", `detail.more` "자세히" / "Details". 쓰는 키: `camp.inheritTag` (#150, 스폰이 물려받는 갈래 꼬리표), `camp.barracksName`, `camp.affordable`, `camp.toMap` (stage-select.md 8절), `camp.barracksHelp`, `camp.noUpgrades`, `camp.gold`, `camp.upgrade`, `camp.buyAsk`, `camp.buy`, `camp.cancel`, `camp.inherit`, `camp.noInherit`, `camp.needGold`, `camp.lockedBy`, 강화 이름·효과(`upgrade.<id>.*`), 병종 이름(`unit.<key>.*`). `camp.barracks` 와 `camp.statLine`·`camp.cost` 는 이 화면에서 더 쓰지 않는다.
+1. 새 키 (#213): `camp.goldHave` "가진 금화" / "Gold", `detail.more` "자세히" / "Details". 쓰는 키: `camp.inheritTag` (#150, 스폰이 물려받는 갈래 꼬리표), `camp.barracksName`, `camp.affordable`, `camp.toMap` (stage-select.md 8절), `camp.barracksHelp`, `camp.noUpgrades`, `camp.gold`, `camp.upgrade`, `camp.buyAsk`, `camp.buy`, `camp.cancel`, `camp.inherit`, `camp.needGold`, `camp.lockedBy`, 강화 이름·효과(`upgrade.<id>.*`), 병종 이름(`unit.<key>.*`). `camp.barracks` 와 `camp.statLine`·`camp.cost` 는 이 화면에서 더 쓰지 않는다.
 2. 문장 값은 `Assets/_Project/Localization/Tables/Text_*.asset`. #99 에서 새로 넣거나 바꾼 키:
 
 | 키 | 어디 |

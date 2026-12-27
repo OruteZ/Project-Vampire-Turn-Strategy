@@ -105,6 +105,8 @@ namespace VampireSpawn.Game.Screens
             if (u.JustRisen) Add("risen", Ui.Spawn);
             if (u.Role == Role.Vampire && u.Asleep) Add("coffin", Ui.Candle, Rules.MoonWake);
             if (u.Role == Role.Vampire && b.Gimmick != Gimmick.None) Add(b.Gimmick.ToString().ToLowerInvariant(), Ui.Steel);
+            // The falling back goes with the hexes of the stage, not with the gimmick of the bar.
+            if (u.Role == Role.Vampire && b.NextPerch != null && b.Gimmick != Gimmick.Bats) Add("bats", Ui.Steel);
             if (u.Reeling) Add("reeling", Ui.Candle);
             if (b.Signals(u)) Add("horn", Ui.Candle);
             if (!ally && u.Stance == Stance.Guard)

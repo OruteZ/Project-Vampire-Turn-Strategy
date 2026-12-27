@@ -58,6 +58,12 @@ namespace VampireSpawn.Tests
             s.Toggle(SelectMode.Mend);
             CollectionAssert.IsEmpty(s.RangeCells(), "other modes");
 
+            var healer = Field("doctor");
+            healer.Click(Shooter);
+            healer.Toggle(SelectMode.Mend);
+            var reach = Battle.MendRange(healer.SelectedUnit);
+            CollectionAssert.AreEquivalent(healer.Battle.Board.Cells.Where(h => Hex.Distance(Shooter, h) <= reach), healer.RangeCells(), "how far the healing goes");
+
             var melee = Field("knight");
             melee.Click(Shooter);
             CollectionAssert.IsEmpty(melee.RangeCells(), "melee units draw no range");

@@ -359,7 +359,7 @@ namespace VampireSpawn.Game.Screens
             {
                 var own = c.Owns(up);
                 var row = ToolkitKit.Mat(ups, "mat-plank up", true);
-                SetTip(row, Loc.T(up.Inherit ? "camp.inherit" : "camp.noInherit"));
+                SetTip(row, up.Inherit ? Loc.T("camp.inherit") : null);
                 motion.In(row, "up " + up.Id, Fx.Wood(40f, 0f), 0.2f, After(0.08f) + 0.05f * (ups.childCount - 1));
                 motion.Change(row, "bought " + up.Id, own, Fx.Nudge(8f), 0.18f);
                 if (up.Inherit) ToolkitKit.E(row, "up-strip");

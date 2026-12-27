@@ -36,7 +36,7 @@ namespace VampireSpawn.Tests
         public void KillingTheVampireDoesNotEndADefence()
         {
             var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 99, 0, Goal.Defense, new Bonus(BonusType.NoEat, 0, 0), new Boss(1, 1, 0, 0, 0), Open,
-                new[] { new Placement(EnemyType.Vampire, 3, 2) }, new Placement[0], spots: new[] { new Hex(3, 6) }, hold: 9);
+                new[] { new Placement(EnemyType.Vampire, 3, 2), new Placement("skeleton", 6, 0, stance: Stance.Hold) }, new Placement[0], spots: new[] { new Hex(3, 6) }, hold: 9);
             GameData.Use(new DataSet(new RuleSet(GameData.Current.Rules.DrainHeal, 6, 0, 2), GameData.Types, GameData.Upgrades, GameData.Minions, GameData.Stages));
             var b = new Battle(stage, null, new[] { new Placement("knight", 3, 3), new Placement("pspear", 3, 6) });
             b.Start();
@@ -76,7 +76,7 @@ namespace VampireSpawn.Tests
                 new[] { new Placement(EnemyType.Vampire, 6, 0), new Placement("skeleton", 3, 2, stance: Stance.Hold), new Placement("skeleton", 0, 0, wave: "wave") },
                 new[] { new Placement("pspear", 3, 5) },
                 triggers: new[] { new Trigger("camp", TriggerKind.Reach, 0, new[] { camp }), new Trigger("other", TriggerKind.Reach, 0, new[] { other }),
-                    new Trigger("wave", TriggerKind.Reach, 0, new[] { camp }) },
+                    new Trigger("wave", TriggerKind.Reach, 0, new[] { camp }), new Trigger("first", TriggerKind.Called, 0) },
                 reinforcements: new[] { new Reinforcement("camp", 1, 0, new[] { camp }), new Reinforcement("other", 2, 0, new[] { other }) });
             var b = new Battle(stage);
             b.Start();
@@ -86,11 +86,13 @@ namespace VampireSpawn.Tests
             var target = attack ? new Hex(3, 2) : stop;
             CollectionAssert.AreEqual(new[] { spear.Pos, camp, stop }, s.MovePath(target));
             Assert.IsFalse(b.Fired("camp"), "previewing does not count");
+            Assert.IsFalse(b.Fired("first"), "nothing is called yet");
             var order = s.Order(target);
             Assert.IsTrue(order.Ok);
             Assert.AreEqual(1, order.Events.Count(e => e.Kind == BattleEventKind.ReinforcementCalled), "one call sound for the ally camp");
             Assert.AreEqual(stop, spear.Pos);
             Assert.IsTrue(b.Fired("camp"));
+            Assert.IsTrue(b.Fired("first"), "whichever camp was called first");
             Assert.IsFalse(b.Fired("other"), "a nearby camp was not crossed");
             Assert.IsFalse(b.Fired("wave"), "enemy-only triggers still require stopping");
             Assert.IsFalse(b.Log.Any(l => l.Text.Key == "log.trigger"), "no word of enemies for an ally camp");

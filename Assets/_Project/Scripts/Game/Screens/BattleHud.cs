@@ -110,7 +110,7 @@ namespace VampireSpawn.Game.Screens
         VisualElement headLayer, hoverLayer;
         // ui-style.md 7: the gauge is rebuilt with the HUD, so its motion lives here and is driven from Tick.
         VisualElement moonBox, moonBody, moonImg, moonGlow;
-        SegmentRing moonRing;
+        int moonOn, moonDemand;
         readonly List<VisualElement> smoke = new List<VisualElement>();
         float moonFrom, moonTo = -1f, moonT0, popT0 = -99f, red, lastTick, moonSeen = 1f, moonRest;
         // ui-style.md 8-9 1: the eye fades in when the watched ally changes; kept across rebuilds.
@@ -391,8 +391,6 @@ namespace VampireSpawn.Game.Screens
                 p.style.opacity = 0f;
                 smoke.Add(p);
             }
-            moonRing = new SegmentRing { Radius = 69f, Gap = 16f, Count = Rules.MoonMax };
-            moonBox.Add(moonRing);
             moonBody = E(moonBox, "moon-body");
             moonImg = E(moonBody, "moon-disk");
             // Unity may unload the texture while its managed wrapper survives a scene change.
@@ -405,7 +403,14 @@ namespace VampireSpawn.Game.Screens
             lastTick = Time.unscaledTime;
             var label = E(hud, "moon-label on-world");
             // docs/systems/full-moon.md 17.
-            if (b.Demand > 0) L(label, Loc.T("moon.demand", b.Demand), "moon-state");
+            moonDemand = b.Demand;
+            if (moonDemand > 0)
+            {
+                var row = E(label, "moon-demand");
+                Pic(row, Kit.Icon.Fang).AddToClassList("fang");
+                for (var i = 0; i < moonDemand; i++) Pic(row, Kit.Icon.Pop);
+                main.Change(row, "demand", moonDemand, Fx.Kick);
+            }
             if (moonHot && !mark.Target.HasValue && !mark.VampireLabel.IsEmpty) L(label, Loc.Text(mark.VampireLabel), "moon-state");
             ShowMoonValue(full ? Rules.MoonMax : played);
         }
@@ -426,11 +431,7 @@ namespace VampireSpawn.Game.Screens
                 moonT0 = now;
                 if (f > moonFrom) popT0 = now;
             }
-            moonRing.On = moon;
-            moonRing.Lit = moon == max ? MoonCopper : Ui.Sun;
-            moonRing.Off = Ui.Alpha(Ui.Bone, 0.15f);
-            moonRing.MarkDirtyRepaint();
-            main.From(moonRing, "moon", moon, 0.35f, moonRing.Turn);
+            moonOn = moon;
             MoonTick();
         }
 
@@ -482,7 +483,7 @@ namespace VampireSpawn.Game.Screens
             var rested = moonRest;
             moonRest = over ? moonRest + Time.unscaledDeltaTime : 0f;
             if (tip == null || rested >= 0.5f == moonRest >= 0.5f) return;
-            if (over) ShowTip(moonBox, Loc.T("battle.moon") + " " + moonRing.On + "/" + Rules.MoonMax, tip, true);
+            if (over) ShowTip(moonBox, Loc.T("battle.moon") + " " + moonOn + "/" + Rules.MoonMax + (moonDemand > 0 ? "\n" + Loc.T("moon.demand", moonDemand) + "\n" + Loc.T("moon.demand.desc") : ""), tip, true);
             else tip.style.display = DisplayStyle.None;
         }
 
@@ -691,8 +692,7 @@ namespace VampireSpawn.Game.Screens
                 Ask.Leave => (LeaveText(b, st.Demo), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
                 Ask.Overwrite => (Loc.T("save.save"), Loc.T("save.overwriteConfirm", st.AskSlot),
                     Loc.T("save.overwriteWarn", row == null ? "" : row.Stage + " · " + row.Step + " · " + row.Time), Loc.T("save.overwriteOk")),
-                Ask.EndTurn when b.HoldPrey is Unit prey => (Loc.T("battle.endTurn"), Loc.T("battle.holdPreyConfirm", prey.Name), Loc.T("battle.holdPreyWarn"), Loc.T("battle.endTurn")),
-                Ask.EndTurn => (Loc.T("battle.endTurn"), Loc.T("battle.holdLeftConfirm", b.Stage.Place), Loc.T("battle.holdLeftWarn"), Loc.T("battle.endTurn")),
+                Ask.EndTurn => (Loc.T("battle.endTurn"), Loc.T("battle.movesLeftConfirm", b.Allies.Count(u => Battle.CanMarch(u) && !u.Acted)), null, Loc.T("battle.endTurn")),
                 _ => (Loc.T("save.load"), Loc.T("save.loadConfirm"), Loc.T("battle.leaveWarn"), Loc.T("save.loadOk")),
             };
         }
@@ -703,7 +703,9 @@ namespace VampireSpawn.Game.Screens
             windows.Next();
             var layer = Steady(root);
             if (st.Card != null) CardPaper(layer, st, a);
-            if (st.Rows != null) List(layer, b, st, a);
+            // battle-hud.md 6-6: asked from the board, not from the menu, so it comes alone and small.
+            if (st.Asking == Ask.EndTurn) AskPaper(layer, art, "EndTurn", windows, AskText(b, st), a.CancelAsk, a.ConfirmAsk).AddToClassList("small");
+            else if (st.Rows != null) List(layer, b, st, a);
             windows.End(layer);
         }
 
@@ -948,8 +950,8 @@ namespace VampireSpawn.Game.Screens
                 var v = E(res, "res-value", true);
                 Pic(v, icon, Ui.Sun);
                 main.In(v, "res " + icon, Fx.Pop, 0.16f, 0.2f);
-                main.Change(L(v, used + "/" + cap), "used " + icon, used, Fx.Kick);
-                Tip(v, name, 300);
+                main.Change(L(v, (cap - used).ToString()), "used " + icon, used, Fx.Kick);
+                Tip(v, name + " " + used + "/" + cap, 300);
             }
             if (b.SilverCap > 0) Used(Kit.Icon.Silver, sil, b.SilverCap, Loc.T("battle.silver"));
             Used(Kit.Icon.Pop, pop, b.PopCap, Loc.T("battle.pop"));
@@ -1022,6 +1024,7 @@ namespace VampireSpawn.Game.Screens
                 var item = E(line, "waves-item", true);
                 item.name = "Wave " + w.Key;
                 if (w.When == WaveWhen.Reach) Pic(item, Kit.Icon.Star, Ui.Candle);
+                else if (w.When == WaveWhen.Called) Pic(item, Kit.Icon.Up, Ui.Steel);
                 else if (w.When == WaveWhen.Kills)
                 {
                     Pic(item, Kit.Icon.Skulls, Ui.Candle);
@@ -1055,7 +1058,7 @@ namespace VampireSpawn.Game.Screens
                 var e = WaveBadge(layer, cell.Key, Kit.Icon.Skulls, ws[0], false, ws[0].Key == hot);
                 if (ws.Count < 2) continue;
                 var next = ws[1].When == WaveWhen.Turn || ws[1].When == WaveWhen.Soon ? L(e, "·" + ws[1].Left, "wave-next")
-                    : Icon(e, ws[1].When == WaveWhen.Reach ? Kit.Icon.Star : ws[1].When == WaveWhen.Shut ? Kit.Icon.Lock : Kit.Icon.Skulls, Ui.Candle, "icon wave-next-icon");
+                    : Icon(e, ws[1].When == WaveWhen.Reach ? Kit.Icon.Star : ws[1].When == WaveWhen.Called ? Kit.Icon.Up : ws[1].When == WaveWhen.Shut ? Kit.Icon.Lock : Kit.Icon.Skulls, ws[1].When == WaveWhen.Called ? Ui.Steel : Ui.Candle, "icon wave-next-icon");
                 next.style.marginLeft = 8f;
             }
             foreach (var d in b.Stage.Doors)
@@ -1077,7 +1080,8 @@ namespace VampireSpawn.Game.Screens
         VisualElement WaveBadge(VisualElement layer, Hex at, string icon, Wave w, bool ally, bool hot)
         {
             var soon = w.When == WaveWhen.Soon;
-            var cond = w.When == WaveWhen.Reach || w.When == WaveWhen.Kills;
+            var called = w.When == WaveWhen.Called;
+            var cond = w.When == WaveWhen.Reach || w.When == WaveWhen.Kills || called;
             var e = E(layer, "wave" + (ally ? " ally" : cond ? " cond" : "") + (soon ? " soon" : "") + (hot ? " hot" : ""));
             e.style.display = DisplayStyle.None;
             var shut = w.When == WaveWhen.Shut;
@@ -1087,6 +1091,7 @@ namespace VampireSpawn.Game.Screens
             if (w.When != WaveWhen.Reach || icon != Kit.Icon.Skulls) Icon(e, icon, tint, "icon wave-icon");
             var number = w.When == WaveWhen.Kills ? w.Done + "/" + w.Need : w.Left.ToString();
             if (w.When == WaveWhen.Reach) Icon(e, Kit.Icon.Star, Ui.Candle, "icon wave-star");
+            else if (called) Icon(e, Kit.Icon.Up, Ui.Steel, "icon wave-star");
             else if (!shut && (w.When == WaveWhen.Kills || !ally || !soon)) hover.Change(L(e, number, w.When == WaveWhen.Kills ? "wave-num frac" : "wave-num"), "wave " + at.Col + "," + at.Row, number, Fx.Kick);
             hover.Change(e, "hot " + at.Col + "," + at.Row, hot, hot ? (x, k) => x.style.scale = new Scale(Vector3.one * Mathf.Lerp(1f, 1.12f, k)) : (Pose)null, 0.1f);
             if (w.Every > 0) Icon(e, Kit.Icon.Loop, Ui.Bone, "icon wave-loop");
@@ -1146,7 +1151,8 @@ namespace VampireSpawn.Game.Screens
                 main.Change(cell, "whose" + key, who?.Id, Fx.Press, 0.16f, after);
                 main.Change(slot, "on" + key, x.On, x.On ? Fx.Press : Fx.Cool, x.On ? 0.16f : 0.08f);
                 main.Change(pic, "ready" + key, x.Ready, x.Ready ? Fx.Press : null, 0.16f);
-                if (x.Count != null) main.Change(L(cell, x.Count, x.Count.StartsWith("0") ? "slot-count empty semi" : "slot-count semi"), "left" + key, x.Count, Fx.Kick);
+                slot.EnableInClassList("counted", x.Count != null);
+                if (x.Count != null) main.Change(L(cell, x.Count, x.Count == "0" ? "slot-count empty" : "slot-count"), "left" + key, x.Count, Fx.Kick);
                 Tip(slot, x.Label, 200);
                 Click(slot, x.Act, x.Ready);
             }
@@ -1369,6 +1375,8 @@ namespace VampireSpawn.Game.Screens
             Stat(stats, "hp", m.Hp.ToString());
             FoeStats(stats, m.Mov, m.Atk.ToString(), m.Def, m.Rng);
             L(card, Loc.Text(GameData.Minion(at.Kind).Note), "term-desc");
+            // A burrow in a grave: how to shut it matters more than what comes out.
+            foreach (var t in BattleScreen.TileTerms(b, new Hex(at.Col, at.Row)).Where(t => t.Id == "grave")) Term(card, t.Id, t.Icon, t.Color, t.Name, t.Desc);
         }
 
         void FoeStats(VisualElement row, int mov, string atk, int def, int rng)
@@ -1524,22 +1532,30 @@ namespace VampireSpawn.Game.Screens
             };
             if (!st.Alt)
             {
-                if (u.Blowing) return L(parent, Loc.T("state.horn"), "head-stance", Ui.Candle);
-                if (u.Stance == Stance.Hold) return L(parent, Loc.T(b.Perched(u) ? "state.perched" : "state.hold"), "head-stance", tint);
+                if (u.Blowing) return Word(parent, Loc.T("state.horn"), "head-stance", Ui.Candle);
+                if (u.Stance == Stance.Hold) return Word(parent, Loc.T(b.Perched(u) ? "state.perched" : "state.hold"), "head-stance", tint);
                 var badge = E(parent, "head-stance");
-                BarIcon(badge, u.Stance == Stance.Guard ? "guard" : "charge", tint);
+                BarIcon(badge, u.Stance == Stance.Guard ? "guardink" : "chargeink", tint);
                 return badge;
             }
             if (st.EnemyPlaying) tint = Ui.Bone;
             var row = E(parent, "head-mov");
             Icon(row, "ICON_DarkFantasy_Stat_Speed_01_Stroke", tint);
-            L(row, u.Mov.ToString());
+            Rim(E(row, "head-num"), u.Mov.ToString());
             if (u.Rng >= 2)
             {
-                Icon(row, Kit.Icon.Rng, tint);
-                L(row, u.Rng.ToString());
+                Icon(row, "ICON_DarkFantasy_Stat_Accuracy_01_Stroke", tint);
+                Rim(E(row, "head-num"), u.Rng.ToString());
             }
             return row;
+        }
+
+        static VisualElement Word(VisualElement parent, string text, string classes, Color tint)
+        {
+            var e = E(parent, classes);
+            e.style.color = tint;
+            Rim(e, text);
+            return e;
         }
 
         void Head(VisualElement layer, Battle b, Unit u, HudState st, bool selected, int damage, int heal, bool ready, Message why = default)
@@ -1549,7 +1565,7 @@ namespace VampireSpawn.Game.Screens
             {
                 if (!st.EnemyPlaying)
                 {
-                    var coffin = L(layer, Loc.T("state.coffin", Rules.MoonWake), "head-stance coffin", Ui.Muted);
+                    var coffin = Word(layer, Loc.T("state.coffin", Rules.MoonWake), "head-stance coffin", Ui.Muted);
                     coffin.style.display = DisplayStyle.None;
                     tiles.Add((coffin, u.Pos));
                 }
@@ -1670,6 +1686,13 @@ namespace VampireSpawn.Game.Screens
                 e.style.bottom = y;
                 y += 24f;
             }
+            // docs/systems/goals.md 3-6: it goes by itself, and nothing else on the board says so.
+            if (u.Auto && b.Phase != Phase.Over)
+            {
+                var blocked = b.Course() is (_, _, true);
+                Word(rt, Loc.T(blocked ? "hud.warn.autoBlocked" : "state.auto"), "head-auto", blocked ? OnDark(Ui.Blood) : Ui.Candle).style.bottom = y + 2f;
+                y += 44f;
+            }
             if (st.Marks.Contains(u.Id)) Sign(Kit.Icon.Target, Ui.Blood);
             if (st.Watched.Contains(u.Id)) Gaze(rt, u.Id, st.WatchSure).style.bottom = y;
             heads[u.Id] = new HeadMark { Root = rt, Cells = imgs, Fill = fill, Pips = pips, MaxHp = Mathf.Max(1, u.MaxHp), Lost = boss ? lost : 0, Color = color };
@@ -1728,22 +1751,24 @@ namespace VampireSpawn.Game.Screens
             var seal = E(stamp, "seal", true);
             E(seal, "pic");
             var tags = E(acts, "over-tags row");
+            var next = "";
             void Act(bool main, string text, Action go, string tipText = null)
             {
                 var b = main ? seal : E(tags, "tag", true);
-                L(b, text, main ? "extra" : "semi");
+                if (main) { next = text; L(b, "", "extra"); L(b, "", "extra"); }
+                else L(b, text, "semi");
                 Click(b, () => { if (!ending.Held) go(); });
                 ToolkitKit.Tip(b, tipText, tip);
             }
             // battle-hud.md 5-8 1: the seal is the next step, on to the map after a win (the prologue too, tutorial.md 3-7) and again after a loss.
             var toCamp = o.Camp || (o.Intro && o.Won);
             var onward = toCamp && o.Won;
-            Act(!onward, Loc.T("over.retry"), a.Retry, Loc.T("over.retryTip"));
+            Act(!onward, Loc.T("over.redeploy"), a.Redeploy);
             if (toCamp) Act(onward, Loc.T("over.toCamp"), a.ToCamp, Loc.T("camp.toMap"));
             else if (o.Intro) Act(false, Loc.T("battle.skipIntro"), a.ToCamp);
-            Act(false, Loc.T("over.redeploy"), a.Redeploy);
             UseFonts(root);
-            FitWidth(seal.Q<Label>(), 31f, 18f, 80f);
+            SealText(seal, next);
+            foreach (var l in root.Query<Label>(className: "rp-what").ToList()) FitWidth(l, 40f * HandScale, 24f, 391f);
 
             void Rise(VisualElement e, float at) => ending.Track(at, 0.15f, k =>
             {

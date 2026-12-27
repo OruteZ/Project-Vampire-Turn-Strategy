@@ -64,6 +64,7 @@ namespace VampireSpawn.Game
             model.localPosition = Vector3.zero;
             model.localRotation = Quaternion.Euler(0f, yaw, 0f);
             FitHeight(model, Height);
+            if (look.bareBack) BareBack(model);
             if (armed) Arm(model, look);
             animator = model.GetComponentInChildren<Animator>();
             if (animator == null) return;
@@ -73,6 +74,18 @@ namespace VampireSpawn.Game
             if (animator.runtimeAnimatorController != null) LearnSwing();
             motion = animator.gameObject.AddComponent<UnitMotion>();
             motion.model = model;
+        }
+
+        // A Sidekick preset is one mesh: its back ornament goes by skinning those bones to a point without size (docs/art/unit-visuals.md 3).
+        static void BareBack(Transform model)
+        {
+            var back = System.Array.Find(model.GetComponentsInChildren<Transform>(true), b => b.name == "backAttach");
+            if (back == null) return;
+            var none = new GameObject("Bare Back").transform;
+            none.SetParent(back.parent, false);
+            none.localScale = Vector3.zero;
+            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                skin.bones = System.Array.ConvertAll(skin.bones, b => b != null && b.IsChildOf(back) ? none : b);
         }
 
         static void Arm(Transform model, UnitLook look)
@@ -253,6 +266,16 @@ namespace VampireSpawn.Game
             attacking = null;
         }
 
+        float fall = 1f;
+
+        // At high playback speeds the fall keeps up with what follows it, or the spawn stands up before its body is down.
+        public void Fall(float speed)
+        {
+            fall = Mathf.Max(1f, speed);
+            if (animator != null) animator.speed = fall;
+            if (!Feigning) Trigger("Death");
+        }
+
         // Moves the unit but leaves its body where it stands; the step in the next swing brings it along.
         public void StepTo(Vector3 spot)
         {
@@ -366,7 +389,7 @@ namespace VampireSpawn.Game
             get
             {
                 var clip = animator != null ? DeathClip(animator.runtimeAnimatorController) : null;
-                return clip != null ? clip.length + Blend : 0f;
+                return clip != null ? (clip.length + Blend) / fall : 0f;
             }
         }
 

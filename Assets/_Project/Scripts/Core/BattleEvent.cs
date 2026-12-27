@@ -13,6 +13,8 @@ namespace VampireSpawn.Core
     {
         public readonly BattleEventKind Kind;
         public readonly int UnitId, OtherId, Value;
+        // Hit: whom the blow was meant for, when another took it (docs/systems/boss-gimmicks.md 6); else 0.
+        public readonly int AimedId;
         public readonly Message Text;
         public readonly string Style;
         public readonly IReadOnlyList<Hex> Path;
@@ -25,9 +27,9 @@ namespace VampireSpawn.Core
         bool Abreast => Kind == BattleEventKind.Walk && Value == 1;
 
         BattleEvent(BattleEventKind kind, int unitId = 0, Message text = default, string style = null, IReadOnlyList<Hex> path = null,
-            int otherId = 0, int value = 0, Hex at = default, bool silver = false)
+            int otherId = 0, int value = 0, Hex at = default, bool silver = false, int aimed = 0)
         {
-            Kind = kind; UnitId = unitId; Text = text; Style = style; Path = path; OtherId = otherId; Value = value; At = at; Silver = silver;
+            Kind = kind; UnitId = unitId; Text = text; Style = style; Path = path; OtherId = otherId; Value = value; At = at; Silver = silver; AimedId = aimed;
         }
 
         public static BattleEvent Log(Message text, string style) => new BattleEvent(BattleEventKind.Log, text: text, style: style);
@@ -39,7 +41,7 @@ namespace VampireSpawn.Core
         // by: who rang the bell or threw the chain.
         public static BattleEvent Popup(int unitId, PopupKind kind, Message text, int by = 0) =>
             new BattleEvent(BattleEventKind.Popup, unitId, text, kind == PopupKind.Damage ? "dmg" : kind == PopupKind.Drain ? "blood" : "heal", otherId: by, value: (int)kind);
-        public static BattleEvent Hit(int unitId, int attackerId, int damage = 0, bool silver = false) => new BattleEvent(BattleEventKind.Hit, unitId, otherId: attackerId, value: damage, silver: silver);
+        public static BattleEvent Hit(int unitId, int attackerId, int damage = 0, bool silver = false, int aimed = 0) => new BattleEvent(BattleEventKind.Hit, unitId, otherId: attackerId, value: damage, silver: silver, aimed: aimed);
         public static BattleEvent Hint(Message text) => new BattleEvent(BattleEventKind.Hint, text: text);
         public static BattleEvent Died(int unitId, Hex at) => new BattleEvent(BattleEventKind.Died, unitId, at: at);
         // corpseId: the stage's corpse, or the id of the ally that fell there and rose at once (docs/systems/spawn.md 7).

@@ -240,9 +240,16 @@ namespace VampireSpawn.Game
                         break;
                     }
                     drained = null;
-                    if (attacker != null && target != null && attacker != target) yield return Swing(attacker, target.transform.position, target);
+                    // docs/systems/boss-gimmicks.md 6: the blow lands on the boss, and the servant bleeds for it.
+                    var struckBody = units.TryGetValue(e.AimedId, out var aimed) ? aimed : target;
+                    if (attacker != null && target != null && attacker != target) yield return Swing(attacker, struckBody.transform.position, struckBody);
                     else if (target != null) HitSounds(null, target);
-                    if (target != null) { if (!target.Feigning) target.Trigger("Hit"); HitFx(e, target); }
+                    if (target != null) { if (!target.Feigning) target.Trigger("Hit"); HitFx(e, struckBody); }
+                    if (struckBody != null && struckBody != target)
+                    {
+                        struckBody.Trigger("Hit");
+                        BattleFx.Wound(Body(target), models.TryGetValue(e.UnitId, out var servant) && servant.Role == Role.Minion);
+                    }
                     if (director != null) director.Blow(e.Value >= BattleCamera.BigDamage);
                     struck = e.UnitId;
                     break;
@@ -261,7 +268,7 @@ namespace VampireSpawn.Game
                     if (units.TryGetValue(e.UnitId, out var shown)) Float(e, shown);
                     break;
                 case BattleEventKind.Died:
-                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); if (!dead.Feigning) dead.Trigger("Death"); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = (dead, Time.time + dead.DeathSeconds); Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
+                    if (units.TryGetValue(e.UnitId, out var dead)) { BattleFx.Earth(dead.transform.position); dead.Unbrand(0.3f); dead.Fall(speed); Sound.Play(dead.Sounds, s => s.death); falling[e.At] = (dead, Time.time + dead.DeathSeconds); Remove(units, e.UnitId, Mathf.Max(dead.DeathSeconds, Wait(FallSeconds))); }
                     Bear(e.UnitId, null);
                     if (Battle.Vampire == null) foreach (var spared in units.Values) spared.Unbrand(0.3f);
                     // vfx.md 4-3·4: the prey's fall is seen, then the vampire blinks home at once.
@@ -315,13 +322,20 @@ namespace VampireSpawn.Game
                     var fence = e.Value == (int)Core.Terrain.Fence;
                     if (fence && speed > 0f && units.TryGetValue(e.UnitId, out var breaker)) yield return Swing(breaker, Ground(e.At));
                     if (board != null) board.UseProp(e.At);
-                    if (e.Value != (int)Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
+                    if (e.Value == (int)Core.Terrain.Keg)
+                    {
+                        BattleFx.Blast(Ground(e.At), Art.hexSize);
+                        if (director != null) director.Blow(true);
+                        yield return Delay(AfterBlowSeconds);
+                    }
+                    else if (e.Value != (int)Core.Terrain.Brazier) BattleFx.Earth(Ground(e.At));
                     if (fence) yield return Delay(AfterBlowSeconds);
                     break;
                 case BattleEventKind.Rolled:
                     if (board != null) yield return board.Roll(e.At, e.Path);
                     break;
                 case BattleEventKind.Arrived:
+                    if (director != null) yield return Delay(director.LeadFor(e));
                     var arrived = Battle.Find(e.UnitId);
                     if (arrived != null) { AddUnit(arrived, e.At); if (!units[arrived.Id].Feigning) units[arrived.Id].Rise(Wait(RiseSeconds)); }
                     BattleFx.Earth(Ground(e.At));
@@ -343,7 +357,7 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Roused:
                     if (!units.TryGetValue(e.UnitId, out var roused) || !roused.Feigning) break;
-                    Sound.Play(s => s.rise);
+                    Sound.Play(s => roused.Sounds?.rise is { Empty: false } own ? own : s.rise);
                     roused.Rise(Wait(RiseSeconds));
                     yield return Delay(RiseSeconds);
                     break;
@@ -511,7 +525,7 @@ namespace VampireSpawn.Game
             if (gap.magnitude > 2.4f * Art.hexSize) BattleFx.RangedHit(body);
             else BattleFx.MeleeHit(body);
             if (e.Silver) BattleFx.SilverHit(body);
-            if (e.Value >= BattleCamera.BigDamage) BattleFx.Wound(body, def.Role == Role.Minion);
+            if (e.Value >= BattleCamera.BigDamage && e.AimedId == 0) BattleFx.Wound(body, def.Role == Role.Minion);
         }
 
         // docs/art/ui-style.md 8-8: what each popup says, in which colour and size.
