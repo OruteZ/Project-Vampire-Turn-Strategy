@@ -421,8 +421,9 @@ namespace VampireSpawn.Core
                 if (a.Side == Side.Ally) foreach (var n in Board.Near(Board.Index(a.Pos))) Aim(n);
             if (Stage.Goal == Goal.Defense) foreach (var h in Stage.Spots) Aim(Board.Index(h));
             var field = Board.DistGrid(goals, Side.Enemy, grid, reach);
+            // The search stops at the nearest hex of reach, so its own hex being Far does not mean there is no way.
+            if (reach.All(r => field[Board.Index(r.hex)] == Board.Far) && (field = ThroughWalls(e.Pos)) == null) return e.Pos;
             var bestDist = field[Board.Index(e.Pos)];
-            if (bestDist == Board.Far && ThroughWalls(e.Pos) is int[] through) (field, bestDist) = (through, through[Board.Index(e.Pos)]);
             var bestSteps = 0;
             foreach (var (h, steps) in reach)
             {

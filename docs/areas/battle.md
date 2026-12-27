@@ -104,6 +104,7 @@
 
 ## 맡길 때
 - 모델: 규칙 이식(P4)은 opus xhigh, 나머지 구현은 opus low (`~/.claude/rules/pstack-models.md`)
+- 함정: `Board.DistGrid`·`PathTo` 가 돌려주는 거리 배열은 다음 탐색이 덮어쓴다. 배열을 든 채로 다른 탐색을 부르지 않는다. 또 `until` 을 준 탐색은 가장 가까운 칸에서 멈추므로, 그보다 먼 칸이 `Far` 라고 길이 없는 것이 아니다(#202 에서 방책이 있는 장의 적이 꽉 찬 문 뒤에 줄을 섰다).
 - 함정: 게임 수치는 `GameData.json` 에서 고친다(docs/guides/data-editor.md). Core 가 `GameDataJson` 으로 읽지만 파일 자리는 모른다: 에디터는 `Editor/DataAssetsBuilder` 가 `GameData.Loader` 로, 재생은 `App` 이 `GameData.asset` 의 TextAsset 으로 넣는다. 시험은 출하 데이터로 돈다.
 - 함정: 병종·하수인을 이름 key(`"knight"`)로 코드에서 가르지 않는다. 행동 차이는 `Ability`·능력치로 낸다. JSON 은 `Ability` 를 이름으로 적는다(이름을 바꾸면 JSON 도).
 - 함정: 에디터에서 Text 표 항목을 코드로 더하면 Localization 이 Addressables 에 한국어 이름 그룹(`Localization-String-Tables-한국어`)을 새로 만든다. 그 그룹과 `AddressableAssetSettings.asset` 변경은 되돌린다(#99).

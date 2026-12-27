@@ -780,7 +780,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `aim.wall` | 벽이 사선을 막는다 (#156, English "A wall blocks the shot") |
 | `aim.range` | 사거리 밖 · 거리 {0} / 사거리 {1} (#156, English "Out of range · distance {0} / range {1}") |
 | `aim.asleep` | 관 속 · 아직 공격할 수 없다 (#156, English "In the coffin · cannot be attacked yet") |
-| `tile.hold` / `.desc` | 지킬 칸 / 적이 이 칸에 서면 패배한다. {0}턴 적 페이즈가 끝날 때까지 지킨다 (#156, "Hold point" / "You lose if an enemy stands here. Hold it until the end of the enemy phase of turn {0}.") |
+| `tile.hold` / `.desc` | 지킬 칸 / 적이 이 칸에 서거나, 아군이 이 칸에서 스폰으로 일어나면 패배한다. {0}턴 적 페이즈가 끝날 때까지 지킨다 (#156, #202, "Hold point" / "You lose if an enemy stands here or an ally rises here as spawn. Hold it until the end of the enemy phase of turn {0}.") |
 | `tile.goal` / `.desc` | 목적지 / {0:josa(이\|가)} 이 칸에 닿으면 승리한다 (#156, "Destination" / "You win when {0} reaches this cell.") |
 | `tile.door` / `.desc` | 닫힌 문 / 열리는 때: {0}. 그 전에는 벽처럼 지나갈 수도 넘겨 쏠 수도 없다 (#156, "Closed door" / "Opens: {0}. Until then it blocks movement and shots like a wall.") |
 | `tile.trigger` / `.desc` | 밟는 칸 / 아군이 들어서면: {0} (#156, "Trigger cell" / "When an ally steps here: {0}") |
@@ -791,8 +791,8 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `tile.torch` / `tile.sun` / `tile.lit` | 화톳불 / 햇빛 / 빛 속 (#156, "Bonfire" / "Sunlight" / "In the light") |
 | `tile.wall` / `.desc` | 벽 / 지나갈 수 없고 원거리 공격도 막는다 (#156, "Wall" / "Blocks movement and ranged attacks.") |
 | `tile.gap` / `.desc` | 틈 / 지나갈 수 없지만 원거리 공격은 넘어간다 (#156, "Gap" / "Blocks movement, but ranged attacks pass over it.") |
-| `tile.boulder` / `.desc` | 바위 / 옆 칸에서 우클릭해 최대 {0}칸 굴린다. 경로의 적과 아군에게 방어 무시 피해 {1}를 준다. |
-| `tile.keg` / `.desc` | 기름통 / 사거리 안에서 우클릭해 터뜨린다. 주변 6칸의 적과 아군에게 방어 무시 피해 {0}을 준다. |
+| `tile.boulder` / `.desc` | 바위 / 옆 칸에서 오른쪽 클릭해 최대 {0}칸 굴린다. 경로의 적과 아군에게 방어 무시 피해 {1}를 준다. |
+| `tile.keg` / `.desc` | 기름통 / 사거리 안에서 오른쪽 클릭해 터뜨린다. 주변 6칸의 적과 아군에게 방어 무시 피해 {0}을 준다. |
 | `tile.tower` / `.desc` (#202) | 망루 / 사거리 2 이상인 유닛이 올라서면 사거리가 {0} 는다. 적 궁수도 같다. |
 | `tile.brazier` / `.desc` (#202) | 화로 / 바로 옆에서 오른쪽 클릭해 불을 붙인다. 이 칸과 둘레 여섯 칸이 빛 칸이 된다. 행동을 쓴다. |
 | `tile.fence` / `.desc` | 방책 / 체력 {0}/{1}. 이동을 막고 원거리 공격은 통과한다. 사거리 안에서 오른쪽 클릭해 친다. 길이 다 막히면 적도 부순다. |

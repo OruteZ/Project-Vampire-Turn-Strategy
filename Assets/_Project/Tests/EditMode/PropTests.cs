@@ -172,6 +172,18 @@ namespace VampireSpawn.Tests
             Assert.AreEqual(Battle.FenceHp, b.Board.HpAt(new Hex(1, 1)));
         }
 
+        // A fence out of the way changes no walk: with the near door full, the next enemy takes the far one.
+        [TestCase('=')]
+        [TestCase('#')]
+        public void AFenceElsewhereDoesNotSendTheCrowdToAFullDoor(char corner)
+        {
+            var foes = new[] { Held("vampire", 8, 3), Held("skeleton", 1, 1), new Placement("skeleton", 2, 2) };
+            var b = Started(new[] { ".d.......", "#.##.####", ".........", corner + "........" }, foes, ("knight", 1, 0));
+            var next = b.Enemies.Single(e => e.Stance == Stance.Charge && e.Kind == "skeleton");
+            b.EndTurn();
+            Assert.AreEqual(new Hex(4, 2), next.Pos);
+        }
+
         [Test]
         public void EnemiesDigThroughAMound()
         {
