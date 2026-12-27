@@ -63,7 +63,7 @@ namespace VampireSpawn.Tests
             var barrier = BattleScreen.TileTerms(b, fence).Single();
             Assert.AreEqual("fence", barrier.Id);
             Assert.AreEqual("방책", barrier.Name);
-            StringAssert.Contains("우클릭", barrier.Desc);
+            StringAssert.Contains("6/6", barrier.Desc);
             var push = BattleScreen.TileTerms(b, rock).Single();
             Assert.AreEqual("boulder", push.Id);
             StringAssert.Contains(Battle.BoulderRoll.ToString(), push.Desc);

@@ -582,9 +582,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899957
-    m_Localized: Hold the mill in the middle of the road for fourteen nights. The
-      dead come from both ends. Reach the spot beside the way and the villagers hiding
-      there come out.
+    m_Localized: Hold the mill in the middle of the road for ten nights. The dead
+      come from both ends. Reach the spot beside the way to the northeast and the
+      villagers hiding there come out.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -678,7 +678,6 @@ MonoBehaviour:
       sleeps behind you in the far east room and gives chase when the moon is full.
       A pack holds the near southwest drain; the north drain is the long way round
       behind the wall. Reach the brazier in the east room and villagers join you.
-      Only your people can break a fence.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -699,10 +698,10 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 5832192094225
     m_Localized: The manor yard sits in the middle of the road, open on every side.
-      Get there before the dead do and hold it for sixteen nights. They come from
-      both ends of the road, and a vampire sleeps in a coffin in the west yard. Reach
-      the chapel beside the way and the villagers hiding there come out. Hit an oil
-      keg and everyone around it is hurt, allies too.
+      Hold it for twelve nights. The dead come from both ends of the road, and a
+      vampire sleeps in a coffin in the west yard. Reach the east yard or the chapel
+      to the southeast and the villagers hiding there come out. Hit an oil keg and
+      everyone around it is hurt, allies too.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -989,10 +988,11 @@ MonoBehaviour:
   - m_Id: 9846568841279
     m_Localized: Sleeps in its coffin until the Moon reaches {0}. Cannot be attacked
       while asleep. Once awake it moves and attacks normally. At Moon {1} it marks
-      the nearest unlit ally in place of its attack (no one while every ally is lit),
-      and on the next enemy turn devours it wherever it stands (instant kill, restores
-      {2} HP, any excess raises its max HP). If the prey is already dead, the drain
-      fails but it moves and attacks as usual. Either way, the moon sets.
+      the nearest ally in place of its attack, and on the next enemy turn devours
+      it wherever it stands (instant kill, restores {2} HP, any excess raises its
+      max HP). An ally devoured on a lit hex does not rise. If the prey is already
+      dead, the drain fails but it moves and attacks as usual. Either way, the moon
+      sets.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -1176,7 +1176,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51181384429569
-    m_Localized: "In light \xB7 marked last"
+    m_Localized: "In light \xB7 does not rise if it dies"
     m_Metadata:
       m_Items: []
   - m_Id: 51181384429570
@@ -1311,8 +1311,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736836
-    m_Localized: A cross-bearing saintess. Heals a wounded ally within 3 hexes by
-      prayer. Frail.
+    m_Localized: A cross-bearing saintess. Heals a wounded ally beside her by prayer.
+      Frail.
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736837
@@ -1400,7 +1400,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736860
-    m_Localized: "Mending range 3 \u2192 5"
+    m_Localized: "Mending range 1 \u2192 2"
     m_Metadata:
       m_Items: []
   - m_Id: 1147185487736864
@@ -1824,9 +1824,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144724
-    m_Localized: Hold the altar in the middle of the chapel for fourteen nights.
-      The dead come from both ends of the hall. Reach the spot beside the way and
-      those hiding there come out.
+    m_Localized: Hold the altar in the middle of the chapel for eleven nights. The
+      dead come from both ends of the hall. Reach the southwest wall or the east
+      wall and those hiding there come out.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144725
@@ -1900,10 +1900,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144741
-    m_Localized: Hold the landing for fifteen nights. If an enemy sets foot on it,
-      you lose. The stair bends twice and the dead come from both ends. Rough steps
-      cost double movement. Reach the spot beside the way and those hiding there
-      come out.
+    m_Localized: Hold the landing for twelve nights. If an enemy sets foot on the
+      hexes you guard, you lose. The stair bends twice and the dead come from both
+      ends. Rough steps cost double movement. Reach the west or east end of the landing
+      and those hiding there come out.
     m_Metadata:
       m_Items: []
   - m_Id: 3548993875144742
@@ -2190,8 +2190,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301473701933
     m_Localized: Next enemy phase the vampire drains and kills it wherever it stands;
-      it rises as spawn at once, even on a lit hex. Fell it with an ally's attack
-      first and it never rises, and the drain fails.
+      unless it is on a lit hex, it rises as spawn at once. Fell it with an ally's
+      attack first and it never rises, and the drain fails.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2200,9 +2200,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896192
-    m_Localized: Marked as prey last; no one is marked while every ally stands in
-      light (a lamplighter's own light aside). Falling to an attack here, it does
-      not rise. A drain raises it even here.
+    m_Localized: An ally that dies here does not rise as spawn, even when drained.
+      It can still be marked as prey.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896193
@@ -2256,8 +2255,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301477896204
     m_Localized: Allies it kills <b>rise as spawn on the spot and act that enemy
-      phase</b>, unless they fall to an attack on a lit hex (a drain raises them
-      even there). Silver bolts hurt it more.
+      phase</b>, unless they fall on a lit hex. Silver bolts hurt it more.
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896205
@@ -2286,11 +2284,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5253301477896210
-    m_Localized: At Moon <b>{0}</b> it marks the nearest unlit ally in place of its
-      attack (if every ally is lit, it attacks instead), and next enemy phase drains
-      it <b>wherever it stands</b>, restoring <b>{1}</b> HP; any excess raises its
-      max HP. If the prey dies first, the drain fails and it moves and attacks as
-      usual.
+    m_Localized: At Moon <b>{0}</b> it marks the nearest ally in place of its attack,
+      and next enemy phase drains it <b>wherever it stands</b>, restoring <b>{1}</b>
+      HP; any excess raises its max HP. If the prey dies first, the drain fails and
+      it moves and attacks as usual.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2381,8 +2378,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100534366216
     m_Localized: At Moon {0} the vampire, in place of its attack, marks the nearest
-      ally out of the light. If every ally stands in light, it marks no one and attacks
-      as usual. The mark holds.
+      ally, even one in light. The mark holds.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366217
@@ -2391,8 +2387,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7556100534366218
     m_Localized: Next enemy turn the prey is devoured wherever it stands and rises
-      as spawn, even in light. The vampire heals; any excess raises its max HP. The
-      Moon returns to 0.
+      as spawn, unless it is in light. The vampire heals; any excess raises its max
+      HP. The Moon returns to 0.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100534366219
@@ -2410,8 +2406,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556100538560512
-    m_Localized: Bonfire hexes, their neighbours, sunlit hexes. Allies cut down here
-      do not rise and are marked last.
+    m_Localized: Bonfire hexes, their neighbours, sunlit hexes. Allies that die here
+      do not rise as spawn, even when drained.
     m_Metadata:
       m_Items: []
   - m_Id: 7556100538560513
@@ -2844,8 +2840,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258231
     m_Localized: Set a lamp on an <b>adjacent hex</b>; it and hexes within <b>{0}</b>
-      become lit (no rising from attacks, marked last as prey). Lasts the battle.
-      <b>{1}</b> per battle. Uses the action.
+      become lit (allies that die there do not rise). Lasts the battle. <b>{1}</b>
+      per battle. Uses the action.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258236
@@ -2854,8 +2850,9 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9036038542258237
     m_Localized: Heap an earth mound on an <b>adjacent empty hex</b>. Nobody can
-      enter it; shots pass over. Not on defended or goal hexes, light sources, braziers
-      or towers. <b>{0}</b> per battle. Uses the action.
+      enter it; shots pass over. Enemies break it when every way is blocked. Not
+      on defended or goal hexes, light sources, braziers or towers. <b>{0}</b> per
+      battle. Uses the action.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258240
@@ -3347,8 +3344,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13115842892374021
-    m_Localized: Blocks movement but lets shots through. Right-click within attack
-      range to break it in one action.
+    m_Localized: HP {0}/{1}. Blocks movement but lets shots through. Right-click
+      within attack range to hit it. Enemies break it when every way is blocked.
     m_Metadata:
       m_Items: []
   - m_Id: 13181926835236864
@@ -3516,12 +3513,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13082972991057953
     m_Localized: While the Moon is full, next enemy turn it marks the nearest ally
-      outside the light as <b>prey</b>.
+      as <b>prey</b>.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057954
-    m_Localized: Allies in the <b>light</b> are marked only when no one is outside
-      it. Position picks the prey.
+    m_Localized: An ally bitten in the <b>light</b> does not rise. Position decides
+      who is bitten, and where.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057955
@@ -3533,7 +3530,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057957
-    m_Localized: Allies felled by the vampire or spawn leave a <b>body</b>.
+    m_Localized: Allies felled by the vampire or spawn become <b>spawn</b>. So does
+      a <b>body</b> lying on the field.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057958
@@ -3542,7 +3540,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057959
-    m_Localized: Allies struck down in the <b>light</b>, or by minions, never rise.
+    m_Localized: Allies who fall in the <b>light</b>, or to minions, never rise.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972991057960
@@ -3664,8 +3662,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252232
-    m_Localized: Allies struck down in light never rise, and allies in light are
-      marked <b>last</b>.
+    m_Localized: Allies who die in the <b>light</b> do not rise as spawn, even when
+      bitten.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252233
@@ -3718,11 +3716,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252245
-    m_Localized: To enemies a barricade is a <b>wall</b>. Only shots pass over.
+    m_Localized: A barricade blocks the way; only shots pass over. <b>Enemies</b>
+      break it when every way is blocked.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252246
-    m_Localized: '[RMB] it from within reach to <b>break</b> it. Uses the action.'
+    m_Localized: '[RMB] it from within reach to <b>hit</b> it. It breaks when its
+      HP runs out. Uses the action.'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252247
@@ -3730,7 +3730,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252248
-    m_Localized: '[RMB] the barricade to break it'
+    m_Localized: '[RMB] the barricade to hit it'
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252249
@@ -3852,8 +3852,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252277
-    m_Localized: Allies struck down in light never rise, and allies in light are
-      marked <b>last</b>.
+    m_Localized: Allies who die in the <b>light</b> do not rise as spawn, even when
+      bitten.
     m_Metadata:
       m_Items: []
   - m_Id: 13082972995252278
@@ -3889,7 +3889,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15608015864262656
-    m_Localized: "Watched \xB7 marked when the moon is full"
+    m_Localized: "Watched \xB7 marked if you end the turn now"
     m_Metadata:
       m_Items: []
   - m_Id: 15608015918788608
@@ -3897,8 +3897,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15608015918788609
-    m_Localized: The vampire marks this ally when the moon is full. May change if
-      other enemies move first.
+    m_Localized: If you end the turn now, the vampire marks this ally.
     m_Metadata:
       m_Items: []
   - m_Id: 15912694582145024
@@ -3907,8 +3906,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 15912694682808320
     m_Localized: Its hex and the <b>six</b> around it are always <b>lit</b>. The
-      light moves with it and goes out when it falls. It does not count when the
-      vampire checks whether every ally stands in light.
+      light moves with it and goes out when it falls.
     m_Metadata:
       m_Items: []
   - m_Id: 15912694682808321
@@ -4503,6 +4501,45 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18630776211697668
     m_Localized: Boss retreat point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307398352896
+    m_Localized: '{0} hit the fence. {1} HP left.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490240
+    m_Localized: '{0} hit the mound. {1} HP left.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490241
+    m_Localized: '{0} broke down the mound.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490242
+    m_Localized: Mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490243
+    m_Localized: HP {0}/{1}. Blocks movement but lets shots through. Right-click
+      within attack range to hit it. Enemies break it when every way is blocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490244
+    m_Localized: Watchtower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490245
+    m_Localized: A unit with 2 or more range standing here gains {0} range. Enemy
+      archers gain it too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490246
+    m_Localized: Brazier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490247
+    m_Localized: Right-click from beside it to light it. It and the six hexes around
+      it become lit. Uses the action.
     m_Metadata:
       m_Items: []
   references:

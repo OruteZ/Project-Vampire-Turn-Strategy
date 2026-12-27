@@ -3919,6 +3919,42 @@ MonoBehaviour:
     m_Key: tile.perch
     m_Metadata:
       m_Items: []
+  - m_Id: 18773307398352896
+    m_Key: log.propHit.fence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490240
+    m_Key: log.propHit.mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490241
+    m_Key: log.prop.mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490242
+    m_Key: tile.mound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490243
+    m_Key: tile.mound.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490244
+    m_Key: tile.tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490245
+    m_Key: tile.tower.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490246
+    m_Key: tile.brazier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18773307444490247
+    m_Key: tile.brazier.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
