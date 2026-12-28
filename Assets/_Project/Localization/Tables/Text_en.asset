@@ -4548,7 +4548,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19094958719692801
     m_Localized: Fights only within 3 hexes of its post. Returns there when no ally
-      is in reach.
+      is in reach. A silver chain cannot move it.
     m_Metadata:
       m_Items: []
   - m_Id: 19094958719692802
