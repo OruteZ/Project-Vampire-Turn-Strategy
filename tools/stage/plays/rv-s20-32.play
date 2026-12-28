@@ -1,0 +1,27 @@
+s20|shield@8,20 inquisitor@9,20 sword@7,20 crossbow@8,21 archer@9,21 bell@10,21|shield_hp,shield_def,inquisitor_hp,inquisitor_bane,inquisitor_ward,crossbow_atk,crossbow_rng,crossbow_reload,bell_far,bell_hp,archer_atk,archer_rng,archer_bane,sword_atk,sword_def,doctor_heal
+go; m 20 8,18; m 21 9,18; m 22 7,19; m 25 9,20; m 23 8,20; end
+m 23 8,19; a 23 10; m 22 7,18; a 22 9; m 21 9,16; m 20 8,16; m 24 9,19; m 25 9,18; end
+m 21 9,14; a 21 1; m 20 6,15; m 22 7,16; m 23 8,17; m 24 9,17; m 25 9,15; end
+m 23 7,15; a 23 11; m 20 5,14; a 20 12; m 25 6,14; a 25 12; m 21 8,12; a 21 2; m 22 8,15; m 24 8,16; end
+m 25 3,13; m 20 7,14; m 21 9,14; m 22 9,13; m 23 8,14; m 24 8,15
+end
+m 21 9,12; m 22 9,14; m 24 8,16; m 25 2,11; end
+a 24 26; a 22 26; m 21 8,12; a 21 19; m 20 9,13; m 25 1,9; end
+p crossbow 2,9; p pspear 2,8; go; a 21 13; a 20 13; m 28 3,10; m 29 3,9; m 25 3,11; m 24 8,14; end
+s 20 22; a 22 3; a 24 3; m 21 10,10; m 20 9,15; m 28 5,11; m 25 6,12; m 29 5,10
+end
+m 28 7,12; v 28 3; a 22 3; a 24 3; m 25 8,11; a 25 3
+m 21 12,10; v 21 4; m 21 15,9; m 20 9,14; m 29 7,10; end
+m 28 9,12; a 28 31; a 20 30; m 25 10,11; a 25 4; m 21 15,11; m 29 8,11; end
+p inquisitor 14,11; go; v 21 3; m 21 15,10; a 21 3; a 33 3; m 28 8,12; a 28 30; m 29 9,12; a 29 30; a 20 27; a 25 4
+end
+a 33 3; a 21 3; m 25 11,9; u 25 13,9; m 28 9,11; end
+m 28 10,11; a 28 4; a 29 27; u 25 13,9; m 33 12,10; m 21 12,9; end
+a 25 16; m 33 13,9; a 33 15; m 21 15,8; u 21 16,8
+m 29 9,10; end
+m 28 9,12; a 28 32; a 33 6; a 25 5; end
+a 33 5; a 25 5; m 28 11,11; m 29 10,10; end
+a 33 18; m 25 12,9; m 28 11,9; m 29 10,9; end
+a 33 5; m 25 11,10; end
+m 33 12,9; v 33 3; m 33 11,8; a 33 3; m 29 9,8; m 28 10,9; a 28 3; m 25 10,8; a 25 3; end
+m 28 11,10; m 25 10,9; a 25 18; m 33 12,10; a 33 3; a 28 3
