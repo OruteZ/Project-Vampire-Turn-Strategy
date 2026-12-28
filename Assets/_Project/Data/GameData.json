@@ -1431,7 +1431,7 @@
       "Reward": 70,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 3, "Gold": 20},
-      "Boss": {"Hp": 15, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Bats"], "Perches": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 2}], "Stands": true},
+      "Boss": {"Hp": 15, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Proxy"], "Perches": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 2}], "Stands": true},
       "Map": [
         "...................",
         ".......B....T......",
@@ -1466,7 +1466,7 @@
         {"Kind": "skeletonCaptain", "Col": 6, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "side"},
         {"Kind": "skeletonHeavy", "Col": 7, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "side"},
         {"Kind": "ghoul", "Col": 13, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "floor"},
-        {"Kind": "skeletonCaptain", "Col": 9, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
+        {"Kind": "skeletonCaptain", "Col": 10, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
         {"Kind": "gargoyle", "Col": 13, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
         {"Kind": "skeleton", "Col": 11, "Row": 16},
         {"Kind": "skeleton", "Col": 12, "Row": 19},
@@ -1474,7 +1474,7 @@
         {"Kind": "skeleton", "Col": 14, "Row": 16, "Stance": "Guard", "Alert": 4, "Group": "yard"},
         {"Kind": "skeleton", "Col": 12, "Row": 7, "Stance": "Guard", "Alert": 4, "Group": "floor"},
         {"Kind": "skeleton", "Col": 14, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeletonArcher", "Col": 14, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "floor"},
+        {"Kind": "skeletonArcher", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 4},
         {"Kind": "ghoul", "Col": 2, "Row": 23, "Arrive": 5, "Every": 5}
       ],
       "Sample": [
@@ -1752,8 +1752,9 @@
         {"Kind": "skeletonHeavy", "Col": 9, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "entry"},
         {"Kind": "skeleton", "Col": 8, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "entry", "Horn": "guard"},
         {"Kind": "vampire", "Col": 6, "Row": 5, "Stance": "Guard", "Alert": 5, "Group": "guard"},
-        {"Kind": "skeletonCaptain", "Col": 16, "Row": 9, "Stance": "Guard", "Alert": 5, "Group": "court", "Horn": "throne"},
+        {"Kind": "skeletonCaptain", "Col": 16, "Row": 9, "Stance": "Guard", "Alert": 5},
         {"Kind": "ghoul", "Col": 20, "Row": 9, "Stance": "Guard", "Alert": 4, "Group": "throne"},
+        {"Kind": "gargoyle", "Col": 20, "Row": 3, "Stance": "Guard", "Alert": 4, "Group": "throne"},
         {"Kind": "skeletonArcher", "Col": 6, "Row": 1, "Stance": "Hold"},
         {"Kind": "skeletonArcher", "Col": 16, "Row": 2, "Stance": "Hold"},
         {"Kind": "skeleton", "Col": 5, "Row": 16},

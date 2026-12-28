@@ -1,0 +1,26 @@
+s17|inquisitor@6,20 shield@7,21 sword@5,20 crossbow@6,21 doctor@5,21|inquisitor_hp,inquisitor_bane,shield_hp,shield_def,shield_big,sword_atk,sword_def,sword_cleave,doctor_mov,doctor_heal,doctor_def,crossbow_atk,crossbow_rng
+go; m 16 7,20; m 17 6,20
+end
+m 16 9,19; a 16 10; m 17 8,19; m 18 7,19; m 19 7,20; m 20 6,20; end
+m 19 8,20; a 19 9; m 16 12,19; a 16 1; m 18 8,18; a 18 11; m 17 10,19; m 20 7,20; end
+m 18 10,17; m 17 11,19; m 19 9,19; m 20 8,19; end
+m 16 14,18; a 16 12; m 18 12,16; m 17 13,18; m 19 11,19; m 20 10,19; end
+a 16 22; m 17 13,17; a 17 22; m 19 13,19; m 20 12,19; h 20 16; end
+m 17 15,16; m 16 14,17; m 19 14,18; m 20 13,18; end
+m 16 14,16; a 16 3; m 19 14,17; a 19 3; a 17 3; m 20 14,18; h 20 17; end
+m 16 15,17; v 19 2
+m 16 16,17; a 16 2; a 17 3; h 20 17; end
+a 17 3; m 19 15,17; a 19 21; h 20 19; end
+a 17 14; m 19 14,17; m 16 14,16; h 20 17; end
+a 16 2; a 19 2; a 17 2; h 20 17; end
+a 19 6; m 16 16,17; a 16 14; m 17 15,17; h 20 17; end
+a 19 13; m 17 15,15; a 17 15; m 16 15,17; x 16 19; x 20 19; end
+m 16 13,17; a 16 23; m 17 15,13; m 20 15,15; end
+m 20 16,13; m 17 15,11; m 16 15,15; end
+m 20 17,10; m 17 16,10; m 16 15,12; end
+m 20 17,7; m 17 15,8; m 16 15,9; end
+p crossbow 16,6; p parcher 16,7; go
+m 25 14,6; m 26 14,7; m 17 13,7; m 16 13,8; m 20 15,7; end
+m 16 11,6; m 25 12,6; m 17 12,7; m 26 13,6; m 20 14,7; end
+m 16 11,4; v 16 2
+v 25 2; m 17 12,5; a 17 2
