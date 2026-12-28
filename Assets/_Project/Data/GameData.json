@@ -1473,7 +1473,7 @@
         {"Kind": "skeleton", "Col": 11, "Row": 17, "Stance": "Guard", "Alert": 4, "Group": "yard"},
         {"Kind": "skeleton", "Col": 14, "Row": 16, "Stance": "Guard", "Alert": 4, "Group": "yard"},
         {"Kind": "skeleton", "Col": 12, "Row": 7, "Stance": "Guard", "Alert": 4, "Group": "floor"},
-        {"Kind": "skeleton", "Col": 14, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "lair", "Horn": "floor"},
+        {"Kind": "skeleton", "Col": 14, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "lair"},
         {"Kind": "skeletonArcher", "Col": 14, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "floor"},
         {"Kind": "ghoul", "Col": 2, "Row": 23, "Arrive": 5, "Every": 5}
       ],
