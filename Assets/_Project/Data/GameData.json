@@ -13,7 +13,7 @@
     {"Key": "lamp", "Tier": "Peasant", "Pop": 2, "Silver": 0, "Hp": 8, "Atk": 1, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 11, "Skills": ["Lantern"]},
     {"Key": "crossbow", "Tier": "Regular", "Pop": 4, "Silver": 1, "Hp": 9, "Atk": 5, "Def": 0, "Mov": 2, "Rng": 2, "Bane": 5, "Heal": 0, "UnlockAt": 13, "Skills": ["Pierce", "Bolt"]},
     {"Key": "bell", "Tier": "Hunter", "Pop": 3, "Silver": 1, "Hp": 8, "Atk": 3, "Def": 0, "Mov": 3, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 14, "Skills": ["Bell"]},
-    {"Key": "inquisitor", "Tier": "Hunter", "Pop": 6, "Silver": 2, "Hp": 22, "Atk": 7, "Def": 1, "Mov": 3, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 16, "Skills": ["Chain"]}
+    {"Key": "inquisitor", "Tier": "Hunter", "Pop": 5, "Silver": 2, "Hp": 24, "Atk": 8, "Def": 1, "Mov": 3, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 16, "Skills": ["Chain"]}
   ],
   "Upgrades": [
     {"Unit": "pspear", "Id": "pspear_hp", "Cost": 20, "Mod": {"Hp": 2, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
@@ -52,8 +52,8 @@
     {"Unit": "bell", "Id": "bell_hp", "Cost": 50, "Mod": {"Hp": 4, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "bell", "Id": "bell_far", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "LongBell"},
     {"Unit": "bell", "Id": "bell_close", "Cost": 60, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "CloseShot"},
-    {"Unit": "inquisitor", "Id": "inquisitor_hp", "Cost": 90, "Mod": {"Hp": 4, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
-    {"Unit": "inquisitor", "Id": "inquisitor_bane", "Cost": 100, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
+    {"Unit": "inquisitor", "Id": "inquisitor_hp", "Cost": 50, "Mod": {"Hp": 4, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
+    {"Unit": "inquisitor", "Id": "inquisitor_bane", "Cost": 80, "Mod": {"Hp": 0, "Atk": 0, "Def": 1, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "None"},
     {"Unit": "inquisitor", "Id": "inquisitor_ward", "Cost": 70, "Mod": {"Hp": 0, "Atk": 0, "Def": 0, "Mov": 0, "Rng": 0, "Bane": 0, "Heal": 0}, "Ability": "LongChain"}
   ],
   "Minions": [
@@ -1374,7 +1374,6 @@
       ],
       "Looks": [],
       "Enemies": [
-        {"Kind": "deathKnight", "Col": 3, "Row": 15, "Stance": "Guard", "Alert": 4, "Group": "doors"},
         {"Kind": "skeleton", "Col": 8, "Row": 15, "Stance": "Guard", "Alert": 4, "Group": "doors", "Horn": "cloister"},
         {"Kind": "gargoyle", "Col": 8, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "cloister"},
         {"Kind": "skeletonCaptain", "Col": 4, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "cloister", "Horn": "lair"},
@@ -1386,6 +1385,7 @@
         {"Kind": "skeletonArcher", "Col": 2, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "cloister"},
         {"Kind": "skeleton", "Col": 7, "Row": 10, "Stance": "Guard", "Alert": 4, "Group": "cloister"},
         {"Kind": "skeleton", "Col": 5, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "lair"},
+        {"Kind": "deathKnight", "Col": 8, "Row": 14, "Stance": "Hold"},
         {"Kind": "ghoul", "Col": 3, "Row": 27, "Arrive": 6, "Every": 4},
         {"Kind": "vampire", "Col": 5, "Row": 3, "Stance": "Guard", "Alert": 5, "Group": "lair"},
         {"Kind": "deathKnight", "Col": 3, "Row": 4, "Stance": "Guard", "Alert": 4, "Group": "lair"},
@@ -1394,7 +1394,7 @@
       "Sample": [
         {"Kind": "sword", "Col": 4, "Row": 24},
         {"Kind": "inquisitor", "Col": 5, "Row": 24},
-        {"Kind": "pspear", "Col": 6, "Row": 24},
+        {"Kind": "sword", "Col": 6, "Row": 24},
         {"Kind": "archer", "Col": 4, "Row": 25},
         {"Kind": "doctor", "Col": 5, "Row": 25},
         {"Kind": "archer", "Col": 6, "Row": 25},
@@ -1484,7 +1484,7 @@
         {"Kind": "sword", "Col": 6, "Row": 20},
         {"Kind": "crossbow", "Col": 7, "Row": 21},
         {"Kind": "doctor", "Col": 6, "Row": 21},
-        {"Kind": "parcher", "Col": 5, "Row": 20},
+        {"Kind": "archer", "Col": 5, "Row": 20},
         {"Kind": "sword", "Col": 4, "Row": 20}
       ],
       "Spots": [],
@@ -1588,7 +1588,7 @@
       ],
       "Sample": [
         {"Kind": "inquisitor", "Col": 4, "Row": 22},
-        {"Kind": "pspear", "Col": 6, "Row": 22},
+        {"Kind": "sword", "Col": 6, "Row": 22},
         {"Kind": "shield", "Col": 5, "Row": 23},
         {"Kind": "bell", "Col": 4, "Row": 23},
         {"Kind": "sword", "Col": 3, "Row": 22},
