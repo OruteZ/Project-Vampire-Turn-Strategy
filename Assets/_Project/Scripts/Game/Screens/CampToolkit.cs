@@ -416,7 +416,6 @@ namespace VampireSpawn.Game.Screens
                 case Ability.Kin: return Kit.Icon.Atk;
                 case Ability.Pierce: return Kit.Icon.Sword;
                 case Ability.Spite: return Kit.Icon.Dead;
-                case Ability.Cleave:
                 case Ability.Twice: return Kit.Icon.Turn;
                 case Ability.Barbs: return Kit.Icon.Trap;
                 case Ability.Lamp: return Kit.Icon.Lamp;

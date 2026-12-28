@@ -3,7 +3,7 @@
   "Types": [
     {"Key": "pspear", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 6, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},
     {"Key": "parcher", "Tier": "Peasant", "Pop": 1, "Silver": 0, "Hp": 4, "Atk": 2, "Def": 0, "Mov": 2, "Rng": 2, "Bane": 0, "Heal": 0, "UnlockAt": 1, "Skills": []},
-    {"Key": "sword", "Tier": "Regular", "Pop": 4, "Silver": 0, "Hp": 14, "Atk": 5, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 3, "Skills": ["Cleave"]},
+    {"Key": "sword", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 10, "Atk": 4, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 3, "Skills": []},
     {"Key": "archer", "Tier": "Regular", "Pop": 2, "Silver": 0, "Hp": 4, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 3, "Bane": 0, "Heal": 0, "UnlockAt": 4, "Skills": []},
     {"Key": "knight", "Tier": "Knight", "Pop": 10, "Silver": 0, "Hp": 34, "Atk": 10, "Def": 0, "Mov": 3, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 12, "Skills": ["Sweep"]},
     {"Key": "gravedigger", "Tier": "Peasant", "Pop": 2, "Silver": 0, "Hp": 9, "Atk": 3, "Def": 0, "Mov": 2, "Rng": 1, "Bane": 0, "Heal": 0, "UnlockAt": 6, "Skills": ["Deathbed", "Bury"]},
@@ -98,7 +98,8 @@
         {"Kind": "knight", "Col": 4, "Row": 4},
         {"Kind": "sword", "Col": 6, "Row": 4},
         {"Kind": "pspear", "Col": 7, "Row": 4},
-        {"Kind": "parcher", "Col": 8, "Row": 4}
+        {"Kind": "parcher", "Col": 8, "Row": 4},
+        {"Kind": "sword", "Col": 5, "Row": 4}
       ],
       "Spots": [],
       "Hold": 0,
@@ -300,7 +301,8 @@
         {"Kind": "pspear", "Col": 2, "Row": 16},
         {"Kind": "pspear", "Col": 6, "Row": 16},
         {"Kind": "parcher", "Col": 4, "Row": 17},
-        {"Kind": "parcher", "Col": 3, "Row": 16}
+        {"Kind": "parcher", "Col": 3, "Row": 16},
+        {"Kind": "sword", "Col": 5, "Row": 16}
       ],
       "Spots": [],
       "Hold": 0,
@@ -380,7 +382,8 @@
         {"Kind": "pspear", "Col": 5, "Row": 15},
         {"Kind": "archer", "Col": 4, "Row": 15},
         {"Kind": "archer", "Col": 3, "Row": 15},
-        {"Kind": "parcher", "Col": 2, "Row": 15}
+        {"Kind": "parcher", "Col": 2, "Row": 15},
+        {"Kind": "sword", "Col": 7, "Row": 15}
       ],
       "Spots": [],
       "Hold": 0,
@@ -457,7 +460,8 @@
         {"Kind": "pspear", "Col": 4, "Row": 17},
         {"Kind": "archer", "Col": 8, "Row": 17},
         {"Kind": "parcher", "Col": 7, "Row": 17},
-        {"Kind": "parcher", "Col": 6, "Row": 18}
+        {"Kind": "parcher", "Col": 6, "Row": 18},
+        {"Kind": "sword", "Col": 5, "Row": 18}
       ],
       "Spots": [],
       "Hold": 0,
@@ -550,8 +554,8 @@
         {"Kind": "pspear", "Col": 16, "Row": 16},
         {"Kind": "pspear", "Col": 17, "Row": 15},
         {"Kind": "archer", "Col": 18, "Row": 15},
-        {"Kind": "parcher", "Col": 20, "Row": 15},
-        {"Kind": "parcher", "Col": 21, "Row": 15}
+        {"Kind": "archer", "Col": 20, "Row": 15},
+        {"Kind": "sword", "Col": 19, "Row": 15}
       ],
       "Spots": [{"Col": 0, "Row": 0}, {"Col": 0, "Row": 7}],
       "Hold": 0,
@@ -633,7 +637,8 @@
         {"Kind": "sword", "Col": 5, "Row": 7},
         {"Kind": "pspear", "Col": 7, "Row": 7},
         {"Kind": "archer", "Col": 6, "Row": 7},
-        {"Kind": "parcher", "Col": 5, "Row": 8}
+        {"Kind": "parcher", "Col": 5, "Row": 8},
+        {"Kind": "sword", "Col": 7, "Row": 8}
       ],
       "Spots": [{"Col": 6, "Row": 7}, {"Col": 6, "Row": 8}],
       "Hold": 12,
@@ -861,7 +866,8 @@
         {"Kind": "pspear", "Col": 6, "Row": 22},
         {"Kind": "pspear", "Col": 3, "Row": 22},
         {"Kind": "doctor", "Col": 2, "Row": 22},
-        {"Kind": "archer", "Col": 5, "Row": 23}
+        {"Kind": "archer", "Col": 5, "Row": 23},
+        {"Kind": "sword", "Col": 7, "Row": 22}
       ],
       "Spots": [],
       "Hold": 0,
@@ -970,7 +976,8 @@
         {"Kind": "lamp", "Col": 4, "Row": 20},
         {"Kind": "pspear", "Col": 5, "Row": 20},
         {"Kind": "pspear", "Col": 6, "Row": 21},
-        {"Kind": "doctor", "Col": 7, "Row": 21}
+        {"Kind": "doctor", "Col": 7, "Row": 21},
+        {"Kind": "sword", "Col": 5, "Row": 21}
       ],
       "Spots": [{"Col": 4, "Row": 1}],
       "Hold": 0,
@@ -1131,8 +1138,7 @@
       ],
       "Sample": [
         {"Kind": "sword", "Col": 8, "Row": 17},
-        {"Kind": "pspear", "Col": 10, "Row": 17},
-        {"Kind": "pspear", "Col": 9, "Row": 17},
+        {"Kind": "shield", "Col": 10, "Row": 17},
         {"Kind": "crossbow", "Col": 8, "Row": 18},
         {"Kind": "archer", "Col": 11, "Row": 17},
         {"Kind": "archer", "Col": 9, "Row": 18},
@@ -1224,10 +1230,10 @@
         {"Kind": "shield", "Col": 11, "Row": 15},
         {"Kind": "sword", "Col": 12, "Row": 15},
         {"Kind": "pspear", "Col": 11, "Row": 16},
-        {"Kind": "pspear", "Col": 12, "Row": 16},
+        {"Kind": "sword", "Col": 13, "Row": 16},
         {"Kind": "bell", "Col": 13, "Row": 15},
         {"Kind": "doctor", "Col": 14, "Row": 15},
-        {"Kind": "parcher", "Col": 16, "Row": 15}
+        {"Kind": "archer", "Col": 14, "Row": 16}
       ],
       "Spots": [],
       "Hold": 0,
@@ -1377,7 +1383,8 @@
         {"Kind": "pspear", "Col": 6, "Row": 24},
         {"Kind": "archer", "Col": 4, "Row": 25},
         {"Kind": "doctor", "Col": 5, "Row": 25},
-        {"Kind": "archer", "Col": 6, "Row": 25}
+        {"Kind": "archer", "Col": 6, "Row": 25},
+        {"Kind": "sword", "Col": 7, "Row": 24}
       ],
       "Spots": [],
       "Hold": 0,
@@ -1456,7 +1463,8 @@
         {"Kind": "sword", "Col": 6, "Row": 20},
         {"Kind": "crossbow", "Col": 7, "Row": 21},
         {"Kind": "doctor", "Col": 6, "Row": 21},
-        {"Kind": "parcher", "Col": 5, "Row": 20}
+        {"Kind": "parcher", "Col": 5, "Row": 20},
+        {"Kind": "sword", "Col": 4, "Row": 20}
       ],
       "Spots": [],
       "Hold": 0,
@@ -1554,8 +1562,7 @@
       "Sample": [
         {"Kind": "inquisitor", "Col": 4, "Row": 22},
         {"Kind": "pspear", "Col": 6, "Row": 22},
-        {"Kind": "pspear", "Col": 5, "Row": 22},
-        {"Kind": "pspear", "Col": 7, "Row": 22},
+        {"Kind": "shield", "Col": 5, "Row": 23},
         {"Kind": "bell", "Col": 4, "Row": 23},
         {"Kind": "sword", "Col": 3, "Row": 22},
         {"Kind": "doctor", "Col": 2, "Row": 22}
@@ -1852,7 +1859,8 @@
         {"Kind": "pspear", "Col": 4, "Row": 3},
         {"Kind": "doctor", "Col": 6, "Row": 3},
         {"Kind": "archer", "Col": 4, "Row": 6},
-        {"Kind": "parcher", "Col": 6, "Row": 6}
+        {"Kind": "parcher", "Col": 6, "Row": 6},
+        {"Kind": "sword", "Col": 4, "Row": 2}
       ],
       "Spots": [],
       "Hold": 0,

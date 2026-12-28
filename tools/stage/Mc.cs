@@ -15,7 +15,7 @@ namespace StagePlay
             public Ending? End; public bool Won; public int Turns, Lost, Risen, Drained, Idle, FirstSpawn; public bool Bonus; public List<Cmd> Log;
             public List<double[]> Spread = new List<double[]>(); // per player turn, the sampled turn scores, sorted
             public double Left; // population alive at the end over all that was fielded, reinforcements too; 0 for a lost game
-            public int Again; // second actions taken (Cleave, Twice): zero means the bot never found a use for them
+            public int Again; // second actions taken (Twice): zero means the bot never found a use for them
             public int Seen, Untouched, LitTurns, AllyTurns; // enemies met (spawns aside), those left at full health, ally turns begun on a lit hex, ally turns
         }
 

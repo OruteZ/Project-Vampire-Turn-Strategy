@@ -32,7 +32,7 @@ namespace VampireSpawn.Core
         public int MovLeft => Moved ? 0 : System.Math.Max(0, Mov - MovedDist);
         public bool Moved { get; internal set; }
         public bool Acted { get; internal set; }
-        // The one extra action of Cleave or Twice was used this turn.
+        // The one extra action of Twice was used this turn.
         public bool ActedAgain { get; internal set; }
         public bool Asleep { get; internal set; }
         public bool JustRisen { get; internal set; }
@@ -586,11 +586,9 @@ namespace VampireSpawn.Core
             var t = Find(targetId);
             if (u == null || t == null || t.Side != Side.Enemy || t.Asleep || !InRange(u, u.Pos, t.Pos))
                 return CommandResult.Rejected(new Message("reason.cannotAttack"));
-            var hit = Struck(t);
             ApplyHit(u, t);
             Spend(u);
-            if (CheckEnd()) return Kept("Attack", id, targetId);
-            if (!units.Contains(hit)) ActAgain(u, Ability.Cleave, "log.cleave");
+            CheckEnd();
             return Kept("Attack", id, targetId);
         }
 
@@ -647,13 +645,13 @@ namespace VampireSpawn.Core
             return Kept("UseSilver", id, targetId);
         }
 
-        // The one extra action a turn: Cleave after a kill, Twice after a burial.
-        void ActAgain(Unit u, Ability with, string log)
+        // The one extra action a turn: Twice after a burial or a mound.
+        void ActAgain(Unit u)
         {
-            if (!u.Has(with) || u.ActedAgain) return;
+            if (!u.Has(Ability.Twice) || u.ActedAgain) return;
             u.ActedAgain = true;
             u.Acted = false;
-            Say(new Message(log, u.Name), "h");
+            Say(new Message("log.buryAgain", u.Name), "h");
         }
 
         public CommandResult Execute(int id, int targetId)
@@ -685,7 +683,7 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.Popup(u.Id, PopupKind.Bury, new Message("popup.bury")));
             Say(new Message("log.bury", u.Name, c.Name), "h");
             Spend(u);
-            ActAgain(u, Ability.Twice, "log.buryAgain");
+            ActAgain(u);
             return Kept("Bury", id, corpseId);
         }
 
@@ -771,7 +769,7 @@ namespace VampireSpawn.Core
             Emit(BattleEvent.Heaped(at));
             Say(new Message("log.moundSet", u.Name), "h");
             Spend(u);
-            ActAgain(u, Ability.Twice, "log.buryAgain");
+            ActAgain(u);
             return Kept("HeapMound", id, at.Col, at.Row);
         }
 

@@ -143,7 +143,7 @@
 |---|---|
 | 행동 | bury ({0} `BuryRange`), mend ({0} `MendRange`, {1} 치료량 = 병종 값 + 산 강화), trap ({0} `TrapDamage` + 톱니 덫, {1} `TrapsHeld`), lamp ({0} 빛 거리, {1} 등불 수), mound ({0} 흙더미 수) |
 | 은 | bolt ({0} 은탄 = 병종 값 + 산 강화), bell ({0} `BellRange`, 긴 종소리가 있으면 `LongBellRange`), chain ({0} `ChainRange`, 긴 사슬이 있으면 + 1) |
-| 지속, 인자 없음 | taunt, pike, offering, kin, cleave, sweep, charge, twice, pierce, deathbed, closeShot |
+| 지속, 인자 없음 | taunt, pike, offering, kin, sweep, charge, twice, pierce, deathbed, closeShot |
 | 지속, 인자 | spite ({0} `SpiteDamage`), barbs ({0} `BarbsDamage`), satchel ({0} `SatchelHeld`), shieldWall ({0} `ShieldWallCut`), cover ({0} `CoverBonus`), longMend ({0} `MendRange`), longBell ({0} `LongBellRange`), longChain ({0} `ChainRange` + 1) |
 
 ### 10. 강화 (아군만)

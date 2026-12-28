@@ -115,15 +115,15 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void ABellReachesAnAllyThatStruckInPlaceAndMayStrikeAgain()
+        public void ABellReachesAnAllyThatActedInPlaceAndMayActAgain()
         {
-            var b = Fight(new[] { P("sword", 0, 0), P("bell", 0, 2) }, new[] { P("skeleton", 0, 1, Stance.Hold) }, upgrades: new[] { "sword_cleave" }, wake: false);
-            var (sword, ringer) = (On(b, 0, 0), On(b, 0, 2));
-            Assert.IsFalse(b.CanSilver(ringer, sword));
-            Assert.IsTrue(b.Attack(sword.Id, On(b, 0, 1).Id).Ok);
-            Assert.AreEqual((0, false, 0), (sword.MovedDist, sword.Acted, sword.MovLeft), "it struck where it stood and has one more strike, but no step");
-            Assert.IsTrue(b.UseSilver(ringer.Id, sword.Id).Ok);
-            Assert.AreEqual(sword.Mov, sword.MovLeft);
+            var b = Fight(new[] { P("gravedigger", 0, 0), P("bell", 0, 2) }, new[] { P(EnemyType.Corpse, 0, 1) }, upgrades: new[] { "gravedigger_twice" }, wake: false);
+            var (digger, ringer) = (On(b, 0, 0), On(b, 0, 2));
+            Assert.IsFalse(b.CanSilver(ringer, digger));
+            Assert.IsTrue(b.Bury(digger.Id, b.CorpseAt(new Hex(0, 1)).Id).Ok);
+            Assert.AreEqual((0, false, 0), (digger.MovedDist, digger.Acted, digger.MovLeft), "it buried where it stood and has one more action, but no step");
+            Assert.IsTrue(b.UseSilver(ringer.Id, digger.Id).Ok);
+            Assert.AreEqual(digger.Mov, digger.MovLeft);
         }
 
         [Test]
