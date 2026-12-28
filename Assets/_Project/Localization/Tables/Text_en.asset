@@ -4452,8 +4452,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18571254067687510
-    m_Localized: The price of silver units. What you leave unspent goes into battle,
-      1 for each use of their silver skills. Spent silver does not return.
+    m_Localized: Each use of a silver skill, such as the silver bolt, spends 1. Fielding
+      units takes none. Spent silver does not return.
     m_Metadata:
       m_Items: []
   - m_Id: 18571254067687511

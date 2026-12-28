@@ -77,7 +77,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void OnlyTheSilverSlotStaysLitAfterTheAction()
         {
-            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 2, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
+            var stage = new Stage("demo", GameData.Types.Select(t => t.Key).ToArray(), 99, 1, 0, Goal.Boss, new Bonus(BonusType.NoEat, 0, 0),
                 new Boss(30, 1, 0, 0, 0), Open, new[] { new Placement(EnemyType.Vampire, 6, 6) }, new Placement[0]);
             var b = new Battle(stage, null, new[] { new Placement("bell", 1, 1), new Placement("knight", 1, 2) });
             b.Start();
@@ -86,7 +86,7 @@ namespace VampireSpawn.Tests
             ActionSlot Slot() => BattleScreen.Slots(s, a).First(x => x.Key == 5);
 
             s.Click(new Hex(1, 1));
-            Assert.AreEqual((BattleScreen.SkillName(Ability.Bell), "1", false), (Slot().Label, Slot().Count, Slot().Ready), "2 less the ringer's own; nobody has moved yet");
+            Assert.AreEqual((BattleScreen.SkillName(Ability.Bell), "1", false), (Slot().Label, Slot().Count, Slot().Ready), "nobody has moved yet");
             Assert.IsEmpty(BattleScreen.Passives(s.SelectedUnit), "an action, not a skill that works by itself");
             b.Wait(b.UnitAt(new Hex(1, 2)).Id);
             s.Wait();
