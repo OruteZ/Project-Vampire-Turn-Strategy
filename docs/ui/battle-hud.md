@@ -744,7 +744,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `state.bats.desc` (#202) | 체력 한 칸이 비면 박쥐로 흩어져 표시된 자리로 물러나고, 그 둘레 3칸에서 잠든 무리를 깨운다. (영어 "When a health bar empties, it scatters into bats, falls back to the marked hex and wakes the packs sleeping within 3 hexes of it.") |
 | `state.bats.last` (#202) | 체력 한 칸이 비면 박쥐로 흩어져 표시된 자리로 물러나고, 그 둘레 3칸에서 깨운 무리와 함께 거기서 버틴다. (영어 "When a health bar empties, it scatters into bats, falls back to the marked hex and holds it with the packs it wakes within 3 hexes.") 다음 자리가 마지막이고 그 장의 보스가 버틸 때(boss-gimmicks.md 1-1 의 7) |
 | `state.stand` (#202) | 버티기 (영어 "Holding Ground") |
-| `state.stand.desc` (#202) | 제자리에서 3칸 안에서만 싸운다. 닿는 아군이 없으면 제자리로 돌아간다. (영어 "Fights only within 3 hexes of its post. Returns there when no ally is in reach.") |
+| `state.stand.desc` (#202) | 제자리에서 3칸 안에서만 싸운다. 닿는 아군이 없으면 제자리로 돌아간다. 은사슬에 끌려오지 않는다. (영어 "Fights only within 3 hexes of its post. Returns there when no ally is in reach. A silver chain cannot move it.") 보스의 것이다 |
 | `state.stand.guard` (#202) | 제자리에서 3칸 안에서만 싸운다. 닿지 못할 곳에서 맞으면 쳐들어온다. (영어 "Fights only within 3 hexes of its post. Charges if hit from beyond its reach.") |
 | `popup.stand` (#202) | 여기서 막아라! (영어 "Hold here!") |
 | `log.stand` (#202) | {0:josa(이|가)} 더 물러나지 않고 버틴다! (영어 "{0} falls back no further and holds its ground!") |

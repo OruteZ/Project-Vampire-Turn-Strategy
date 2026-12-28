@@ -601,7 +601,7 @@ namespace VampireSpawn.Core
             || Chains(u, u.Pos, t));
 
         // From a hold hex it would put the foe on that hex and lose the battle there and then (goals.md 2).
-        public bool Chains(Unit u, Hex from, Unit t) => u.Has(Ability.Chain) && t.Side == Side.Enemy && !t.Asleep && !Perched(t)
+        public bool Chains(Unit u, Hex from, Unit t) => u.Has(Ability.Chain) && t.Side == Side.Enemy && !t.Asleep && !Perched(t) && !(t.Post != null && t.Role == Role.Vampire)
             && !(Stage.Goal == Goal.Defense && Stage.Spots.Contains(from)) && Hex.Distance(from, t.Pos) <= ChainReach(u) && Board.Sees(from, t.Pos);
 
         // The blow being struck or previewed is a silver bolt.

@@ -115,6 +115,18 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
+        public void ASilverChainMovesTheGuardsOfALastStandButNotTheBoss()
+        {
+            var b = Awake(Standing(0), new[] { P("sword", 4, 5), P("inquisitor", 4, 3) }, new[] { Sleeper(3, 1) });
+            b.EndTurn();
+            var (v, inquisitor, guard) = (b.Vampire, On(b, 4, 3), On(b, 3, 1));
+            Assert.IsTrue(b.Chains(inquisitor, inquisitor.Pos, v));
+            Hit(b, On(b, 4, 5));
+            Assert.LessOrEqual(Hex.Distance(inquisitor.Pos, v.Pos), Battle.ChainRange);
+            Assert.AreEqual((false, true), (b.Chains(inquisitor, inquisitor.Pos, v), b.Chains(inquisitor, inquisitor.Pos, guard)));
+        }
+
+        [Test]
         public void AGuardInItsLastStandComesOutOnlyWhenHitFromWhereItCannotAnswer()
         {
             foreach (var rail in new[] { false, true })
