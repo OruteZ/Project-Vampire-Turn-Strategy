@@ -35,6 +35,7 @@ namespace StagePlay
             if (a.Length == 0) { Console.WriteLine("new <session> <stage> [formation] [upgrades] | play <session> [cmds] | replay <file>... | bot [stage] [formation] [upgrades] | validate | info <session> threat|reach <id>"); return 1; }
             switch (a[0])
             {
+                case "moons": return Moons.Run(a.Skip(1).Select(SessionPath));
                 case "validate":
                     var v = GameData.Current.Validate();
                     Console.WriteLine(v.Count == 0 ? "valid" : string.Join("\n", v));
@@ -176,6 +177,26 @@ namespace StagePlay
                         foreach (var p in pools) Print(p, "best", new[] { p.All[0] });
                         return 0;
                     }
+                case "forks":
+                    {
+                        // forks <stage,stage|all> <n> [seed]: n random builds a stage (SP_BUILDS=<output of pick>: n games of its last eight builds, best first), and from every turn that began with marked allies, SP_SEEDS (6) games played on with all of them cut that turn and as many with none cut (docs/dev/stage-metrics.md 23).
+                        // stage, build, turn, moon number, demand, marks (kind:pop:hp), allies left, boss distance to the nearest ally, cut games (0: no way found to cut them all), won, allies lost by the end, then the same three for none cut, 1 when the boss is in its last stand
+                        var n = int.Parse(a[2]);
+                        var seed = a.Length > 3 ? int.Parse(a[3]) : 1;
+                        int seeds = int.Parse(Environment.GetEnvironmentVariable("SP_SEEDS") ?? "6"), samples = int.Parse(Environment.GetEnvironmentVariable("SP_SAMPLES") ?? "200");
+                        var picked = Environment.GetEnvironmentVariable("SP_BUILDS") is string file ? File.ReadAllLines(file).Select(l => l.Split('\t')).Where(l => l[1] == "last").ToLookup(l => l[0], l => (f: StageConsole.Formation(l[8]), up: l[9].Split(',', StringSplitOptions.RemoveEmptyEntries))) : null;
+                        var games = Picked(a[1]).SelectMany(s => { var rng = new Random(seed * 100 + GameData.Current.Number(s)); return Enumerable.Range(0, n).Select(i => (s, i, b: picked == null ? Build(s, rng) : picked[s.Id].ElementAt(i % 4))).ToList(); }).ToList();
+                        var spots = Each(games, g => { var at = new List<Battle>(); Mc.Play(g.s, g.b.up, g.b.f, seed * 1000 + g.i, samples, null, at); return at.Where(b => b.Marks.Count > 0).ToList(); })
+                            .SelectMany((at, x) => at.Select((from, m) => (g: games[x], from, m))).ToList();
+                        var arms = Each(spots.SelectMany(p => Enumerable.Range(0, seeds * 2).Select(j => (p, j))).ToList(), t => Mc.Play(t.p.g.s, t.p.g.b.up, t.p.g.b.f, 7000 + t.p.g.i * 100 + t.p.m * 10 + t.j / 2, samples, t.p.from, first: t.j % 2 == 0 ? Mc.Marked.Cut : Mc.Marked.Leave));
+                        for (var x = 0; x < spots.Count; x++)
+                        {
+                            var (g, b, m) = spots[x];
+                            string Arm(int side) { var rs = Enumerable.Range(0, seeds).Select(j => arms[x * seeds * 2 + j * 2 + side]).Where(r => r != null).ToList(); return $"{rs.Count}\t{rs.Count(r => r.Won)}\t{rs.Select(r => (double)r.Lost).DefaultIfEmpty().Average():0.00}"; }
+                            Console.WriteLine($"{g.s.Id}\t{seed}-{g.i}\t{b.Turn}\t{m + 1}\t{b.Demand}\t{string.Join("+", b.Marks.Select(b.Find).Select(u => $"{u.Kind}:{PopOf(u)}:{u.Hp}"))}\t{b.Allies.Count()}\t{b.Allies.Min(u => Hex.Distance(u.Pos, b.Vampire.Pos))}\t{Arm(0)}\t{Arm(1)}\t{(b.Vampire.Post != null ? 1 : 0)}");
+                        }
+                        return 0;
+                    }
                 case "army":
                     {
                         // army <stage,stage|all> [seed] [kinds ...]: every set of one to three kinds taken through the whole campaign, to see whether one army beats every stage (docs/dev/stage-tools.md).
@@ -300,6 +321,8 @@ namespace StagePlay
         }
 
         static List<Stage> Picked(string ids) => ids == "all" ? GameData.Current.CampaignStages.ToList() : ids.Split(',').Select(id => GameData.Stages.First(s => s.Id == id)).ToList();
+
+        static int PopOf(Unit u) => GameData.Current.Types.FirstOrDefault(t => t.Key == u.Type)?.Pop ?? 0;
 
         static string Team(Placement[] f) => string.Join("+", f.GroupBy(p => p.Kind).Select(g => g.Key + g.Count()));
 

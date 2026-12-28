@@ -24,7 +24,7 @@ namespace StagePlay
         public const double Near = 10;
 
         // Restricted play (docs/dev/stage-metrics.md 2, row 7): "hold" never leaves the deployment zone, "nokill" attacks nothing but the vampire,
-        // "wait" keeps out of sleeping guards' sight once the boss has fallen back (21).
+        // "wait" keeps out of sleeping guards' sight once the boss has fallen back (21), "nocut" never strikes an ally (23).
         static readonly string Persona = Environment.GetEnvironmentVariable("SP_PERSONA") ?? "";
 
         // One order, written the way StageConsole reads it, so a saved game replays with `sp replay`.
@@ -63,6 +63,9 @@ namespace StagePlay
         // SP_CAP: the turn a game is cut off at. 30 fits the one-screen stages; the long ones (#165) aim at 20-25 turns and need room above that.
         public static readonly int Cap = int.Parse(Environment.GetEnvironmentVariable("SP_CAP") ?? "45");
 
+        // sp forks: what the first turn played must do about the marked allies.
+        public enum Marked { Any, Cut, Leave }
+
         // One player turn as the bot saw it (sp trace): the position, every sampled score, and the best, middle and worst turn it thought of.
         public sealed class Look
         {
@@ -71,7 +74,7 @@ namespace StagePlay
         }
 
         // from: play on from this position instead of the start (its log is not known, so Log holds only what came after). states: gets the position at each player turn.
-        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, Battle from = null, List<Battle> states = null, List<Look> looks = null)
+        public static Result Play(Stage s, string[] up, Placement[] f, int seed, int samples, Battle from = null, List<Battle> states = null, List<Look> looks = null, Marked first = Marked.Any)
         {
             var rng = new Random(seed);
             var log = new List<Cmd>();
@@ -95,9 +98,11 @@ namespace StagePlay
                 if (b.Phase != Phase.Player) break;
                 states?.Add(b.Fork());
                 foreach (var e in b.Enemies.Where(e => e.Role != Role.Spawn)) seen.Add(e.Id);
-                if (b.Vampire is Unit boss && boss.Bar > 0 && b.NextPerch == null) { lastBar++; off = Hex.Distance(boss.Pos, s.Boss.Perches[^1]); }
+                if (b.Vampire is Unit boss && boss.Bar > 0 && s.Boss.Perches.Length > 0 && b.NextPerch == null) { lastBar++; off = Hex.Distance(boss.Pos, s.Boss.Perches[^1]); }
                 foreach (var a in b.Allies) { allyTurns++; if (b.Board.Lit(a.Pos)) lit++; }
-                var tried = Search(b, rng, samples);
+                var tried = Search(b, rng, samples, first);
+                if (first == Marked.Cut && !tried[0].Cut) return null;
+                first = Marked.Any;
                 spread.Add(tried.Where(t => t.Fresh).Select(t => Math.Max(-1000, Math.Min(1000, t.Score))).OrderBy(x => x).ToArray());
                 var (best, after) = (tried[0].Plan, tried[0].After);
                 if (looks != null)
@@ -121,11 +126,11 @@ namespace StagePlay
                 LastBar = lastBar, Off = off, Seen = seen.Count, Untouched = b.Enemies.Count(e => seen.Contains(e.Id) && e.Bar == 0 && e.Hp == e.MaxHp), LitTurns = lit, AllyTurns = allyTurns };
         }
 
-        sealed class Try { public double Score; public bool Fresh; public List<Cmd> Plan = new List<Cmd>(); public List<int> Order; public Battle After; }
+        sealed class Try { public double Score; public bool Fresh, Cut; public List<Cmd> Plan = new List<Cmd>(); public List<int> Order; public Battle After; }
 
         // The turns thought of from b, best first: a fifth at random, the rest small changes to the best so far.
         // Measured (#208, docs/dev/stage-metrics.md 9): keeping more than one to change, or playing the best few a turn further, wins no more than spending the same time on more samples.
-        static List<Try> Search(Battle b, Random rng, int samples)
+        static List<Try> Search(Battle b, Random rng, int samples, Marked marked)
         {
             // The same for every sample of the turn: no prop appears in play, and the turn's start is one position.
             var ahead = Ahead(b);
@@ -135,9 +140,10 @@ namespace StagePlay
             for (var i = 0; i < samples; i++)
             {
                 var t = new Try { After = b.Fork(), Fresh = i * 5 < samples };
-                Plan(t, rng, i == 0, ahead, props, t.Fresh ? null : best);
+                Plan(t, rng, i == 0, ahead, props, t.Fresh ? null : best, marked);
+                t.Cut = marked == Marked.Cut && b.Marks.All(m => t.After.Find(m) == null);
                 if (Cmd.End.Do(t.After)) t.Plan.Add(Cmd.End); // refused when the turn itself won or lost the battle
-                t.Score = Score(t.After) + rng.NextDouble() * 0.01;
+                t.Score = Score(t.After) + rng.NextDouble() * 0.01 - (marked == Marked.Cut && !t.Cut ? 1e6 : 0);
                 all.Add(t);
                 if (best == null || t.Score > best.Score) best = t;
             }
@@ -154,7 +160,7 @@ namespace StagePlay
         }
 
         // One turn, applied to its battle as it is built so every order is legal: random, or like another one with one to three units thinking again.
-        static void Plan(Try into, Random rng, bool plain, Func<Hex, int> ahead, List<Hex> props, Try like)
+        static void Plan(Try into, Random rng, bool plain, Func<Hex, int> ahead, List<Hex> props, Try like, Marked marked)
         {
             var (b, plan) = (into.After, into.Plan);
             var queue = new List<int>();
@@ -209,6 +215,7 @@ namespace StagePlay
                     if (Persona == "wait" && b.Vampire is Unit boss && boss.Bar > 0) reach.RemoveAll(h => h != u.Pos && b.Enemies.Any(e => e.Role == Role.Minion && e.Stance == Stance.Guard && Hex.Distance(h, e.Pos) <= e.Alert && b.Board.Sees(e.Pos, h)));
                     if (reach.Count == 0) reach.Add(u.Pos);
                     var roll = rng.Next(10);
+                    if (marked == Marked.Cut && rng.Next(2) == 0 && reach.FindAll(h => b.Marks.Select(b.Find).Any(p => p != null && p != u && b.InRange(u, h, p.Pos))) is { Count: > 0 } near) (roll, reach) = (6, near);
                     var hit = roll < 4 ? reach.FindAll(h => Strikes(b, u, h)) : null;
                     Hex to = u.Pos;
                     if (hit?.Count > 0) to = hit[rng.Next(hit.Count)];
@@ -226,8 +233,8 @@ namespace StagePlay
                     foreach (var c in b.Corpses) if (b.CanBury(u, c)) acts.Insert(0, Cmd.On("b", u.Id, c.Id));
                     if (u.Has(Ability.Mend)) foreach (var t in b.Units.Where(t => b.CanMend(u, t) && t.Hp < t.MaxHp).OrderBy(t => t.Hp).Take(2)) acts.Add(Cmd.On("h", u.Id, t.Id));
                     foreach (var prey in b.Marks.Select(b.Find).Where(p => p != null && p != u).ToList())
-                        if (b.InRange(u, u.Pos, prey.Pos) && b.Damage(u, prey) >= prey.Hp && rng.Next(4) == 0)
-                            acts.Add(Cmd.On("x", u.Id, prey.Id));
+                        if (marked != Marked.Leave && Persona != "nocut" && b.InRange(u, u.Pos, prey.Pos) && (marked == Marked.Cut || b.Damage(u, prey) >= prey.Hp && rng.Next(4) == 0))
+                            acts.Insert(marked == Marked.Cut ? 0 : acts.Count, Cmd.On("x", u.Id, prey.Id));
                     if (u.Has(Ability.Trap))
                     {
                         var foe = b.Enemies.Where(e => !e.Asleep).OrderBy(e => Hex.Distance(u.Pos, e.Pos)).FirstOrDefault();
