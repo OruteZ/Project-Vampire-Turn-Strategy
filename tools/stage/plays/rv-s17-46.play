@@ -1,0 +1,29 @@
+s17|knight@7,20 crossbow@6,20 pspear@7,21 pspear@6,21 pspear@5,20|knight_hp,knight_def,knight_charge,crossbow_atk,crossbow_rng,pspear_hp,pspear_formation,bell_hp,bell_far,inquisitor_bane,inquisitor_hp,inquisitor_ward,crossbow_reload
+go; end
+m 17 9,18; a 17 10; m 18 7,19
+m 19 8,20; m 20 7,20; m 21 6,19; end
+m 17 12,19; a 17 1; m 18 8,19; a 18 11; m 19 10,19; m 20 9,19; m 21 8,18; end
+m 19 11,18; m 21 10,17; m 20 11,19; m 18 10,19; w 17; end
+m 19 12,18; a 19 12; m 17 13,17; x 17 19; m 21 11,17; m 20 11,18; x 20 21; m 18 11,19; x 18 21; end
+m 20 12,18; a 20 12; m 18 13,18; m 17 15,16; end
+m 17 15,17; m 17 15,16; a 17 3; m 18 14,17; a 18 3; m 20 13,17; end
+m 17 15,17; m 17 15,16; a 17 2; a 18 2; end
+m 18 13,18; a 18 22; m 20 14,18; w 17; end
+m 17 14,17; end
+m 20 15,16; m 17 16,16; a 20 2; a 17 2; m 18 15,17; end
+m 20 14,17; m 17 15,16; a 17 6; m 18 16,16; end
+m 18 17,15; a 18 13; m 17 17,14; x 17 18; m 20 16,16; end
+m 17 17,13; m 20 17,14; end
+s 17 20; m 20 17,12; end
+m 17 17,15; a 17 23; m 20 17,11; end
+m 17 17,12; end
+m 17 17,9; m 20 17,10; end
+m 17 16,7; a 17 16; m 20 17,9; end
+p inquisitor 16,6; go
+a 25 15; m 20 17,7; m 17 14,6; end
+m 17 12,5; m 25 14,6; m 20 15,6; end
+m 17 11,3; m 20 13,5; end
+m 17 11,1; m 20 11,4; m 25 12,5; end
+m 25 12,3; m 20 11,3; m 17 12,1; end
+m 25 13,2; v 25 2
+m 20 12,3; a 20 2; m 17 11,1; m 17 12,2; a 17 2
