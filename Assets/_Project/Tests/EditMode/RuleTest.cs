@@ -19,7 +19,7 @@ namespace VampireSpawn.Tests
         {
             var d = GameData.Current;
             var plain = d.Types.First(t => t.Key == "knight");
-            var sweeper = new UnitType(plain.Key, plain.Tier, plain.Pop, plain.Silver, plain.Hp, 6, plain.Def, plain.Mov, plain.Rng, plain.Bane, plain.Heal, plain.UnlockAt, new[] { Ability.Sweep });
+            var sweeper = new UnitType(plain.Key, plain.Tier, plain.Pop, plain.Hp, 6, plain.Def, plain.Mov, plain.Rng, plain.Bane, plain.Heal, plain.UnlockAt, new[] { Ability.Sweep });
             GameData.Use(new DataSet(d.Rules, d.Types.Select(t => t == plain ? sweeper : t).ToArray(), d.Upgrades, d.Minions, d.Stages));
         }
 

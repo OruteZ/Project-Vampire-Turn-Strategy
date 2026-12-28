@@ -112,7 +112,7 @@ namespace VampireSpawn.Core
         {
             var sb = new StringBuilder();
             var v = B.Vampire;
-            sb.Append($"turn {B.Turn} phase {B.Phase}{(B.Reinforcing ? "(reinforce)" : "")} moon {B.Moon}/{Rules.MoonMax} eat={string.Join("+", B.Marks)}{(B.Demand > 0 ? " demand " + B.Demand : "")} watched={string.Join("+", B.Watched().Select(u => u.Id))} pop {B.Used(t => t.Pop)}/{B.PopCap}{(B.SilverCap > 0 ? B.Phase == Phase.Deploy ? $" silver {B.Used(t => t.Silver)}/{B.SilverCap}" : " silver left " + B.Silver : "")} killed {B.MinionsKilled} lost {B.Stats.Lost} risen {B.Stats.Risen} end={B.Ending}\n");
+            sb.Append($"turn {B.Turn} phase {B.Phase}{(B.Reinforcing ? "(reinforce)" : "")} moon {B.Moon}/{Rules.MoonMax} eat={string.Join("+", B.Marks)}{(B.Demand > 0 ? " demand " + B.Demand : "")} watched={string.Join("+", B.Watched().Select(u => u.Id))} pop {B.Used(t => t.Pop)}/{B.PopCap}{(B.Silver > 0 ? " silver left " + B.Silver : "")} killed {B.MinionsKilled} lost {B.Stats.Lost} risen {B.Stats.Risen} end={B.Ending}\n");
             if (v != null && B.Stage.Boss.Bars.Length > 0)
                 sb.Append($"BOSS {v.Id} {B.Gimmick} bars left {B.BarsLeft}/{B.Stage.Boss.Bars.Length}{(v.Reeling ? " reeling" : "")}{(B.NextPerch is Hex next ? " next perch " + next : "")}" +
                     $"{string.Concat(B.Stage.Boss.Graves.Select(h => " grave " + h + (B.GraveShut(h) ? " shut" : " open")))}{(B.Struck(v) is Unit hit && hit != v ? " proxy " + hit.Id : "")}{(B.DancePartner is Unit far ? " dances with " + far.Id : "")}\n");

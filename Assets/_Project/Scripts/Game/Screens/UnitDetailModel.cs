@@ -18,7 +18,7 @@ namespace VampireSpawn.Game.Screens
         public bool Ally, Enemy;
         // Icon is the unit key whose look names the sprite; enemies have no look icon, so Fallback is the sprite drawn instead.
         public string Icon, Fallback, Name, RoleText;
-        public int Pop, Silver;
+        public int Pop;
         public List<Stat> Stats = new List<Stat>();
         public List<State> States = new List<State>();
         // hp, atk, def, mov, rng of the spawn this ally would rise as; null for everything else.
@@ -48,7 +48,6 @@ namespace VampireSpawn.Game.Screens
                 Name = spawn ? Loc.T("hud.spawnOf", u.Origin) : Loc.Text(u.Name),
                 RoleText = RoleOf(u, type),
                 Pop = type?.Pop ?? 0,
-                Silver = type?.Silver ?? 0,
             };
             var mine = type == null ? new Upgrade[0] : GameData.Branches(type.Key).Where(x => owned.Contains(x.Id)).ToArray();
             AddStats(m, u, type, mine, b != null);

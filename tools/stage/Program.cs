@@ -379,8 +379,8 @@ namespace StagePlay
             {
                 while (true)
                 {
-                    int pop = Stage.Pop - f.Sum(p => GameData.Type(p.Kind).Pop), silver = Stage.Silver - f.Sum(p => GameData.Type(p.Kind).Silver);
-                    var fit = kinds.Where(t => t.Pop <= pop && t.Silver <= silver).ToList();
+                    var pop = Stage.Pop - f.Sum(p => GameData.Type(p.Kind).Pop);
+                    var fit = kinds.Where(t => t.Pop <= pop).ToList();
                     var free = cells.Where(h => !f.Any(p => p.Col == h.Col && p.Row == h.Row)).ToList();
                     if (fit.Count == 0 || free.Count == 0) return;
                     var at = free[rng.Next(free.Count)];
@@ -408,13 +408,13 @@ namespace StagePlay
         // Melee stands on the deploy hexes nearest the enemy, sturdiest first; ranged and support behind them.
         static Placement[] Comp(Stage s, string spec)
         {
-            var picks = new List<UnitType>(); int pop = 0, silver = 0;
+            var picks = new List<UnitType>(); var pop = 0;
             bool Add(string k)
             {
                 if (!GameData.Current.Roster(s, 0).Contains(k)) return false;
                 var t = GameData.Type(k);
-                if (pop + t.Pop > s.Pop || silver + t.Silver > s.Silver) return false;
-                picks.Add(t); pop += t.Pop; silver += t.Silver; return true;
+                if (pop + t.Pop > s.Pop) return false;
+                picks.Add(t); pop += t.Pop; return true;
             }
             var parts = spec.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split(':')).ToList();
             foreach (var p in parts.Where(p => p[1] != "*")) for (var i = 0; i < int.Parse(p[1]); i++) Add(p[0]);

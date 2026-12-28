@@ -895,7 +895,6 @@ namespace VampireSpawn.Game.Screens
             var low = Steady(root);
             main.Out(low, "low", Fx.Slide(0f, 160f), 0.15f);
             var pop = b.Used(t => t.Pop);
-            var sil = b.Used(t => t.Silver);
             var board = Mat(low, "mat-plank roster", true);
             main.In(board, "roster", Fx.Wood(0f, 60f), 0.2f);
             E(board, "crack").generateVisualContent += Crack;
@@ -906,7 +905,7 @@ namespace VampireSpawn.Game.Screens
                 var k = b.Kinds[i];
                 var t = GameData.Type(k);
                 var placed = b.Allies.Count(u => u.Type == k && (!b.Reinforcing || b.IsNewcomer(u)));
-                var room = pop + t.Pop <= b.PopCap && sil + t.Silver <= b.SilverCap;
+                var room = pop + t.Pop <= b.PopCap;
                 var on = s.DeployType == k;
                 var card = Mat(row, on ? "mat-card unit-card on" : "mat-slot unit-card" + (!room && placed == 0 ? " out" : ""), true);
                 card.name = "Roster " + k;
@@ -917,11 +916,6 @@ namespace VampireSpawn.Game.Screens
                 var cost = E(card, "unit-card-cost");
                 Pic(cost, Kit.Icon.Pop);
                 L(cost, t.Pop.ToString(), !full && pop + t.Pop > b.PopCap ? "short" : null);
-                if (t.Silver > 0)
-                {
-                    Pic(cost, Kit.Icon.Silver);
-                    L(cost, t.Silver.ToString(), !full && sil + t.Silver > b.SilverCap ? "short" : null);
-                }
                 if (placed > 0) main.In(L(card, "×" + placed, "unit-card-placed"), "placed " + k, Fx.Kick, 0.2f, 0f, placed);
                 Click(card, () => a.Pick?.Invoke(k));
                 card.RegisterCallback<PointerDownEvent>(e => { if (e.button == 1) a.RecallKind?.Invoke(k); });
@@ -945,17 +939,17 @@ namespace VampireSpawn.Game.Screens
             if (!b.Reinforcing) Tag(line, Loc.T("battle.sample"), a.Sample);
             Tag(line, Loc.T("battle.menu"), a.OpenMenu);
 
-            var res = E(low, b.SilverCap > 0 ? "res two on-world" : "res on-world");
-            void Used(string icon, int used, int cap, string name)
+            var res = E(low, b.Silver > 0 ? "res two on-world" : "res on-world");
+            void Left(string icon, int left, string tip)
             {
                 var v = E(res, "res-value", true);
                 Pic(v, icon, Ui.Sun);
                 main.In(v, "res " + icon, Fx.Pop, 0.16f, 0.2f);
-                main.Change(L(v, (cap - used).ToString()), "used " + icon, used, Fx.Kick);
-                Tip(v, name + " " + used + "/" + cap, 300);
+                main.Change(L(v, left.ToString()), "left " + icon, left, Fx.Kick);
+                Tip(v, tip, 300);
             }
-            if (b.SilverCap > 0) Used(Kit.Icon.Silver, sil, b.SilverCap, Loc.T("battle.silver"));
-            Used(Kit.Icon.Pop, pop, b.PopCap, Loc.T("battle.pop"));
+            if (b.Silver > 0) Left(Kit.Icon.Silver, b.Silver, Loc.T("rules.term.silver.desc"));
+            Left(Kit.Icon.Pop, b.PopCap - pop, Loc.T("battle.pop") + " " + pop + "/" + b.PopCap);
 
             BattleScreen.PrimaryLabel(b, false, out var ready);
             seal = E(low, "seal start", true);

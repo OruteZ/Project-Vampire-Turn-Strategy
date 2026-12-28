@@ -188,16 +188,16 @@ namespace VampireSpawn.Tests
                 reinforcements: new[] { new Reinforcement("t", 6, 1, new[] { new Hex(0, 0), new Hex(1, 0) }) });
             var b = new Battle(stage, null, new[] { new Placement("bell", 3, 3), new Placement("bell", 3, 5), new Placement("sword", 3, 4), new Placement("sword", 2, 5) });
             b.Start();
-            Assert.AreEqual(1, b.Silver, "3 less two ringers");
+            Assert.AreEqual(3, b.Silver, "two ringers fielded for none of it");
             var lost = b.UnitAt(new Hex(3, 5));
             foreach (var sword in b.Allies.Where(u => u.Type == "sword").ToList()) Assert.IsTrue(b.Execute(sword.Id, lost.Id).Ok);
             Assert.IsFalse(b.Allies.Contains(lost));
             b.EndTurn();
             Assert.IsTrue(b.Reinforcing);
-            Assert.AreEqual(3, b.SilverCap, "1 alive, 1 unspent, 1 brought; the lost one is gone");
+            Assert.AreEqual(4, b.Silver, "3 unspent, 1 brought; a lost ringer takes none with it");
             Assert.IsTrue(b.Place("bell", new Hex(0, 0)).Ok);
             Assert.IsTrue(b.Start().Ok);
-            Assert.AreEqual(1, b.Silver);
+            Assert.AreEqual(4, b.Silver);
         }
 
         // docs/systems/triggers.md 1

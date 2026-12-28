@@ -347,7 +347,6 @@ namespace VampireSpawn.Game.Screens
             var cost = root.Q("bk-cost");
             cost.Clear();
             Num(cost, Kit.Icon.Pop, types[sel].Pop.ToString(), Loc.T("battle.pop"));
-            if (types[sel].Silver > 0) Num(cost, Kit.Icon.Silver, types[sel].Silver.ToString(), Loc.T("battle.silver"));
             var stats = root.Q("bk-stats");
             var now = Battle.Preview(kind, c.Upgrades);
             Stats(stats, now, null);

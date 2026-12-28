@@ -149,10 +149,9 @@ namespace VampireSpawn.Core
         public bool Fired(string trigger) => fired.Contains(trigger);
         public int MinionsKilled { get; private set; }
 
-        // docs/systems/reinforce.md 3: a reinforcement brings a fixed population and silver on top of the allies alive and the silver unspent, what was lost never comes back.
+        // docs/systems/reinforce.md 3: a reinforcement brings a fixed population on top of the allies alive, what was lost never comes back.
         public int PopCap { get; private set; }
-        public int SilverCap { get; private set; }
-        // What deployment left of the silver, to spend in battle (docs/content/units.md 3-4).
+        // Unspent. Only silver skills take it (docs/content/units.md 1-4).
         public int Silver { get; private set; }
         public bool Reinforcing { get; private set; }
         readonly HashSet<Hex> zone = new HashSet<Hex>();
@@ -173,7 +172,7 @@ namespace VampireSpawn.Core
             }
             PopCap = Used(t => t.Pop) + due.Sum(r => r.Pop);
             var silver = due.Sum(r => r.Silver);
-            SilverCap = Used(t => t.Silver) + Silver + silver;
+            Silver += silver;
             newcomers.Clear();
             Reinforcing = true;
             Phase = Phase.Deploy;
@@ -194,7 +193,6 @@ namespace VampireSpawn.Core
             newcomers.Clear();
             zone.Clear();
             Reinforcing = false;
-            Silver = SilverCap - Used(t => t.Silver);
             Phase = Phase.Player;
             return Done();
         }
@@ -252,7 +250,7 @@ namespace VampireSpawn.Core
                     Hp = es.Hp, MaxHp = es.Hp, Def = es.Def, Mov = es.Mov, Auto = es.Auto,
                 });
             PopCap = stage.Pop;
-            SilverCap = stage.Silver;
+            Silver = stage.Silver;
             formation = (formation ?? stage.Sample).ToArray();
             savedFormation = formation.Select(a => $"{a.Kind} {a.Col} {a.Row}").ToArray();
             foreach (var a in formation)
@@ -373,7 +371,7 @@ namespace VampireSpawn.Core
 
         void TrimToCaps()
         {
-            while (Used(t => t.Pop) > PopCap || Used(t => t.Silver) > SilverCap)
+            while (Used(t => t.Pop) > PopCap)
                 units.Remove(Allies.Last());
         }
 
@@ -405,7 +403,6 @@ namespace VampireSpawn.Core
             if (!InDeploy(at) || UnitAt(at) != null) return CommandResult.Rejected(new Message("reason.cannotPlace"));
             var t = GameData.Type(kind);
             if (Used(x => x.Pop) + t.Pop > PopCap) return CommandResult.Rejected(new Message("reason.noPop"));
-            if (Used(x => x.Silver) + t.Silver > SilverCap) return CommandResult.Rejected(new Message("reason.noSilver"));
             var made = MakeAlly(kind, at);
             units.Add(made);
             if (Reinforcing) newcomers.Add(made.Id);
@@ -474,7 +471,6 @@ namespace VampireSpawn.Core
                 index[u.Type] = index.TryGetValue(u.Type, out var n) ? n + 1 : 1;
                 u.Name = new Message("name.numbered", GameData.Type(u.Type).Name, index[u.Type]);
             }
-            Silver = SilverCap - Used(t => t.Silver);
             StartFormation = Allies.Select(u => new Placement(u.Type, u.Pos.Col, u.Pos.Row)).ToArray();
             AllyTurn(Stage.Goal == Goal.Boss ? new Message("log.start", Stage.BossName) : new Message("log.startGoal", Stage.Objective));
             return Kept("Start");

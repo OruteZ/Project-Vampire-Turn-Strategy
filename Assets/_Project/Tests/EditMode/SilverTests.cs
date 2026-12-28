@@ -32,11 +32,11 @@ namespace VampireSpawn.Tests
         }
 
         [Test]
-        public void WhatDeploymentLeavesOfTheSilverPaysForTheShots()
+        public void TheStagesSilverPaysForTheShotsAndNotForTheUnits()
         {
-            var b = Fight(new[] { P("crossbow", 4, 6), P("bell", 8, 10) }, silver: 2, wake: false);
+            var b = Fight(new[] { P("crossbow", 4, 6), P("bell", 8, 10) }, silver: 1, wake: false);
             var (x, v) = (On(b, 4, 6), b.Vampire);
-            Assert.AreEqual(1, b.Silver, "2, less 1 for the ringer");
+            Assert.AreEqual(1, b.Silver, "two silver units fielded, none spent");
             Assert.AreEqual("reason.cannotSilver", b.UseSilver(x.Id, v.Id).Reason.Key, "the boss sleeps");
             b.EndTurn();
             Assert.AreEqual(3, b.Damage(x, v), "a plain shot carries no silver");
@@ -315,7 +315,7 @@ namespace VampireSpawn.Tests
             Assert.IsEmpty(s.ChainFrom(foe), "not a step");
             s.Click(new Hex(8, 10));
             Assert.IsEmpty(s.ChainFrom(new Hex(7, 9)), "a swordsman throws no chain");
-            var poor = new BattleSession(Fight(new[] { P("inquisitor", 4, 8) }, new[] { P("skeleton", 4, 5, Stance.Hold) }, silver: 1, wake: false));
+            var poor = new BattleSession(Fight(new[] { P("inquisitor", 4, 8) }, new[] { P("skeleton", 4, 5, Stance.Hold) }, silver: 0, wake: false));
             poor.Click(new Hex(4, 8));
             Assert.IsEmpty(poor.ChainFrom(new Hex(4, 7)), "no silver left");
         }
@@ -350,7 +350,7 @@ namespace VampireSpawn.Tests
         [Test]
         public void ARingerKeepsThePickWhileItCanStillRing()
         {
-            var b = Fight(new[] { P("bell", 4, 8), P("knight", 4, 9), P("knight", 6, 8) }, silver: 3, wake: false);
+            var b = Fight(new[] { P("bell", 4, 8), P("knight", 4, 9), P("knight", 6, 8) }, silver: 2, wake: false);
             var s = new BattleSession(b);
             var (bell, one, two) = (On(b, 4, 8), On(b, 4, 9), On(b, 6, 8));
             s.Click(bell.Pos);

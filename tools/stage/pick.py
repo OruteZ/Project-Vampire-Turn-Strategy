@@ -18,7 +18,7 @@ for s in stages:
     print(f"{s}\trandom win {sum(r[3] for r in rnd) / sum(r[2] for r in rnd):.2f} left {sum(r[5] * r[3] for r in rnd) / max(1, sum(r[3] for r in rnd)):.2f}")
     for r in (r for r in rows[s] if r[1] == 'best'):
         kinds = [p.split('@')[0] for p in r[7]]
-        assert sum(TYPE[k]['Pop'] for k in kinds) <= STAGE[s]['Pop'] and sum(TYPE[k]['Silver'] for k in kinds) <= STAGE[s]['Silver'], (s, kinds)
+        assert sum(TYPE[k]['Pop'] for k in kinds) <= STAGE[s]['Pop'], (s, kinds)
         assert sum(UP[u]['Cost'] for u in r[8]) <= gold and len(set(r[7])) == len(set(p.split('@')[1] for p in r[7])), (s, r[8])
         team = collections.Counter(kinds)
         print(f"\t{r[0]} win {r[3] / r[2]:.2f} left {r[5]:.2f} turns {r[6]:.0f}\t{' '.join(f'{k}{n}' for k, n in team.most_common())}\t{','.join(r[8])}")

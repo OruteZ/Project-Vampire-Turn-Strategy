@@ -18,17 +18,17 @@ namespace VampireSpawn.Core
     {
         public readonly string Key;
         public readonly Tier Tier;
-        public readonly int Pop, Silver, Hp, Atk, Def, Mov, Rng, Bane, Heal, UnlockAt;
+        public readonly int Pop, Hp, Atk, Def, Mov, Rng, Bane, Heal, UnlockAt;
         public readonly Ability[] Skills;
 
         public Message Name => new Message("unit." + Key + ".name");
         public Message Glyph => new Message("unit." + Key + ".glyph");
         public Message Desc => new Message("unit." + Key + ".desc");
 
-        public UnitType(string key, Tier tier, int pop, int silver, int hp, int atk, int def, int mov, int rng, int bane, int heal,
+        public UnitType(string key, Tier tier, int pop, int hp, int atk, int def, int mov, int rng, int bane, int heal,
             int unlockAt, Ability[] skills = null)
         {
-            Key = key; Tier = tier; Pop = pop; Silver = silver;
+            Key = key; Tier = tier; Pop = pop;
             Hp = hp; Atk = atk; Def = def; Mov = mov; Rng = rng; Bane = bane; Heal = heal; UnlockAt = unlockAt;
             Skills = skills ?? Array.Empty<Ability>();
         }

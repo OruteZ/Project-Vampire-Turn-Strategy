@@ -113,7 +113,6 @@ namespace VampireSpawn.Game.Screens
             }
             L(head, m.RoleText, m.Ally ? "detail-role" : "detail-role semi", first);
             Cost(head, Kit.Icon.Pop, "battle.pop", m.Pop, first);
-            Cost(head, Kit.Icon.Silver, "battle.silver", m.Silver, first);
             foreach (var s in m.States)
             {
                 var c = m.Ally ? OnPage(s.Color) : BattleHud.OnDark(s.Color);

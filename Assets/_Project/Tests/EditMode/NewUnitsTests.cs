@@ -43,7 +43,7 @@ namespace VampireSpawn.Tests
 
             foreach (var s in Campaign.Stages.Take(10)) c.Finish(s, true, false);
             CollectionAssert.AreEquivalent(By(11), c.Roster(s3), "back at stage 3 after reaching 11");
-            var later = GameData.Types.First(t => t.UnlockAt > 3 && t.UnlockAt <= 11 && t.Silver == 0);
+            var later = GameData.Types.First(t => t.UnlockAt > 3 && t.UnlockAt <= 11);
             var b = c.NewBattle(s3, new Placement[0]);
             Assert.IsTrue(b.Place(later.Key, b.Board.Cells.First(b.InDeploy)).Ok, later.Key + " unlocks after 3 and fields there");
             CollectionAssert.AreEquivalent(b.Kinds, Battle.Load(b.Save()).Kinds, "a save keeps the roster it was played with");

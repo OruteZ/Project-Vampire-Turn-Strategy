@@ -52,14 +52,14 @@ namespace VampireSpawn.Core
             return new Run(stage.Id, won, b.Ending, b.Turn, b.Stats.Lost, b.Stats.Risen, b.MinionsKilled, peak);
         }
 
-        // docs/systems/reinforce.md: fill the open hexes with the dearest type that still fits, silver kept for the battle. Returns what it placed.
+        // docs/systems/reinforce.md: fill the open hexes with the dearest type that still fits, but no silver unit: the bot plays their skills poorly, and they would take every slot. Returns what it placed.
         public static List<Placement> Reinforce(Battle b)
         {
             var placed = new List<Placement>();
             foreach (var h in b.Board.Cells.Where(b.InDeploy))
             {
                 if (b.UnitAt(h) != null) continue;
-                var kind = b.Kinds.Select(GameData.Type).Where(t => t.Silver == 0).OrderByDescending(t => t.Pop).Select(t => t.Key).FirstOrDefault(k => b.Place(k, h).Ok);
+                var kind = b.Kinds.Select(GameData.Type).Where(t => !t.Skills.Any(a => a is Ability.Bolt or Ability.Bell or Ability.Chain)).OrderByDescending(t => t.Pop).Select(t => t.Key).FirstOrDefault(k => b.Place(k, h).Ok);
                 if (kind == null) break;
                 placed.Add(new Placement(kind, h.Col, h.Row));
             }
