@@ -416,10 +416,13 @@ namespace VampireSpawn.Core
             }
             if (best.HasValue) return best.Value;
             var goals = new List<int>();
+            // One in a last stand closes up behind the friend that holds the way in.
+            if (e.Post != null) grid = new Occupant[grid.Length];
+            var home = e.Post != null && !(Keeps(e, e.Pos) && Drawn());
             void Aim(int i) { if (i >= 0 && grid[i] == Occupant.Empty && Board.Walkable(Board.HexAt(i))) goals.Add(i); }
             foreach (var a in units)
-                if (a.Side == Side.Ally && e.Post == null) foreach (var n in Board.Near(Board.Index(a.Pos))) Aim(n);
-            if (e.Post is Hex post) goals.Add(Board.Index(post));
+                if (a.Side == Side.Ally && !home) foreach (var n in Board.Near(Board.Index(a.Pos))) Aim(n);
+            if (home) goals.Add(Board.Index(e.Post.Value));
             if (Stage.Goal == Goal.Defense) foreach (var h in Stage.Spots) Aim(Board.Index(h));
             var field = Board.DistGrid(goals, Side.Enemy, grid, reach);
             // The search stops at the nearest hex of reach, so its own hex being Far does not mean there is no way.
@@ -429,7 +432,7 @@ namespace VampireSpawn.Core
             foreach (var (h, steps) in reach)
             {
                 var d = field[Board.Index(h)];
-                if (d == Board.Far) continue;
+                if (d == Board.Far || !home && !Keeps(e, h)) continue;
                 if (d < bestDist || (d == bestDist && steps < bestSteps)) { bestDist = d; bestSteps = steps; best = h; }
             }
             return best ?? e.Pos;

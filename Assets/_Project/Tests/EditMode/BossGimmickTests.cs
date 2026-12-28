@@ -107,11 +107,11 @@ namespace VampireSpawn.Tests
             var hp = sword.Hp;
             b.EndTurn();
             Assert.AreEqual((Battle.PostReach, hp - 1), (Hex.Distance(v.Pos, v.Post.Value), sword.Hp), "four hexes from the post is as far as it strikes");
-            Assert.AreEqual(guard.Post.Value, guard.Pos, "awake, but it does not come");
+            Assert.AreEqual(guard.Mov, Hex.Distance(guard.Pos, guard.Post.Value), "it reaches no one, but it comes out with the boss");
             Assert.IsTrue(b.Move(sword.Id, new Hex(4, 7)).Ok);
             CollectionAssert.DoesNotContain(new BattleSession(b).EnemyRange(v.Pos).Attacks, sword.Pos, "within its stride, but not from its post");
             b.EndTurn();
-            Assert.AreEqual((v.Post.Value, hp - 1), (v.Pos, sword.Hp));
+            Assert.AreEqual((v.Post.Value, guard.Post.Value, hp - 1), (v.Pos, guard.Pos, sword.Hp));
         }
 
         [Test]

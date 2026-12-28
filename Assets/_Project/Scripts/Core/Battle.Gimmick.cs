@@ -55,11 +55,14 @@ namespace VampireSpawn.Core
 
         public const int PostReach = 3;
 
-        // docs/systems/boss-gimmicks.md 1-1 7: in a last stand it fights only within three hexes of its post, and goes back to it when no one is in reach.
+        // docs/systems/boss-gimmicks.md 1-1 7: in a last stand it fights only within three hexes of its post.
         internal static bool Keeps(Unit e, Hex to) => !(e.Post is Hex post) || Hex.Distance(to, post) <= PostReach;
 
         // Whether it could strike at from its post were no one in the way: a crowd at the door does not draw it out, a shot across a rail does.
         bool Answers(Unit e, Hex at) => Board.Reachable(e.Pos, e.Mov, e.Side, new Occupant[Board.Cols * Board.Rows]).Any(r => Keeps(e, r.hex) && InRange(e, r.hex, at));
+
+        // The pack in a last stand comes out as one while any of it could strike an ally, and goes back as one.
+        bool Drawn() => units.Any(u => u.Post != null && units.Any(a => a.Side == Side.Ally && Answers(u, a.Pos)));
 
         void BreakBar(Unit v)
         {
