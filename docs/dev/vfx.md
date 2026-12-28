@@ -24,6 +24,8 @@
 | `Died`, `Buried`, `Heaped`, `Arrived`, `Opened` | `BattleFx.Earth` (흙먼지) |
 | `Rose` | `BattleFx.Rise` (검붉은 안개) |
 | `Woke` | `BattleFx.Wake` (큰 흙먼지 + 박쥐) |
+| `Blinked` (값 1 = 물러나기) | `BattleView.Fly`: `Vanish` → `BattleFx.BatsFly`(모두 같은 속도 `Burst.Drift` + 중력으로 활 모양, 0.5 × Pace) → `Appear`. 꺼 둔 모델을 함께 옮겨 카메라와 체력 막대가 떼를 따라간다. 값 0(춤)은 `Blink` 그대로 |
+| `Rallied` 다음 `Roused` 여럿 | `BattleView.Rally`: 여유(`LeadFor`) → `Swing` → `popup.rally`·`SoundCatalog.rally`·흔들림·`BattleFx.Rally`(깨우는 거리까지 퍼지는 고리) + 누운 칸마다 `BatsFly`(0.4 × Pace) → `BattleFx.Called`(고리 + 안개). `Path` 가 누운 칸이다. 일어나는 것은 이어지는 `Roused` 묶음이 한다. 카메라는 `BattleCamera.rallying` 동안 `Gathering` 샷을 놓지 않는다 |
 | `PreyMarked` | 찍기 동작(`Swing`) → `BattleFx.MarkPrey`(0.5 × Pace) → `BattleFx.Sear` 불티 + `Brand(true)`. 배속 0(불러오기 따라잡기)이면 `Brand(false)` 만. 물기(`Bite`)에서 0.15초, `Died` 에서 0.3초에 `Unbrand`. 불러온 판은 `BattleView.Begin` 이 `EatTarget` 에 바로 `Brand(false)` |
 
 - 죽은 유닛도 공격자·표적의 편·칸·종류를 알아야 해서 `BattleView.models` 에 뷰를 만들 때의 `Unit` 을 둔다(죽어도 지우지 않음).

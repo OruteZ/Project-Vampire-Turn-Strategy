@@ -153,8 +153,8 @@ namespace VampireSpawn.Game
         }
 
         List<MarkedHex> marks;
-        Hex? shielded, perch, dance;
-        List<Hex> front;
+        Hex? shielded, perch, dance, bossAt;
+        List<Hex> front, roost;
         (Hex Boss, Hex By)? proxy;
         (Hex From, Hex To, bool Blocked)? course;
         readonly List<(Hex At, bool Shut)> graves = new List<(Hex, bool)>();
@@ -172,6 +172,8 @@ namespace VampireSpawn.Game
             front = shielded == null ? null : Battle.Front(boss).ToList();
             var b = session.Battle;
             perch = b.NextPerch;
+            bossAt = boss?.Pos;
+            roost = b.Roost().Select(u => u.Pos).ToList();
             dance = b.Phase == Phase.Player ? b.DancePartner?.Pos : null;
             proxy = boss != null && b.Struck(boss) is Unit by && by != boss ? (boss.Pos, by.Pos) : ((Hex, Hex)?)null;
             course = b.Phase != Phase.Over && b.Course() is (Hex to, _, var blocked) ? (b.Escort.Pos, to, blocked) : ((Hex, Hex, bool)?)null;
@@ -240,6 +242,13 @@ namespace VampireSpawn.Game
             }
             foreach (var g in graves) Spot(g.At, g.Shut ? GraveShut : GraveOpen, g.Shut ? Screens.Kit.Icon.Lock : Screens.Kit.Icon.Dead, g.Shut ? Screens.Ui.Muted : Enemy);
             if (perch is Hex next) Spot(next, Perch, Screens.Kit.Icon.Boss, Enemy);
+            // boss-gimmicks.md 1-1 6: who wakes when the boss next falls back.
+            if (perch is Hex lands && (hover == lands || hover == bossAt))
+                foreach (var h in roost)
+                {
+                    lines.Segment(Center(lands), Center(h), 4f * Scale, Enemy);
+                    Hexagon(Center(h), DropOut);
+                }
             if (dance is Hex far) Spot(far, Dance, Screens.Kit.Icon.Loop, Screens.Ui.Candle);
             foreach (var h in session.ChainFrom(hover)) Hexagon(Center(h), Pull);
             // units.md 3-4: aiming the silver chain marks the two hexes that would trade.

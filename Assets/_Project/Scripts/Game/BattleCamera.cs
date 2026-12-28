@@ -27,7 +27,7 @@ namespace VampireSpawn.Game
             Follow = new Shot(0.3f, 0.1f), Moon = new Shot(0.5f, 0.25f, 0f, 0f, 0f, 8f), MoonPreview = new Shot(0.4f, 0.15f),
             Drain = new Shot(0.6f, 0.35f, 0f, 0.6f, -25f, 20f), Kill = new Shot(0.5f, 0.3f, 0f, 0f, 15f, 12f),
             Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f),
-            MarkPrey = new Shot(1f, 0.15f);
+            MarkPrey = new Shot(1f, 0.15f), FallBack = new Shot(1f, 0.2f, 0f, 0f, 0f, 12f), Rally = new Shot(1f, 0.3f, 0f, 0f, 0f, 12f);
 
         // Shake amplitude is a fraction of the base camera distance; shake, stops and slow motion run in real seconds over speed, so a stop never freezes its own timer (battle-camera.md 6).
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
@@ -57,7 +57,7 @@ namespace VampireSpawn.Game
         List<int> group;
         readonly HashSet<int> allies = new HashSet<int>(), notable = new HashSet<int>();
         int rises;
-        bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown, comingUp;
+        bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown, comingUp, rallying;
         float previewUntil, openingUntil, saturation, saturationVelocity, vignetteAmount, vignetteVelocity, orbit, orbitVelocity, low, lowVelocity;
         float shakeUntil, shakeStart = -1f, stopUntil, slowUntil;
 
@@ -153,7 +153,7 @@ namespace VampireSpawn.Game
             followId = null;
             group = null;
             rises = 0;
-            moonOn = riseOn = drainOn = drainNext = comingUp = false;
+            moonOn = riseOn = drainOn = drainNext = comingUp = rallying = false;
         }
 
         void OnDestroy()
@@ -173,6 +173,7 @@ namespace VampireSpawn.Game
                 BattleEventKind.Died when notable.Contains(e.UnitId) => 0.5f,
                 BattleEventKind.Popup when e.PopupKind == PopupKind.Execute => 0.5f,
                 BattleEventKind.Woke => 1.3f,
+                BattleEventKind.Roused when rallying => 0.3f,
                 _ => 0f,
             };
         }
@@ -185,6 +186,7 @@ namespace VampireSpawn.Game
             {
                 BattleEventKind.Woke => 0.6f,
                 BattleEventKind.PreyMarked => 0.45f,
+                BattleEventKind.Rallied => 0.2f,
                 // Only when it has to travel: units that arrive side by side come up one after another without it.
                 BattleEventKind.Arrived when (Middle - focus).magnitude > 3f * Board.art.hexSize => 0.35f,
                 _ => 0f,
@@ -195,7 +197,9 @@ namespace VampireSpawn.Game
         {
             if (Battle == null || cam == null || Speed <= 0f) return;
             group = null;
-            comingUp = e.Kind is BattleEventKind.Arrived or BattleEventKind.Rose || comingUp && e.Kind == BattleEventKind.Log;
+            rallying = e.Kind == BattleEventKind.Rallied || rallying && e.Kind is BattleEventKind.Log or BattleEventKind.Roused;
+            var fallsBack = e.Kind == BattleEventKind.Blinked && e.Value > 0;
+            comingUp = rallying || fallsBack || e.Kind is BattleEventKind.Arrived or BattleEventKind.Rose || comingUp && e.Kind == BattleEventKind.Log;
             switch (e.Kind)
             {
                 case BattleEventKind.Rose:
@@ -229,6 +233,18 @@ namespace VampireSpawn.Game
                 case BattleEventKind.Banner:
                     if (e.BannerKind == BannerKind.PlayerTurn && !Battle.EatTarget.HasValue) Rest();
                     else riseOn = moonOn = false;
+                    break;
+                case BattleEventKind.Blinked when fallsBack:
+                    Rest();
+                    comingUp = true;
+                    followId = e.UnitId;
+                    shot = FallBack;
+                    break;
+                case BattleEventKind.Rallied:
+                    followId = null;
+                    (focus, shot) = Gathering(e.Path.Select(h => Board.HexToWorld(h)).Append(Where(e.UnitId)).ToList());
+                    break;
+                case BattleEventKind.Roused when rallying:
                     break;
                 case BattleEventKind.Roused:
                 case BattleEventKind.Walk when IsEnemy(e.UnitId):
@@ -371,10 +387,20 @@ namespace VampireSpawn.Game
 
         Vector3 Where(int? id) => id.HasValue && view.ViewOf(id.Value) is UnitView v ? v.transform.position : focus;
 
+        // battle-camera.md 16: the boss and everyone it wakes on one screen, further out when they lie wide or the player is zoomed in.
+        (Vector3 focus, Shot shot) Gathering(List<Vector3> bodies)
+        {
+            var middle = bodies.Aggregate(Vector3.zero, (sum, p) => sum + p) / bodies.Count;
+            var wide = bodies.Max(p => (p - middle).magnitude) / Board.art.hexSize + 1.5f;
+            var s = Rally;
+            s.Zoom = Mathf.Min(s.Zoom, 1f - wide / (Near * distanceNow));
+            return (middle, s);
+        }
+
         // docs/art/battle-camera.md 4-1: a group walk follows the walkers' average position.
         public void FollowGroup(List<int> ids)
         {
-            if (Battle == null || cam == null || Speed <= 0f || !ids.Exists(IsEnemy)) return;
+            if (Battle == null || cam == null || Speed <= 0f || rallying || !ids.Exists(IsEnemy)) return;
             riseOn = moonOn = false;
             followId = null;
             group = ids;

@@ -247,7 +247,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 13. **보스 기믹 (#202, 시험 중).** boss-gimmicks.md 의 화면 줄을 이렇게 보인다.
     - 체력 칸이 둘 이상인 보스는 체력 막대 오른쪽에 칸마다 마름모 하나. 남은 칸(지금 칸 포함)은 `enemy` 로 차 있고 비운 칸은 속이 빈다. 미리 보기 피해가 지금 칸을 비우면 그 마름모가 깜빡인다. 해골 아이콘은 마지막 칸을 비울 때만 뜬다.
     - 칸이 비면 빈 막대로 잠깐 멈추고 마름모가 꺼진 뒤 다음 칸이 찬다. 머리 위 글은 `popup.barBroken` 하나이고 회복 숫자(+n)는 뜨지 않는다.
-    - 다음에 물러날 자리: `enemy` 점선 칸과 보스 아이콘. 배치 단계부터 늘 보인다.
+    - 다음에 물러날 자리: `enemy` 점선 칸과 보스 아이콘. 배치 단계부터 늘 보인다. 그 칸이나 보스에 마우스를 올리면 그때 깰 하수인마다 그 칸에서 `enemy` 4px 선을 긋고 하수인의 칸을 `enemy` 로 두른다(boss-gimmicks.md 1-1 의 6). 보스가 박쥐가 되기 전에는 언제나 볼 수 있다.
     - 춤 상대: 아군 턴에 `candle` 실선 칸과 되풀이 고리 아이콘. 턴을 끝내면 사라진다.
     - 무덤: 칸에 묘비 모형(boss-gimmicks.md 4-5). 열리면 `enemy` 로 채운 칸과 해골, 닫히면 `text.2` 가는 선과 자물쇠.
     - 대신 맞는 하수인: 보스를 겨누는 동안 보스에서 그 하수인까지 `enemy` 선을 긋고 그 칸을 채운다. 피해 미리 보기는 그 하수인에게 뜬다.
@@ -741,6 +741,9 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `moon.demand.desc` (#202) | 보름달마다 뱀파이어가 인구 합이 이만큼 될 때까지 아군을 찍는다. (영어 "At each full moon the vampire marks allies until their population adds up to this.") |
 | `tile.grave.desc` (#202) | 비어 있는 무덤 하나마다 보스가 받는 피해가 {0} 준다. 유닛이나 흙더미로 막는다. (영어 "Each open grave cuts damage to the boss by {0}. Block it with a unit or a mound.") |
 | `tile.perch` (#202) | 보스가 물러날 자리 (영어 "Boss retreat point"). 설명은 `state.bats.desc` |
+| `state.bats.desc` (#202) | 체력 한 칸이 비면 박쥐로 흩어져 표시된 자리로 물러나고, 그 둘레 3칸에서 잠든 무리를 깨운다. (영어 "When a health bar empties, it scatters into bats, falls back to the marked hex and wakes the packs sleeping within 3 hexes of it.") |
+| `popup.rally` (#202) | 일어나라! (영어 "Rise!") |
+| `log.rally` (#202) | {0:josa(이\|가)} 둘레에서 잠든 무리를 깨웠다! (영어 "{0} wakes the packs sleeping around it!") |
 | `over.lostLine` (영어만 고침, #207) | "The company is destroyed. The night owns this land." 종이 폭에 여유 있게 들어가도록 줄임 |
 | `hud.turn` | {0}턴째 (#213, English "Turn {0}") |
 | `hud.alliesLeft` / `hud.allActed` | {0}명 남음 / 모두 행동함 (#213, "{0} left" / "All acted") |

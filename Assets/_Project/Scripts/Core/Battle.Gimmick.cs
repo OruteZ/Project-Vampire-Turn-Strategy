@@ -39,9 +39,21 @@ namespace VampireSpawn.Core
             Say(new Message("log.dance", v.Name, far.Name), "k");
         }
 
+        public const int RallyReach = 3;
+
+        // docs/systems/boss-gimmicks.md 1-1 6: the guards the boss wakes when it next falls back.
+        public List<Unit> Roost()
+        {
+            if (!(NextPerch is Hex to)) return new List<Unit>();
+            var guards = units.Where(u => u.Role == Role.Minion && u.Stance == Stance.Guard && u.Hp > 0).ToList();
+            var near = guards.Where(u => Hex.Distance(u.Pos, to) <= RallyReach).ToList();
+            return guards.Where(u => near.Contains(u) || u.Group != null && near.Any(n => n.Group == u.Group)).ToList();
+        }
+
         void BreakBar(Unit v)
         {
             var perch = NextPerch;
+            var roost = Roost();
             v.Bar++;
             v.Reeling = true;
             v.Hp = v.MaxHp = Stage.Boss.Hp;
@@ -54,8 +66,14 @@ namespace VampireSpawn.Core
             {
                 // Its own hex counts as empty: it has already scattered.
                 v.Pos = Board.Cells.Where(h => Board.Walkable(h) && (h == from || OccupantAt(h) == Occupant.Empty)).OrderBy(h => Hex.Distance(h, to)).First();
-                Emit(BattleEvent.Blinked(v.Id, v.Pos));
+                Emit(BattleEvent.Blinked(v.Id, v.Pos, far: true));
                 Say(new Message("log.scatter", v.Name), "k");
+            }
+            if (roost.Count > 0)
+            {
+                Emit(BattleEvent.Rallied(v.Id, roost.Select(u => u.Pos).ToArray()));
+                Say(new Message("log.rally", v.Name), "h");
+                foreach (var u in roost) Wake(u);
             }
             // Facing is a hex next to it, so it means nothing once it has moved.
             if (v.Pos != from || Gimmick != Gimmick.Shield) v.Facing = null;

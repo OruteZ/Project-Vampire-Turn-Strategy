@@ -2,12 +2,12 @@ using System.Collections.Generic;
 
 namespace VampireSpawn.Core
 {
-    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, Arrived, Opened, LampSet, Heaped, PropHit, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused, Faced, BarBroken, Blinked, Laid }
+    public enum BattleEventKind { Log, Banner, Walk, Popup, Hit, Hint, Died, Rose, Woke, HpChanged, Buried, Arrived, Opened, LampSet, Heaped, PropHit, PropUsed, Rolled, PreyMarked, ReinforcementCalled, Roused, Faced, BarBroken, Blinked, Laid, Rallied }
 
     public enum BannerKind { PlayerTurn, EnemyTurn, Coffin, FullMoon, Reinforce }
 
     // Feed is the vampire's own heal after a drain, kept apart from a Mend heal so the view can tell them apart.
-    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed, Horn, BarBroken, Bell, Chain }
+    public enum PopupKind { Damage, Heal, Feed, Execute, Bury, Drain, DrainFailed, Horn, BarBroken, Bell, Chain, Rally }
 
     public readonly struct BattleEvent
     {
@@ -56,7 +56,11 @@ namespace VampireSpawn.Core
         // value: the health bars the boss has left, the fresh one included.
         public static BattleEvent BarBroken(int unitId, int left) => new BattleEvent(BattleEventKind.BarBroken, unitId, value: left);
         // Moved to at without walking there (docs/systems/boss-gimmicks.md 1-1, 7).
-        public static BattleEvent Blinked(int unitId, Hex at) => new BattleEvent(BattleEventKind.Blinked, unitId, at: at);
+        // far: the boss falls back to its next perch, and the view flies it there (docs/art/vfx.md 5).
+        public static BattleEvent Blinked(int unitId, Hex at, bool far = false) => new BattleEvent(BattleEventKind.Blinked, unitId, at: at, value: far ? 1 : 0);
+        // path: where the guards it wakes lie. Their Roused events follow.
+        public static BattleEvent Rallied(int unitId, IReadOnlyList<Hex> path) =>
+            new BattleEvent(BattleEventKind.Rallied, unitId, new Message("popup.rally"), path: path, value: (int)PopupKind.Rally);
         public static BattleEvent HpChanged(int unitId, int hp) => new BattleEvent(BattleEventKind.HpChanged, unitId, value: hp);
         public static BattleEvent Buried(int corpseId, Hex at) => new BattleEvent(BattleEventKind.Buried, corpseId, at: at);
         public static BattleEvent Opened(Hex at) => new BattleEvent(BattleEventKind.Opened, at: at);
@@ -143,6 +147,7 @@ namespace VampireSpawn.Core
             BattleEventKind.Faced => "faced|" + UnitId + "|" + At,
             BattleEventKind.BarBroken => "bar|" + UnitId + "|" + Value,
             BattleEventKind.Blinked => "blinked|" + UnitId + "|" + At,
+            BattleEventKind.Rallied => "rallied|" + UnitId + "|" + string.Join(" ", Path),
             BattleEventKind.PreyMarked => "prey|" + UnitId + "|" + OtherId,
             BattleEventKind.Buried => "buried|" + UnitId + "|" + At,
             BattleEventKind.Arrived => "arrived|" + UnitId + "|" + At,

@@ -19,6 +19,8 @@ namespace VampireSpawn.Game
         const float FallSeconds = 1.2f;
         // docs/art/vfx.md 4, before pace: blink 0.5 s, trade 0.3 s, bite 1 s, fall shown 0.8 s at 1x.
         const float BlinkSeconds = 0.25f, TradeSeconds = 0.15f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
+        // vfx.md 5, before pace: the fall back flies 1 s, the flocks that wake the guards 0.8 s, at 1x.
+        const float FlySeconds = 0.5f, CallSeconds = 0.4f, FlyHeight = 1.5f;
         // vfx.md 4-1: the vampire strikes this many hex radii from its prey. It appears one step further back, the step its swing takes.
         const float BiteReach = 1f, BiteStep = 0.6f;
         // docs/art/vfx.md 3: how far toward the attacker a hit bursts, in hex sizes. In the body's middle the victim doubles over and hides it.
@@ -384,7 +386,11 @@ namespace VampireSpawn.Game
                 case BattleEventKind.Blinked:
                     if (!units.TryGetValue(e.UnitId, out var blinker)) break;
                     if (bearers.ContainsKey(e.UnitId)) Bear(e.UnitId, e.At);
-                    yield return Blink(blinker, Ground(e.At), Ground(e.At) + (models[e.UnitId].Side == Side.Ally ? Vector3.forward : Vector3.back));
+                    var ahead = Ground(e.At) + (models[e.UnitId].Side == Side.Ally ? Vector3.forward : Vector3.back);
+                    yield return e.Value > 0 ? Fly(blinker, Ground(e.At), ahead) : Blink(blinker, Ground(e.At), ahead);
+                    break;
+                case BattleEventKind.Rallied:
+                    if (speed > 0f && units.TryGetValue(e.UnitId, out var lord)) yield return Rally(e, lord);
                     break;
                 case BattleEventKind.BarBroken:
                     // The bar stays empty for a moment, so the full one after it reads as the next bar and not as a heal.
@@ -492,6 +498,36 @@ namespace VampireSpawn.Game
             yield return Appear(who, to, look, Wait(BlinkSeconds));
         }
 
+        // vfx.md 5: a boss that falls back flies there as a flock, and the camera follows its hidden model.
+        IEnumerator Fly(UnitView who, Vector3 to, Vector3 look)
+        {
+            Sound.Play(s => s.bats);
+            var (from, body, seconds) = (who.transform.position, Body(who), Wait(FlySeconds));
+            Vanish(who);
+            BattleFx.BatsFly(body, body + to - from, 12, FlyHeight, seconds, Art.bats);
+            for (var t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                who.transform.position = Vector3.Lerp(from, to, t / seconds);
+                yield return null;
+            }
+            yield return Appear(who, to, look, Wait(BlinkSeconds));
+        }
+
+        // vfx.md 5: the boss swings and calls, and a flock goes from it to every guard it wakes. They get up on the Roused events that follow.
+        IEnumerator Rally(BattleEvent e, UnitView boss)
+        {
+            if (director != null) yield return Delay(director.LeadFor(e));
+            var beds = e.Path.Select(Ground).ToList();
+            yield return Swing(boss, beds.Aggregate(Vector3.zero, (sum, p) => sum + p) / beds.Count);
+            Sound.Play(s => s.rally);
+            Float(e, boss);
+            if (director != null) director.Blow(true);
+            BattleFx.Rally(boss.transform.position, Battle.RallyReach, Art.hexSize, Wait(CallSeconds));
+            foreach (var bed in beds) BattleFx.BatsFly(Body(boss), bed + Vector3.up * 0.3f, 5, FlyHeight, Wait(CallSeconds), Art.bats);
+            yield return Delay(CallSeconds);
+            foreach (var bed in beds) BattleFx.Called(bed, Wait(FeedSeconds));
+        }
+
         void Vanish(UnitView who)
         {
             BattleFx.BatsOut(Body(who), Art.bats);
@@ -549,6 +585,7 @@ namespace VampireSpawn.Game
                 PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f),
                 PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f),
                 PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f),
+                PopupKind.Rally => (Loc.Text(e.Text), Screens.Ui.Blood, 64f),
                 PopupKind.BarBroken => (Loc.Text(e.Text), Screens.Ui.Candle, 56f),
                 PopupKind.Horn or PopupKind.Bell or PopupKind.Chain => (Loc.Text(e.Text), Screens.Ui.Candle, 48f),
                 _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f),

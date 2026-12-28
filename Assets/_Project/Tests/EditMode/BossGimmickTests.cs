@@ -62,6 +62,35 @@ namespace VampireSpawn.Tests
             }
         }
 
+        // Walls cut the packs off from the ally, so only the boss can wake them.
+        [Test]
+        public void ABossFallingBackWakesThePacksWithinThreeHexesOfItsPerch()
+        {
+            var map = Enumerable.Repeat(".........", 11).ToArray();
+            map[6] = "#########";
+            Placement Guard(int col, int row, string group = null, Stance stance = Stance.Guard) => new Placement("skeleton", col, row, 2, stance: stance, group: group);
+            var foes = new[] { Guard(4, 7, "near"), Guard(0, 10, "near"), Guard(6, 9), Guard(8, 10), Guard(3, 9, stance: Stance.Hold) };
+            var b = Awake(Boss(4, Bars(Gimmick.Bats, Gimmick.Bats, Gimmick.Bats), At(4, 9, 4, 2)), new[] { P("sword", 4, 5) }, foes, map);
+            b.EndTurn();
+            CollectionAssert.AreEquivalent(At(4, 7, 0, 10, 6, 9), b.Roost().Select(u => u.Pos), "within three, and the rest of the pack");
+            var woken = b.Roost();
+            var r = b.Attack(On(b, 4, 5).Id, b.Vampire.Id);
+            CollectionAssert.AreEquivalent(woken.Select(u => u.Id), r.Events.Where(e => e.Kind == BattleEventKind.Roused).Select(e => e.UnitId));
+            CollectionAssert.AreEquivalent(woken.Select(u => u.Pos), r.Events.Single(e => e.Kind == BattleEventKind.Rallied).Path);
+            Assert.IsTrue(woken.All(u => u.Stance == Stance.Charge));
+            Assert.AreEqual((Stance.Guard, Stance.Hold), (On(b, 8, 10).Stance, On(b, 3, 9).Stance), "too far, and one that holds");
+            Assert.IsEmpty(b.Roost(), "nobody sleeps by the next perch");
+        }
+
+        [Test]
+        public void ABossFallingBackToAnEmptyFloorCallsNobody()
+        {
+            var b = Awake(Boss(4, Bars(Gimmick.Bats, Gimmick.Bats), At(4, 9)), new[] { P("sword", 4, 5) });
+            var r = b.Attack(On(b, 4, 5).Id, b.Vampire.Id);
+            Assert.IsTrue(r.Events.Any(e => e.Kind == BattleEventKind.Blinked));
+            Assert.IsFalse(r.Events.Any(e => e.Kind == BattleEventKind.Rallied));
+        }
+
         [Test]
         public void ABossDrivenOffBySpiteDoesNotLandOnTheAllyItJustFelled()
         {

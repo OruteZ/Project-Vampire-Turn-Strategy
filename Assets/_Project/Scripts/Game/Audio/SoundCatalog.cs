@@ -78,6 +78,7 @@ namespace VampireSpawn.Game
         public Cue enemyTurn, fullMoon, mend, bury, drain, drainFailed, rise, victory, defeat;
         [Tooltip("기름통이 터질 때 (docs/systems/props.md 5)")] public Cue explosion;
         [Tooltip("은종을 울릴 때 · 은사슬이 걸릴 때, 휘두르기가 닿는 순간 (docs/content/units.md 3-4)")] public Cue bell, chain;
+        [Tooltip("물러난 보스가 그 층의 무리를 깨우는 순간 (docs/art/vfx.md 5)")] public Cue rally;
         [Tooltip("결과 창에서 두루마리가 펴질 때 · 종이가 탈 때 (docs/ui/battle-hud.md 5-7)")] public Cue reportUnroll, reportBurn;
         [Tooltip("관이 열려 뱀파이어가 박쥐로 나올 때, 흡혈하러 박쥐 떼로 날아오를 때와 돌아갈 때 (docs/art/vfx.md 4). 흡혈은 박쥐가 표적에 닿을 때 난다")] public Cue bats;
 

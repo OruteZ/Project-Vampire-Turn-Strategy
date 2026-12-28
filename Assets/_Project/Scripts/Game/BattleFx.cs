@@ -14,10 +14,13 @@ namespace VampireSpawn.Game
             public readonly float Radius, Speed, Life, Size, Gravity, EndSize;
             public readonly Color Color;
             public readonly bool Puff, Gather;
+            public readonly Vector3 Drift;
 
             // gather: every particle starts on the sphere's surface with exactly this speed and life (a negative speed flies inward).
-            public Burst(int count, Spread spread, float radius, float speed, float life, float size, float gravity, Color color, bool puff, float endSize = -1f, bool gather = false)
+            // drift: a speed all of them share, unfaded until they arrive.
+            public Burst(int count, Spread spread, float radius, float speed, float life, float size, float gravity, Color color, bool puff, float endSize = -1f, bool gather = false, Vector3 drift = default)
             {
+                Drift = drift;
                 Count = count; Spread = spread; Radius = radius; Speed = speed; Life = life; Size = size; Gravity = gravity; Color = color; Puff = puff; Gather = gather;
                 EndSize = endSize >= 0f ? endSize : puff ? 1.5f : 0f;
             }
@@ -128,6 +131,21 @@ namespace VampireSpawn.Game
             if (bats != null && seconds > 0f) Play(new Burst(10, Spread.Ball, GatherRadius, -GatherRadius / seconds, seconds, BatSize, 0f, BatTint, false, 0f, true), body, bats);
         }
 
+        // vfx.md 5: a flock that flies from one body to another in seconds, bowing height above the line between them.
+        public static void BatsFly(Vector3 from, Vector3 to, int count, float height, float seconds, GameObject bats)
+        {
+            if (bats == null || seconds <= 0f) return;
+            var gravity = 8f * height / (seconds * seconds);
+            var drift = (to - from) / seconds + Vector3.up * (gravity * seconds * 0.5f);
+            Play(new Burst(count, Spread.Ball, 0.5f, 0f, seconds, BatSize, gravity / -Physics.gravity.y, BatTint, false, 1f, true, drift), from, bats);
+        }
+
+        // vfx.md 5-4: the ring runs out over every hex within reach.
+        public static void Rally(Vector3 feet, int reach, float hexSize, float seconds) =>
+            GroundFx.Ring(feet, (reach * 2 + 1) * 1.88f * hexSize, seconds, Screens.Ui.Blood);
+
+        public static void Called(Vector3 feet, float seconds) { GroundFx.Ring(feet, RingSize, seconds, Screens.Ui.Blood); Play(Mist, feet); }
+
         static Material material;
         static Mesh chunk, puff;
 
@@ -185,13 +203,15 @@ namespace VampireSpawn.Game
             var fade = ps.colorOverLifetime;
             fade.enabled = true;
             var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, b.Drift != Vector3.zero ? 0.95f : 0.6f), new GradientAlphaKey(0f, 1f) });
             fade.color = g;
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, b.Puff ? 0.7f : 1f, 1f, b.EndSize));
             var velocity = ps.velocityOverLifetime;
-            velocity.enabled = false;
+            velocity.enabled = b.Drift != Vector3.zero;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            (velocity.x, velocity.y, velocity.z) = (b.Drift.x, b.Drift.y, b.Drift.z);
             var noise = ps.noise;
             noise.enabled = false;
 
