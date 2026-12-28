@@ -1,0 +1,12 @@
+s17|knight@7,20 bell@6,20 pspear@7,21 pspear@6,21 pspear@5,20 pspear@5,21|knight_hp,knight_def,knight_charge,bell_hp,bell_far,bell_close,pspear_hp,pspear_formation,pspear_pike,crossbow_atk,crossbow_rng,crossbow_reload
+go; m 18 9,18; v 19 18; m 18 11,18; a 18 11; m 19 8,19; m 20 8,20; m 21 7,19; m 22 6,19; m 23 7,20; end
+m 18 12,18; a 18 10; m 19 10,18; m 20 10,19; m 21 9,18; m 22 8,19; m 23 9,19; end
+m 18 13,18; m 19 12,19; m 20 10,17; m 21 9,16; m 22 10,18; m 23 11,19; end
+m 18 15,16; v 19 18; m 18 15,13; a 18 3; m 19 15,17; m 21 7,16; m 20 8,16; m 23 13,18; m 22 11,19; end
+m 18 15,11; a 18 2; m 19 15,14; v 19 18; a 18 2; m 23 14,17; m 22 13,19; end
+m 18 16,11; m 18 15,10; a 18 2; m 19 14,12; a 19 2; m 23 13,16; a 23 24; m 22 13,17; end
+a 23 24; m 22 12,17; a 22 24; m 18 18,9; m 19 15,11; end
+a 22 25; m 23 15,15; m 18 17,7; m 18 18,8; m 19 17,10
+end
+p pspear 18,7; p pspear 17,6; p pspear 16,7; go; m 19 17,9; a 19 2
+a 27 2; a 28 2; a 18 2

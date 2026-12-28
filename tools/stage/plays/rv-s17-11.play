@@ -1,0 +1,16 @@
+s17|shield@6,20 inquisitor@5,20 crossbow@5,21 doctor@6,21 pspear@7,20|shield_def,shield_hp,crossbow_atk,crossbow_rng,crossbow_reload,inquisitor_hp,inquisitor_bane,inquisitor_ward,doctor_heal,doctor_def,doctor_mov,pspear_hp,pspear_formation,pspear_pike
+go; m 19 6,18; m 20 5,18; m 21 5,19; m 23 6,19; m 22 5,20; end
+m 20 8,17; a 20 10; m 19 8,18; m 23 8,19; m 21 7,18; m 22 6,18; end
+a 21 11; m 20 9,17; a 20 12; m 19 10,18; m 23 10,19; m 22 8,18; end
+m 20 11,16; a 20 13; m 19 11,18; m 23 12,19; m 21 9,18; m 22 10,18; end
+m 21 11,19; a 21 1; m 22 12,16; m 19 12,18; m 23 13,17
+end
+m 20 14,17; v 20 2; a 20 14; m 23 13,16; a 23 2; m 19 13,17; a 19 2
+m 21 13,18; a 21 2; m 22 14,16; a 22 2; end
+m 21 15,17; a 21 2; m 19 15,16; a 19 25; a 23 25; a 20 3; end
+m 19 15,15; m 21 15,16; a 21 3; a 20 3; m 19 15,14; m 23 15,15; end
+m 19 14,13; a 19 2; m 21 15,14; a 21 2; a 20 2; end
+m 21 15,16; a 21 24; m 19 14,11; m 20 15,11; m 23 15,13; end
+m 21 15,14; m 23 15,12; end
+m 21 15,13; end
+m 21 16,13; a 21 2; m 23 16,12; a 23 2; m 19 15,10; a 19 2; a 20 2

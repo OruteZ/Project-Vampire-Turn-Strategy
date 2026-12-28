@@ -225,7 +225,7 @@ namespace StagePlay
                             var f = FormationFor(s, a.Length > 2 ? a[2] : null);
                             var rs = Each(Enumerable.Range(1, seeds).ToList(), seed => Mc.Play(s, up, f, seed, samples)).ToList();
                             var wins = rs.Where(r => r.Won).ToList();
-                            Console.WriteLine($"{s.Id}	{(f == null ? "sample" : Team(f))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
+                            Console.WriteLine($"{s.Id}	{(f == null ? "sample" : Team(f))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	idle {rs.Average(r => r.Idle / (double)Math.Max(1, r.Turns)):0.00}	untouched {rs.Average(r => r.Untouched):0.0}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
                             Console.Error.WriteLine($"{s.Id}	" + string.Join(" ", rs.Select(r => $"{r.End?.ToString() ?? "cap"}:t{r.Turns}:lost{r.Lost}:bite{r.Drained}")));
                             if (!string.IsNullOrEmpty(save))
                             {
@@ -273,7 +273,7 @@ namespace StagePlay
                                 look = looks.Select(l => new
                                 {
                                     turn = l.Before.Turn, moon = l.Before.Moon, units = Units(l.Before), scores = l.Scores.Select(x => Math.Round(x, 1)),
-                                    map = Enumerable.Range(0, l.Before.Board.Rows).Select(y => string.Concat(Enumerable.Range(0, l.Before.Board.Cols).Select(x => ".#TSd,_XWBOP="[(int)l.Before.Board.At(new Hex(x, y))]))),
+                                    map = Enumerable.Range(0, l.Before.Board.Rows).Select(y => string.Concat(Enumerable.Range(0, l.Before.Board.Cols).Select(x => ".#TSd,_XWBOP=^"[(int)l.Before.Board.At(new Hex(x, y))]))),
                                     lit = l.Before.Board.Cells.Where(h => l.Before.Board.Lit(h)).Select(h => new[] { h.Col, h.Row }),
                                     picks = l.Picks.Select(p => new { p.name, score = Math.Round(p.score, 1), parts = Parts(p.after), end = p.after.Ending?.ToString(), steps = Steps(l.Before, p.plan), after = Units(p.after) }),
                                 }),

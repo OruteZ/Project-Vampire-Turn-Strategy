@@ -1,0 +1,29 @@
+s18|knight@8,22 sword@9,22 bell@9,23 doctor@11,22 pspear@7,22|knight_hp,knight_def,knight_charge,bell_hp,bell_far,bell_close,sword_atk,sword_def,sword_cleave,doctor_mov,doctor_heal,doctor_def,archer_atk,archer_rng,pspear_hp
+go; m 16 8,19; a 16 11; m 17 9,20; m 18 9,21; m 19 11,20; m 20 7,21
+end
+m 16 8,16; m 20 7,20; a 20 10
+m 18 8,19; a 18 10; m 17 9,18; m 19 11,17
+end
+m 16 7,14; a 16 1; m 18 7,17; a 18 1; m 17 8,17; m 20 7,18; m 19 12,16; m 19 11,16
+end
+p sword 11,15; p archer 12,14; go; m 16 7,13; a 16 14; m 17 8,16; a 17 1; m 21 10,14; a 21 15; m 19 8,15; h 19 16
+m 18 7,14; m 22 11,12; m 20 7,16
+end
+m 22 11,11; m 16 10,13; m 19 9,14; h 19 16; m 18 8,15; m 17 8,14; m 20 7,15; m 20 7,14
+end
+m 16 10,10; a 16 4
+m 17 10,13; a 17 13; m 18 8,14; v 18 16; a 16 4; m 20 7,12; a 22 12; m 21 10,12; x 21 22; m 19 6,13
+end
+m 16 8,9; a 16 3; m 20 7,10; m 18 7,11; m 21 9,10; m 17 9,12; m 19 3,12
+end
+m 19 1,11; m 19 2,12; m 18 6,9; m 16 5,10; m 21 8,10; m 17 8,12
+end
+p sword 2,10; p sword 2,11; p pspear 1,10; go; m 18 6,6; a 18 5; m 16 5,8; m 21 6,9; m 24 4,10; m 25 4,11; m 26 3,10; m 19 5,11
+end
+a 18 5; m 26 4,12; m 16 5,10; m 21 6,10; m 19 6,11; h 19 16
+end
+m 18 7,6; a 18 6; a 25 6; m 24 3,11; a 24 6; m 16 5,12; a 16 6; m 21 5,11; a 21 6; m 26 8,7
+m 19 6,10
+end
+m 17 9,12; m 18 7,9; m 26 7,8; m 16 6,12; m 16 5,12
+a 16 6; v 18 16; m 16 8,12; a 16 6; m 20 9,11; a 20 6
