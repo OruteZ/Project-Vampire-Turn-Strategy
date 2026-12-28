@@ -125,11 +125,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
-  - m_Id: 3991484035090
-    m_Localized: '{0} cleaves through and may attack again.'
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
   - m_Id: 3991484035091
     m_Localized: You cannot attack that ally.
     m_Metadata:
@@ -421,8 +416,8 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332005
   - m_Id: 5832187899919
-    m_Localized: A big body worth four. Acts again after a kill. Bitten, it makes
-      a dreadful spawn.
+    m_Localized: A front-liner worth two. Tougher and harder-hitting than a spearman,
+      good for holding a gap one hex wide.
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -838,11 +833,6 @@ MonoBehaviour:
       - rid: 7201578077006332005
   - m_Id: 9846568841234
     m_Localized: Pike Wall
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332005
-  - m_Id: 9846568841236
-    m_Localized: Cleave
     m_Metadata:
       m_Items:
       - rid: 7201578077006332005
@@ -2140,11 +2130,6 @@ MonoBehaviour:
       damage (ignores DEF). Does not stack with other Pike Walls.
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701918
-    m_Localized: After killing an enemy with an attack, <b>act once more</b> (no
-      movement). Once per turn.
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701919
     m_Localized: <b>+2</b> damage when attacking after moving <b>2 or more hexes</b>
       this turn.
@@ -2441,7 +2426,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734465
-    m_Localized: A big body worth four that acts again after a kill.
+    m_Localized: A front-liner worth two, tougher and harder-hitting than a spearman.
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734466
@@ -4571,7 +4556,6 @@ MonoBehaviour:
         - id: 3991484035087
         - id: 3991484035088
         - id: 3991484035089
-        - id: 3991484035090
         - id: 3991484035091
         - id: 3991484035092
         - id: 3991484035093
@@ -4705,7 +4689,6 @@ MonoBehaviour:
         - id: 9846568841230
         - id: 9846568841231
         - id: 9846568841234
-        - id: 9846568841236
         - id: 9846568841237
         - id: 9846568841240
         - id: 9846568841244

@@ -99,10 +99,6 @@ MonoBehaviour:
     m_Key: reason.cannotAttack
     m_Metadata:
       m_Items: []
-  - m_Id: 3991484035090
-    m_Key: log.cleave
-    m_Metadata:
-      m_Items: []
   - m_Id: 3991484035091
     m_Key: reason.cannotExecute
     m_Metadata:
@@ -641,10 +637,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9846568841234
     m_Key: skill.pike
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9846568841236
-    m_Key: skill.cleave
     m_Metadata:
       m_Items: []
   - m_Id: 9846568841237
@@ -1757,10 +1749,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5253301473701915
     m_Key: skill.pike.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5253301473701918
-    m_Key: skill.cleave.desc
     m_Metadata:
       m_Items: []
   - m_Id: 5253301473701919

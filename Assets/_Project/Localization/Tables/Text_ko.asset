@@ -126,12 +126,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
-  - m_Id: 3991484035090
-    m_Localized: "{0:josa(\uC774|\uAC00)} \uBCA0\uC5B4 \uB118\uAE30\uACE0 \uD55C
-      \uBC88 \uB354 \uACF5\uACA9\uD560 \uC218 \uC788\uB2E4."
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
   - m_Id: 3991484035091
     m_Localized: "\uACF5\uACA9\uD560 \uC218 \uC5C6\uB294 \uC544\uAD70\uC774\uB2E4"
     m_Metadata:
@@ -443,9 +437,9 @@ MonoBehaviour:
       m_Items:
       - rid: 7201578077006332004
   - m_Id: 5832187899919
-    m_Localized: "\uC778\uAD6C\uB97C \uB137 \uC4F0\uB294 \uD070 \uBAB8. \uC801\uC744
-      \uC4F0\uB7EC\uB728\uB9AC\uBA74 \uD55C \uBC88 \uB354 \uD589\uB3D9\uD55C\uB2E4.
-      \uBB3C\uB9AC\uBA74 \uBB34\uC11C\uC6B4 \uC2A4\uD3F0\uC774 \uB41C\uB2E4."
+    m_Localized: "\uC778\uAD6C\uB97C \uB458 \uC4F0\uB294 \uC55E\uC904. \uB18D\uBBFC
+      \uCC3D\uBCD1\uBCF4\uB2E4 \uD2BC\uD2BC\uD558\uACE0 \uC138\uAC8C \uCCD0\uC11C,
+      \uD55C \uCE78\uBFD0\uC778 \uAE38\uBAA9\uC744 \uB9E1\uAE30 \uC88B\uB2E4."
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -885,11 +879,6 @@ MonoBehaviour:
       - rid: 7201578077006332004
   - m_Id: 9846568841234
     m_Localized: "\uCC3D\uBCBD"
-    m_Metadata:
-      m_Items:
-      - rid: 7201578077006332004
-  - m_Id: 9846568841236
-    m_Localized: "\uBCA0\uC5B4 \uB118\uAE30\uAE30"
     m_Metadata:
       m_Items:
       - rid: 7201578077006332004
@@ -2283,12 +2272,6 @@ MonoBehaviour:
       \uAC00\uC9C4 \uC544\uAD70\uC774 \uC5EC\uB7FF\uC774\uC5B4\uB3C4 <b>\uD55C \uBC88</b>\uB9CC."
     m_Metadata:
       m_Items: []
-  - m_Id: 5253301473701918
-    m_Localized: "\uACF5\uACA9\uC73C\uB85C \uC801\uC744 \uC4F0\uB7EC\uB728\uB9AC\uBA74
-      <b>\uD55C \uBC88 \uB354 \uD589\uB3D9</b>\uD55C\uB2E4(\uC774\uB3D9 \uC81C\uC678).
-      \uD134\uB2F9 1\uD68C."
-    m_Metadata:
-      m_Items: []
   - m_Id: 5253301473701919
     m_Localized: "\uC774\uBC88 \uD134\uC5D0 <b>2\uCE78 \uC774\uC0C1 \uC774\uB3D9</b>\uD55C
       \uB4A4 \uACF5\uACA9\uD558\uBA74 \uD53C\uD574 <b>+2</b>."
@@ -2637,8 +2620,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734465
-    m_Localized: "\uC778\uAD6C\uB97C \uB137 \uC4F0\uB294 \uD070 \uBAB8. \uC801\uC744
-      \uC4F0\uB7EC\uB728\uB9AC\uBA74 \uD55C \uBC88 \uB354 \uD589\uB3D9\uD55C\uB2E4."
+    m_Localized: "\uB18D\uBBFC \uCC3D\uBCD1\uBCF4\uB2E4 \uD2BC\uD2BC\uD558\uACE0
+      \uC138\uAC8C \uCE58\uB294 \uC55E\uC904. \uC778\uAD6C\uB97C \uB458 \uC4F4\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 7556609676734466
@@ -4991,7 +4974,6 @@ MonoBehaviour:
         - id: 3991484035087
         - id: 3991484035088
         - id: 3991484035089
-        - id: 3991484035090
         - id: 3991484035091
         - id: 3991484035092
         - id: 3991484035093
@@ -5122,7 +5104,6 @@ MonoBehaviour:
         - id: 9846568841230
         - id: 9846568841231
         - id: 9846568841234
-        - id: 9846568841236
         - id: 9846568841237
         - id: 9846568841240
         - id: 9846568841244
