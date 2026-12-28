@@ -2702,8 +2702,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258189
-    m_Localized: Wields a great maul. For 1 silver, trades places with an enemy in
-      sight within 3 hexes.
+    m_Localized: For 1 silver, trades places with an enemy in sight within 3 hexes.
+      Drags out whoever blocks a door or hides behind the pack, then walks back to
+      strike.
     m_Metadata:
       m_Items: []
   - m_Id: 9036038542258190
@@ -2940,7 +2941,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9036429518499848
-    m_Localized: Spend silver to trade places with an enemy within 3 hexes.
+    m_Localized: Spend silver to trade places with an enemy within 3 hexes and drag
+      it out of a doorway or from behind its pack.
     m_Metadata:
       m_Items: []
   - m_Id: 9050208750858240
