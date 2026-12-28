@@ -22,7 +22,8 @@ namespace StagePlay
         // ponytail: one fixed threshold in Score points (a pop is worth 20, so about half a pop). Measured 2026-12-01 on s1, s6, s12; refit when Score changes.
         public const double Near = 10;
 
-        // Restricted play (docs/dev/stage-metrics.md 2, row 7): "hold" never leaves the deployment zone, "nokill" attacks nothing but the vampire.
+        // Restricted play (docs/dev/stage-metrics.md 2, row 7): "hold" never leaves the deployment zone, "nokill" attacks nothing but the vampire,
+        // "wait" keeps out of sleeping guards' sight once the boss has fallen back (21).
         static readonly string Persona = Environment.GetEnvironmentVariable("SP_PERSONA") ?? "";
 
         // One order, written the way StageConsole reads it, so a saved game replays with `sp replay`.
@@ -203,6 +204,7 @@ namespace StagePlay
                 {
                     var reach = b.ReachList(u).ConvertAll(x => x.hex);
                     if (Persona == "hold") reach.RemoveAll(h => h != u.Pos && b.Board.At(h) != Terrain.Deploy);
+                    if (Persona == "wait" && b.Vampire is Unit boss && boss.Bar > 0) reach.RemoveAll(h => h != u.Pos && b.Enemies.Any(e => e.Role == Role.Minion && e.Stance == Stance.Guard && Hex.Distance(h, e.Pos) <= e.Alert && b.Board.Sees(e.Pos, h)));
                     if (reach.Count == 0) reach.Add(u.Pos);
                     var roll = rng.Next(10);
                     var hit = roll < 4 ? reach.FindAll(h => Strikes(b, u, h)) : null;
