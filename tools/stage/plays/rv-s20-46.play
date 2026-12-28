@@ -1,0 +1,40 @@
+s20|knight@6,20 shield@7,20 sword@8,20 archer@7,21 doctor@6,21|knight_hp,knight_def,knight_charge,shield_hp,shield_def,doctor_heal,doctor_def,doctor_mov,archer_atk,archer_rng,sword_atk,sword_def,sword_cleave,crossbow_atk,crossbow_rng,pspear_formation,pspear_hp
+go; m 20 6,17; a 20 9; m 21 7,18; m 22 8,18; m 23 7,20; m 24 6,19; end
+m 23 7,19; a 23 10; m 20 7,15; m 21 7,16; m 22 8,17; m 24 7,17; end
+m 20 5,14; a 20 11; m 21 7,14; a 21 1; m 22 8,15; a 22 1
+m 24 6,15; m 23 7,17; end
+m 23 7,15; a 23 12; m 20 8,16; m 21 7,16; m 22 9,15; m 24 7,17; h 24 20; end
+m 23 9,14; a 23 2; m 21 8,15; end
+a 22 25
+m 24 7,16; h 24 21; end
+m 21 8,14; a 21 2; m 20 10,14; m 24 8,16; end
+m 20 9,16; m 22 9,14; a 22 14; m 24 10,14; h 24 21; end
+m 24 10,16; m 20 10,14; a 20 13; m 21 9,13
+end
+m 21 10,15; m 20 9,13; a 20 3; m 24 8,14; end
+m 20 10,14; m 20 9,13; a 20 3; m 22 9,16; a 22 26; m 24 8,17; a 24 26; end
+m 20 8,14; m 20 9,13; a 20 3; m 22 9,14; a 22 27; m 24 8,15; h 24 20; end
+m 20 8,14; m 20 9,13; a 20 3; m 24 9,12
+h 24 20; end
+m 24 6,11; m 20 7,11; m 22 9,12; end
+m 24 3,9; m 20 6,9; m 22 7,11; end
+m 20 8,7; a 20 3; m 24 1,9; m 22 7,9; end
+p pspear 2,8; p pspear 2,9; p pspear 1,8; p pspear 1,10; p pspear 0,9; go; m 20 8,8; m 20 8,7; a 20 3; m 22 8,8
+m 24 4,8; m 30 4,9; m 31 3,9; m 32 3,8; m 33 3,10; m 34 2,9; end
+m 20 5,8; m 22 8,7; a 22 3; m 30 6,9; m 31 5,9; m 32 5,7; m 33 5,10; m 24 3,8; h 24 20; m 34 4,9
+end
+m 20 8,7; a 20 28; m 32 5,8; m 33 6,10; m 34 5,10
+m 24 6,8; h 24 20; end
+m 20 10,6; a 20 16; m 24 8,7; h 24 20; m 34 3,11; a 34 29; end
+a 34 29
+m 20 12,8
+m 24 10,8; end
+m 20 12,9; u 20 13,9; m 24 11,9; m 34 5,10
+end
+m 20 13,9; a 20 4; m 34 7,9; end
+m 20 15,11; m 34 9,9; h 24 34; end
+p crossbow 17,11; p pspear 16,11; go
+m 20 16,9; m 37 17,9; m 24 14,9; m 34 11,9; m 38 15,10; end
+m 20 17,7; m 38 16,9; m 24 15,8; m 34 13,9; end
+m 20 16,7; m 20 16,6; a 20 3; m 37 17,8; v 37 3; m 38 16,7; a 38 3; end
+v 37 3
