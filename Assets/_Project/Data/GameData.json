@@ -1431,7 +1431,7 @@
       "Reward": 70,
       "Goal": "Boss",
       "Bonus": {"Type": "Losses", "Value": 3, "Gold": 20},
-      "Boss": {"Hp": 15, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Proxy"], "Perches": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 2}], "Stands": true},
+      "Boss": {"Hp": 15, "Atk": 6, "Def": 0, "Mov": 3, "Heal": 4, "Bars": ["Bats", "Bats", "Proxy"], "Perches": [{"Col": 11, "Row": 8}, {"Col": 17, "Row": 1}], "Stands": true},
       "Map": [
         "...................",
         ".......B....T......",
@@ -1466,15 +1466,16 @@
         {"Kind": "skeletonCaptain", "Col": 6, "Row": 13, "Stance": "Guard", "Alert": 4, "Group": "side"},
         {"Kind": "skeletonHeavy", "Col": 7, "Row": 12, "Stance": "Guard", "Alert": 4, "Group": "side"},
         {"Kind": "ghoul", "Col": 13, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "floor"},
-        {"Kind": "skeletonCaptain", "Col": 10, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
-        {"Kind": "gargoyle", "Col": 13, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
+        {"Kind": "skeletonCaptain", "Col": 16, "Row": 1, "Stance": "Guard", "Alert": 4, "Group": "top"},
+        {"Kind": "gargoyle", "Col": 18, "Row": 2, "Stance": "Guard", "Alert": 4, "Group": "top"},
         {"Kind": "skeleton", "Col": 11, "Row": 16},
         {"Kind": "skeleton", "Col": 12, "Row": 19},
         {"Kind": "skeleton", "Col": 11, "Row": 17, "Stance": "Guard", "Alert": 4, "Group": "yard"},
         {"Kind": "skeleton", "Col": 14, "Row": 16, "Stance": "Guard", "Alert": 4, "Group": "yard"},
         {"Kind": "skeleton", "Col": 12, "Row": 7, "Stance": "Guard", "Alert": 4, "Group": "floor"},
         {"Kind": "skeleton", "Col": 14, "Row": 11, "Stance": "Guard", "Alert": 4, "Group": "lair"},
-        {"Kind": "skeletonArcher", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 4},
+        {"Kind": "skeletonArcher", "Col": 16, "Row": 5, "Stance": "Guard", "Alert": 4, "Group": "gate"},
+        {"Kind": "skeleton", "Col": 15, "Row": 6, "Stance": "Guard", "Alert": 4, "Group": "gate"},
         {"Kind": "ghoul", "Col": 2, "Row": 23, "Arrive": 5, "Every": 5}
       ],
       "Sample": [
