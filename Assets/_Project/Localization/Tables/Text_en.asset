@@ -4537,6 +4537,33 @@ MonoBehaviour:
     m_Localized: '{0} wakes the packs sleeping around it!'
     m_Metadata:
       m_Items: []
+  - m_Id: 19094958665166848
+    m_Localized: When a health bar empties, it scatters into bats, falls back to
+      the marked hex and holds it with the packs it wakes within 3 hexes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692800
+    m_Localized: Holding Ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692801
+    m_Localized: Fights only within 3 hexes of its post. Returns there when no ally
+      is in reach.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692802
+    m_Localized: Fights only within 3 hexes of its post. Charges if hit from beyond
+      its reach.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692803
+    m_Localized: Hold here!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692804
+    m_Localized: '{0} falls back no further and holds its ground!'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

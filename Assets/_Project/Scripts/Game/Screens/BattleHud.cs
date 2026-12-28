@@ -1535,9 +1535,10 @@ namespace VampireSpawn.Game.Screens
             if (!st.Alt)
             {
                 if (u.Blowing) return Word(parent, Loc.T("state.horn"), "head-stance", Ui.Candle);
+                if (u.Post != null) return Word(parent, Loc.T("state.stand"), "head-stance", tint);
                 if (u.Stance == Stance.Hold) return Word(parent, Loc.T(b.Perched(u) ? "state.perched" : "state.hold"), "head-stance", tint);
                 var badge = E(parent, "head-stance");
-                BarIcon(badge, u.Stance == Stance.Guard || u.Post != null ? "guardink" : "chargeink", tint);
+                BarIcon(badge, u.Stance == Stance.Guard ? "guardink" : "chargeink", tint);
                 return badge;
             }
             if (st.EnemyPlaying) tint = Ui.Bone;

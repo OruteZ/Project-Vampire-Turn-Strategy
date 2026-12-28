@@ -3951,6 +3951,30 @@ MonoBehaviour:
     m_Key: log.rally
     m_Metadata:
       m_Items: []
+  - m_Id: 19094958665166848
+    m_Key: state.bats.last
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692800
+    m_Key: state.stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692801
+    m_Key: state.stand.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692802
+    m_Key: state.stand.guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692803
+    m_Key: popup.stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19094958719692804
+    m_Key: log.stand
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
