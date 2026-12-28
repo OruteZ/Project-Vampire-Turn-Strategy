@@ -27,13 +27,15 @@ namespace VampireSpawn.Game
             Follow = new Shot(0.3f, 0.1f), Moon = new Shot(0.5f, 0.25f, 0f, 0f, 0f, 8f), MoonPreview = new Shot(0.4f, 0.15f),
             Drain = new Shot(0.6f, 0.35f, 0f, 0.6f, -25f, 20f), Kill = new Shot(0.5f, 0.3f, 0f, 0f, 15f, 12f),
             Opening = new Shot(0.7f, 0.35f, 0f, 0f, 30f, 15f), Final = new Shot(0.8f, 0.45f, 0f, 0f, 35f, 25f), Execute = new Shot(0.4f, 0.25f, 0f, 0f, -15f, 10f),
-            MarkPrey = new Shot(1f, 0.15f), FallBack = new Shot(1f, 0.2f, 0f, 0f, 0f, 12f), Rally = new Shot(1f, 0.3f, 0f, 0f, 0f, 12f);
+            MarkPrey = new Shot(1f, 0.15f), FallBack = new Shot(1f, 0.2f, 0f, 0f, 0f, 12f), Rally = new Shot(1f, 0.3f, 0f, 0f, 0f, 12f), Call = new Shot(1f, 0f, 0f, 0f, 0f, 18f);
 
         // Shake amplitude is a fraction of the base camera distance; shake, stops and slow motion run in real seconds over speed, so a stop never freezes its own timer (battle-camera.md 6).
         const float Shake = 0.006f, ShakeSeconds = 0.4f, BigStop = 0.09f, ExecuteStop = 0.12f;
         // A big hit (battle-camera.md 6-2): ordinary damage in the data is 1-3.
         public const int BigDamage = 4;
         // battle-camera.md 5-2 bite shot: looking down 25° from 4 hex radii, half way between the camera's side and its heading.
+        // battle-camera.md 16: how near the boss the call is shot, as a fraction of the fitted distance, however far in the player is.
+        const float CallDistance = 0.45f;
         const float BitePitch = 25f, BiteDistance = 4f, BiteSide = 0.5f;
         // Player view, battle-camera.md 11: distance is a fraction of the fitted distance.
         const float ViewSeconds = 0.12f, WheelStep = 0.85f, NearDistance = 0.3f, TurnDegrees = 90f, PanRate = 0.8f, DragDegrees = 0.3f;
@@ -55,6 +57,7 @@ namespace VampireSpawn.Game
         Vector3 focus, at, atVelocity;
         int? followId, previewedTarget, moonTargetId, vampireId;
         List<int> group;
+        List<Vector3> pack;
         readonly HashSet<int> allies = new HashSet<int>(), notable = new HashSet<int>();
         int rises;
         bool moonOn, riseOn, drainOn, drainNext, finished, turning, reinforceShown, comingUp, rallying;
@@ -242,7 +245,10 @@ namespace VampireSpawn.Game
                     break;
                 case BattleEventKind.Rallied:
                     followId = null;
-                    (focus, shot) = Gathering(e.Path.Select(h => Board.HexToWorld(h)).Append(Where(e.UnitId)).ToList());
+                    focus = Where(e.UnitId);
+                    pack = e.Path.Select(h => Board.HexToWorld(h)).Append(focus).ToList();
+                    shot = Call;
+                    shot.Zoom = 1f - CallDistance / distanceNow;
                     break;
                 case BattleEventKind.Roused when rallying:
                     break;
@@ -388,13 +394,13 @@ namespace VampireSpawn.Game
         Vector3 Where(int? id) => id.HasValue && view.ViewOf(id.Value) is UnitView v ? v.transform.position : focus;
 
         // battle-camera.md 16: the boss and everyone it wakes on one screen, further out when they lie wide or the player is zoomed in.
-        (Vector3 focus, Shot shot) Gathering(List<Vector3> bodies)
+        public void Gather()
         {
-            var middle = bodies.Aggregate(Vector3.zero, (sum, p) => sum + p) / bodies.Count;
-            var wide = bodies.Max(p => (p - middle).magnitude) / Board.art.hexSize + 1.5f;
-            var s = Rally;
-            s.Zoom = Mathf.Min(s.Zoom, 1f - wide / (Near * distanceNow));
-            return (middle, s);
+            if (!rallying) return;
+            focus = pack.Aggregate(Vector3.zero, (sum, p) => sum + p) / pack.Count;
+            var wide = pack.Max(p => (p - focus).magnitude) / Board.art.hexSize + 1.5f;
+            shot = Rally;
+            shot.Zoom = Mathf.Min(shot.Zoom, 1f - wide / (Near * distanceNow));
         }
 
         // docs/art/battle-camera.md 4-1: a group walk follows the walkers' average position.

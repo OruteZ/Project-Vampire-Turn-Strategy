@@ -20,7 +20,7 @@ namespace VampireSpawn.Game
         // docs/art/vfx.md 4, before pace: blink 0.5 s, trade 0.3 s, bite 1 s, fall shown 0.8 s at 1x.
         const float BlinkSeconds = 0.25f, TradeSeconds = 0.15f, BiteSeconds = 0.5f, FallShownSeconds = 0.4f, FeedSeconds = 0.5f;
         // vfx.md 5, before pace: the fall back flies 1 s, the flocks that wake the guards 0.8 s, at 1x.
-        const float FlySeconds = 0.5f, CallSeconds = 0.4f, FlyHeight = 1.5f;
+        const float FlySeconds = 0.5f, ShoutSeconds = 0.25f, CallSeconds = 0.4f, FlyHeight = 1.5f;
         // vfx.md 4-1: the vampire strikes this many hex radii from its prey. It appears one step further back, the step its swing takes.
         const float BiteReach = 1f, BiteStep = 0.6f;
         // docs/art/vfx.md 3: how far toward the attacker a hit bursts, in hex sizes. In the body's middle the victim doubles over and hides it.
@@ -513,7 +513,7 @@ namespace VampireSpawn.Game
             yield return Appear(who, to, look, Wait(BlinkSeconds));
         }
 
-        // vfx.md 5: the boss swings and calls, and a flock goes from it to every guard it wakes. They get up on the Roused events that follow.
+        // vfx.md 5: the boss swings and calls up close, then the view opens as a flock goes from it to every guard it wakes. They get up on the Roused events that follow.
         IEnumerator Rally(BattleEvent e, UnitView boss)
         {
             if (director != null) yield return Delay(director.LeadFor(e));
@@ -522,6 +522,8 @@ namespace VampireSpawn.Game
             Sound.Play(s => s.rally);
             Float(e, boss);
             if (director != null) director.Blow(true);
+            yield return Delay(ShoutSeconds);
+            if (director != null) director.Gather();
             BattleFx.Rally(boss.transform.position, Battle.RallyReach, Art.hexSize, Wait(CallSeconds));
             foreach (var bed in beds) BattleFx.BatsFly(Body(boss), bed + Vector3.up * 0.3f, 5, FlyHeight, Wait(CallSeconds), Art.bats);
             yield return Delay(CallSeconds);
@@ -585,7 +587,7 @@ namespace VampireSpawn.Game
                 PopupKind.Drain => (Loc.Text(e.Text), Screens.Ui.Blood, 56f),
                 PopupKind.DrainFailed => (Loc.Text(e.Text), Screens.Ui.Steel, 48f),
                 PopupKind.Execute => (Loc.Text(e.Text), Screens.Ui.Blood, 48f),
-                PopupKind.Rally => (Loc.Text(e.Text), Screens.Ui.Blood, 64f),
+                PopupKind.Rally => (Loc.Text(e.Text), Screens.Ui.Blood, 96f),
                 PopupKind.BarBroken => (Loc.Text(e.Text), Screens.Ui.Candle, 56f),
                 PopupKind.Horn or PopupKind.Bell or PopupKind.Chain => (Loc.Text(e.Text), Screens.Ui.Candle, 48f),
                 _ => (Loc.Text(e.Text), Screens.Ui.Muted, 48f),

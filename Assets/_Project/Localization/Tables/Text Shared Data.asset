@@ -3943,6 +3943,14 @@ MonoBehaviour:
     m_Key: tile.brazier.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 19018498793336832
+    m_Key: popup.rally
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19018498835279872
+    m_Key: log.rally
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

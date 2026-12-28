@@ -363,6 +363,7 @@
 | 흡혈 (`Drain`) | 지금 낱말 (`popup.drain`) | 56 | `enemy` |
 | 흡혈 실패 (`DrainFailed`) | 지금 낱말 | 48 | `ally` |
 | 처형 (`Execute`) | 지금 낱말 | 48 | `enemy` |
+| 무리 깨움 (`Rally`, vfx.md 5) | 지금 낱말 | 96 | `enemy` |
 | 수습 (`Bury`) | 지금 낱말 | 48 | `text.2` |
 | 은종을 들음 (`Bell`), 은사슬에 끌림 (`Chain`) (#202) | `popup.bell` · `popup.chain` | 48 | `light` |
 

@@ -4520,7 +4520,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 18571254067687437
     m_Localized: "\uCCB4\uB825 \uD55C \uCE78\uC774 \uBE44\uBA74 \uBC15\uC950\uB85C
-      \uD769\uC5B4\uC838 \uD45C\uC2DC\uB41C \uC790\uB9AC\uB85C \uBB3C\uB7EC\uB09C\uB2E4."
+      \uD769\uC5B4\uC838 \uD45C\uC2DC\uB41C \uC790\uB9AC\uB85C \uBB3C\uB7EC\uB098\uACE0,
+      \uADF8 \uB458\uB808 3\uCE78\uC5D0\uC11C \uC7A0\uB4E0 \uBB34\uB9AC\uB97C \uAE68\uC6B4\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 18571254067687438
@@ -4947,6 +4948,16 @@ MonoBehaviour:
       \uCE78\uC774 \uBE5B \uCE78\uC774 \uB41C\uB2E4. \uD589\uB3D9\uC744 \uC4F4\uB2E4."
     m_Metadata:
       m_Items: []
+  - m_Id: 19018498793336832
+    m_Localized: "\uC77C\uC5B4\uB098\uB77C!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19018498835279872
+    m_Localized: "{0:josa(\uC774|\uAC00)} \uB458\uB808\uC5D0\uC11C \uC7A0\uB4E0 \uBB34\uB9AC\uB97C
+      \uAE68\uC6E0\uB2E4!"
+    m_Metadata:
+      m_Items:
+      - rid: 7201578077006332004
   references:
     version: 2
     RefIds:
@@ -5278,3 +5289,4 @@ MonoBehaviour:
         - id: 18773307398352896
         - id: 18773307444490240
         - id: 18773307444490241
+        - id: 19018498835279872

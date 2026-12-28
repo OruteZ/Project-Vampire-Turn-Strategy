@@ -4156,8 +4156,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18571254067687437
-    m_Localized: When a health bar empties, it scatters into bats and falls back
-      to the marked hex.
+    m_Localized: When a health bar empties, it scatters into bats, falls back to
+      the marked hex and wakes the packs sleeping within 3 hexes of it.
     m_Metadata:
       m_Items: []
   - m_Id: 18571254067687438
@@ -4527,6 +4527,14 @@ MonoBehaviour:
   - m_Id: 18773307444490247
     m_Localized: Right-click from beside it to light it. It and the six hexes around
       it become lit. Uses the action.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19018498793336832
+    m_Localized: Rise!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19018498835279872
+    m_Localized: '{0} wakes the packs sleeping around it!'
     m_Metadata:
       m_Items: []
   references:

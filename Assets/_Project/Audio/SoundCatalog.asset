@@ -111,6 +111,9 @@ MonoBehaviour:
   chain:
     clip: {fileID: 8300000, guid: 7b0b58268913e0a4d837a5dac64e594e, type: 3}
     volume: 0.56
+  rally:
+    clip: {fileID: 8300000, guid: cc6699269b4c1d44ea1e860518b9bb73, type: 3}
+    volume: 0.22
   reportUnroll:
     clip: {fileID: 8300000, guid: faef4e17cdbd59744a4a8ddb25a43e00, type: 3}
     volume: 0.79
