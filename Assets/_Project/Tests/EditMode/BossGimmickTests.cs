@@ -91,6 +91,48 @@ namespace VampireSpawn.Tests
             Assert.IsFalse(r.Events.Any(e => e.Kind == BattleEventKind.Rallied));
         }
 
+        static Boss Standing(int mov) => new Boss(4, 1, 0, mov, 5, Bars(Gimmick.Bats, Gimmick.Bats), At(4, 1), null, true);
+        static Placement Sleeper(int col, int row) => new Placement("skeleton", col, row, 2, stance: Stance.Guard, alert: 1);
+
+        [Test]
+        public void ABossInItsLastStandFightsNearItsPostAndGoesBackToIt()
+        {
+            var b = Awake(Standing(3), new[] { P("sword", 4, 5) }, new[] { Sleeper(3, 0) });
+            b.EndTurn();
+            var (v, sword, guard) = (b.Vampire, On(b, 4, 5), On(b, 3, 0));
+            Assert.IsTrue(b.StandNext);
+            var r = b.Attack(sword.Id, v.Id);
+            Assert.AreEqual("popup.stand", r.Events.Single(e => e.Kind == BattleEventKind.Rallied).Text.Key);
+            Assert.AreEqual((new Hex(4, 1), new Hex(3, 0), Stance.Charge), (v.Post.Value, guard.Post.Value, guard.Stance));
+            var hp = sword.Hp;
+            b.EndTurn();
+            Assert.AreEqual((Battle.PostReach, hp - 1), (Hex.Distance(v.Pos, v.Post.Value), sword.Hp), "four hexes from the post is as far as it strikes");
+            Assert.AreEqual(guard.Post.Value, guard.Pos, "awake, but it does not come");
+            Assert.IsTrue(b.Move(sword.Id, new Hex(4, 7)).Ok);
+            CollectionAssert.DoesNotContain(new BattleSession(b).EnemyRange(v.Pos).Attacks, sword.Pos, "within its stride, but not from its post");
+            b.EndTurn();
+            Assert.AreEqual((v.Post.Value, hp - 1), (v.Pos, sword.Hp));
+        }
+
+        [Test]
+        public void AGuardInItsLastStandComesOutOnlyWhenHitFromWhereItCannotAnswer()
+        {
+            foreach (var rail in new[] { false, true })
+            {
+                var map = Enumerable.Repeat(".........", 11).ToArray();
+                if (rail) map[3] = "_________";
+                var b = Awake(Standing(0), new[] { P("sword", 4, 5), P("archer", 4, 6) }, new[] { Sleeper(4, 2) }, map);
+                b.EndTurn();
+                var (v, guard, archer) = (b.Vampire, On(b, 4, 2), On(b, 4, 6));
+                Hit(b, On(b, 4, 5));
+                Assert.IsTrue(b.Move(archer.Id, new Hex(3, 4)).Ok);
+                Assert.LessOrEqual(Hex.Distance(archer.Pos, guard.Pos), 3);
+                Assert.IsTrue(b.Attack(archer.Id, guard.Id).Ok);
+                Assert.AreEqual(rail, guard.Post == null);
+                Assert.IsNotNull(v.Post);
+            }
+        }
+
         [Test]
         public void ABossDrivenOffBySpiteDoesNotLandOnTheAllyItJustFelled()
         {

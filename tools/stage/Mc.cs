@@ -16,6 +16,7 @@ namespace StagePlay
             public List<double[]> Spread = new List<double[]>(); // per player turn, the sampled turn scores, sorted
             public double Left; // population alive at the end over all that was fielded, reinforcements too; 0 for a lost game
             public int Again; // second actions taken (Twice): zero means the bot never found a use for them
+            public int LastBar, Off; // ally turns spent on a falling-back boss's last bar, and how far from its last perch it stood when the last turn began
             public int Seen, Untouched, LitTurns, AllyTurns; // enemies met (spawns aside), those left at full health, ally turns begun on a lit hex, ally turns
         }
 
@@ -81,7 +82,7 @@ namespace StagePlay
             int idle = 0, firstSpawn = 0;
             var spread = new List<double[]>();
             var seen = new HashSet<int>();
-            int lit = 0, allyTurns = 0, again = 0;
+            int lit = 0, allyTurns = 0, again = 0, lastBar = 0, off = 0;
             while (b.Phase != Phase.Over && b.Turn <= Cap)
             {
                 if (b.Reinforcing)
@@ -94,6 +95,7 @@ namespace StagePlay
                 if (b.Phase != Phase.Player) break;
                 states?.Add(b.Fork());
                 foreach (var e in b.Enemies.Where(e => e.Role != Role.Spawn)) seen.Add(e.Id);
+                if (b.Vampire is Unit boss && boss.Bar > 0 && b.NextPerch == null) { lastBar++; off = Hex.Distance(boss.Pos, s.Boss.Perches[^1]); }
                 foreach (var a in b.Allies) { allyTurns++; if (b.Board.Lit(a.Pos)) lit++; }
                 var tried = Search(b, rng, samples);
                 spread.Add(tried.Where(t => t.Fresh).Select(t => Math.Max(-1000, Math.Min(1000, t.Score))).OrderBy(x => x).ToArray());
@@ -116,7 +118,7 @@ namespace StagePlay
             if (from == null) Verify(s, up, f, log, b);
             return new Result { End = b.Ending, Won = b.Won == true, Turns = b.Turn, Lost = b.Stats.Lost, Risen = b.Stats.Risen, Drained = b.Stats.Drained, Bonus = b.Won == true && b.BonusMet, Again = again, Idle = idle, FirstSpawn = firstSpawn, Log = log, Spread = spread,
                 Left = b.Won == true ? b.Allies.Sum(PopOf) / (double)Math.Max(1, start) : 0,
-                Seen = seen.Count, Untouched = b.Enemies.Count(e => seen.Contains(e.Id) && e.Bar == 0 && e.Hp == e.MaxHp), LitTurns = lit, AllyTurns = allyTurns };
+                LastBar = lastBar, Off = off, Seen = seen.Count, Untouched = b.Enemies.Count(e => seen.Contains(e.Id) && e.Bar == 0 && e.Hp == e.MaxHp), LitTurns = lit, AllyTurns = allyTurns };
         }
 
         sealed class Try { public double Score; public bool Fresh; public List<Cmd> Plan = new List<Cmd>(); public List<int> Order; public Battle After; }
@@ -356,12 +358,16 @@ namespace StagePlay
                 var shut = b.Stage.Doors.Any(d => d.Hexes.Any(h => b.Board.At(h) == Terrain.Rock));
                 var foes = b.Enemies.Where(e => !e.Asleep && !b.Perched(e) && (e.Role != Role.Vampire || !shut && b.Board.Neighbors(e.Pos).Any(b.Board.Walkable))).ToList();
                 // When everyone left holds a post, nothing comes to the bot: walking in has to outweigh the first hits taken. A pack on guard comes once woken, so it does not count.
+                // A boss in its last stand (boss-gimmicks.md 1-1 7) never comes, whoever else still does: gather just out of its reach, then go in together.
+                var stand = foes.Any(e => e.Post != null && e.Role == Role.Vampire);
+                // The flat sum outweighs the walk that opens up when the boss leaves, or the bot would rather not empty that bar.
+                if (stand) { foes.RemoveAll(e => e.Post == null); s += 200; }
                 var still = foes.All(e => e.Role == Role.Vampire || e.Stance == Stance.Hold);
                 if (foes.Count > 0)
                 {
                     var walk = Walk(b, foes.Select(e => e.Pos), party);
                     // Long stages (#165) keep their packs on guard a screen away: past 4 hexes the pull is strong, so the party walks up to the next pack instead of idling by a torch.
-                    s -= party.Sum(h => { var d = walk(h); return (still ? 3.0 : 0.15) * d + 0.25 * Math.Max(0, d - 4); });
+                    s -= party.Sum(h => { var d = walk(h); return (still ? 3.0 : stand ? 0.3 : 0.15) * d + (stand ? 1.5 : 0.25) * Math.Max(0, d - (stand ? 5 : 4)); });
                 }
             }
             // Long stages (#165): the hexes to hold and the escort start a screen away from the party, and nothing above pulls the party toward them.

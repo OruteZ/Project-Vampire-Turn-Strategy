@@ -454,7 +454,7 @@ namespace VampireSpawn.Core
             if (e.Stance != Stance.Hold)
                 foreach (var to in b.Reach(e).Keys)
                 {
-                    if (to == h) continue;
+                    if (to == h || !Battle.Keeps(e, to)) continue;
                     var trap = b.TrapOnPath(e, to);
                     if (trap != null && trap.Pos != to) continue;
                     preview.Moves.Add(to);

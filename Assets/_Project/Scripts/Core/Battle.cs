@@ -58,6 +58,8 @@ namespace VampireSpawn.Core
         public bool Auto { get; internal set; }
         public Stance Stance { get; internal set; }
         public int Alert { get; internal set; }
+        // The hex it keeps to in a last stand (boss-gimmicks.md 1-1 7); null = it goes where it likes.
+        public Hex? Post { get; internal set; }
         public string Group { get; internal set; }
         internal readonly List<Ability> abil = new List<Ability>();
         public IReadOnlyList<Ability> Abil => abil;
@@ -1007,6 +1009,8 @@ namespace VampireSpawn.Core
         {
             if (def.Stance == Stance.Guard) Wake(def);
             else if (def.Stance == Stance.Hold && att.Side != def.Side && !Perched(def) && Hex.Distance(att.Pos, def.Pos) > def.Rng) def.Stance = Stance.Charge;
+            // docs/systems/boss-gimmicks.md 1-1 7: so does a guard in the last stand, but never the boss.
+            else if (def.Post != null && def.Role == Role.Minion && !Answers(def, att.Pos)) def.Post = null;
         }
 
         // docs/systems/triggers.md 2-5: a guard wakes with every guard of its group. Roused lets a lying guard get up (unit-visuals.md 4-2).

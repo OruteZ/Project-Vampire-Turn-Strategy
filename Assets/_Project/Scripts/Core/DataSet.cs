@@ -84,6 +84,7 @@ namespace VampireSpawn.Core
             var perches = s.Boss.Perches;
             var bars = Math.Max(1, s.Boss.Bars.Length);
             if (perches.Length > 0 && perches.Length != bars - 1) p.Add($"{at}: 물러날 자리 {perches.Length}개는 체력 칸 {bars}개보다 하나 적어야 한다");
+            if (s.Boss.Stands && perches.Length == 0) p.Add($"{at}: 자리를 지키는 보스(Stands)는 물러날 자리(Perches)가 있어야 한다");
             if (perches.Length == 0 && s.Boss.Bars.Contains(Gimmick.Bats)) p.Add($"{at}: 박쥐 기믹은 물러날 자리(Perches)가 있어야 한다");
             if (s.Boss.Bars.Contains(Gimmick.Graves) != s.Boss.Graves.Length > 0) p.Add($"{at}: 무덤 자리(Graves)는 무덤 기믹과 함께 하나 이상");
             var posts = perches.Concat(s.Boss.Graves).ToList();

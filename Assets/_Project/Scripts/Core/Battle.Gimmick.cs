@@ -41,6 +41,9 @@ namespace VampireSpawn.Core
 
         public const int RallyReach = 3;
 
+        // Whether the next perch is the one the boss makes its stand at.
+        public bool StandNext => Stage.Boss.Stands && Vampire is Unit v && v.Bar == Stage.Boss.Perches.Length - 1;
+
         // docs/systems/boss-gimmicks.md 1-1 6: the guards the boss wakes when it next falls back.
         public List<Unit> Roost()
         {
@@ -50,10 +53,18 @@ namespace VampireSpawn.Core
             return guards.Where(u => near.Contains(u) || u.Group != null && near.Any(n => n.Group == u.Group)).ToList();
         }
 
+        public const int PostReach = 3;
+
+        // docs/systems/boss-gimmicks.md 1-1 7: in a last stand it fights only within three hexes of its post, and goes back to it when no one is in reach.
+        internal static bool Keeps(Unit e, Hex to) => !(e.Post is Hex post) || Hex.Distance(to, post) <= PostReach;
+
+        // Whether it could strike at from its post were no one in the way: a crowd at the door does not draw it out, a shot across a rail does.
+        bool Answers(Unit e, Hex at) => Board.Reachable(e.Pos, e.Mov, e.Side, new Occupant[Board.Cols * Board.Rows]).Any(r => Keeps(e, r.hex) && InRange(e, r.hex, at));
+
         void BreakBar(Unit v)
         {
             var perch = NextPerch;
-            var roost = Roost();
+            var (roost, stand) = (Roost(), StandNext);
             v.Bar++;
             v.Reeling = true;
             v.Hp = v.MaxHp = Stage.Boss.Hp;
@@ -71,9 +82,14 @@ namespace VampireSpawn.Core
             }
             if (roost.Count > 0)
             {
-                Emit(BattleEvent.Rallied(v.Id, roost.Select(u => u.Pos).ToArray()));
+                Emit(BattleEvent.Rallied(v.Id, roost.Select(u => u.Pos).ToArray(), stand));
                 Say(new Message("log.rally", v.Name), "h");
                 foreach (var u in roost) Wake(u);
+            }
+            if (stand)
+            {
+                Say(new Message("log.stand", v.Name), "h");
+                foreach (var u in roost.Append(v)) u.Post = u.Pos;
             }
             // Facing is a hex next to it, so it means nothing once it has moved.
             if (v.Pos != from || Gimmick != Gimmick.Shield) v.Facing = null;

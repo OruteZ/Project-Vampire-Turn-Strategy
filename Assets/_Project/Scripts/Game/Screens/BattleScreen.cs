@@ -236,7 +236,7 @@ namespace VampireSpawn.Game.Screens
                 Add("trigger", Kit.Icon.Star, Ui.Candle, Loc.T("tile.trigger"), Loc.T("tile.trigger.desc", string.Join(" · ", fx)));
             }
             if (b.Gimmick == Gimmick.Graves && s.Boss.Graves.Contains(h)) Add("grave", Kit.Icon.Dead, Ui.Blood, Loc.T("state.graves"), Loc.T("tile.grave.desc", Battle.GraveCut));
-            if (b.NextPerch == h) Add("perch", Kit.Icon.Boss, Ui.Blood, Loc.T("tile.perch"), Loc.T("state.bats.desc"));
+            if (b.NextPerch == h) Add("perch", Kit.Icon.Boss, Ui.Blood, Loc.T("tile.perch"), DetailModel.PerchText(b));
             var trap = b.Traps.FirstOrDefault(x => x.Pos == h);
             if (trap != null) Add("trap", Kit.Icon.Trap, Ui.Steel, Loc.T("tile.trap"), Loc.T("tile.trap.desc", trap.Damage));
             if (board.Lamps.ContainsKey(h)) Add("lamp", Kit.Icon.Lamp, Ui.Candle, Loc.T("tile.lamp"), Loc.T("rules.term.light.desc"));

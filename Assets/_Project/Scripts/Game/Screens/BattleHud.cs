@@ -1312,7 +1312,8 @@ namespace VampireSpawn.Game.Screens
             if (o.Side == Side.Ally && b.Board.Lit(o.Pos)) return (Loc.T("hud.warn.lit"), Ui.Candle);
             if (o.JustRisen) return (Loc.T("hud.warn.risen"), Ui.Spawn);
             if (o.Role == Role.Vampire && o.Asleep) return (Loc.T("hud.warn.coffin", Rules.MoonWake), Ui.Candle);
-            if (o.Role == Role.Vampire && b.NextPerch != null) return (Loc.T("state.bats.desc"), Ui.Steel);
+            if (o.Role == Role.Vampire && b.NextPerch != null) return (DetailModel.PerchText(b), Ui.Steel);
+            if (o.Post != null) return (DetailModel.StandText(o), Ui.Candle);
             if (o.Stance == Stance.Guard) return (DetailModel.GuardText(o), Ui.Candle);
             if (b.Perched(o)) return (Loc.T("state.perched.desc"), Ui.Muted);
             if (o.Stance == Stance.Hold) return (Loc.T("unit.card.stance.hold"), Ui.Muted);
@@ -1536,7 +1537,7 @@ namespace VampireSpawn.Game.Screens
                 if (u.Blowing) return Word(parent, Loc.T("state.horn"), "head-stance", Ui.Candle);
                 if (u.Stance == Stance.Hold) return Word(parent, Loc.T(b.Perched(u) ? "state.perched" : "state.hold"), "head-stance", tint);
                 var badge = E(parent, "head-stance");
-                BarIcon(badge, u.Stance == Stance.Guard ? "guardink" : "chargeink", tint);
+                BarIcon(badge, u.Stance == Stance.Guard || u.Post != null ? "guardink" : "chargeink", tint);
                 return badge;
             }
             if (st.EnemyPlaying) tint = Ui.Bone;

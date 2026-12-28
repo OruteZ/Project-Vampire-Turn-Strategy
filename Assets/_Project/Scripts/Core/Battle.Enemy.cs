@@ -359,7 +359,7 @@ namespace VampireSpawn.Core
             if (MarkPrey(e)) return;
             var adj = AlliesInReach(e, e.Pos);
             if (adj.Count > 0) HitBest(e, adj);
-            else if (e.Stance != Stance.Hold && Breach(e) is Hex wall) Batter(e, wall);
+            else if (e.Stance != Stance.Hold && e.Post == null && Breach(e) is Hex wall) Batter(e, wall);
         }
 
         // docs/systems/ai.md 3-6: the fence or mound to strike next, null while any other way to an ally is open.
@@ -410,7 +410,7 @@ namespace VampireSpawn.Core
             var near = new List<Unit>();
             foreach (var (h, steps) in reach)
             {
-                if (AlliesInReach(e, h, near).Count == 0) continue;
+                if (!Keeps(e, h) || AlliesInReach(e, h, near).Count == 0) continue;
                 var s = TargetScore(e, PickTarget(e, near)) * 10 - steps;
                 if (s > bestScore) { bestScore = s; best = h; }
             }
@@ -418,11 +418,12 @@ namespace VampireSpawn.Core
             var goals = new List<int>();
             void Aim(int i) { if (i >= 0 && grid[i] == Occupant.Empty && Board.Walkable(Board.HexAt(i))) goals.Add(i); }
             foreach (var a in units)
-                if (a.Side == Side.Ally) foreach (var n in Board.Near(Board.Index(a.Pos))) Aim(n);
+                if (a.Side == Side.Ally && e.Post == null) foreach (var n in Board.Near(Board.Index(a.Pos))) Aim(n);
+            if (e.Post is Hex post) goals.Add(Board.Index(post));
             if (Stage.Goal == Goal.Defense) foreach (var h in Stage.Spots) Aim(Board.Index(h));
             var field = Board.DistGrid(goals, Side.Enemy, grid, reach);
             // The search stops at the nearest hex of reach, so its own hex being Far does not mean there is no way.
-            if (reach.All(r => field[Board.Index(r.hex)] == Board.Far) && (field = ThroughWalls(e.Pos)) == null) return e.Pos;
+            if (e.Post == null && reach.All(r => field[Board.Index(r.hex)] == Board.Far) && (field = ThroughWalls(e.Pos)) == null) return e.Pos;
             var bestDist = field[Board.Index(e.Pos)];
             var bestSteps = 0;
             foreach (var (h, steps) in reach)

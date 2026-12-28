@@ -59,8 +59,8 @@ namespace VampireSpawn.Core
         // far: the boss falls back to its next perch, and the view flies it there (docs/art/vfx.md 5).
         public static BattleEvent Blinked(int unitId, Hex at, bool far = false) => new BattleEvent(BattleEventKind.Blinked, unitId, at: at, value: far ? 1 : 0);
         // path: where the guards it wakes lie. Their Roused events follow.
-        public static BattleEvent Rallied(int unitId, IReadOnlyList<Hex> path) =>
-            new BattleEvent(BattleEventKind.Rallied, unitId, new Message("popup.rally"), path: path, value: (int)PopupKind.Rally);
+        public static BattleEvent Rallied(int unitId, IReadOnlyList<Hex> path, bool stand = false) =>
+            new BattleEvent(BattleEventKind.Rallied, unitId, new Message(stand ? "popup.stand" : "popup.rally"), path: path, value: (int)PopupKind.Rally);
         public static BattleEvent HpChanged(int unitId, int hp) => new BattleEvent(BattleEventKind.HpChanged, unitId, value: hp);
         public static BattleEvent Buried(int corpseId, Hex at) => new BattleEvent(BattleEventKind.Buried, corpseId, at: at);
         public static BattleEvent Opened(Hex at) => new BattleEvent(BattleEventKind.Opened, at: at);

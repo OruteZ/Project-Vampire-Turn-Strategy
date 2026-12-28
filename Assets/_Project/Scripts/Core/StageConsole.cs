@@ -123,7 +123,7 @@ namespace VampireSpawn.Core
             }
             foreach (var u in B.Units.OrderBy(u => u.Side).ThenBy(u => u.Id))
                 sb.Append($"{(u.Side == Side.Ally ? "ALLY " : "ENEMY")} {u.Id,3} {u.Kind,-14} {u.Pos,-6} hp {u.Hp}/{u.MaxHp} atk {u.Atk} def {u.Def} mov {u.Mov} rng {u.Rng}" +
-                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (u.Rung ? " rung" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (B.Perched(u) ? " perched" : "") + (u.JustArrived ? " arrived" : "") + (B.Signals(u) ? (u.Blowing ? " HORN-UP " : " horn ") + u.Horn : "") + (u.Facing is Hex f ? " faces " + f + " shield " + string.Join("/", Battle.Front(u)) : "") + (u.JustRisen ? " risen" : ""))}\n");
+                    $"{(u.Side == Side.Ally ? (u.Moved ? " moved" : "") + (u.Acted ? " acted" : "") + (u.Rung ? " rung" : "") + (B.Board.Lit(u.Pos) ? " lit" : "") : (u.Asleep ? " asleep" : "") + (u.Post is Hex post ? " keeps within " + Battle.PostReach + " of " + post : "") + (u.Stance != Stance.Charge ? " " + u.Stance + (u.Stance == Stance.Guard ? u.Alert + (u.Group != null ? " " + u.Group : "") : "") : "") + (B.Perched(u) ? " perched" : "") + (u.JustArrived ? " arrived" : "") + (B.Signals(u) ? (u.Blowing ? " HORN-UP " : " horn ") + u.Horn : "") + (u.Facing is Hex f ? " faces " + f + " shield " + string.Join("/", Battle.Front(u)) : "") + (u.JustRisen ? " risen" : ""))}\n");
             foreach (var c in B.Corpses) sb.Append($"CORPSE {c.Id} {c.Type} {c.Pos} hp {c.MaxHp} atk {c.Atk}\n");
             return sb.ToString();
         }
@@ -141,7 +141,7 @@ namespace VampireSpawn.Core
             var hits = new Dictionary<Hex, (int n, int atk)>();
             foreach (var e in B.Enemies.Where(e => !e.Asleep && e.Stance != Stance.Guard))
             {
-                var from = e.Stance == Stance.Hold ? new[] { e.Pos } : B.Reach(e).Keys.Where(h => h == e.Pos || B.OccupantAt(h) == Occupant.Empty).ToArray();
+                var from = e.Stance == Stance.Hold ? new[] { e.Pos } : B.Reach(e).Keys.Where(h => h == e.Pos || Battle.Keeps(e, h) && B.OccupantAt(h) == Occupant.Empty).ToArray();
                 var seen = new HashSet<Hex>();
                 foreach (var f in from)
                     foreach (var h in B.Board.Cells)

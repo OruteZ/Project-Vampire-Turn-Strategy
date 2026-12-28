@@ -742,6 +742,12 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `tile.grave.desc` (#202) | 비어 있는 무덤 하나마다 보스가 받는 피해가 {0} 준다. 유닛이나 흙더미로 막는다. (영어 "Each open grave cuts damage to the boss by {0}. Block it with a unit or a mound.") |
 | `tile.perch` (#202) | 보스가 물러날 자리 (영어 "Boss retreat point"). 설명은 `state.bats.desc` |
 | `state.bats.desc` (#202) | 체력 한 칸이 비면 박쥐로 흩어져 표시된 자리로 물러나고, 그 둘레 3칸에서 잠든 무리를 깨운다. (영어 "When a health bar empties, it scatters into bats, falls back to the marked hex and wakes the packs sleeping within 3 hexes of it.") |
+| `state.bats.last` (#202) | 체력 한 칸이 비면 박쥐로 흩어져 표시된 자리로 물러나고, 그 둘레 3칸에서 깨운 무리와 함께 거기서 버틴다. (영어 "When a health bar empties, it scatters into bats, falls back to the marked hex and holds it with the packs it wakes within 3 hexes.") 다음 자리가 마지막이고 그 장의 보스가 버틸 때(boss-gimmicks.md 1-1 의 7) |
+| `state.stand` (#202) | 버티기 (영어 "Holding Ground") |
+| `state.stand.desc` (#202) | 제자리에서 3칸 안에서만 싸운다. 닿는 아군이 없으면 제자리로 돌아간다. (영어 "Fights only within 3 hexes of its post. Returns there when no ally is in reach.") |
+| `state.stand.guard` (#202) | 제자리에서 3칸 안에서만 싸운다. 닿지 못할 곳에서 맞으면 쳐들어온다. (영어 "Fights only within 3 hexes of its post. Charges if hit from beyond its reach.") |
+| `popup.stand` (#202) | 여기서 막아라! (영어 "Hold here!") |
+| `log.stand` (#202) | {0:josa(이|가)} 더 물러나지 않고 버틴다! (영어 "{0} falls back no further and holds its ground!") |
 | `popup.rally` (#202) | 일어나라! (영어 "Rise!") |
 | `log.rally` (#202) | {0:josa(이\|가)} 둘레에서 잠든 무리를 깨웠다! (영어 "{0} wakes the packs sleeping around it!") |
 | `over.lostLine` (영어만 고침, #207) | "The company is destroyed. The night owns this land." 종이 폭에 여유 있게 들어가도록 줄임 |

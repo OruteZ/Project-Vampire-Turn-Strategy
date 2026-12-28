@@ -90,10 +90,12 @@ namespace VampireSpawn.Core
         public readonly Gimmick[] Bars;
         // Where it flees as each bar empties, in order.
         public readonly Hex[] Perches, Graves;
+        // It makes its stand at the last perch: it and the guards it wakes there keep to it (docs/systems/boss-gimmicks.md 1-1 7).
+        public readonly bool Stands;
 
-        public Boss(int hp, int atk, int def, int mov, int heal, Gimmick[] bars = null, Hex[] perches = null, Hex[] graves = null)
+        public Boss(int hp, int atk, int def, int mov, int heal, Gimmick[] bars = null, Hex[] perches = null, Hex[] graves = null, bool stands = false)
         {
-            Hp = hp; Atk = atk; Def = def; Mov = mov; Heal = heal;
+            Hp = hp; Atk = atk; Def = def; Mov = mov; Heal = heal; Stands = stands;
             Bars = bars ?? Array.Empty<Gimmick>(); Perches = perches ?? Array.Empty<Hex>(); Graves = graves ?? Array.Empty<Hex>();
         }
     }

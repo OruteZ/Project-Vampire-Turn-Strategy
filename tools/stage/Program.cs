@@ -161,12 +161,13 @@ namespace StagePlay
                         {
                             var gs = cs.SelectMany(c => c.Games).ToList();
                             var c0 = cs[0];
-                            Console.WriteLine($"{p.Stage.Id}\t{what}\t{gs.Count}\t{gs.Count(g => g.Won)}\t{gs.Average(g => g.Left):0.000}\t{gs.Where(g => g.Won).Select(g => g.Left).DefaultIfEmpty().Average():0.000}\t{gs.Average(g => g.Turns):0.0}\t" + (cs.Count > 1 ? "\t\t" : $"{Team(c0.F)}\t{string.Join(" ", c0.F.Select(x => $"{x.Kind}@{x.Col},{x.Row}"))}\t{string.Join(",", p.Bought(c0))}"));
+                            Console.WriteLine($"{p.Stage.Id}\t{what}\t{gs.Count}\t{gs.Count(g => g.Won)}\t{gs.Average(g => g.Left):0.000}\t{gs.Where(g => g.Won).Select(g => g.Left).DefaultIfEmpty().Average():0.000}\t{gs.Average(g => g.Turns):0.0}\t" + (cs.Count > 1 ? "\t\t" : $"{Team(c0.F)}\t{string.Join(" ", c0.F.Select(x => $"{x.Kind}@{x.Col},{x.Row}"))}\t{string.Join(",", p.Bought(c0))}") + $"\t{gs.Where(g => g.Won).Select(g => g.LastBar).DefaultIfEmpty().Average():0.0}\t{gs.Where(g => g.Won).Select(g => g.Off).DefaultIfEmpty().Average():0.0}");
                         }
                         for (var round = 0; round < 5; round++)
                         {
                             Rate(p => p.All, 2, round * 2);
                             foreach (var p in pools) { if (round == 0) Print(p, "random", p.All); p.Next(n, round < 4); }
+                            if (Environment.GetEnvironmentVariable("SP_RANDOM") != null) return 0;
                         }
                         foreach (var p in pools) { p.All = p.All.Take(8).ToList(); foreach (var c in p.All) c.Games.Clear(); }
                         Rate(p => p.All, 20, 100);
@@ -225,8 +226,8 @@ namespace StagePlay
                             var f = FormationFor(s, a.Length > 2 ? a[2] : null);
                             var rs = Each(Enumerable.Range(1, seeds).ToList(), seed => Mc.Play(s, up, f, seed, samples)).ToList();
                             var wins = rs.Where(r => r.Won).ToList();
-                            Console.WriteLine($"{s.Id}	{(f == null ? "sample" : Team(f))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	idle {rs.Average(r => r.Idle / (double)Math.Max(1, r.Turns)):0.00}	untouched {rs.Average(r => r.Untouched):0.0}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
-                            Console.Error.WriteLine($"{s.Id}	" + string.Join(" ", rs.Select(r => $"{r.End?.ToString() ?? "cap"}:t{r.Turns}:lost{r.Lost}:bite{r.Drained}")));
+                            Console.WriteLine($"{s.Id}	{(f == null ? "sample" : Team(f))}	win {wins.Count}/{seeds}	lost {(wins.Count > 0 ? wins.Average(r => r.Lost).ToString("0.0") : "-")}	turns {(wins.Count > 0 ? wins.Average(r => r.Turns).ToString("0.0") : "-")}	bonus {wins.Count(r => r.Bonus)}	idle {rs.Average(r => r.Idle / (double)Math.Max(1, r.Turns)):0.00}	untouched {rs.Average(r => r.Untouched):0.0}	lastbar {wins.Select(r => r.LastBar).DefaultIfEmpty().Average():0.0}	off {wins.Select(r => r.Off).DefaultIfEmpty().Average():0.0}	ends {string.Join(",", rs.GroupBy(r => r.End?.ToString() ?? "cap").Select(g => g.Key + g.Count()))}");
+                            Console.Error.WriteLine($"{s.Id}	" + string.Join(" ", rs.Select(r => $"{r.End?.ToString() ?? "cap"}:t{r.Turns}:lost{r.Lost}:bite{r.Drained}:last{r.LastBar}:off{r.Off}")));
                             if (!string.IsNullOrEmpty(save))
                             {
                                 var w = wins.OrderBy(r => r.Lost).FirstOrDefault() ?? rs[0]; // no win: the first game, to see where it stuck

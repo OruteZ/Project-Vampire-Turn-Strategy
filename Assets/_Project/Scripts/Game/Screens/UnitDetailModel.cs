@@ -31,6 +31,10 @@ namespace VampireSpawn.Game.Screens
 
         public static string GuardText(Unit u) => Loc.T(u.Group != null ? "unit.card.stance.guardGroup" : "unit.card.stance.guard", u.Alert);
 
+        // docs/systems/boss-gimmicks.md 1-1 6-7.
+        public static string PerchText(Battle b) => Loc.T(b.StandNext ? "state.bats.last" : "state.bats.desc");
+        public static string StandText(Unit u) => Loc.T(u.Role == Role.Vampire ? "state.stand.desc" : "state.stand.guard");
+
         // A unit type from a list: its values with the owned upgrades.
         public static DetailModel OfType(string kind, IEnumerable<string> upgrades) => Build(Battle.Preview(kind, upgrades), null, upgrades);
 
@@ -103,9 +107,10 @@ namespace VampireSpawn.Game.Screens
             if (ally && lit) Add("lit", Ui.Candle);
             if (u.JustRisen) Add("risen", Ui.Spawn);
             if (u.Role == Role.Vampire && u.Asleep) Add("coffin", Ui.Candle, Rules.MoonWake);
-            if (u.Role == Role.Vampire && b.Gimmick != Gimmick.None) Add(b.Gimmick.ToString().ToLowerInvariant(), Ui.Steel);
+            if (u.Role == Role.Vampire && b.Gimmick is not (Gimmick.None or Gimmick.Bats)) Add(b.Gimmick.ToString().ToLowerInvariant(), Ui.Steel);
             // The falling back goes with the hexes of the stage, not with the gimmick of the bar.
-            if (u.Role == Role.Vampire && b.NextPerch != null && b.Gimmick != Gimmick.Bats) Add("bats", Ui.Steel);
+            if (u.Role == Role.Vampire && b.NextPerch != null) m.States.Add(new State { Id = "bats", Name = Loc.T("state.bats"), Desc = PerchText(b), Color = Ui.Steel });
+            if (u.Post != null) m.States.Add(new State { Id = "stand", Name = Loc.T("state.stand"), Desc = StandText(u), Color = Ui.Candle });
             if (u.Reeling) Add("reeling", Ui.Candle);
             if (b.Signals(u)) Add("horn", Ui.Candle);
             if (!ally && u.Stance == Stance.Guard)
