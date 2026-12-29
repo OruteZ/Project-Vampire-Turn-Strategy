@@ -5,7 +5,7 @@
 //   node tools/board/board.mjs sync                          puts every topic issue on the board, closed → 작업 완료, prints the list
 import { execFileSync } from 'node:child_process';
 
-const OWNER = 'OruteZ', REPO = 'Project-Vampire-Turn-Strategy', PROJECT = 'Vampire Spawn 작업';
+export const OWNER = 'OruteZ', REPO = 'Project-Vampire-Turn-Strategy', PROJECT = 'Vampire Spawn 작업';
 export const STATES = ['미작업', '작업 중', '사용자 대기', '작업 완료'];
 // 작업·요청 are the labels of the old small-task issues; they stay on the board until closed.
 const LABELS = ['주제', '작업', '요청'];
@@ -110,7 +110,7 @@ function after(number, before) {
 const openBlockers = (number) =>
   JSON.parse(gh(['api', `repos/${OWNER}/${REPO}/issues/${number}/dependencies/blocked_by`])).filter((b) => b.state === 'open').map((b) => b.number);
 
-function setStatus(number, state) {
+export function setStatus(number, state) {
   if (!STATES.includes(state)) throw new Error(`상태는 ${STATES.join(' / ')}`);
   const p = project();
   if (!p) throw new Error('보드가 없다 (gh auth refresh -s project)');
