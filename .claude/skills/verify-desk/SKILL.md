@@ -51,14 +51,25 @@ supersedes: 174-1        # 고친 요청일 때만
 
 하지 않는 것: 코드·데이터 고치기, 커밋, 남의 트리에 apply, dev 반영, 퀄리티 판단, 새 세션 시작. 다른 버그를 보면 결과서 "덤으로 본 것" 에 적고 요청 세션에 넘긴다.
 
+**공용 도구** `bash .claude/skills/verify-desk/scripts/desk.sh <id> <명령> , <명령> …` (사용자 결정 2026-12-29). 준비·되돌리기·장 열기·클릭·스크린샷 코드를 요청마다 새로 쓰지 않는다. 명령 목록은 파일 머리말. 이어지는 동작은 쉼표로 한 번에 돌리고, 그림은 `sheet` 로 모아 한 장만 본다. 도구에 없는 확인만 `.cs` 로 써서 `run` 으로 돌린다. 두 번 쓰게 된 것은 결과서 "덤으로 본 것" 에 "도구에 넣을 것" 으로 적는다
+
+```bash
+D=.claude/skills/verify-desk/scripts/desk.sh
+bash $D 202-49 begin                                   # background 로. 트리·에디터·컴파일·저장 떠 두기
+bash $D 202-49 run fill.cs , patch , test
+bash $D 202-49 play 19 500 , go 7 ko , hexhover 11 8 , shot s7-hover , key Escape , shot s7-menu , sheet s7 s7-hover s7-menu
+bash $D 202-49 sweep                                   # background 로
+bash $D 202-49 console , end
+```
+
 요청 하나:
 1. `_desk/` 에서 `result.md`·`withdrawn` 이 없는 폴더 중 `request.md` 가 가장 오래된 것을 고른다(같은 커밋 요청은 몰아도 된다). `claim` 빈 파일을 만든다. 기록이 끊긴 뒤라면 `claim` 은 있고 `result.md` 없는 것부터
 2. 요청서가 모호하거나(기대 결과 없음) 커밋이 원격에 없으면 돌리지 않고 `result.md` 에 `반려: <이유>` 를 쓰고 회신한다
-3. verify 트리 맞추기:
+3. verify 트리 맞추기 (`begin` 이 아래를 모두 한다):
    - `git status --porcelain` 이 비어 있어야 한다. 아니면 결과서에 남은 파일 이름을 적고 `git add -A && git reset --hard -q` 로 되돌린다(정션 `Assets/Synty`·`UPackage` 는 .gitignore 라 안 건드린다). `git clean` 은 쓰지 않는다(정션을 따라 유료 에셋을 지운다)
    - `git fetch` → `git checkout --detach <commit>` → `git checkout -- Packages` → `unity --no-banner command --project-path "<verify>" script recompile` → `vu.sh doctor`. doctor 가 실패하면 FAIL + 오류 줄로 바로 회신하고 나머지는 돌리지 않는다
 4. `VU_ART=<_desk/id 절대경로>` 로 돌린다(스크린샷·eval.log·console 이 그 폴더에 쌓인다). 스윕은 언어마다 `VU_ART=<id>/sweep-ko` 처럼 하위 폴더. play 는 요청마다 새로 시작한다(`UiAudit.Resize` 뒤 입력이 멈추는 함정). 조작은 verify-unity 스킬대로, eval 로 상태를 바꾼 것은 준비일 뿐 증명이 아니다
-5. 트리에 바뀌거나 새로 생긴 파일이 있으면 `git add -A && git diff --cached --binary > <id>/changes.patch && git reset --hard -q`. 요청 세션은 `git apply --binary` 로 받는다
+5. (`patch` 와 `end` 가 한다) 트리에 바뀌거나 새로 생긴 파일이 있으면 `git add -A && git diff --cached --binary > <id>/changes.patch && git reset --hard -q`. 요청 세션은 `git apply --binary` 로 받는다
 6. `result.md` 를 쓰고(아래 틀), 요청서의 `from` 세션에 `[확인 결과] 174-2 PASS 3 · FAIL 1 <result.md 경로>` 한 줄, 주제 이슈에 같은 한 줄 댓글
 
 ```markdown

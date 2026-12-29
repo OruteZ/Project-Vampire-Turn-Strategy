@@ -26,7 +26,7 @@ function checkNewTree() {
 }
 
 // Scripts that drive an open Editor. tools/build/build.sh is not here: the daily build takes the second slot in its own tree.
-const DRIVES_EDITOR = /vu\.sh|sweep\.sh|stage-review\/capture\.sh|sidekick-bake\.sh|assets\/setup\.sh|import-unitypackage\.sh|recompile-ms\.sh|(^|[\s;&|(`])unity(\.exe)?\s+(--?[\w-]+\s+)*command\b/;
+const DRIVES_EDITOR = /vu\.sh|desk\.sh|sweep\.sh|stage-review\/capture\.sh|sidekick-bake\.sh|assets\/setup\.sh|import-unitypackage\.sh|recompile-ms\.sh|(^|[\s;&|(`])unity(\.exe)?\s+(--?[\w-]+\s+)*command\b/;
 
 // verify-desk: only the session in _desk/OWNER drives an Editor; with no OWNER nobody does until the user sets up a desk (사용자 결정 2026-12-11).
 // A clone without _desk (teammates' PCs) has no desk rule, only the vu.sh slots (사용자 결정 2026-12-14).
