@@ -10,7 +10,7 @@
 #   end                플레이를 멈추고 설정·진행을 되돌리고 견준다. 트리를 비운다. 에디터는 켜 둔다
 #   close              에디터를 닫는다
 # 게임 안
-#   play [깬 장 수=19] [금화=500] [강화,강화]    플레이를 켠다. 저장은 임시 폴더, 튜토리얼 끔
+#   play [깬 장 수=19] [금화=500] [강화,강화]    플레이를 켠다. 저장은 임시 폴더, 튜토리얼과 새 병종·적 소개 카드 끔
 #   camp | go <장> [ko|en] | loc <ko|en> | st   원정 지도 | 장 열기 | 언어 | 진행과 판 상태 한눈에
 #   key <Key> | click <x> <y> | hover <x> <y> | park
 #   hex <열> <행> | hexhover <열> <행> | look <열> <행>   칸 누르기 | 가리키기 | 카메라 옮기기
@@ -41,7 +41,8 @@ t = sys.stdin.read()
 try: j = json.loads(t)
 except ValueError: sys.exit("FAIL " + t[-800:])
 r = j.get("result", (j.get("data") or {}).get("result"))
-if r is None: sys.exit("FAIL " + json.dumps(j.get("errors") or j, ensure_ascii=False)[:1500])
+e = j.get("errors") or j
+if r is None: sys.exit("FAIL " + ((isinstance(e, dict) and e.get("errorDetails")) or json.dumps(e, ensure_ascii=False))[:1500])
 print(r)'
 }
 code() { printf '%s\n' "$1" > "$D/_e.cs"; file "$D/_e.cs"; }
@@ -82,6 +83,7 @@ c_begin() {
   gv fetch -q origin
   [ -n "$(gv branch -r --contains "$commit" 2>/dev/null)" ] || die "반려: 원격에 없는 커밋 $commit"
   gv checkout -q --detach "$commit"; gv checkout -q -- Packages
+  launched || echo "에디터를 켠다 (자리가 없으면 $((VU_WAIT / 60))분까지 기다린다)"
   vu launch | tail -1
   code 'UnityEditor.AssetDatabase.Refresh(); return "refresh";' >/dev/null
   unity --no-banner command --project-path "$V" script recompile --timeout 300 --json >/dev/null || true
@@ -184,7 +186,7 @@ var ups = "'"$ups"'".Split((char)44).Where(u => u.Length > 0).ToArray();
 var unknown = ups.Where(u => !GameData.Upgrades.Any(x => x.Id == u)).ToArray();
 if (unknown.Length > 0) throw new System.Exception("모르는 강화: " + string.Join(", ", unknown));
 System.Func<System.Collections.Generic.IEnumerable<string>, string> Map = ids => "{" + string.Join(",", ids.Select(i => "\"" + i + "\":true")) + "}";
-var json = "{\"gold\":'"$gold"',\"cleared\":" + Map(Campaign.Stages.Take('"$n"').Select(s => s.Id)) + ",\"bonus\":{},\"ups\":" + Map(ups) + ",\"seen\":{\"x\":true}}";
+var json = "{\"gold\":'"$gold"',\"cleared\":" + Map(Campaign.Stages.Take('"$n"').Select(s => s.Id)) + ",\"bonus\":{},\"ups\":" + Map(ups) + ",\"seen\":" + Map(Campaign.Stages.SelectMany((_, i) => Campaign.NewRules(i)).Distinct()) + "}";
 typeof(App).GetProperty("Campaign").GetSetMethod(true).Invoke(null, new object[] { Campaign.Parse(json) });
 return "play";' >/dev/null
   progress
