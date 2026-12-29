@@ -3158,11 +3158,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380046
-    m_Localized: Continue a saved battle.
+    m_Localized: Continue a saved battle or hunt.
     m_Metadata:
       m_Items: []
   - m_Id: 11712457118380047
-    m_Localized: No saved battles.
+    m_Localized: No saves.
     m_Metadata:
       m_Items: []
   - m_Id: 12026017518252032
@@ -4562,6 +4562,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19094958719692804
     m_Localized: '{0} falls back no further and holds its ground!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19270197227352064
+    m_Localized: They arrive here when an ally reaches any of these hexes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19270197269295104
+    m_Localized: Switch to this saved hunt?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19270197269295105
+    m_Localized: Your clears, gold and upgrades are replaced.
     m_Metadata:
       m_Items: []
   references:

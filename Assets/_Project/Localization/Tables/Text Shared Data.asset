@@ -3975,6 +3975,18 @@ MonoBehaviour:
     m_Key: log.stand
     m_Metadata:
       m_Items: []
+  - m_Id: 19270197227352064
+    m_Key: trigger.camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19270197269295104
+    m_Key: save.progressConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19270197269295105
+    m_Key: save.progressWarn
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
