@@ -62,7 +62,8 @@ System.Func<string, string> Row = n => {
   throw new System.Exception("설정의 형을 모른다: " + n);
 };'
 
-launched() { unity --no-banner status --format tsv --no-header 2>/dev/null | tr '\\' '/' | grep -i 'worktrees/verify' >/dev/null; }
+# 다른 프로젝트에도 .claude/worktrees/verify 가 있어 전체 경로로 견준다. Git Bash 의 grep -iF 는 비정상 종료한다.
+launched() { local s; s="$(unity --no-banner status --format tsv --no-header 2>/dev/null | tr '\\' '/')" || true; [[ "${s,,}" == *"${V,,}"* ]]; }
 progress() { code "$USING"' var c = App.Campaign; return "클리어 " + Campaign.Stages.Count(s => c.IsCleared(s)) + " 금화 " + c.Gold;'; }
 at() { # 칸의 화면 자리 "x y"
   local r; r="$(code "return VampireSpawn.Editor.UiAudit.HexOnScreen($1, $2);")"
