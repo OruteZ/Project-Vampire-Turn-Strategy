@@ -32,9 +32,10 @@ namespace StagePlay
             Console.OutputEncoding = Encoding.UTF8;
             var data = Environment.GetEnvironmentVariable("SP_DATA") ?? Path.Combine(Root, "..", "..", "Assets", "_Project", "Data", "GameData.json");
             GameData.Use(GameDataJson.Read(File.ReadAllText(data)));
-            if (a.Length == 0) { Console.WriteLine("new <session> <stage> [formation] [upgrades] | play <session> [cmds] | replay <file>... | bot [stage] [formation] [upgrades] | validate | info <session> threat|reach <id>"); return 1; }
+            if (a.Length == 0) { Console.WriteLine("look all | look <stage> [c,r ...] | new <session> <stage> [formation] [upgrades] | play <session> [cmds] | replay <file>... | bot [stage] [formation] [upgrades] | validate | info <session> threat|reach <id>"); return 1; }
             switch (a[0])
             {
+                case "look": return Look.Run(a.Skip(1).ToArray());
                 case "moons": return Moons.Run(a.Skip(1).Select(SessionPath));
                 case "validate":
                     var v = GameData.Current.Validate();
@@ -486,7 +487,7 @@ namespace StagePlay
 
         static string Short(string r) => Names(string.Join(" / ", r.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !Regex.IsMatch(l, @"^(ALLY|ENEMY|CORPSE|ESCORT|turn) "))));
 
-        static string Compact(string state)
+        internal static string Compact(string state)
         {
             var sb = new StringBuilder();
             foreach (var l0 in state.Split('\n'))

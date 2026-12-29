@@ -4,6 +4,7 @@
 - 기획 방향: `docs/design/` (combat, vampire, units, map, campaign, progression 등). 기획서: `docs/systems/`, `docs/content/`, `docs/ui/`
 - 코드·씬·테스트 지도: `docs/dev/architecture.md`, 전투 목표(승패) 구조 `docs/dev/battle-goals.md`
 - 데이터: `Assets/_Project/Data/GameData.json` 한 파일 (고치는 법 `docs/guides/data-editor.md`, 구조·다른 브랜치 옮기기 `docs/dev/data-json.md`)
+- 장의 지도·적·트리거·칸 사이 거리 보기: `bash tools/stage/sp look <장> [칸 ...]` (`docs/dev/stage-tools.md`). GameData.json 을 읽는 코드를 새로 쓰지 않는다
 - 봇 측정(승률·대기 턴·스폰 판·편성 지표·강화 성능): `docs/dev/stage-metrics.md`, `tools/stage/*.tsv`. 봇이 두는 법·돌리는 법은 `docs/dev/stage-tools.md`
 - 검증: `.claude/skills/verify-unity/`
 
