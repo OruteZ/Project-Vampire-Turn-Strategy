@@ -14,11 +14,14 @@ namespace VampireSpawn.Game.Screens
 
         CampNav nav;
         CampToolkit ui;
+        CampMenu menu;
         CampMarkers markers;
         UnitDetail detail;
         readonly KeyEdges keys = new KeyEdges();
 
         public CampNav Nav => nav;
+        // For the UI sweep.
+        public CampMenu Menu => menu;
 
         Campaign Campaign => App.Campaign;
 
@@ -34,6 +37,7 @@ namespace VampireSpawn.Game.Screens
             ui = CampToolkit.Build(transform, map.art, In, Send);
             detail = new UnitDetail(transform, map.art);
             ui.Detail = ShowDetail;
+            menu = new CampMenu(ui, map.art);
             markers = CampMarkers.Build(transform, ui.Root.Q("markers"), map.art, map, i => Send(CampInput.Pick(i, Time.unscaledTime)));
             Redraw(true);
             Fx.FadeIn(ui.Root);
@@ -55,7 +59,7 @@ namespace VampireSpawn.Game.Screens
                     Redraw(false);
                     break;
                 case CampDo.March: Sound.Play(s => s.march); App.GoBattle(Campaign.Stages[nav.Stage], demo: false); break;
-                case CampDo.Menu: App.GoMenu(); break;
+                case CampDo.Menu: menu.Show(); break;
             }
         }
 
@@ -129,6 +133,13 @@ namespace VampireSpawn.Game.Screens
         {
             if (ui == null) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (menu.Open)
+            {
+                if (kb == null) return;
+                menu.Keys(keys.Pressed("esc", kb.escapeKey.isPressed), keys.Pressed("enter", kb.enterKey.isPressed || kb.numpadEnterKey.isPressed),
+                    (keys.Pressed("down", kb.downArrowKey.isPressed) ? 1 : 0) - (keys.Pressed("up", kb.upArrowKey.isPressed) ? 1 : 0));
+                return;
+            }
             var info = kb != null && keys.Pressed("t", kb.tKey.isPressed);
             if (UnitDetail.IsOpen)
             {

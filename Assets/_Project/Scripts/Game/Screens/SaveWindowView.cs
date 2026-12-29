@@ -28,6 +28,9 @@ namespace VampireSpawn.Game.Screens
 
         public bool CanPress(int slot) => Open && SaveRows.Pressable(Window, Rows[slot]);
 
+        // Null for a slot that holds a battle; that one goes through Load.
+        public static Campaign Progress(int slot) => SaveSlots.Read(slot) is { Progress: true } f ? Campaign.Parse(f.campaign) : null;
+
         // 6-5 10, 12: the slot's battle replayed, or null after removing a save that no longer fits the game.
         public Battle Load(int slot)
         {
@@ -47,6 +50,13 @@ namespace VampireSpawn.Game.Screens
     // battle-hud.md 6-5 4~7 and main-menu.md 14: one window for both screens.
     public static class SaveWindowView
     {
+        // battle-hud.md 6-6, for AskPaper.
+        public static (string Title, string Ask, string Warn, string Ok) OverwriteText(SaveRow r) =>
+            (Loc.T("save.save"), Loc.T("save.overwriteConfirm", r.Slot), Loc.T("save.overwriteWarn", r.Stage + " · " + r.Step + " · " + r.Time), Loc.T("save.overwriteOk"));
+
+        public static (string Title, string Ask, string Warn, string Ok) ProgressText(bool inBattle = false) =>
+            (Loc.T("save.load"), Loc.T("save.progressConfirm"), Loc.T("save.progressWarn") + (inBattle ? "\n" + Loc.T("battle.leaveWarn") : ""), Loc.T("save.loadOk"));
+
         public static void Build(VisualElement parent, Label tip, Motion motion, SlotPicker p, Action<int> press, Action close)
         {
             var saving = p.Window == SlotWindow.Save;

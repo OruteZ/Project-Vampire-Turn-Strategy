@@ -60,6 +60,24 @@ namespace VampireSpawn.Game.Screens
             return band;
         }
 
+        // battle-hud.md 6-3 2: the pause list, over the battle and over the map.
+        public static void List(VisualElement layer, string chapter, string title, IReadOnlyList<MenuRow> rows, int pick, Motion motion, Action<int> press, Label tip)
+        {
+            var shade = ToolkitKit.E(layer, "list-shade");
+            Shade(shade);
+            motion.In(shade, "shade", Fx.Slide(-60f), 0.2f);
+            motion.Out(shade, "shade", Fx.Fade);
+            var list = ToolkitKit.E(layer, "battle-list");
+            list.name = "List";
+            motion.Out(list, "list", Fx.Slide(-24f));
+            if (chapter != null) ToolkitKit.L(list, chapter, "list-chapter semi");
+            var name = ToolkitKit.L(list, title, "list-title display");
+            ToolkitKit.Lines(list.Children(), "list", motion, 0f, 0.03f, -24f);
+            Rows(ToolkitKit.E(list, "list-rows"), rows, pick, motion, 0.06f, 0.03f, press, tip);
+            ToolkitKit.UseFonts(list);
+            ToolkitKit.FitWidth(name, 68f, 44f, 880f);
+        }
+
         // from, step: when the first row comes in and how long after it the next one.
         public static void Rows(VisualElement list, IReadOnlyList<MenuRow> rows, int pick, Motion motion, float from, float step, Action<int> press, Label tip)
         {

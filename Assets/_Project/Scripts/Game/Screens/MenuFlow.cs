@@ -22,6 +22,7 @@ namespace VampireSpawn.Game.Screens
 
         UIDocument menu;
         bool settingsOpen, askingReset;
+        int? askingLoad;
         readonly SlotPicker slots = new SlotPicker();
         SaveRow[] saves = new SaveRow[0];
         MenuRow[] rows;
@@ -88,6 +89,7 @@ namespace VampireSpawn.Game.Screens
             if (settingsOpen || slots.Open) ToolkitKit.Veil(screen, 0.5f, motion, CloseWindow).SendToBack();
             if (settingsOpen) SettingsToolkit.Build(screen, tip, motion, CloseWindow, () => Show(false), () => AskReset(true), App.Campaign.Cleared.Count > 0 || AnySave);
             if (slots.Open) SaveWindowView.Build(screen, tip, motion, slots, PressSlot, CloseWindow);
+            if (askingLoad is int slot) ToolkitKit.AskPaper(screen, board.art, "load", motion, SaveWindowView.ProgressText(), () => AskLoad(null), () => App.GoCamp(SlotPicker.Progress(slot)));
             if (askingReset) SettingsToolkit.AskReset(screen, board.art, motion, () => AskReset(false), Reset);
         }
 
@@ -165,11 +167,18 @@ namespace VampireSpawn.Game.Screens
             Show(false);
         }
 
-        // battle-hud.md 6-5 10: from the menu nothing is lost, so one press loads into that stage's battle.
+        void AskLoad(int? slot)
+        {
+            askingLoad = slot;
+            Show(false);
+        }
+
+        // battle-hud.md 6-5 10: a battle takes nothing away here, so one press loads it; a saved campaign replaces this one and asks.
         void PressSlot(int slot)
         {
             slots.Pick = slot;
             slots.Note = null;
+            if (slots.CanPress(slot) && SlotPicker.Progress(slot) != null) { AskLoad(slot); return; }
             var loaded = slots.CanPress(slot) ? slots.Load(slot) : null;
             if (loaded != null) App.GoBattle(loaded, SlotPicker.Said(slot));
             else Show(false);
@@ -185,6 +194,12 @@ namespace VampireSpawn.Game.Screens
             {
                 if (esc) AskReset(false);
                 else if (enter) Reset();
+                return;
+            }
+            if (askingLoad is int slot)
+            {
+                if (esc) AskLoad(null);
+                else if (enter) App.GoCamp(SlotPicker.Progress(slot));
                 return;
             }
             if (settingsOpen) { if (esc) CloseWindow(); return; }

@@ -53,6 +53,14 @@ namespace VampireSpawn.Game.Screens
             SceneManager.LoadScene(CampScene);
         }
 
+        // stage-select.md 5-5: a saved campaign takes the place of the one being played.
+        public static void GoCamp(Campaign loaded)
+        {
+            UseCampaign(loaded);
+            Nav = null;
+            GoCamp(CampNav.FromMenu(loaded, null));
+        }
+
         // Upgrades for a demo battle; only the editor's test battle passes any.
         public static IReadOnlyList<string> DemoUpgrades { get; private set; }
 

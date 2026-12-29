@@ -21,7 +21,7 @@
 4. 효과:
    - **증원:** 적 항목에 `wave` 로 그 트리거 id 를 적는다. waves.md 2~3 대로 나타나고 그 페이즈엔 행동하지 않는다. 한 적 항목은 `arrive`(턴) 와 `wave` 중 하나만 쓴다.
    - **문 열림:** 스테이지의 문 목록. 문 하나 = 칸 목록(지도에서 `#`) + 트리거 id. 효과가 나면 그 칸이 평지가 된다. 문 칸은 처음부터 다른 모양(닫힌 문·쌓인 돌)으로 보인다.
-5. 증원·문의 미리 보기(waves.md 4)는 조건에 따라 다르다. 칸 도달 트리거의 칸은 배치 단계부터 촛불 색 점선으로 칠한다.
+5. 증원·문의 미리 보기(waves.md 4)는 조건에 따라 다르다. 칸 도달 트리거의 칸은 배치 단계부터 촛불 색 점선으로 칠한다. 아군 증원을 여는 칸은 증원 칸과 같아서(reinforce.md 1-3) 점선과 별 대신 그 구역 하나로 칠한다.
 
    | 조건 | 칸 위 패 (ui-style.md 8-7, #153) | 칸이나 문에 올렸을 때 문장 (3절) |
    |---|---|---|
@@ -61,7 +61,7 @@
 ### 3. 문장 (Text 표 키)
 
 - 기록 `log.trigger`({0} = 장마다 데이터에 적는 문장 키 `stage.<id>.trigger.<트리거 id>`, 비어 있으면 `trigger.fired` "적이 몰려온다."). 문이 없는 트리거도 쓰므로 문을 말하지 않는다.
-- 조건 문장(1-5 표): 칸 도달 `trigger.reach`, 처치 `trigger.kills`({0} n), 첫 아군 증원 `trigger.called`, 이루어진 뒤 `trigger.soon`(증원이 아군이면 `trigger.soonAlly`), 턴 `battle.turnsLeft`.
+- 조건 문장(1-5 표): 칸 도달 `trigger.reach`(아군 증원 구역이면 `trigger.camp`), 처치 `trigger.kills`({0} n), 첫 아군 증원 `trigger.called`, 이루어진 뒤 `trigger.soon`(증원이 아군이면 `trigger.soonAlly`), 턴 `battle.turnsLeft`.
 - 칸 정보: 닫힌 문 `tile.door`·`.desc`({0} 조건 문장), 트리거 칸 `tile.trigger`·`.desc`, 문 열림 효과 `tile.fx.door`.
 - 값은 `Assets/_Project/Localization/Tables/Text_*.asset`.
 

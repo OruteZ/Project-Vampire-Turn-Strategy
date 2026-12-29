@@ -691,8 +691,8 @@ namespace VampireSpawn.Game.Screens
                 Ask.Redeploy => (Loc.T("over.redeploy"), Loc.T("battle.redeployConfirm"), Loc.T("battle.redeployWarn"), Loc.T("battle.redeployOk")),
                 Ask.Leave when Intro(b, st.Demo) => (LeaveText(b, st.Demo), Loc.T("battle.skipIntroConfirm"), null, Loc.T("battle.skipIntroOk")),
                 Ask.Leave => (LeaveText(b, st.Demo), Loc.T("battle.leaveConfirm"), Loc.T("battle.leaveWarn"), Loc.T("battle.leaveOk")),
-                Ask.Overwrite => (Loc.T("save.save"), Loc.T("save.overwriteConfirm", st.AskSlot),
-                    Loc.T("save.overwriteWarn", row == null ? "" : row.Stage + " · " + row.Step + " · " + row.Time), Loc.T("save.overwriteOk")),
+                Ask.Overwrite when row != null => SaveWindowView.OverwriteText(row),
+                Ask.Load when row?.Progress == true => SaveWindowView.ProgressText(inBattle: true),
                 Ask.EndTurn => (Loc.T("battle.endTurn"), Loc.T("battle.movesLeftConfirm", b.MovesLeft), null, Loc.T("battle.endTurn")),
                 _ => (Loc.T("save.load"), Loc.T("save.loadConfirm"), Loc.T("battle.leaveWarn"), Loc.T("save.loadOk")),
             };
@@ -715,19 +715,7 @@ namespace VampireSpawn.Game.Screens
         {
             var saves = st.Slots != null && st.Slots.Open;
             Veil(layer, st.RulesOpen || st.SettingsOpen || saves ? 0.5f : 0.34f, windows, a.CloseWindow);
-            var shade = E(layer, "list-shade");
-            MenuToolkit.Shade(shade);
-            windows.In(shade, "shade", Fx.Slide(-60f), 0.2f);
-            windows.Out(shade, "shade", Fx.Fade);
-            var list = E(layer, "battle-list");
-            list.name = "List";
-            windows.Out(list, "list", Fx.Slide(-24f));
-            if (!st.Demo && Array.IndexOf(Campaign.Stages, b.Stage) >= 0) L(list, Loc.Text(b.Stage.Label), "list-chapter semi");
-            var title = L(list, Loc.Text(b.Stage.Title), "list-title display");
-            Lines(list.Children(), "list", windows, 0f, 0.03f, -24f);
-            MenuToolkit.Rows(E(list, "list-rows"), st.Rows, st.Pick, windows, 0.06f, 0.03f, a.PressRow, tip);
-            UseFonts(list);
-            FitWidth(title, 68f, 44f, 880f);
+            MenuToolkit.List(layer, !st.Demo && Array.IndexOf(Campaign.Stages, b.Stage) >= 0 ? Loc.Text(b.Stage.Label) : null, Loc.Text(b.Stage.Title), st.Rows, st.Pick, windows, a.PressRow, tip);
 
             if (st.RulesOpen) RulesPage(layer, a);
             if (st.SettingsOpen) SettingsToolkit.Build(layer, tip, windows, a.CloseWindow, a.SettingsChanged);
@@ -1063,7 +1051,7 @@ namespace VampireSpawn.Game.Screens
                 var w = BattleScreen.When(b, d.Trigger);
                 WaveBadge(layer, shut[0], Kit.Icon.Lock, w, false, w.Key == hot);
             }
-            if (b.Reinforcing || b.Phase == Phase.Deploy) return;
+            if (b.Reinforcing) return;
             foreach (var r in b.Upcoming)
             {
                 if (r.Hexes.Length == 0 || string.IsNullOrEmpty(r.Trigger)) continue;
@@ -1085,7 +1073,7 @@ namespace VampireSpawn.Game.Screens
             // A cell that only waits on a marked hex shows the star alone, the same picture as the trigger cells (8-7 3).
             if (w.When != WaveWhen.Reach || icon != Kit.Icon.Skulls) Icon(e, icon, tint, "icon wave-icon");
             var number = w.When == WaveWhen.Kills ? w.Done + "/" + w.Need : w.Left.ToString();
-            if (w.When == WaveWhen.Reach) Icon(e, Kit.Icon.Star, Ui.Candle, "icon wave-star");
+            if (w.When == WaveWhen.Reach) { if (!ally) Icon(e, Kit.Icon.Star, Ui.Candle, "icon wave-star"); }
             else if (called) Icon(e, Kit.Icon.Up, Ui.Steel, "icon wave-star");
             else if (!shut && (w.When == WaveWhen.Kills || !ally || !soon)) hover.Change(L(e, number, w.When == WaveWhen.Kills ? "wave-num frac" : "wave-num"), "wave " + at.Col + "," + at.Row, number, Fx.Kick);
             hover.Change(e, "hot " + at.Col + "," + at.Row, hot, hot ? (x, k) => x.style.scale = new Scale(Vector3.one * Mathf.Lerp(1f, 1.12f, k)) : (Pose)null, 0.1f);

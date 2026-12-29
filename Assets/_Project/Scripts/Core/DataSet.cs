@@ -107,6 +107,8 @@ namespace VampireSpawn.Core
                 if (s.Triggers.All(t => t.Id != r.Trigger)) p.Add($"{at}: 아군 증원의 트리거 {r.Trigger} 가 없다");
                 if (r.Pop < 1 || r.Silver < 0) p.Add($"{at}: 아군 증원 인구는 1 이상, 은은 0 이상");
                 if (r.Hexes.Any(h => !board.Walkable(h))) p.Add($"{at}: 아군 증원 칸은 걸을 수 있는 칸이어야 한다");
+                // docs/systems/reinforce.md 1-3: the cells that call them are the cells they come to.
+                if (s.Triggers.FirstOrDefault(t => t.Id == r.Trigger) is { Kind: TriggerKind.Reach } reach && !r.Hexes.ToHashSet().SetEquals(reach.Hexes)) p.Add($"{at}: 아군 증원 {r.Trigger} 의 밟는 칸과 증원 칸이 다르다");
                 // The ally that called them stands on one of the cells.
                 if (r.Hexes.Length < r.Pop + 1) p.Add($"{at}: 아군 증원 칸 {r.Hexes.Length} 은(는) 인구 {r.Pop} 보다 하나 이상 많아야 한다");
             }

@@ -310,7 +310,7 @@ namespace VampireSpawn.Game.Screens
                 Overwrite(slot);
                 return;
             }
-            if (!finished) { AskFor(Ask.Load, slot); return; }
+            if (!finished || slots.Rows[slot].Progress) { AskFor(Ask.Load, slot); return; }
             Load(slot);
         }
 
@@ -345,6 +345,7 @@ namespace VampireSpawn.Game.Screens
 
         void Load(int slot)
         {
+            if (SlotPicker.Progress(slot) is Campaign saved) { App.GoCamp(saved); return; }
             var loaded = slots.Load(slot);
             if (loaded == null) RenderBattle();
             else if (loaded.Stage.Id == stage.Id) Restore(loaded, SlotPicker.Said(slot));

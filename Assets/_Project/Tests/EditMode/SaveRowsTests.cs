@@ -170,6 +170,24 @@ namespace VampireSpawn.Tests
             Assert.AreEqual("", SaveRows.Latest(Rows()));
         }
 
+        // battle-hud.md 6-5 3-1.
+        [Test]
+        public void ASavedCampaignIsARowOfItsOwnAndNeverTheBattleToContinue()
+        {
+            var c = new Campaign();
+            c.Finish(Campaign.Stages[0], true, false);
+            var f = SaveSlots.Parse(JsonUtility.ToJson(SlotFile.Of(c, At.AddMinutes(5))), DateTime.UtcNow);
+            Assert.AreEqual(c.ToJson(), f.campaign);
+            var rows = Rows((2, Slot(S.Id, at: At)), (3, f));
+            Assert.AreEqual(SlotState.Full, rows[3].State);
+            Assert.IsTrue(rows[3].Progress);
+            Assert.AreEqual("토벌 원정", rows[3].Step);
+            Assert.AreEqual("20장 중 1장 클리어", rows[3].Stage);
+            Assert.AreEqual(2, SaveRows.Unfinished(rows, DateTime.MinValue).Slot);
+            Assert.AreEqual(Loc.Text(S.Label) + " · 5턴", SaveRows.Latest(rows));
+            Assert.AreEqual(3, SaveRows.FirstPick(SlotWindow.Load, rows), "the load window still opens on the newest save");
+        }
+
         // main-menu.md 5-1: a save from before the last battle's end is a past turn of a finished battle.
         [Test]
         public void TheMenuContinuesTheNewestSaveUntilABattleEnds()

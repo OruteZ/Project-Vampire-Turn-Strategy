@@ -33,6 +33,12 @@ namespace VampireSpawn.Game
         public string step;
         public int turn;
         public BattleSave battle;
+        // stage-select.md 5-5: a save made on the map holds the campaign instead of a battle.
+        public string campaign;
+
+        public bool Progress => !string.IsNullOrEmpty(campaign);
+
+        public static SlotFile Of(Campaign c, System.DateTime utc) => new SlotFile { savedAt = utc.ToString("o", CultureInfo.InvariantCulture), campaign = c.ToJson() };
 
         public static SlotFile Of(Battle b, System.DateTime utc) => new SlotFile
         {
@@ -69,6 +75,8 @@ namespace VampireSpawn.Game
 
         public static void Write(int slot, Battle b) => Write(slot, SlotFile.Of(b, System.DateTime.UtcNow));
 
+        public static void Write(int slot, Campaign c) => Write(slot, SlotFile.Of(c, System.DateTime.UtcNow));
+
         public static void Write(int slot, SlotFile f)
         {
             var path = PathOf(slot);
@@ -94,7 +102,7 @@ namespace VampireSpawn.Game
             try
             {
                 var f = JsonUtility.FromJson<SlotFile>(json);
-                if (f != null && !string.IsNullOrEmpty(f.battle?.stage)) return f;
+                if (f != null && (f.Progress || !string.IsNullOrEmpty(f.battle?.stage))) return f;
                 var old = JsonUtility.FromJson<BattleSave>(json);
                 if (old == null || string.IsNullOrEmpty(old.stage)) return null;
                 return new SlotFile { savedAt = writtenUtc.ToString("o", CultureInfo.InvariantCulture), step = "", battle = old };

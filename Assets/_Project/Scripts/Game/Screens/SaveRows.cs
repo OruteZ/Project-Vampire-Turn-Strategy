@@ -15,6 +15,8 @@ namespace VampireSpawn.Game.Screens
         public SlotState State;
         public string Stage, Label, Step, Time;
         public DateTime? SavedAt;
+        // A save of the campaign made on the map, not of a battle.
+        public bool Progress;
     }
 
     public enum SlotWindow { Closed, Save, Load }
@@ -28,9 +30,10 @@ namespace VampireSpawn.Game.Screens
 
         static SaveRow Row(int slot, SlotFile f, DateTime now, TimeZoneInfo zone)
         {
-            if (f?.battle == null) return new SaveRow { Slot = slot, State = SlotState.Empty, Stage = Loc.T("save.empty"), Step = "", Time = "" };
+            if (f == null || f.battle == null && !f.Progress) return new SaveRow { Slot = slot, State = SlotState.Empty, Stage = Loc.T("save.empty"), Step = "", Time = "" };
             var at = DateTime.TryParse(f.savedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t) ? t.ToUniversalTime() : (DateTime?)null;
             var time = at is DateTime u ? When(TimeZoneInfo.ConvertTimeFromUtc(u, zone), now) : "";
+            if (f.Progress) return new SaveRow { Slot = slot, State = SlotState.Full, Progress = true, Stage = Loc.T("camp.clearedCount", Campaign.Stages.Length, Campaign.Stages.Count(Campaign.Parse(f.campaign).IsCleared)), Label = "", Step = Loc.T("camp.expedition"), Time = time, SavedAt = at };
             var stage = GameData.Stages.FirstOrDefault(s => s.Id == f.battle.stage);
             if (stage == null) return new SaveRow { Slot = slot, State = SlotState.Unknown, Stage = Loc.T("save.unknown"), Step = "", Time = time, SavedAt = at };
             return new SaveRow { Slot = slot, State = SlotState.Full, Stage = Loc.Text(stage.Label) + " · " + Loc.Text(stage.Title), Label = Loc.Text(stage.Label), Step = Step(f), Time = time, SavedAt = at };
@@ -75,14 +78,16 @@ namespace VampireSpawn.Game.Screens
             return from;
         }
 
+        static IEnumerable<SaveRow> Battles(IEnumerable<SaveRow> rows) => rows.Where(r => !r.Progress);
+
         // main-menu.md 5-1: the save the menu continues, null once a battle ended after the newest one.
         public static SaveRow Unfinished(IEnumerable<SaveRow> rows, DateTime ended) =>
-            Newest(rows) is SaveRow r && (r.SavedAt ?? DateTime.MinValue) > ended ? r : null;
+            Newest(Battles(rows)) is SaveRow r && (r.SavedAt ?? DateTime.MinValue) > ended ? r : null;
 
         // main-menu.md 5: the continue row's line, from the newest save; empty with no saves.
         public static string Latest(IEnumerable<SaveRow> rows)
         {
-            var r = Newest(rows);
+            var r = Newest(Battles(rows));
             if (r == null) return "";
             return string.IsNullOrEmpty(r.Step) ? r.Label : r.Label + " · " + r.Step;
         }

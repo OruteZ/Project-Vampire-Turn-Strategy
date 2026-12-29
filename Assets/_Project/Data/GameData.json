@@ -241,9 +241,9 @@
       ],
       "Spots": [{"Col": 4, "Row": 7}, {"Col": 4, "Row": 8}],
       "Hold": 9,
-      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 8, "Row": 4}]}],
+      "Triggers": [{"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 8, "Row": 4}, {"Col": 7, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 5, "Row": 4}]}],
       "Doors": [],
-      "Reinforcements": [{"Trigger": "camp", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 8, "Row": 4}, {"Col": 7, "Row": 4}, {"Col": 8, "Row": 5}, {"Col": 8, "Row": 6}, {"Col": 7, "Row": 6}]}],
+      "Reinforcements": [{"Trigger": "camp", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 8, "Row": 4}, {"Col": 7, "Row": 4}, {"Col": 6, "Row": 4}, {"Col": 5, "Row": 4}]}],
       "Demand": 0
     },
     {
@@ -643,8 +643,8 @@
       "Spots": [{"Col": 6, "Row": 7}, {"Col": 6, "Row": 8}],
       "Hold": 12,
       "Triggers": [
-        {"Id": "chapel", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 13}, {"Col": 12, "Row": 13}]},
-        {"Id": "east", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 8}]}
+        {"Id": "chapel", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 13}, {"Col": 12, "Row": 13}, {"Col": 11, "Row": 12}, {"Col": 10, "Row": 13}, {"Col": 11, "Row": 14}, {"Col": 12, "Row": 14}]},
+        {"Id": "east", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 8}, {"Col": 12, "Row": 7}, {"Col": 12, "Row": 9}, {"Col": 11, "Row": 9}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -652,9 +652,9 @@
           "Trigger": "chapel",
           "Pop": 4,
           "Silver": 0,
-          "Hexes": [{"Col": 9, "Row": 12}, {"Col": 10, "Row": 13}, {"Col": 9, "Row": 13}, {"Col": 8, "Row": 12}, {"Col": 11, "Row": 12}, {"Col": 8, "Row": 13}]
+          "Hexes": [{"Col": 11, "Row": 13}, {"Col": 12, "Row": 13}, {"Col": 11, "Row": 12}, {"Col": 10, "Row": 13}, {"Col": 11, "Row": 14}, {"Col": 12, "Row": 14}]
         },
-        {"Trigger": "east", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 11, "Row": 8}, {"Col": 12, "Row": 8}, {"Col": 10, "Row": 6}]}
+        {"Trigger": "east", "Pop": 3, "Silver": 0, "Hexes": [{"Col": 11, "Row": 8}, {"Col": 12, "Row": 8}, {"Col": 12, "Row": 7}, {"Col": 12, "Row": 9}, {"Col": 11, "Row": 9}]}
       ],
       "Demand": 0
     },
@@ -983,14 +983,14 @@
       "Hold": 0,
       "Escort": {"Hp": 14, "Def": 1, "Mov": 1, "Start": {"Col": 4, "Row": 17}, "Auto": true},
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 7, "Row": 6}, {"Col": 6, "Row": 6}]},
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}, {"Col": 2, "Row": 5}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 7, "Row": 6}, {"Col": 6, "Row": 6}, {"Col": 7, "Row": 7}, {"Col": 6, "Row": 7}, {"Col": 7, "Row": 5}, {"Col": 6, "Row": 5}]},
         {"Id": "first", "Kind": "Called", "Value": 0, "Hexes": []}
       ],
       "Doors": [],
       "Reinforcements": [
-        {"Trigger": "camp", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 1, "Row": 7}, {"Col": 2, "Row": 8}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 10}]},
-        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 7, "Row": 8}, {"Col": 7, "Row": 9}, {"Col": 7, "Row": 7}, {"Col": 6, "Row": 8}, {"Col": 6, "Row": 7}, {"Col": 7, "Row": 10}]}
+        {"Trigger": "camp", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}, {"Col": 2, "Row": 5}]},
+        {"Trigger": "camp2", "Pop": 4, "Silver": 0, "Hexes": [{"Col": 7, "Row": 6}, {"Col": 6, "Row": 6}, {"Col": 7, "Row": 7}, {"Col": 6, "Row": 7}, {"Col": 7, "Row": 5}, {"Col": 6, "Row": 5}]}
       ],
       "Demand": 1
     },
@@ -1053,8 +1053,8 @@
       "Hold": 0,
       "Escort": {"Hp": 12, "Def": 0, "Mov": 2, "Start": {"Col": 14, "Row": 14}},
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 17, "Row": 3}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 16, "Row": 5}, {"Col": 15, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 17, "Row": 4}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 7}, {"Col": 10, "Row": 8}, {"Col": 9, "Row": 7}, {"Col": 11, "Row": 7}, {"Col": 9, "Row": 8}, {"Col": 11, "Row": 8}, {"Col": 10, "Row": 6}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1152,8 +1152,8 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 3, "Row": 6}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 17, "Row": 3}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 2, "Row": 7}, {"Col": 2, "Row": 6}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 3, "Row": 6}, {"Col": 3, "Row": 7}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 4}, {"Col": 18, "Row": 4}, {"Col": 16, "Row": 3}, {"Col": 18, "Row": 3}, {"Col": 17, "Row": 3}, {"Col": 15, "Row": 3}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1246,8 +1246,8 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 5}, {"Col": 1, "Row": 4}, {"Col": 1, "Row": 6}, {"Col": 0, "Row": 5}, {"Col": 0, "Row": 6}, {"Col": 2, "Row": 5}, {"Col": 2, "Row": 6}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 8}, {"Col": 17, "Row": 9}, {"Col": 18, "Row": 8}, {"Col": 18, "Row": 9}, {"Col": 16, "Row": 8}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1323,13 +1323,13 @@
       "Spots": [{"Col": 5, "Row": 7}, {"Col": 5, "Row": 8}],
       "Hold": 11,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 13}, {"Col": 0, "Row": 14}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 10, "Row": 5}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 13}, {"Col": 0, "Row": 14}, {"Col": 0, "Row": 12}, {"Col": 0, "Row": 15}, {"Col": 1, "Row": 13}, {"Col": 1, "Row": 15}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 10, "Row": 5}, {"Col": 10, "Row": 6}, {"Col": 9, "Row": 3}, {"Col": 8, "Row": 3}]}
       ],
       "Doors": [],
       "Reinforcements": [
         {"Trigger": "camp", "Pop": 4, "Silver": 1, "Hexes": [{"Col": 0, "Row": 13}, {"Col": 0, "Row": 14}, {"Col": 0, "Row": 12}, {"Col": 0, "Row": 15}, {"Col": 1, "Row": 13}, {"Col": 1, "Row": 15}]},
-        {"Trigger": "camp2", "Pop": 4, "Silver": 1, "Hexes": [{"Col": 10, "Row": 5}, {"Col": 10, "Row": 4}, {"Col": 10, "Row": 6}, {"Col": 9, "Row": 5}, {"Col": 10, "Row": 7}, {"Col": 9, "Row": 7}]}
+        {"Trigger": "camp2", "Pop": 4, "Silver": 1, "Hexes": [{"Col": 10, "Row": 4}, {"Col": 10, "Row": 5}, {"Col": 10, "Row": 6}, {"Col": 9, "Row": 3}, {"Col": 8, "Row": 3}]}
       ],
       "Demand": 2
     },
@@ -1403,8 +1403,8 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 12}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 12}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}, {"Col": 1, "Row": 7}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 5, "Row": 12}, {"Col": 4, "Row": 12}, {"Col": 6, "Row": 12}, {"Col": 4, "Row": 11}, {"Col": 6, "Row": 11}, {"Col": 5, "Row": 13}, {"Col": 4, "Row": 13}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 6}, {"Col": 2, "Row": 6}, {"Col": 1, "Row": 7}, {"Col": 0, "Row": 6}, {"Col": 0, "Row": 7}, {"Col": 2, "Row": 7}, {"Col": 1, "Row": 5}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1489,8 +1489,8 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 2, "Row": 12}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 7}, {"Col": 17, "Row": 6}, {"Col": 16, "Row": 7}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 3, "Row": 12}, {"Col": 3, "Row": 11}, {"Col": 3, "Row": 13}, {"Col": 2, "Row": 12}, {"Col": 2, "Row": 13}, {"Col": 4, "Row": 12}, {"Col": 4, "Row": 13}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 17, "Row": 7}, {"Col": 17, "Row": 6}, {"Col": 16, "Row": 7}, {"Col": 18, "Row": 7}, {"Col": 16, "Row": 6}, {"Col": 18, "Row": 6}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1596,8 +1596,8 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 10}, {"Col": 1, "Row": 11}, {"Col": 0, "Row": 11}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 12, "Row": 15}, {"Col": 11, "Row": 15}, {"Col": 12, "Row": 16}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 10}, {"Col": 1, "Row": 11}, {"Col": 0, "Row": 11}, {"Col": 0, "Row": 10}, {"Col": 2, "Row": 10}, {"Col": 2, "Row": 11}, {"Col": 1, "Row": 9}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 12, "Row": 15}, {"Col": 11, "Row": 15}, {"Col": 12, "Row": 16}, {"Col": 12, "Row": 14}, {"Col": 11, "Row": 16}, {"Col": 12, "Row": 17}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1678,8 +1678,8 @@
       "Spots": [{"Col": 9, "Row": 7}, {"Col": 9, "Row": 8}],
       "Hold": 12,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 1, "Row": 8}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 7}, {"Col": 16, "Row": 8}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 0, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 1, "Row": 9}, {"Col": 0, "Row": 7}, {"Col": 1, "Row": 7}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 16, "Row": 7}, {"Col": 16, "Row": 8}, {"Col": 17, "Row": 7}, {"Col": 15, "Row": 7}, {"Col": 15, "Row": 8}, {"Col": 17, "Row": 8}]}
       ],
       "Doors": [],
       "Reinforcements": [
@@ -1783,8 +1783,8 @@
       "Spots": [],
       "Hold": 0,
       "Triggers": [
-        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 0, "Row": 9}]},
-        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 11}]}
+        {"Id": "camp", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 1, "Row": 9}, {"Col": 1, "Row": 8}, {"Col": 0, "Row": 9}, {"Col": 0, "Row": 8}, {"Col": 2, "Row": 9}, {"Col": 2, "Row": 8}, {"Col": 1, "Row": 10}]},
+        {"Id": "camp2", "Kind": "Reach", "Value": 0, "Hexes": [{"Col": 15, "Row": 11}, {"Col": 15, "Row": 12}, {"Col": 16, "Row": 11}, {"Col": 16, "Row": 12}, {"Col": 14, "Row": 11}, {"Col": 14, "Row": 12}, {"Col": 17, "Row": 11}]}
       ],
       "Doors": [],
       "Reinforcements": [

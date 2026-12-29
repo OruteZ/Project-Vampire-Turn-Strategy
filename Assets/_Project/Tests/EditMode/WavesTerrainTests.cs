@@ -79,6 +79,9 @@ namespace VampireSpawn.Tests
                     new Trigger("wave", TriggerKind.Reach, 0, new[] { camp }), new Trigger("first", TriggerKind.Called, 0) },
                 reinforcements: new[] { new Reinforcement("camp", 1, 0, new[] { camp }), new Reinforcement("other", 2, 0, new[] { other }) });
             var b = new Battle(stage);
+            var marks = new BattleSession(b).Overlay();
+            CollectionAssert.AreEquivalent(new[] { camp, other }, marks.Where(m => m.Mark == Mark.Reinforce).Select(m => m.Hex), "one zone, shown from the deploy on");
+            Assert.IsFalse(marks.Any(m => m.Mark == Mark.Trigger), "no second mark on the cells of a camp");
             b.Start();
             var s = new BattleSession(b);
             var spear = b.Allies.Single();

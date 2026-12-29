@@ -392,12 +392,6 @@
 
 /* ---------- windows over the battle (ui-style.md 5-3), in px of .spec ---------- */
 /* battle-hud.md 6-3 2: the block hangs from the middle of the left side. */
-.battle-list { position: absolute; left: 122px; top: 50%; margin-top: -390px; width: 668px; }
-.battle-list > .list-rows { margin-top: 180px; }
-.list-chapter { position: absolute; left: 26px; top: -4px; height: 36px; font-size: 24px; color: var(--muted); }
-.list-title { position: absolute; left: 26px; top: 37px; height: 80px; font-size: 68px; color: var(--bone); }
-.list-chapter, .list-title { white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgba(5, 6, 10, 0.95); }
-
 /* battle-hud.md 6-1. */
 .rules { height: 972px; }
 .rules-title { position: absolute; left: 44px; top: 32px; white-space: nowrap; }

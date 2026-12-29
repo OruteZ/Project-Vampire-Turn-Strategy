@@ -11,7 +11,7 @@ namespace VampireSpawn.Game.Screens
     // The opening screen owns the keys (T, Esc, arrows) and checks IsOpen to hold its own input back.
     public sealed class UnitDetail
     {
-        static readonly Color SpawnInk = Ui.Rgb(0x6a2f80), SpawnIcon = Ui.Rgb(0xb56bd0);
+        static readonly Color SpawnInk = Ui.Rgb(0x6a2f80), OffInk = Ui.Rgb(0x5c5852), SpawnIcon = Ui.Rgb(0xb56bd0);
 
         public static bool IsOpen { get; private set; }
 
@@ -197,14 +197,14 @@ namespace VampireSpawn.Game.Screens
         // 10.
         void Upgrade(VisualElement part, DetailModel.Up u)
         {
-            var row = E(part, "detail-up");
+            var row = E(part, u.Own ? "detail-up" : "detail-up off");
             var ring = E(row, u.Own ? "detail-ring own" : "detail-ring");
             if (u.Own) ring.generateVisualContent += Tick;
             L(row, u.Name, "detail-up-name");
-            L(row, u.Effect, "detail-up-effect semi");
+            L(row, u.Effect, u.Own ? "detail-up-effect semi" : "detail-up-effect body");
             if (!u.Inherit) return;
-            Pic(row, Kit.Icon.Fang, SpawnInk);
-            L(row, Loc.T("camp.inheritTag"), "detail-keep", SpawnInk);
+            Pic(row, Kit.Icon.Fang, u.Own ? SpawnInk : OffInk);
+            L(row, Loc.T("camp.inheritTag"), "detail-keep", u.Own ? SpawnInk : OffInk);
         }
 
         static void Tick(MeshGenerationContext c)

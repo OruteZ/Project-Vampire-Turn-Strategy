@@ -41,7 +41,7 @@ namespace VampireSpawn.Game
             [Mark.Hold] = S(Screens.Ui.Candle, 0.12f, Screens.Ui.Candle, 1f, R - 1f, 2f),
             [Mark.Goal] = S(Ally, 0.12f, Ally, 1f, R - 1f, 2f),
             [Mark.Arrive] = S(Enemy, 0.1f, Enemy, 1f, R - 2f, 2f, 4f, 4f),
-            [Mark.Reinforce] = S(Ally, 0.1f, Ally, 0f, R, 0f),
+            [Mark.Reinforce] = S(Screens.Ui.Candle, 0.1f, Screens.Ui.Candle, 0f, R, 0f),
             [Mark.Trigger] = S(Screens.Ui.Candle, 0.08f, Screens.Ui.Candle, 1f, R - 2f, 2f, 4f, 4f),
         };
         // ui-style.md 8-2 role icons: colour alone did not tell these cells apart (#101).
@@ -57,6 +57,7 @@ namespace VampireSpawn.Game
 
         // ui-style.md 8-2: ally zones are one outlined region; the role icon stays but lighter than the units on it.
         static readonly Mark[] Zones = { Mark.Deploy, Mark.Reinforce };
+        static readonly Style Camp = S(Screens.Ui.Candle, 0.25f, Screens.Ui.Candle, 1f, R - 2.5f, 2.5f);
         readonly Dictionary<Mark, RegionOutline> zones = new Dictionary<Mark, RegionOutline>();
         static readonly Style EnemyMove = S(Color.Lerp(Enemy, Screens.Ui.Candle, 0.72f), 0.36f, Enemy, 0f, R - 4f, 0f);
         static readonly Style EnemyAttack = S(Enemy, 0.06f, Color.Lerp(Enemy, Bone, 0.15f), 1f, R - 7f, 2f, 5f, 6.5f);
@@ -219,8 +220,11 @@ namespace VampireSpawn.Game
             {
                 var cells = marks.Where(m => m.Mark == z).Select(m => m.Hex);
                 if (zones.TryGetValue(z, out var o) && o != null) { o.Show(board, cells); continue; }
-                zones[z] = RegionOutline.Create(board, z + "Zone", cells, RegionOutline.Look.Solid, Ally);
+                zones[z] = RegionOutline.Create(board, z + "Zone", cells, RegionOutline.Look.Solid, z == Mark.Reinforce ? Screens.Ui.Candle : Ally);
             }
+            // ui-style.md 8-2: a camp may lie in two parts, so pointing at one cell lights all of it.
+            if (hover is Hex on && marks.Contains(new MarkedHex(Mark.Reinforce, on)))
+                foreach (var h in session.Battle.Upcoming.First(r => r.Hexes.Contains(on)).Hexes) Hexagon(Center(h), Camp);
             // docs/systems/boss-gimmicks.md 2-5: the three edges its shield covers.
             if (shielded is Hex b)
                 foreach (var n in front)

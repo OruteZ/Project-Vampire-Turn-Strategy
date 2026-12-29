@@ -18,6 +18,7 @@ namespace VampireSpawn.Game.Screens
         readonly Func<CampKey, CampInput> input;
 
         public VisualElement Root => root;
+        public Label Tip => tip;
 
         // unit-detail.md 2: a unit type asked for from the stage roster or the barracks; HoverKind is the roster row under the pointer.
         public Action<string> Detail;
@@ -40,7 +41,7 @@ namespace VampireSpawn.Game.Screens
             var ui = new CampToolkit(doc, art, input, send);
             var r = ui.root;
             Tag(r.Q("menu"), art, Kit.Icon.Home, () => send(input(CampKey.Menu)));
-            r.Q<Label>("menu-text").text = Loc.T("camp.menu");
+            r.Q<Label>("menu-text").text = Loc.T("battle.menu");
             r.Q<Label>("title").text = Loc.T("camp.expedition");
             Tag(r.Q("barracks"), art, Kit.Icon.Up, () => send(input(CampKey.Barracks)));
             r.Q<Label>("barracks-text").text = Loc.T("camp.barracksName");

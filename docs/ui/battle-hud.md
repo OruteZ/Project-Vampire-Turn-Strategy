@@ -67,7 +67,7 @@
 1. 배치 구역 칸: 테두리 `ally` 2px, 채움 `ally` 8% (ui-style.md 8-2 이동 칸과 같은 모양).
 2. 끌기·바꾸기·회수 동작은 지금 그대로.
 3. 배치 중에도 적을 가리키면 그 적 옆에 적 카드(3-2)가 뜬다. Alt를 누르는 동안만 보드에 행동 범위가 나타난다(1-4).
-4. 아직 나타나지 않은 적 증원 칸과 닫힌 문에는 배치 단계부터 증원 패가 보인다: 남은 턴 숫자, 또는 조건 그림 (ui-style.md 8-7, waves.md 4, #153). 아군 증원 구역의 패는 전투가 시작된 뒤에만 보인다(구역 표시와 같다, ui-style.md 8-2).
+4. 아직 나타나지 않은 적 증원 칸과 닫힌 문에는 배치 단계부터 증원 패가 보인다: 남은 턴 숫자, 또는 조건 그림 (ui-style.md 8-7, waves.md 4, #153). 아군 증원 구역과 그 패도 배치 단계부터 보인다(ui-style.md 8-2).
 5. 배치 중과 아군 턴에는 적의 체력 막대 위에 태세를 표시한다. 경계는 금색 눈, 돌격은 연한 붉은색 교차검을 34px로 그린다. 그림과 글 모두 바탕 없이 어두운 테두리만 두른다(체력 막대 위 남은 행동 그림과 같은 모양, 2026-12-27). 감지 거리는 적 카드의 경고 줄에 있다. 고정은 하늘색 글자로, 잠든 뱀파이어는 관 위에 ‘관 속’으로 표시한다. Alt를 누르면 같은 자리에 태세 색 아이콘과 수치를 보인다. 적 차례 연출 중에는 태세 변화를 미리 보여 주지 않도록 태세 줄을 숨긴다.
 
 ### 2-4. 증원 줄 (#153, #213)
@@ -285,7 +285,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | 1 | 지킬 칸 | 방어전 장의 `Spots` | `Flag` · `candle` | `tile.hold` | `tile.hold.desc` (버틸 턴 수) |
 | 2 | 목적지 | 호위 장의 `Spots` | `Flag` · `ally` | `tile.goal` | `tile.goal.desc` (목표 유닛 이름) |
 | 3 | 닫힌 문 | 문 칸이고 아직 벽 | `Lock`(증원 패의 자물쇠) · `enemy` | `tile.door` | `tile.door.desc` (여는 때, 8-7 의 `WhenText`) |
-| 4 | 밟는 칸 | 아직 일어나지 않은 칸 도달 트리거의 칸 | `Map_Star_01` · `candle` | `tile.trigger` | `tile.trigger.desc` (일어나는 것: 문 열림 `tile.fx.door`, 적 증원 `tile.fx.foes` 수, 아군 증원 `tile.fx.allies` 인구. " · " 로 잇는다) |
+| 4 | 밟는 칸 | 아직 일어나지 않은 칸 도달 트리거의 칸 (아군 증원 칸이면 이 줄 대신 증원 구역 카드, reinforce.md 4-1) | `Map_Star_01` · `candle` | `tile.trigger` | `tile.trigger.desc` (일어나는 것: 문 열림 `tile.fx.door`, 적 증원 `tile.fx.foes` 수, 아군 증원 `tile.fx.allies` 인구. " · " 로 잇는다) |
 | 5 | 함정 | 아군이 깐 함정 | `Target` · `ally` | `tile.trap` | `tile.trap.desc` (피해) |
 | 6 | 빛 | 빛 속 칸. 이름은 횃불 칸이면 `tile.torch`, 햇빛 칸이면 `tile.sun`, 그 밖은 `tile.lit` | `Map_Star_01` · `light` | 왼쪽 | `rules.term.light.desc` |
 | 7 | 거친 땅 | 지형 `,` | `Stat_Speed_01` · `text.2` | `terrain.rough` | `terrain.rough.note` |
@@ -631,6 +631,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
    1-1. **자동 저장.** 캠페인 전투(데모 제외)에서 아군 턴이 시작될 때마다(첫 배치를 마친 1턴, 적 턴이 끝난 다음 턴, 증원 배치를 마친 그 턴) 그 판을 `auto1` 에 쓰고, 앞의 것들은 한 칸씩 밀린다(`auto1`→`auto2`, …, `auto10` 은 지운다). 그래서 불러오기 창의 자동 저장 줄은 위에서부터 가장 최근 턴 시작, 1턴 전, … 10번째다. 장이 바뀌어도 이어서 민다(줄에 장 이름이 보인다). 이미 저장된 턴을 불러온 그 자리에서는 다시 쓰지 않고, 그 뒤 새 턴이 시작될 때부터 쓴다. 알림(힌트 줄)은 띄우지 않는다.
 2. 자리 파일에는 판(`BattleSave`)과 함께 줄에 보일 값 셋을 둔다: 저장한 시각(UTC), 단계(배치 / 증원 배치 / 아군 턴), 턴 수. 줄은 이 값과 장 id 로만 그린다. 판을 되살리는 것(`Battle.Load`)은 줄을 누를 때 한 번이다. 시각은 Game 쪽 저장 층이 붙인다(Core 에는 시간을 넣지 않는다, docs/areas/battle.md). 이 값이 없는 옛 빠른 저장(6-4 첫 구현)은 시각을 파일을 쓴 시각으로 보이고 단계 칸은 비운다.
 3. 진행 초기화(stage-select.md "진행 초기화")는 모든 자리(자동 저장 포함)를 지운다. 다른 진행에서 저장한 판(아직 열리지 않은 장, 사지 않은 강화)이 새 캠페인에 들어오지 않게 한다. 그 밖에는 저장이 캠페인 진행과 따로 산다.
+   3-1. **원정 저장** (#202). 원정 지도의 저장 창(stage-select.md 5-5)은 판 대신 그때의 캠페인 진행(금화, 클리어, 추가 목표, 산 강화, 본 카드)을 담는다. 저장 자리 1~8 을 전투 저장과 함께 쓴다. 줄의 단계 칸은 `camp.expedition` "토벌 원정", 장 칸은 `camp.clearedCount`. 불러오면 지금 진행이 그 진행으로 바뀌고 지도(L1)로 간다. 잃는 것이 있으므로 어느 화면에서 불러도 확인 창(6-6)을 거친다. 메인 메뉴의 이어하기는 전투 저장만 본다.
 
 **창 꼴** (1920×1080 화면 px. 전투와 메인 메뉴가 같다)
 
@@ -713,6 +714,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | 나가기, 아군 턴 (6-3) | 그 줄 글(`camp.toMap`·`camp.menu`) | `battle.leaveConfirm` | `battle.leaveWarn` | `battle.leaveOk` |
 | 서장 건너뛰기, 아군 턴 (tutorial.md 7-6) | `battle.skipIntro` | `battle.skipIntroConfirm` | 없음 | `battle.skipIntroOk` |
 | 찬 저장 자리, 저장 창 (6-5 9) | `save.save` | `save.overwriteConfirm` ({0} = 자리 번호) | `save.overwriteWarn` ({0} = 그 자리의 장 · 단계 · 시각) | `save.overwriteOk` |
+| 원정 저장 줄, 모든 불러오기 창 (6-5 3-1) | `save.load` | `save.progressConfirm` | `save.progressWarn`, 전투 화면이면 다음 줄에 `battle.leaveWarn` | `save.loadOk` |
 | 찬 줄, 판을 잃는 때의 불러오기 창 (6-5 10) | `save.load` | `save.loadConfirm` | `battle.leaveWarn` | `save.loadOk` |
 | 턴 종료(버튼·Space), 이동이 남은 아군이 있음 (3-6) | `battle.endTurn` | `battle.movesLeftConfirm` ({0} = 그런 아군 수) | 없음 | `battle.endTurn` |
 
@@ -737,6 +739,7 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `log.lastTurn` (#202) | 이번 적 차례까지 {0:josa(을\|를)} 지키면 이긴다. (영어 "Hold {0} through this enemy turn to win.") |
 | `battle.movesLeftConfirm` (#202) | 이동이 남은 아군이 {0}명 있습니다. 턴을 끝내시겠습니까? (영어 "Allies who can still move: {0}. End the turn?") |
 | `over.cleared` (#202) | {0}턴에 적을 모두 쓰러뜨리고 {1:josa(을\|를)} 지켜 냈다. (영어 "Every enemy fell by turn {0}. {1} is held.") |
+| `trigger.camp` (#202) | 이 칸들 가운데 하나에 아군이 닿으면 이 자리에 온다 (영어 "They arrive here when an ally reaches any of these hexes") |
 | `trigger.called` (#202) | 첫 아군 증원이 올 때 (영어 "When your first reinforcements arrive") |
 | `moon.demand.desc` (#202) | 보름달마다 뱀파이어가 인구 합이 이만큼 될 때까지 아군을 찍는다. (영어 "At each full moon the vampire marks allies until their population adds up to this.") |
 | `tile.grave.desc` (#202) | 비어 있는 무덤 하나마다 보스가 받는 피해가 {0} 준다. 유닛이나 흙더미로 막는다. (영어 "Each open grave cuts damage to the boss by {0}. Block it with a unit or a mound.") |
@@ -824,6 +827,8 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `save.overwriteWarn` | 이 저장이 지워집니다. / {0} (#178, English "This save is replaced. / {0}"). 두 줄이다: 한 문장이면 시각만 다음 줄로 떨어진다 (#213) |
 | `save.overwriteOk` | 덮어쓰기 (#178, English "Replace"). 봉인 안 폭 80 에 들게 (#213) |
 | `save.loadConfirm` | 지금 전투를 버리고 불러오시겠습니까? (#178, English "Abandon this battle and load?") |
+| `save.progressConfirm` | 저장한 원정으로 바꾸시겠습니까? (#202, English "Switch to this saved hunt?") |
+| `save.progressWarn` | 지금의 클리어·금화·강화가 저장한 때로 바뀝니다. (#202, English "Your clears, gold and upgrades are replaced.") |
 | `save.loadOk` | 불러오기 (#178, English "Load") |
 | `save.brokenRemoved` | 이 저장은 지금 게임과 맞지 않아 지웠다 (#177, English "This save no longer fits the game and was removed") |
 | `battle.saved` | {0}번 자리에 저장 (#177, English "Saved to slot {0}") |
@@ -831,8 +836,8 @@ ui-style.md 8 을 그대로 따른다. 덧붙여:
 | `save.auto` | 자동 (#177, English "Auto"). 자동 저장 줄의 자리 표 |
 | `save.autoTip` | 아군 턴이 시작될 때마다 저절로 저장한다. 최근 10턴 (#177, English "Saved automatically at the start of each of your turns. Last 10 turns") |
 | `battle.autoLoaded` | 자동 저장 불러오기 (#177, English "Autosave loaded") |
-| `menu.loadDesc` | 저장한 전투를 이어서 합니다. (#177, English "Continue a saved battle.") 메인 메뉴 줄 툴팁 |
-| `menu.loadNone` | 저장한 전투가 없습니다. (#177, English "No saved battles.") 비활성 불러오기 줄 툴팁 |
+| `menu.loadDesc` | 저장한 전투나 원정을 이어서 합니다. (#177, #202, English "Continue a saved battle or hunt.") 메인 메뉴 줄 툴팁 |
+| `menu.loadNone` | 저장이 없습니다. (#177, #202, English "No saves.") 비활성 불러오기 줄 툴팁 |
 | `hint.deploy` (고침, #213) | 배치 구역의 빈 칸을 누르면 배치합니다. (영어 "Click an empty hex in the deployment zone to place a unit." 병종 이름은 종이에 있어 뺐다) |
 | `hint.deployed` | 배치한 유닛은 끌어서 옮기거나 바꾸고, 오른쪽 클릭으로 회수합니다. (#213, English "Drag a placed unit to move or swap it. Right-click to recall it.") |
 | `hint.moveAttack` | 칸을 오른쪽 클릭하면 이동, 적은 공격, 아군은 자리 교환. 아군을 치려면 3. (#180, 기본 상태, 이동 전) |

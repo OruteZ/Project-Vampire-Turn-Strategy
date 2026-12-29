@@ -128,7 +128,7 @@ namespace VampireSpawn.Game.Screens
                 case WaveWhen.Kills: return Loc.T("trigger.kills", w.Need);
                 case WaveWhen.Called: return Loc.T("trigger.called");
             }
-            return Loc.T("trigger.reach");
+            return Loc.T(ally ? "trigger.camp" : "trigger.reach");
         }
 
         public static string WaveTip(Wave w) => WhenText(w) + " · " + string.Join(" · ",
@@ -226,7 +226,7 @@ namespace VampireSpawn.Game.Screens
             var door = s.Doors.FirstOrDefault(d => d.Hexes.Contains(h));
             var closed = door != null && board.At(h) == Terrain.Rock;
             if (closed) Add("door", Kit.Icon.Lock, Ui.Blood, Loc.T("tile.door"), Loc.T("tile.door.desc", WhenText(When(b, door.Trigger))));
-            foreach (var t in s.Triggers.Where(t => t.Kind == TriggerKind.Reach && !b.Fired(t.Id) && t.Hexes.Contains(h)))
+            foreach (var t in s.Triggers.Where(t => t.Kind == TriggerKind.Reach && !b.Fired(t.Id) && t.Hexes.Contains(h) && !b.Upcoming.Any(r => r.Hexes.Contains(h))))
             {
                 var fx = new List<string>();
                 if (s.Doors.Any(d => d.Trigger == t.Id)) fx.Add(Loc.T("tile.fx.door"));
